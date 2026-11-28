@@ -351,6 +351,11 @@ int main()
             setParameter (processor, "naive", (float) ((b / 125) % 2));
         if (b % 7 == 0)
             setParameter (processor, "harmonics", (float) (1 + (b / 7) % 32));
+        // v1.13.0: CHARACTER, switched in and out (MIX 0 skips it) and through its six kernel sets.
+        if (b % 95 == 0)
+            setParameter (processor, "characterMix", (float) ((b / 95) % 3) * 50.0f);   // 0, 50, 100 %
+        if (b % 40 == 0)
+            setParameter (processor, "characterType", (float) ((b / 40) % 6));
 
         if (b % 45 == 0)
         {

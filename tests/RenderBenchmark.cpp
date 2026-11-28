@@ -22,6 +22,8 @@
       sample 16 - the same 16 notes playing the built-in pad (Source = Sample, looped)
       random 16 - the same 16 notes on the Random source
       sculpt 16 - the same 16 notes on a sawtooth with CHOP, Noise and Fold all on (v1.6.0)
+      volterra 16 - the same 16 notes with CHARACTER (Analog Warmth) at MIX 100% (v1.13.0): the
+                  stage runs once for the synth, so this minus "16 voices" is its own cost
       saw 16 / custom 16 - the same 16 notes on the band-limited sawtooth, and on CUSTOM's SAW
                   wavetables with all 32 harmonics (v1.12.0); the custom/saw ratio is printed
                   (its budget: at most 1.2)
@@ -330,6 +332,8 @@ int main (int argc, char* argv[])
                                      setParameter (p, "foldDrive", 5.0f);
                                      setParameter (p, "foldMix", 100.0f);
                                  }));
+    report ("volterra 16", render (held ({ 48, 50, 52, 53, 55, 57, 59, 60, 62, 64, 65, 67, 69, 71, 72, 74 }, 127),
+                                   [] (juce::AudioProcessor& p) { setParameter (p, "characterMix", 100.0f); }));
     report ("granular", render (heldSixteen(), configureGranular));
 
     // v1.12.0: CUSTOM's wavetables against the band-limited sawtooth they replace.

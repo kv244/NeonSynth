@@ -5,6 +5,7 @@
 #include "plugin/Parameters.h"
 #include "plugin/NeonSynthProcessor.h"   // numVoices, the range of the Voices parameter
 #include "dsp/Wavetable.h"                // HarmonicSpectrum::numHarmonics, the range of Harmonics
+#include "dsp/Volterra.h"                 // VolterraCharacters::names, the Character choices
 #include <cstdio>
 #include <cstdlib>
 
@@ -182,6 +183,16 @@ juce::AudioProcessorValueTreeState::ParameterLayout Parameters::createParameterL
     layout.add (std::make_unique<AudioParameterBool>   (ParameterID { "custom", 1 }, "Custom", false));   // play the 32-harmonic wave instead of WAVEFORM
     layout.add (std::make_unique<AudioParameterInt>    (ParameterID { "harmonics", 1 }, "Harmonics", 1,
                                                          HarmonicSpectrum::numHarmonics, HarmonicSpectrum::numHarmonics));   // how many of the 32 play
+
+    // v1.13.0: CHARACTER, the Volterra stage on the summed voices (dsp/Volterra.h). Its six kernel
+    // sets in VolterraFilter's order, complete as shipped (roadmap rule 3). MIX 0 skips the
+    // stage, so older sessions render the same and report no latency.
+    StringArray characterNames;
+    for (const auto* name : VolterraCharacters::names)
+        characterNames.add (name);
+    layout.add (std::make_unique<AudioParameterChoice> (ParameterID { "characterType", 1 }, "Character", characterNames, 0));
+    layout.add (std::make_unique<AudioParameterFloat>  (ParameterID { "characterMix", 1 }, "Character Mix",
+                                                         NormalisableRange<float> (0.0f, 100.0f, 0.1f), 0.0f));   // %: dry to processed
     return layout;
 }
 
@@ -249,4 +260,6 @@ Parameters::Parameters (juce::AudioProcessorValueTreeState& state)
     naive         = getTypedParameter<juce::AudioParameterBool>  (state, "naive");
     custom        = getTypedParameter<juce::AudioParameterBool>  (state, "custom");
     harmonics     = getTypedParameter<juce::AudioParameterInt>   (state, "harmonics");
+    characterType = getTypedParameter<juce::AudioParameterChoice> (state, "characterType");
+    characterMix  = getTypedParameter<juce::AudioParameterFloat> (state, "characterMix");
 }

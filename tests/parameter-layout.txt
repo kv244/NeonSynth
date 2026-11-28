@@ -60,3 +60,5 @@
 59 naive v1 "Naive" bool default off
 60 custom v1 "Custom" bool default off
 61 harmonics v1 "Harmonics" int 1 to 32 step 1 skew 1 default 32
+62 characterType v1 "Character" choice [Analog Warmth, Tape Slap, Glass Harmonic, Metallic Klang, Sub Octave, Bitecrusher] default Analog Warmth
+63 characterMix v1 "Character Mix" float 0 to 100 step 0.1 skew 1 default 0

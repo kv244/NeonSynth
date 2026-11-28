@@ -42,6 +42,7 @@ NeonSynthEditor::NeonSynthEditor (NeonSynthProcessor& p)
     filterValue  = apvts.getRawParameterValue ("filterEnabled");
     gainValue    = apvts.getRawParameterValue ("gain");
     widthValue   = apvts.getRawParameterValue ("width");
+    characterMixValue = apvts.getRawParameterValue ("characterMix");   // v1.13.0
     seqTempoValue = apvts.getRawParameterValue ("seqTempo");
     seqSwingValue = apvts.getRawParameterValue ("seqSwing");
     seqGateValue  = apvts.getRawParameterValue ("seqGate");
@@ -403,6 +404,22 @@ NeonSynthEditor::NeonSynthEditor (NeonSynthProcessor& p)
     widthAttachment = std::make_unique<SliderAttachment> (apvts, "width", widthSlider);
     setUpReadout (widthReadout, neon::cyan, juce::Justification::centredRight);
 
+    // v1.13.0: CHARACTER, a menu like the LFO's in OUTPUT's cyan, and its MIX, a bar like WIDTH's.
+    for (auto id : { juce::ComboBox::outlineColourId, juce::ComboBox::textColourId, juce::ComboBox::arrowColourId })
+        characterCombo.setColour (id, neon::cyan);
+    for (const auto* name : VolterraCharacters::names)
+        characterCombo.addItem (name, characterCombo.getNumItems() + 1);   // same order as the parameter
+    characterCombo.setTooltip ("Character: colours the whole synth's sound, each frequency differently, "
+                               "by bending it with a memory of the last moment. MIX sets how much");
+    content.addAndMakeVisible (characterCombo);
+    characterAttachment = std::make_unique<ComboBoxAttachment> (apvts, "characterType", characterCombo);
+
+    setUpLinearSlider (characterMixSlider, neon::cyan);
+    characterMixSlider.setTooltip ("How much of the CHARACTER-coloured sound you hear, from none (0%, "
+                                   "switched off, no added delay) to all of it (100%)");
+    characterMixAttachment = std::make_unique<SliderAttachment> (apvts, "characterMix", characterMixSlider);
+    setUpReadout (characterMixReadout, neon::cyan, juce::Justification::centredRight);
+
     // ── Modulation (v1.9.0) ──────────────────────────────────────────────
     // Its own hue, green, for everything that moves the sound over time.
     content.addAndMakeVisible (lfoView);
@@ -643,6 +660,7 @@ NeonSynthEditor::NeonSynthEditor (NeonSynthProcessor& p)
         { &filterAttackKnob, "filterAttack" }, { &filterDecayKnob, "filterDecay" },
         { &filterSustainKnob, "filterSustain" }, { &filterReleaseKnob, "filterRelease" },
         { &gainSlider, "gain" }, { &widthSlider, "width" }, { &meter, "meter" },
+        { &characterCombo, "characterType" }, { &characterMixSlider, "characterMix" },
         { &lfoShapeCombo, "lfoShape" }, { &lfoSyncButton, "lfoSync" }, { &lfoRateSlider, "lfoRate" },
         { &lfoDivisionCombo, "lfoDivision" }, { &lfoPitchKnob, "lfoPitch" }, { &lfoCutoffKnob, "lfoCutoff" },
         { &lfoAmpKnob, "lfoAmp" }, { &bendRangeKnob, "bendRange" }, { &vibratoKnob, "vibrato" },
@@ -842,13 +860,17 @@ void NeonSynthEditor::layout()
     filterEnvAmtReadout.setBounds (786, filterKnobRow2 + 56, 70, 14);
     filterVelReadout.setBounds (866, filterKnobRow2 + 56, 70, 14);
 
-    // OUTPUT panel (the top of the right-hand column): WIDTH across the top, then a channel
-    // strip: the GAIN fader (dB marks to its left, readout under it) beside the L / R meter.
+    // OUTPUT panel (the top of the right-hand column): WIDTH across the top, CHARACTER and its
+    // MIX under it (v1.13.0), then a channel strip: the GAIN fader (dB marks to its left,
+    // readout under it) beside the L / R meter, shortened in v1.13.0 to make room.
     widthSlider.setBounds (1030, 126, 150, 28);
     widthReadout.setBounds (1184, 132, 64, 16);
-    gainSlider.setBounds (1014, 178, 36, 146);
-    gainReadout.setBounds (976, 326, 82, 14);
-    meter.setBounds (1072, 164, 176, outputPanel.getBottom() - 8 - 164);
+    characterCombo.setBounds (1078, 160, 170, 24);
+    characterMixSlider.setBounds (1030, 192, 150, 28);
+    characterMixReadout.setBounds (1184, 198, 64, 16);
+    gainSlider.setBounds (1014, outputStripTop + 16, 36, 80);
+    gainReadout.setBounds (976, outputStripTop + 98, 82, 14);
+    meter.setBounds (1072, outputStripTop + 12, 176, outputPanel.getBottom() - 8 - (outputStripTop + 12));
 
     // MODULATION panel (the bottom of the right-hand column): a label column (980), a control
     // column (1022 to 1172) and a readout column (1176 to 1248); then the LFO picture beside
@@ -900,7 +922,7 @@ void NeonSynthEditor::layout()
     // Every readout is 12 px or more at 100%.
     for (auto* label : { &attackReadout, &decayReadout, &sustainReadout, &releaseReadout,
                          &filterAttackReadout, &filterDecayReadout, &filterSustainReadout, &filterReleaseReadout,
-                         &cutoffReadout, &gainReadout, &widthReadout, &voiceCountReadout, &filterResReadout, &filterDriveReadout,
+                         &cutoffReadout, &gainReadout, &widthReadout, &characterMixReadout, &voiceCountReadout, &filterResReadout, &filterDriveReadout,
                          &lfoRateReadout, &lfoPitchReadout, &lfoCutoffReadout, &lfoAmpReadout, &bendRangeReadout, &vibratoReadout, &glideReadout,
                          &filterEnvAmtReadout, &filterVelReadout,
                          &seqTempoReadout, &seqSwingReadout, &seqGateReadout, &sampleNameLabel, &sampleStatusLabel,
@@ -1008,7 +1030,9 @@ void NeonSynthEditor::paintContent (juce::Graphics& g)
     // Output
     title ("OUTPUT", neon::cyan, 980, 92, 268);
     label ("WIDTH", neon::cyan, 980, 132, 48, 16);
-    label ("GAIN",  neon::cyan, 976, 162, 82, 14, juce::Justification::centred);
+    label ("CHARACTER", neon::cyan, 980, 164, 94, 16);
+    label ("MIX",   neon::cyan, 980, 198, 48, 16);
+    label ("GAIN",  neon::cyan, 976, outputStripTop, 82, 14, juce::Justification::centred);
 
     // The fader's groove and its dB marks, at the fader's own positions for those values.
     frame::drawFaderGroove (g, gainSlider.getBounds().toFloat().expanded (4.0f, 2.0f));
@@ -1210,6 +1234,7 @@ void NeonSynthEditor::updateReadouts()
     const float gainDb = gainValue->load();
     set (gainReadout,  (gainDb > 0.0f ? "+" : "") + juce::String (gainDb, 1) + " dB");
     set (widthReadout, juce::String (juce::roundToInt (widthValue->load() * 100.0f)) + "%");
+    set (characterMixReadout, juce::String (juce::roundToInt (characterMixValue->load())) + "%");
 
     // Shows the tempo actually in use: the host's while following it, otherwise the TEMPO slider.
     set (seqTempoReadout, synthProcessor.isSequencerFollowingHost()

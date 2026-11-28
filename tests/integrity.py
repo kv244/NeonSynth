@@ -120,6 +120,8 @@ PARAMETER_TERMS = {
     "seqLength":     [r"\bLENGTH\b"],
     "seqKey":        [r"\bKEY\b"],
     "seqScale":      [r"\bSCALE\b"],
+    "characterType": [r"\bCHARACTER\b"],   # v1.13.0
+    "characterMix":  [r"\bCHARACTER\b.*\bMIX\b"],
 }
 
 # ---------------------------------------------------------------------------------------------
