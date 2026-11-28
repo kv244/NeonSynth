@@ -802,6 +802,14 @@ On a fresh instance, choosing program 0 (Glass Bell) from a DAW's program list d
 | 25 | Acid Line | Sequence | A 303-style line on a resonant sawtooth: a snappy filter envelope, accented steps (higher velocity) open the filter further, and SLIDE steps glide into the next note. Press play; change the cutoff and resonance while it runs (v1.13.0). |
 | 26 | Orchestra Hit | Keys | CUSTOM: a bright brass-and-strings stab with a noisy bite, after the sampled orchestra hit of 1980s pop. Twenty-four harmonics give the brass, a touch of NOISE the bite, and the filter envelope snaps shut in 300 ms. Play short chords (v1.13.0). |
 | 27 | Swelling Brass Pad | Pad | A sawtooth that swells open: the amp envelope rises over 1.2 s and the filter envelope opens over 1.8 s, with a slow LFO vibrato and a breath of NOISE, after the brassy pads of early-1980s film scores. Hold chords; the mod wheel adds more vibrato (v1.13.0). |
+| 28 | Ring Clang | Percussion | RING at RATIO 1.41 and MIX 100% on a short square with NOISE: every harmonic splits into a pair that no longer lines up, so each note clangs like struck metal (v1.13.0). |
+| 29 | Fixed Robot | FX | RING with TRACK off at 70 Hz: the carrier stays put whatever you play, so every note gets the same metallic buzz (v1.13.0). |
+| 30 | FM Electric Piano | Keys | FM at RATIO 1 and INDEX 1.6 on a sine; the filter envelope closes after the strike, standing in for the index envelope an FM piano has. Play chords (v1.13.0). |
+| 31 | FM Bass | Bass | FM at RATIO 0.5 and INDEX 3: the sidebands fall an octave below the note, a growling sub with a snappy filter attack (v1.13.0). |
+| 32 | FM Brass | Lead | FM at RATIO 1 and INDEX 2.5, the filter opening over 120 ms as a brass patch's index swells, with a light vibrato (v1.13.0). |
+| 33 | Warm Console | Pad | Sampled Pad's settings through CHARACTER Analog Warmth at MIX 60%: rounder and darker, with a little saturation (v1.13.0). |
+| 34 | Glass Choir | Pad | Vowel Ah's CUSTOM wave through CHARACTER Glass Harmonic at MIX 70% (v1.13.0). |
+| 35 | Gated Ramp | Sequence | CHOP with drawn depths falling from 100% to 0% across the 16 steps, so the sawtooth's level ramps up within every cycle; sequenced. Draw your own shape in the SHAPE strip (v1.13.0). |
 
 The numbers are the DAW's program numbers. Presets 16 to 23 are new in v1.12.0 and 24 onward in v1.13.0; each release adds its presets after the others, so the earlier ones keep their numbers.
 

@@ -218,7 +218,8 @@ namespace FactoryPresets
               { { "custom", 1.0f }, { "harmonics", 17.0f },
                 { "attack", 0.001f }, { "decay", 5.0f }, { "sustain", 0.0f }, { "release", 4.0f },
                 { "cutoff", 2500.0f }, { "filterEnvAmt", 2.0f }, { "filterAttack", 0.001f }, { "filterDecay", 1.5f }, { "filterSustain", 0.0f },
-                { "filterRelease", 2.0f }, { "lfoRate", 3.5f }, { "lfoAmp", 8.0f }, { "width", 0.5f }, { "gain", -8.0f } },
+                { "filterRelease", 2.0f }, { "lfoRate", 3.5f }, { "lfoAmp", 8.0f }, { "width", 0.5f }, { "gain", -8.0f },
+                { "ringRatio", 2.76f }, { "ringMix", 12.0f } },   // a touch of ring at a bell's inharmonic ratio
               nullptr, nullptr, "1:0.15 2:0.9 3:0.8 4:0.7 5:0.2 6:0.35 8:0.2 9:0.25 11:0.12 13:0.15 17:0.08" },
 
             { "Acid Line", "Sequence", "A 303-style line: resonant sawtooth, snappy filter envelope, accents open the filter, SLIDE steps glide",
@@ -245,6 +246,57 @@ namespace FactoryPresets
                 { "cutoff", 600.0f }, { "filterRes", 15.0f }, { "filterEnvAmt", 2.2f }, { "filterAttack", 1.8f },
                 { "filterDecay", 2.5f }, { "filterSustain", 0.6f }, { "filterRelease", 2.5f }, { "filterVel", 0.6f },
                 { "lfoRate", 5.0f }, { "lfoPitch", 0.12f }, { "width", 0.8f }, { "gain", -12.0f } } },
+
+            // ── v1.13.0: the ring modulator, FM, CHARACTER and drawn CHOP depths ─────
+            { "Ring Clang", "Percussion", "Ring modulation at RATIO 1.41 on a short noisy square: struck metal, a different clang on every note",
+              { { "waveform", 1.0f }, { "noiseLevel", 25.0f }, { "ringRatio", 1.41f }, { "ringMix", 100.0f },
+                { "attack", 0.001f }, { "decay", 0.35f }, { "sustain", 0.0f }, { "release", 0.3f },
+                { "cutoff", 6000.0f }, { "width", 0.4f }, { "gain", -1.0f } } },
+
+            { "Fixed Robot", "FX", "Ring modulation with TRACK off at 70 Hz: every note gets the same metallic, talking-robot buzz",
+              { { "waveform", 3.0f }, { "ringTrack", 0.0f }, { "ringHz", 70.0f }, { "ringMix", 100.0f },
+                { "attack", 0.01f }, { "decay", 0.2f }, { "sustain", 0.8f }, { "release", 0.2f },
+                { "cutoff", 3000.0f }, { "gain", -3.0f } } },
+
+            { "FM Electric Piano", "Keys", "FM at RATIO 1 with a low INDEX on a sine, the filter envelope standing in for an index envelope: a tine-like electric piano",
+              { { "waveform", 0.0f }, { "fmIndex", 1.6f },
+                { "attack", 0.002f }, { "decay", 1.8f }, { "sustain", 0.15f }, { "release", 0.5f },
+                { "cutoff", 1800.0f }, { "filterEnvAmt", 2.0f }, { "filterAttack", 0.001f }, { "filterDecay", 0.6f },
+                { "filterSustain", 0.2f }, { "filterRelease", 0.5f }, { "filterVel", 1.5f },
+                { "lfoRate", 4.5f }, { "lfoAmp", 10.0f }, { "width", 0.5f }, { "gain", -9.0f } } },
+
+            { "FM Bass", "Bass", "FM at RATIO 0.5 with a strong INDEX: a growling sub-octave bass with a bright, snappy attack",
+              { { "waveform", 0.0f }, { "ringRatio", 0.5f }, { "fmIndex", 3.0f },
+                { "attack", 0.002f }, { "decay", 0.4f }, { "sustain", 0.6f }, { "release", 0.1f },
+                { "cutoff", 600.0f }, { "filterEnvAmt", 3.0f }, { "filterAttack", 0.001f }, { "filterDecay", 0.25f },
+                { "filterSustain", 0.0f }, { "filterRelease", 0.1f }, { "filterVel", 1.0f }, { "width", 0.0f }, { "gain", 0.0f } } },
+
+            { "FM Brass", "Lead", "FM at RATIO 1 with INDEX 2.5; the filter opens slowly, as a DX7 brass's index swells: play chords or a slow line",
+              { { "waveform", 0.0f }, { "fmIndex", 2.5f },
+                { "attack", 0.08f }, { "decay", 0.5f }, { "sustain", 0.8f }, { "release", 0.3f },
+                { "cutoff", 900.0f }, { "filterEnvAmt", 2.2f }, { "filterAttack", 0.12f }, { "filterDecay", 0.6f },
+                { "filterSustain", 0.55f }, { "filterRelease", 0.3f }, { "filterVel", 0.8f },
+                { "lfoRate", 5.5f }, { "lfoPitch", 0.05f }, { "width", 0.4f }, { "gain", -10.0f } } },
+
+            { "Warm Console", "Pad", "Sampled Pad through CHARACTER Analog Warmth at MIX 60%: rounder, darker, a little saturated; hold chords",
+              { { "source", 1.0f }, { "smpRoot", 60.0f }, { "smpLoop", 1.0f }, { "smpStart", 0.0f },
+                { "smpLoopStart", 0.25f }, { "smpLoopEnd", 0.75f }, { "smpXfade", 20.0f },
+                { "attack", 0.8f }, { "decay", 0.6f }, { "sustain", 0.75f }, { "release", 2.0f },
+                { "cutoff", 3000.0f }, { "width", 0.7f }, { "gain", -4.0f },
+                { "characterType", 0.0f }, { "characterMix", 60.0f } } },
+
+            { "Glass Choir", "Pad", "CUSTOM's vowel through CHARACTER Glass Harmonic: a choir behind glass; best around C3",
+              { { "custom", 1.0f }, { "attack", 0.6f }, { "decay", 0.5f }, { "sustain", 0.8f }, { "release", 2.0f },
+                { "cutoff", 6000.0f }, { "width", 0.7f }, { "gain", -9.5f },
+                { "characterType", 2.0f }, { "characterMix", 70.0f } },
+              nullptr, nullptr, "1:0.6 2:0.35 3:0.25 4:0.2 5:0.3 6:0.5 7:0.6 8:0.5 9:0.35 10:0.2 11:0.1 12:0.08" },
+
+            { "Gated Ramp", "Sequence", "Drawn CHOP depths falling step by step, so the sawtooth's level ramps up across each cycle, sequenced: a rhythm inside every note",
+              { { "waveform", 3.0f }, { "chopOvertone", 100.0f },
+                { "attack", 0.005f }, { "decay", 0.2f }, { "sustain", 0.5f }, { "release", 0.12f },
+                { "cutoff", 2500.0f }, { "filterRes", 30.0f },
+                { "seqOn", 1.0f }, { "seqRate", 1.0f }, { "seqGate", 0.6f } },
+              nullptr, nullptr, nullptr, "15 14 13 12 11 10 9 8 7 6 5 4 3 2 1 0" },
         };
         return presets;
     }
