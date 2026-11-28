@@ -10,6 +10,7 @@
 #include "plugin/MidiRouter.h"
 #include "plugin/MidiLogger.h"
 #include "plugin/Parameters.h"
+#include "dsp/Volterra.h"
 #include "sequencer/StepSequencer.h"
 #include "state/SessionState.h"
 #include "state/PresetManager.h"
@@ -23,7 +24,8 @@
       state/SessionState      saving and restoring the session, and the sample it carries
 */
 
-class NeonSynthProcessor : public juce::AudioProcessor
+class NeonSynthProcessor : public juce::AudioProcessor,
+                           private juce::Timer
 {
 public:
     NeonSynthProcessor();
@@ -65,7 +67,16 @@ public:
     PresetManager& getPresetManager() noexcept            { return presetManager; }
 
     void getStateInformation (juce::MemoryBlock& destData) override        { session.save (destData); }
-    void setStateInformation (const void* data, int sizeInBytes) override  { session.load (data, sizeInBytes); }
+    void setStateInformation (const void* data, int sizeInBytes) override  { session.load (data, sizeInBytes); updateLatency(); }
+
+    /**
+        v1.13.0: reports the CHARACTER stage's latency to the host: 60 samples while its MIX is
+        above 0, else 0 (the stage is skipped, as in v1.12). Message thread: prepareToPlay, a
+        session load and a 10 Hz timer call it. The timer, rather than the parameter's listener,
+        because a host can automate MIX from its audio thread, and telling the host about new
+        latency (a VST3 restartComponent) must not happen there.
+    */
+    void updateLatency();
 
     juce::AudioProcessorValueTreeState& getAPVTS() { return apvts; }
 
@@ -281,6 +292,11 @@ private:
 
     /** The musical time the LFO follows this block (host song position, or free-running). Audio thread. */
     Lfo::Transport lfoTransport() const;
+
+    /** v1.13.0: CHARACTER, the Volterra stage on the summed voices; skipped while its MIX is 0. */
+    VolterraStage character;
+    static constexpr int latencyCheckHz = 10;   // how often the timer compares MIX with the reported latency
+    void timerCallback() override   { updateLatency(); }
 
     juce::SmoothedValue<float> outputGain { 1.0f };
     static constexpr double outputGainGlideSeconds = 0.02;   // GAIN glides over 20 ms, so automating it doesn't zipper

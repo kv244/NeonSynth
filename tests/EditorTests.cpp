@@ -296,7 +296,7 @@ namespace
     const juce::Rectangle<int> rightColumn (964, 82, 300, 548);
     const juce::Rectangle<int> outputPanel (964, 82, 300, 266);
     const juce::Rectangle<int> modPanel    (964, 360, 300, 270);
-    constexpr const char* outputControls[] = { "gain", "width", "meter" };
+    constexpr const char* outputControls[] = { "gain", "width", "meter", "characterType", "characterMix" };   // CHARACTER, v1.13.0
     constexpr const char* modControls[] = { "lfoShape", "lfoSync", "lfoRate", "lfoDivision", "lfoPitch", "lfoCutoff", "lfoAmp",
                                             "bendRange", "vibrato", "lfoView", "bendBar", "wheelBar" };
 
@@ -837,7 +837,7 @@ int main()
     //==========================================================================
     std::printf ("\nCombo boxes and buttons write their parameter and follow it\n");
     set (processor, "source", 0.0f);
-    for (const auto* id : { "waveform", "source", "smpLoop", "seqRate", "seqMode", "lfoShape", "lfoDivision" })
+    for (const auto* id : { "waveform", "source", "smpLoop", "seqRate", "seqMode", "lfoShape", "lfoDivision", "characterType" })
     {
         auto* combo = dynamic_cast<juce::ComboBox*> (find (ed, id));
         if (combo == nullptr) { check (false, juce::String (id) + " is a combo box"); continue; }
@@ -921,11 +921,12 @@ int main()
             return wrong;
         };
         const auto outWrong = inside (outputControls, std::size (outputControls), outputPanel);
-        check (outWrong.isEmpty(), "GAIN, WIDTH and the meter lie inside OUTPUT" + (outWrong.isEmpty() ? juce::String() : " (not: " + outWrong.joinIntoString (", ") + ")"));
+        check (outWrong.isEmpty(), "GAIN, WIDTH, CHARACTER, its MIX and the meter lie inside OUTPUT" + (outWrong.isEmpty() ? juce::String() : " (not: " + outWrong.joinIntoString (", ") + ")"));
         const auto modWrong = inside (modControls, std::size (modControls), modPanel);
         check (modWrong.isEmpty(), "every MODULATION control lies inside its panel" + (modWrong.isEmpty() ? juce::String() : " (not: " + modWrong.joinIntoString (", ") + ")"));
+        // v1.13.0: the approved layout shortens the meter and the fader (y 240..340) to make room for CHARACTER and MIX.
         if (auto* meter = find (ed, "meter"))
-            check (meter->getHeight() >= 140, "the meter is still a usable height (" + juce::String (meter->getHeight()) + " px)");
+            check (meter->getHeight() >= 96, "the meter is still a usable height (" + juce::String (meter->getHeight()) + " px)");
 
         // GAIN is a vertical fader beside the meter, like a mixer channel strip.
         auto* fader = dynamic_cast<juce::Slider*> (find (ed, "gain"));
@@ -933,7 +934,7 @@ int main()
         if (fader != nullptr && meter != nullptr)
         {
             const auto f = boundsIn (ed, *fader), mt = boundsIn (ed, *meter);
-            check (fader->getSliderStyle() == juce::Slider::LinearVertical && f.getHeight() >= 120,
+            check (fader->getSliderStyle() == juce::Slider::LinearVertical && f.getHeight() >= 80,
                    "GAIN is a vertical fader (" + juce::String (f.getHeight()) + " px of travel)");
             check (f.getRight() <= mt.getX() && f.getY() < mt.getBottom() && mt.getY() < f.getBottom(),
                    "the fader stands beside the meter, to its left");

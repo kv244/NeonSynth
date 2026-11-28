@@ -65,3 +65,5 @@
 64 ringTrack v1 "Ring Track" bool default on
 65 ringMix v1 "Ring Mix" float 0 to 100 step 0.1 skew 1 default 0
 66 fmIndex v1 "FM Index" float 0 to 10 step 0.01 skew 0.575717 default 0
+67 characterType v1 "Character" choice [Analog Warmth, Tape Slap, Glass Harmonic, Metallic Klang, Sub Octave, Bitecrusher] default Analog Warmth
+68 characterMix v1 "Character Mix" float 0 to 100 step 0.1 skew 1 default 0

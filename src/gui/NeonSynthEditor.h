@@ -37,7 +37,8 @@
     mode), the strip (sample waveform with draggable markers, or the sculpted
     cycle) and the knob row under it. A file can also be dropped anywhere.
     Middle: scope / spectrum, envelope (shape + knobs; AMP / FILTER tabs) and filter.
-    OUTPUT panel: stereo width, then the gain fader beside the stereo meter.
+    OUTPUT panel: stereo width, CHARACTER and its MIX (v1.13.0), then the gain fader beside
+    the stereo meter.
     MODULATION panel (v1.9.0, green): the LFO (shape, SYNC, rate or note length, its
     picture, and the PITCH / CUTOFF / AMP depths), then the pitch bend range and the
     mod wheel's vibrato, each beside a bar showing where that controller is now.
@@ -116,6 +117,7 @@ private:
 
     // The right-hand column (964, 82, 300 x 548), split in two: OUTPUT on top, MODULATION below.
     static inline const juce::Rectangle<int> outputPanel { 964, 82, 300, 266 };
+    static constexpr int outputStripTop = 228;   // v1.13.0: GAIN's label; the fader and meter below it, under CHARACTER's MIX
     static inline const juce::Rectangle<int> modPanel    { 964, 360, 300, 270 };
     // The MODULATION panel's two knob rows, from its top; labels and readouts as in the filter panel.
     static constexpr int modKnobRow1 = 100, modKnobRow2 = 184;
@@ -206,6 +208,7 @@ private:
     std::atomic<float>* filterValue = nullptr;
     std::atomic<float>* gainValue = nullptr;
     std::atomic<float>* widthValue = nullptr;
+    std::atomic<float>* characterMixValue = nullptr;   // v1.13.0
     std::atomic<float>* seqTempoValue = nullptr;
     std::atomic<float>* seqSwingValue = nullptr;
     std::atomic<float>* seqGateValue = nullptr;
@@ -278,6 +281,13 @@ private:
     juce::Slider   filterEnvAmtKnob, filterVelKnob;
     juce::Label    filterEnvAmtReadout, filterVelReadout;
     std::unique_ptr<SliderAttachment> filterEnvAmtAttachment, filterVelAttachment;
+
+    // v1.13.0: CHARACTER (the Volterra stage) and its MIX, in the OUTPUT panel under WIDTH
+    juce::ComboBox   characterCombo;
+    juce::Slider     characterMixSlider;
+    juce::Label      characterMixReadout;
+    std::unique_ptr<ComboBoxAttachment> characterAttachment;
+    std::unique_ptr<SliderAttachment>   characterMixAttachment;
 
     // Filter envelope (the ENVELOPE panel's FILTER tab)
     juce::TextButton ampEnvButton { "AMP" }, filterEnvButton { "FILTER" };

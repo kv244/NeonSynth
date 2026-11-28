@@ -176,7 +176,7 @@ The window looks like an old computer monitor: glowing phosphor text and traces 
 | Display | Switch between SCOPE and SPECTRUM to see the mix. |
 | ENVELOPE | Set the shape of each note: drag the points on the graph or turn ATTACK, DECAY, SUSTAIN and RELEASE. The **AMP** tab shapes the level, the **FILTER** tab the filter's own envelope. |
 | FILTER | Switch the filter in with ON, set its CUTOFF and mode, and the RES, DRIVE, ENV and VEL knobs. |
-| OUTPUT | Set WIDTH, raise or lower the volume with the GAIN fader beside the meters, and watch the left and right levels. |
+| OUTPUT | Set WIDTH, colour the whole sound with CHARACTER and its MIX, raise or lower the volume with the GAIN fader beside the meters, and watch the left and right levels. |
 | MODULATION | Set the LFO (shape, rate, sync) and how far it moves the pitch, cutoff and level; set the pitch-bend range and the mod wheel's vibrato; set **GLIDE** and switch **LEGATO**. |
 | Header | Choose, step through and save presets in the preset bar; latch your keys with **HOLD**; see which of the 16 voices are sounding, click a light to set how many voices can play, switch the scanlines with **SCANLINES**, and open the quick help with **?**. |
 | SEQUENCER | Start a pattern, edit its steps, and set timing and keyboard interaction. The pattern row above the grid sets the pattern's **LENGTH**, its **KEY** and **SCALE**, and holds **TOOLS**, **ENTER** and **UNDO**. |
@@ -723,6 +723,10 @@ If RUN is lit but Transpose mode is silent, hold a key and, with host synchronis
 **GAIN** is the vertical fader beside the meters: it sets the output level from −48 dB to +6 dB, initially 0 dB, with the value shown under it. Drag it, nudge it with the mouse wheel, or double-click it to return to 0 dB. **WIDTH**, the slider at the top of the panel, controls pitch-based voice placement from 0% to 100%, initially 60%. At zero width, voices are centred; increasing width places notes below C4 towards the left and notes above C4 towards the right, reaching the extremes two octaves either side at full width.
 
 WIDTH is not chorus, delay, or a stereo image restored from an imported recording. A single C4 note remains centred even at full width, so try notes on either side of it or a chord when evaluating the control.
+
+### CHARACTER and MIX
+
+**CHARACTER**, the menu under WIDTH (v1.13.0), colours all the voices together, after they are mixed and before the LFO's tremolo and GAIN. Unlike FOLD or the filter's DRIVE, it treats each frequency differently, because it remembers the last fraction of a millisecond of the sound. It offers six kinds: Analog Warmth, Tape Slap, Glass Harmonic, Metallic Klang, Sub Octave and Bitecrusher. **MIX**, the bar under the menu, blends from the plain sound (0%, initially) to the coloured sound (100%). At 0% the stage is switched off and costs nothing. Above 0% it delays the whole output by 60 samples (1.25 ms at 48 kHz), and NeonSynth tells the DAW so that it can compensate. Changing CHARACTER crossfades over 10 ms, so it doesn't click.
 
 ### Scope, spectrum, voices, and meters
 

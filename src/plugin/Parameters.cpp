@@ -6,6 +6,7 @@
 #include "plugin/NeonSynthProcessor.h"   // numVoices, the range of the Voices parameter
 #include "dsp/Wavetable.h"                // HarmonicSpectrum::numHarmonics, the range of Harmonics
 #include "dsp/RingFm.h"                   // RingFmSettings: the ranges of the ring modulator and FM
+#include "dsp/Volterra.h"                 // VolterraCharacters::names, the Character choices
 #include <cstdio>
 #include <cstdlib>
 
@@ -212,6 +213,15 @@ juce::AudioProcessorValueTreeState::ParameterLayout Parameters::createParameterL
     layout.add (std::make_unique<AudioParameterFloat> (ParameterID { "ringMix", 1 }, "Ring Mix",
                                                         NormalisableRange<float> (0.0f, 100.0f, 0.1f), 0.0f));                                       // %: 0 skips the ring
     layout.add (std::make_unique<AudioParameterFloat> (ParameterID { "fmIndex", 1 }, "FM Index", fmIndexRange, 0.0f));                               // radians: 0 skips FM
+    // v1.13.0: CHARACTER, the Volterra stage on the summed voices (dsp/Volterra.h). Its six kernel
+    // sets in VolterraFilter's order, complete as shipped (roadmap rule 3). MIX 0 skips the
+    // stage, so older sessions render the same and report no latency.
+    StringArray characterNames;
+    for (const auto* name : VolterraCharacters::names)
+        characterNames.add (name);
+    layout.add (std::make_unique<AudioParameterChoice> (ParameterID { "characterType", 1 }, "Character", characterNames, 0));
+    layout.add (std::make_unique<AudioParameterFloat>  (ParameterID { "characterMix", 1 }, "Character Mix",
+                                                         NormalisableRange<float> (0.0f, 100.0f, 0.1f), 0.0f));   // %: dry to processed
     return layout;
 }
 
@@ -284,4 +294,6 @@ Parameters::Parameters (juce::AudioProcessorValueTreeState& state)
     ringTrack     = getTypedParameter<juce::AudioParameterBool>  (state, "ringTrack");
     ringMix       = getTypedParameter<juce::AudioParameterFloat> (state, "ringMix");
     fmIndex       = getTypedParameter<juce::AudioParameterFloat> (state, "fmIndex");
+    characterType = getTypedParameter<juce::AudioParameterChoice> (state, "characterType");
+    characterMix  = getTypedParameter<juce::AudioParameterFloat> (state, "characterMix");
 }

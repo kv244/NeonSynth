@@ -284,6 +284,7 @@ target_sources(NeonSynth
         src/dsp/Sculpt.h
         src/dsp/Wavetable.h
         src/dsp/RingFm.h
+        src/dsp/Volterra.h
         # src/sequencer
         src/sequencer/StepSequencer.h
         src/sequencer/StepSequencer.cpp
@@ -485,8 +486,9 @@ if(NEONSYNTH_BUILD_TESTS)
     #   PitchTests, MidiModulationTests, PlayingTests, PresetTests, VoiceStealingTests, SweepTests
     #   RouterTests           the MIDI router alone (HOLD, the ENTER queue, the internal clock)
     #   RingFmTests           v1.13.0: the ring modulator and FM, alone and through the processor
+    #   VolterraTests         v1.13.0: CHARACTER (dsp/Volterra.h): its sum, harmonics, aliasing, latency, MIX 0 = v1.12
     set(NEONSYNTH_ENGINE_TESTS RealtimeSafetyTests ParameterLayoutTests SessionStateTests StateFuzzTests EditorTests PitchTests MidiModulationTests
-        PlayingTests PresetTests VoiceStealingTests SweepTests RouterTests FourierTests FourierDspTests RingFmTests)
+        PlayingTests PresetTests VoiceStealingTests SweepTests RouterTests FourierTests FourierDspTests RingFmTests VolterraTests)
     if(NEONSYNTH_TSAN)
         # RealtimeSafetyTests replaces operator new to catch allocations, and so does TSan's
         # runtime: the two cannot be linked together. The other jobs run it.

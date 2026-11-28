@@ -125,6 +125,8 @@ PARAMETER_TERMS = {
     "ringTrack":     [r"\bTRACK\b"],
     "ringMix":       [r"\bMIX\b"],
     "fmIndex":       [r"\bINDEX\b"],
+    "characterType": [r"\bCHARACTER\b"],   # v1.13.0
+    "characterMix":  [r"\bCHARACTER\b.*\bMIX\b"],
 }
 
 # ---------------------------------------------------------------------------------------------

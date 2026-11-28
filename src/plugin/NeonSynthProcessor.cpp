@@ -27,11 +27,23 @@ NeonSynthProcessor::NeonSynthProcessor()
 
     if (const auto path = MidiLogger::findMidiLogPath (wrapperType); path.isNotEmpty())
         midiLogger.start (MidiLogger::midiLogFileForNewInstance (path));
+
+    startTimerHz (latencyCheckHz);   // CHARACTER's latency follows its MIX (updateLatency)
 }
 
 // The session's destructor waits for a sample load still running in the background, before the
 // slot it publishes into goes away.
-NeonSynthProcessor::~NeonSynthProcessor() = default;
+NeonSynthProcessor::~NeonSynthProcessor()
+{
+    stopTimer();   // the Timer base outlives our members; no tick may arrive mid-teardown
+}
+
+void NeonSynthProcessor::updateLatency()
+{
+    // Changing the latency while the host plays is allowed in VST3; some hosts re-sync their
+    // delay compensation then (a short gap). It only changes when MIX crosses 0.
+    setLatencySamples (parameters.characterMix->get() > 0.0f ? VolterraStage::latencySamples : 0);
+}
 
 void NeonSynthProcessor::reset()
 {
@@ -40,6 +52,7 @@ void NeonSynthProcessor::reset()
         v->resetSeeds();
     synth.forgetLastKeyboardNote();   // v1.11.0: nor does the first note glide from before the reset
     modulation.reset();   // LFO phase 0, bend and wheel centred
+    character.reset();    // v1.13.0: CHARACTER's memory and filters start from silence
 }
 
 void NeonSynthProcessor::releaseResources()
@@ -56,6 +69,11 @@ void NeonSynthProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
 
     outputGain.reset (sampleRate, outputGainGlideSeconds);
     outputGain.setCurrentAndTargetValue (juce::Decibels::decibelsToGain (parameters.gain->get()));
+
+    character.setCharacter (parameters.characterType->getIndex());
+    character.setMix (parameters.characterMix->get() * 0.01f);
+    character.prepare (sampleRate);
+    updateLatency();
 
     midiLogger.setSampleRate (sampleRate);
     modulation.prepare (sampleRate, samplesPerBlock);
@@ -139,6 +157,14 @@ void NeonSynthProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::M
     // The synth plays the keyboard (filtered by the sequencer mode) plus the sequencer.
     const auto& playMidi = router.buildPlayMidi (midiMessages, numSamples, routerControls(), getPlayHead());
     synth.renderNextBlock (buffer, playMidi, 0, numSamples);
+
+    // v1.13.0: CHARACTER, on the summed voices. At MIX 0 it is not run at all, so the output is
+    // v1.12's, sample for sample, with no latency.
+    character.setCharacter (parameters.characterType->getIndex());
+    character.setMix (parameters.characterMix->get() * 0.01f);
+    if (character.isActive())
+        character.process (buffer.getArrayOfWritePointers(), buffer.getNumChannels(), numSamples);
+
     modulation.applyAmplitude (buffer, numSamples);   // the LFO's tremolo, on the summed voices
 
     outputGain.setTargetValue (juce::Decibels::decibelsToGain (parameters.gain->get()));
