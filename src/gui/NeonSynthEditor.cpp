@@ -84,6 +84,11 @@ NeonSynthEditor::NeonSynthEditor (NeonSynthProcessor& p)
     harmonicsValue = apvts.getRawParameterValue ("harmonics");
     waveformValue  = apvts.getRawParameterValue ("waveform");
     sourceValue    = apvts.getRawParameterValue ("source");
+    ringRatioValue = apvts.getRawParameterValue ("ringRatio");   // v1.13.0
+    ringHzValue    = apvts.getRawParameterValue ("ringHz");
+    ringTrackValue = apvts.getRawParameterValue ("ringTrack");
+    ringMixValue   = apvts.getRawParameterValue ("ringMix");
+    fmIndexValue   = apvts.getRawParameterValue ("fmIndex");
 
     // ── Oscillator ───────────────────────────────────────────────────────
     content.addAndMakeVisible (waveformCombo);
@@ -198,6 +203,65 @@ NeonSynthEditor::NeonSynthEditor (NeonSynthProcessor& p)
     for (auto* label : { &smpRootReadout, &smpStartReadout, &smpLoopStartReadout, &smpLoopEndReadout, &smpXfadeReadout,
                          &grPosReadout, &grScanReadout, &grSizeReadout, &grDensityReadout, &grSprayReadout, &grJitterReadout })
         setUpReadout (*label, neon::cyan, juce::Justification::centred);
+
+    // v1.13.0: the ring modulator and FM, the knob row's RING tab (every source has it, D3).
+    const std::pair<juce::Slider*, const char*> ringKnobs[] = {
+        { &ringRatioKnob, "ringRatio" }, { &ringHzKnob, "ringHz" }, { &ringMixKnob, "ringMix" }, { &fmIndexKnob, "fmIndex" } };
+    for (size_t i = 0; i < std::size (ringKnobs); ++i)
+    {
+        auto* knob = ringKnobs[i].first;
+        knob->setSliderStyle (juce::Slider::Rotary);
+        knob->setTextBoxStyle (juce::Slider::NoTextBox, false, 0, 0);
+        knob->setColour (juce::Slider::rotarySliderFillColourId,    neon::cyan);
+        knob->setColour (juce::Slider::rotarySliderOutlineColourId, neon::cyan.withAlpha (0.3f));
+        knob->setColour (juce::Slider::thumbColourId,               neon::cyan);
+        content.addChildComponent (knob);
+        ringKnobAttachments[i] = std::make_unique<SliderAttachment> (apvts, ringKnobs[i].second, *knob);
+    }
+    ringRatioKnob.setTooltip ("Ratio: the carrier's frequency as a multiple of the note's pitch (with TRACK on). "
+                              "Whole numbers keep the sound harmonic; values in between, such as 1.41, give bells and clangs");
+    ringHzKnob.setTooltip ("Hz: the carrier's own frequency, with TRACK off. Every note is then modulated by the same "
+                           "frequency, so the sound turns metallic and out of tune with the keys");
+    ringMixKnob.setTooltip ("Mix: how much ring modulation to hear. The sound is multiplied by the carrier, so each of its "
+                            "partials splits into two, at the sum and the difference of the frequencies. 0% switches the ring off");
+    ringTrackButton.setClickingTogglesState (true);
+    ringTrackButton.setColour (juce::TextButton::buttonColourId,   juce::Colours::transparentBlack);
+    ringTrackButton.setColour (juce::TextButton::buttonOnColourId, neon::cyan.withAlpha (0.25f));
+    ringTrackButton.setColour (juce::TextButton::textColourOffId,  neon::cyan.withAlpha (0.55f));
+    ringTrackButton.setColour (juce::TextButton::textColourOnId,   neon::cyan);
+    ringTrackButton.setColour (juce::ComboBox::outlineColourId,    neon::cyan.withAlpha (0.6f));
+    ringTrackButton.setTooltip ("Track: the carrier follows each note's pitch (RATIO x the note, through glide, bend and vibrato), "
+                                "so the sound keeps its character up and down the keyboard. Off: it stays at HZ");
+    content.addChildComponent (ringTrackButton);
+    ringTrackAttachment = std::make_unique<ButtonAttachment> (apvts, "ringTrack", ringTrackButton);
+    for (auto* label : { &ringRatioReadout, &ringHzReadout, &ringTrackReadout, &ringMixReadout, &fmIndexReadout })
+        setUpReadout (*label, neon::cyan, juce::Justification::centred);
+
+    // SHAPE (named after what the strip shows) / RING: which knob row the panel shows, as AMP / FILTER do for the envelope.
+    for (auto* button : { &sourceTabButton, &ringTabButton })
+    {
+        button->setClickingTogglesState (true);
+        button->setRadioGroupId (3);
+        button->setColour (juce::TextButton::buttonColourId,   juce::Colours::transparentBlack);
+        button->setColour (juce::TextButton::buttonOnColourId, neon::cyan.withAlpha (0.25f));
+        button->setColour (juce::TextButton::textColourOffId,  neon::cyan.withAlpha (0.55f));
+        button->setColour (juce::TextButton::textColourOnId,   neon::cyan);
+        button->setColour (juce::ComboBox::outlineColourId,    neon::cyan.withAlpha (0.5f));
+        content.addAndMakeVisible (button);
+    }
+    sourceTabButton.setConnectedEdges (juce::Button::ConnectedOnRight);
+    ringTabButton.setConnectedEdges (juce::Button::ConnectedOnLeft);
+    ringTabButton.setTooltip ("Show the ring modulator and FM: a hidden sine carrier that multiplies the sound (MIX) "
+                              "or swings the oscillator's phase (INDEX)");
+    sourceTabButton.onClick = [this] { if (sourceTabButton.getToggleState()) setSourceTab (0); };
+    ringTabButton.onClick   = [this] { if (ringTabButton.getToggleState())   setSourceTab (1); };
+    ringTrackListener = std::make_unique<juce::ParameterAttachment> (*apvts.getParameter ("ringTrack"),
+                                                                    [this] (float value)
+                                                                    {
+                                                                        ringTrackOn = value >= 0.5f;   // (the raw value may not be updated yet)
+                                                                        updateRingControls();
+                                                                    });
+    ringTrackListener->sendInitialUpdate();
     for (auto* label : { &grPosReadout, &grScanReadout, &grSizeReadout, &grDensityReadout, &grSprayReadout, &grJitterReadout })
         label->setColour (juce::Label::textColourId, neon::magenta);
 
@@ -221,6 +285,20 @@ NeonSynthEditor::NeonSynthEditor (NeonSynthProcessor& p)
             sampleStatusLabel.setVisible (mode != StripMode::shape);
             for (auto* b : { &customButton, &naiveButton, &drawButton })
                 b->setVisible (mode == StripMode::shape);
+            // v1.13.0: the first tab is named after what the strip shows; INDEX dims for Sample and Granular.
+            sourceTabButton.setButtonText (mode == StripMode::sample ? "SAMPLE" : mode == StripMode::granular ? "GRAINS" : "SHAPE");
+            sourceTabButton.setTooltip (mode == StripMode::sample   ? "Show the sample's knobs (the markers on the waveform can be dragged too)"
+                                      : mode == StripMode::granular ? "Show the grain knobs (POS on the waveform can be dragged too)"
+                                                                    : "Show the sculpting knobs, CHOP, Noise and Fold (the strip shows one cycle)");
+            const bool usable = mode == StripMode::shape;   // Oscillator and Random: FM reaches them
+            const bool indexChanges = usable != fmIndexUsable;
+            fmIndexUsable = usable;
+            updateRingControls();
+            if (indexChanges && sourceTab == 1 && getWidth() > 0)
+            {
+                backdrop.invalidate();   // INDEX's name dims or lights
+                content.repaint();
+            }
             if (std::exchange (stripMode, mode) != stripMode && getWidth() > 0)
             {
                 layoutKnobRow();
@@ -659,7 +737,10 @@ NeonSynthEditor::NeonSynthEditor (NeonSynthProcessor& p)
         { &loadButton, "loadButton" }, { &padButton, "padButton" },
         { &voiceLeds, "voiceCount" }, { &helpButton, "helpButton" }, { &helpOverlay, "helpOverlay" },
         { &scanlinesButton, "scanlinesButton" }, { &scanlines, "scanlines" },
-        { &presetBar, "presetBar" }, { &holdButton, "hold" }, { &glideKnob, "glide" }, { &legatoButton, "legato" } };
+        { &presetBar, "presetBar" }, { &holdButton, "hold" }, { &glideKnob, "glide" }, { &legatoButton, "legato" },
+        { &ringRatioKnob, "ringRatio" }, { &ringHzKnob, "ringHz" }, { &ringTrackButton, "ringTrack" },   // v1.13.0
+        { &ringMixKnob, "ringMix" }, { &fmIndexKnob, "fmIndex" },
+        { &sourceTabButton, "sourceTabButton" }, { &ringTabButton, "ringTabButton" } };
     // (v1.11.0: the pattern row gives its six controls their IDs, seqLength ... seqUndo, itself.)
     for (const auto& [component, id] : ids)
         component->setComponentID (id);
@@ -668,6 +749,7 @@ NeonSynthEditor::NeonSynthEditor (NeonSynthProcessor& p)
     setView ((int) apvts.state.getProperty (viewPropertyId, 0));
     setDrawMode ((bool) apvts.state.getProperty (drawPropertyId, false));
     setEnvTab ((int) apvts.state.getProperty (envTabPropertyId, 0));
+    setSourceTab ((int) apvts.state.getProperty (sourceTabPropertyId, 0));
     setScanlines ((bool) apvts.state.getProperty (neon::crt::scanlinesPropertyId, true));
 
     layout();
@@ -743,6 +825,13 @@ std::vector<NeonSynthEditor::KnobSlot> NeonSynthEditor::knobRowFor (StripMode mo
              { &smpXfadeKnob, &smpXfadeReadout, "XFADE" } };
 }
 
+std::vector<NeonSynthEditor::KnobSlot> NeonSynthEditor::ringRow()
+{
+    return { { &ringRatioKnob, &ringRatioReadout, "RATIO" }, { &ringHzKnob, &ringHzReadout, "HZ" },
+             { &ringTrackButton, &ringTrackReadout, "TRACK" }, { &ringMixKnob, &ringMixReadout, "MIX" },
+             { &fmIndexKnob, &fmIndexReadout, "INDEX" } };
+}
+
 std::vector<NeonSynthEditor::KnobSlot> NeonSynthEditor::allKnobSlots()
 {
     std::vector<KnobSlot> all;
@@ -751,6 +840,8 @@ std::vector<NeonSynthEditor::KnobSlot> NeonSynthEditor::allKnobSlots()
         const auto row = knobRowFor (mode);
         all.insert (all.end(), row.begin(), row.end());
     }
+    const auto ring = ringRow();
+    all.insert (all.end(), ring.begin(), ring.end());
     return all;
 }
 
@@ -771,7 +862,10 @@ void NeonSynthEditor::layoutKnobRow()
     for (size_t i = 0; i < row.size(); ++i)
     {
         const auto span = rowKnobSpan ((int) i, (int) row.size());
-        row[i].knob->setBounds (span.getStart(), 516, span.getLength(), 52);
+        if (row[i].knob == &ringTrackButton)   // a lit switch where a knob would be, level with the knobs' middle
+            row[i].knob->setBounds (juce::Rectangle<int> (64, 22).withCentre ({ span.getStart() + span.getLength() / 2, 541 }));
+        else
+            row[i].knob->setBounds (span.getStart(), 516, span.getLength(), 52);
         row[i].readout->setBounds (span.getStart(), 588, span.getLength(), 14);
         row[i].knob->setVisible (true);
         row[i].readout->setVisible (true);
@@ -801,6 +895,8 @@ void NeonSynthEditor::layout()
     customButton.setBounds (32, 192, 84, 22);   // v1.12.0: in the sample name's row, which the shape strip doesn't use
     naiveButton.setBounds (122, 192, 76, 22);
     drawButton.setBounds (204, 192, 68, 22);
+    sourceTabButton.setBounds (284, 89, 64, 22);   // v1.13.0: in the title row, as AMP / FILTER sit in the envelope's
+    ringTabButton.setBounds (348, 89, 52, 22);
     layoutKnobRow();
 
     // Middle: view (428, 82, 524 x 262), then envelope (428, 356, 330 x 274) and filter (770, 356, 182 x 274)
@@ -906,7 +1002,8 @@ void NeonSynthEditor::layout()
                          &seqTempoReadout, &seqSwingReadout, &seqGateReadout, &sampleNameLabel, &sampleStatusLabel,
                          &smpRootReadout, &smpStartReadout, &smpLoopStartReadout, &smpLoopEndReadout, &smpXfadeReadout,
                          &grPosReadout, &grScanReadout, &grSizeReadout, &grDensityReadout, &grSprayReadout, &grJitterReadout,
-                         &chopOvertoneReadout, &chopCombReadout, &noiseReadout, &foldDriveReadout, &foldMixReadout })
+                         &chopOvertoneReadout, &chopCombReadout, &noiseReadout, &foldDriveReadout, &foldMixReadout,
+                         &ringRatioReadout, &ringHzReadout, &ringTrackReadout, &ringMixReadout, &fmIndexReadout })
         label->setFont (neon::font (12.0f));
     voiceCountReadout.setFont (neon::font (12.0f, true));   // it names the lights, as the panel labels do
 }
@@ -980,15 +1077,19 @@ void NeonSynthEditor::paintContent (juce::Graphics& g)
     };
 
     // SOURCE: the title, what the strip below shows, and the names of the knobs under it
+    // (v1.13.0: the SHAPE / RING tabs took the title row's hint; the first tab names the strip.)
     title ("SOURCE", neon::cyan, 32, 92, 118);
-    frame::drawHint (g, stripMode == StripMode::shape ? "SHAPE - one cycle" : stripMode == StripMode::sample ? "SAMPLE - drag the markers" : "GRAINS - drag POS",
-                     { 152.0f, 92.0f, 248.0f, 18.0f }, juce::Justification::centredRight);
     const auto row = knobRow();
     for (size_t i = 0; i < row.size(); ++i)
     {
         const auto span = rowKnobSpan ((int) i, (int) row.size());
-        label (row[i].name, row[i].knob == &smpRootKnob || stripMode != StripMode::granular ? neon::cyan : neon::magenta,
-               span.getStart(), 572, span.getLength(), 14, juce::Justification::centred);
+        const auto colour = row[i].knob == &smpRootKnob || stripMode != StripMode::granular ? neon::cyan : neon::magenta;
+        const float alpha = row[i].knob->getAlpha();   // RING: a dimmed control's name dims with it
+        if (alpha < 1.0f)
+            g.beginTransparencyLayer (alpha);   // (a label's lit colour is mixed with white, so its own alpha would barely show)
+        label (row[i].name, colour, span.getStart(), 572, span.getLength(), 14, juce::Justification::centred);
+        if (alpha < 1.0f)
+            g.endTransparencyLayer();
     }
 
     // Envelope: the knob names take the colour of the envelope shown
@@ -1179,6 +1280,43 @@ void NeonSynthEditor::setEnvTab (int tab)
     }
 }
 
+void NeonSynthEditor::setSourceTab (int tab)
+{
+    tab = juce::jlimit (0, 1, tab);
+    sourceTabButton.setToggleState (tab == 0, juce::dontSendNotification);
+    ringTabButton.setToggleState (tab == 1, juce::dontSendNotification);
+    apvts.state.setProperty (sourceTabPropertyId, tab, nullptr);
+    if (std::exchange (sourceTab, tab) != tab && getWidth() > 0)
+    {
+        layoutKnobRow();
+        backdrop.invalidate();   // the knob names change
+        content.repaint (juce::Rectangle<int> (16, 500, 400, 130));
+    }
+}
+
+void NeonSynthEditor::updateRingControls()
+{
+    const float ratioAlpha = ringTrackOn ? 1.0f : unusedAlpha, hzAlpha = ringTrackOn ? unusedAlpha : 1.0f;
+    const float indexAlpha = fmIndexUsable ? 1.0f : unusedAlpha;
+    const bool changed = ringRatioKnob.getAlpha() != ratioAlpha || ringHzKnob.getAlpha() != hzAlpha || fmIndexKnob.getAlpha() != indexAlpha;
+    ringRatioKnob.setAlpha (ratioAlpha);
+    ringRatioReadout.setAlpha (ratioAlpha);
+    ringHzKnob.setAlpha (hzAlpha);
+    ringHzReadout.setAlpha (hzAlpha);
+    fmIndexKnob.setAlpha (indexAlpha);
+    fmIndexReadout.setAlpha (indexAlpha);
+    fmIndexKnob.setTooltip (fmIndexUsable
+        ? "Index: FM depth, how far the carrier swings the oscillator's phase (in radians). Higher values add more and "
+          "brighter sidebands, from a gentle shimmer to bells and growls. 0 switches FM off"
+        : "Index: FM acts on the Oscillator and Random sources only (it swings their phase); Sample and Granular ignore it. "
+          "Use MIX for them");
+    if (changed && sourceTab == 1 && getWidth() > 0)
+    {
+        backdrop.invalidate();   // the dimmed names
+        content.repaint (juce::Rectangle<int> (16, 500, 400, 130));
+    }
+}
+
 int NeonSynthEditor::voiceCount() const
 {
     return voiceCountValue != nullptr ? juce::roundToInt (voiceCountValue->load()) : NeonSynthProcessor::numVoices;
@@ -1259,6 +1397,13 @@ void NeonSynthEditor::updateReadouts()
     set (foldDriveReadout,    juce::String (foldDriveValue->load(), 1));
     set (foldMixReadout,      juce::String (juce::roundToInt (foldMixValue->load())) + "%");
 
+    set (ringRatioReadout, juce::String (ringRatioValue->load(), 2) + "x");   // v1.13.0
+    set (ringHzReadout,    neon::formatHz (ringHzValue->load()));
+    set (ringTrackReadout, ringTrackValue->load() >= 0.5f ? "on" : "off");
+    set (ringMixReadout,   juce::String (juce::roundToInt (ringMixValue->load())) + "%");
+    const float fmIndexNow = fmIndexValue->load();
+    set (fmIndexReadout,   juce::String (fmIndexNow, fmIndexNow < 1.0f ? 2 : 1));
+
     const auto status = synthProcessor.getSampleStatus();
     // Re-fitted only when the text or the label's size changes (it measures glyphs).
     const auto details = "  " + juce::String (status.seconds, 1) + " s  " + formatSampleRate (status.sampleRate);
@@ -1300,6 +1445,7 @@ void NeonSynthEditor::timerCallback()
         spectrum.update (history, sampleRate, cutoffValue->load(), filterValue->load() >= 0.5f,
                          juce::roundToInt (filterModeValue->load()), filterResValue->load() * 0.01f);
         spectrum.setAliasSource (aliasSourceNow (lowestHz));   // v1.12.0
+        spectrum.setCarrierHz (carrierHzNow (lowestHz));      // v1.13.0
     }
 
     adsrView.update (attackValue->load(), decayValue->load(), sustainValue->load(), releaseValue->load(), &voices);
@@ -1328,13 +1474,29 @@ void NeonSynthEditor::timerCallback()
     patternRow.forgetHistoryIfStateLoaded();
 }
 
+float NeonSynthEditor::carrierHzNow (float lowestHz) const
+{
+    if (ringMixValue->load() <= 0.0f && fmIndexValue->load() <= 0.0f)
+        return 0.0f;   // both stages off: no carrier
+    if (ringTrackValue->load() < 0.5f)
+        return ringHzValue->load();
+    return lowestHz > 0.0f ? ringRatioValue->load() * lowestHz : 0.0f;   // the lowest note's, as the aliasing marks use
+}
+
 SpectrumView::AliasSource NeonSynthEditor::aliasSourceNow (float lowestHz) const
 {
     SpectrumView::AliasSource a;
-    a.shown = naiveValue->load() >= 0.5f && lowestHz > 0.0f
-           && juce::roundToInt (sourceValue->load()) == (int) NeonSynthVoice::Source::oscillator;
-    if (! a.shown)
+    const bool oscillatorPlays = lowestHz > 0.0f && juce::roundToInt (sourceValue->load()) == (int) NeonSynthVoice::Source::oscillator;
+    a.shown = naiveValue->load() >= 0.5f && oscillatorPlays;
+    a.ringShown = ringMixValue->load() > 0.0f && oscillatorPlays;   // v1.13.0
+    if (! a.shown && ! a.ringShown)
         return a;   // nothing else matters: comparing equal, it costs no recomputation
+    a.naive = naiveValue->load() >= 0.5f;
+    if (a.ringShown)
+    {
+        a.ringMix = ringMixValue->load() * 0.01f;
+        a.carrierHz = carrierHzNow (lowestHz);
+    }
     a.fundamentalHz = lowestHz;
     a.custom    = customValue->load() >= 0.5f;
     a.waveform  = juce::roundToInt (waveformValue->load());

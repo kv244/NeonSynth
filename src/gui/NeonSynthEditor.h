@@ -84,6 +84,7 @@ private:
     static inline const juce::Identifier viewPropertyId { "view" };
     static inline const juce::Identifier drawPropertyId { "draw" };   // v1.12.0: DRAW in the SHAPE strip
     static inline const juce::Identifier envTabPropertyId { "envelopeTab" };   // 0 = AMP, 1 = FILTER
+    static inline const juce::Identifier sourceTabPropertyId { "sourceTab" };  // v1.13.0: 0 = the source's own knobs, 1 = RING
 
     float scale() const noexcept { return (float) getWidth() / (float) baseWidth; }
 
@@ -91,12 +92,15 @@ private:
     static float openingScale();
 
     // The knob row of the sample strip: Sample's five knobs, Granular's seven (sharing ROOT),
-    // or the five sculpting knobs while Oscillator or Random plays.
-    struct KnobSlot { juce::Slider* knob; juce::Label* readout; const char* name; };
+    // or the five sculpting knobs while Oscillator or Random plays; or (v1.13.0, the RING tab)
+    // the ring modulator's and FM's five controls, whatever the source. A slot holds a knob, or
+    // TRACK's switch.
+    struct KnobSlot { juce::Component* knob; juce::Label* readout; const char* name; };
     enum class StripMode { sample, granular, shape };
 
-    std::vector<KnobSlot> knobRow() { return knobRowFor (stripMode); }
+    std::vector<KnobSlot> knobRow() { return sourceTab == 1 ? ringRow() : knobRowFor (stripMode); }
     std::vector<KnobSlot> knobRowFor (StripMode mode);
+    std::vector<KnobSlot> ringRow();
     std::vector<KnobSlot> allKnobSlots();
 
     /** The knob row spans the SOURCE panel's inner width (x = 32 to 400), shared out evenly. */
@@ -168,6 +172,12 @@ private:
 
     /** 0: the amp envelope's view and knobs, 1: the filter envelope's, in the same places. */
     void setEnvTab (int tab);
+
+    /** v1.13.0: 0: the source's own knob row (SHAPE, SAMPLE or GRAINS), 1: RING's, in the same place. */
+    void setSourceTab (int tab);
+
+    /** v1.13.0: HZ dimmed while TRACK is on, RATIO while it is off, INDEX for Sample and Granular (D4). */
+    void updateRingControls();
 
     /** The Voices parameter: how many voices may play (16 if this build has no such parameter). */
     int voiceCount() const;
@@ -293,6 +303,23 @@ private:
     juce::Label      chopOvertoneReadout, chopCombReadout, noiseReadout, foldDriveReadout, foldMixReadout;
     std::array<std::unique_ptr<SliderAttachment>, 5> shapeKnobAttachments;
     StripMode stripMode = StripMode::shape;   // what the sample strip shows (follows Source)
+
+    // v1.13.0: the ring modulator and FM, on the RING tab of the SOURCE panel's title row.
+    juce::TextButton sourceTabButton { "SHAPE" }, ringTabButton { "RING" };   // the first is named after the strip
+    juce::Slider     ringRatioKnob, ringHzKnob, ringMixKnob, fmIndexKnob;
+    juce::TextButton ringTrackButton { "TRACK" };
+    juce::Label      ringRatioReadout, ringHzReadout, ringTrackReadout, ringMixReadout, fmIndexReadout;
+    std::array<std::unique_ptr<SliderAttachment>, 4> ringKnobAttachments;
+    std::unique_ptr<ButtonAttachment> ringTrackAttachment;
+    std::unique_ptr<juce::ParameterAttachment> ringTrackListener;
+    std::atomic<float>* ringRatioValue = nullptr;
+    std::atomic<float>* ringHzValue = nullptr;
+    std::atomic<float>* ringTrackValue = nullptr;
+    std::atomic<float>* ringMixValue = nullptr;
+    std::atomic<float>* fmIndexValue = nullptr;
+    int sourceTab = 0;   // see setSourceTab()
+    bool fmIndexUsable = true;   // the source plays through the oscillators (Oscillator, Random): FM reaches it
+    bool ringTrackOn = true;     // TRACK, as its listener last reported it
     std::unique_ptr<juce::FileChooser> chooser;
     juce::String fittedFor;      // the sample label's last unshortened text, and the width it was fitted to
     int fittedWidth = -1;
@@ -342,6 +369,8 @@ private:
     std::atomic<float>* waveformValue = nullptr;
     std::atomic<float>* sourceValue = nullptr;
     SpectrumView::AliasSource aliasSourceNow (float lowestHz) const;
+    /** v1.13.0: the carrier's frequency for the SPECTRUM's mark (RATIO x the lowest note, or HZ); 0 with both stages off. */
+    float carrierHzNow (float lowestHz) const;
     CutoffBand cutoffBand;   // as last drawn under the cutoff slider
 
     // Help

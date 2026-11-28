@@ -351,6 +351,18 @@ int main()
             setParameter (processor, "naive", (float) ((b / 125) % 2));
         if (b % 7 == 0)
             setParameter (processor, "harmonics", (float) (1 + (b / 7) % 32));
+        // v1.13.0: the ring modulator and FM switching on and off (gliding in and out), on every
+        // source, with the carrier tracking the pitch (bend, LFO, glide) or fixed.
+        if (b % 65 == 0)
+            setParameter (processor, "ringMix", (float) ((b / 65) % 3) * 50.0f);         // 0 skips the ring
+        if (b % 85 == 0)
+            setParameter (processor, "fmIndex", (float) ((b / 85) % 3) * 5.0f);          // 0 skips FM
+        if (b % 105 == 0)
+            setParameter (processor, "ringRatio", 0.5f + (float) ((b / 105) % 4) * 2.5f); // 0.5 ... 8
+        if (b % 125 == 0)
+            setParameter (processor, "ringTrack", (float) ((b / 125) % 2));
+        if (b % 95 == 0)
+            setParameter (processor, "ringHz", 1.0f + (float) ((b / 95) % 3) * 2499.0f);  // 1, 2500, 4999 Hz
 
         if (b % 45 == 0)
         {

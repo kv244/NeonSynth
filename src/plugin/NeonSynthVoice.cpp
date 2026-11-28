@@ -61,6 +61,7 @@ void NeonSynthVoice::prepare (double newSampleRate, int maxBlockSize)
     oscillator.prepare (newSampleRate);        // CHOP's Overtone glide
     randomOscillator.prepare (newSampleRate);
     sculpt.prepare (newSampleRate);
+    ringFm.prepare (newSampleRate);            // v1.13.0: MIX and INDEX's glides
 
     filter.prepare (newSampleRate);
     cloudBuffer.assign ((size_t) juce::jmax (1, maxBlockSize), 0.0f);   // the granular source renders a block at a time
@@ -103,6 +104,7 @@ void NeonSynthVoice::setParameters (const Params& p) noexcept
     randomOscillator.setNaive (p.naive);
     randomOscillator.setChop (p.chop);
     sculpt.set (p.sculpt);
+    ringFm.set (p.ringFm);                            // v1.13.0
     cutoff.setTargetValue (clampCutoff (p.cutoffHz));
     filterMix.setTargetValue (p.filterOn ? 1.0f : 0.0f);
     resonance.setTargetValue (juce::jlimit (0.0f, 1.0f, p.filterResonance));
@@ -196,6 +198,7 @@ void NeonSynthVoice::startNote (int midiNote, float velocity, juce::SynthesiserS
         modeFade.setCurrentAndTargetValue (1.0f);
         setFilterCoefficients();   // at once, not at the next 16-sample boundary
         filterMix.setCurrentAndTargetValue (filterMix.getTargetValue());
+        ringFm.snapToSettings();   // v1.13.0: MIX and INDEX too
     }
 
     if (hardStopping)
@@ -311,6 +314,7 @@ void NeonSynthVoice::resetSeeds() noexcept
     noteCounter = 0;
     randomOscillator.reseed ((juce::uint32) (voiceIndex + 1) * seedHashA);
     sculpt.reseed ((juce::uint32) (voiceIndex + 1) * seedHashB);
+    ringFm.resetPhase();   // v1.13.0: the carrier starts at phase 0, as on the first render
 
     // v1.11.0: forget the last pitch too, so a repeated render's first notes don't glide.
     hasGlidePitch = false;
@@ -349,6 +353,8 @@ void NeonSynthVoice::renderNextBlock (juce::AudioBuffer<float>& output, int star
     // the note's own: go back to it. Never happens without pitch modulation.
     if (modulation.pitchRatio == nullptr && ! glideActive())   // (v1.11.0: nor a glide)
         settleSampleCopy (1.0f, false);
+
+    beginRingFmBlock();   // v1.13.0: off (MIX and INDEX at 0) it only notes that
 
     const bool steady = ! level.isSmoothing() && ! cutoff.isSmoothing() && ! filterMix.isSmoothing() && ! pan.isSmoothing()
                      && ! resonance.isSmoothing() && ! drive.isSmoothing() && ! modeFade.isSmoothing()
@@ -393,6 +399,7 @@ void NeonSynthVoice::endVoice() noexcept
     if (isVoiceActive())
         clearCurrentNote();
     finishGlide();   // v1.11.0: the next note glides from where this one was going
+    phaseModulating = false;   // v1.13.0: FM starts afresh with the next note
     filter.reset();
     filterEnvelope.reset();
     modeFade.setCurrentAndTargetValue (1.0f);
@@ -402,6 +409,24 @@ void NeonSynthVoice::endVoice() noexcept
     fadingSamplesLeft = 0;
     fadingCopy = false;
     cloud.end();
+}
+
+void NeonSynthVoice::beginRingFmBlock() noexcept
+{
+    ringFmOn = ringFm.isActive();
+
+    // FM starting (again) on the oscillators: their last offset is stale, and the new one
+    // starts from 0 (INDEX glides up from 0), so they forget it.
+    const bool modulating = ringFmOn && ringFm.fmActive() && (source == Source::oscillator || source == Source::random);
+    if (modulating && ! phaseModulating)
+    {
+        oscillator.resetPhaseModulation();
+        randomOscillator.resetPhaseModulation();
+    }
+    phaseModulating = modulating;
+
+    if (ringFmOn)
+        ringFm.beginBlock ((double) frequencyHz / sampleRate);   // the note's own pitch; the loop adds the shared pitch ratio
 }
 
 void NeonSynthVoice::setFilterCoefficients() noexcept
