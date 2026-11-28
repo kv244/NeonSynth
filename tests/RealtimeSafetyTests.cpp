@@ -364,8 +364,8 @@ int main()
         if (b % 95 == 0)
             setParameter (processor, "ringHz", 1.0f + (float) ((b / 95) % 3) * 2499.0f);  // 1, 2500, 4999 Hz
         // v1.13.0: CHARACTER, switched in and out (MIX 0 skips it) and through its six kernel sets.
-        if (b % 95 == 0)
-            setParameter (processor, "characterMix", (float) ((b / 95) % 3) * 50.0f);   // 0, 50, 100 %
+        if (b % 115 == 0)
+            setParameter (processor, "characterMix", (float) ((b / 115) % 3) * 50.0f);  // 0, 50, 100 %
         if (b % 40 == 0)
             setParameter (processor, "characterType", (float) ((b / 40) % 6));
 
