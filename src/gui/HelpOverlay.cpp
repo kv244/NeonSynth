@@ -200,6 +200,10 @@ void HelpOverlay::buildColumns()
         "POS places the cloud in the sample (or drag on the waveform); SCAN moves it, 0 freezes it. SIZE and DENS set grain length and grains per second.",
         "SPRAY scatters the grains around POS; JITTER detunes each one. ROOT works as for Sample." } }, neon::magenta);
 
+    addSection (1, { "RING AND FM (the RING tab; v1.13)", {
+        "A hidden sine carrier: RATIO x the note with TRACK on, or HZ with it off. MIX multiplies any source by it (ring modulation: bells, clangs).",
+        "INDEX swings the Oscillator's or Random's phase with it (FM). MIX 0 and INDEX 0 switch both off; the SPECTRUM marks the carrier." } }, neon::cyan);
+
     addSection (1, { "PLAYING NOTES", {
         "MIDI keyboard in the Standalone: Options > Audio/MIDI Settings, then tick it under MIDI inputs.",
         "No keyboard? Press RUN, or use a virtual keyboard such as VMPK with loopMIDI." } }, neon::cyan);

@@ -172,7 +172,7 @@ The window looks like an old computer monitor: glowing phosphor text and traces 
 
 | Panel | What you do there |
 |---|---|
-| SOURCE | Pick the sound source and waveform. For Sample and Granular, load audio, choose the loop mode, and set the markers on the waveform; for Oscillator and Random, the SHAPE strip and its knobs chop, fold and add noise to the wave. |
+| SOURCE | Pick the sound source and waveform. For Sample and Granular, load audio, choose the loop mode, and set the markers on the waveform; for Oscillator and Random, the SHAPE strip and its knobs chop, fold and add noise to the wave. The **RING** tab in the title row (v1.13.0) swaps the knob row for the ring modulator and FM. |
 | Display | Switch between SCOPE and SPECTRUM to see the mix. |
 | ENVELOPE | Set the shape of each note: drag the points on the graph or turn ATTACK, DECAY, SUSTAIN and RELEASE. The **AMP** tab shapes the level, the **FILTER** tab the filter's own envelope. |
 | FILTER | Switch the filter in with ON, set its CUTOFF and mode, and the RES, DRIVE, ENV and VEL knobs. |
@@ -288,6 +288,18 @@ Play C3 with the filter bypassed, the spectrum showing, and Source set to Oscill
 ### Not in this version
 
 Every voice shares one chop pattern; there are no per-voice patterns. Pattern edits can't be undone, the noise is white only, and the three stages do not apply to Sample or Granular.
+
+### The RING tab: RATIO, HZ, TRACK, MIX and INDEX
+
+The SOURCE panel's title row has two tabs (v1.13.0). The first, named after the strip (SHAPE, SAMPLE or GRAINS), shows the source's own knobs; **RING** shows the ring modulator's and FM's five controls in the same row. Both work from one hidden sine wave per voice, the carrier, which is never heard on its own. Which tab is showing is saved with the session, like the envelope's tab.
+
+- **TRACK** (on by default): the carrier follows each note's pitch, glide, bend, vibrato and the LFO included. Off, every note uses the same carrier, set by HZ. Whichever of RATIO and HZ is not in use is dimmed.
+- **RATIO** (0.5x–8x, default 1x; 2x at the knob's centre): the carrier as a multiple of the note's pitch, with TRACK on. Whole numbers keep the sound harmonic; values in between, such as 1.41x, give bells and clangs.
+- **HZ** (1 Hz–5 kHz, default 440 Hz; every octave the same knob travel): the carrier's frequency with TRACK off.
+- **MIX** (0–100%): ring modulation, on every source. The sound is multiplied by the carrier, so each partial splits into two, at the sum and the difference of its frequency and the carrier's; at 100% only those products are heard. It comes after FOLD and before the envelope and filter. Products above half the sample rate fold back down as aliasing (they are made after the band-limiting), and the SPECTRUM marks them in red for the Oscillator source.
+- **INDEX** (0–10; 3 at the knob's centre): FM depth, for the Oscillator and Random sources (including CUSTOM). The carrier swings the phase the wave is read at, by up to INDEX radians either way, which adds sidebands either side of every harmonic; their levels follow the Bessel functions of INDEX. Sample and Granular ignore it, so it is dimmed for them. INDEX is the same for the whole note (it has no envelope in v1.13).
+
+MIX and INDEX glide over 10 ms, so turning them never clicks. At MIX 0% and INDEX 0 both stages are switched off and the voice sounds exactly as in v1.12. While either is on, the SPECTRUM marks the carrier's frequency with a dashed line.
 
 ## Fourier: hearing the harmonics
 

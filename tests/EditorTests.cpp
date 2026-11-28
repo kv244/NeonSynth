@@ -22,6 +22,11 @@
       - envelope tabs: AMP and FILTER show their own view and knobs (and the layout checks run
         on both), the filter envelope's view and knobs move only their own parameters, and the
         chosen tab survives closing and reopening the editor;
+      - the SOURCE panel's tabs (v1.13.0): the first (named SHAPE, SAMPLE or GRAINS after the
+        strip) shows the source's own knob row, RING the ring modulator's and FM's five controls
+        on every source (the layout checks run on both); HZ dims with TRACK on and RATIO with it
+        off, INDEX for Sample and Granular, with a hint saying why; the tab is kept like the
+        envelope's; the SPECTRUM marks the carrier, and the ring's products above Nyquist in red;
       - SCOPE / SPECTRUM and the help page switch what is shown;
       - the VOICES lights: clicking light N sets Voices to N (one gesture), with its readout;
       - the right-hand column: OUTPUT on top and MODULATION below, each control inside
@@ -230,7 +235,32 @@ namespace
         { "noiseLevel",   { true,  false, false, true  } },
         { "foldDrive",    { true,  false, false, true  } },
         { "foldMix",      { true,  false, false, true  } },
+        { "ringRatio",    { false, false, false, false } },   // v1.13.0: on the RING tab (see ringControls)
+        { "ringHz",       { false, false, false, false } },
+        { "ringTrack",    { false, false, false, false } },
+        { "ringMix",      { false, false, false, false } },
+        { "fmIndex",      { false, false, false, false } },
     };
+
+    // v1.13.0: what the SOURCE panel's RING tab shows, whatever the source.
+    constexpr const char* ringControls[] = { "ringRatio", "ringHz", "ringTrack", "ringMix", "fmIndex" };
+
+    bool isRingControl (const juce::String& id)
+    {
+        for (const auto* c : ringControls)
+            if (id == c)
+                return true;
+        return false;
+    }
+
+    /** Clicks the SOURCE panel's first tab (0) or RING (1). */
+    void showSourceTab (juce::Component& ed, int tab)
+    {
+        if (auto* button = dynamic_cast<juce::Button*> (find (ed, tab == 0 ? "sourceTabButton" : "ringTabButton")))
+            if (! button->getToggleState())
+                button->triggerClick();
+        pump();
+    }
 
     // The ENVELOPE panel's tabs: what each shows (tab 0 = AMP, 1 = FILTER).
     constexpr const char* ampEnvControls[]    = { "adsrView", "attack", "decay", "sustain", "release" };
@@ -596,7 +626,7 @@ int main()
         for (const auto* id : { "stepGrid", "sampleView", "shapeView", "adsrView", "filterAdsrView", "scopeView", "spectrumView",
                                 "scopeButton", "spectrumButton", "ampEnvButton", "filterEnvButton",
                                 "loadButton", "padButton", "helpButton", "helpOverlay", "meter", "lfoView", "bendBar", "wheelBar",
-                                "scanlinesButton", "scanlines" })
+                                "scanlinesButton", "scanlines", "sourceTabButton", "ringTabButton" })
             check (find (ed, id) != nullptr, juce::String ("a component with ID ") + id);
     }
 
@@ -632,11 +662,32 @@ int main()
         check (wrong.isEmpty(), juce::String (sourceNames[source]) + ": the right controls shown and hidden"
                                     + (wrong.isEmpty() ? juce::String() : " (wrong: " + wrong.joinIntoString (", ") + ")"));
 
-        // Both envelope tabs: the filter envelope's knobs sit where the amp envelope's do.
-        for (int tab = 0; tab < 2; ++tab)
+        // v1.13.0: the RING tab shows its five controls instead of the source's own, on every source.
+        showSourceTab (ed, 1);
+        juce::StringArray wrongRing;
+        for (const auto& c : perSource)
+            if (auto* comp = find (ed, c.id); comp == nullptr || showing (*comp, ed) != isRingControl (c.id))
+                if (juce::String (c.id) != "sampleView" && juce::String (c.id) != "shapeView")   // the strip stays
+                    wrongRing.add (c.id);
+        check (wrongRing.isEmpty(), juce::String (sourceNames[source]) + ", RING tab: its five controls shown, the source's knobs hidden"
+                                        + (wrongRing.isEmpty() ? juce::String() : " (wrong: " + wrongRing.joinIntoString (", ") + ")"));
+        if (auto* tab = dynamic_cast<juce::Button*> (find (ed, "sourceTabButton")))
+            check (tab->getButtonText() == (source == 1 ? "SAMPLE" : source == 2 ? "GRAINS" : "SHAPE"),
+                   juce::String (sourceNames[source]) + ": the first tab is named after the strip (" + tab->getButtonText() + ")");
+        if (auto* index = dynamic_cast<juce::Slider*> (find (ed, "fmIndex")))
         {
-            showEnvTab (ed, tab);
-            const auto where = juce::String (sourceNames[source]) + (tab == 0 ? ", AMP tab" : ", FILTER tab");
+            const bool reaches = source == 0 || source == 3;   // D4: FM reaches Oscillator and Random only
+            check ((index->getAlpha() == 1.0f) == reaches && index->getTooltip().contains ("Sample and Granular ignore it") != reaches,
+                   juce::String (sourceNames[source]) + (reaches ? ": INDEX lit" : ": INDEX dimmed, its hint says why"));
+        }
+
+        // Both envelope tabs and both source tabs: the filter envelope's knobs sit where the amp
+        // envelope's do, and RING's where the source's knobs do.
+        for (int tab = 0; tab < 4; ++tab)
+        {
+            showEnvTab (ed, tab % 2);
+            showSourceTab (ed, tab / 2);
+            const auto where = juce::String (sourceNames[source]) + (tab % 2 == 0 ? ", AMP tab" : ", FILTER tab") + (tab / 2 == 0 ? "" : ", RING tab");
 
             // Overlaps among the shown, named controls (the help page covers everything on purpose).
             juce::Array<juce::Component*> shown;
@@ -667,6 +718,57 @@ int main()
                                           + (outside.isEmpty() ? juce::String() : " (" + outside.joinIntoString (", ") + ")"));
         }
         showEnvTab (ed, 0);
+        showSourceTab (ed, 0);
+    }
+
+    //==========================================================================
+    std::printf ("\nThe RING tab: TRACK dims HZ or RATIO, and the SPECTRUM marks the carrier (v1.13.0)\n");
+    {
+        set (processor, "source", 0.0f);
+        showSourceTab (ed, 1);
+        auto* ratio = find (ed, "ringRatio");
+        auto* hz = find (ed, "ringHz");
+        set (processor, "ringTrack", 1.0f);
+        pump();
+        check (ratio != nullptr && hz != nullptr && ratio->getAlpha() == 1.0f && hz->getAlpha() < 1.0f, "TRACK on: RATIO lit, HZ dimmed");
+        set (processor, "ringTrack", 0.0f);
+        pump();
+        check (ratio != nullptr && hz != nullptr && ratio->getAlpha() < 1.0f && hz->getAlpha() == 1.0f, "TRACK off: HZ lit, RATIO dimmed");
+        set (processor, "ringTrack", 1.0f);
+        showSourceTab (ed, 0);
+
+        // The marks themselves (SpectrumView::aliasMarks): a saw at 2 kHz ring-modulated at 1.5x.
+        SpectrumView::AliasSource a;
+        a.ringShown = true;
+        a.ringMix = 1.0f;
+        a.waveform = PolyBlepOscillator::sawtooth;
+        a.fundamentalHz = 2000.0f;
+        a.carrierHz = 3000.0f;
+        const auto marks = SpectrumView::aliasMarks (a, 48000.0);
+        bool right = ! marks.empty();
+        for (const auto& m : marks)
+            right = right && m.harmonic * 2000 + 3000 > 24000 && m.harmonic * 2000 <= 24000
+                          && std::abs (m.hz - SpectrumView::foldedFrequency (m.harmonic * 2000.0 + 3000.0, 48000.0)) < 1.0e-9;
+        check (right && marks.size() == 2, "a 2 kHz saw at RATIO 1.5: the products of harmonics 11 and 12 fold back, and are marked ("
+                                               + juce::String ((int) marks.size()) + " marks)");
+        a.ringMix = 0.0f;
+        check (SpectrumView::aliasMarks (a, 48000.0).empty(), "MIX 0: no products marked");
+
+        auto* spectrumView = dynamic_cast<SpectrumView*> (find (ed, "spectrumView"));
+        if (auto* spectrumButton = dynamic_cast<juce::Button*> (find (ed, "spectrumButton")))
+            spectrumButton->triggerClick();
+        set (processor, "ringTrack", 0.0f);
+        set (processor, "ringHz", 750.0f);
+        set (processor, "ringMix", 50.0f);
+        pump (100);   // a few timer ticks
+        check (spectrumView != nullptr && std::abs (spectrumView->getCarrierHz() - 750.0f) < 0.1f, "TRACK off, MIX 50%: the SPECTRUM marks the carrier at HZ");
+        set (processor, "ringMix", 0.0f);
+        pump (100);
+        check (spectrumView != nullptr && spectrumView->getCarrierHz() == 0.0f, "MIX 0 and INDEX 0: no carrier marked");
+        set (processor, "ringTrack", 1.0f);
+        set (processor, "ringHz", 440.0f);
+        if (auto* scopeButton = dynamic_cast<juce::Button*> (find (ed, "scopeButton")))
+            scopeButton->triggerClick();
     }
 
     //==========================================================================
@@ -711,6 +813,7 @@ int main()
                     for (int source = 0; source < 4; ++source)
                         if (c.shown[source]) { set (processor, "source", (float) source); break; }
             showEnvTab (ed, isFilterEnvControl (ranged->getParameterID()) ? 1 : 0);
+            showSourceTab (ed, isRingControl (ranged->getParameterID()) ? 1 : 0);   // v1.13.0
             if (auto* views = dynamic_cast<juce::Button*> (find (ed, ranged->getParameterID() == "harmonics" ? "harmonicsButton" : "scopeButton")))
                 views->setToggleState (true, juce::sendNotificationSync);   // v1.12.0: HARMONICS lives in its own view
 
@@ -728,6 +831,7 @@ int main()
             set (processor, id, before);
         }
         showEnvTab (ed, 0);
+        showSourceTab (ed, 0);
     }
 
     //==========================================================================
@@ -750,7 +854,7 @@ int main()
         check (combo->getSelectedItemIndex() == 0, juce::String (id) + ": the box follows the parameter");
         set (processor, id, before);
     }
-    for (const auto* id : { "filterEnabled", "seqOn", "seqSync", "lfoSync" })
+    for (const auto* id : { "filterEnabled", "seqOn", "seqSync", "lfoSync", "ringTrack" })
     {
         auto* button = dynamic_cast<juce::Button*> (find (ed, id));
         if (button == nullptr) { check (false, juce::String (id) + " is a button"); continue; }
@@ -1587,9 +1691,10 @@ int main()
     harmonicsTests::run (ed, processor, gestures, mouse);   // v1.12.0: the HARMONICS view and the aliasing marks
 
     //==========================================================================
-    std::printf ("\nThe envelope tab and SCANLINES are kept with the plugin's state\n");
+    std::printf ("\nThe envelope tab, the SOURCE tab and SCANLINES are kept with the plugin's state\n");
     {
         showEnvTab (ed, 1);
+        showSourceTab (ed, 1);   // v1.13.0
         if (auto* scanlinesButton = dynamic_cast<juce::Button*> (find (ed, "scanlinesButton")))
             scanlinesButton->triggerClick();   // off
         pump();   // a click arrives as a message
@@ -1604,8 +1709,15 @@ int main()
                "a reopened editor shows the FILTER tab it was closed on");
         auto* overlay = editor != nullptr ? find (*editor, "scanlines") : nullptr;
         check (overlay != nullptr && ! overlay->isVisible(), "and with the scanlines off, as it was closed");
+        auto* ringTab = editor != nullptr ? dynamic_cast<juce::Button*> (find (*editor, "ringTabButton")) : nullptr;
+        check (editor != nullptr && ringTab != nullptr && ringTab->getToggleState()
+                   && allShowing (*editor, ringControls, std::size (ringControls), true),
+               "and on the RING tab it was closed on (v1.13.0)");
         if (editor != nullptr)
+        {
             showEnvTab (*editor, 0);
+            showSourceTab (*editor, 0);
+        }
     }
 
     //==========================================================================

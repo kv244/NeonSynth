@@ -39,8 +39,44 @@
     Both switch at the next cycle boundary, like a waveform change. With both
     off, every sample is computed exactly as in v1.11.1.
 
+    v1.13.0, phase modulation: nextSample() with a PhaseModulation reads the wave at
+    phase t + offset (FM, see RingFm.h). The band-limiting sees the effective phase step,
+    the oscillator's own step plus the change in offset, so BLEP edges, BLAMP corners and
+    CHOP's edges stay smoothed as the read point speeds up, slows down or runs backwards.
+    The phase itself, and with it every cycle-boundary switch, still advances at the
+    note's pitch. Without one, every sample is computed exactly as in v1.12.0.
+
     Audio thread only; no allocation.
 */
+
+/**
+    The oscillators' phase-modulation input (v1.13.0), in cycles, built by the voice each sample.
+
+    It is a sum: FM (RingFm.h) is the only term in v1.13; v1.14's feedback stage adds its own
+    offset to `offset` and its own bound to `maxSlope`, and the oscillators need no change.
+*/
+struct PhaseModulation
+{
+    float offset = 0.0f;     ///< added to the phase the wave is read at, in cycles
+    float maxSlope = 0.0f;   ///< the most `offset` can change in one sample (cycles): CUSTOM's table choice allows for it
+
+    /** The smallest effective step the residuals are given: keeps 1 / step finite while the read point stands still. */
+    static constexpr float minEffectiveStep = 1.0e-6f;
+
+    /** phase + offset, wrapped into 0..1. */
+    static float readPhase (float phase, float offset) noexcept
+    {
+        float p = phase + offset;
+        p -= std::floor (p);
+        return p < 1.0f ? p : 0.0f;   // a tiny negative p rounds up to 1 after the floor
+    }
+
+    /** The step the residuals see: |own step + change in offset|, kept within the residuals' range. */
+    static float effectiveStep (float dt, float offset, float lastOffset) noexcept
+    {
+        return juce::jlimit (minEffectiveStep, Blep4::maxPhaseStep, std::abs (dt + (offset - lastOffset)));
+    }
+};
 
 /**
     The oscillator for the four waveforms.
@@ -136,14 +172,46 @@ public:
         return nextSampleWithStep (juce::jmin (baseInc * pitchRatio, Blep4::maxPhaseStep));
     }
 
-private:
-    float nextSampleWithStep (float dt) noexcept
+    /** v1.13.0: one sample at the note's own pitch, read at the phase offset `pm` gives (FM). */
+    float nextSample (PhaseModulation pm) noexcept   { return nextModulatedSample (phaseInc, pm); }
+
+    /** v1.13.0: one sample with the pitch multiplied by `pitchRatio`, read at the phase offset `pm` gives. */
+    float nextSample (float pitchRatio, PhaseModulation pm) noexcept
     {
-        const float t  = phase;
+        return nextModulatedSample (juce::jmin (baseInc * pitchRatio, Blep4::maxPhaseStep), pm);
+    }
+
+    /** v1.13.0: forget the last offset, before phase modulation starts again (it starts from 0). */
+    void resetPhaseModulation() noexcept   { lastOffset = 0.0f; }
+
+private:
+    float nextSampleWithStep (float dt) noexcept   { return renderAt (phase, dt, dt, dt); }
+
+    /**
+        v1.13.0: the wave at phase + offset. The residuals and CHOP see the effective step, CUSTOM
+        chooses its table for the fastest the read point can move (the oscillator's step plus the
+        offset's largest change: harmonics above Nyquist at that speed would alias at its peaks),
+        and the phase advances by the oscillator's own step.
+    */
+    float nextModulatedSample (float dt, PhaseModulation pm) noexcept
+    {
+        const float t = PhaseModulation::readPhase (phase, pm.offset);
+        const float step = PhaseModulation::effectiveStep (dt, pm.offset, lastOffset);
+        lastOffset = pm.offset;
+        return renderAt (t, step, dt + pm.maxSlope, dt);
+    }
+
+    /**
+        One sample of the wave at phase t with phase step dt (what the residuals and CHOP see),
+        CUSTOM's table chosen for tableDt, then the phase advanced by advanceDt. Unmodulated,
+        all three steps are the same and t is the phase: v1.12.0's arithmetic.
+    */
+    float renderAt (float t, float dt, float tableDt, float advanceDt) noexcept
+    {
         if (custom && wavetables != nullptr)   // v1.12.0; with both off, what follows is v1.11.1's
-            return nextCustomSample (t, dt);
+            return nextCustomSample (t, dt, tableDt, advanceDt);
         if (naive)
-            return nextNaiveSample (t, dt);
+            return nextNaiveSample (t, dt, advanceDt);
 
         float value;
         switch (waveform)
@@ -173,7 +241,7 @@ private:
         value = chop.apply (value, t, dt, [this] (int segment) noexcept { return valueAtSegment (segment); });
         const float out = waveform == sine ? treble.bypass (value) : treble.process (value);
 
-        advancePhase (dt);
+        advancePhase (advanceDt);
         return out;
     }
 
@@ -196,11 +264,11 @@ private:
     }
 
     /** NAIVE (v1.12.0): the textbook wave, hard CHOP edges, no treble compensation. */
-    float nextNaiveSample (float t, float dt) noexcept
+    float nextNaiveSample (float t, float dt, float advanceDt) noexcept
     {
         const float value = chop.apply (textbookValue (t), t, dt, [this] (int segment) noexcept { return valueAtSegment (segment); });
         const float out = treble.bypass (value);   // keeps its history, for a switch back
-        advancePhase (dt);
+        advancePhase (advanceDt);
         return out;
     }
 
@@ -219,13 +287,14 @@ private:
     /**
         CUSTOM (v1.12.0): the table for this step, crossfading when it changes, plus the
         offset left by a new spectrum. CHOP and the rest follow as for any wave; no treble
-        compensation (the tables are exact).
+        compensation (the tables are exact). The table is chosen for tableDt and CHOP's edges
+        smoothed for dt (the same step unless FM moves the read point, v1.13.0).
     */
-    float nextCustomSample (float t, float dt) noexcept
+    float nextCustomSample (float t, float dt, float tableDt, float advanceDt) noexcept
     {
         // Almost always the same table as the sample before, with nothing fading: one read.
-        float value = customSteady && dt == limitStep ? WavetableSet::readTable (playingTable, t)
-                                                      : nextMovingCustomValue (t, dt);
+        float value = customSteady && tableDt == limitStep ? WavetableSet::readTable (playingTable, t)
+                                                           : nextMovingCustomValue (t, tableDt);
         lastCustomValue = value;
         lastPhase = t;
 
@@ -234,7 +303,7 @@ private:
             return tableValue ((float) segment / (float) chop.getSegments());   // the table is continuous: its own value
         });
         const float out = treble.bypass (value);   // keeps its history, for a switch back to a waveform
-        advancePhase (dt);
+        advancePhase (advanceDt);
         return out;
     }
 
@@ -366,6 +435,8 @@ private:
     float lastCustomValue = 0.0f, lastPhase = 0.0f;     // the last custom sample (before CHOP) and its phase
     float spectrumOffset = 0.0f, spectrumOffsetStart = 0.0f;
     int   spectrumSamplesLeft = 0, spectrumFadeSamples = 1;
+
+    float lastOffset = 0.0f;   // v1.13.0: the phase-modulation offset of the last modulated sample
 };
 
 /**
@@ -444,19 +515,57 @@ public:
         return nextSampleWithStep (juce::jmin (baseInc * pitchRatio, Blep4::maxPhaseStep));
     }
 
+    /** v1.13.0: one sample at the note's own pitch, read at the phase offset `pm` gives (FM). */
+    float nextSample (PhaseModulation pm) noexcept   { return nextModulatedSample (phaseInc, pm); }
+
+    /** v1.13.0: one sample with the pitch multiplied by `pitchRatio`, read at the phase offset `pm` gives. */
+    float nextSample (float pitchRatio, PhaseModulation pm) noexcept
+    {
+        return nextModulatedSample (juce::jmin (baseInc * pitchRatio, Blep4::maxPhaseStep), pm);
+    }
+
+    /** v1.13.0: forget the last offset, before phase modulation starts again (it starts from 0). */
+    void resetPhaseModulation() noexcept   { lastOffset = 0.0f; }
+
     /** The 16 levels of the current cycle (tests and visualisers). */
     const std::array<float, numSteps>& getLevels() const noexcept   { return levels; }
 
 private:
-    float nextSampleWithStep (float phaseStep) noexcept
+    float nextSampleWithStep (float phaseStep) noexcept   { return renderAt<false> (phase, phaseStep, phaseStep); }
+
+    /**
+        v1.13.0: the wave read at phase + offset, its step edges smoothed for the effective step.
+        The playhead (which level is re-rolled, the cycle boundary) still moves at the note's
+        pitch. A read point far from it can meet the level being re-rolled, which then changes
+        without a residual: at the deviations that reach that far the spectrum is broad anyway.
+    */
+    float nextModulatedSample (float phaseStep, PhaseModulation pm) noexcept
     {
-        const float s     = phase * (float) numSteps;
+        const float p = PhaseModulation::readPhase (phase, pm.offset);
+        const float step = PhaseModulation::effectiveStep (phaseStep, pm.offset, lastOffset);
+        lastOffset = pm.offset;
+        return renderAt<true> (p, step, phaseStep);
+    }
+
+    /** The wave at read phase `readAt` with step `readStep`, then the phase advanced by phaseStep (all one, unmodulated). */
+    template <bool modulated>
+    float renderAt (float readAt, float readStep, float phaseStep) noexcept
+    {
+        const float s     = readAt * (float) numSteps;
         const int   step  = juce::jmin ((int) s, numSteps - 1);
         const float local = s - (float) step;                                 // 0..1 within the step
-        const float dt    = juce::jmin (phaseStep * (float) numSteps, 0.5f);  // phase step within a step; capped
+        const float dt    = juce::jmin (readStep * (float) numSteps, 0.5f);   // phase step within a step; capped
 
-        if (step != lastStep)
+        if constexpr (modulated)
+        {
+            const int playhead = juce::jmin ((int) (phase * (float) numSteps), numSteps - 1);
+            if (playhead != lastStep)
+                advanceTo (playhead);
+        }
+        else if (step != lastStep)
+        {
             advanceTo (step);
+        }
 
         const float current = levels[(size_t) step];
         float value = current;
@@ -473,7 +582,7 @@ private:
 
         // CHOP: with Comb = 1 its edges are Random's own step edges, where the wave's value
         // is the midpoint of the two levels; with a higher Comb the extra edges fall inside a step.
-        value = chop.apply (value, phase, phaseStep, [this] (int segment) noexcept
+        value = chop.apply (value, readAt, readStep, [this] (int segment) noexcept
         {
             const int comb = chop.getSegments() / numSteps;
             const int k = segment / comb;
@@ -520,4 +629,5 @@ private:
     float baseInc = 0.0f;   // hz / sampleRate before the clamp: what a pitch ratio multiplies
     int   lastStep = 0, stepsSinceReroll = 0;
     bool  naive = false, pendingNaive = false;   // v1.12.0
+    float lastOffset = 0.0f;                     // v1.13.0: the phase-modulation offset of the last modulated sample
 };

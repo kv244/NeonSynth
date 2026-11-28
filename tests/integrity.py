@@ -120,6 +120,11 @@ PARAMETER_TERMS = {
     "seqLength":     [r"\bLENGTH\b"],
     "seqKey":        [r"\bKEY\b"],
     "seqScale":      [r"\bSCALE\b"],
+    "ringRatio":     [r"\bRATIO\b"],          # v1.13.0, the SOURCE panel's RING tab
+    "ringHz":        [r"\bHZ\b"],
+    "ringTrack":     [r"\bTRACK\b"],
+    "ringMix":       [r"\bMIX\b"],
+    "fmIndex":       [r"\bINDEX\b"],
 }
 
 # ---------------------------------------------------------------------------------------------

@@ -12,6 +12,7 @@
 #include "dsp/CytomicSvf.h"
 #include "dsp/Modulation.h"
 #include "dsp/Wavetable.h"
+#include "dsp/RingFm.h"
 #include "sequencer/StepSequencer.h"
 
 class NeonSynthSound : public juce::SynthesiserSound
@@ -120,6 +121,10 @@ public:
         bool  custom = false;                     // CUSTOM: the wavetable wave instead of `waveform`
         int   harmonics = HarmonicSpectrum::numHarmonics;   // CUSTOM: how many of the 32 play
         const WavetableSet* wavetables = nullptr; // CUSTOM: this block's tables (FourierState::acquireForAudio)
+
+        // v1.13.0: the ring modulator (every source) and FM (Oscillator and Random). MIX 0 and
+        // INDEX 0 skip both: the voice then runs v1.12's code.
+        RingFmSettings ringFm;
     };
 
     /** What the editor's visualisers need to know about this voice. */
@@ -466,12 +471,52 @@ private:
     /** The current note's sound source, one sample; index is its position in the processor's block. */
     float nextSourceSample (bool cloudSounds, int index) noexcept
     {
+        if (ringFmOn)
+            return nextRingFmSourceSample (cloudSounds, index);   // v1.13.0; off, what follows is v1.12's
         if (! isPitchModulated())
             return sourceSample<false> (cloudSounds, 1.0f, index);   // v1.8.0's path, operation for operation
         const float ratio = pitchRatioAt (index, 0);
         advanceGlide();   // v1.11.0: one sample on (nothing happens unless a glide is moving)
         return sourceSample<true> (cloudSounds, ratio, index);
     }
+
+    /**
+        v1.13.0: nextSourceSample() with the ring modulator or FM on. The carrier takes one step
+        (at the shared pitch with TRACK on), FM reads the oscillators at its phase offset, and
+        the ring multiplies whatever the source played, after FOLD and before the envelope.
+        Each stage runs only while it is on or gliding off; INDEX glides whatever the source,
+        so it always comes to rest.
+    */
+    float nextRingFmSourceSample (bool cloudSounds, int index) noexcept
+    {
+        const bool pitched = isPitchModulated();
+        const float ratio = pitched ? pitchRatioAt (index, 0) : 1.0f;
+        if (pitched)
+            advanceGlide();
+        const float c = pitched && ringFm.tracksPitch() ? ringFm.next (ratio) : ringFm.next();
+
+        PhaseModulation pm;
+        bool phaseModulated = false;
+        if (ringFm.fmActive())
+        {
+            const float indexNow = ringFm.nextIndex();   // glides whatever the source plays
+            if (source == Source::oscillator || source == Source::random)   // D4: FM by phase, these two only
+            {
+                pm.offset   = RingFmCarrier::phaseOffset (c, indexNow);   // (v1.14's feedback adds its terms here)
+                pm.maxSlope = ringFm.phaseOffsetSlope (indexNow);
+                phaseModulated = true;
+            }
+        }
+
+        const float out = phaseModulated ? (pitched ? sourceSample<true, true> (cloudSounds, ratio, index, pm)
+                                                    : sourceSample<false, true> (cloudSounds, ratio, index, pm))
+                                         : (pitched ? sourceSample<true> (cloudSounds, ratio, index)
+                                                    : sourceSample<false> (cloudSounds, ratio, index));
+        return ringFm.ringActive() ? ringFm.ring (out, c) : out;
+    }
+
+    /** v1.13.0, once per block: whether the ring modulator or FM runs, and the carrier's step. */
+    void beginRingFmBlock() noexcept;
 
     //==============================================================================
     // GLIDE (v1.11.0). The pitch is kept as the note the source started on (glideBaseNote,
@@ -519,9 +564,10 @@ private:
         glideRatio = glideOctaves == 0.0f ? 1.0f : std::exp2 (glideOctaves);
     }
 
-    /** One sample of the source: at the note's own pitch, or (pitched) times `ratio`. */
-    template <bool pitched>
-    float sourceSample (bool cloudSounds, float ratio, int index) noexcept
+    /** One sample of the source: at the note's own pitch, or (pitched) times `ratio`; phaseModulated
+        (v1.13.0, Oscillator and Random only) reads the oscillator at the offset `pm` gives. */
+    template <bool pitched, bool phaseModulated = false>
+    float sourceSample (bool cloudSounds, float ratio, int index, PhaseModulation pm = {}) noexcept
     {
         if constexpr (pitched)
         {
@@ -531,10 +577,15 @@ private:
             sampleNoteFresh = false;
         }
 
-        float out = source == Source::oscillator ? sculpt.process (pitched ? oscillator.nextSample (ratio) : oscillator.nextSample())    // CHOP is inside the oscillators;
-                  : source == Source::sample     ? readSample<pitched> (ratio)
-                  : source == Source::random     ? sculpt.process (pitched ? randomOscillator.nextSample (ratio) : randomOscillator.nextSample())   // Noise and Fold follow it
-                                                 : 0.0f;
+        float out;
+        if constexpr (phaseModulated)
+            out = source == Source::oscillator ? sculpt.process (pitched ? oscillator.nextSample (ratio, pm) : oscillator.nextSample (pm))
+                : sculpt.process (pitched ? randomOscillator.nextSample (ratio, pm) : randomOscillator.nextSample (pm));   // Random
+        else
+            out = source == Source::oscillator ? sculpt.process (pitched ? oscillator.nextSample (ratio) : oscillator.nextSample())    // CHOP is inside the oscillators;
+                : source == Source::sample     ? readSample<pitched> (ratio)
+                : source == Source::random     ? sculpt.process (pitched ? randomOscillator.nextSample (ratio) : randomOscillator.nextSample())   // Noise and Fold follow it
+                                               : 0.0f;
 
         if (cloudSounds)
         {
@@ -584,6 +635,9 @@ private:
     PolyBlepOscillator oscillator;
     RandomStepOscillator randomOscillator;   // the Random source
     Sculpt sculpt;                           // Noise and Fold, after CHOP
+    RingFmCarrier ringFm;                    // v1.13.0: the ring modulator and FM's carrier
+    bool ringFmOn = false;                   // this block: either stage on or gliding (see beginRingFmBlock())
+    bool phaseModulating = false;            // the last block ran FM on the oscillators
 
     // Sample source
     const SampleData* blockSample = nullptr;   // this block's sample, from setParameters()

@@ -92,7 +92,7 @@ std::vector<SpectrumView::AliasMark> SpectrumView::aliasMarks (const AliasSource
 {
     std::vector<AliasMark> marks;
     const double f0 = source.fundamentalHz, nyquist = 0.5 * sampleRate;
-    if (! source.shown || f0 <= 0.0 || sampleRate <= 0.0)
+    if ((! source.shown && ! source.ringShown) || f0 <= 0.0 || sampleRate <= 0.0)
         return marks;
 
     // The level of harmonic k in the wave's series (0 if the wave has none).
@@ -117,12 +117,29 @@ std::vector<SpectrumView::AliasMark> SpectrumView::aliasMarks (const AliasSource
     if (loudest <= 0.0)     // nothing below Nyquist (or all of it at 0): compare with the loudest overall
         for (int k = 1; k <= lastK; ++k)
             loudest = juce::jmax (loudest, levelOf (k));
-    if (loudest <= 0.0)
-        return marks;
+    if (source.shown && loudest > 0.0)
+        for (int k = 1; k <= lastK && (int) marks.size() < maxAliasMarks; ++k)
+            if (const double level = levelOf (k); k * f0 > nyquist && level > 0.0)
+                marks.push_back ({ k, foldedFrequency (k * f0, sampleRate), (float) (level / loudest) });
 
-    for (int k = 1; k <= lastK && (int) marks.size() < maxAliasMarks; ++k)
-        if (const double level = levelOf (k); k * f0 > nyquist && level > 0.0)
-            marks.push_back ({ k, foldedFrequency (k * f0, sampleRate), (float) (level / loudest) });
+    // v1.13.0: the ring's upper products. A sine (no harmonics above the first in levelOf's
+    // series) still has its fundamental to multiply.
+    const double fc = source.carrierHz, mix = juce::jlimit (0.0, 1.0, (double) source.ringMix);
+    if (source.ringShown && fc > 0.0 && mix > 0.0)
+    {
+        const auto playedLevel = [&] (int k) { return (! source.custom && source.waveform == PolyBlepOscillator::sine) ? (k == 1 ? 1.0 : 0.0) : levelOf (k); };
+        double loudestPlayed = 0.0;
+        for (int k = 1; k <= lastK && k * f0 <= nyquist; ++k)
+            loudestPlayed = juce::jmax (loudestPlayed, playedLevel (k));
+        const double heard = loudestPlayed * juce::jmax (1.0 - mix, 0.5 * mix);   // the loudest partial after the ring
+        for (int k = 1; k <= lastK && (int) marks.size() < maxAliasMarks && heard > 0.0; ++k)
+        {
+            if (! source.naive && k * f0 > nyquist)
+                break;   // band-limited: the wave has no harmonics up there
+            if (const double level = playedLevel (k); level > 0.0 && k * f0 + fc > nyquist)
+                marks.push_back ({ k, foldedFrequency (k * f0 + fc, sampleRate), (float) juce::jmin (1.0, 0.5 * mix * level / heard) });
+        }
+    }
     return marks;
 }
 
@@ -196,6 +213,7 @@ void SpectrumView::paint (juce::Graphics& g)
     neon::strokeGlow (g, outline, neon::cyan, 1.1f);
 
     paintAliasMarks (g, area);
+    paintCarrier (g, area);
 
     // Filter response, from the same coefficients as the voices' filter
     const float fc = juce::jlimit (20.0f, 0.45f * (float) sampleRate, cutoffHz);
@@ -273,9 +291,34 @@ void SpectrumView::paintAliasMarks (juce::Graphics& g, juce::Rectangle<float> ar
         drawn = true;
     }
     if (drawn)
-        neon::crt::drawGlowText (g, "red: harmonics folded back from above Nyquist",
+        neon::crt::drawGlowText (g, aliasSource.ringShown && ! aliasSource.shown ? "red: ring products folded back from above Nyquist"
+                                                                                 : "red: harmonics folded back from above Nyquist",
                                  juce::Rectangle<float> (area.getX() + 40.0f, area.getY() + 16.0f, area.getWidth() - 44.0f, 14.0f),   // under the filter's 0 dB line and label
                                  neon::red, neon::font (12.0f), juce::Justification::left, 0.3f);
+}
+
+void SpectrumView::setCarrierHz (float hz)
+{
+    if (hz == carrierHz)
+        return;
+    carrierHz = hz;
+    repaint();
+}
+
+void SpectrumView::paintCarrier (juce::Graphics& g, juce::Rectangle<float> area) const
+{
+    if (carrierHz < minHz || carrierHz > maxHz())
+        return;
+    const float x = std::round (xFor (area, carrierHz)) + 0.5f;
+    constexpr float dash = 4.0f;   // a dashed line, so it never reads as a peak of the analyser
+    const auto colour = neon::phosphorOf (neon::cyan);
+    g.setColour (colour.withAlpha (0.55f));
+    for (float y = area.getBottom(); y > area.getY() + 16.0f; y -= 2.0f * dash)
+        g.fillRect (juce::Rectangle<float> (x - 0.5f, juce::jmax (area.getY() + 16.0f, y - dash), 1.0f, juce::jmin (dash, y - area.getY() - 16.0f)));
+    const bool labelLeft = x > area.getRight() - 120.0f;
+    neon::crt::drawGlowText (g, "carrier " + neon::formatHz (carrierHz),
+                             juce::Rectangle<float> (labelLeft ? x - 124.0f : x + 4.0f, area.getBottom() - 30.0f, 120.0f, 14.0f),
+                             colour, neon::font (12.0f), labelLeft ? juce::Justification::right : juce::Justification::left, 0.3f);
 }
 
 juce::Rectangle<float> SpectrumView::plotArea() const
