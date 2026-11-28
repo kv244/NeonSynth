@@ -113,6 +113,30 @@ def plugin_path(vst: str) -> str:
     return str(inner if sys.platform == "win32" and inner.is_file() else path)
 
 
+def snapshot(plugin) -> tuple:
+    return tuple(parameter.raw_value for parameter in plugin.parameters.values())
+
+
+def set_program(plugin, name: str) -> None:
+    """Chooses a factory preset and waits until it has loaded. A program change from a thread that
+    is not the message thread (pedalboard's) is applied asynchronously on the message thread
+    (PresetManager::requestFactory), so rendering straight after it may start from the old sound
+    (found 29 Nov 2026: random presets differed from sample 0). Waits until the parameters have
+    changed and then held still for two polls, at most 3 s."""
+    import time
+    before = snapshot(plugin)
+    plugin.program = name
+    previous, steady = None, 0
+    for _ in range(60):
+        time.sleep(0.05)
+        now = snapshot(plugin)
+        steady = steady + 1 if now == previous and now != before else 0
+        if steady >= 2:
+            return
+        previous = now
+    raise RuntimeError(f"preset {name!r} did not finish loading within 3 s")
+
+
 def render(vst: str, out: str) -> None:
     import pedalboard
     probe = pedalboard.load_plugin(vst)
@@ -131,7 +155,11 @@ def render(vst: str, out: str) -> None:
     names = list(program.valid_values) if program is not None else []
     for name in names:
         plugin = pedalboard.load_plugin(vst)
-        plugin.program = name
+        if name == names[0]:
+            # A fresh instance already reports program 0, and choosing it again does nothing (known
+            # since v1.11.0), so another program is chosen first.
+            set_program(plugin, names[1])
+        set_program(plugin, name)
         sequenced = bool(getattr(plugin, "sequencer_on", False))
         events, seconds = (HELD, 3.4) if sequenced else (CHORD, 3.4)
         results["preset: " + name] = plugin.process(notes(*events), seconds, SR, buffer_size=512, reset=True)
