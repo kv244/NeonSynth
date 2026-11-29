@@ -206,6 +206,14 @@ writing, for one) shows as uncovered here.
 | 16 voices on the granular source, 32 grains each (200 grains/s of 250 ms: the worst case) | 6.2% |
 | Sequencer at 1/32, 240 BPM, plus an 8-note chord every 250 ms | 1.3% |
 
+v1.13.0's stages, measured with RenderBenchmark on the Linux build machine (2 cores, another build running, so read them against `sculpt 16` and `saw 16` from the same run: 3.4% and 1.1% there), until they are measured on the development machine:
+
+| Load (v1.13.0) | CPU, Linux |
+|---|---|
+| 16 sawtooth voices, RING at RATIO 1.41, MIX 100% (`ring 16`) | 1.7% |
+| 16 sawtooth voices, FM at INDEX 3 (`fm 16`) | 1.8% |
+| 16 voices with CHARACTER Analog Warmth at MIX 100% (`volterra 16`; the stage runs once, for the sum) | 2.6% |
+
 The grain loop has three versions of the same arithmetic, picked at run time: AVX2 (8 samples per step, when the CPU has it), SSE2 (4 per step, every x86-64 CPU) and scalar. They render bit-identical audio, so a session sounds the same on every machine; `GranularTests` checks this. Per grain and output sample on the development machine (Core Ultra 9 185H): scalar 4.7 ns, SSE2 2.3 ns, AVX2 2.2 ns. The loop is bound by its four reads per sample, which is why the wider AVX2 registers gain little.
 
 AVX2 can read those samples with the gather instruction or with scalar loads; both render bit-identical audio. `RenderBenchmark --grains [rounds]` (v1.11.1) times the two granular loads once per loop (AVX2 with gather, AVX2 with scalar loads, SSE2, scalar), taking turns `rounds` times (default 3) and keeping each loop's fastest round, so a busy moment on the machine does not decide it. On the development machine gather was about 6% faster, so it stays the default (`NEONSYNTH_GRAINS_AVX2_GATHER` in `GrainCloud.h`); run it on your own CPU before proposing a change:

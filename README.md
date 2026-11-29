@@ -32,6 +32,10 @@ and a final pitch bend. [`docs/demo/make_demo.py`](docs/demo/make_demo.py) rende
   wave into white noise, and FOLD folds it back on itself.
 - **Fourier**: build a wave from up to 32 harmonics (and hear it BUILD one harmonic at a time), draw one
   cycle and hear its harmonics, and switch band-limiting off (NAIVE) to hear and see aliasing.
+- **Sidebands and memory**: a ring modulator that splits every harmonic into a pair (bells and metal at
+  ratios between the whole numbers), FM from the same carrier with sidebands that follow the Bessel
+  functions exactly, and CHARACTER, a Volterra stage with memory (six kernel sets) that colours loud and
+  soft, low and high differently. CHOP's 16 steps can each be drawn to their own depth.
 - **Envelope, filter and output**: an ADSR you can drag on its own graph; a state-variable filter with four
   modes, resonance up to self-oscillation, drive, its own envelope and velocity; up to 16 voices panned by
   pitch (click the voice lights for fewer, down to mono), and a soft clipper that keeps the output under −1 dBFS.
@@ -42,19 +46,19 @@ and a final pitch bend. [`docs/demo/make_demo.py`](docs/demo/make_demo.py) rende
   to its next note in every source, and LEGATO joins overlapping keys in mono without a new attack.
 - **16-step sequencer**: sample-accurate, synced to the DAW or its own tempo, with swing, gate and three
   keyboard modes; a LENGTH of 1 to 16 steps, TIE and SLD (303-style slides) on every step, velocity as the
-  accent, a KEY and SCALE lock with 13 scales, ENTER to fill steps from your keyboard, pattern TOOLS
+  accent, a KEY and SCALE lock with 13 scales (choosing one fills the steps with it), ENTER to fill steps from your keyboard, pattern TOOLS
   (shift, octave, reverse, randomise in the scale, clear) and 32 levels of UNDO.
-- **Presets**: a preset bar with 24 factory presets in seven categories (also the DAW's program list), and
+- **Presets**: a preset bar with 36 factory presets in seven categories (also the DAW's program list), and
   SAVE for your own, as `.neonpreset` files you can send to someone.
 - **You see what you hear**: oscilloscope, spectrum with the filter curve (and NAIVE's folded harmonics in red), the harmonics as bars, envelope with a dot per voice,
-  the LFO's shape and position, the bend and mod-wheel positions, voice lights and a stereo meter, in a window that scales from 75% to 150%. It looks like an old
+  the LFO's shape and position, the bend and mod-wheel positions, voice lights showing each voice's note and a stereo meter, a hint on every control, in a window that scales from 75% to 150%. It looks like an old
   phosphor monitor: glowing traces with a short afterglow, a bezel, and scanlines you can switch off.
-- **Sessions keep everything**: the sample, the sequencer pattern, the CHOP pattern and a custom wave are saved with the
+- **Sessions keep everything**: the sample, the sequencer pattern, CHOP's drawn depths and a custom wave are saved with the
   DAW project, along with the preset it came from, and every parameter can be automated.
 
 ## How the sound is made
 
-![NeonSynth's signal path: MIDI and the step sequencer feed up to 16 voices; each voice runs its source (the Oscillator band-limited, or from CUSTOM's 32 harmonic tables; CHOP, Noise and Fold for Oscillator and Random), velocity and the amp envelope, drive and the filter, and a pitch-based pan; the voices are summed, then tremolo, output gain and a soft clipper. A shared modulation stage (LFO, pitch bend, mod-wheel vibrato) moves the pitch, the cutoff and the level.](docs/images/fig10-signal-path.png)
+![NeonSynth's signal path: MIDI (with HOLD) and the step sequencer feed up to 16 voices; each voice runs its source (the Oscillator band-limited, or from CUSTOM's 32 harmonic tables, and phase-modulated by FM on Oscillator and Random; CHOP, Noise and Fold for Oscillator and Random), the ring modulator, velocity and the amp envelope, drive and the filter, and a pitch-based pan; the voices are summed, then CHARACTER (a Volterra stage), tremolo, output gain and a soft clipper. A shared modulation stage (LFO, pitch bend, mod-wheel vibrato, with each voice's GLIDE) moves the pitch, the cutoff and the level.](docs/images/fig10-signal-path.png)
 
 The **[user manual](docs/NeonSynth-User-Manual.md)** explains every control, with listening exercises,
 sound-design starting points, troubleshooting and a tour of the C++ source. Each release also carries it
@@ -66,7 +70,7 @@ programmers that connects each control to its mathematics, its code and its test
 laboratories; and the **[Mathematical Compendium](docs/theory/Mathematical-Compendium.tex)** (LaTeX,
 [PDF](docs/theory/Mathematical-Compendium-v1.12.0.pdf)), the derivations: band-limited edges, the
 zero-delay-feedback filter and its self-oscillation limiter, anti-aliased drive, granular synthesis,
-resampling, modulation, glide and the sequencer's clock, Fourier series and wavetables. Both are checked against the release they name, like the manual; an edition holds for every patch release of its version (the v1.12.0 editions hold for every v1.12.x).
+resampling, modulation, glide and the sequencer's clock, Fourier series and wavetables, ring modulation, FM and Volterra series. Both are checked against the release they name, like the manual; an edition holds for every patch release of its version (the v1.13.0 editions hold for every v1.13.x).
 
 ## Installation
 
@@ -115,10 +119,10 @@ MIDI logging and the layout of the source.
 
 | Version | Date | What changed |
 |---|---|---|
+| [v1.13.0](https://github.com/kv244/NeonSynth/releases/tag/v1.13.0) | 29 Nov 2026 | "Sidebands and memory": RING (a per-voice sine carrier on any source) and FM by phase from the same carrier, on a RING tab; CHARACTER, a Volterra stage with memory after the voices, six kernel sets from VolterraFilter; drawn CHOP depths; the scale lock fills the pattern; note names in the voice lights; a hint on every control; twelve new factory presets; message-thread code moved into .cpp files and much more checked in CI |
 | [v1.12.0](https://github.com/kv244/NeonSynth/releases/tag/v1.12.0) | 27 Nov 2026 | "Fourier": NAIVE to hear aliasing, CUSTOM waves of up to 32 harmonics in a new HARMONICS view with BUILD and ZERO PHASE, and DRAW to draw one cycle; eight new factory presets that use them; two granular fixes; C++20 and faster builds |
 | [v1.11.1](https://github.com/kv244/NeonSynth/releases/tag/v1.11.1) | 23 Nov 2026 | Refactor release: controls, window and sound unchanged, except that a granular grain bent up past the end of its sample now ends there whatever the block size. The manual's licence and warranty text follows AGPL-3.0-only. JUCE is fetched by CMake when no JUCE_DIR is given; the processor is split by job into smaller files, and a cold build of the plugin and its tests is about five times faster (32 min to 6 min on 2 cores); Python dependencies are pinned with hashes and updated by Dependabot |
 | [v1.11.0](https://github.com/kv244/NeonSynth/releases/tag/v1.11.0) | 23 Nov 2026 | "Playing": HOLD, GLIDE and LEGATO; the sequencer gains LENGTH, TIE and SLD (303-style slides), a KEY and SCALE lock, ENTER from the keyboard, pattern TOOLS, 32-level UNDO and a draggable velocity bar as the accent; presets, with a preset bar, SAVE and 16 factory presets that are also the DAW's program list; LFO bars follow the time signature. Fixes: two voice-stealing faults below 16 voices (sessions using fewer voices may differ where a note is stolen) and a one-sample drift of the internal clock. New tests for playing, presets, voice stealing and sample-rate and block-size sweeps, and the integrity job |
-| [v1.10.1](https://github.com/kv244/NeonSynth/releases/tag/v1.10.1) | 18 Nov 2026 | Hardening: a damaged or hostile session can no longer crash or hang the plugin (a bad embedded-sample size, parameter values that are not numbers, XML nested hundreds of thousands deep, a relative sample path); the host hears of a background sample load on the message thread; new tests for broken sessions, sessions saved by v1.2 to v1.10, random sequencer and envelope settings, and an ASan/UBSan CI job; SECURITY, CONTRIBUTING and this changelog. No change to controls or sound |
 
 Every release is in the **[changelog](CHANGELOG.md)**, linked to its GitHub release with the installer
 (and, from v1.6.0, the manual as a PDF).

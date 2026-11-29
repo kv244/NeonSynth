@@ -77,6 +77,7 @@ Earlier versions: [CHANGELOG](https://github.com/kv244/NeonSynth/blob/master/CHA
 - [Choosing a sound source](#choosing-a-sound-source)
 - [Sculpting a waveform](#sculpting-a-waveform)
 - [Fourier: hearing the harmonics](#fourier-hearing-the-harmonics)
+- [Sidebands and memory](#sidebands-and-memory)
 - [Shaping a sound](#shaping-a-sound)
 - [Movement: LFO, pitch bend and mod wheel](#movement-lfo-pitch-bend-and-mod-wheel)
 - [Playing: HOLD, GLIDE and LEGATO](#playing-hold-glide-and-legato)
@@ -383,6 +384,93 @@ Play C4 with the filter off, Source set to Oscillator.
 2. **Hear that phase does not matter.** Click SQUARE, listen, then click ZERO PHASE. The cycle in the strip changes shape completely; the sound does not. The ear hears the harmonics' levels, not how they line up.
 3. **Make it alias.** Click SAW again and play high, around C7, with the SPECTRUM showing. Switch NAIVE on and play a slow rising run: the note goes up, but the red folded partials move down, a whistle against the melody. Switch NAIVE off and they are gone.
 4. **Draw a wave.** Switch DRAW on and draw a shape with a flat top and a steep fall. When you let go, the bars show its harmonics and the faint line shows how far 32 harmonics are from your drawing. Draw a smooth hill and it comes back almost exactly.
+
+## Sidebands and memory
+
+Everything so far makes **harmonic** sounds: partials at whole multiples of the note, so the ear hears one pitch. This chapter adds the two oldest ways of making sounds that are not like that, and a third stage that colours a sound by remembering it (v1.13.0):
+
+- **RING** multiplies each voice by a hidden sine wave, the carrier. Every partial splits into a pair, one above and one below, and unless the carrier's frequency is a whole multiple of the note, the pairs fall between the harmonics: bells, gongs and metal.
+- **INDEX** uses the same carrier for **FM**, swinging the phase the wave is read at. That adds a family of partials, the **sidebands**, either side of every harmonic, as many as INDEX is high: the sound of Yamaha's DX7.
+- **CHARACTER** is a nonlinear stage after the voices are mixed. Unlike FOLD or DRIVE it has a **memory** of the last 64 samples, so it treats low and high notes differently.
+
+All three start off: at RING MIX 0%, INDEX 0 and CHARACTER MIX 0% a session sounds exactly as it did before v1.13.0. The controls are described in [The RING tab](#the-ring-tab-ratio-hz-track-mix-and-index) and [CHARACTER and MIX](#character-and-mix); this chapter is about what they do to the sound.
+
+![The SOURCE panel with the RING tab chosen: the SHAPE strip shows a sine, and the knob row under it holds RATIO at 1.00x, HZ at 440 Hz dimmed, a lit TRACK switch, MIX at 0% and INDEX at 0.00.](images/fig14-ring-tab.png)
+
+Figure 14. The SOURCE panel with the RING tab chosen (v1.13.0 at 150%). *Actual application capture.* HZ is dimmed because TRACK is on: the carrier follows the note at RATIO times its pitch.
+
+### Ring modulation: every partial splits in two
+
+Multiplying two sines gives their sum and their difference, and nothing else:
+
+```equation
+cos a · cos b = ½ [ cos(a − b) + cos(a + b) ]
+```
+
+So with RING MIX at 100%, each partial at frequency f, played against a carrier at f<sub>c</sub>, becomes two partials, at f + f<sub>c</sub> and |f − f<sub>c</sub>|, each half as loud (−6 dB); the original partial and the carrier are both gone. A sine at A3 (220 Hz) ring-modulated at RATIO 2 (a 440 Hz carrier) becomes 660 Hz and 220 Hz: exactly the note and its third harmonic, measured at −6.02 dB each, with everything else 150 dB down. Between 0% and 100%, MIX blends the plain voice with the product.
+
+Whether the result sounds pitched depends only on RATIO:
+
+| RATIO | The products land at | What you hear |
+|---|---|---|
+| A whole number (1, 2, 3 …) | Whole multiples of the note | A harmonic sound, brighter or hollower (at 1 a sine becomes its octave, plus a steady offset) |
+| A half (0.5, 1.5 …) | Odd multiples of half the note | A harmonic sound an octave down: the products are harmonics of note ÷ 2 |
+| Anything else (1.41, 2.76 …) | Between the harmonics | A bell, a gong, struck metal: the ear no longer finds one pitch |
+
+With **TRACK off**, the carrier stays at HZ whatever you play, so the products move the opposite way from the note on one side: play up a scale and the difference partials fall. At a low HZ (30–100 Hz) that is the talking-robot buzz of Fixed Robot (program 29); at a few hundred hertz, every note rings with the same metallic colour.
+
+Ring modulation acts after the oscillator's band-limiting, so a product above half the sample rate folds back down as aliasing. The SPECTRUM marks those folded products in red for the Oscillator source, as it marks NAIVE's, and draws the carrier as a dashed line.
+
+### FM: sidebands by the Bessel functions
+
+**INDEX** sends the same carrier to the oscillator's phase instead: the wave is read up to INDEX radians ahead of and behind where it would be, at the carrier's rate. This is phase modulation, the form Yamaha's FM synthesizers use, and for a sine carrier it gives the same spectrum as frequency modulation. Each harmonic grows sidebands at ± 1, 2, 3 … times the carrier's frequency, with levels set by the Bessel functions of INDEX:
+
+```equation
+sin(ωt + I sin(ω_c t)) = Σ_{n=−∞..∞} J_n(I) sin((ω + n ω_c) t)
+```
+
+The higher INDEX, the more sidebands carry energy, about INDEX + 1 on each side. At INDEX 2.4 the original frequency disappears altogether (J<sub>0</sub>(2.4) ≈ 0), and at INDEX 5 the strongest sidebands are three and four steps out. NeonSynth's sidebands match the Bessel functions exactly (measured to within 0.001 dB at INDEX 1, 2.4 and 5), which makes the RING tab a good place to see the formula above on the SPECTRUM.
+
+RATIO sets how far apart the sidebands are. At RATIO 1 they land on the harmonics, so FM only changes the brightness: the electric pianos and brass of FM Electric Piano and FM Brass (programs 30 and 32). At RATIO 0.5 they also fill in the frequencies halfway between, so the pitch drops an octave: FM Bass (program 31). At other ratios the sound turns inharmonic, as with RING.
+
+FM works on the Oscillator and Random sources, CUSTOM included, and the band-limiting follows the swinging phase, so a high INDEX adds sidebands, not aliasing. Sample and Granular ignore INDEX (it is dimmed for them). In v1.13.0 INDEX stays the same for the whole note; a real FM piano also lets its brightness fade, which the factory presets imitate with the filter envelope.
+
+### CHARACTER: a stage with memory
+
+FOLD and the filter's DRIVE are **memoryless**: each output sample depends only on the input sample at that moment, so they treat every frequency alike. CHARACTER is a **Volterra** stage: each output sample is a weighted sum over the last 64 input samples, of the input itself, of x·|x| and of x³:
+
+```equation
+y[n] = Σ_{i=0..63} h1[i] x[n−i] + Σ h2[i] x[n−i] |x[n−i]| + Σ h3[i] x[n−i]³
+```
+
+The first sum alone is a filter; the other two add harmonics; and because all three remember, the colour depends on the frequency as well as the level. Both x·|x| and x³ are odd functions, so CHARACTER adds **odd** harmonics (the 3rd, 5th, 7th …), never even ones. Its harmonics grow faster than the note: the x·|x| part rises 12 dB for every 6 dB more input, the x³ part 18 dB. So a soft note passes nearly clean and a loud chord grows gritty, the way a real circuit behaves.
+
+The six kernel sets are adapted from the author's VolterraFilter plugin (under the MIT licence; its notice is at the end of this manual), scaled so that a low note passes at the same level whichever set you choose: MIX then changes the colour, not the loudness. What each one does, measured at MIX 100% on a 220 Hz sine:
+
+| CHARACTER | Its 3rd harmonic at −6 / −18 dBFS | Its filter | In short |
+|---|---|---|---|
+| Analog Warmth | −61 / −70 dB | A gentle low-pass, −6 dB at 5 kHz | Rounder and a little darker; the quietest colour |
+| Tape Slap | −56 / −82 dB | A dark low-pass, −16 dB at 5 kHz | Dull and soft, with grit only on loud notes |
+| Glass Harmonic | −66 / −82 dB | A dip between 5 and 10 kHz | A glassy, slightly hollow top |
+| Metallic Klang | −30 / −42 dB | Flat | The strongest odd harmonics: hard and brassy |
+| Sub Octave | −32 / −43 dB | A soft low-pass | A strong odd-harmonic saturator; despite its name it adds no sub-octave |
+| Bitecrusher | −38 / −64 dB | Nearly flat | Bright and biting when loud, clean when soft |
+
+CHARACTER runs at three times the sample rate, because its cube makes harmonics up to three times as high and they would otherwise fold back as aliasing (measured at least 88 dB down for a full-scale 5 kHz sine). That costs 60 samples of delay, which NeonSynth reports to the DAW while MIX is above 0%. It runs once for the whole instrument, after the voices are mixed, so a chord is coloured as a chord: notes that share the stage also make intermodulation products, as they would through one amplifier.
+
+### Drawn CHOP depths
+
+CHOP's steps can now be chopped part of the way, each one by its own depth (see [The SHAPE strip](#the-shape-strip)). A chopped step plays at 1 − OVERTONE × depth, so with OVERTONE at 100% a step at half depth is halved. A ramp of depths across the 16 steps turns each cycle into a small envelope, and since CHOP works on every cycle, that shape becomes timbre at audio rates and rhythm at slow, sequenced ones (Gated Ramp, program 35).
+
+### Listening exercise: split a harmonic, make a bell, count the sidebands
+
+Play A3 with a Sine, the filter off, and the SPECTRUM showing. Choose the RING tab.
+
+1. **Split one partial.** Set RATIO to 3 and turn MIX up to 100%. The single line at 220 Hz becomes two, at 440 and 880 Hz: the difference and the sum with the 660 Hz carrier, and 220 Hz itself is gone. Turn MIX back to 50% and it returns beside them.
+2. **Make a bell.** Switch the Waveform to Sawtooth, keep MIX at 100% and turn RATIO slowly from 1 to 2. At whole and half numbers the sound locks into a pitch; between them it rings like metal. Stop at 1.41 and play a few notes: each has its own clang (this is Ring Clang, program 28).
+3. **Count the sidebands.** Back to a Sine, MIX at 0%, RATIO at 1. Raise INDEX slowly: first one pair of sidebands appears, then two, then more, each new pair at a whole multiple of the note. At about 2.4 the fundamental itself vanishes for a moment, as J<sub>0</sub> crosses zero.
+4. **Hear memory.** Load Sampled Pad (program 6), choose CHARACTER Metallic Klang and raise its MIX to 100%. Play a note softly, then a chord loudly: the soft note is barely touched, the loud chord grows edges. Then try the same with the filter's DRIVE instead, which colours every note alike.
+5. **Draw a ramp.** Choose the SHAPE tab, a Sawtooth, OVERTONE at 100%, and drag a line from the top left of the strip to the bottom right. Each cycle now fades in; play a low note to hear it as a buzz, then load Gated Ramp to hear the same idea sequenced.
 
 ## Shaping a sound
 
@@ -740,6 +828,10 @@ WIDTH is not chorus, delay, or a stereo image restored from an imported recordin
 
 ### CHARACTER and MIX
 
+![The OUTPUT panel: WIDTH at 60%, the CHARACTER menu showing Analog Warmth, its MIX bar at 0%, and the GAIN fader and the meters below, shorter than before.](images/fig15-character.png)
+
+Figure 15. The OUTPUT panel with CHARACTER and its MIX (v1.13.0 at 150%). *Actual application capture.* GAIN and the meters moved down to make room. What each CHARACTER does is in [Sidebands and memory](#sidebands-and-memory).
+
 **CHARACTER**, the menu under WIDTH (v1.13.0), colours all the voices together, after they are mixed and before the LFO's tremolo and GAIN. Unlike FOLD or the filter's DRIVE, it treats each frequency differently, because it remembers the last fraction of a millisecond of the sound. It offers six kinds: Analog Warmth, Tape Slap, Glass Harmonic, Metallic Klang, Sub Octave and Bitecrusher. **MIX**, the bar under the menu, blends from the plain sound (0%, initially) to the coloured sound (100%). At 0% the stage is switched off and costs nothing. Above 0% it delays the whole output by 60 samples (1.25 ms at 48 kHz), and NeonSynth tells the DAW so that it can compensate. Changing CHARACTER crossfades over 10 ms, so it doesn't click.
 
 ### Scope, spectrum, voices, and meters
@@ -1042,9 +1134,9 @@ The project identifies Claude-assisted development, but Claude is not a runtime 
 
 Keyboard notes pass HOLD on their way in, and the voice allocator (built on JUCE's synthesiser as `PlayingSynthesiser`) moves a sounding voice to a new note for LEGATO and for the sequencer's slides instead of starting another. The voice engine places its amplitude envelope before the filter and panner; voices are then summed, followed by output gain and soft clipping. The filter's drive and its limiter scale with the envelope, so the filter behaves as if the envelope came after it. This is the implemented path, rather than a generic synthesis diagram ([voice engine](https://github.com/kv244/NeonSynth/blob/v1.13.0/src/plugin/NeonSynthVoice.h), [filter](https://github.com/kv244/NeonSynth/blob/v1.13.0/src/dsp/CytomicSvf.h), [MIDI routing](https://github.com/kv244/NeonSynth/blob/v1.13.0/src/plugin/MidiRouter.cpp), [processor](https://github.com/kv244/NeonSynth/blob/v1.13.0/src/plugin/NeonSynthProcessor.cpp)).
 
-![The signal path. Keyboard MIDI and the step sequencer go through MIDI routing to voice allocation (up to 16 voices, set by the VOICES limit). Inside each voice, the Oscillator plays band-limited (BLEP) or, with CUSTOM, from 32 harmonic tables handed over lock-free (NAIVE: no BLEP); Oscillator and Random pass through CHOP, Noise and Fold; all four sources then go through velocity times the amp envelope, drive and the filter (bypassed together by the filter's ON switch), and the pitch-based pan. The voices are summed, then tremolo, output gain and the soft clipper lead to the audio output and the displays. A shared modulation stage, worked out once per block, sends the pitch ratio to all four sources, the LFO cutoff to the filter and the tremolo to the mix.](images/fig10-signal-path.png)
+![The signal path. Keyboard MIDI (with HOLD) and the step sequencer go through MIDI routing to voice allocation (up to 16 voices, set by the VOICES limit). Inside each voice, the Oscillator plays band-limited (BLEP) or, with CUSTOM, from 32 harmonic tables handed over lock-free (NAIVE: no BLEP), and the Oscillator and Random can be phase-modulated (FM); Oscillator and Random pass through CHOP, Noise and Fold; all four sources then go through the ring modulator, velocity times the amp envelope, drive and the filter (bypassed together by the filter's ON switch), and the pitch-based pan. The voices are summed, then CHARACTER, tremolo, output gain and the soft clipper lead to the audio output and the displays. A shared modulation stage, worked out once per block, sends the pitch ratio (with each voice's GLIDE) to all four sources, the LFO cutoff to the filter and the tremolo to the mix.](images/fig10-signal-path.png)
 
-Figure 10. The signal path in v1.12.0: the Oscillator plays its waveform band-limited (BLEP), or with CUSTOM on the 32 harmonic tables built from the HARMONICS view or a drawn cycle, handed to the voices without locks (grey arrow); NAIVE drops the band-limiting. HOLD (in the MIDI routing), LEGATO and slides (in voice allocation) and the glide (in each voice's pitch) are in the text version below. *Explanatory schematic,* drawn from the source code: each box is a stage in the order the [processor](https://github.com/kv244/NeonSynth/blob/v1.13.0/src/plugin/NeonSynthProcessor.cpp) and the [voice](https://github.com/kv244/NeonSynth/blob/v1.13.0/src/plugin/NeonSynthVoice.h) run them. Solid arrows carry audio, dashed ones the shared modulation, which is worked out once per block for all voices. Drive and the filter form one stage: switching the filter OFF bypasses both. The same path in text:
+Figure 10. The signal path in v1.13.0: the Oscillator plays its waveform band-limited (BLEP), or with CUSTOM on the 32 harmonic tables built from the HARMONICS view or a drawn cycle, handed to the voices without locks (grey arrow); NAIVE drops the band-limiting. New in v1.13.0: RING, one sine carrier per voice that multiplies every source and also drives FM, the phase offset of the Oscillator and Random; and CHARACTER, the Volterra stage on the summed voices. HOLD is in the MIDI routing and GLIDE in each voice's pitch; LEGATO and slides (in voice allocation) are in the text version below. *Explanatory schematic,* drawn from the source code: each box is a stage in the order the [processor](https://github.com/kv244/NeonSynth/blob/v1.13.0/src/plugin/NeonSynthProcessor.cpp) and the [voice](https://github.com/kv244/NeonSynth/blob/v1.13.0/src/plugin/NeonSynthVoice.h) run them. Solid arrows carry audio, dashed ones the shared modulation, which is worked out once per block for all voices. Drive and the filter form one stage: switching the filter OFF bypasses both. The same path in text:
 
 ```text
 MIDI keyboard / DAW notes → HOLD ─┐
@@ -1055,10 +1147,10 @@ Shared by all voices, once per block:
 LFO, pitch bend, mod wheel vibrato → pitch ratio, LFO cutoff, tremolo
 
 Per voice:
-selected source (pitch × glide × pitch ratio; the Oscillator plays WAVEFORM or, with CUSTOM, its wavetable; NAIVE drops band-limiting) → (Oscillator and Random only: CHOP → noise → fold) → amplitude envelope → drive → filter (mode, resonance; cutoff + filter envelope + velocity + LFO)/bypass → pitch-based pan
+selected source (pitch × glide × pitch ratio; the Oscillator plays WAVEFORM or, with CUSTOM, its wavetable; NAIVE drops band-limiting; Oscillator and Random read at a phase offset by FM INDEX) → (Oscillator and Random only: CHOP → noise → fold) → ring modulator (× the carrier at RATIO × pitch or HZ; MIX) → amplitude envelope → drive → filter (mode, resonance; cutoff + filter envelope + velocity + LFO)/bypass → pitch-based pan
 
 Combined output:
-voice sum → tremolo → output gain → soft clipper → mono/stereo output and visualisers
+voice sum → CHARACTER (Volterra, 3× oversampled; MIX) → tremolo → output gain → soft clipper → mono/stereo output and visualisers
 ```
 
 ### Behaviour worth remembering
@@ -1069,7 +1161,9 @@ voice sum → tremolo → output gain → soft clipper → mono/stereo output an
 | Sample playback settings | Captured when a note starts. |
 | Granular settings | Shape subsequent grains; position remains live. |
 | Oscillator waveform changes | Applied at a cycle boundary. |
-| CHOP pattern and COMB | Applied at a cycle boundary; OVERTONE glides over 10 ms. |
+| CHOP pattern, depths and COMB | Applied at a cycle boundary; OVERTONE glides over 10 ms. |
+| Ring MIX and FM INDEX | Glide over 10 ms; at 0 the stage is skipped. The carrier keeps its phase from note to note. |
+| CHARACTER | MIX and a change of set crossfade over 10 ms; at MIX 0 the stage is skipped and no latency is reported, above 0 it reports 60 samples. |
 | Filter cutoff, resonance, drive, gain, and panning | Smoothed to reduce abrupt changes. |
 | Filter mode | Crossfaded over 10 ms. |
 | LFO | One for the whole instrument, free-running; shape changes crossfade over 10 ms, depths glide over 20 ms, and jumps are smoothed over 2 ms. Bar divisions follow the host's time signature. |
@@ -1114,5 +1208,7 @@ Record the application version, operating system, standalone/DAW context, audio 
 Keep a copy of the project and source sample before experimenting with a workaround. A small reproducible example is more useful than a screenshot of unexplained silence.
 
 <p class="fineprint"><strong>Licence.</strong> Copyright © 2026 Razvan Julian Petrescu. NeonSynth is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License, version 3 only (SPDX: AGPL-3.0-only), as published by the Free Software Foundation (<a href="https://github.com/kv244/NeonSynth/blob/v1.11.1/LICENSE">LICENSE</a>). This manual is part of the NeonSynth source repository and is distributed under the same licence. If you distribute NeonSynth or a program built from it, the licence requires you to make its complete corresponding source available under the same terms; the repository at the release's tag is that source for the official releases. NeonSynth is built on <a href="https://juce.com">JUCE</a>, used under JUCE's AGPLv3 option. The two fonts compiled into the plugin, VT323 and IBM Plex Mono, are under the SIL Open Font License 1.1; their licences are installed next to the plugin. Releases up to and including v1.3.0 were published under the MIT license; from v1.4.0 the project is licensed under the AGPLv3.</p>
+
+<p class="fineprint"><strong>Third-party code.</strong> CHARACTER's kernel sets and its pruned Volterra filter (v1.13.0, src/dsp/Volterra.h) are adapted from VolterraFilter, Copyright © 2026 Razvan Julian Petrescu, under the MIT License: Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the “Software”), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</p>
 
 <p class="fineprint"><strong>No warranty.</strong> As sections 15 and 16 of the licence set out, NeonSynth and this manual are provided “as is”, without warranty of any kind, express or implied, including the implied warranties of merchantability and fitness for a particular purpose, to the extent permitted by applicable law. The entire risk as to their quality and performance is with you. Unless required by applicable law or agreed to in writing, no copyright holder or other party who modifies or conveys the program is liable to you for damages, including any general, special, incidental or consequential damages (such as loss of data, damage to equipment or hearing) arising out of the use of or inability to use the program, even if advised of the possibility of such damages. The licence's own text is the binding version. Audio software can produce sudden loud sounds: keep monitoring levels low while experimenting.</p>

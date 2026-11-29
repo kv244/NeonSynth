@@ -25,6 +25,8 @@ The README's picture, `ui-readme` (v1.12.0, not a manual figure), is made the sa
 | 11 The HARMONICS view (v1.12.0) | `fig11-harmonics` | Actual application capture (`ui-harmonics`) | `compose_ui.py` |
 | 12 A sawtooth at C#7, band-limited and NAIVE (v1.12.0) | `fig12-aliasing` | Plot derived from rendered audio | `render_plots.py` |
 | 13 A drawn cycle and what plays (v1.12.0) | `fig13-draw` | Actual application capture (`ui-draw`) | `compose_ui.py` |
+| 14 The SOURCE panel's RING tab (v1.13.0) | `fig14-ring-tab` | Actual application capture | cropped from a Standalone capture (RING tab chosen, defaults) |
+| 15 The OUTPUT panel with CHARACTER and MIX (v1.13.0) | `fig15-character` | Actual application capture | cropped from the same capture |
 | Cover | `cover` | Drawn artwork in the editor's CRT look, with the version and release date | `cover.py --date "<release date>"` (redraw on every version bump; CI checks the version) |
 
 Every figure is written as an SVG (text as outlines) and a PNG at 300 dpi. All but the cover are drawn 160 mm wide, the print text width, with 9 pt labels and 10 pt panel titles in DejaVu Sans. Lines are told apart by style and label as well as by colour, so they read in grayscale. The captions in the manual carry the same kind label.
