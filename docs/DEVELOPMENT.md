@@ -103,7 +103,7 @@ cmake --build build --config Release --target unit_tests RenderBenchmark
 ctest --test-dir build -C Release --output-on-failure
 ```
 
-There are 27 programs. `ctest` knows 26 of them: the 12 unit tests in `NEONSYNTH_UNIT_TESTS`, which link only JUCE, and the 14 in `NEONSYNTH_ENGINE_TESTS`, which link the engine (every program in the table below except `RenderBenchmark`, which is run by hand). A new test needs only its name in one of the two lists.
+There are 29 programs. `ctest` knows 28 of them: the 12 unit tests in `NEONSYNTH_UNIT_TESTS`, which link only JUCE, and the 16 in `NEONSYNTH_ENGINE_TESTS`, which link the engine (every program in the table below except `RenderBenchmark`, which is run by hand). A new test needs only its name in one of the two lists.
 
 CI also configures with `-DNEONSYNTH_WARNINGS_AS_ERRORS=ON`, so a compiler warning in NeonSynth's own code fails the build. It is off by default, so a newer compiler cannot stop anyone from building locally. One warning is switched off for the project, `-Wfloat-equal` (GCC and Clang), because the code compares floats exactly on purpose; the CMake file says why.
 
@@ -124,6 +124,8 @@ CI also configures with `-DNEONSYNTH_WARNINGS_AS_ERRORS=ON`, so a compiler warni
 | `RealtimeSafetyTests` | Hooks `operator new`/`delete` and fails if `processBlock` allocates or frees while rendering chords, the sequencer, every waveform and every source, the LFO on all three depths, pitch bend, the mod wheel and the Voices limit moving, as another thread keeps replacing the sample |
 | `ParameterLayoutTests` | Every parameter's ID, place, type, range, skew, default and choices against `tests/parameter-layout.txt`: parameters may only be appended (hosts store sessions by ID and normalised value). After appending one, update the reference with `ParameterLayoutTests --write` |
 | `EditorTests` | Opens the editor offscreen and drives it with mouse events: every parameter has a control, each source shows its own controls with nothing overlapping, knobs, boxes and buttons write their parameter in one gesture and follow it, the step grid, the CHOP strip, the sample markers, the four envelope points, the view and help buttons (Esc closes help from any control), a replaced sample being freed once its notes end, and a background load that is overtaken; the SCANLINES switch (clicks pass through, the choice is saved); the CRT look's text contrast (4.5:1 on the glass) and that its backdrop, graticules and help page are drawn once and reused; then paints every view at 75%, 100% and 150% for every source (set `NEONSYNTH_SNAPSHOT_DIR` to keep the pictures). Finds controls only by component ID, so it carries over to a new layout. On Linux it needs an X display (`xvfb-run`) |
+| `PageTests` | v1.14.0, the editor's pages: PLAY by default with ENVELOPE, FILTER and MODULATION at exactly their v1.13 bounds; the tabs switch the page by a click and by Ctrl+1 / Ctrl+2 (Ctrl+3 and Ctrl+4 do nothing yet), each with a hint; the FEEDBACK panel is drawn in `neon::hot` only on FEEDBACK; SOURCE, the scope, OUTPUT, the header and the SEQUENCER stay on every page; nothing shown overlaps on either page; the header's items in order, none overlapping, inside the header band, every button's text at full size, at 75%, 100% and 150%; the page kept with the session (PLAY for a session without one). Shares `tests/EditorTestSupport.h`; needs an X display on Linux |
+| `ScreenshotTests` | v1.14.0, each page rendered offscreen and compared with `tests/screenshots/<page>.png` (see [The editor's pages and the screenshot test](#the-editors-pages-and-the-screenshot-test)); `--write` regenerates the references. Needs an X display on Linux |
 | `SessionStateTests` | Saving and loading sessions: round trips, the embedded sample, missing and changed files, and sessions saved by v1.2, v1.4, v1.5 and v1.10 (`tests/fixtures/state`): each loads with every newer parameter at its neutral default, plays, and renders the same once saved again |
 | `StateFuzzTests` | About 1 600 damaged and hostile sessions (truncated or garbled XML, bad embedded-sample text, parameter values that are not numbers, deep nesting, huge patterns, long paths), seeded so a failure repeats; after each the plugin must still render finite audio, and the cases that crashed or hung v1.10.0 stay in the list |
 | `PlayingTests` | GLIDE, LEGATO, HOLD and the voice side of SLIDE: the glide reaches its pitch in the set time, evenly in octaves, for intervals up and down, in every source; LEGATO keeps the envelope through overlapping keys and returns to the key still held, and does nothing above one voice; HOLD keeps keyboard notes, releases them when switched off, passes sequencer notes and latches Transpose; the slide MIDI glides the held voice, also to the same pitch, while unmarked overlaps retrigger as before; at the defaults the renders are identical to ones that never touch these controls; no clicks when switching them while notes sound |
@@ -136,6 +138,23 @@ CI also configures with `-DNEONSYNTH_WARNINGS_AS_ERRORS=ON`, so a compiler warni
 | `RingFmTests` | v1.13.0, the ring modulator and FM: a sine through the ring at RATIO 2 is exactly f0 and 3 f0 (nothing else above -100 dB); FM's sidebands follow the Bessel functions within 0.5 dB on the sine and on CUSTOM; the carrier's level stays within 1e-6 over a minute, steady and under vibrato; MIX 0 and INDEX 0 render bit-identically on every source whatever RATIO, HZ and TRACK say; TRACK follows a pitch bend; turning MIX and INDEX stays under the click threshold |
 | `CycleAnalysisTests` | v1.12.0, DRAW's analysis: known harmonics come back within 1e-5, DC is dropped, a drawn square gives the SQUARE levels, levels above 1 are scaled down together, phases stay in range, the resynthesis matches the tables |
 | `RenderBenchmark` | Times `processBlock` directly (no host) for idle, one note, 16 voices, 16 voices on each of the Sample, Random and Granular sources, 16 sculpted voices (CHOP, Noise and Fold all on), the LFO on the cutoff, the mod wheel's vibrato and a moving bend on the granular source (all on 16 voices), 16 sawtooth voices through the ring modulator and through FM (v1.13.0), and a dense sequencer + chords load. `RenderBenchmark --grains [rounds]` (v1.11.1) times only the granular loads on each grain loop (see [Performance](#performance)) |
+
+### The editor's pages and the screenshot test
+
+Since v1.14.0 the middle row of the editor (x 428 to 1264, y 356 to 630: right of SOURCE, between the scope / OUTPUT and the SEQUENCER) is a *page*, chosen by the tabs after SCANLINES in the header or by Ctrl+1, Ctrl+2. SOURCE, the scope, OUTPUT, the header and the SEQUENCER are on every page. Which page is shown is view state, not sound: the session property `page` (0 = PLAY, the default; 1 = FEEDBACK), like `view`, `envelopeTab`, `sourceTab` and `scanlines`, never a parameter.
+
+- `src/gui/Page.h`: the base class. A page is a transparent component covering exactly `Page::area`; it owns its controls and lays them out in `layoutPage()`, which the editor calls only while the page is shown; `place()` takes design coordinates, so a page's code keeps the editor's grid. It adds its panels (`paintPanels`) and titles and labels (`paintLabels`) to the editor's cached backdrop, and while shown the editor's 30 Hz timer calls its `refresh()`. A change to its backdrop (a tab's colour) goes through `backdropChanged()`.
+- `src/gui/PlayPage.h`, `.cpp`: PLAY, the ENVELOPE, FILTER and MODULATION panels, moved out of the editor unchanged (same bounds, same pixels).
+- `src/gui/FeedbackPage.h`, `.cpp`: FEEDBACK, one panel over the whole row in `neon::hot`; its controls go in `contentArea()`.
+- `src/gui/PageBar.h`, `.cpp`: the tabs; each is a `TextButton` with the ID `<name>PageTab`.
+
+Adding a page (v1.15's FX, v1.16's GRAIN): a class derived from `Page`; a slot in `NeonSynthEditor::pages` (raise `numPages`) made in the editor's constructor; a tab in the `pageBar` list in `NeonSynthEditor.h` (its name, hint and width; the order is the page's number and its Ctrl key); room for the tab in the header (`PageTests` checks the header still fits at 75%, 100% and 150%); a line in the help page's PAGES section; and the page's reference in `ScreenshotTests`' `pages` list.
+
+**The screenshot test** (`tests/ScreenshotTests.cpp`) renders the editor with `createComponentSnapshot` at 100% (1280 x 860) in a fixed state: a new processor's defaults, the page chosen through the session, no audio ever rendered (the scope is fed nothing and the voice lights stay idle). No window is opened and no window manager is needed. JUCE draws the text in software from the embedded fonts, so the image does not depend on the machine; for small differences between machines a pixel only counts as different when a channel differs by more than 24 of 255, and a page fails when more than 0.05% of its pixels differ. On a failure it prints the page, how many pixels differ, the largest difference and the box they lie in, and writes `<page>-actual.png` and `<page>-diff.png` (red on the dimmed reference) into `./screenshot-diffs` (`--out DIR` elsewhere); the `screenshots` job in `build.yml` keeps them as an artifact. The references are `tests/screenshots/play.png` and `feedback.png`. A change that moves anything on screen updates them in the same commit:
+
+```bash
+build/ScreenshotTests_artefacts/Release/ScreenshotTests --write   # Linux: under xvfb-run, or with DISPLAY set
+```
 
 ### The integrity job
 
@@ -542,13 +561,17 @@ The plugin's sources are grouped by job under `src/` (v1.11.0); includes name th
 | `src/gui/ShapeView.h`, `.cpp` | The SHAPE strip's drawing of one cycle, with CHOP step editing; with CUSTOM and DRAW on (v1.12.0), drawing a cycle |
 | `src/gui/HarmonicsView.h`, `.cpp` | The HARMONICS view (v1.12.0): the 32 bars, phase rings, presets, BUILD and ZERO PHASE |
 | `src/gui/SampleView.h`, `.cpp` | The sample's waveform in the editor, with draggable markers and live playheads |
-| `src/gui/NeonSynthEditor.h`, `.cpp` | The editor — layout, controls, resizing, the 30 Hz timer that feeds the visualisers, the SCANLINES switch; the `.cpp` also defines `NeonSynthProcessor::createEditor()`, so the processor does not include the GUI |
+| `src/gui/NeonSynthEditor.h`, `.cpp` | The editor — layout, controls, resizing, the 30 Hz timer that feeds the visualisers, the SCANLINES switch, the pages and their tabs (v1.14.0); the `.cpp` also defines `NeonSynthProcessor::createEditor()`, so the processor does not include the GUI |
 | `src/gui/CrtTheme.h` | The retro CRT look's shared pieces (v1.10.0): palette, the embedded VT323 and IBM Plex Mono fonts, glow text, `CachedPainter` (draw once at the screen's pixel scale, then copy) and the scanline overlay |
 | `src/gui/CrtFrame.h` | The CRT frame: bezel, tube glass, panels and their titles, the GAIN fader's groove and dB marks |
 | `src/gui/CrtLookAndFeel.h`, `.cpp` | How every stock control is drawn in the CRT look: knobs, sliders, buttons, combo boxes and pop-up menus |
 | `src/gui/LfoView.h` | The LFO's drawing in the MODULATION panel |
 | `src/gui/SequencerView.h`, `.cpp` | The 16-step grid in the editor (editing, the velocity bar, the TIE / SLD markers, the faded steps beyond LENGTH, the ENTER cursor, the playhead) |
 | `src/gui/PatternRow.h`, `.cpp` | The sequencer's pattern row (v1.11.0): LENGTH, KEY, SCALE, TOOLS, ENTER and UNDO |
+| `src/gui/Page.h` | The page base class (v1.14.0): the middle row, its layout while shown, its share of the backdrop |
+| `src/gui/PageBar.h`, `.cpp` | The page tabs in the header (v1.14.0): PLAY, FEEDBACK |
+| `src/gui/PlayPage.h`, `.cpp` | The PLAY page (v1.14.0): the ENVELOPE, FILTER and MODULATION panels |
+| `src/gui/FeedbackPage.h`, `.cpp` | The FEEDBACK page (v1.14.0): its panel in `neon::hot`, the place for the feedback controls |
 | `src/gui/PresetBar.h`, `.cpp` | The preset bar in the header (v1.11.0): <, the name and category with the preset menu, >, SAVE |
 | `src/gui/HelpOverlay.h`, `.cpp` | Quick-help page opened by the editor's ? button |
 | `src/gui/NeonStyle.h` | The neon palette and the drawing helpers the views share: panel inset, graticule, phosphor glow, afterglow, readout formats |
@@ -581,6 +604,8 @@ The plugin's sources are grouped by job under `src/` (v1.11.0); includes name th
 | `tests/sanitizer-suppressions.txt` | The two JUCE-internal UBSan reports the sanitizer build tolerates, and why |
 | `tests/ParameterLayoutTests.cpp`, `tests/parameter-layout.txt` | The parameter-layout test and its reference |
 | `tests/EditorTests.cpp` | Offscreen editor tests (gestures, painting, the CRT look's contrast and caches) |
+| `tests/PageTests.cpp`, `tests/EditorTestSupport.h` | The editor's pages, tabs and header (v1.14.0), and the offscreen tests' shared helpers |
+| `tests/ScreenshotTests.cpp`, `tests/screenshots/` | Each page rendered and compared with its reference PNG (v1.14.0) |
 | `tests/PlayingTests.cpp` | GLIDE, LEGATO, HOLD and the voice side of slides |
 | `tests/PresetTests.cpp` | Presets, the factory bank, programs and the preset bar |
 | `tests/VoiceStealingTests.cpp` | The stealing order below 16 voices, against a reference synthesiser |
@@ -603,7 +628,7 @@ The plugin's sources are grouped by job under `src/` (v1.11.0); includes name th
 | `docs/requirements-manual.in`, `.txt` | Python dependencies for the PDF build: the top-level list and the hash-pinned file compiled from it |
 | `pyproject.toml` | Ruff lint configuration |
 | `.github/workflows/test.yml` | CI on every PR — Windows build, unit tests, Python suite, the comparison with the reference release, pluginval (strictness 10, as at release), CPU benchmark |
-| `.github/workflows/build.yml` | CI — CMake build and unit tests on Ubuntu (GCC, without LTO, through ccache); since v1.13.0 the Linux VST3 in a host: the Python suite, the demo scripts and pluginval (strictness 10); the sanitizer, ThreadSanitizer and coverage jobs |
+| `.github/workflows/build.yml` | CI — CMake build and unit tests on Ubuntu (GCC, without LTO, through ccache); since v1.13.0 the Linux VST3 in a host: the Python suite, the demo scripts and pluginval (strictness 10); since v1.14.0 the `screenshots` job (each page against `tests/screenshots`, the diff images kept as an artifact on a failure); the sanitizer, ThreadSanitizer and coverage jobs |
 | `.github/workflows/lint.yml` | CI — ruff lint of every Python file, and the code statistics report (lines of code, cyclomatic complexity per function) on the run's Summary page |
 | `.github/workflows/manual.yml` | CI — checks the manual against the version and builds its PDF |
 | `.github/workflows/integrity.yml` | CI — `tests/integrity.py`, cppcheck, and a Clang build with the integrity warnings plus clang-tidy on a pull request's changed files, on every push and pull request; weekly and on demand, clang-tidy on every file |

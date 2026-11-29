@@ -39,7 +39,7 @@ namespace
 
     struct Page { const char* name; int index; };
     // The page shown, as kept in the session ("page", see NeonSynthEditor).
-    constexpr Page pages[] = { { "play", 0 } };
+    constexpr Page pages[] = { { "play", 0 }, { "feedback", 1 } };
 
     juce::File referenceDir() { return juce::File (NEONSYNTH_TESTS_DIR).getChildFile ("screenshots"); }
 

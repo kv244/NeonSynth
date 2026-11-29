@@ -35,7 +35,7 @@ PresetBar::~PresetBar()
 
 void PresetBar::resized()
 {
-    // 308 x 32 in the header: < (30), the name (166), > (30), SAVE (70), 4 px between.
+    // 272 x 32 in the header (v1.14.0; 308 before): < (30), the name (130), > (30), SAVE (70), 4 px between.
     auto r = getLocalBounds();
     prevButton.setBounds (r.removeFromLeft (30));
     r.removeFromLeft (4);

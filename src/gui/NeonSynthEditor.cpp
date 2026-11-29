@@ -487,7 +487,7 @@ NeonSynthEditor::NeonSynthEditor (NeonSynthProcessor& p)
         };
     }
     pageBar.onChoose = [this] (int page) { setPage (page); };
-    content.addChildComponent (pageBar);   // HEADER-STEP
+    content.addAndMakeVisible (pageBar);
 
     content.addChildComponent (helpOverlay);   // above every control
     content.addChildComponent (scanlines);     // added last, over everything; clicks pass through it
@@ -664,13 +664,15 @@ void NeonSynthEditor::layoutKnobRow()
 void NeonSynthEditor::layout()
 {
     // Header
-    voiceLeds.setBounds (828, 31, 368, 22);          // v1.13.0: 23 px a light, room for "C#4"
-    voiceCountReadout.setBounds (764, 33, 60, 18);   // "16 V" or "MONO"
-    helpButton.setBounds (1212, 26, 40, 32);
-    presetBar.setBounds (248, 26, 308, 32);          // v1.11.0
-    holdButton.setBounds (564, 26, 72, 32);          // v1.11.0
-    scanlinesButton.setBounds (644, 26, 112, 32);
-    pageBar.setBounds (672, 26, pageBar.getTotalWidth(), 32);   // HEADER-STEP
+    // v1.14.0: the page tabs after SCANLINES; the preset box narrower (130 of 166) and everything moved left:
+    // [<] box [>] [SAVE] [HOLD] [SCANLINES] [PLAY] [FEEDBACK] "16 V" and the lights, then [?].
+    presetBar.setBounds (228, 26, 272, 32);          // v1.11.0
+    holdButton.setBounds (504, 26, 60, 32);          // v1.11.0
+    scanlinesButton.setBounds (568, 26, 100, 32);
+    pageBar.setBounds (672, 26, pageBar.getTotalWidth(), 32);   // PLAY 60, FEEDBACK 90: 672 to 826
+    voiceCountReadout.setBounds (828, 33, 30, 18);   // "16 V" or "MONO"
+    voiceLeds.setBounds (860, 31, 368, 22);          // v1.13.0: 23 px a light, room for "C#4"
+    helpButton.setBounds (1230, 26, 34, 32);
 
     // SOURCE panel (16, 82, 400 x 548)
     sourceCombo.setBounds (32, 118, 176, 32);

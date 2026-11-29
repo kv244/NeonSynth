@@ -497,11 +497,13 @@ if(NEONSYNTH_BUILD_TESTS)
     #   RouterTests           the MIDI router alone (HOLD, the ENTER queue, the internal clock)
     #   RingFmTests           v1.13.0: the ring modulator and FM, alone and through the processor
     #   VolterraTests         v1.13.0: CHARACTER (dsp/Volterra.h): its sum, harmonics, aliasing, latency, MIX 0 = v1.12
+    #   PageTests             v1.14.0: the page tabs, Ctrl+1 / Ctrl+2, the page kept with the session, PLAY's
+    #                         v1.13 bounds, the header's order at 75%, 100% and 150% (an X display on Linux)
     #   ScreenshotTests       v1.14.0: the editor rendered offscreen, each page compared with tests/screenshots/*.png
     #                         (--write regenerates them; an X display on Linux, like EditorTests)
     set(NEONSYNTH_ENGINE_TESTS RealtimeSafetyTests ParameterLayoutTests SessionStateTests StateFuzzTests EditorTests PitchTests MidiModulationTests
         PlayingTests PresetTests VoiceStealingTests SweepTests RouterTests FourierTests FourierDspTests RingFmTests VolterraTests
-        ScreenshotTests)
+        ScreenshotTests PageTests)
     if(NEONSYNTH_TSAN)
         # RealtimeSafetyTests replaces operator new to catch allocations, and so does TSan's
         # runtime: the two cannot be linked together. The other jobs run it.
