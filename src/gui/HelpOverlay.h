@@ -69,6 +69,11 @@ public:
     /** Closes the overlay if it is open; returns true if it was. */
     bool dismiss();
 
+    /** v1.14.0: where a column's text ends (design y) and where the frame's inside ends, so a
+        test can check both columns still fit inside the frame. */
+    float getColumnBottom (size_t column) const;
+    float getFrameBottom() const noexcept   { return (float) baseHeight - 16.0f; }
+
 private:
     void timerCallback() override   { pollEscapeKey(); }
 
@@ -94,6 +99,7 @@ private:
     const int baseWidth, baseHeight;
     static constexpr float columnWidth = 560.0f;
     static constexpr float columnX[2] = { 40.0f, 680.0f };
+    static constexpr float columnTop = 76.0f;
     std::array<juce::AttributedString, 2> columns;
     std::array<juce::AttributedString, 2> glows;   // the headings' halo, same layout as columns
     neon::crt::CachedPainter page;

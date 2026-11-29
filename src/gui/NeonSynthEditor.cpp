@@ -13,7 +13,6 @@ namespace
 {
     // How a control that does nothing at the moment is drawn: dimmed, still readable.
     constexpr float unusedAlpha   = 0.45f;   // a source's controls while another source plays
-    constexpr float disabledAlpha = 0.4f;    // the filter's controls while the filter is off
 
     // The window opens at this scale on a screen too small for it at 100%.
     constexpr float smallScreenScale = 0.75f;
@@ -28,16 +27,11 @@ NeonSynthEditor::NeonSynthEditor (NeonSynthProcessor& p)
     content.setOpaque (true);            // the backdrop covers it, so nothing behind it is ever drawn
     content.onPaint = [this] (juce::Graphics& g)
     {
-        // The backdrop, panels and labels change only with the envelope tab and the source,
-        // so they are drawn once into an image and copied from it; the LFO band moves.
+        // The backdrop, panels and labels change only with the page, its tabs and the source,
+        // so they are drawn once into an image and copied from it.
         backdrop.paint (g, content.getLocalBounds(), [this] (juce::Graphics& ig) { paintContent (ig); });
-        paintCutoffBand (g);
     };
 
-    attackValue  = apvts.getRawParameterValue ("attack");
-    decayValue   = apvts.getRawParameterValue ("decay");
-    sustainValue = apvts.getRawParameterValue ("sustain");
-    releaseValue = apvts.getRawParameterValue ("release");
     cutoffValue  = apvts.getRawParameterValue ("cutoff");
     filterValue  = apvts.getRawParameterValue ("filterEnabled");
     gainValue    = apvts.getRawParameterValue ("gain");
@@ -64,22 +58,7 @@ NeonSynthEditor::NeonSynthEditor (NeonSynthProcessor& p)
     foldMixValue      = apvts.getRawParameterValue ("foldMix");
     filterResValue    = apvts.getRawParameterValue ("filterRes");
     filterModeValue   = apvts.getRawParameterValue ("filterMode");
-    filterDriveValue  = apvts.getRawParameterValue ("filterDrive");
-    filterEnvAmtValue  = apvts.getRawParameterValue ("filterEnvAmt");
-    filterVelValue     = apvts.getRawParameterValue ("filterVel");
-    filterAttackValue  = apvts.getRawParameterValue ("filterAttack");
-    filterDecayValue   = apvts.getRawParameterValue ("filterDecay");
-    filterSustainValue = apvts.getRawParameterValue ("filterSustain");
-    filterReleaseValue = apvts.getRawParameterValue ("filterRelease");
     voiceCountValue = apvts.getRawParameterValue ("voiceCount");   // v1.9.0; null in a build without it
-    lfoShapeValue  = apvts.getRawParameterValue ("lfoShape");
-    lfoRateValue   = apvts.getRawParameterValue ("lfoRate");
-    lfoPitchValue  = apvts.getRawParameterValue ("lfoPitch");
-    lfoCutoffValue = apvts.getRawParameterValue ("lfoCutoff");
-    lfoAmpValue    = apvts.getRawParameterValue ("lfoAmp");
-    bendRangeValue = apvts.getRawParameterValue ("bendRange");
-    vibratoValue   = apvts.getRawParameterValue ("vibrato");
-    glideValue     = apvts.getRawParameterValue ("glide");   // v1.11.0
     naiveValue     = apvts.getRawParameterValue ("naive");       // v1.12.0: the SPECTRUM's aliasing marks
     customValue    = apvts.getRawParameterValue ("custom");
     harmonicsValue = apvts.getRawParameterValue ("harmonics");
@@ -309,128 +288,6 @@ NeonSynthEditor::NeonSynthEditor (NeonSynthProcessor& p)
         });
     sourceListener->sendInitialUpdate();
 
-    // ── Envelope ─────────────────────────────────────────────────────────
-    content.addAndMakeVisible (adsrView);
-    adsrView.attach (apvts.getParameter ("attack"), apvts.getParameter ("decay"),
-                     apvts.getParameter ("sustain"), apvts.getParameter ("release"));
-
-    for (auto* knob : { &attackKnob, &decayKnob, &sustainKnob, &releaseKnob })
-    {
-        knob->setSliderStyle (juce::Slider::Rotary);
-        knob->setTextBoxStyle (juce::Slider::NoTextBox, false, 0, 0);
-        knob->setColour (juce::Slider::rotarySliderFillColourId,    neon::amber);
-        knob->setColour (juce::Slider::rotarySliderOutlineColourId, neon::amber.withAlpha (0.3f));
-        knob->setColour (juce::Slider::thumbColourId,               neon::amber);
-        content.addAndMakeVisible (knob);
-    }
-    attackAttachment  = std::make_unique<SliderAttachment> (apvts, "attack",  attackKnob);
-    decayAttachment   = std::make_unique<SliderAttachment> (apvts, "decay",   decayKnob);
-    sustainAttachment = std::make_unique<SliderAttachment> (apvts, "sustain", sustainKnob);
-    releaseAttachment = std::make_unique<SliderAttachment> (apvts, "release", releaseKnob);
-
-    for (auto* label : { &attackReadout, &decayReadout, &sustainReadout, &releaseReadout })
-        setUpReadout (*label, neon::amber, juce::Justification::centred);
-
-    // The filter envelope (v1.8.0): a second view and set of knobs in the same places, in
-    // magenta, shown instead of the amp envelope's by the FILTER tab. Two fixed sets rather
-    // than one set re-bound on a tab change: each control stays attached to one parameter, so
-    // host automation and undo gestures never land on the wrong one.
-    content.addChildComponent (filterAdsrView);
-    filterAdsrView.setAccent (neon::magenta);
-    filterAdsrView.attach (apvts.getParameter ("filterAttack"), apvts.getParameter ("filterDecay"),
-                           apvts.getParameter ("filterSustain"), apvts.getParameter ("filterRelease"));
-
-    const std::pair<juce::Slider*, const char*> filterEnvKnobs[] = {
-        { &filterAttackKnob, "filterAttack" }, { &filterDecayKnob, "filterDecay" },
-        { &filterSustainKnob, "filterSustain" }, { &filterReleaseKnob, "filterRelease" } };
-    for (size_t i = 0; i < std::size (filterEnvKnobs); ++i)
-    {
-        auto* knob = filterEnvKnobs[i].first;
-        knob->setSliderStyle (juce::Slider::Rotary);
-        knob->setTextBoxStyle (juce::Slider::NoTextBox, false, 0, 0);
-        knob->setColour (juce::Slider::rotarySliderFillColourId,    neon::magenta);
-        knob->setColour (juce::Slider::rotarySliderOutlineColourId, neon::magenta.withAlpha (0.3f));
-        knob->setColour (juce::Slider::thumbColourId,               neon::magenta);
-        content.addChildComponent (knob);
-        filterEnvKnobAttachments[i] = std::make_unique<SliderAttachment> (apvts, filterEnvKnobs[i].second, *knob);
-    }
-    filterAttackKnob.setTooltip ("Filter attack: how long the filter envelope takes to rise to its peak");
-    filterDecayKnob.setTooltip ("Filter decay: how long it then takes to fall to the sustain level");
-    filterSustainKnob.setTooltip ("Filter sustain: where the filter envelope rests while the key is held");
-    filterReleaseKnob.setTooltip ("Filter release: how long it takes to fall back after the key is let go");
-    for (auto* label : { &filterAttackReadout, &filterDecayReadout, &filterSustainReadout, &filterReleaseReadout })
-        setUpReadout (*label, neon::magenta, juce::Justification::centred);
-
-    // AMP / FILTER: which envelope the panel shows (both always run).
-    for (auto [button, colour] : { std::pair { &ampEnvButton, neon::amber }, std::pair { &filterEnvButton, neon::magenta } })
-    {
-        button->setClickingTogglesState (true);
-        button->setRadioGroupId (2);
-        button->setColour (juce::TextButton::buttonColourId,   juce::Colours::transparentBlack);
-        button->setColour (juce::TextButton::buttonOnColourId, colour.withAlpha (0.25f));
-        button->setColour (juce::TextButton::textColourOffId,  colour.withAlpha (0.55f));
-        button->setColour (juce::TextButton::textColourOnId,   colour);
-        button->setColour (juce::ComboBox::outlineColourId,    colour.withAlpha (0.5f));
-        content.addAndMakeVisible (button);
-    }
-    ampEnvButton.setConnectedEdges (juce::Button::ConnectedOnRight);
-    filterEnvButton.setConnectedEdges (juce::Button::ConnectedOnLeft);
-    ampEnvButton.setTooltip ("Show the amp envelope: how the loudness of each note rises and falls");
-    filterEnvButton.setTooltip ("Show the filter envelope: how the cutoff moves during each note (how far: ENV in FILTER)");
-    ampEnvButton.onClick    = [this] { if (ampEnvButton.getToggleState())    setEnvTab (0); };
-    filterEnvButton.onClick = [this] { if (filterEnvButton.getToggleState()) setEnvTab (1); };
-
-    // ── Filter ───────────────────────────────────────────────────────────
-    setUpLinearSlider (cutoffSlider, neon::magenta);
-    cutoffAttachment = std::make_unique<SliderAttachment> (apvts, "cutoff", cutoffSlider);
-    setUpReadout (cutoffReadout, neon::magenta, juce::Justification::centredRight);
-
-    content.addAndMakeVisible (filterToggle);
-    filterToggle.setButtonText ("ON");
-    filterToggle.setColour (juce::ToggleButton::textColourId,         neon::magenta);
-    filterToggle.setColour (juce::ToggleButton::tickColourId,         neon::magenta);
-    filterToggle.setColour (juce::ToggleButton::tickDisabledColourId, neon::magenta.withAlpha (0.3f));
-    filterToggleAttachment = std::make_unique<juce::AudioProcessorValueTreeState::ButtonAttachment>
-        (apvts, "filterEnabled", filterToggle);
-
-    // Follows clicks and host automation alike; callbacks arrive on the message thread.
-    filterEnabledListener = std::make_unique<juce::ParameterAttachment> (
-        *apvts.getParameter ("filterEnabled"),
-        [this] (float value) { updateFilterState (value >= 0.5f); });
-    // Mode, resonance and drive (v1.8.0)
-    content.addAndMakeVisible (filterModeCombo);
-    filterModeCombo.addItemList ({ "Low-pass", "High-pass", "Band-pass", "Notch" }, 1);   // same order as the parameter
-    filterModeCombo.setTooltip ("Filter mode: which part of the spectrum the filter keeps. Low-pass keeps the lows, "
-                                "high-pass the highs, band-pass a band around the cutoff, notch everything but it");
-    for (auto id : { juce::ComboBox::outlineColourId, juce::ComboBox::textColourId, juce::ComboBox::arrowColourId })
-        filterModeCombo.setColour (id, neon::magenta);
-    filterModeAttachment = std::make_unique<ComboBoxAttachment> (apvts, "filterMode", filterModeCombo);
-
-    for (auto* knob : { &filterResKnob, &filterDriveKnob, &filterEnvAmtKnob, &filterVelKnob })
-    {
-        knob->setSliderStyle (juce::Slider::Rotary);
-        knob->setTextBoxStyle (juce::Slider::NoTextBox, false, 0, 0);
-        knob->setColour (juce::Slider::rotarySliderFillColourId,    neon::magenta);
-        knob->setColour (juce::Slider::rotarySliderOutlineColourId, neon::magenta.withAlpha (0.3f));
-        knob->setColour (juce::Slider::thumbColourId,               neon::magenta);
-        content.addAndMakeVisible (knob);
-    }
-    filterResAttachment   = std::make_unique<SliderAttachment> (apvts, "filterRes",   filterResKnob);
-    filterDriveAttachment = std::make_unique<SliderAttachment> (apvts, "filterDrive", filterDriveKnob);
-    filterEnvAmtAttachment = std::make_unique<SliderAttachment> (apvts, "filterEnvAmt", filterEnvAmtKnob);
-    filterVelAttachment    = std::make_unique<SliderAttachment> (apvts, "filterVel",    filterVelKnob);
-    filterResKnob.setTooltip ("Resonance: boosts the frequencies at the cutoff. From about 98% the filter rings on its own, "
-                              "a sine at the cutoff that follows the envelope");
-    filterDriveKnob.setTooltip ("Drive: soft-clips the sound before the filter, so its new harmonics meet the resonance. "
-                                "Loud peaks stay where they are; quieter parts come up");
-    filterEnvAmtKnob.setTooltip ("Envelope amount: how far the filter envelope moves the cutoff, in octaves. "
-                                 "Below 0 it moves it down");
-    filterVelKnob.setTooltip ("Velocity: how far harder notes raise the cutoff, in octaves at full velocity");
-    for (auto* label : { &filterResReadout, &filterDriveReadout, &filterEnvAmtReadout, &filterVelReadout })
-        setUpReadout (*label, neon::magenta, juce::Justification::centred);
-
-    filterEnabledListener->sendInitialUpdate();
-
     // ── Voices ───────────────────────────────────────────────────────────
     content.addAndMakeVisible (voiceLeds);
     // Click light N for N voices (v1.9.0): one gesture, so a host records it as one edit.
@@ -498,100 +355,6 @@ NeonSynthEditor::NeonSynthEditor (NeonSynthProcessor& p)
     characterMixAttachment = std::make_unique<SliderAttachment> (apvts, "characterMix", characterMixSlider);
     setUpReadout (characterMixReadout, neon::cyan, juce::Justification::centredRight);
 
-    // ── Modulation (v1.9.0) ──────────────────────────────────────────────
-    // Its own hue, green, for everything that moves the sound over time.
-    content.addAndMakeVisible (lfoView);
-    content.addAndMakeVisible (bendBar);
-    content.addAndMakeVisible (wheelBar);
-    bendBar.setTooltip ("Where the pitch bend is now (from any MIDI keyboard or controller)");
-    wheelBar.setTooltip ("Where the mod wheel is now (from any MIDI keyboard or controller)");
-
-    for (auto* combo : { &lfoShapeCombo, &lfoDivisionCombo })
-    {
-        for (auto id : { juce::ComboBox::outlineColourId, juce::ComboBox::textColourId, juce::ComboBox::arrowColourId })
-            combo->setColour (id, neon::green);
-        content.addAndMakeVisible (combo);
-    }
-    lfoShapeCombo.addItemList ({ "Sine", "Triangle", "Square", "Saw", "Random" }, 1);   // same order as the parameter
-    lfoDivisionCombo.addItemList ({ "4 bars", "2 bars", "1 bar", "1/2", "1/4", "1/8", "1/16", "1/8T", "1/16T" }, 1);
-    lfoShapeCombo.setTooltip ("LFO shape. Random holds a new random level each cycle");
-    lfoDivisionCombo.setTooltip ("LFO cycle as a note length, at the host's tempo (or TEMPO in the Standalone). "
-                                 "With the host playing it lines up with the bar");
-    lfoShapeAttachment    = std::make_unique<ComboBoxAttachment> (apvts, "lfoShape",    lfoShapeCombo);
-    lfoDivisionAttachment = std::make_unique<ComboBoxAttachment> (apvts, "lfoDivision", lfoDivisionCombo);
-
-    // SYNC: a latching button like the sequencer's.
-    lfoSyncButton.setClickingTogglesState (true);
-    lfoSyncButton.setColour (juce::TextButton::buttonColourId,   juce::Colours::transparentBlack);
-    lfoSyncButton.setColour (juce::TextButton::buttonOnColourId, neon::green.withAlpha (0.30f));
-    lfoSyncButton.setColour (juce::TextButton::textColourOffId,  neon::green.withAlpha (0.55f));
-    lfoSyncButton.setColour (juce::TextButton::textColourOnId,   neon::green);
-    lfoSyncButton.setColour (juce::ComboBox::outlineColourId,    neon::green.withAlpha (0.6f));
-    lfoSyncButton.setTooltip ("Set the LFO's rate as a note length that follows the tempo, instead of in Hz");
-    content.addAndMakeVisible (lfoSyncButton);
-    lfoSyncAttachment = std::make_unique<ButtonAttachment> (apvts, "lfoSync", lfoSyncButton);
-
-    setUpLinearSlider (lfoRateSlider, neon::green);
-    lfoRateSlider.setTooltip ("LFO rate in cycles per second");
-    lfoRateAttachment = std::make_unique<SliderAttachment> (apvts, "lfoRate", lfoRateSlider);
-    setUpReadout (lfoRateReadout, neon::green, juce::Justification::centredRight);
-
-    const std::pair<juce::Slider*, const char*> modKnobs[] = {
-        { &lfoPitchKnob, "lfoPitch" }, { &lfoCutoffKnob, "lfoCutoff" }, { &lfoAmpKnob, "lfoAmp" },
-        { &bendRangeKnob, "bendRange" }, { &vibratoKnob, "vibrato" } };
-    for (size_t i = 0; i < std::size (modKnobs); ++i)
-    {
-        auto* knob = modKnobs[i].first;
-        knob->setSliderStyle (juce::Slider::Rotary);
-        knob->setTextBoxStyle (juce::Slider::NoTextBox, false, 0, 0);
-        knob->setColour (juce::Slider::rotarySliderFillColourId,    neon::green);
-        knob->setColour (juce::Slider::rotarySliderOutlineColourId, neon::green.withAlpha (0.3f));
-        knob->setColour (juce::Slider::thumbColourId,               neon::green);
-        content.addAndMakeVisible (knob);
-        modKnobAttachments[i] = std::make_unique<SliderAttachment> (apvts, modKnobs[i].second, *knob);
-    }
-    lfoPitchKnob.setTooltip ("LFO to pitch: how far the LFO bends every voice, in semitones (vibrato, sirens)");
-    lfoCutoffKnob.setTooltip ("LFO to cutoff: how far the LFO sweeps the filter, in octaves either way (wah, wobble). "
-                              "The green band under CUTOFF shows the sweep");
-    lfoAmpKnob.setTooltip ("LFO to amp: tremolo depth. The LFO only ever turns the level down");
-    bendRangeKnob.setTooltip ("Pitch bend range: how far the pitch bend wheel bends, in semitones each way");
-    vibratoKnob.setTooltip ("Vibrato: how deep the mod wheel's vibrato is at the top of its travel, in cents");
-    for (auto* label : { &lfoPitchReadout, &lfoCutoffReadout, &lfoAmpReadout, &bendRangeReadout, &vibratoReadout })
-        setUpReadout (*label, neon::green, juce::Justification::centred);
-
-    // v1.11.0: GLIDE and LEGATO, beside the other pitch controls.
-    glideKnob.setSliderStyle (juce::Slider::Rotary);
-    glideKnob.setTextBoxStyle (juce::Slider::NoTextBox, false, 0, 0);
-    glideKnob.setColour (juce::Slider::rotarySliderFillColourId,    neon::green);
-    glideKnob.setColour (juce::Slider::rotarySliderOutlineColourId, neon::green.withAlpha (0.3f));
-    glideKnob.setColour (juce::Slider::thumbColourId,               neon::green);
-    glideKnob.setTooltip ("Glide: how long each voice takes to slide to a new note (0 = jump straight there)");
-    content.addAndMakeVisible (glideKnob);
-    glideAttachment = std::make_unique<SliderAttachment> (apvts, "glide", glideKnob);
-    setUpReadout (glideReadout, neon::green, juce::Justification::centred);
-
-    legatoButton.setClickingTogglesState (true);
-    legatoButton.setColour (juce::TextButton::buttonColourId,   juce::Colours::transparentBlack);
-    legatoButton.setColour (juce::TextButton::buttonOnColourId, neon::green.withAlpha (0.30f));
-    legatoButton.setColour (juce::TextButton::textColourOffId,  neon::green.withAlpha (0.55f));
-    legatoButton.setColour (juce::TextButton::textColourOnId,   neon::green);
-    legatoButton.setColour (juce::ComboBox::outlineColourId,    neon::green.withAlpha (0.6f));
-    legatoButton.setTooltip ("Legato (with the voice limit at MONO): a key pressed while another is held glides to "
-                             "the new note without restarting the envelopes; letting it go returns to the key still held. With more voices it does nothing");
-    content.addAndMakeVisible (legatoButton);
-    legatoAttachment = std::make_unique<ButtonAttachment> (apvts, "legato", legatoButton);
-
-    // SYNC swaps the rate slider (Hz) for the note length, in the same place.
-    lfoSyncListener = std::make_unique<juce::ParameterAttachment> (
-        *apvts.getParameter ("lfoSync"),
-        [this] (float value)
-        {
-            const bool sync = value >= 0.5f;
-            lfoRateSlider.setVisible (! sync);
-            lfoDivisionCombo.setVisible (sync);
-        });
-    lfoSyncListener->sendInitialUpdate();
-
     // ── Step sequencer ───────────────────────────────────────────────────
     // RUN and SYNC are latching buttons (lit = on) rather than tick boxes,
     // so they read as transport controls. ButtonAttachment works with any
@@ -653,12 +416,6 @@ NeonSynthEditor::NeonSynthEditor (NeonSynthProcessor& p)
                               "sawtooth add harmonics, the sawtooth the most");
     seqTempoSlider.setTooltip ("Tempo of the sequencer (and of a synced LFO) when it does not follow the host: "
                                "SYNC off, or the Standalone");
-    cutoffSlider.setTooltip ("Cutoff: where the filter starts to work. In low-pass, lower values sound darker");
-    filterToggle.setTooltip ("Filter on or off. Off bypasses the drive and the filter together");
-    attackKnob.setTooltip ("Attack: how long each note takes to reach full level");
-    decayKnob.setTooltip ("Decay: how long it then takes to fall to the sustain level");
-    sustainKnob.setTooltip ("Sustain: the level a note holds while the key stays down");
-    releaseKnob.setTooltip ("Release: how long a note takes to fade after the key is let go");
 
     // Help: "?" toggles the overlay; the overlay un-toggles the button when it closes itself.
     helpButton.setClickingTogglesState (true);
@@ -717,6 +474,21 @@ NeonSynthEditor::NeonSynthEditor (NeonSynthProcessor& p)
     naiveAttachment  = std::make_unique<ButtonAttachment> (apvts, "naive", naiveButton);
     drawButton.onClick = [this] { setDrawMode (drawButton.getToggleState()); };
 
+    // v1.14.0: the pages (the middle row) and their tabs in the header; see Page.h.
+    pages[0] = std::make_unique<PlayPage> (synthProcessor, apvts);
+    pages[1] = std::make_unique<FeedbackPage>();
+    for (auto& page : pages)
+    {
+        content.addChildComponent (*page);
+        page->onBackdropChanged = [this] (juce::Rectangle<int> area)
+        {
+            backdrop.invalidate();
+            content.repaint (area);
+        };
+    }
+    pageBar.onChoose = [this] (int page) { setPage (page); };
+    content.addAndMakeVisible (pageBar);
+
     content.addChildComponent (helpOverlay);   // above every control
     content.addChildComponent (scanlines);     // added last, over everything; clicks pass through it
 
@@ -731,45 +503,36 @@ NeonSynthEditor::NeonSynthEditor (NeonSynthProcessor& p)
         { &grDensityKnob, "grDensity" }, { &grSprayKnob, "grSpray" }, { &grJitterKnob, "grJitter" },
         { &chopOvertoneKnob, "chopOvertone" }, { &chopCombKnob, "chopComb" }, { &noiseKnob, "noiseLevel" },
         { &foldDriveKnob, "foldDrive" }, { &foldMixKnob, "foldMix" },
-        { &attackKnob, "attack" }, { &decayKnob, "decay" }, { &sustainKnob, "sustain" }, { &releaseKnob, "release" },
-        { &cutoffSlider, "cutoff" }, { &filterToggle, "filterEnabled" },
-        { &filterModeCombo, "filterMode" }, { &filterResKnob, "filterRes" }, { &filterDriveKnob, "filterDrive" },
-        { &filterEnvAmtKnob, "filterEnvAmt" }, { &filterVelKnob, "filterVel" },
-        { &filterAttackKnob, "filterAttack" }, { &filterDecayKnob, "filterDecay" },
-        { &filterSustainKnob, "filterSustain" }, { &filterReleaseKnob, "filterRelease" },
         { &gainSlider, "gain" }, { &widthSlider, "width" }, { &meter, "meter" },
         { &characterCombo, "characterType" }, { &characterMixSlider, "characterMix" },
-        { &lfoShapeCombo, "lfoShape" }, { &lfoSyncButton, "lfoSync" }, { &lfoRateSlider, "lfoRate" },
-        { &lfoDivisionCombo, "lfoDivision" }, { &lfoPitchKnob, "lfoPitch" }, { &lfoCutoffKnob, "lfoCutoff" },
-        { &lfoAmpKnob, "lfoAmp" }, { &bendRangeKnob, "bendRange" }, { &vibratoKnob, "vibrato" },
-        { &lfoView, "lfoView" }, { &bendBar, "bendBar" }, { &wheelBar, "wheelBar" },
         { &seqOnButton, "seqOn" }, { &seqSyncButton, "seqSync" }, { &seqTempoSlider, "seqTempo" },
         { &seqRateCombo, "seqRate" }, { &seqModeCombo, "seqMode" }, { &seqSwingSlider, "seqSwing" },
         { &seqGateSlider, "seqGate" },
         { &sampleView, "sampleView" }, { &shapeView, "shapeView" }, { &stepGrid, "stepGrid" },
-        { &adsrView, "adsrView" }, { &filterAdsrView, "filterAdsrView" },
-        { &ampEnvButton, "ampEnvButton" }, { &filterEnvButton, "filterEnvButton" }, { &oscilloscope, "scopeView" }, { &spectrum, "spectrumView" },
+        { &oscilloscope, "scopeView" }, { &spectrum, "spectrumView" },
         { &scopeButton, "scopeButton" }, { &spectrumButton, "spectrumButton" },
         { &harmonicsButton, "harmonicsButton" }, { &harmonicsView, "harmonicsView" },
         { &customButton, "custom" }, { &naiveButton, "naive" }, { &drawButton, "drawButton" },
         { &loadButton, "loadButton" }, { &padButton, "padButton" },
         { &voiceLeds, "voiceCount" }, { &helpButton, "helpButton" }, { &helpOverlay, "helpOverlay" },
         { &scanlinesButton, "scanlinesButton" }, { &scanlines, "scanlines" },
-        { &presetBar, "presetBar" }, { &holdButton, "hold" }, { &glideKnob, "glide" }, { &legatoButton, "legato" },
+        { &presetBar, "presetBar" }, { &holdButton, "hold" },
         { &ringRatioKnob, "ringRatio" }, { &ringHzKnob, "ringHz" }, { &ringTrackButton, "ringTrack" },   // v1.13.0
         { &ringMixKnob, "ringMix" }, { &fmIndexKnob, "fmIndex" },
         { &sourceTabButton, "sourceTabButton" }, { &ringTabButton, "ringTabButton" } };
-    // (v1.11.0: the pattern row gives its six controls their IDs, seqLength ... seqUndo, itself.)
+    // (v1.11.0: the pattern row gives its six controls their IDs, seqLength ... seqUndo, itself;
+    // v1.14.0: each page its own controls', and the PageBar its tabs'.)
     for (const auto& [component, id] : ids)
         component->setComponentID (id);
 
-    // The chosen view and envelope tab are GUI state, saved with the plugin's state but not automatable.
+    // The chosen view, page and tabs are GUI state, saved with the plugin's state but not automatable
+    // (the envelope tab is the PLAY page's).
     setView ((int) apvts.state.getProperty (viewPropertyId, 0));
     setDrawMode ((bool) apvts.state.getProperty (drawPropertyId, false));
-    setEnvTab ((int) apvts.state.getProperty (envTabPropertyId, 0));
     setSourceTab ((int) apvts.state.getProperty (sourceTabPropertyId, 0));
     setScanlines ((bool) apvts.state.getProperty (neon::crt::scanlinesPropertyId, true));
 
+    setPage ((int) apvts.state.getProperty (pagePropertyId, 0));   // v1.14.0: shows the page and lays it out
     layout();
 
     // 75% to 150%, fixed aspect ratio; opens at the largest of 75% and 100% that fits the screen.
@@ -805,6 +568,14 @@ bool NeonSynthEditor::keyPressed (const juce::KeyPress& key)
     if (key == juce::KeyPress::escapeKey && helpOverlay.dismiss())
         return true;
     if (patternRow.handleUndoKey (key)) return true;   // v1.11.0: Ctrl+Z, pattern undo
+    // v1.14.0: Ctrl+1, Ctrl+2 show PLAY, FEEDBACK (Ctrl+3 and Ctrl+4 are kept for v1.15's FX and v1.16's GRAIN).
+    if (key.getModifiers() == juce::ModifierKeys::commandModifier)
+        for (int page = 0; page < numPages; ++page)
+            if (key.getKeyCode() == '1' + page)
+            {
+                setPage (page);
+                return true;
+            }
     return AudioProcessorEditor::keyPressed (key);
 }
 
@@ -893,12 +664,15 @@ void NeonSynthEditor::layoutKnobRow()
 void NeonSynthEditor::layout()
 {
     // Header
-    voiceLeds.setBounds (828, 31, 368, 22);          // v1.13.0: 23 px a light, room for "C#4"
-    voiceCountReadout.setBounds (764, 33, 60, 18);   // "16 V" or "MONO"
-    helpButton.setBounds (1212, 26, 40, 32);
-    presetBar.setBounds (248, 26, 308, 32);          // v1.11.0
-    holdButton.setBounds (564, 26, 72, 32);          // v1.11.0
-    scanlinesButton.setBounds (644, 26, 112, 32);
+    // v1.14.0: the page tabs after SCANLINES; the preset box narrower (130 of 166) and everything moved left:
+    // [<] box [>] [SAVE] [HOLD] [SCANLINES] [PLAY] [FEEDBACK] "16 V" and the lights, then [?].
+    presetBar.setBounds (228, 26, 272, 32);          // v1.11.0
+    holdButton.setBounds (504, 26, 60, 32);          // v1.11.0
+    scanlinesButton.setBounds (568, 26, 100, 32);
+    pageBar.setBounds (672, 26, pageBar.getTotalWidth(), 32);   // PLAY 60, FEEDBACK 90: 672 to 826
+    voiceCountReadout.setBounds (828, 33, 30, 18);   // "16 V" or "MONO"
+    voiceLeds.setBounds (860, 31, 368, 22);          // v1.13.0: 23 px a light, room for "C#4"
+    helpButton.setBounds (1230, 26, 34, 32);
 
     // SOURCE panel (16, 82, 400 x 548)
     sourceCombo.setBounds (32, 118, 176, 32);
@@ -917,44 +691,13 @@ void NeonSynthEditor::layout()
     ringTabButton.setBounds (348, 89, 52, 22);
     layoutKnobRow();
 
-    // Middle: view (428, 82, 524 x 262), then envelope (428, 356, 330 x 274) and filter (770, 356, 182 x 274)
+    // Middle: view (428, 82, 524 x 262); under it (and under OUTPUT) the page (Page::area)
     scopeButton.setBounds (444, 92, 92, 28);
     spectrumButton.setBounds (536, 92, 110, 28);
     harmonicsButton.setBounds (646, 92, 120, 28);   // v1.12.0
     oscilloscope.setBounds (444, 128, 492, 204);
     spectrum.setBounds (444, 128, 492, 204);
     harmonicsView.setBounds (444, 128, 492, 204);
-
-    // Envelope: AMP / FILTER tabs in the header, then the view and knobs (each tab's in the same places).
-    ampEnvButton.setBounds (630, 363, 52, 22);
-    filterEnvButton.setBounds (682, 363, 60, 22);
-    adsrView.setBounds (444, 392, 298, 116);
-    filterAdsrView.setBounds (444, 392, 298, 116);
-    juce::Slider* knobs[] = { &attackKnob, &decayKnob, &sustainKnob, &releaseKnob };
-    juce::Label*  reads[] = { &attackReadout, &decayReadout, &sustainReadout, &releaseReadout };
-    juce::Slider* filterKnobs[] = { &filterAttackKnob, &filterDecayKnob, &filterSustainKnob, &filterReleaseKnob };
-    juce::Label*  filterReads[] = { &filterAttackReadout, &filterDecayReadout, &filterSustainReadout, &filterReleaseReadout };
-    for (int i = 0; i < 4; ++i)
-    {
-        knobs[i]->setBounds (444 + 75 * i, 516, 70, 52);
-        reads[i]->setBounds (444 + 75 * i, 588, 70, 14);
-        filterKnobs[i]->setBounds (knobs[i]->getBounds());
-        filterReads[i]->setBounds (reads[i]->getBounds());
-    }
-
-    // Filter: ON, cutoff, mode, then two rows of knobs (RES DRIVE, ENV VEL) with their labels and readouts.
-    filterToggle.setBounds (872, 362, 64, 26);
-    cutoffReadout.setBounds (856, 394, 80, 16);
-    cutoffSlider.setBounds (786, 412, 150, 26);
-    filterModeCombo.setBounds (786, 444, 150, 24);
-    filterResKnob.setBounds (786, filterKnobRow1, 70, 42);
-    filterDriveKnob.setBounds (866, filterKnobRow1, 70, 42);
-    filterResReadout.setBounds (786, filterKnobRow1 + 56, 70, 14);
-    filterDriveReadout.setBounds (866, filterKnobRow1 + 56, 70, 14);
-    filterEnvAmtKnob.setBounds (786, filterKnobRow2, 70, 42);
-    filterVelKnob.setBounds (866, filterKnobRow2, 70, 42);
-    filterEnvAmtReadout.setBounds (786, filterKnobRow2 + 56, 70, 14);
-    filterVelReadout.setBounds (866, filterKnobRow2 + 56, 70, 14);
 
     // OUTPUT panel (the top of the right-hand column): WIDTH across the top, CHARACTER and its
     // MIX under it (v1.13.0), then a channel strip: the GAIN fader (dB marks to its left,
@@ -967,34 +710,6 @@ void NeonSynthEditor::layout()
     gainSlider.setBounds (1014, outputStripTop + 16, 36, 80);
     gainReadout.setBounds (976, outputStripTop + 98, 82, 14);
     meter.setBounds (1072, outputStripTop + 12, 176, outputPanel.getBottom() - 8 - (outputStripTop + 12));
-
-    // MODULATION panel (the bottom of the right-hand column): a label column (980), a control
-    // column (1022 to 1172) and a readout column (1176 to 1248); then the LFO picture beside
-    // the three depth knobs, then the two wheels.
-    const int m = modPanel.getY();
-    lfoShapeCombo.setBounds (1022, m + 36, 150, 24);
-    lfoSyncButton.setBounds (1176, m + 36, 72, 24);
-    lfoRateSlider.setBounds (1022, m + 64, 150, 26);
-    lfoDivisionCombo.setBounds (1022, m + 65, 150, 24);
-    lfoRateReadout.setBounds (1176, m + 69, 72, 16);
-    lfoView.setBounds (980, m + modKnobRow1, 84, 70);
-    juce::Slider* depthKnobs[] = { &lfoPitchKnob, &lfoCutoffKnob, &lfoAmpKnob };
-    juce::Label*  depthReads[] = { &lfoPitchReadout, &lfoCutoffReadout, &lfoAmpReadout };
-    for (int i = 0; i < 3; ++i)
-    {
-        depthKnobs[i]->setBounds (1068 + 60 * i, m + modKnobRow1, 60, 42);
-        depthReads[i]->setBounds (1068 + 60 * i, m + modKnobRow1 + 56, 60, 14);
-    }
-    // Row 2 (v1.11.0): the three pitch knobs, then LEGATO above the two controller bars.
-    bendRangeKnob.setBounds (980, m + modKnobRow2, 56, 42);
-    bendRangeReadout.setBounds (980, m + modKnobRow2 + 56, 56, 14);
-    vibratoKnob.setBounds (1036, m + modKnobRow2, 56, 42);
-    vibratoReadout.setBounds (1036, m + modKnobRow2 + 56, 56, 14);
-    glideKnob.setBounds (1092, m + modKnobRow2, 56, 42);
-    glideReadout.setBounds (1092, m + modKnobRow2 + 56, 56, 14);
-    legatoButton.setBounds (1156, m + modKnobRow2, 92, 22);
-    bendBar.setBounds (1156, m + modKnobRow2 + 30, 92, 10);
-    wheelBar.setBounds (1156, m + modKnobRow2 + 56, 92, 10);
 
     // SEQUENCER panel (16, 642, 1248 x 204)
     seqOnButton.setBounds (150, 652, 72, 28);
@@ -1011,16 +726,15 @@ void NeonSynthEditor::layout()
     patternRow.setBounds (150, 690, 604, 24);   // LENGTH 150, KEY 262, SCALE 326, TOOLS 502, ENTER 594, UNDO 682
     stepGrid.setBounds (32, 722, 1216, 112);
 
+    if (auto& page = pages[(size_t) shownPage]; page != nullptr)
+        page->layoutPage();   // only the page shown (a page is laid out when it is shown)
+
     helpOverlay.setBounds (0, 0, baseWidth, baseHeight);
     scanlines.setBounds (0, 0, baseWidth, baseHeight);
     backdrop.invalidate();   // the fader's dB marks follow the fader
 
     // Every readout is 12 px or more at 100%.
-    for (auto* label : { &attackReadout, &decayReadout, &sustainReadout, &releaseReadout,
-                         &filterAttackReadout, &filterDecayReadout, &filterSustainReadout, &filterReleaseReadout,
-                         &cutoffReadout, &gainReadout, &widthReadout, &characterMixReadout, &voiceCountReadout, &filterResReadout, &filterDriveReadout,
-                         &lfoRateReadout, &lfoPitchReadout, &lfoCutoffReadout, &lfoAmpReadout, &bendRangeReadout, &vibratoReadout, &glideReadout,
-                         &filterEnvAmtReadout, &filterVelReadout,
+    for (auto* label : { &gainReadout, &widthReadout, &characterMixReadout, &voiceCountReadout,
                          &seqTempoReadout, &seqSwingReadout, &seqGateReadout, &sampleNameLabel, &sampleStatusLabel,
                          &smpRootReadout, &smpStartReadout, &smpLoopStartReadout, &smpLoopEndReadout, &smpXfadeReadout,
                          &grPosReadout, &grScanReadout, &grSizeReadout, &grDensityReadout, &grSprayReadout, &grJitterReadout,
@@ -1028,40 +742,6 @@ void NeonSynthEditor::layout()
                          &ringRatioReadout, &ringHzReadout, &ringTrackReadout, &ringMixReadout, &fmIndexReadout })
         label->setFont (neon::font (12.0f));
     voiceCountReadout.setFont (neon::font (12.0f, true));   // it names the lights, as the panel labels do
-}
-
-NeonSynthEditor::CutoffBand NeonSynthEditor::cutoffBandNow() const
-{
-    CutoffBand band;
-    const float octaves = lfoCutoffValue->load();
-    if (octaves == 0.0f || cutoffSlider.getWidth() <= 0)
-        return band;
-
-    const auto range = cutoffSlider.getRange();
-    const auto xFor = [this, range] (double hz)
-    {
-        return (float) cutoffSlider.getX() + cutoffSlider.getPositionOfValue (range.clipValue (hz));
-    };
-    const double cutoff = cutoffValue->load(), swing = std::exp2 (std::abs ((double) octaves));
-    band.shown = true;
-    band.low   = xFor (cutoff / swing);
-    band.high  = xFor (cutoff * swing);
-    band.now   = xFor (cutoff * std::exp2 ((double) (octaves * synthProcessor.getModulation().getLfoValue())));
-    return band;
-}
-
-void NeonSynthEditor::paintCutoffBand (juce::Graphics& g) const
-{
-    if (! cutoffBand.shown)
-        return;
-    const float alpha = filterValue->load() >= 0.5f ? 1.0f : 0.4f;   // dimmed with the filter, like the slider
-    const auto area = cutoffBandArea.toFloat();
-    const float left = juce::jlimit (area.getX(), area.getRight(), cutoffBand.low);
-    const float right = juce::jlimit (area.getX(), area.getRight(), cutoffBand.high);
-    g.setColour (neon::green.withAlpha (0.55f * alpha));
-    g.fillRoundedRectangle (left, area.getY() + 1.5f, juce::jmax (2.0f, right - left), 3.0f, 1.5f);
-    g.setColour (neon::green.withAlpha (alpha));
-    g.fillRect (juce::jlimit (area.getX(), area.getRight() - 2.0f, cutoffBand.now - 1.0f), area.getY(), 2.0f, area.getHeight());
 }
 
 void NeonSynthEditor::paintContent (juce::Graphics& g)
@@ -1077,12 +757,10 @@ void NeonSynthEditor::paintContent (juce::Graphics& g)
         struct Panel { juce::Rectangle<int> area; juce::Colour colour; int header; };
         for (const auto& p : { Panel { { 16, 82, 400, 548 },   neon::cyan,    30 },   // source
                                Panel { { 428, 82, 524, 262 },  neon::cyan,    42 },   // view
-                               Panel { { 428, 356, 330, 274 }, envTab == 1 ? neon::magenta : neon::amber, 30 },   // envelope: the tab's colour
-                               Panel { { 770, 356, 182, 274 }, neon::magenta, 30 },   // filter
                                Panel { outputPanel,            neon::cyan,    30 },   // output
-                               Panel { modPanel,               neon::green,   30 },   // modulation (v1.9.0)
                                Panel { { 16, 642, 1248, 204 }, neon::amber,   46 } }) // sequencer: its control row
             frame::drawSection (g, p.area.toFloat(), p.colour, (float) p.header);
+        pages[(size_t) shownPage]->paintPanels (g);   // v1.14.0: the middle row's panels
         frame::drawHeaderRule (g, { 16.0f, 14.0f, 1248.0f, 56.0f });   // the header band (16, 14, 1248 x 56) has no box
     }
 
@@ -1114,20 +792,6 @@ void NeonSynthEditor::paintContent (juce::Graphics& g)
             g.endTransparencyLayer();
     }
 
-    // Envelope: the knob names take the colour of the envelope shown
-    title ("ENVELOPE", envTab == 1 ? neon::magenta : neon::amber, 444, 366, 180);   // in the tab's colour, like its panel
-    const char* names[] = { "ATTACK", "DECAY", "SUSTAIN", "RELEASE" };
-    for (int i = 0; i < 4; ++i)
-        label (names[i], envTab == 1 ? neon::magenta : neon::amber, 444 + 75 * i, 572, 70, 14, juce::Justification::centred);
-
-    // Filter
-    title ("FILTER", neon::magenta, 786, 366, 82);
-    label ("CUTOFF", neon::magenta, 786, 394, 66, 16);
-    label ("RES",   neon::magenta, 786, filterKnobRow1 + 42, 70, 14, juce::Justification::centred);
-    label ("DRIVE", neon::magenta, 866, filterKnobRow1 + 42, 70, 14, juce::Justification::centred);
-    label ("ENV",   neon::magenta, 786, filterKnobRow2 + 42, 70, 14, juce::Justification::centred);
-    label ("VEL",   neon::magenta, 866, filterKnobRow2 + 42, 70, 14, juce::Justification::centred);
-
     // Output
     title ("OUTPUT", neon::cyan, 980, 92, 268);
     label ("WIDTH", neon::cyan, 980, 132, 48, 16);
@@ -1145,25 +809,13 @@ void NeonSynthEditor::paintContent (juce::Graphics& g)
         frame::drawDbMark (g, y, 1010.0f, juce::approximatelyEqual (db, 0.0f), numberArea, juce::String (juce::roundToInt (db)));
     }
 
-    // Modulation
-    const int m = modPanel.getY();
-    title ("MODULATION", neon::green, 980, m + 10, 268);
-    label ("LFO",  neon::green, 980, m + 39, 40, 18);
-    label ("RATE", neon::green, 980, m + 69, 40, 16);
-    const char* depthNames[] = { "PITCH", "CUTOFF", "AMP" };
-    for (int i = 0; i < 3; ++i)
-        label (depthNames[i], neon::green, 1068 + 60 * i, m + modKnobRow1 + 42, 60, 14, juce::Justification::centred);
-    label ("BEND",    neon::green, 980,  m + modKnobRow2 + 42, 56, 14, juce::Justification::centred);
-    label ("VIBRATO", neon::green, 1036, m + modKnobRow2 + 42, 56, 14, juce::Justification::centred);
-    label ("GLIDE",   neon::green, 1092, m + modKnobRow2 + 42, 56, 14, juce::Justification::centred);
-    frame::drawHint (g, "pitch bend", { 1156.0f, (float) (m + modKnobRow2 + 40), 92.0f, 14.0f }, juce::Justification::centred);
-    frame::drawHint (g, "mod wheel",  { 1156.0f, (float) (m + modKnobRow2 + 66), 92.0f, 14.0f }, juce::Justification::centred);
-
     // Sequencer
     title ("SEQUENCER", neon::amber, 32, 657, 114);
     label ("TEMPO", neon::amber, 544, 656, 56, 20);
     label ("SWING", neon::amber, 830, 656, 52, 20);
     label ("GATE",  neon::amber, 1056, 656, 42, 20);
+
+    pages[(size_t) shownPage]->paintLabels (g);   // v1.14.0
 }
 
 juce::String NeonSynthEditor::fitSampleName (const juce::String& name, const juce::String& details) const
@@ -1241,19 +893,6 @@ void NeonSynthEditor::setUpReadout (juce::Label& label, juce::Colour colour, juc
     content.addAndMakeVisible (label);
 }
 
-void NeonSynthEditor::updateFilterState (bool on)
-{
-    for (juce::Component* c : { static_cast<juce::Component*> (&cutoffSlider), static_cast<juce::Component*> (&filterModeCombo),
-                                static_cast<juce::Component*> (&filterResKnob), static_cast<juce::Component*> (&filterDriveKnob),
-                                static_cast<juce::Component*> (&filterEnvAmtKnob), static_cast<juce::Component*> (&filterVelKnob) })
-    {
-        c->setEnabled (on);
-        c->setAlpha (on ? 1.0f : disabledAlpha);
-    }
-    for (auto* label : { &cutoffReadout, &filterResReadout, &filterDriveReadout, &filterEnvAmtReadout, &filterVelReadout })
-        label->setAlpha (on ? 1.0f : disabledAlpha);
-}
-
 void NeonSynthEditor::setScanlines (bool on)
 {
     scanlines.setVisible (on);
@@ -1280,27 +919,21 @@ void NeonSynthEditor::setDrawMode (bool on)
     apvts.state.setProperty (drawPropertyId, on, nullptr);
 }
 
-void NeonSynthEditor::setEnvTab (int tab)
+void NeonSynthEditor::setPage (int page)
 {
-    tab = juce::jlimit (0, 1, tab);
-    const bool filter = tab == 1;
-    for (juce::Component* c : { static_cast<juce::Component*> (&adsrView), static_cast<juce::Component*> (&attackKnob), static_cast<juce::Component*> (&decayKnob),
-                                static_cast<juce::Component*> (&sustainKnob), static_cast<juce::Component*> (&releaseKnob),
-                                static_cast<juce::Component*> (&attackReadout), static_cast<juce::Component*> (&decayReadout),
-                                static_cast<juce::Component*> (&sustainReadout), static_cast<juce::Component*> (&releaseReadout) })
-        c->setVisible (! filter);
-    for (juce::Component* c : { static_cast<juce::Component*> (&filterAdsrView), static_cast<juce::Component*> (&filterAttackKnob), static_cast<juce::Component*> (&filterDecayKnob),
-                                static_cast<juce::Component*> (&filterSustainKnob), static_cast<juce::Component*> (&filterReleaseKnob),
-                                static_cast<juce::Component*> (&filterAttackReadout), static_cast<juce::Component*> (&filterDecayReadout),
-                                static_cast<juce::Component*> (&filterSustainReadout), static_cast<juce::Component*> (&filterReleaseReadout) })
-        c->setVisible (filter);
-    ampEnvButton.setToggleState (! filter, juce::dontSendNotification);
-    filterEnvButton.setToggleState (filter, juce::dontSendNotification);
-    apvts.state.setProperty (envTabPropertyId, tab, nullptr);
-    if (std::exchange (envTab, tab) != tab)
+    page = juce::jlimit (0, numPages - 1, page);
+    pageBar.setShown (page);
+    apvts.state.setProperty (pagePropertyId, page, nullptr);
+    const bool changed = std::exchange (shownPage, page) != page;
+    for (int i = 0; i < numPages; ++i)
+        pages[(size_t) i]->setVisible (i == page);
+    if (changed || ! pageLaidOut[(size_t) page])
     {
-        backdrop.invalidate();
-        content.repaint (juce::Rectangle<int> (428, 356, 330, 274).expanded (4));   // the knob names and the panel's glow change colour
+        pages[(size_t) page]->layoutPage();   // laid out only while shown
+        pageLaidOut[(size_t) page] = true;
+        pages[(size_t) page]->refresh();
+        backdrop.invalidate();   // the middle row's panels and labels
+        content.repaint (Page::area.expanded (8));
     }
 }
 
@@ -1353,22 +986,6 @@ void NeonSynthEditor::updateReadouts()
         label.setText (text, juce::dontSendNotification);   // repaints only if the text changed
     };
 
-    set (attackReadout,  neon::formatTime (attackValue->load()));
-    set (decayReadout,   neon::formatTime (decayValue->load()));
-    set (sustainReadout, juce::String (juce::roundToInt (sustainValue->load() * 100.0f)) + "%");
-    set (releaseReadout, neon::formatTime (releaseValue->load()));
-    set (cutoffReadout,  neon::formatHz (cutoffValue->load()));
-    set (filterResReadout,   juce::String (juce::roundToInt (filterResValue->load())) + "%");
-    set (filterDriveReadout, juce::String (juce::roundToInt (filterDriveValue->load())) + "%");
-    // Rounded first, so a value a hair either side of 0 reads "0.00 oct" and not "-0.00 oct".
-    const float envOctaves = (float) juce::roundToInt (filterEnvAmtValue->load() * 100.0f) / 100.0f;
-    set (filterEnvAmtReadout, (envOctaves > 0.0f ? "+" : "") + juce::String (envOctaves, 2) + " oct");
-    set (filterVelReadout,    juce::String (filterVelValue->load(), 2) + " oct");
-    set (filterAttackReadout,  neon::formatTime (filterAttackValue->load()));
-    set (filterDecayReadout,   neon::formatTime (filterDecayValue->load()));
-    set (filterSustainReadout, juce::String (juce::roundToInt (filterSustainValue->load() * 100.0f)) + "%");
-    set (filterReleaseReadout, neon::formatTime (filterReleaseValue->load()));
-
     const float gainDb = gainValue->load();
     set (gainReadout,  (gainDb > 0.0f ? "+" : "") + juce::String (gainDb, 1) + " dB");
     set (widthReadout, juce::String (juce::roundToInt (widthValue->load() * 100.0f)) + "%");
@@ -1382,24 +999,6 @@ void NeonSynthEditor::updateReadouts()
     set (seqGateReadout,  juce::String (juce::roundToInt (seqGateValue->load() * 100.0f)) + "%");
 
     set (voiceCountReadout, voiceCount() == 1 ? juce::String ("MONO") : juce::String (voiceCount()) + " V");   // v1.13.0: shorter, for the note names
-
-    // Modulation. Signed values are rounded first, so a hair either side of 0 reads "0.00", not "-0.00".
-    const auto signedText = [] (float v, const char* unit)
-    {
-        const float rounded = (float) juce::roundToInt (v * 100.0f) / 100.0f;
-        return (rounded > 0.0f ? "+" : "") + juce::String (rounded, 2) + unit;
-    };
-    const float lfoHz = lfoRateValue->load();
-    set (lfoRateReadout,   lfoDivisionCombo.isVisible() ? juce::String ("to tempo")
-                                                       : juce::String (lfoHz, lfoHz < 10.0f ? 2 : 1) + " Hz");
-    set (lfoPitchReadout,  signedText (lfoPitchValue->load(), " st"));
-    set (lfoCutoffReadout, signedText (lfoCutoffValue->load(), " oct"));
-    set (lfoAmpReadout,    juce::String (juce::roundToInt (lfoAmpValue->load())) + "%");
-    set (bendRangeReadout, juce::String (juce::CharPointer_UTF8 ("\xc2\xb1")) + juce::String (juce::roundToInt (bendRangeValue->load())) + " st");
-    set (vibratoReadout,   juce::String (juce::roundToInt (vibratoValue->load())) + " ct");
-    const int glideMs = juce::roundToInt (glideValue->load());
-    set (glideReadout,     glideMs == 0 ? juce::String ("off") : glideMs < 1000 ? juce::String (glideMs) + " ms"
-                                                                                : juce::String ((float) glideMs / 1000.0f, 2) + " s");
 
     const auto percent = [] (float v) { return juce::String (juce::roundToInt (v * 100.0f)) + "%"; };
     set (smpRootReadout,      juce::MidiMessage::getMidiNoteName (juce::roundToInt (smpRootValue->load()), true, true, 4));
@@ -1473,23 +1072,10 @@ void NeonSynthEditor::timerCallback()
         spectrum.setCarrierHz (carrierHzNow (lowestHz));      // v1.13.0
     }
 
-    adsrView.update (attackValue->load(), decayValue->load(), sustainValue->load(), releaseValue->load(), &voices);
-    filterAdsrView.update (filterAttackValue->load(), filterDecayValue->load(), filterSustainValue->load(),
-                           filterReleaseValue->load(), nullptr);   // no voice dots: the voices report the amp envelope only
     voiceLeds.update (voices);
     voiceLeds.setLimit (voiceCount());
 
-    const auto& modulation = synthProcessor.getModulation();
-    const bool lfoActive = lfoPitchValue->load() != 0.0f || lfoCutoffValue->load() != 0.0f || lfoAmpValue->load() != 0.0f;
-    lfoView.update ((Lfo::Shape) juce::jlimit (0, 4, juce::roundToInt (lfoShapeValue->load())),
-                    modulation.getLfoPhase(), modulation.getLfoValue(), lfoActive);
-    bendBar.update (modulation.getBendPosition());
-    wheelBar.update (modulation.getWheelPosition());
-    if (const auto band = cutoffBandNow(); band != cutoffBand)
-    {
-        cutoffBand = band;
-        content.repaint (cutoffBandArea);
-    }
+    pages[(size_t) shownPage]->refresh();   // v1.14.0: the page shown (PLAY: the envelopes, the LFO, the wheels, the cutoff band)
     stepGrid.refresh();   // pattern + playhead
     sampleView.refresh(); // sample, markers, playheads
     shapeView.refresh();  // the sculpted cycle, CHOP's steps

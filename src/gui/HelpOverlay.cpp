@@ -91,7 +91,7 @@ void HelpOverlay::paintPage (juce::Graphics& g) const
 
     for (size_t i = 0; i < columns.size(); ++i)
     {
-        const juce::Rectangle<float> area { columnX[i], 76.0f, columnWidth, (float) baseHeight - 100.0f };
+        const juce::Rectangle<float> area { columnX[i], columnTop, columnWidth, (float) baseHeight - 100.0f };
 
         // The headings' halo: the same layout with only the headings drawn, faint,
         // a pixel off in each direction, under the text itself.
@@ -104,6 +104,13 @@ void HelpOverlay::paintPage (juce::Graphics& g) const
         layout.createLayout (columns[i], columnWidth);
         layout.draw (g, area);
     }
+}
+
+float HelpOverlay::getColumnBottom (size_t column) const
+{
+    juce::TextLayout layout;
+    layout.createLayout (columns[column], columnWidth);
+    return columnTop + layout.getHeight();
 }
 
 void HelpOverlay::close()
@@ -192,8 +199,11 @@ void HelpOverlay::buildColumns()
         "VOICES lights the voices in use, each with the note it plays. Click a light to set how many voices can play: 1 = mono. SCOPE / SPECTRUM switch the display.",
         "SCANLINES (in the header) turns the CRT scanlines on or off; saved with the session." } }, neon::cyan);
 
+    addSection (1, { "PAGES (v1.14)", {
+        "PLAY (Ctrl+1): envelope, filter, LFO. FEEDBACK (Ctrl+2): the loop. Saved with the session." } }, neon::hot);
+
     addSection (1, { "SAMPLE", {
-        "LOAD a WAV, AIFF or FLAC file, or drop one anywhere on the synth. PAD goes back to the built-in pad.",
+        "LOAD a WAV, AIFF or FLAC file (or drop one on the synth). PAD goes back to the built-in pad.",
         "ROOT is the key that plays the file at its own pitch. Drag the cyan line to set the start and the amber brackets to set the loop.",
         "One-shot plays to the end; Loop loops while the note sounds; Loop until release loops while the key is held. XFADE smooths the loop point." } }, neon::cyan);
 
