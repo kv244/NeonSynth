@@ -289,6 +289,17 @@ namespace editortest
         return count;
     }
 
+    /** Shows a page (v1.14.0): 0 = PLAY, 1 = FEEDBACK, by clicking its tab. */
+    inline void showPage (juce::Component& ed, int page)
+    {
+        if (auto* tab = dynamic_cast<juce::Button*> (find (ed, page == 1 ? "feedbackPageTab" : "playPageTab")))
+            tab->triggerClick();
+        pump();
+    }
+
+    /** The page a parameter's control is on (v1.14.0): the feedback routes are on FEEDBACK. */
+    inline int pageOf (const juce::String& id)   { return id.startsWith ("fb") ? 1 : 0; }
+
     /** Holds one note (or lets it go), rendering a few blocks so the voices report it. */
     inline void playNote (NeonSynthProcessor& p, int note, bool on)
     {

@@ -476,7 +476,7 @@ NeonSynthEditor::NeonSynthEditor (NeonSynthProcessor& p)
 
     // v1.14.0: the pages (the middle row) and their tabs in the header; see Page.h.
     pages[0] = std::make_unique<PlayPage> (synthProcessor, apvts);
-    pages[1] = std::make_unique<FeedbackPage>();
+    pages[1] = std::make_unique<FeedbackPage> (synthProcessor, apvts);
     for (auto& page : pages)
     {
         content.addChildComponent (*page);

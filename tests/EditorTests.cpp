@@ -70,13 +70,9 @@ int main()
     //==========================================================================
     std::printf ("Every parameter has a control\n");
     {
-        // v1.14.0 in progress: the feedback parameters were appended first (P0), and their knobs
-        // arrive on the FEEDBACK page in P2. This list must be empty again before v1.14.0 ships.
-        const juce::StringArray pendingControls { "fbPitch", "fbFold", "fbDelay", "fbTune" };
         juce::StringArray missing;
         for (auto* param : processor.getParameters())
-            if (auto* ranged = dynamic_cast<juce::RangedAudioParameter*> (param); ranged != nullptr && find (ed, ranged->getParameterID()) == nullptr
-                                                                                && ! pendingControls.contains (ranged->getParameterID()))
+            if (auto* ranged = dynamic_cast<juce::RangedAudioParameter*> (param); ranged != nullptr && find (ed, ranged->getParameterID()) == nullptr)
                 missing.add (ranged->getParameterID());
         check (missing.isEmpty(), "a component with each parameter's ID" + (missing.isEmpty() ? juce::String() : " (missing: " + missing.joinIntoString (", ") + ")"));
 
@@ -271,6 +267,7 @@ int main()
                         if (c.shown[source]) { set (processor, "source", (float) source); break; }
             showEnvTab (ed, isFilterEnvControl (ranged->getParameterID()) ? 1 : 0);
             showSourceTab (ed, isRingControl (ranged->getParameterID()) ? 1 : 0);   // v1.13.0
+            showPage (ed, pageOf (ranged->getParameterID()));                      // v1.14.0
             if (auto* views = dynamic_cast<juce::Button*> (find (ed, ranged->getParameterID() == "harmonics" ? "harmonicsButton" : "scopeButton")))
                 views->setToggleState (true, juce::sendNotificationSync);   // v1.12.0: HARMONICS lives in its own view
 
@@ -289,6 +286,7 @@ int main()
         }
         showEnvTab (ed, 0);
         showSourceTab (ed, 0);
+        showPage (ed, 0);
     }
 
     //==========================================================================

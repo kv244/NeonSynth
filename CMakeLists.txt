@@ -266,6 +266,7 @@ set(neonsynth_cpp_sources
     src/gui/PageBar.cpp
     src/gui/PlayPage.cpp
     src/gui/FeedbackPage.cpp
+    src/gui/LoopView.cpp
     src/plugin/NeonSynthProcessor.cpp
     src/plugin/Parameters.cpp
     src/plugin/MidiRouter.cpp
@@ -340,6 +341,7 @@ target_sources(NeonSynth
         src/gui/PlayPage.cpp
         src/gui/FeedbackPage.h
         src/gui/FeedbackPage.cpp
+        src/gui/LoopView.cpp
         # src/plugin
         src/plugin/NeonSynthProcessor.h
         src/plugin/NeonSynthProcessor.cpp
