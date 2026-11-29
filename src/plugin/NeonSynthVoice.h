@@ -13,6 +13,7 @@
 #include "dsp/Modulation.h"
 #include "dsp/Wavetable.h"
 #include "dsp/RingFm.h"
+#include "dsp/Feedback.h"
 #include "sequencer/StepSequencer.h"
 
 class NeonSynthSound : public juce::SynthesiserSound
@@ -125,6 +126,10 @@ public:
         // v1.13.0: the ring modulator (every source) and FM (Oscillator and Random). MIX 0 and
         // INDEX 0 skip both: the voice then runs v1.12's code.
         RingFmSettings ringFm;
+
+        // v1.14.0 "Feedback": the filter's output back to the pitch, the fold and a tuned
+        // delay (Feedback.h). All three at 0 skip the stage: the voice then runs v1.13's code.
+        FeedbackSettings feedback;
     };
 
     /** What the editor's visualisers need to know about this voice. */
@@ -239,8 +244,9 @@ public:
     void renderNextBlock (juce::AudioBuffer<float>& output, int startSample, int numSamples) override;
 
 private:
-    /** The render loop (see renderNextBlock()); returns how many samples it rendered. */
-    template <bool steady>
+    /** The render loop (see renderNextBlock()); returns how many samples it rendered. With
+        `feedback` (v1.14.0) the feedback stage runs; without it, this is v1.13's loop exactly. */
+    template <bool steady, bool feedback>
     int renderSamples (float* left, float* right, int startSample, int numSamples, bool cloudSounds) noexcept
     {
         // Steady: the values that would otherwise be advanced every sample, read once.
@@ -264,9 +270,33 @@ private:
 
             lastEnvelope    = adsr.getNextSample();
             const float levelNow = steady ? steadyLevel : level.getNextValue();
-            const float dry = nextSourceSample (cloudSounds, i) * levelNow * lastEnvelope;   // this order: v1.7's bits
+            float dry;
+            if constexpr (feedback)
+            {
+                // v1.14.0: the routes read last sample's tap; the comb's return comes after the
+                // amp envelope and before the filter's drive.
+                feedbackStage.beginSample();
+                dry = nextSourceSample (cloudSounds, i) * levelNow * lastEnvelope;
+                if (feedbackStage.delayRuns())
+                {
+                    if (--feedbackDelayCountdown <= 0)
+                        updateFeedbackDelay (i);
+                    dry += feedbackStage.delayReturn();
+                }
+            }
+            else
+            {
+                dry = nextSourceSample (cloudSounds, i) * levelNow * lastEnvelope;   // this order: v1.7's bits
+            }
             const float wet = filterStep<steady> (dry, levelNow * lastEnvelope);   // always run: state stays warm
             const float out = dry + (steady ? steadyMix : filterMix.getNextValue()) * (wet - dry);
+            float sent = out;
+            if constexpr (feedback)
+            {
+                feedbackStage.push (out);   // the tap: the filter's output, before pan
+                if (feedbackStage.outputDcRuns())
+                    sent = feedbackStage.blockOutputDc (out);   // -> PITCH and -> FOLD's DC (Feedback.h)
+            }
 
             if constexpr (! steady)
                 if (pan.isSmoothing())
@@ -274,16 +304,28 @@ private:
 
             if (right != nullptr)
             {
-                left[i]  += out * (steady ? steadyLeft  : gainLeft);
-                right[i] += out * (steady ? steadyRight : gainRight);
+                left[i]  += sent * (steady ? steadyLeft  : gainLeft);
+                right[i] += sent * (steady ? steadyRight : gainRight);
             }
             else
             {
-                left[i] += out;   // mono bus: no panning
+                left[i] += sent;   // mono bus: no panning
             }
 
             if (! adsr.isActive())
             {
+                // v1.14.0: the comb rings on after the amp envelope; the voice stays until it
+                // has been under -90 dBFS for 10 ms.
+                if constexpr (feedback)
+                {
+                    if (feedbackStage.delayRuns() && ! feedbackStage.tailHasEnded (out))
+                    {
+                        if (! feedbackTail)
+                            feedbackStage.beginTail();   // its return fades from here (60 dB a second)
+                        feedbackTail = true;
+                        continue;
+                    }
+                }
                 endVoice();
                 break;
             }
@@ -471,8 +513,10 @@ private:
     /** The current note's sound source, one sample; index is its position in the processor's block. */
     float nextSourceSample (bool cloudSounds, int index) noexcept
     {
+        if (feedbackOn)
+            return nextRingFmSourceSample<true> (cloudSounds, index);    // v1.14.0: the feedback routes too
         if (ringFmOn)
-            return nextRingFmSourceSample (cloudSounds, index);   // v1.13.0; off, what follows is v1.12's
+            return nextRingFmSourceSample<false> (cloudSounds, index);   // v1.13.0; off, what follows is v1.12's
         if (! isPitchModulated())
             return sourceSample<false> (cloudSounds, 1.0f, index);   // v1.8.0's path, operation for operation
         const float ratio = pitchRatioAt (index, 0);
@@ -486,34 +530,83 @@ private:
         the ring multiplies whatever the source played, after FOLD and before the envelope.
         Each stage runs only while it is on or gliding off; INDEX glides whatever the source,
         so it always comes to rest.
+
+        v1.14.0, withFeedback: the feedback stage is on (the ring and FM may be off). -> PITCH
+        adds its offset to FM's (Oscillator and Random only, FM's rule) and -> FOLD scales the
+        fold's drive; both go through the same PhaseModulation and Sculpt calls as FM and FOLD.
+        Without it, this is v1.13's function exactly.
     */
+    template <bool withFeedback>
     float nextRingFmSourceSample (bool cloudSounds, int index) noexcept
     {
         const bool pitched = isPitchModulated();
         const float ratio = pitched ? pitchRatioAt (index, 0) : 1.0f;
         if (pitched)
             advanceGlide();
-        const float c = pitched && ringFm.tracksPitch() ? ringFm.next (ratio) : ringFm.next();
+        const bool ringFmRuns = ! withFeedback || ringFmOn;
+        const float c = ! ringFmRuns ? 0.0f
+                      : pitched && ringFm.tracksPitch() ? ringFm.next (ratio) : ringFm.next();
 
         PhaseModulation pm;
         bool phaseModulated = false;
-        if (ringFm.fmActive())
+        const bool phaseSource = source == Source::oscillator || source == Source::random;   // D4: FM by phase, these two only
+        if (ringFmRuns && ringFm.fmActive())
         {
             const float indexNow = ringFm.nextIndex();   // glides whatever the source plays
-            if (source == Source::oscillator || source == Source::random)   // D4: FM by phase, these two only
+            if (phaseSource)
             {
-                pm.offset   = RingFmCarrier::phaseOffset (c, indexNow);   // (v1.14's feedback adds its terms here)
+                pm.offset   = RingFmCarrier::phaseOffset (c, indexNow);
                 pm.maxSlope = ringFm.phaseOffsetSlope (indexNow);
                 phaseModulated = true;
             }
         }
 
-        const float out = phaseModulated ? (pitched ? sourceSample<true, true> (cloudSounds, ratio, index, pm)
-                                                    : sourceSample<false, true> (cloudSounds, ratio, index, pm))
-                                         : (pitched ? sourceSample<true> (cloudSounds, ratio, index)
-                                                    : sourceSample<false> (cloudSounds, ratio, index));
-        return ringFm.ringActive() ? ringFm.ring (out, c) : out;
+        float foldScale = 1.0f;
+        bool foldScaled = false;
+        if constexpr (withFeedback)
+        {
+            if (phaseSource)
+            {
+                if (feedbackStage.pitchRuns())   // v1.14.0: the feedback's offset adds to FM's
+                {
+                    pm.offset   += feedbackStage.pitchOffset ((pitched ? ratio : 1.0f) * (float) (frequencyHz / sampleRate));
+                    pm.maxSlope += feedbackStage.pitchOffsetSlope();
+                    phaseModulated = true;
+                }
+                if (feedbackStage.foldRuns())
+                {
+                    foldScale = feedbackStage.foldScale();
+                    foldScaled = true;
+                }
+            }
+        }
+
+        float out;
+        if constexpr (withFeedback)
+        {
+            if (foldScaled)
+                out = phaseModulated ? (pitched ? sourceSample<true, true, true> (cloudSounds, ratio, index, pm, foldScale)
+                                                : sourceSample<false, true, true> (cloudSounds, ratio, index, pm, foldScale))
+                                     : (pitched ? sourceSample<true, false, true> (cloudSounds, ratio, index, pm, foldScale)
+                                                : sourceSample<false, false, true> (cloudSounds, ratio, index, pm, foldScale));
+            else
+                out = phaseModulated ? (pitched ? sourceSample<true, true> (cloudSounds, ratio, index, pm)
+                                                : sourceSample<false, true> (cloudSounds, ratio, index, pm))
+                                     : (pitched ? sourceSample<true> (cloudSounds, ratio, index)
+                                                : sourceSample<false> (cloudSounds, ratio, index));
+        }
+        else
+        {
+            out = phaseModulated ? (pitched ? sourceSample<true, true> (cloudSounds, ratio, index, pm)
+                                            : sourceSample<false, true> (cloudSounds, ratio, index, pm))
+                                 : (pitched ? sourceSample<true> (cloudSounds, ratio, index)
+                                            : sourceSample<false> (cloudSounds, ratio, index));
+        }
+        return ringFmRuns && ringFm.ringActive() ? ringFm.ring (out, c) : out;
     }
+
+    /** v1.14.0: the comb's delay from the pitch as it sounds at block index `index` (every 16 samples). */
+    void updateFeedbackDelay (int index) noexcept;
 
     /** v1.13.0, once per block: whether the ring modulator or FM runs, and the carrier's step. */
     void beginRingFmBlock() noexcept;
@@ -566,8 +659,8 @@ private:
 
     /** One sample of the source: at the note's own pitch, or (pitched) times `ratio`; phaseModulated
         (v1.13.0, Oscillator and Random only) reads the oscillator at the offset `pm` gives. */
-    template <bool pitched, bool phaseModulated = false>
-    float sourceSample (bool cloudSounds, float ratio, int index, PhaseModulation pm = {}) noexcept
+    template <bool pitched, bool phaseModulated = false, bool foldScaled = false>
+    float sourceSample (bool cloudSounds, float ratio, int index, PhaseModulation pm = {}, float foldScale = 1.0f) noexcept
     {
         if constexpr (pitched)
         {
@@ -578,7 +671,18 @@ private:
         }
 
         float out;
-        if constexpr (phaseModulated)
+        if constexpr (foldScaled)   // v1.14.0, -> FOLD: Oscillator and Random only
+        {
+            if constexpr (phaseModulated)
+                out = sculpt.process (source == Source::oscillator ? (pitched ? oscillator.nextSample (ratio, pm) : oscillator.nextSample (pm))
+                                                                   : (pitched ? randomOscillator.nextSample (ratio, pm) : randomOscillator.nextSample (pm)),
+                                      foldScale);
+            else
+                out = sculpt.process (source == Source::oscillator ? (pitched ? oscillator.nextSample (ratio) : oscillator.nextSample())
+                                                                   : (pitched ? randomOscillator.nextSample (ratio) : randomOscillator.nextSample()),
+                                      foldScale);
+        }
+        else if constexpr (phaseModulated)
             out = source == Source::oscillator ? sculpt.process (pitched ? oscillator.nextSample (ratio, pm) : oscillator.nextSample (pm))
                 : sculpt.process (pitched ? randomOscillator.nextSample (ratio, pm) : randomOscillator.nextSample (pm));   // Random
         else
@@ -637,7 +741,23 @@ private:
     Sculpt sculpt;                           // Noise and Fold, after CHOP
     RingFmCarrier ringFm;                    // v1.13.0: the ring modulator and FM's carrier
     bool ringFmOn = false;                   // this block: either stage on or gliding (see beginRingFmBlock())
-    bool phaseModulating = false;            // the last block ran FM on the oscillators
+    bool phaseModulating = false;            // the last block ran FM (or v1.14's -> PITCH) on the oscillators
+
+    // v1.14.0 "Feedback" (Feedback.h)
+    FeedbackStage feedbackStage;
+    bool feedbackOn = false;                 // this block: a route is on or gliding (see beginRingFmBlock())
+    bool feedbackTail = false;               // the amp envelope has ended and the comb rings on
+    bool feedbackSnapDelay = true;           // the next delay update jumps (a note on a silent voice)
+    int  feedbackDelayCountdown = 0;         // samples to the next delay update
+    static constexpr int feedbackDelayInterval = 16;
+    struct DelayCorrectionCache   // what updateFeedbackDelay()'s correction was last worked out for
+    {
+        double hz = -1.0;
+        float tune = 0.0f;
+        bool negative = false, lowpassOn = false;
+        float cutoffHz = 0.0f, k = 0.0f, drive = 0.0f;
+        double correction = 0.0;
+    } delayCache;
 
     // Sample source
     const SampleData* blockSample = nullptr;   // this block's sample, from setParameters()
