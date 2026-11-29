@@ -76,6 +76,33 @@ namespace
     //   <Sample default="1"/>                                  the built-in pad
     //   <Sample name="pad.wav" path="C:/..." hash="..." flac="<base64>"/>
     // flac is the sample itself as 24-bit FLAC, left out above 10 MB (the path is used then).
+
+    // JUCE's number parser (CharacterFunctions::readDoubleValue) adds up an exponent's digits in an
+    // int, which overflows (undefined behaviour) past nine digits: "1e2000000029". No setting is
+    // written like that, so such text is treated as damaged before JUCE reads it (found by
+    // StateFuzzTests under UBSan, 29 Nov 2026).
+    bool hasOverlongExponent (const juce::var& value)
+    {
+        if (! value.isString())
+            return false;
+        const auto text = value.toString();
+        for (int i = 0; i < text.length(); ++i)
+        {
+            if (text[i] != 'e' && text[i] != 'E')
+                continue;
+            int j = i + 1;
+            if (j < text.length() && (text[j] == '+' || text[j] == '-'))
+                ++j;
+            while (j < text.length() && text[j] == '0')   // leading zeros do not count, as in JUCE
+                ++j;
+            int digits = 0;
+            while (j < text.length() && juce::CharacterFunctions::isDigit (text[j]))
+                ++j, ++digits;
+            if (digits > 9)
+                return true;
+        }
+        return false;
+    }
 }
 
 SessionState::SessionState (juce::AudioProcessor& processorToNotify, juce::AudioProcessorValueTreeState& parameterState,
@@ -327,12 +354,14 @@ void SessionState::load (const void* data, int sizeInBytes)
     // A value that is not a finite number ("nan" parses as NaN and the APVTS passes it through
     // unchecked) would reach the DSP as NaN, where it can stall the sequencer, crash the grain
     // reader or poison a voice for good. It falls back to the parameter's default; infinities
-    // are clamped by the parameter's range, but they are not real settings either.
+    // are clamped by the parameter's range, but they are not real settings either. So does a
+    // value with an exponent JUCE cannot parse safely (hasOverlongExponent).
     for (int i = 0; i < parameters.getNumChildren(); ++i)
     {
         auto param = parameters.getChild (i);
         if (auto* p = apvts.getParameter (param.getProperty ("id").toString()); p != nullptr && param.hasProperty ("value")
-                                                                               && ! std::isfinite ((double) param.getProperty ("value")))
+                                                                               && (hasOverlongExponent (param.getProperty ("value"))
+                                                                                   || ! std::isfinite ((double) param.getProperty ("value"))))
             param.setProperty ("value", p->convertFrom0to1 (p->getDefaultValue()), nullptr);
     }
     apvts.replaceState (parameters);
