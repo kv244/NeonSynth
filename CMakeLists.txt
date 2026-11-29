@@ -562,6 +562,9 @@ if(NEONSYNTH_BUILD_TESTS)
     foreach(program ${NEONSYNTH_UNIT_TESTS} ${NEONSYNTH_ENGINE_TESTS})
         add_dependencies(unit_tests ${program})
         add_test(NAME ${program} COMMAND ${program})
+        if(program STREQUAL "ScreenshotTests")
+            set_tests_properties(${program} PROPERTIES SKIP_RETURN_CODE 77)   # skipped off Linux: its references are Linux renders
+        endif()
     endforeach()
 
     if(NEONSYNTH_SANITIZE)

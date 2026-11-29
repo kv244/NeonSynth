@@ -115,6 +115,14 @@ namespace
 
 int main (int argc, char** argv)
 {
+    // The references are Linux renders (CI's screenshots job): Windows and macOS draw text with
+    // their own rasterisers, about 1% of the pixels differently, so the comparison means nothing
+    // there. ctest reports this exit code as skipped (SKIP_RETURN_CODE in CMakeLists.txt).
+    if ((juce::SystemStats::getOperatingSystemType() & juce::SystemStats::Linux) == 0)
+    {
+        std::printf ("SKIPPED: the reference screenshots are Linux renders\n");
+        return 77;
+    }
     juce::ScopedJuceInitialiser_GUI juceInit;
 
     bool write = false;
