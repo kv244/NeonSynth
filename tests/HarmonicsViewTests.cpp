@@ -239,7 +239,6 @@ int main()
     [[maybe_unused]] auto& ed = *fixture.editor;
     [[maybe_unused]] auto& gestures = fixture.gestures;
     [[maybe_unused]] auto& mouse = fixture.mouse;
-    [[maybe_unused]] const int openedWidth = fixture.openedWidth, openedHeight = fixture.openedHeight;
 
     //==========================================================================
     harmonicsTests::run (ed, processor, gestures, mouse);   // v1.12.0: the HARMONICS view and the aliasing marks

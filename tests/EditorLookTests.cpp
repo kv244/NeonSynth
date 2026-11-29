@@ -22,7 +22,6 @@ int main()
     [[maybe_unused]] auto& ed = *fixture.editor;
     [[maybe_unused]] auto& gestures = fixture.gestures;
     [[maybe_unused]] auto& mouse = fixture.mouse;
-    [[maybe_unused]] const int openedWidth = fixture.openedWidth, openedHeight = fixture.openedHeight;
 
     //==========================================================================
     std::printf ("\nView buttons and help page\n");

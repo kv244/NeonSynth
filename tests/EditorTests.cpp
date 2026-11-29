@@ -64,7 +64,8 @@ int main()
     [[maybe_unused]] auto& ed = *fixture.editor;
     [[maybe_unused]] auto& gestures = fixture.gestures;
     [[maybe_unused]] auto& mouse = fixture.mouse;
-    [[maybe_unused]] const int openedWidth = fixture.openedWidth, openedHeight = fixture.openedHeight;
+    const int openedWidth = fixture.openedWidth;
+    const int openedHeight = fixture.openedHeight;
 
 
     //==========================================================================
