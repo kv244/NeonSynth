@@ -18,8 +18,8 @@ namespace
         "INDEX). A little adds edge and growl; more turns the tone rough and unstable. Positive and negative "
         "amounts sound different. 0 is off";
     const char* const foldHint =
-        "-> FOLD: the filtered output pushes the fold's DRIVE up and down, so loud moments fold harder. "
-        "Needs FOLD above 0 to be heard. 0 is off";
+        "-> FOLD: the filtered output pushes the fold's DRIVE up on one half of each wave and down on the other, "
+        "so the fold changes cycle by cycle (a growl); negative amounts swap the halves. Needs FOLD above 0 to be heard. 0 is off";
     const char* const unusableHint =
         " Acts on the Oscillator and Random sources only (it works on their wave); Sample and Granular ignore it";
 }
@@ -70,7 +70,7 @@ FeedbackPage::FeedbackPage (NeonSynthProcessor& processor, juce::AudioProcessorV
                           "negative ones an octave lower on the odd harmonics, hollow like a clarinet. CUTOFF damps the "
                           "ringing. Works on every source. 0 is off");
     tuneKnob.setTooltip ("TUNE: the delay's length as a multiple of the note's period (1 = the note itself, 2 = an octave "
-                         "below, 0.5 = an octave above). Snaps to whole and half ratios; hold Shift for any value");
+                         "below, 0.5 = an octave above). Snaps to whole and half ratios; hold Shift for any value, double-click for 1");
     tuneKnob.setDoubleClickReturnValue (true, 1.0);
 
     for (auto* label : { &pitchReadout, &foldReadout, &delayReadout, &tuneReadout })

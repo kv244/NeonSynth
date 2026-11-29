@@ -29,7 +29,7 @@ Each release adds its entry at the top of this section; the full history, fixes 
 
 - **A new chapter, [Feedback: a sound that plays itself](#feedback-a-sound-that-plays-itself),** for the voice's feedback loop: each voice can send its own filtered output back into itself, so the sound moves and rings on its own.
   - **→ PITCH** swings the oscillator's phase with the voice's output (self-FM): edge and growl, then roughness.
-  - **→ FOLD** pushes the fold's DRIVE up and down with it, so loud moments fold harder.
+  - **→ FOLD** pushes the fold's DRIVE up on one half of each wave and down on the other, so the fold changes from cycle to cycle: a growl.
   - **→ DELAY** sends it round a short delay tuned to the note, back into the filter: a comb that rings like a plucked string. **TUNE** sets the delay as a multiple of the note's period.
 - **Pages:** the window has two pages now, **PLAY** and **FEEDBACK**, chosen with the new tabs in the header (or **Ctrl+1** and **Ctrl+2**). FEEDBACK holds the four new knobs and a live picture of the loop; SOURCE, the scope, OUTPUT and the SEQUENCER stay on both. See [Pages: PLAY and FEEDBACK](#pages-play-and-feedback).
 - **Five new factory presets** (programs 36 to 40): Self-Oscillating Bell, Feedback Growl, Tuned Comb Pluck, Fold Scream and Breathing Drone. See [The factory bank](#the-factory-bank).
@@ -210,7 +210,7 @@ The window looks like an old computer monitor: glowing phosphor text and traces 
 
 ### Pages: PLAY and FEEDBACK
 
-Since v1.14.0 the window has two pages. The tabs in the header, **[PLAY]** and **[FEEDBACK]**, swap the middle row of the window, the part between the scope and the SEQUENCER: **PLAY** shows the ENVELOPE, FILTER and MODULATION panels as before, and **FEEDBACK** shows the voice's feedback loop (see [Feedback: a sound that plays itself](#feedback-a-sound-that-plays-itself)). SOURCE, the scope, OUTPUT, the header and the SEQUENCER are on both pages, so you can play the sequencer and watch the spectrum while you turn the feedback up. **Ctrl+1** and **Ctrl+2** switch pages from the keyboard. The page shown is saved with the session, like SCANLINES; it is a view setting, so a DAW cannot automate it and it never changes the sound.
+Since v1.14.0 the window has two pages. The tabs in the header, **[PLAY]** and **[FEEDBACK]**, swap the middle row of the window, right of SOURCE, between the scope and OUTPUT above and the SEQUENCER below: **PLAY** shows the ENVELOPE, FILTER and MODULATION panels as before, and **FEEDBACK** shows the voice's feedback loop (see [Feedback: a sound that plays itself](#feedback-a-sound-that-plays-itself)). SOURCE, the scope, OUTPUT, the header and the SEQUENCER are on both pages, so you can play the sequencer and watch the spectrum while you turn the feedback up. **Ctrl+1** and **Ctrl+2** switch pages from the keyboard. The page shown is saved with the session, like SCANLINES; it is a view setting, so a DAW cannot automate it and it never changes the sound.
 
 ### Window size
 
@@ -492,7 +492,7 @@ Play A3 with a Sine, the filter off, and the SPECTRUM showing. Choose the RING t
 
 Every sound so far runs one way: the source makes a wave, and the stages after it shape it. Since v1.14.0 each voice can also listen to itself. It takes its own output just after the filter, the **tap**, and sends it back to three places earlier in the voice. A sound that feeds on itself changes from moment to moment by its own rules, so it moves, rings or growls even when you hold one key and touch nothing. This is how analogue synthesists made unstable, living tones, and it is the idea behind a plucked string, which rings because its own vibration keeps returning along it.
 
-The three routes are on the **FEEDBACK** page (the **[FEEDBACK]** tab in the header, or Ctrl+1 / Ctrl+2 to switch; see [Pages: PLAY and FEEDBACK](#pages-play-and-feedback)). Each runs from −100% to +100%, and at 0 it is off: with all three at 0 the voice is exactly as it was before v1.14.0.
+The three routes are on the **FEEDBACK** page (the **[FEEDBACK]** tab in the header, or Ctrl+1 / Ctrl+2 to switch; see [Pages: PLAY and FEEDBACK](#pages-play-and-feedback)). → PITCH and → FOLD run from −100% to +100% and → DELAY from −98% to +98%; at 0 each is off: with all three at 0 the voice is exactly as it was before v1.14.0.
 
 ![The FEEDBACK page: on the left a picture of the voice's chain, OSC, CHOP, NOISE, FOLD, AMP, a plus sign, DRIVE, FILTER, a dot marked tap, and PAN, with three lit lines running back from the tap: one above to OSC labelled PITCH -30%, one above to FOLD labelled FOLD +80%, and one below through a box reading 1.50 x period into the plus sign, labelled DELAY +40%. On the right four knobs: PITCH at -30%, FOLD at +80%, DELAY at +40% and TUNE at 1.50.](images/fig16-feedback-page.png)
 
@@ -500,21 +500,21 @@ Figure 16. The FEEDBACK page with three routes working (v1.14.0 at 150%). *Actua
 
 ### → PITCH: the voice swings its own phase
 
-**→ PITCH** feeds the tap into the oscillator's phase, the same input **INDEX** uses for FM (see [FM: sidebands by the Bessel functions](#fm-sidebands-by-the-bessel-functions)). The difference is the modulator: FM uses a clean sine carrier, while → PITCH uses the voice's own filtered sound, so every change in the sound changes how it is modulated. A little adds edge and a slight growl; more makes the tone rough and restless. Positive and negative amounts sound different, because the filter's phase decides which way the loop pushes. At 100% the phase swings by up to half a cycle at the loudest moments.
+**→ PITCH** feeds the tap into the oscillator's phase, the same input **INDEX** uses for FM (see [FM: sidebands by the Bessel functions](#fm-sidebands-by-the-bessel-functions)). The difference is the modulator: FM uses a clean sine carrier, while → PITCH uses the voice's own filtered sound, so every change in the sound changes how it is modulated. A little adds edge and a slight growl; more makes the tone rough and restless. Positive and negative amounts sound different, because the filter's phase decides which way the loop pushes. At 100% the phase swings by about a third of a cycle on an ordinary note, and by half a cycle at most when the filter rings or the comb builds the level up.
 
 → PITCH works on the Oscillator and Random sources, as INDEX does; on Sample and Granular its knob is dimmed and does nothing. To keep the high notes clean, the feedback is smoothed above about 3 kHz, so → PITCH is a little gentler on very high notes.
 
-### → FOLD: loud moments fold harder
+### → FOLD: a fold that moves with the wave
 
-**→ FOLD** moves the fold's **DRIVE** up and down with the tap: when the voice is loud the wave folds harder, which makes it louder still, until the loop settles. That is the sound of a voice pushing against itself: a growl on a bass, a scream on a lead. It needs **FOLD** above 0 to be heard (see [FOLD and DRIVE](#fold-and-drive)), and like → PITCH it works on the Oscillator and Random sources.
+**→ FOLD** moves the fold's **DRIVE** up and down with the tap, sample by sample: with a positive amount the drive rises while the voice's filtered output is above zero and falls while it is below, so one half of each wave folds harder than the other; a negative amount swaps the halves. The fold's output stays within its range, so folding harder adds harmonics, not level. Because the tap is the voice's own sound, the shape keeps changing with it: a growl on a bass, a scream on a lead. It needs **FOLD** above 0 to be heard (see [FOLD and DRIVE](#fold-and-drive)), and like → PITCH it works on the Oscillator and Random sources.
 
 ### → DELAY and TUNE: a comb tuned to the note
 
-**→ DELAY** sends the tap round a short delay and back into the voice, just before the filter's drive. A sound that returns after a fixed time reinforces the frequencies whose waves line up with it: a **comb** of peaks, evenly spaced. **TUNE** sets the delay as a multiple of the note's period, so the comb follows the note: at TUNE 1 the peaks sit on the note's harmonics and the sound rings at its own pitch, like a string. TUNE snaps to whole and half ratios (0.25, 0.5, 1, 1.5, 2 … 4; hold **Shift** for any value): 0.5 rings an octave higher, 2 an octave lower, and 1.5 rings partly between the harmonics, which sounds like a bell.
+**→ DELAY** sends the tap round a short delay and back into the voice, just before the filter's drive. A sound that returns after a fixed time reinforces the frequencies whose waves line up with it: a **comb** of peaks, evenly spaced. **TUNE** sets the delay as a multiple of the note's period, so the comb follows the note: at TUNE 1 the peaks sit on the note's harmonics and the sound rings at its own pitch, like a string. The TUNE knob snaps to whole and half ratios (0.25, 0.5, 1, 1.5, 2 … 4; hold **Shift** for any value, double-click for 1; automation from a DAW can set any value): 0.5 rings an octave higher, 2 an octave lower, and 1.5 rings partly between the harmonics, which sounds like a bell.
 
 - **Positive amounts** ring on every harmonic of the comb. With a short, percussive note (a fast ATTACK and DECAY, SUSTAIN at 0) you hear a plucked string: the click starts the comb and the comb rings on after the note has ended.
 - **Negative amounts** ring an octave lower, on the odd harmonics only: hollow, like a clarinet. This is clearest on short notes; a held wave has little energy at those frequencies.
-- **CUTOFF damps the ringing**, because the filter is inside the loop: each trip round the loop passes through the filter again, so a lower cutoff loses the highs faster, exactly as a real string loses its brightness as it rings.
+- **CUTOFF damps the ringing** (with the filter ON in its low-pass mode), because the filter is inside the loop: each trip round the loop passes through the filter again, so a lower cutoff loses the highs faster, exactly as a real string loses its brightness as it rings. In high-pass mode CUTOFF thins the low end of the ringing instead; with the filter OFF nothing damps it but the amount.
 
 → DELAY works on all four sources. It stops at ±98% so that the comb always dies away; after the key is released the ringing fades out within a few seconds, and the voice ends when it has.
 
@@ -522,7 +522,7 @@ Figure 16. The FEEDBACK page with three routes working (v1.14.0 at 150%). *Actua
 
 1. Load **Tuned Comb Pluck** (program 38) and play a few notes. Lower **CUTOFF** and hear the ringing grow shorter and darker. Set **→ DELAY** to −95%: each note now rings an octave lower and sounds hollow.
 2. Set **TUNE** to 1.5, then 0.5, then 2 while you play. Watch the box under the loop picture follow it.
-3. Load **Feedback Growl** (program 37) and hold a low note. Turn **→ FOLD** slowly from 0 to 100%: the growl grows with it. Then try −60%: the wave folds less when it is loud.
+3. Load **Feedback Growl** (program 37) and hold a low note. Turn **→ FOLD** slowly from 0 to 100%: the growl grows with it. Then try −60%: the other half of each wave now folds harder, a different growl.
 4. Choose the Oscillator source with a Sine and set **→ PITCH** to 20%, then 50%, then 80% while you hold a note, watching the SPECTRUM. Find the point where the tone stops being steady and starts to rattle: that is the edge of instability. Lower the **CUTOFF** and hear the edge move: the filter decides how much comes back.
 
 ## Shaping a sound
@@ -970,9 +970,9 @@ On a fresh instance, choosing program 0 (Glass Bell) from a DAW's program list d
 | 34 | Glass Choir | Pad | Vowel Ah's CUSTOM wave through CHARACTER Glass Harmonic at MIX 70% (v1.13.0). |
 | 35 | Gated Ramp | Sequence | CHOP with drawn depths falling from 100% to 0% across the 16 steps, so the sawtooth's level ramps up within every cycle; sequenced. Draw your own shape in the SHAPE strip (v1.13.0). |
 | 36 | Self-Oscillating Bell | Keys | A sine with → PITCH at 45% and → DELAY at 55% with TUNE 1.5: the voice rings against itself, a bell with a metallic edge (v1.14.0). |
-| 37 | Feedback Growl | Bass | A folded sawtooth with → FOLD at 60% (and a little → PITCH): louder moments fold harder, so the bass growls (v1.14.0). |
+| 37 | Feedback Growl | Bass | A folded sawtooth with → FOLD at 60% (and a little → PITCH): the drive moves with each wave, so the fold changes cycle by cycle and the bass growls (v1.14.0). |
 | 38 | Tuned Comb Pluck | Keys | A click of sawtooth into → DELAY at 95%, TUNE 1: the comb tuned to the note rings on like a plucked string; lower CUTOFF to damp it (v1.14.0). |
-| 39 | Fold Scream | Lead | A square folded hard, → FOLD at 80% and → PITCH at -30%: a lead that screams as it gets louder (v1.14.0). |
+| 39 | Fold Scream | Lead | A square folded hard, → FOLD at 80% and → PITCH at -30%: a lead that screams (v1.14.0). |
 | 40 | Breathing Drone | Pad | A sawtooth through → DELAY at 80%, its comb damped and freed by a slow LFO on the cutoff inside the loop; play chords (v1.14.0). |
 
 The numbers are the DAW's program numbers. Presets 16 to 23 are new in v1.12.0 and 24 onward in v1.13.0; each release adds its presets after the others, so the earlier ones keep their numbers.
@@ -1099,7 +1099,7 @@ Work through the signal path rather than changing several settings at once. In s
 - **Source or loop edits not heard:** Release and retrigger the note.
 - **WIDTH not obvious:** Try a chord spanning notes below and above C4.
 - **→ PITCH or → FOLD dimmed:** they act on the Oscillator and Random sources only; on Sample and Granular use → DELAY. **→ FOLD** also needs **FOLD** above 0 to be heard.
-- **→ DELAY barely changes a held note:** the comb rings most on short notes; shorten the DECAY and set SUSTAIN to 0, or raise CUTOFF, which damps the ringing inside the loop.
+- **→ DELAY barely changes a held note:** the comb rings most on short notes; shorten the DECAY and set SUSTAIN to 0, or raise CUTOFF so less of the ringing is lost on each trip round the loop (a lower CUTOFF damps it).
 - **OVERTONE has no effect:** No steps are chopped; click some steps in the SHAPE strip.
 - **DRIVE has no effect:** FOLD is at 0%, which switches the folder off.
 - **SHAPE knobs have no effect:** They act on Oscillator and Random only.
@@ -1222,7 +1222,7 @@ voice sum → CHARACTER (Volterra, 3× oversampled; MIX) → tremolo → output 
 | Sample playback settings | Captured when a note starts. |
 | Granular settings | Shape subsequent grains; position remains live. |
 | Oscillator waveform changes | Applied at a cycle boundary. |
-| Feedback amounts and TUNE | Glide over 10 ms; a new note starts with a clear loop. With → DELAY on, a note rings on after its envelope ends and fades out before the voice is freed (v1.14.0). |
+| Feedback amounts and TUNE | Glide over 10 ms. A new note starts with a clear loop, except a LEGATO step or a sequencer slide, where the same voice glides on and keeps its ringing. With → DELAY on, a note rings on after its envelope ends and fades out before the voice is freed; its voice light goes out when the envelope ends (v1.14.0). |
 | CHOP pattern, depths and COMB | Applied at a cycle boundary; OVERTONE glides over 10 ms. |
 | Ring MIX and FM INDEX | Glide over 10 ms; at 0 the stage is skipped. The carrier keeps its phase from note to note. |
 | CHARACTER | MIX and a change of set crossfade over 10 ms; at MIX 0 the stage is skipped and no latency is reported, above 0 it reports 60 samples. |

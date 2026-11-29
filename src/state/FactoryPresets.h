@@ -304,7 +304,7 @@ namespace FactoryPresets
                 { "attack", 0.002f }, { "decay", 1.6f }, { "sustain", 0.0f }, { "release", 1.5f },
                 { "cutoff", 9000.0f }, { "width", 0.7f }, { "gain", -6.0f } } },
 
-            { "Feedback Growl", "Bass", "-> FOLD on a folded sawtooth: louder moments fold harder, so the bass growls as it plays",
+            { "Feedback Growl", "Bass", "-> FOLD on a folded sawtooth: the drive moves with each wave, so the fold changes cycle by cycle and the bass growls",
               { { "waveform", 3.0f }, { "foldMix", 50.0f }, { "foldDrive", 3.0f }, { "fbFold", 60.0f }, { "fbPitch", 20.0f },
                 { "attack", 0.005f }, { "decay", 0.4f }, { "sustain", 0.7f }, { "release", 0.2f },
                 { "cutoff", 1200.0f }, { "filterRes", 30.0f }, { "width", 0.3f }, { "gain", 4.0f } } },
@@ -314,7 +314,7 @@ namespace FactoryPresets
                 { "attack", 0.001f }, { "decay", 0.04f }, { "sustain", 0.0f }, { "release", 0.05f },
                 { "cutoff", 5000.0f }, { "width", 0.5f }, { "gain", 1.5f } } },
 
-            { "Fold Scream", "Lead", "A square folded hard with -> FOLD and a negative -> PITCH: a lead that screams as it gets louder",
+            { "Fold Scream", "Lead", "A square folded hard with -> FOLD and a negative -> PITCH: a lead that screams",
               { { "waveform", 1.0f }, { "foldMix", 80.0f }, { "foldDrive", 6.0f }, { "fbFold", 80.0f }, { "fbPitch", -30.0f },
                 { "attack", 0.01f }, { "decay", 0.3f }, { "sustain", 0.8f }, { "release", 0.3f },
                 { "cutoff", 3500.0f }, { "filterRes", 40.0f }, { "width", 0.4f }, { "gain", 2.0f } } },

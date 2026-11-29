@@ -1239,7 +1239,7 @@ S(w) = tanh(w / 0.25)
 
 Each route then removes its DC with a one-pole high-pass at about 10 Hz (§13.7), whose output is bounded by twice its input (the sum of the magnitudes of its impulse response is 2), and multiplies by its amount, which glides over 10 ms so turning a knob never zippers. The tanh itself is `FeedbackStage::softClip`, Lambert's continued fraction for tanh to x<sup>7</sup>/x<sup>6</sup>, clamped to ±1 beyond 4.97: odd, monotonic, within 10<sup>−4</sup> of tanh, and much cheaper than `std::tanh`.
 
-The bounds are concrete. → PITCH's phase offset is at most 0.5 cycle (π radians) at ±100% while the tap is at full level. → FOLD's drive is clamped to the knob's own range, 1 to 10. → DELAY's return is scaled back to the voice's level, 0.25 × a<sub>D</sub> × the high-passed soft clip, so it never exceeds about twice a note's own level. And → DELAY's amount stops at 98%, so its small-signal gain round the comb, with the filter flat, is below 1 at every frequency and the comb always decays (§13.5).
+The bounds are concrete. → PITCH's phase offset at ±100% is 0.38 cycle (2.39 radians) with the tap at full level, where the soft clip reads tanh 1 = 0.76, and approaches its ceiling of 0.5 cycle (π radians) only when the tap is driven well past full level, by a ringing filter or comb. → FOLD's drive is clamped to the knob's own range, 1 to 10. → DELAY's return is scaled back to the voice's level, 0.25 × a<sub>D</sub> × the high-passed soft clip, so it never exceeds about twice a note's own level. And → DELAY's amount stops at 98%, so its small-signal gain round the comb, with the filter flat, is below 1 at every frequency and the comb always decays (§13.5).
 
 ### 13.3 → PITCH: self-FM, its noise and its aliasing
 
@@ -1256,7 +1256,7 @@ m[n] = LP_3k( (S(w[n − 1]) + S(w[n − 2])) / 2 )
 δ_P[n] = max( a_P · 0.5 · DC(m[n]),  δ_P[n − 1] − 0.9 Δt )      (cycles)
 ```
 
-With the tap at full level and a<sub>P</sub> = ±100%, δ<sub>P</sub> reaches 0.5 cycle, π radians, an FM index of about 3; at velocity 100 the soft clip reads tanh(100/127) = 0.66, a peak of 2.06 radians. Because the tap follows the amp envelope and the filter, the depth of → PITCH follows the note: a fading note loses its brightness with its level, and a lower CUTOFF feeds back fewer harmonics. INDEX, by contrast, has no envelope (§9.3).
+With the tap at full level (S = tanh 1 = 0.76) and a<sub>P</sub> = ±100%, δ<sub>P</sub> reaches 0.38 cycle, 2.39 radians, an FM index of about 2.4; its ceiling, 0.5 cycle or π radians, is approached only as S nears 1; at velocity 100 the soft clip reads tanh(100/127) = 0.66, a peak of 2.06 radians. Because the tap follows the amp envelope and the filter, the depth of → PITCH follows the note: a fading note loses its brightness with its level, and a lower CUTOFF feeds back fewer harmonics. INDEX, by contrast, has no envelope (§9.3).
 
 **Noise: the period-2 mode.** Linearise the one-sample recursion around a running tone: a small error e in the output comes back as an error in the phase, and
 
@@ -1273,7 +1273,7 @@ The factor β cos θ swings between +β and −β over every cycle. Where it is 
 
 The rest is FM's machinery: since the offset is added to FM's, `PhaseModulation::effectiveStep` gives the edges the read point's own step |Δt + Δδ| (§9.3), and CUSTOM chooses its table for the fastest the read point can move, with → PITCH's recent largest step, held and let go over about 10 ms (`pitchOffsetSlope`), added to FM's bound. When → PITCH starts again after resting, the oscillators forget their last offset, as they do for FM.
 
-### 13.4 → FOLD: a drive that follows the level
+### 13.4 → FOLD: a drive that moves within each wave
 
 → FOLD multiplies the fold's DRIVE (Chapter 6) by the tap:
 
@@ -1281,7 +1281,7 @@ The rest is FM's machinery: since the offset is added to FM's, `PhaseModulation:
 c[n] = clamp( DRIVE × (1 + a_F · DC(S(w[n − 1]))),  1,  10 )
 ```
 
-With a<sub>F</sub> > 0 the fold drives harder while the voice's output is positive and softer while it is negative, so the folding changes within each cycle as well as with the note's level: louder moments fold harder, and the extra folds give the growl of Feedback Growl and the scream of Fold Scream. A negative amount reverses the pairing. The modulation is at the note's own frequency, so, like → PITCH, it makes only harmonics of the note; but the fold is no longer odd-symmetric within a cycle (its two halves are folded with different drives), so even harmonics appear beside the fold's usual odd ones, and DC with them (§13.7). The fold's two half-band filters delay the folded signal by 14.5 samples (§6.2–6.3), which adds to this loop, so → FOLD reacts to the output of roughly 15 samples before. With FOLD's MIX at 0 the fold is not engaged and → FOLD has nothing to act on.
+With a<sub>F</sub> > 0 the fold drives harder while the voice's output is positive and softer while it is negative, so the folding changes within each cycle, and from cycle to cycle with the voice's own output. The fold's output stays within ±1, so a harder fold adds harmonics, not level; those extra folds give the growl of Feedback Growl and the scream of Fold Scream. A negative amount reverses the pairing. The modulation is at the note's own frequency, so, like → PITCH, it makes only harmonics of the note; but the fold is no longer odd-symmetric within a cycle (its two halves are folded with different drives), so even harmonics appear beside the fold's usual odd ones, and DC with them (§13.7). The fold's two half-band filters delay the folded signal by 14.5 samples (§6.2–6.3), which adds to this loop, so → FOLD reacts to the output of roughly 15 samples before. With FOLD's MIX at 0 the fold is not engaged and → FOLD has nothing to act on.
 
 ### 13.5 → DELAY: a comb filter and its poles
 
@@ -1332,7 +1332,7 @@ The delay line is read at a fractional τ with one four-point, third-order Hermi
 
 and the drive's ADAA adds half a sample (§12.4), weighted by its crossfade, also counted with the low-pass on. The period is the pitch as it sounds now, glide, bend, vibrato and the LFO included; the correction, six transcendental functions, is worked out again only when something it depends on has moved, the target every 16 samples, and the delay follows the target through a 5 ms one-pole glide, so a moving pitch bends the comb instead of clicking. The correction is exact at the lowest peak; the test measures that peak within 3.87 cents over 65 cases (§13.9).
 
-**After the key.** The comb rings on after the amp envelope has ended, and the voice stays alive for it. From that moment its return is multiplied by a gain falling 60 dB a second, on top of the comb's own decay, and the voice ends once the comb's output and the voice's have stayed under −90 dBFS for 10 ms (`FeedbackStage::tailHasEnded`). A new note on a voice whose loop still sounds fades the loop out over 2 ms, clears it, and fades the routes back in, so notes never inherit each other's ringing.
+**After the key.** The comb rings on after the amp envelope has ended, and the voice stays alive for it. From that moment its return is multiplied by a gain falling 60 dB a second, on top of the comb's own decay, and the voice ends once the comb's output and the voice's have stayed under −90 dBFS for 10 ms (`FeedbackStage::tailHasEnded`). A new note on a voice whose loop still sounds fades the loop out over 2 ms, clears it, and fades the routes back in, so a new note does not inherit another's ringing. The exception is a LEGATO step or a sequencer slide: the same voice glides to the new pitch (`NeonSynthVoice::glideToNote`) and keeps its loop, so the ringing carries over into the next note.
 
 ### 13.6 The filter inside the loop: Karplus–Strong
 
@@ -1385,7 +1385,7 @@ each sample, if on:
     out = DC_out(w[n]) once → PITCH or → FOLD has run, else w[n];   pan
 ```
 
-The voice's render loop is a template on `steady` and `feedback`; the stage is compiled out of the `false` version, so the default sound pays not even a branch for it. Nothing allocates on the audio thread: the delay line (a power of two of at least 200 ms plus eight samples) is allocated in `FeedbackStage::prepare` for the session's rate.
+The voice's render loop is a template on `steady` and `feedback`; the stage is compiled out of the `false` version, so the default sound does none of its arithmetic; what remains is one test of a flag per sample where the source is read, and one check per block. Nothing allocates on the audio thread: the delay line (a power of two of at least 200 ms plus eight samples) is allocated in `FeedbackStage::prepare` for the session's rate.
 
 ### 13.9 Verified behavior
 
@@ -1394,7 +1394,7 @@ The voice's render loop is a template on `steady` and `feedback`; the stage is c
 - **The stage alone:** all amounts at 0 leave it inactive; TUNE alone does not switch it on; → PITCH is active on Oscillator and Random only, → DELAY on every source; DELAY is capped at 98%. The soft clip is odd, monotonic to 7 ulp, within ±1 and within 9.6 × 10<sup>−5</sup> of tanh. The Hermite tap delays a 750 Hz tone by 37.3 samples to within 2.7 × 10<sup>−6</sup> (0.03% of its level).
 - **Amounts at 0:** on each of the four sources, amounts at 0 with TUNE moved render bit for bit as the defaults.
 - **Finite and DC-free:** 10 s per route at ±full (DELAY ±98%) with RES 100% and FOLD at DRIVE 10 and MIX 100%, at 44.1, 48, 96 and 192 kHz on every source: every sample finite in 96 of 96 cases, and the DC of the last 5 s under −60 dBFS in all of them (worst −72.1 dBFS).
-- **Level:** a held note at each route's full amount, on notes 36, 60 and 84 at the filter's defaults, peaks at −5.93 dBFS, and the soft clipper engages on at most 0.01% of samples. Released (C1 and C2, RELEASE 0.3 s), every source, route and sign, at RES 0 and 100%, the voice is silent at most 0.28 s after the release.
+- **Level:** a held note at each route's full amount, on notes 36, 60 and 84 at the filter's defaults, peaks at −5.93 dBFS, and the soft clipper engages on at most 0.01% of samples. Released (C1 and C2, RELEASE 0.3 s), every source, route and sign, at RES 0 and 100%, the voice is silent at most 0.28 s after its release phase has ended.
 - **Comb tuning:** after a 5 ms sawtooth burst, with the low-pass on at 12 kHz so that its correction is in the loop, the comb's lowest peak lies within 3.87 cents of f<sub>0</sub>/TUNE (or half it, for a negative amount) in 65 cases, MIDI 36 to 96 every 6 semitones, TUNE 1, 2 and 0.5, DELAY ±95%.
 - **No zipper:** turning each amount and TUNE while an A3 sawtooth sounds makes no step larger than 1.1 × the larger steady setting's own.
 - **Aliasing of → PITCH** (48 kHz, velocity 100, filter off; the energy away from the harmonics, which counts noise as well as aliases), against v1.13's FM at the same peak deviation: on a sine at MIDI 96 (C7), −92.6, −87.5, −50.7 and −35.4 dB at 25, 50, 75 and 100%, against FM's −22.8, −16.6, −13.8 and −14.6 dB; on a sawtooth at C7, −32.4 to −27.8 dB against FM's −25.8 to −18.0 dB. At MIDI 48 (C3) the sine stays at −89 dB up to 75% and −59.9 dB at 100%: self-FM there remains a clean, periodic tone.
@@ -2138,7 +2138,7 @@ Gate ends → note-off → Release
 
 **Code connection:** `FeedbackStage::delayReturn`, `FeedbackStage::softClip`, `FeedbackStage::tailHasEnded` in `Feedback.h`; `NeonSynthVoice::updateFeedbackDelay`; `renderSamples` in `NeonSynthVoice.h`; `LoopView` for the picture.
 
-**Trap:** On a held note the comb only re-weights the note's own harmonics, so a negative comb makes a held tone quieter and the octave-lower ring is heard after the attack, not under a sustained tone. The voice stays lit after the key while its comb rings (until −90 dBFS). → PITCH and → FOLD are dimmed on Sample and Granular, and the loop picture draws the settings, not the sound.
+**Trap:** On a held note the comb only re-weights the note's own harmonics, so a negative comb makes a held tone quieter and the octave-lower ring is heard after the attack, not under a sustained tone. The voice's light follows its amplitude envelope, so it goes out when the envelope ends while the comb may still be ringing; the voice itself stays alive until the comb has fallen under −90 dBFS. → PITCH and → FOLD are dimmed on Sample and Granular, and the loop picture draws the settings, not the sound.
 
 ## 22. Final sound-design exercise
 

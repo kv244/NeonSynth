@@ -895,8 +895,9 @@ $\tfrac12(1 + z^{-1}) = \cos\tfrac{\omega}{2}\,e^{-j\omega/2}$ has a zero at $\o
   \delta_P[n] &= \max\!\bigl(a_P \cdot \tfrac12\,\mathrm{DC}(m)[n],\ \ \delta_P[n-1] - 0.9\,\Delta t\bigr), \qquad
   t_{\mathrm{read}}[n] = \frc\!\Bigl(t[n] + \frac{I\,c[n]}{2\pi} + \delta_P[n]\Bigr), \nonumber
 \end{align}
-added to FM's offset of eq.~\eqref{eq:pmread}, so eq.~\eqref{eq:pmstep} band-limits it. Its peak is $\tfrac12$ cycle ($\pi$ radians) at
-$\lvert a_P\rvert = 1$ with the tap at full level, and $\pi\tanh(v/127)$ at velocity $v$ (2.06\,rad at $v = 100$). The one-pole low-pass
+added to FM's offset of eq.~\eqref{eq:pmread}, so eq.~\eqref{eq:pmstep} band-limits it. At $\lvert a_P\rvert = 1$ its ceiling is
+$\tfrac12$ cycle ($\pi$ radians), approached only as $S \to 1$; with the tap at full level, $S = \tanh 1 = 0.76$, it is 0.38 cycle
+(2.39\,rad), and $\pi\tanh(v/127)$ at velocity $v$ (2.06\,rad at $v = 100$). The one-pole low-pass
 has $\lvert H\rvert = (1 + (f/3000)^2)^{-1/2}$: $-1.7$\,dB at C7. The second argument of the $\max$ keeps the read point advancing by at
 least $0.1\,\Delta t$ per sample whatever the feedback does. Measured (C7, velocity 100): energy away from the harmonics $-50.7$\,dB at 75\%
 against $-13.8$\,dB for FM at the same peak deviation.
