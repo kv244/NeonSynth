@@ -83,7 +83,34 @@ public:
             nextNoise();
     }
 
-    float process (float x) noexcept
+    float process (float x) noexcept   { return processWith<false> (x, 1.0f); }
+
+    /**
+        v1.14.0, -> FOLD: process() with the fold's DRIVE multiplied by `driveScale` this sample,
+        the product clamped to the knob's range (1..10). With the fold off it does what process()
+        does; driveScale only reaches the fold.
+    */
+    float process (float x, float driveScale) noexcept   { return processWith<true> (x, driveScale); }
+
+    /**
+        sin(x) for any x: reduced to -pi..pi by whole turns, folded into -pi/2..pi/2, then a
+        9th-order polynomial (error under 4e-6). Branch-free: audio-rate input makes branches
+        here mispredict about half the time.
+    */
+    static float fastSin (float x) noexcept
+    {
+        constexpr float twoPi = juce::MathConstants<float>::twoPi, pi = juce::MathConstants<float>::pi;
+        const float turns = x * (1.0f / twoPi);
+        x -= twoPi * (float) (int) (turns + std::copysign (0.5f, turns));   // nearest whole turn: -pi..pi
+        const float folded = std::copysign (std::min (std::abs (x), pi - std::abs (x)), x);   // sin (pi - x) = sin (x)
+        const float x2 = folded * folded;
+        return folded * (1.0f + x2 * (-1.0f / 6.0f + x2 * (1.0f / 120.0f + x2 * (-1.0f / 5040.0f + x2 * (1.0f / 362880.0f)))));
+    }
+
+private:
+    /** process(), with (scaled) or without the drive scale: unscaled, v1.6's arithmetic exactly. */
+    template <bool scaled>
+    float processWith (float x, float driveScale) noexcept
     {
         // Noise: equal-power crossfade, so the level holds steady across the knob (the
         // noise, uniform in -1..1, has the sawtooth's RMS of 0.577).
@@ -114,7 +141,9 @@ public:
         // The newest sample of each filter is used from a register and only pushed into its history
         // afterwards: reading a value back from memory right after writing it, as part of a wider
         // (vectorised) load, stalls the CPU on store forwarding, which tripled this stage's cost.
-        const float c = drive.getNextValue();
+        float c = drive.getNextValue();
+        if constexpr (scaled)
+            c = juce::jlimit (SculptSettings::minFoldDrive, SculptSettings::maxFoldDrive, c * driveScale);
         const float* older = recent (input, inputPos);   // older[0] is the previous input, older[14] fifteen samples back
         const float upEven = upTaps[0] * x + dot15 (upTaps.data() + 1, older);
         const float upOdd = older[6];                    // the input 7 samples back
@@ -140,22 +169,6 @@ public:
         return x + engage.getNextValue() * (processed - x);
     }
 
-    /**
-        sin(x) for any x: reduced to -pi..pi by whole turns, folded into -pi/2..pi/2, then a
-        9th-order polynomial (error under 4e-6). Branch-free: audio-rate input makes branches
-        here mispredict about half the time.
-    */
-    static float fastSin (float x) noexcept
-    {
-        constexpr float twoPi = juce::MathConstants<float>::twoPi, pi = juce::MathConstants<float>::pi;
-        const float turns = x * (1.0f / twoPi);
-        x -= twoPi * (float) (int) (turns + std::copysign (0.5f, turns));   // nearest whole turn: -pi..pi
-        const float folded = std::copysign (std::min (std::abs (x), pi - std::abs (x)), x);   // sin (pi - x) = sin (x)
-        const float x2 = folded * folded;
-        return folded * (1.0f + x2 * (-1.0f / 6.0f + x2 * (1.0f / 120.0f + x2 * (-1.0f / 5040.0f + x2 * (1.0f / 362880.0f)))));
-    }
-
-private:
     // The 31-tap half-band low-pass (Blackman-windowed sinc, cutoff a quarter of the 2x rate). Half its
     // taps are zero; the 16 left, scaled by 2 for upsampling and used as-is for decimation, are below.
     static constexpr size_t halfTaps = 16;

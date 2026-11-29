@@ -124,6 +124,8 @@ void NeonSynthProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::M
     params.wavetables = &fourier.acquireForAudio();            // lock-free; the newest finished tables
     params.ringFm = { parameters.ringRatio->get(), parameters.ringHz->get(), parameters.ringTrack->get(),   // v1.13.0
                       parameters.ringMix->get() * 0.01f, parameters.fmIndex->get() };
+    params.feedback = { parameters.fbPitch->get() * 0.01f, parameters.fbFold->get() * 0.01f,     // v1.14.0: % to -1..1
+                        parameters.fbDelay->get() * 0.01f, parameters.fbTune->get() };
 
     // Modulation (v1.9.0): the LFO, pitch bend and the mod wheel, worked out once for all voices.
     // Bend and wheel are read from the incoming MIDI, with their sample positions, so they reach

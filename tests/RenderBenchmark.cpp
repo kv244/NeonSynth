@@ -22,6 +22,8 @@
       sample 16 - the same 16 notes playing the built-in pad (Source = Sample, looped)
       random 16 - the same 16 notes on the Random source
       sculpt 16 - the same 16 notes on a sawtooth with CHOP, Noise and Fold all on (v1.6.0)
+      feedback 16 - sculpt 16 with all three feedback routes (PITCH, FOLD, DELAY) at 50%
+                  (v1.14.0): this minus "sculpt 16" is the feedback stage's own cost
       ring 16 / fm 16 - the same 16 notes on the sawtooth with the ring modulator at MIX 100% and
                   RATIO 1.41, and with FM at INDEX 3 and RATIO 1 (v1.13.0)
       volterra 16 - the same 16 notes with CHARACTER (Analog Warmth) at MIX 100% (v1.13.0): the
@@ -334,6 +336,19 @@ int main (int argc, char* argv[])
                                      setParameter (p, "foldDrive", 5.0f);
                                      setParameter (p, "foldMix", 100.0f);
                                  }));
+    report ("feedback 16", render (held ({ 48, 50, 52, 53, 55, 57, 59, 60, 62, 64, 65, 67, 69, 71, 72, 74 }, 127),
+                                   [] (juce::AudioProcessor& p)
+                                   {
+                                       setParameter (p, "waveform", 3.0f);         // sculpt 16's settings ...
+                                       setParameter (p, "chopOvertone", 100.0f);
+                                       setParameter (p, "chopComb", 4.0f);
+                                       setParameter (p, "noiseLevel", 30.0f);
+                                       setParameter (p, "foldDrive", 5.0f);
+                                       setParameter (p, "foldMix", 100.0f);
+                                       setParameter (p, "fbPitch", 50.0f);         // ... with all three feedback routes at 50% (v1.14.0)
+                                       setParameter (p, "fbFold", 50.0f);
+                                       setParameter (p, "fbDelay", 50.0f);
+                                   }));
     report ("ring 16", render (held ({ 48, 50, 52, 53, 55, 57, 59, 60, 62, 64, 65, 67, 69, 71, 72, 74 }, 127),
                                [] (juce::AudioProcessor& p)
                                {
