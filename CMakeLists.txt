@@ -491,8 +491,14 @@ if(NEONSYNTH_BUILD_TESTS)
     #   ParameterLayoutTests  fails if a parameter changed other than by being appended
     #   SessionStateTests     saving and restoring the sample with a session
     #   StateFuzzTests        damaged and hostile sessions must not crash or break the processor
-    #   EditorTests           drives the editor offscreen with mouse events and paints it (on
-    #                         Linux it needs an X display, e.g. xvfb-run)
+    #   EditorTests           drives the editor offscreen with mouse events: every parameter's control,
+    #                         the sources' controls, knobs, boxes, buttons, the voice lights, OUTPUT and
+    #                         MODULATION (on Linux the editor tests need an X display, e.g. xvfb-run)
+    #   EditorViewTests       v1.14.0, split from EditorTests: the step grid, the CHOP strip, the sample view,
+    #                         sample loading, the envelope view and its tabs
+    #   EditorLookTests       v1.14.0, split from EditorTests: view buttons and help, SCANLINES, the CRT look,
+    #                         every view painting at every size, what is kept with the state
+    #   HarmonicsViewTests    v1.14.0, split from EditorTests: HARMONICS, the aliasing marks, DRAW
     #   PitchTests, MidiModulationTests, PlayingTests, PresetTests, VoiceStealingTests, SweepTests
     #   RouterTests           the MIDI router alone (HOLD, the ENTER queue, the internal clock)
     #   RingFmTests           v1.13.0: the ring modulator and FM, alone and through the processor
@@ -503,7 +509,7 @@ if(NEONSYNTH_BUILD_TESTS)
     #                         (--write regenerates them; an X display on Linux, like EditorTests)
     set(NEONSYNTH_ENGINE_TESTS RealtimeSafetyTests ParameterLayoutTests SessionStateTests StateFuzzTests EditorTests PitchTests MidiModulationTests
         PlayingTests PresetTests VoiceStealingTests SweepTests RouterTests FourierTests FourierDspTests RingFmTests VolterraTests
-        ScreenshotTests PageTests)
+        ScreenshotTests PageTests EditorViewTests EditorLookTests HarmonicsViewTests)
     if(NEONSYNTH_TSAN)
         # RealtimeSafetyTests replaces operator new to catch allocations, and so does TSan's
         # runtime: the two cannot be linked together. The other jobs run it.
