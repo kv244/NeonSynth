@@ -200,7 +200,7 @@ void HelpOverlay::buildColumns()
         "SCANLINES (in the header) turns the CRT scanlines on or off; saved with the session." } }, neon::cyan);
 
     addSection (1, { "PAGES (v1.14)", {
-        "PLAY (Ctrl+1): envelope, filter, LFO. FEEDBACK (Ctrl+2): the loop. Saved with the session." } }, neon::hot);
+        "PLAY (Ctrl+1): envelope, filter, LFO. FEEDBACK (Ctrl+2): the voice's output fed back to PITCH, FOLD and DELAY, a comb tuned by TUNE (0 = off)." } }, neon::hot);
 
     addSection (1, { "SAMPLE", {
         "LOAD a WAV, AIFF or FLAC file (or drop one on the synth). PAD goes back to the built-in pad.",

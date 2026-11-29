@@ -138,10 +138,9 @@ PARAMETER_TERMS = {
     "fbTune":        [r"\bTUNE\b"],
 }
 
-# v1.14.0 in progress: parameters appended before the manual and the help page describe them
-# (the FEEDBACK page's text comes in P2 and P4). They are reported but do not fail the check.
-# This set must be empty again before the release.
-PENDING_DOCS = {"fbDelay", "fbTune"}
+# Parameters appended before the manual and the help page describe them (while a release is in
+# progress): reported, but they do not fail the check. Empty at every release.
+PENDING_DOCS = set()
 
 # ---------------------------------------------------------------------------------------------
 # 4. Tuning constants that must be defined once. "name": a C++ name that may be defined (const

@@ -1,7 +1,7 @@
 # NeonSynth - Copyright (C) 2026 Razvan Julian Petrescu
 # SPDX-License-Identifier: AGPL-3.0-only
 # Licensed under the GNU Affero General Public License v3; see LICENSE.
-"""Figure 10: the signal path (explanatory schematic, v1.13.0).
+"""Figure 10: the signal path (explanatory schematic, v1.14.0).
 
 Drawn from the source, not from audio: every box names a stage in the order
 NeonSynthProcessor::processBlock() and NeonSynthVoice::renderSamples() run
@@ -21,6 +21,7 @@ import figstyle as fs  # noqa: E402
 
 W, H = 160.0, 112.0          # mm; the axes use millimetres as data units
 SMALL, BODY = 6.0, 7.0       # pt
+FB = "#c8442a"                # v1.14.0: the feedback routes (the FEEDBACK page's red-orange, darkened for print)
 
 
 def box(ax, x, y, w, h, title, lines=(), edge=fs.INK, fill="white", bold=True, dashed=False):
@@ -124,9 +125,27 @@ def draw():
     # Filter ON crossfades the dry signal with drive + filter together, so they form one stage.
     ax.add_patch(mp.FancyBboxPatch((87, 33.5), 46, 23.5, boxstyle="round,pad=0,rounding_size=1.5",
                                    linewidth=0.7, edgecolor=fs.GREY, facecolor="none", linestyle=(0, (1.5, 1.5))))
-    label(ax, 110, 31.8, "filter ON / bypass: drive and filter together", ha="center")
+    label(ax, 84.5, 31.8, "filter ON / bypass: drive and filter together", ha="right")
     arrow(ax, [(140, 88), (140, 58), (122, 58), (122, 55)], color=MOD, dashed=True)
     label(ax, 141, 62, "LFO cutoff", color=MOD)
+
+    # v1.14.0: the feedback loop. One tap, the filter's output one sample late, feeds three routes
+    # (each 0 = off): -> PITCH into the oscillator's phase (Oscillator, Random), -> FOLD into the
+    # fold's drive (Oscillator, Random), -> DELAY round a delay of TUNE x the note's period, added
+    # after the amp envelope, before the drive (every source).
+    tap = (132.5, 45.5)
+    ax.add_patch(mp.Circle(tap, 1.0, facecolor=FB, edgecolor=FB, zorder=5))
+    arrow(ax, [(tap[0], 46.5), (tap[0], 74.0), (26.0, 74.0), (26.0, 73.0)], color=FB)
+    arrow(ax, [(tap[0], 70.0), (98.0, 70.0), (98.0, 68.0)], color=FB)
+    label(ax, 112, 75.0, "\u2192 PITCH (phase)", color=FB)
+    label(ax, 112, 71.0, "\u2192 FOLD (drive)", color=FB)
+    node = (86.5, 45.5)
+    ax.add_patch(mp.Circle(node, 1.4, facecolor="white", edgecolor=FB, linewidth=0.8, zorder=5))
+    ax.text(node[0], node[1] - 0.1, "+", ha="center", va="center", fontsize=SMALL, color=FB, zorder=6)
+    box(ax, 95, 28.4, 30, 4.4, "DELAY \u00d7 TUNE", edge=FB)
+    arrow(ax, [(tap[0], 44.5), (tap[0], 30.6), (125, 30.6)], color=FB)
+    arrow(ax, [(95, 30.6), (node[0], 30.6), (node[0], 44.1)], color=FB)
+    label(ax, 133.6, 53.2, "tap", color=FB)
 
     # --- Bottom: the mix ---------------------------------------------------------------------
     box(ax, 2, 10, 18, 11, "Voice sum", ["all voices"])
@@ -137,7 +156,7 @@ def draw():
     box(ax, 96, 10, 25, 11, "Soft clipper", ["−6 dBFS knee,", "−1 dBFS ceiling"])
     box(ax, 128, 14, 28, 9, "Audio output", ["mono or stereo"], fill=fs.LIGHT)
     box(ax, 128, 2, 29, 9, "Displays", ["scope, spectrum, meters"])
-    arrow(ax, [(145, 40), (145, 28), (11, 28), (11, 21)])
+    arrow(ax, [(145, 40), (145, 26.5), (11, 26.5), (11, 21)])
     arrow(ax, [(20, 15.5), (23, 15.5)])
     arrow(ax, [(49, 15.5), (52, 15.5)])
     arrow(ax, [(72, 15.5), (75, 15.5)])

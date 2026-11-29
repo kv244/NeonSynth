@@ -27,6 +27,7 @@ The README's picture, `ui-readme` (v1.13.0, not a manual figure), is made the sa
 | 13 A drawn cycle and what plays (v1.12.0) | `fig13-draw` | Actual application capture (`ui-draw`) | `compose_ui.py` |
 | 14 The SOURCE panel's RING tab (v1.13.0) | `fig14-ring-tab` | Actual application capture | cropped from a Standalone capture (RING tab chosen, defaults) |
 | 15 The OUTPUT panel with CHARACTER and MIX (v1.13.0) | `fig15-character` | Actual application capture | cropped from the same capture |
+| 16 The FEEDBACK page with three routes working (v1.14.0) | `fig16-feedback-page` | Actual application capture | the v1.14 Standalone at 150% under Xvfb, page FEEDBACK, a Square folded (FOLD 80%, DRIVE 6) with → PITCH −30%, → FOLD +80%, → DELAY +40%, TUNE 1.5, CUTOFF 3.5 kHz, RES 40%, the sequencer running; cropped to the page's panel |
 | Cover | `cover` | Drawn artwork in the editor's CRT look, with the version and release date | `cover.py --date "<release date>"` (redraw on every version bump; CI checks the version) |
 
 Every figure is written as an SVG (text as outlines) and a PNG at 300 dpi. All but the cover are drawn 160 mm wide, the print text width, with 9 pt labels and 10 pt panel titles in DejaVu Sans. Lines are told apart by style and label as well as by colour, so they read in grayscale. The captions in the manual carry the same kind label.

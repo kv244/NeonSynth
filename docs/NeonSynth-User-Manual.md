@@ -6,11 +6,11 @@
 
 NeonSynth is a learning synthesizer: a place to hear what a waveform sounds like, see what changes when you shape it, and explore the code that makes it happen. Its oscillator, sample, random, and granular engines provide different starting points for that exploration, with source code available to read, build, and modify ([NeonSynth project](https://github.com/kv244/NeonSynth)).
 
-For musicians, begin with one note and one waveform, without stacked oscillator layers obscuring what you are hearing. For coders, follow the same sound into the C++ implementation, from waveform generation through envelope, filter, and output; the interface and the code become two views of the same instrument ([voice architecture](https://github.com/kv244/NeonSynth/blob/v1.13.0/src/plugin/NeonSynthVoice.h)).
+For musicians, begin with one note and one waveform, without stacked oscillator layers obscuring what you are hearing. For coders, follow the same sound into the C++ implementation, from waveform generation through envelope, filter, and output; the interface and the code become two views of the same instrument ([voice architecture](https://github.com/kv244/NeonSynth/blob/v1.14.0/src/plugin/NeonSynthVoice.h)).
 
 **Instrument:** NeonSynth by Razvan Julian Petrescu / AudioDSP  
-**Edition:** 4.0, updated 29 November 2026 (v1.13.0 "Sidebands and memory": the ring modulator, FM, CHARACTER and drawn CHOP depths, in a new chapter; edition 3.0 covered v1.12.0 "Fourier", 2.0 v1.11.0 "Playing")<br>
-**Applies to:** NeonSynth v1.13.0, source tag `v1.13.0`  
+**Edition:** 5.0, updated 30 November 2026 (v1.14.0 "Feedback": the voice's feedback loop and the editor's pages, in a new chapter; edition 4.0 covered v1.13.0 "Sidebands and memory", 3.0 v1.12.0 "Fourier", 2.0 v1.11.0 "Playing")<br>
+**Applies to:** NeonSynth v1.14.0, source tag `v1.14.0`  
 **Formats:** VST3 instrument and standalone application; a Windows installer is supplied for this release ([v1.13.0 release](https://github.com/kv244/NeonSynth/releases/tag/v1.13.0)).
 
 ### About this manual
@@ -24,6 +24,17 @@ The sound-design settings are starting points to set by hand; most of them are a
 ## What's new in this version
 
 Each release adds its entry at the top of this section; the full history, fixes and internal changes included, is in the [CHANGELOG](https://github.com/kv244/NeonSynth/blob/master/CHANGELOG.md).
+
+### v1.14.0 "Feedback"
+
+- **A new chapter, [Feedback: a sound that plays itself](#feedback-a-sound-that-plays-itself),** for the voice's feedback loop: each voice can send its own filtered output back into itself, so the sound moves and rings on its own.
+  - **→ PITCH** swings the oscillator's phase with the voice's output (self-FM): edge and growl, then roughness.
+  - **→ FOLD** pushes the fold's DRIVE up and down with it, so loud moments fold harder.
+  - **→ DELAY** sends it round a short delay tuned to the note, back into the filter: a comb that rings like a plucked string. **TUNE** sets the delay as a multiple of the note's period.
+- **Pages:** the window has two pages now, **PLAY** and **FEEDBACK**, chosen with the new tabs in the header (or **Ctrl+1** and **Ctrl+2**). FEEDBACK holds the four new knobs and a live picture of the loop; SOURCE, the scope, OUTPUT and the SEQUENCER stay on both. See [Pages: PLAY and FEEDBACK](#pages-play-and-feedback).
+- **Five new factory presets** (programs 36 to 40): Self-Oscillating Bell, Feedback Growl, Tuned Comb Pluck, Fold Scream and Breathing Drone. See [The factory bank](#the-factory-bank).
+- **Everything else sounds as it did:** with the three feedback amounts at 0, sessions from earlier versions render identically.
+- **For builders:** the editor's tests are split into smaller programs and checked against reference screenshots. See `docs/DEVELOPMENT.md`.
 
 ### v1.13.0 "Sidebands and memory"
 
@@ -78,6 +89,7 @@ Earlier versions: [CHANGELOG](https://github.com/kv244/NeonSynth/blob/master/CHA
 - [Sculpting a waveform](#sculpting-a-waveform)
 - [Fourier: hearing the harmonics](#fourier-hearing-the-harmonics)
 - [Sidebands and memory](#sidebands-and-memory)
+- [Feedback: a sound that plays itself](#feedback-a-sound-that-plays-itself)
 - [Shaping a sound](#shaping-a-sound)
 - [Movement: LFO, pitch bend and mod wheel](#movement-lfo-pitch-bend-and-mod-wheel)
 - [Playing: HOLD, GLIDE and LEGATO](#playing-hold-glide-and-legato)
@@ -183,7 +195,7 @@ Only after those differences become familiar should you add chords, sequencing, 
 
 Figure 1. The main window (v1.12.0 at 150%, Source set to Oscillator, Sawtooth, with the sequencer running, and LFO CUTOFF at +1.5 octaves at 2 Hz, so the green band under CUTOFF and the dot in the LFO view show). *Actual application capture; the numbered outlines and the key below the picture were added.* Regions 1–14 are explained in the key, and the window is described panel by panel in the table below. Regions 11 to 14 are new in v1.11.0: 11, the preset bar in the header; 12, HOLD beside it; 13, the GLIDE knob and the LEGATO switch in the second row of the MODULATION panel; 14, the pattern row across the top of the step grid (LENGTH, KEY, SCALE, TOOLS, ENTER, UNDO).
 
-The window looks like an old computer monitor: glowing phosphor text and traces on a dark green screen, behind a grey bezel, with faint scanlines across it. It has six panels, each outlined in its own colour. SOURCE, on the left, is where the sound starts: what plays, and how it is shaped before the envelope. The middle column shows the sound (scope or spectrum) above the envelope and filter. On the right, OUTPUT sets and measures the level, and MODULATION below it makes the sound move. SEQUENCER runs along the bottom. Above them all, the header holds the preset bar, HOLD, SCANLINES, the voice lights and the help button. Colours carry the same meaning everywhere: cyan for the source and output, amber for the envelope and sequencer, magenta for the filter and the granular controls, and green for modulation.
+The window looks like an old computer monitor: glowing phosphor text and traces on a dark green screen, behind a grey bezel, with faint scanlines across it. It has six panels, each outlined in its own colour. SOURCE, on the left, is where the sound starts: what plays, and how it is shaped before the envelope. The middle column shows the sound (scope or spectrum) above the envelope and filter. On the right, OUTPUT sets and measures the level, and MODULATION below it makes the sound move. SEQUENCER runs along the bottom. Above them all, the header holds the preset bar, HOLD, SCANLINES, the page tabs (v1.14.0), the voice lights and the help button. Colours carry the same meaning everywhere: cyan for the source and output, amber for the envelope and sequencer, magenta for the filter and the granular controls, and green for modulation.
 
 | Panel | What you do there |
 |---|---|
@@ -193,8 +205,12 @@ The window looks like an old computer monitor: glowing phosphor text and traces 
 | FILTER | Switch the filter in with ON, set its CUTOFF and mode, and the RES, DRIVE, ENV and VEL knobs. |
 | OUTPUT | Set WIDTH, colour the whole sound with CHARACTER and its MIX, raise or lower the volume with the GAIN fader beside the meters, and watch the left and right levels. |
 | MODULATION | Set the LFO (shape, rate, sync) and how far it moves the pitch, cutoff and level; set the pitch-bend range and the mod wheel's vibrato; set **GLIDE** and switch **LEGATO**. |
-| Header | Choose, step through and save presets in the preset bar; latch your keys with **HOLD**; see which of the 16 voices are sounding, click a light to set how many voices can play, switch the scanlines with **SCANLINES**, and open the quick help with **?**. |
+| Header | Choose, step through and save presets in the preset bar; latch your keys with **HOLD**; switch between the **PLAY** and **FEEDBACK** pages; see which of the 16 voices are sounding, click a light to set how many voices can play, switch the scanlines with **SCANLINES**, and open the quick help with **?**. |
 | SEQUENCER | Start a pattern, edit its steps, and set timing and keyboard interaction. The pattern row above the grid sets the pattern's **LENGTH**, its **KEY** and **SCALE**, and holds **TOOLS**, **ENTER** and **UNDO**. |
+
+### Pages: PLAY and FEEDBACK
+
+Since v1.14.0 the window has two pages. The tabs in the header, **[PLAY]** and **[FEEDBACK]**, swap the middle row of the window, the part between the scope and the SEQUENCER: **PLAY** shows the ENVELOPE, FILTER and MODULATION panels as before, and **FEEDBACK** shows the voice's feedback loop (see [Feedback: a sound that plays itself](#feedback-a-sound-that-plays-itself)). SOURCE, the scope, OUTPUT, the header and the SEQUENCER are on both pages, so you can play the sequencer and watch the spectrum while you turn the feedback up. **Ctrl+1** and **Ctrl+2** switch pages from the keyboard. The page shown is saved with the session, like SCANLINES; it is a view setting, so a DAW cannot automate it and it never changes the sound.
 
 ### Window size
 
@@ -471,6 +487,43 @@ Play A3 with a Sine, the filter off, and the SPECTRUM showing. Choose the RING t
 3. **Count the sidebands.** Back to a Sine, MIX at 0%, RATIO at 1. Raise INDEX slowly: first one pair of sidebands appears, then two, then more, each new pair at a whole multiple of the note. At about 2.4 the fundamental itself vanishes for a moment, as J<sub>0</sub> crosses zero.
 4. **Hear memory.** Load Sampled Pad (program 6), choose CHARACTER Metallic Klang and raise its MIX to 100%. Play a note softly, then a chord loudly: the soft note is barely touched, the loud chord grows edges. Then try the same with the filter's DRIVE instead, which colours every note alike.
 5. **Draw a ramp.** Choose the SHAPE tab, a Sawtooth, OVERTONE at 100%, and drag a line from the top left of the strip to the bottom right. Each cycle now fades in; play a low note to hear it as a buzz, then load Gated Ramp to hear the same idea sequenced.
+
+## Feedback: a sound that plays itself
+
+Every sound so far runs one way: the source makes a wave, and the stages after it shape it. Since v1.14.0 each voice can also listen to itself. It takes its own output just after the filter, the **tap**, and sends it back to three places earlier in the voice. A sound that feeds on itself changes from moment to moment by its own rules, so it moves, rings or growls even when you hold one key and touch nothing. This is how analogue synthesists made unstable, living tones, and it is the idea behind a plucked string, which rings because its own vibration keeps returning along it.
+
+The three routes are on the **FEEDBACK** page (the **[FEEDBACK]** tab in the header, or Ctrl+1 / Ctrl+2 to switch; see [Pages: PLAY and FEEDBACK](#pages-play-and-feedback)). Each runs from −100% to +100%, and at 0 it is off: with all three at 0 the voice is exactly as it was before v1.14.0.
+
+![The FEEDBACK page: on the left a picture of the voice's chain, OSC, CHOP, NOISE, FOLD, AMP, a plus sign, DRIVE, FILTER, a dot marked tap, and PAN, with three lit lines running back from the tap: one above to OSC labelled PITCH -30%, one above to FOLD labelled FOLD +80%, and one below through a box reading 1.50 x period into the plus sign, labelled DELAY +40%. On the right four knobs: PITCH at -30%, FOLD at +80%, DELAY at +40% and TUNE at 1.50.](images/fig16-feedback-page.png)
+
+Figure 16. The FEEDBACK page with three routes working (v1.14.0 at 150%). *Actual application capture.* Each line from the tap lights up as its amount grows; a route at 0 is drawn dashed.
+
+### → PITCH: the voice swings its own phase
+
+**→ PITCH** feeds the tap into the oscillator's phase, the same input **INDEX** uses for FM (see [FM: sidebands by the Bessel functions](#fm-sidebands-by-the-bessel-functions)). The difference is the modulator: FM uses a clean sine carrier, while → PITCH uses the voice's own filtered sound, so every change in the sound changes how it is modulated. A little adds edge and a slight growl; more makes the tone rough and restless. Positive and negative amounts sound different, because the filter's phase decides which way the loop pushes. At 100% the phase swings by up to half a cycle at the loudest moments.
+
+→ PITCH works on the Oscillator and Random sources, as INDEX does; on Sample and Granular its knob is dimmed and does nothing. To keep the high notes clean, the feedback is smoothed above about 3 kHz, so → PITCH is a little gentler on very high notes.
+
+### → FOLD: loud moments fold harder
+
+**→ FOLD** moves the fold's **DRIVE** up and down with the tap: when the voice is loud the wave folds harder, which makes it louder still, until the loop settles. That is the sound of a voice pushing against itself: a growl on a bass, a scream on a lead. It needs **FOLD** above 0 to be heard (see [FOLD and DRIVE](#fold-and-drive)), and like → PITCH it works on the Oscillator and Random sources.
+
+### → DELAY and TUNE: a comb tuned to the note
+
+**→ DELAY** sends the tap round a short delay and back into the voice, just before the filter's drive. A sound that returns after a fixed time reinforces the frequencies whose waves line up with it: a **comb** of peaks, evenly spaced. **TUNE** sets the delay as a multiple of the note's period, so the comb follows the note: at TUNE 1 the peaks sit on the note's harmonics and the sound rings at its own pitch, like a string. TUNE snaps to whole and half ratios (0.25, 0.5, 1, 1.5, 2 … 4; hold **Shift** for any value): 0.5 rings an octave higher, 2 an octave lower, and 1.5 rings partly between the harmonics, which sounds like a bell.
+
+- **Positive amounts** ring on every harmonic of the comb. With a short, percussive note (a fast ATTACK and DECAY, SUSTAIN at 0) you hear a plucked string: the click starts the comb and the comb rings on after the note has ended.
+- **Negative amounts** ring an octave lower, on the odd harmonics only: hollow, like a clarinet. This is clearest on short notes; a held wave has little energy at those frequencies.
+- **CUTOFF damps the ringing**, because the filter is inside the loop: each trip round the loop passes through the filter again, so a lower cutoff loses the highs faster, exactly as a real string loses its brightness as it rings.
+
+→ DELAY works on all four sources. It stops at ±98% so that the comb always dies away; after the key is released the ringing fades out within a few seconds, and the voice ends when it has.
+
+### Listening exercise: find the edge
+
+1. Load **Tuned Comb Pluck** (program 38) and play a few notes. Lower **CUTOFF** and hear the ringing grow shorter and darker. Set **→ DELAY** to −95%: each note now rings an octave lower and sounds hollow.
+2. Set **TUNE** to 1.5, then 0.5, then 2 while you play. Watch the box under the loop picture follow it.
+3. Load **Feedback Growl** (program 37) and hold a low note. Turn **→ FOLD** slowly from 0 to 100%: the growl grows with it. Then try −60%: the wave folds less when it is loud.
+4. Choose the Oscillator source with a Sine and set **→ PITCH** to 20%, then 50%, then 80% while you hold a note, watching the SPECTRUM. Find the point where the tone stops being steady and starts to rattle: that is the edge of instability. Lower the **CUTOFF** and hear the edge move: the filter decides how much comes back.
 
 ## Shaping a sound
 
@@ -1045,6 +1098,8 @@ Work through the signal path rather than changing several settings at once. In s
 - **Loop selector dimmed:** You are using Granular, whose controls do not use the Sample loop mode.
 - **Source or loop edits not heard:** Release and retrigger the note.
 - **WIDTH not obvious:** Try a chord spanning notes below and above C4.
+- **→ PITCH or → FOLD dimmed:** they act on the Oscillator and Random sources only; on Sample and Granular use → DELAY. **→ FOLD** also needs **FOLD** above 0 to be heard.
+- **→ DELAY barely changes a held note:** the comb rings most on short notes; shorten the DECAY and set SUSTAIN to 0, or raise CUTOFF, which damps the ringing inside the loop.
 - **OVERTONE has no effect:** No steps are chopped; click some steps in the SHAPE strip.
 - **DRIVE has no effect:** FOLD is at 0%, which switches the folder off.
 - **SHAPE knobs have no effect:** They act on Oscillator and Random only.
@@ -1121,7 +1176,7 @@ It is an editorial guide, not a requirement to read every file in this order.
 
 ### Make a small change, then test it
 
-A useful first experiment is to change a default envelope time in `createParameterLayout()` (in `src/plugin/Parameters.cpp`), rebuild, and open a fresh instance to hear the result. Existing saved sessions can restore their own settings, so they are not a reliable way to check that a new default has taken effect ([parameter definitions](https://github.com/kv244/NeonSynth/blob/v1.13.0/src/plugin/Parameters.cpp), [state restoration](https://github.com/kv244/NeonSynth/blob/v1.13.0/src/state/SessionState.cpp)).
+A useful first experiment is to change a default envelope time in `createParameterLayout()` (in `src/plugin/Parameters.cpp`), rebuild, and open a fresh instance to hear the result. Existing saved sessions can restore their own settings, so they are not a reliable way to check that a new default has taken effect ([parameter definitions](https://github.com/kv244/NeonSynth/blob/v1.14.0/src/plugin/Parameters.cpp), [state restoration](https://github.com/kv244/NeonSynth/blob/v1.14.0/src/state/SessionState.cpp)).
 
 For a deeper exercise, inspect why a waveform change waits for a cycle boundary or how grain size and density affect overlap. Make one change at a time, work on a branch, and run the relevant tests before comparing the result with the original; the developer notes' [Unit tests and benchmark](DEVELOPMENT.md#unit-tests-and-benchmark) section lists what each test checks.
 
@@ -1137,11 +1192,11 @@ The project identifies Claude-assisted development, but Claude is not a runtime 
 
 ### Signal path
 
-Keyboard notes pass HOLD on their way in, and the voice allocator (built on JUCE's synthesiser as `PlayingSynthesiser`) moves a sounding voice to a new note for LEGATO and for the sequencer's slides instead of starting another. The voice engine places its amplitude envelope before the filter and panner; voices are then summed, followed by output gain and soft clipping. The filter's drive and its limiter scale with the envelope, so the filter behaves as if the envelope came after it. This is the implemented path, rather than a generic synthesis diagram ([voice engine](https://github.com/kv244/NeonSynth/blob/v1.13.0/src/plugin/NeonSynthVoice.h), [filter](https://github.com/kv244/NeonSynth/blob/v1.13.0/src/dsp/CytomicSvf.h), [MIDI routing](https://github.com/kv244/NeonSynth/blob/v1.13.0/src/plugin/MidiRouter.cpp), [processor](https://github.com/kv244/NeonSynth/blob/v1.13.0/src/plugin/NeonSynthProcessor.cpp)).
+Keyboard notes pass HOLD on their way in, and the voice allocator (built on JUCE's synthesiser as `PlayingSynthesiser`) moves a sounding voice to a new note for LEGATO and for the sequencer's slides instead of starting another. The voice engine places its amplitude envelope before the filter and panner; voices are then summed, followed by output gain and soft clipping. The filter's drive and its limiter scale with the envelope, so the filter behaves as if the envelope came after it. This is the implemented path, rather than a generic synthesis diagram ([voice engine](https://github.com/kv244/NeonSynth/blob/v1.14.0/src/plugin/NeonSynthVoice.h), [filter](https://github.com/kv244/NeonSynth/blob/v1.14.0/src/dsp/CytomicSvf.h), [MIDI routing](https://github.com/kv244/NeonSynth/blob/v1.14.0/src/plugin/MidiRouter.cpp), [processor](https://github.com/kv244/NeonSynth/blob/v1.14.0/src/plugin/NeonSynthProcessor.cpp)).
 
-![The signal path. Keyboard MIDI (with HOLD) and the step sequencer go through MIDI routing to voice allocation (up to 16 voices, set by the VOICES limit). Inside each voice, the Oscillator plays band-limited (BLEP) or, with CUSTOM, from 32 harmonic tables handed over lock-free (NAIVE: no BLEP), and the Oscillator and Random can be phase-modulated (FM); Oscillator and Random pass through CHOP, Noise and Fold; all four sources then go through the ring modulator, velocity times the amp envelope, drive and the filter (bypassed together by the filter's ON switch), and the pitch-based pan. The voices are summed, then CHARACTER, tremolo, output gain and the soft clipper lead to the audio output and the displays. A shared modulation stage, worked out once per block, sends the pitch ratio (with each voice's GLIDE) to all four sources, the LFO cutoff to the filter and the tremolo to the mix.](images/fig10-signal-path.png)
+![The signal path. Keyboard MIDI (with HOLD) and the step sequencer go through MIDI routing to voice allocation (up to 16 voices, set by the VOICES limit). Inside each voice, the Oscillator plays band-limited (BLEP) or, with CUSTOM, from 32 harmonic tables handed over lock-free (NAIVE: no BLEP), and the Oscillator and Random can be phase-modulated (FM); Oscillator and Random pass through CHOP, Noise and Fold; all four sources then go through the ring modulator, velocity times the amp envelope, drive and the filter (bypassed together by the filter's ON switch), and the pitch-based pan. A tap after the filter feeds three return routes: to the oscillator's phase (PITCH) and the fold's drive (FOLD), and through a delay of TUNE times the note's period (DELAY) into a summing point after the amp envelope. The voices are summed, then CHARACTER, tremolo, output gain and the soft clipper lead to the audio output and the displays. A shared modulation stage, worked out once per block, sends the pitch ratio (with each voice's GLIDE) to all four sources, the LFO cutoff to the filter and the tremolo to the mix.](images/fig10-signal-path.png)
 
-Figure 10. The signal path in v1.13.0: the Oscillator plays its waveform band-limited (BLEP), or with CUSTOM on the 32 harmonic tables built from the HARMONICS view or a drawn cycle, handed to the voices without locks (grey arrow); NAIVE drops the band-limiting. New in v1.13.0: RING, one sine carrier per voice that multiplies every source and also drives FM, the phase offset of the Oscillator and Random; and CHARACTER, the Volterra stage on the summed voices. HOLD is in the MIDI routing and GLIDE in each voice's pitch; LEGATO and slides (in voice allocation) are in the text version below. *Explanatory schematic,* drawn from the source code: each box is a stage in the order the [processor](https://github.com/kv244/NeonSynth/blob/v1.13.0/src/plugin/NeonSynthProcessor.cpp) and the [voice](https://github.com/kv244/NeonSynth/blob/v1.13.0/src/plugin/NeonSynthVoice.h) run them. Solid arrows carry audio, dashed ones the shared modulation, which is worked out once per block for all voices. Drive and the filter form one stage: switching the filter OFF bypasses both. The same path in text:
+Figure 10. The signal path in v1.14.0: the Oscillator plays its waveform band-limited (BLEP), or with CUSTOM on the 32 harmonic tables built from the HARMONICS view or a drawn cycle, handed to the voices without locks (grey arrow); NAIVE drops the band-limiting. New in v1.13.0: RING, one sine carrier per voice that multiplies every source and also drives FM, the phase offset of the Oscillator and Random; and CHARACTER, the Volterra stage on the summed voices. New in v1.14.0 (red): the voice's feedback loop, from the tap after the filter back to the oscillator's phase (→ PITCH), the fold's drive (→ FOLD) and, through DELAY × TUNE, into the sum after the amp envelope (→ DELAY); each is off at 0. HOLD is in the MIDI routing and GLIDE in each voice's pitch; LEGATO and slides (in voice allocation) are in the text version below. *Explanatory schematic,* drawn from the source code: each box is a stage in the order the [processor](https://github.com/kv244/NeonSynth/blob/v1.14.0/src/plugin/NeonSynthProcessor.cpp) and the [voice](https://github.com/kv244/NeonSynth/blob/v1.14.0/src/plugin/NeonSynthVoice.h) run them. Solid arrows carry audio, dashed ones the shared modulation, which is worked out once per block for all voices. Drive and the filter form one stage: switching the filter OFF bypasses both. The same path in text:
 
 ```text
 MIDI keyboard / DAW notes → HOLD ─┐
@@ -1152,7 +1207,8 @@ Shared by all voices, once per block:
 LFO, pitch bend, mod wheel vibrato → pitch ratio, LFO cutoff, tremolo
 
 Per voice:
-selected source (pitch × glide × pitch ratio; the Oscillator plays WAVEFORM or, with CUSTOM, its wavetable; NAIVE drops band-limiting; Oscillator and Random read at a phase offset by FM INDEX) → (Oscillator and Random only: CHOP → noise → fold) → ring modulator (× the carrier at RATIO × pitch or HZ; MIX) → amplitude envelope → drive → filter (mode, resonance; cutoff + filter envelope + velocity + LFO)/bypass → pitch-based pan
+selected source (pitch × glide × pitch ratio; the Oscillator plays WAVEFORM or, with CUSTOM, its wavetable; NAIVE drops band-limiting; Oscillator and Random read at a phase offset by FM INDEX) → (Oscillator and Random only: CHOP → noise → fold) → ring modulator (× the carrier at RATIO × pitch or HZ; MIX) → amplitude envelope → + delay return → drive → filter (mode, resonance; cutoff + filter envelope + velocity + LFO)/bypass → tap → pitch-based pan
+Feedback (each 0 = off): tap → PITCH (the oscillator's phase, with FM's) and → FOLD (the fold's drive), Oscillator and Random only; tap → delay of TUNE × the note's period → DELAY → the + after the amplitude envelope, every source
 
 Combined output:
 voice sum → CHARACTER (Volterra, 3× oversampled; MIX) → tremolo → output gain → soft clipper → mono/stereo output and visualisers
@@ -1166,6 +1222,7 @@ voice sum → CHARACTER (Volterra, 3× oversampled; MIX) → tremolo → output 
 | Sample playback settings | Captured when a note starts. |
 | Granular settings | Shape subsequent grains; position remains live. |
 | Oscillator waveform changes | Applied at a cycle boundary. |
+| Feedback amounts and TUNE | Glide over 10 ms; a new note starts with a clear loop. With → DELAY on, a note rings on after its envelope ends and fades out before the voice is freed (v1.14.0). |
 | CHOP pattern, depths and COMB | Applied at a cycle boundary; OVERTONE glides over 10 ms. |
 | Ring MIX and FM INDEX | Glide over 10 ms; at 0 the stage is skipped. The carrier keeps its phase from note to note. |
 | CHARACTER | MIX and a change of set crossfade over 10 ms; at MIX 0 the stage is skipped and no latency is reported, above 0 it reports 60 samples. |
@@ -1183,7 +1240,7 @@ voice sum → CHARACTER (Volterra, 3× oversampled; MIX) → tremolo → output 
 | Random / granular variation | Seeded for reproducible renders from the same reset state and event sequence. |
 | Imported sample audio | Prepared mono audio; original file is not modified. |
 
-These details follow the [voice allocator](https://github.com/kv244/NeonSynth/blob/v1.13.0/src/plugin/PlayingSynthesiser.h) and its [voice limit](https://github.com/kv244/NeonSynth/blob/v1.13.0/src/plugin/VoiceAllocator.h), the [MIDI router](https://github.com/kv244/NeonSynth/blob/v1.13.0/src/plugin/MidiRouter.cpp) (HOLD and the internal clock), [sequencer](https://github.com/kv244/NeonSynth/blob/v1.13.0/src/sequencer/StepSequencer.h), [presets](https://github.com/kv244/NeonSynth/blob/v1.13.0/src/state/PresetManager.h), the [voice engine](https://github.com/kv244/NeonSynth/blob/v1.13.0/src/plugin/NeonSynthVoice.h), [modulation](https://github.com/kv244/NeonSynth/blob/v1.13.0/src/dsp/Modulation.h), [LFO](https://github.com/kv244/NeonSynth/blob/v1.13.0/src/dsp/Lfo.h), [processor](https://github.com/kv244/NeonSynth/blob/v1.13.0/src/plugin/NeonSynthProcessor.cpp), [grain engine](https://github.com/kv244/NeonSynth/blob/v1.13.0/src/dsp/GrainCloud.h), and [sample preparation](https://github.com/kv244/NeonSynth/blob/v1.13.0/src/state/SampleData.h).
+These details follow the [voice allocator](https://github.com/kv244/NeonSynth/blob/v1.14.0/src/plugin/PlayingSynthesiser.h) and its [voice limit](https://github.com/kv244/NeonSynth/blob/v1.14.0/src/plugin/VoiceAllocator.h), the [MIDI router](https://github.com/kv244/NeonSynth/blob/v1.14.0/src/plugin/MidiRouter.cpp) (HOLD and the internal clock), [sequencer](https://github.com/kv244/NeonSynth/blob/v1.14.0/src/sequencer/StepSequencer.h), [presets](https://github.com/kv244/NeonSynth/blob/v1.14.0/src/state/PresetManager.h), the [voice engine](https://github.com/kv244/NeonSynth/blob/v1.14.0/src/plugin/NeonSynthVoice.h), [modulation](https://github.com/kv244/NeonSynth/blob/v1.14.0/src/dsp/Modulation.h), [LFO](https://github.com/kv244/NeonSynth/blob/v1.14.0/src/dsp/Lfo.h), [processor](https://github.com/kv244/NeonSynth/blob/v1.14.0/src/plugin/NeonSynthProcessor.cpp), [grain engine](https://github.com/kv244/NeonSynth/blob/v1.14.0/src/dsp/GrainCloud.h), and [sample preparation](https://github.com/kv244/NeonSynth/blob/v1.14.0/src/state/SampleData.h).
 
 ### Optional MIDI diagnostics
 
