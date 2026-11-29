@@ -190,7 +190,7 @@ void HelpOverlay::buildColumns()
         "GAIN: the output level fader beside the L / R meter (double-click for 0 dB). WIDTH: how far notes are spread left and right by pitch; 0% is mono.",
         "CHARACTER colours the whole synth, each frequency differently (six kinds, from Analog Warmth to Bitecrusher); MIX sets how much. MIX 0% switches it off.",
         "VOICES lights the voices in use, each with the note it plays. Click a light to set how many voices can play: 1 = mono. SCOPE / SPECTRUM switch the display.",
-        "SCANLINES (in the header) turns the CRT scanlines on or off; the choice is saved with the session." } }, neon::cyan);
+        "SCANLINES (in the header) turns the CRT scanlines on or off; saved with the session." } }, neon::cyan);
 
     addSection (1, { "SAMPLE", {
         "LOAD a WAV, AIFF or FLAC file, or drop one anywhere on the synth. PAD goes back to the built-in pad.",
@@ -206,12 +206,8 @@ void HelpOverlay::buildColumns()
         "INDEX swings the Oscillator's or Random's phase with it (FM). MIX 0 and INDEX 0 switch both off; the SPECTRUM marks the carrier." } }, neon::cyan);
 
     addSection (1, { "PLAYING NOTES", {
-        "MIDI keyboard in the Standalone: Options > Audio/MIDI Settings, then tick it under MIDI inputs.",
-        "No keyboard? Press RUN, or use a virtual keyboard such as VMPK with loopMIDI." } }, neon::cyan);
-
-    addSection (1, { "NO SOUND?", {
-        "Laptop speakers play very little below about 200 Hz. For low notes pick Sawtooth or Square, raise the notes, or use headphones.",
-        "Check the output device and its active channels in Options > Audio/MIDI Settings." } }, neon::cyan);
+        "MIDI keyboard in the Standalone: tick it under MIDI inputs in Options > Audio/MIDI Settings. No keyboard? Press RUN, or use a virtual keyboard such as VMPK with loopMIDI.",
+        "No sound? Check the output device and its active channels there. Laptop speakers play very little below about 200 Hz: pick Sawtooth or Square, raise the notes, or use headphones." } }, neon::cyan);
 
     addSection (1, { "PRESETS AND SAVING", {
         "The preset bar: < and > step through the presets; click the name for the menu; SAVE keeps your sound in Documents/NeonSynth/Presets.",
