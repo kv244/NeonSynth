@@ -6,7 +6,7 @@ How the v1.11.0 captures were set up: rather than setting controls with the mous
 
 Edition 3.0 (v1.12.0) retakes `ui-oscillator-running` and `ui-shape`, which now show the CUSTOM, NAIVE and DRAW switches above the SHAPE strip and the HARMONICS tab, and adds three figures for the Fourier chapter. The captures were made the same way, but by script: the state is written into the Standalone's settings file from a Pedalboard instance (so `view` 2 and `draw` 1, the editor's own properties, and the `<Harmonics>` and `<Drawing>` children can be set too), the Standalone is started under `Xvfb :99` with a PulseAudio null sink, sized to 1924 × 1324 with `xdotool`, the pointer moved over the window's title and then off it (so no tooltip is left showing), and the plugin area grabbed with ImageMagick's `import` (1920 × 1290 at x 4, y 30). `ui-harmonics`: Sawtooth, CUSTOM on, HARMONICS 9, the SAW set, view 2. `ui-draw`: CUSTOM and DRAW on, view 2, a drawn cycle (high for 45% of the cycle, falling in 1%, then a ramp back up, with its mean removed) and the spectrum DRAW's analysis gives for it. `ui-oscillator-running` is the frame of a burst in which the playhead is on step 9. Figure 12 is rendered with `render_plots.py --only fig12-aliasing`, which keeps the other figures' records.
 
-The README's picture, `ui-readme` (v1.12.0, not a manual figure), is made the same way: CUSTOM on with HARMONICS 24 and a spectrum with a vowel-like hump (levels 0.7, 0.4, 0.3, 0.25, 0.35, 0.55, 0.7, 0.6, 0.45, 0.3, 0.22, 0.18, 0.2, 0.26, 0.3, 0.24, 0.16, 0.12, 0.1, 0.08, 0.07, 0.06, 0.05, 0.04 for harmonics 1–24) and phases drawn uniformly from 0–2π by NumPy's `default_rng(12)`; OVERTONE 70%, COMB 2, FOLD 45%, DRIVE 3; CUTOFF 5 kHz with LFO CUTOFF +1.2 oct at 0.5 Hz; RUN on; view 2 (HARMONICS).
+The README's picture, `ui-readme` (v1.13.0, not a manual figure), is made the same way: Sine with FM INDEX 2.4, RING RATIO 1.5 (TRACK on) and MIX 30%; CHARACTER Analog Warmth at MIX 40%; CUTOFF 6 kHz, RES 0.3, LFO CUTOFF +0.8 oct at 0.5 Hz, RELEASE 0.3 s; RUN on with KEY C, SCALE Minor pentatonic and the steps C3 D#3 F3 G3 A#3 C4 D#4 F4 G4 F4 D#4 C4 A#3 G3 F3 D#3 (velocities 110 80 95 80, repeated, with 120 on step 9); view 1 (SPECTRUM) and the RING tab (`sourceTab` 1). The v1.12.0 picture (CUSTOM with a vowel-like hump, HARMONICS view) is in the repository's history.
 
 ## What each figure is
 
@@ -82,7 +82,7 @@ Boxes in `compose_ui.py` are in design pixels (the coordinates used by `NeonSynt
 ## Social preview
 
 `social_preview.py` draws `docs/images/social-preview.png` (1280 × 640), the card GitHub shows
-when the repository is linked on social sites and in chat apps. It shows the Oscillator capture
+when the repository is linked on social sites and in chat apps. It shows the README's capture
 in the CRT frame with no version number, so it only needs redrawing when the look changes.
 GitHub does not read it from the repository: upload it under **Settings → General → Social
 preview** after redrawing it.

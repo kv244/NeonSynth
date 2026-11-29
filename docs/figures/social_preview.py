@@ -6,7 +6,7 @@
 GitHub shows it when the repository is linked on social sites and chat apps. It is not set
 from the repository: upload it under Settings -> General -> Social preview after a change.
 It carries no version number, so it does not go stale with each release; redraw it when the
-look changes (it uses the README's capture, docs/images/captures/ui-readme.png, from v1.12.0).
+look changes (it uses the README's capture, docs/images/captures/ui-readme.png, from v1.13.0).
 
     python docs/figures/social_preview.py
 """
