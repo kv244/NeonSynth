@@ -179,16 +179,16 @@ A voice is an independently evolving sound instance with its own pitch, envelope
     Granular cloud -------------------------+           |
     (each source reads at pitch × r[n] × 2^o[n];   velocity × amp ADSR
      FM: Oscillator and Random read their wave          |
-     at phase + I c[n] / 2π)                            + <-- → DELAY: comb, period × TUNE
+     at phase + I c[n] / 2π)                            + <-- → DELAY (comb)
                                                         |
                                                       drive
                                                         |
                                               filter (LP/HP/BP/Notch)
                                          [cutoff + filter env + vel + LFO]
                                                         |
-                                               tap w[n] --> next sample: → PITCH (phase),
-                                                        |                → FOLD (drive), → DELAY
-                                         output DC blocker (while → PITCH or → FOLD runs)
+                                                tap w[n] --> next sample:
+                                                        |    → PITCH, → FOLD, → DELAY
+                                         output DC blocker (→ PITCH, → FOLD)
                                                         |
                                                   pitch-based pan
                                                         |
@@ -1184,12 +1184,23 @@ amsynth, Pigments, S-1, and MicroFreak provide multi-mode resonant filter relati
 Version 1.14.0 lets each voice hear itself. One tap, w[n], takes the voice's output after the filter, before the pan, and three routes feed it back into the same voice: to the phase at which the oscillator reads its wave (→ PITCH), to the fold's drive (→ FOLD), and round a delay line one period of the note long into the point after the amp envelope (→ DELAY). Each amount is bipolar, −100 to +100% (→ DELAY −98 to +98%), and TUNE (0.25 to 4) sets the delay as a multiple of the note's period. → PITCH and → FOLD act on the Oscillator and Random sources only, as FM does (§9.3); → DELAY acts on all four. The controls are on the FEEDBACK page (Chapter 17).
 
 ```text
-  source --> CHOP --> Noise --> Fold --> ring --> × velocity × amp env --> + --> drive --> filter --> w[n] --> output DC --> pan
-     ^                          ^                                          ^                         |       blocker
-     |  → PITCH: phase offset   |  → FOLD: DRIVE × (1 + a_F ·)              |  → DELAY                |  (while → PITCH or
-     |  (Oscillator, Random)    |  (Oscillator, Random)                     |  τ = period × TUNE       |   → FOLD has run)
-     +--------------------------+---------- one sample later ---------------+--------------------------+
-                each route:  S(w) = tanh(w / 0.25)  -->  10 Hz DC blocker  -->  × its 10 ms smoothed amount
+  source --> CHOP --> Noise --> Fold --> ring --> × level × amp env
+    ^                           ^                         |
+    | → PITCH                   | → FOLD                  + <-- → DELAY: delay line
+    | phase offset              | DRIVE × (1 + a_F ·)     |     τ = period × TUNE
+    | (Oscillator, Random)      | (Oscillator, Random)    |          ^
+    |                           |                       drive        |
+    |                           |                         |          |
+    |                           |                      filter        |
+    |                           |                         |          |
+    +---------------------------+--------- w[n] ----------+----------+
+                                (read one sample later)   |
+                                                          |
+                                 output DC blocker (once → PITCH or → FOLD has run)
+                                                          |
+                                                         pan
+
+  each route:  S(w) = tanh(w / 0.25) --> 10 Hz DC blocker --> × its amount (10 ms glide)
 ```
 
 With all three amounts at 0 the stage does not run at all: the voice renders the loop of v1.13.0, operation for operation (`renderSamples<steady, false>`), so every older session and preset sounds as before.
@@ -1339,7 +1350,7 @@ With the low-pass on, harmonic k decays with its own time
 T_60(k) = 6.908 · (delay in seconds) / (−ln( |a_D| · |F(ω_k)| ))
 ```
 
-For C3 (130.8 Hz) at 95% with CUTOFF at 2 kHz and RES 0, the fundamental, where |F| ≈ 1, rings for about 1.03 s, while a harmonic at the cutoff, where the Butterworth response is 1/√2 (−3 dB), loses 0.67 of itself per trip and lasts about 0.13 s: the ring darkens as it fades. Lowering CUTOFF shortens and darkens the ring; Breathing Drone moves the cutoff with a slow LFO, so the comb is damped and released every ten seconds.
+For C3 (130.8 Hz) at 95% with CUTOFF at 2 kHz and RES 0, the fundamental, where |F| ≈ 1, rings for about 1.03 s, while a harmonic at the cutoff, where the Butterworth response is 1/√2 (−3 dB), keeps only 0.67 of itself per trip and lasts about 0.13 s: the ring darkens as it fades. Lowering CUTOFF shortens and darkens the ring; Breathing Drone moves the cutoff with a slow LFO, so the comb is damped and released every ten seconds.
 
 Resonance works the other way. With RES above 0 the filter's response peaks above 1 near the cutoff (by about Q, twice at RES 50%), so a comb peak there can have a gain above 1 round the loop even at an amount below 98%: the small-signal loop grows at that frequency, and the comb can stop decaying and sustain a tone near the cutoff while the key is held. The routes' soft clip and the filter's own limiter (§12.3), whose ceiling follows the amp envelope, bound it, and once the envelope has ended the limiter's ceiling falls to its floor and the tail fade takes the rest. This is the edge of instability that Lab 21 looks for.
 
@@ -1356,13 +1367,15 @@ Each route therefore takes out its DC with a one-pole high-pass at about 10 Hz a
 ### 13.8 Algorithm
 
 ```text
-once per block:  on = a route on or gliding (→ PITCH, → FOLD: Oscillator and Random only),
-                      or a comb still ringing;   off: v1.13's loop, operation for operation
+once per block:  on = a route on or gliding (→ PITCH, → FOLD: Oscillator and
+                 Random only), or a comb still ringing
+                 off: v1.13's loop, operation for operation
 each sample, if on:
     advance the 10 ms glides (the three amounts, TUNE) and the 2 ms note-change fade
     if → PITCH or → FOLD runs:  s_prev = s;  s = S(w[n − 1])
     → PITCH:  m += lp · ((s + s_prev)/2 − m);   δ = a_P · 0.5 · DC_P(m)
-              δ = max(δ, δ_prev − 0.9 Δt);  oscillator reads at frac(t + FM offset + δ)
+              δ = max(δ, δ_prev − 0.9 Δt)
+              oscillator reads at frac(t + FM offset + δ)
     → FOLD:   fold drive = clamp(DRIVE × (1 + a_F · DC_F(s)), 1, 10)
     x = source → CHOP → Noise → Fold → ring;   x = x · velocity level · amp env
     → DELAY:  every 16 samples: target = period now × TUNE + correction
