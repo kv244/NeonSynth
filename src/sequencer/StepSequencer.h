@@ -448,7 +448,7 @@ namespace PatternTools
 
     /** v1.13.0: the 16 steps filled with the scale, ascending from the key's root in octave 3
         (C3 = MIDI 48) and on up through the octaves as needed: C major is C3 D3 E3 .. B3 C4 .. D5,
-        a pentatonic reaches D6. Only the notes change; each step keeps on/off, velocity, tie and
+        a pentatonic reaches C6. Only the notes change; each step keeps on/off, velocity, tie and
         slide. With the scale off, the pattern unchanged. */
     inline Pattern fillWithScale (Pattern p, int key, Scale scale) noexcept
     {
