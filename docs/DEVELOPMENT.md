@@ -181,12 +181,19 @@ email is the alert):
 - **Floors.** Each folder of `src/`, and the engine (every folder but `gui`) taken together, keeps
   at least the line coverage in `tests/coverage-floors.txt`. They were set about two points under
   the figures of 28 Nov 2026: dsp 96.4%, sequencer 98.0%, state 95.6%, plugin 90.9%, gui 92.6%,
-  engine 94.7%. Raise a floor when coverage rises; lower one only with the reason in the commit.
+  engine 94.7%; state, plugin and engine went up a point at v1.13.0's release (94, 89, 93). Raise a
+  floor when coverage rises; lower one only with the reason in the commit.
 - **No silent drops.** An engine file more than 2 points under its figure in
   `tests/coverage-baseline.json` fails, even while its folder clears the floor: new code merged
   without tests. A file new since the baseline is judged by the floors alone. At each release,
   after looking at what changed, record a new baseline from the job's summary file:
   `python tests/coverage_gate.py coverage-summary.json --write-baseline`.
+- **Locally.** `bash tests/coverage_local.sh` builds and measures the way the job does (Clang,
+  Debug, `build-cov/`) and runs the gate; `--write-baseline` records the baseline from that run.
+  It first clears stale builds, since a coverage build is about 3 GB (one filled the disk on
+  29 Nov 2026): every `build*/` in another worktree whose branch is already merged into
+  `origin/master`, except the latest release's `build/`, kept as the local reference for
+  `tests/compare_versions.py`. `--dry-run` lists what it would clear; `--keep-stale` skips it.
 
 The unit tests are what is measured. Code only the Python suite reaches (the MIDI log's file
 writing, for one) shows as uncovered here.
