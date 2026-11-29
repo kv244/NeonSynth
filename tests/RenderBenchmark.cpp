@@ -23,7 +23,9 @@
       random 16 - the same 16 notes on the Random source
       sculpt 16 - the same 16 notes on a sawtooth with CHOP, Noise and Fold all on (v1.6.0)
       feedback 16 - sculpt 16 with all three feedback routes (PITCH, FOLD, DELAY) at 50%
-                  (v1.14.0): this minus "sculpt 16" is the feedback stage's own cost
+                  (v1.14.0): this minus "sculpt 16" is the feedback stage's own cost (its budget:
+                  at most 6 points of a core; 9.4% against 3.8% on 29 Nov 2026, accepted by Julian,
+                  the plan's 2 points to come from vectorising the voice loop, a roadmap item)
       ring 16 / fm 16 - the same 16 notes on the sawtooth with the ring modulator at MIX 100% and
                   RATIO 1.41, and with FM at INDEX 3 and RATIO 1 (v1.13.0)
       volterra 16 - the same 16 notes with CHARACTER (Analog Warmth) at MIX 100% (v1.13.0): the

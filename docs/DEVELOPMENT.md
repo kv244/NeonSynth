@@ -249,7 +249,7 @@ v1.14.0's feedback stage, measured the same way on the Linux build machine (29 N
 
 | Load (v1.14.0) | CPU, Linux |
 |---|---|
-| `sculpt 16` with -> PITCH, -> FOLD and -> DELAY all at 50% (`feedback 16`) | 9.4% (5.6 points above `sculpt 16`; the plan's budget was 2) |
+| `sculpt 16` with -> PITCH, -> FOLD and -> DELAY all at 50% (`feedback 16`) | 9.4% (5.6 points above `sculpt 16`; the plan's budget was 2, raised to 6 by Julian on 29 Nov 2026, with vectorising the voice loop across voices put on the roadmap; the cost applies only while a route is above 0) |
 
 Each route alone, in an earlier run on the same machine (sculpt 16 at 3.7% there): -> PITCH +3.8 points, -> FOLD +2.4, -> DELAY +2.2. The cost is spread scalar work per voice and sample (the glides, the two soft clips, the DC blockers, the Hermite tap), not one hot spot (callgrind: about 200 extra instructions per voice-sample for -> DELAY alone). Reading the tap two samples late instead of one did not change it, so the one-sample loop does not make the voice latency-bound.
 
