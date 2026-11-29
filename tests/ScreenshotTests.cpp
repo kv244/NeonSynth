@@ -21,7 +21,7 @@
     folder: ./screenshot-diffs, or the folder given with --out (CI keeps it as an artifact).
 
     A layout change updates the references in the same commit:
-        ScreenshotTests --write          (writes tests/screenshots/*.png, then compare again)
+        ScreenshotTests --write          (writes every page's reference into tests/screenshots)
     On Linux it needs an X display, as EditorTests does (in CI: xvfb-run).
 */
 #include "plugin/NeonSynthProcessor.h"

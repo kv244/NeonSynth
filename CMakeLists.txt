@@ -263,6 +263,9 @@ set(neonsynth_cpp_sources
     src/gui/PresetBar.cpp
     src/gui/HelpOverlay.cpp
     src/gui/SampleView.cpp
+    src/gui/PageBar.cpp
+    src/gui/PlayPage.cpp
+    src/gui/FeedbackPage.cpp
     src/plugin/NeonSynthProcessor.cpp
     src/plugin/Parameters.cpp
     src/plugin/MidiRouter.cpp
@@ -329,6 +332,13 @@ target_sources(NeonSynth
         src/gui/HelpOverlay.cpp
         src/gui/PresetBar.h
         src/gui/PresetBar.cpp
+        src/gui/Page.h
+        src/gui/PageBar.h
+        src/gui/PageBar.cpp
+        src/gui/PlayPage.h
+        src/gui/PlayPage.cpp
+        src/gui/FeedbackPage.h
+        src/gui/FeedbackPage.cpp
         # src/plugin
         src/plugin/NeonSynthProcessor.h
         src/plugin/NeonSynthProcessor.cpp
