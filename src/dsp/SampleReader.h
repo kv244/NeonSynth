@@ -279,7 +279,12 @@ private:
 
         if (looping && position >= loopEndPos)
         {
-            position = loopStartPos + crossfade + (position - loopEndPos);
+            // Back by whole jumps (the loop less its crossfade): a step longer than one jump (a high
+            // note or a bend on a tiny loop) would otherwise gain on every sample and read past the
+            // end of the data (v1.14.0, found by pluginval). fmod leaves an overshoot shorter than a
+            // jump exactly as it is, so every step that fits the loop plays as before.
+            const double jump = loopEndPos - loopStartPos - crossfade;   // > 0: the crossfade is at most half the loop
+            position = jump > 0.0 ? loopStartPos + crossfade + std::fmod (position - loopEndPos, jump) : loopStartPos;
             if (stopLoopingAtJump)
                 looping = false;
         }
