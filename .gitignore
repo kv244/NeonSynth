@@ -12,3 +12,6 @@ build-san/
 build-move/
 build-*/
 build-*.log
+
+# ScreenshotTests writes its diff images here on a failure (v1.14.0)
+screenshot-diffs/
