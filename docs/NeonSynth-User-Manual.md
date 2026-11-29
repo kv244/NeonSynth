@@ -916,6 +916,11 @@ On a fresh instance, choosing program 0 (Glass Bell) from a DAW's program list d
 | 33 | Warm Console | Pad | Sampled Pad's settings through CHARACTER Analog Warmth at MIX 60%: rounder and darker, with a little saturation (v1.13.0). |
 | 34 | Glass Choir | Pad | Vowel Ah's CUSTOM wave through CHARACTER Glass Harmonic at MIX 70% (v1.13.0). |
 | 35 | Gated Ramp | Sequence | CHOP with drawn depths falling from 100% to 0% across the 16 steps, so the sawtooth's level ramps up within every cycle; sequenced. Draw your own shape in the SHAPE strip (v1.13.0). |
+| 36 | Self-Oscillating Bell | Keys | A sine with → PITCH at 45% and → DELAY at 55% with TUNE 1.5: the voice rings against itself, a bell with a metallic edge (v1.14.0). |
+| 37 | Feedback Growl | Bass | A folded sawtooth with → FOLD at 60% (and a little → PITCH): louder moments fold harder, so the bass growls (v1.14.0). |
+| 38 | Tuned Comb Pluck | Keys | A click of sawtooth into → DELAY at 95%, TUNE 1: the comb tuned to the note rings on like a plucked string; lower CUTOFF to damp it (v1.14.0). |
+| 39 | Fold Scream | Lead | A square folded hard, → FOLD at 80% and → PITCH at -30%: a lead that screams as it gets louder (v1.14.0). |
+| 40 | Breathing Drone | Pad | A sawtooth through → DELAY at 80%, its comb damped and freed by a slow LFO on the cutoff inside the loop; play chords (v1.14.0). |
 
 The numbers are the DAW's program numbers. Presets 16 to 23 are new in v1.12.0 and 24 onward in v1.13.0; each release adds its presets after the others, so the earlier ones keep their numbers.
 
