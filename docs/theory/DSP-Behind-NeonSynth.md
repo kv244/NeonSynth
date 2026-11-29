@@ -11,7 +11,7 @@
 
 *A companion mini textbook for musicians and programmers*
 
-Seventh edition • 29 November 2026 • Target instrument: NeonSynth v1.14.0
+Seventh edition • 30 November 2026 • Target instrument: NeonSynth v1.14.0
 
 </div>
 
