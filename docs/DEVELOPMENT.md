@@ -293,7 +293,7 @@ session saved with an earlier release must not change. Since v1.13.0 it also pla
 factory preset, chosen through the host's program list, in both builds: a preset the
 earlier release lacks must render the same twice, and a preset changed on purpose is
 listed in `PRESETS_CHANGED` with the reason, for that release only. CI builds the
-previous release (v1.12.0) once from its tag, caches it, and compares every pull request
+previous release (v1.13.0) once from its tag, caches it, and compares every pull request
 with it; at each release the reference moves to the release just tagged.
 
 ```bash
@@ -607,7 +607,7 @@ The plugin's sources are grouped by job under `src/` (v1.11.0); includes name th
 | `.github/workflows/lint.yml` | CI — ruff lint of every Python file, and the code statistics report (lines of code, cyclomatic complexity per function) on the run's Summary page |
 | `.github/workflows/manual.yml` | CI — checks the manual against the version and builds its PDF |
 | `.github/workflows/integrity.yml` | CI — `tests/integrity.py`, cppcheck, and a Clang build with the integrity warnings plus clang-tidy on a pull request's changed files, on every push and pull request; weekly and on demand, clang-tidy on every file |
-| `.github/workflows/release.yml` | Release on a version tag — manual check, all tests, pluginval (strictness 10), installer, GitHub Release with the manual PDF |
+| `.github/workflows/release.yml` | Release on a version tag — manual check, all tests, pluginval (strictness 10), installer, GitHub Release with the manual PDF and, since v1.14.0, the two companion books' PDFs: only their latest edition, as committed in `docs/theory` (the release stops unless there is exactly one PDF of each, the edition for the tag's minor version) |
 | `requirements-test.in`, `.txt` | Python dependencies for `test_midi.py` and the compare test: the top-level list and the hash-pinned file compiled from it |
 | `.github/dependabot.yml` | Monthly update proposals for the three Python requirement sets |
 | `installer.nsi` | NSIS installer script (VST3 + Standalone) |
