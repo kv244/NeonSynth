@@ -5,8 +5,8 @@
 % The version below must match project(NeonSynth VERSION ...) in CMakeLists.txt; the build script checks it.
 \documentclass[11pt,letterpaper]{article}
 
-\newcommand{\NSVersion}{1.12.0}
-\newcommand{\NSDate}{27 November 2026}
+\newcommand{\NSVersion}{1.13.0}
+\newcommand{\NSDate}{29 November 2026}
 
 % ---------------------------------------------------------------- fonts and page
 \usepackage[T1]{fontenc}
@@ -119,15 +119,12 @@
                   boxrule=0pt, leftrule=3.5pt, arc=0pt, outer arc=0pt,
                   left=10pt, right=8pt, top=3pt, bottom=7pt, toptitle=5pt, bottomtitle=2pt,
                   titlerule=0pt, fonttitle=\sffamily\bfseries\small, title={Scope \& Edition Notes}]
-This compendium presents the core mathematical formulations underlying nine digital signal processing
-subsystems in \textbf{NeonSynth v\NSVersion} (released \NSDate): 4-point cubic B-spline BLEP/BLAMP
-anti-aliasing, trapezoidal topology-preserving state-variable filtering, quadrature van der Pol self-oscillation
-limiting, double-precision antiderivative anti-aliasing (ADAA) drive, polynomial-windowed granular synthesis,
-prefiltered Catmull--Rom sample resampling, the LFO, pitch-bend and vibrato modulation (v1.9.0),
-glide, clock and time-signature arithmetic (v1.11.0), and Fourier series,
-wavetables and cycle analysis (v1.12.0).\\
-All equations, boundary conditions, and numerical thresholds are aligned with the NeonSynth v\NSVersion{} implementation
-(\code{src/dsp}, \code{src/state}, \code{src/plugin}). This edition adds Section~9 and two granular refinements in Section~5.
+This compendium presents the core mathematical formulations underlying ten groups of digital signal processing
+techniques in \textbf{NeonSynth v\NSVersion} (released \NSDate), listed below: from band-limited edges, resonant
+filtering and ADAA drive, through granular and sample playback, modulation (v1.9.0), glide and clock arithmetic (v1.11.0)
+and Fourier wavetables (v1.12.0), to ring modulation, FM by phase and the Volterra CHARACTER stage (v1.13.0).
+All equations, boundary conditions, and numerical thresholds are aligned with the v\NSVersion{} implementation
+(\code{src/dsp}, \code{src/state}, \code{src/plugin}). This sixth edition adds Section~10, with CHOP's drawn depths.
 \end{tcolorbox}
 
 \vspace{0.04in}
@@ -138,7 +135,7 @@ All equations, boundary conditions, and numerical thresholds are aligned with th
 
 \noindent
 \begingroup
-% Tighter rules so all nine sections fit on the title page.
+% Tighter rules so all ten sections fit on the title page.
 \setlength{\aboverulesep}{0.15ex}\setlength{\belowrulesep}{0.35ex}
 \begin{tabular*}{\textwidth}{@{}p{0.45in}@{}p{5.85in}@{\extracolsep{\fill}}r@{}}
 \contentsrow{1}{Band-Limited Edge Correction (BLEP \& BLAMP)}
@@ -159,6 +156,8 @@ All equations, boundary conditions, and numerical thresholds are aligned with th
   {Constant-time exponential glide, rounding error of a running sum versus a product, and beats per bar}{sec:play}
 \contentsrow{9}{Fourier Series, Folding and Wavetables}
   {Series presets, Gibbs overshoot, folding, cumulative tables, Catmull--Rom reads, and cycle analysis}{sec:fourier}
+\contentsrow{10}{Sidebands and Memory: Ring, FM and CHARACTER}
+  {Product to sum, Jacobi--Anger sidebands, CHOP depths, odd Volterra terms, oversampling, latency}{sec:side}
 \end{tabular*}
 \endgroup
 
@@ -167,8 +166,8 @@ All equations, boundary conditions, and numerical thresholds are aligned with th
 \section{Band-Limited Edge Correction (BLEP \& BLAMP)}\label{sec:blep}
 
 To suppress aliasing from discontinuities in naive periodic waveforms, NeonSynth applies polynomial residuals
-derived from a centered, unit-area 4-point cubic B-spline kernel $B_3(x)$ supported on $[-2,2]$ (\code{Oscillator.h},
-\code{Blep4}).
+derived from a centered, unit-area 4-point cubic B-spline kernel $B_3(x)$ supported on $[-2,2]$ (\code{Blep4.h},
+\code{Blep4}; applied in \code{Oscillator.h}).
 
 \subsection{Phase Accumulation and Waveform Latching}
 
@@ -561,9 +560,9 @@ runs v1.8.0's code path operation for operation, so default sessions render bit-
 \newpage
 \section{Glide, the Internal Clock and Bar Length}\label{sec:play}
 
-Three pieces of arithmetic new in v1.11.0: the path a glide takes (\code{NeonSynthVoice.h}), the position of the
-sequencer's internal clock (\code{NeonSynthProcessor.h}, \code{internalBeatAt}), and the length of a bar under a time signature
-(\code{Lfo.h}, \code{divisionBeats}).
+Three pieces of arithmetic new in v1.11.0: the path a glide takes, the position of the sequencer's internal clock, and the
+length of a bar under a time signature (in turn \code{beginGlide} in \code{NeonSynthVoice.cpp} with \code{advanceGlide} in
+\code{NeonSynthVoice.h}; \code{internalBeatAt} in \code{MidiRouter.h}; \code{divisionBeats} in \code{Lfo.h}).
 
 \subsection{Glide: Linear in Octaves, Exponential in Frequency}
 
@@ -721,6 +720,141 @@ the oscillator (FOLD, DRIVE, the soft clipper) responds to the waveform itself, 
 \begin{callout}{Defaults Leave the Arithmetic Untouched}
 With NAIVE and CUSTOM off the oscillator runs its v1.11 code path, and sessions without \code{<Harmonics>} or \code{<Drawing>}
 render exactly as before.
+\end{callout}
+
+% ================================================================ 10
+\newpage
+\section{Sidebands and Memory: Ring Modulation, FM and CHARACTER}\label{sec:side}
+
+Version 1.13.0 adds a sine carrier to every voice, used for ring modulation and for FM by phase (\code{RingFm.h},
+\code{Oscillator.h}, \code{NeonSynthVoice.h}), draws CHOP's steps at sixteen depths (\code{Chop.h}), and puts a pruned Volterra
+series on the summed voices (\code{Volterra.h}).
+
+\subsection{The Carrier: a Renormalised Rotating Phasor}
+
+The carrier's frequency is $f_{\mathrm{car}}[n] = R\, f_{\mathrm{note}}\, r[n]\, 2^{o[n]}$ with TRACK on ($R$ = RATIO $\in[0.5, 8]$; $r$ and $o$ of
+eqs.~\eqref{eq:ratio} and \eqref{eq:glideratio}) or HZ $\in[1, 5000]$ with TRACK off, its step $\theta = 2\pi\min(f_{\mathrm{car}}/\Fs,\, 0.49)$. With
+$z = \mathrm{re} + j\,\mathrm{im}$, one sample is a rotation, and the output is the imaginary part:
+\begin{equation}\label{eq:phasor}
+  z[n+1] = z[n]\, e^{j\theta}, \qquad c[n] = \operatorname{Im} z[n] = \sin\varphi[n]
+\end{equation}
+In floating point $|e^{j\theta}|$ is $1 + \epsilon$ with $|\epsilon| \lesssim u$, so $|z|$ drifts. Once per block the length is corrected by one
+Newton step for $1/\sqrt{a}$ at $a = |z|^2$:
+\begin{equation}\label{eq:newton}
+  \lambda = \tfrac32 - \tfrac12 |z|^2, \quad z \leftarrow \lambda z: \qquad
+  |z|^2 = 1 + e \;\Longrightarrow\; |\lambda z| = \sqrt{1+e}\,\bigl(1 - \tfrac{e}{2}\bigr) = 1 - \tfrac38 e^2 + O(e^3),
+\end{equation}
+so an error of order $e$ becomes one of order $e^2$. When $\theta$ changes by $d$ with $|d| < 0.01$ the rotation is itself rotated by
+$\cos d \approx 1 - \tfrac{d^2}{2} + \tfrac{d^4}{24}$ and $\sin d \approx d - \tfrac{d^3}{6} + \tfrac{d^5}{120}$, an error below $d^6/720 < 2\times10^{-15}$; a larger change
+recomputes $\cos\theta$, $\sin\theta$. Measured over a minute: $\bigl||z| - 1\bigr| \le 2.1\times10^{-14}$ (steady), $2.5\times10^{-12}$ (vibrato).
+
+\subsection{Ring Modulation: Product to Sum}
+
+With MIX $M \in [0,1]$ the voice's signal becomes
+\begin{equation}\label{eq:ring}
+  y[n] = (1-M)\,x[n] + M\,x[n]\,c[n] = x[n]\bigl(1 + M\,(c[n] - 1)\bigr),
+\end{equation}
+the second form being the one computed. For a partial $a\sin\alpha$ and $c = \sin\beta$,
+\begin{equation}\label{eq:p2s}
+  a\sin\alpha\,\sin\beta = \frac{a}{2}\cos(\alpha - \beta) - \frac{a}{2}\cos(\alpha + \beta),
+\end{equation}
+so a harmonic $k f_0$ is replaced by $k f_0 + f_{\mathrm{car}}$ and $\lvert k f_0 - f_{\mathrm{car}}\rvert$, each at amplitude $a/2$ ($-6.02$\,dB), plus $(1-M)a$ at $k f_0$.
+Compared with amplitude modulation, $(1 + m\sin\beta)\,a\sin\alpha$, the term $a\sin\alpha$ is missing: ring modulation is AM with the
+carrier suppressed. With $f_{\mathrm{car}} = R f_0$ the products are $(k \pm R) f_0$: harmonics of $f_0$ if and only if $R \in \mathbb{Z}$. A product of 0\,Hz is a
+DC term ($R = 1$: $\sin^2\alpha = \tfrac12 - \tfrac12\cos 2\alpha$). The ring follows the band-limited oscillator, so with harmonics up to $\Fs/2$ and
+$f_{\mathrm{car}} \le 0.49\Fs$ an upper product can reach $0.99\Fs$; any with $k f_0 + f_{\mathrm{car}} > \Fs/2$ folds to $\lvert k f_0 + f_{\mathrm{car}} - m\Fs\rvert$ (eq.~\eqref{eq:fold}).
+Measured: RATIO 2, $M = 1$, a sine: $f_0$ and $3f_0$ at $-6.021$\,dB, everything else at or below $-149.8$\,dB.
+
+\subsection{Phase Modulation and the Jacobi--Anger Expansion}
+
+The generating function of the Bessel functions of the first kind,
+$\exp\!\bigl(\tfrac{\beta}{2}(t - t^{-1})\bigr) = \sum_{n\in\mathbb{Z}} J_n(\beta)\,t^n$, evaluated at $t = e^{j\varphi}$ (where $t - t^{-1} = 2j\sin\varphi$) gives
+\begin{equation}\label{eq:jacobi}
+  e^{j\beta\sin\varphi} = \sum_{n=-\infty}^{\infty} J_n(\beta)\, e^{jn\varphi},
+  \qquad
+  \sin(\theta + \beta\sin\varphi) = \operatorname{Im}\bigl(e^{j\theta} e^{j\beta\sin\varphi}\bigr) = \sum_{n=-\infty}^{\infty} J_n(\beta)\,\sin(\theta + n\varphi),
+\end{equation}
+with $J_{-n}(\beta) = (-1)^n J_n(\beta)$. A carrier at $f_0$ phase-modulated by a sine at $f_{\mathrm{car}}$ with peak deviation $I$ radians therefore has
+sidebands at $f_0 + n f_{\mathrm{car}}$ of amplitude $\lvert J_n(I)\rvert$. Its instantaneous frequency is
+$f_0 + I f_{\mathrm{car}}\cos\varphi$, a peak deviation $\Delta f = I f_{\mathrm{car}}$, so the FM index $\beta = \Delta f / f_{\mathrm{car}}$ equals $I$: phase and frequency
+modulation by a sine are the same signal, and NeonSynth's INDEX ($I \in [0, 10]$) is $\beta$. The oscillators read their wave at
+\begin{equation}\label{eq:pmread}
+  t_{\mathrm{read}}[n] = \frc\!\left(t[n] + \frac{I\,c[n]}{2\pi}\right),
+\end{equation}
+while $t$ itself advances by the note's step $\Delta t$ (eq.~\eqref{eq:oscstep}). Harmonic $k$, $\sin 2\pi k t_{\mathrm{read}}$, is then phase-modulated with index
+$kI$. Measured sidebands agree with $\lvert J_n(I)\rvert$ to 0.000\,dB at $I = 1$, $2.4$ and $5$ (sine, and CUSTOM with one harmonic).
+
+\textbf{Band-limiting.} The residuals of eq.~\eqref{eq:residuals}, CHOP's edges and Random's steps are given the read point's own step,
+and CUSTOM's table is chosen for the read point's fastest possible speed. Since $\bigl|\tfrac{d}{dn}\tfrac{I\sin\varphi}{2\pi}\bigr| \le I\,\theta/2\pi = I\,\mathrm{step}_{\mathrm{car}}$:
+\begin{equation}\label{eq:pmstep}
+  \Delta t_{\mathrm{eff}}[n] = \clamp\!\bigl(\lvert\Delta t + \delta[n] - \delta[n-1]\rvert,\ 10^{-6},\ 0.49\bigr),\quad \delta = \tfrac{I c}{2\pi}, \qquad
+  n_{\mathrm{play}} = \min\!\left(H,\ \left\lceil \frac{1}{2(\Delta t + I\,\mathrm{step}_{\mathrm{car}})} \right\rceil - 1\right)
+\end{equation}
+(cf.\ eq.~\eqref{eq:nplay}): every played harmonic $k \le n_{\mathrm{play}}$ has instantaneous frequency $k(\Delta t + \dot\delta) < \tfrac12$ cycles per sample.
+
+\subsection{CHOP's Drawn Depths}
+
+CHOP multiplies the wave by a mask that repeats $16C$ times per cycle (Comb $C$). With Overtone $o \in [0,2]$ and step depths
+$d_k \in \{0,\dots,15\}$ (four bits each in one 64-bit word), the mask on segment $s = \lfloor 16 C\,t\rfloor$ is
+\begin{equation}\label{eq:chopdepth}
+  g_s = 1 - \phi_L\, o\,\frac{d_{s \bmod 16}}{15}, \qquad \phi_L = \clamp\!\left(\frac{L-2}{2},\,0,\,1\right),\quad L = \frac{1}{16\,C\,\Delta t}
+\end{equation}
+($\phi_L = 1$ with NAIVE). Up to v1.12.0 the steps were binary, $d_k = 15\,p_k$, and $g = 1 - \phi_L\, o\, p_k$: depths 0 and 15 are computed exactly as before.
+The mask is periodic in $t$ with period $1/C$, so its Fourier series contains only multiples of $C f_0$, and by eq.~\eqref{eq:p2s} each harmonic
+$k f_0$ gains components at $(k \pm mC) f_0$: CHOP redistributes energy among harmonics at any depths and never adds an inharmonic one.
+
+\subsection{The Pruned Volterra Series}
+
+A Volterra series of memory $N$ generalises convolution to products of past inputs; its diagonal (pruned) form keeps one index per
+order. CHARACTER uses, with $N = 64$ taps at the 3$\times$ rate,
+\begin{equation}\label{eq:volterra}
+  y[n] = \sum_{i=0}^{N-1} h_1[i]\,x[n-i] + \sum_{i=0}^{N-1} h_2[i]\,x[n-i]\,\lvert x[n-i]\rvert + \sum_{i=0}^{N-1} h_3[i]\,x[n-i]^3,
+\end{equation}
+three memoryless maps each followed by an FIR filter. The full kernels would need $N^2 = 4096$ and $N^3 = 262\,144$ coefficients.
+
+\textbf{Odd symmetry.} Both $q(x) = x\lvert x\rvert$ and $x^3$ satisfy $f(-x) = -f(x)$. If $x$ has half-wave symmetry, $x(t + \tfrac{T}{2}) = -x(t)$ (a sine does),
+then so does $f(x)$, and so does any LTI filtering of it; and a $T$-periodic signal with half-wave symmetry has
+$\int_0^T y(t)e^{-j2\pi kt/T}dt = (1 + (-1)^{k+1})\int_0^{T/2}\cdots = 0$ for even $k$. Hence a sine yields odd harmonics only, whatever $h_1, h_2, h_3$
+(measured even harmonics: $-143$ to $-153$\,dB); in particular no sub-octave.
+
+\textbf{Harmonic expansions.} For $x = A\sin\alpha$,
+\begin{equation}\label{eq:cube}
+  x^3 = \frac{A^3}{4}\bigl(3\sin\alpha - \sin 3\alpha\bigr),
+\end{equation}
+and, since $\sin\alpha\lvert\sin\alpha\rvert$ is odd and half-wave symmetric, $b_n = \frac{2}{\pi}\int_0^{\pi}\sin^2\alpha\,\sin n\alpha\,d\alpha$ for odd $n$. With
+$\sin^2\alpha = \tfrac12(1 - \cos 2\alpha)$, $\int_0^\pi\sin n\alpha\,d\alpha = \tfrac2n$ and $\int_0^\pi\cos 2\alpha\sin n\alpha\,d\alpha = \tfrac{2n}{n^2-4}$:
+\begin{equation}\label{eq:xabsx}
+  x\lvert x\rvert = A^2\sum_{n\ \mathrm{odd}} b_n\sin n\alpha, \qquad b_n = \frac{2}{\pi}\left(\frac1n - \frac{n}{n^2-4}\right) = -\frac{8}{\pi\,n\,(n^2-4)},
+\end{equation}
+so $b_1 = \tfrac{8}{3\pi}$, $b_3 = -\tfrac{8}{15\pi}$, $b_5 = -\tfrac{8}{105\pi}$, $b_7 = -\tfrac{8}{315\pi}$: $\lvert b_n/b_1\rvert = 3/(n(n^2-4))$ falls as $n^{-3}$. Each harmonic of the
+$h_2$ branch scales as $A^2$ ($+12.04$\,dB per $+6.02$\,dB of input) and the $h_3$ branch's 3rd as $A^3$ ($+18.06$\,dB); measured exactly so.
+Through the filters the harmonic $n\omega$ of each branch is weighted by that branch's response, $H_2(n\omega)$ or $H_3(n\omega)$, and the
+fundamental gains $b_1 A^2 H_2(\omega) + \tfrac34 A^3 H_3(\omega)$ on top of $A H_1(\omega)$, a level-dependent gain.
+
+\textbf{Level matching.} Every set's three kernels are multiplied by $s = 1/\sum_i h_1[i]$ (VolterraFilter's values $\sum h_1$: 8.3, 24, 3.1,
+0.39, 2.4, 2.5). Then $H_1(0) = 1$, and since $y$ is linear in the kernels the whole output scales by $s$: harmonic levels relative to the
+fundamental are unchanged for any input.
+
+\subsection{Oversampling a Cubic, and the Latency}
+
+If $x$ is band-limited to $B$, then $x^3$, whose spectrum is $X * X * X$, is band-limited to $3B$. At rate $P\Fs$ nothing folds when
+\begin{equation}\label{eq:os}
+  3B \le \frac{P\Fs}{2}; \qquad B = 0.45\,\Fs,\ P = 3:\quad 1.35\,\Fs < 1.5\,\Fs,
+\end{equation}
+whereas $P = 2$ satisfies only the weaker condition that folded components land above $\Fs/2$ ($2\Fs - 1.35\Fs = 0.65\Fs$), where the
+decimator removes them. $q(x)$ is not a polynomial and is not band-limited, but its harmonics fall as $n^{-3}$ (eq.~\eqref{eq:xabsx}), so only
+high, weak ones fold into the audio band (worst alias of any set for a full-scale 5\,kHz sine: $-88.3$\,dB). Both resampling filters are one
+linear-phase Kaiser-windowed sinc of $K = 181$ taps (cutoff $0.15$ of the 3$\times$ rate, $\beta_{\mathrm{K}} = 9.5$; $-89$\,dB from $\Fs/2$ up), applied polyphase.
+Each delays by $(K-1)/2$ high-rate samples, so the stage's latency is
+\begin{equation}\label{eq:latency}
+  D = \frac{2 \cdot \frac{K-1}{2}}{P} = \frac{180}{3} = 60 \text{ samples at the base rate, at any } \Fs,
+\end{equation}
+and the dry path is delayed by $D$ so that $y = x[n-D] + \mathrm{MIX}\,(w[n] - x[n-D])$ does not comb-filter. The work per output sample and
+channel is $3 \cdot 3 \cdot 64 = 576$ multiply-adds for eq.~\eqref{eq:volterra} plus $3 \cdot 64 + 192 = 384$ for the padded filter phases, about 960.
+
+\begin{callout}{Defaults Leave the Arithmetic Untouched}
+With MIX and INDEX at 0 (not gliding) the carrier is not run and every voice takes its v1.12 code path; with CHARACTER's MIX at 0 the
+stage is not called and no latency is reported; depths 0 and 15 are the old CHOP steps. Sessions from earlier versions render exactly as before.
 \end{callout}
 
 \end{document}
