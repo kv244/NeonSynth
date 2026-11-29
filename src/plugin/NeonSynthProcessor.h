@@ -10,6 +10,7 @@
 #include "plugin/MidiRouter.h"
 #include "plugin/MidiLogger.h"
 #include "plugin/Parameters.h"
+#include "dsp/Volterra.h"
 #include "sequencer/StepSequencer.h"
 #include "state/SessionState.h"
 #include "state/PresetManager.h"
@@ -23,7 +24,8 @@
       state/SessionState      saving and restoring the session, and the sample it carries
 */
 
-class NeonSynthProcessor : public juce::AudioProcessor
+class NeonSynthProcessor : public juce::AudioProcessor,
+                           private juce::Timer
 {
 public:
     NeonSynthProcessor();
@@ -49,7 +51,7 @@ public:
     double getTailLengthSeconds() const override { return (double) parameters.release->get() + NeonSynthVoice::hardStopFadeSeconds; }
 
     // v1.11.0, region C (presets): the 16 factory presets are the host's program list. The current
-    // program is the factory preset loaded last, remembered with the session (PresetManager.h); 0
+    // program is the factory preset loaded last, remembered with the session (PresetManager.h, .cpp); 0
     // when there is none, as JUCE needs an index.
     int getNumPrograms() override                         { return PresetManager::numFactoryPresets; }
     int getCurrentProgram() override                      { return juce::jmax (0, presetManager.getCurrentProgramIndex()); }
@@ -65,7 +67,16 @@ public:
     PresetManager& getPresetManager() noexcept            { return presetManager; }
 
     void getStateInformation (juce::MemoryBlock& destData) override        { session.save (destData); }
-    void setStateInformation (const void* data, int sizeInBytes) override  { session.load (data, sizeInBytes); }
+    void setStateInformation (const void* data, int sizeInBytes) override  { session.load (data, sizeInBytes); updateLatency(); }
+
+    /**
+        v1.13.0: reports the CHARACTER stage's latency to the host: 60 samples while its MIX is
+        above 0, else 0 (the stage is skipped, as in v1.12). Message thread: prepareToPlay, a
+        session load and a 10 Hz timer call it. The timer, rather than the parameter's listener,
+        because a host can automate MIX from its audio thread, and telling the host about new
+        latency (a VST3 restartComponent) must not happen there.
+    */
+    void updateLatency();
 
     juce::AudioProcessorValueTreeState& getAPVTS() { return apvts; }
 
@@ -110,6 +121,7 @@ public:
         std::atomic<float> samplePosition { -1.0f };   // 0..1 while playing the sample, else -1
         std::array<std::atomic<float>, NeonSynthVoice::Telemetry::maxShownGrains> grainPositions;   // 0..1 per sounding grain, else -1
         std::atomic<bool>  playingRandom { false };
+        std::atomic<int>   note { -1 };                 // v1.13.0: the MIDI note it plays, else -1 (the voice lights)
         std::array<std::atomic<float>, RandomStepOscillator::numSteps> randomLevels;   // valid while playingRandom
 
         VoiceView()
@@ -203,13 +215,23 @@ public:
     int getNumEmbeddedSampleEncodes() const noexcept   { return session.getNumEmbeddedSampleEncodes(); }
 
     //==========================================================================
-    // CHOP's pattern (v1.6.0): 16 steps, saved with the session, not host parameters.
+    // CHOP's pattern (v1.6.0): 16 steps, saved with the session, not host parameters. From
+    // v1.13.0 each step has a depth, 0..15 (ChopSettings).
 
     /** Any thread except the audio thread. Sounding voices pick it up at their next cycle. */
-    void setChopStep (int step, bool chopped) noexcept;
+    void setChopStep (int step, bool chopped) noexcept   { setChopDepth (step, chopped ? ChopSettings::maxDepth : 0); }
 
-    /** Bit k set = step k (0..15) chopped. */
-    juce::uint16 getChopPattern() const noexcept   { return chopPattern.load(); }
+    /** Step 0..15 to depth 0..15 (clamped). Any thread except the audio thread. */
+    void setChopDepth (int step, int depth) noexcept;
+
+    /** All 16 depths at once (a preset, a reset). Any thread except the audio thread. */
+    void setChopDepths (ChopSettings::Depths depths) noexcept   { chopDepths.store (depths); }
+
+    /** The 16 depths, step k in bits 4k..4k+3. */
+    ChopSettings::Depths getChopDepths() const noexcept   { return chopDepths.load(); }
+
+    /** The nearest on/off pattern, bit k = step k chopped (depth 8 or more). */
+    juce::uint16 getChopPattern() const noexcept   { return ChopSettings::toPattern (chopDepths.load()); }
 
     //==========================================================================
     // v1.12.0 "Fourier": CUSTOM's 32 harmonics and the drawn cycle, saved with the session,
@@ -257,8 +279,9 @@ private:
     /** The sequencer's and HOLD's parameters for the router, read once per block. Audio thread. */
     MidiRouter::Controls routerControls() const noexcept;
 
-    /** CHOP's pattern, bit k = step k chopped. Written by the editor, read once per block; lock-free. */
-    std::atomic<juce::uint16> chopPattern { ChopSettings().pattern };
+    /** CHOP's depths (ChopSettings::Depths). Written by the editor, read once per block; lock-free. */
+    std::atomic<ChopSettings::Depths> chopDepths { ChopSettings::defaultDepths };
+    static_assert (std::atomic<ChopSettings::Depths>::is_always_lock_free, "the audio thread reads CHOP's depths without a lock");
 
     juce::AudioProcessorValueTreeState apvts;
     Parameters    parameters { apvts };            // after apvts, whose parameters it looks up
@@ -270,14 +293,19 @@ private:
     /** The musical time the LFO follows this block (host song position, or free-running). Audio thread. */
     Lfo::Transport lfoTransport() const;
 
+    /** v1.13.0: CHARACTER, the Volterra stage on the summed voices; skipped while its MIX is 0. */
+    VolterraStage character;
+    static constexpr int latencyCheckHz = 10;   // how often the timer compares MIX with the reported latency
+    void timerCallback() override   { updateLatency(); }
+
     juce::SmoothedValue<float> outputGain { 1.0f };
     static constexpr double outputGainGlideSeconds = 0.02;   // GAIN glides over 20 ms, so automating it doesn't zipper
 
     /** v1.12.0: CUSTOM's harmonics, the drawn cycle and their wavetables. */
     FourierState fourier;
 
-    // The session and its sample; after apvts, the sequencer, chopPattern and fourier, which it saves and restores.
-    SessionState session { *this, apvts, sequencer, chopPattern, fourier };
+    // The session and its sample; after apvts, the sequencer, chopDepths and fourier, which it saves and restores.
+    SessionState session { *this, apvts, sequencer, chopDepths, fourier };
     const SampleData* blockSample = nullptr;   // audio thread: the sample for the current block
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (NeonSynthProcessor)

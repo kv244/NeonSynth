@@ -46,7 +46,7 @@ With your own checkout, use JUCE 9.0.0 (`git clone --depth=1 --branch 9.0.0 http
 
 v1.11.1 rebuilt the CMake file for speed; nothing that ships changed.
 
-- **Two libraries for the tests.** With `-DNEONSYNTH_BUILD_TESTS=ON`, JUCE and the engine are compiled once and linked by every test program, instead of once per program: `neonsynth_test_juce` (the JUCE modules the tests use, configured as a console application would be) and `neonsynth_engine` (`NeonSynthProcessor.cpp`, `Parameters.cpp`, `MidiRouter.cpp`, `MidiLogger.cpp`, `NeonSynthVoice.cpp`, `SessionState.cpp` and `NeonSynthEditor.cpp`, with the fonts). Before, each of the 23 programs compiled the JUCE modules it used, and 12 of them the processor too. A new test now costs only its own file. The plugin keeps its own copy of both, because its JUCE is configured as a plugin, which a test program must not be.
+- **Two libraries for the tests.** With `-DNEONSYNTH_BUILD_TESTS=ON`, JUCE and the engine are compiled once and linked by every test program, instead of once per program: `neonsynth_test_juce` (the JUCE modules the tests use, configured as a console application would be) and `neonsynth_engine` (every file of `neonsynth_cpp_sources` in `CMakeLists.txt`, the same list the plugin compiles: 19 `.cpp` files since v1.13.0, with the fonts). Before, each of the 23 programs compiled the JUCE modules it used, and 12 of them the processor too. A new test now costs only its own file. The plugin keeps its own copy of both, because its JUCE is configured as a plugin, which a test program must not be.
 - **The numbers.** A cold build of the plugin and every test (2 cores, no compile cache) took 32 min 10 s at v1.11.0 and 6 min (359 s) at v1.11.1, measured on 23 November 2026: about 5× faster.
 - **`NEONSYNTH_LTO`** (on by default): link-time optimisation for the plugin's Release build. It is the slowest step of the plugin's build and changes nothing you hear (`-ffp-contract=off` and no fast-math keep the arithmetic exact either way). It stays on for releases and for the Windows CI job that runs the compare test and pluginval, so what ships is what is tested; the Linux build job turns it off (`-DNEONSYNTH_LTO=OFF`), and so can you for local work. With GCC the final step runs on every core (`-flto=auto`).
 - **ccache.** The Linux CI jobs (the GCC build, the sanitizers and the Clang integrity build) compile through ccache (`-DCMAKE_CXX_COMPILER_LAUNCHER=ccache`), cached between runs, so a run recompiles only what changed. The same flags work locally.
@@ -88,8 +88,8 @@ v1.11.1 rebuilt the CMake file for speed; nothing that ships changed.
 - The pattern (16 × on / note / velocity / tie / slide) is saved in the plugin state with the session and presets. Sessions saved with earlier versions load with the default pattern; patterns saved before v1.11.0 have no tie or slide attributes, which read as off.
 - LENGTH (1–16) wraps the step index; swing follows the absolute step count, so it stays on the beat with an odd length (v1.11.0).
 - A tie holds the note in the queue past its gate until the next step fires. A slide is sent on channel 16 as four events at one sample: CC 68 = 127, the new note-on, the old note-off, CC 68 = 0. `PlayingSynthesiser` takes a channel-16 note-on while CC 68 is down as a legato step of the voice holding the old note; an overlap without the mark (gate 100%, swing) retriggers as before.
-- The pattern tools (`PatternTools`), 32-level undo (`PatternHistory`) and step entry (`NoteEntry`) are pure functions and classes in `StepSequencer.h` for the message thread; `src/gui/PatternRow.h` wires them to the controls.
-- The engine is `StepSequencer.h`; it depends only on `juce_audio_basics` and is covered by its own unit tests (`tests/StepSequencerTests.cpp`, see [Unit tests and benchmark](#unit-tests-and-benchmark)). The controls are described in the manual's sequencer chapter.
+- The pattern tools (`PatternTools`), 32-level undo (`PatternHistory`) and step entry (`NoteEntry`) are pure functions and classes in `StepSequencer.h` for the message thread; the pattern row (`src/gui/PatternRow.h`, `.cpp`) wires them to the controls.
+- The engine is `StepSequencer.h` (the class, its timing model and contracts) and `StepSequencer.cpp` (since v1.13.0: `process`, note starts and note-offs, the scale helpers); it depends only on `juce_audio_basics` and is covered by its own unit tests (`tests/StepSequencerTests.cpp`, see [Unit tests and benchmark](#unit-tests-and-benchmark)). The controls are described in the manual's sequencer chapter.
 
 ---
 
@@ -133,8 +133,9 @@ CI also configures with `-DNEONSYNTH_WARNINGS_AS_ERRORS=ON`, so a compiler warni
 | `SweepTests` | Every source and the sequencer at 44.1, 48, 88.2, 96 and 192 kHz with blocks of 1, 31, 64, 512 and 4096 samples and a changing sequence: finite output under the soft clipper's ceiling, the note at its pitch, audio identical sample for sample whatever the block sizes, sequencer steps on their exact sample on the internal clock and a host transport, and glide, tie, slide and LENGTH identical for every block plan |
 | `FourierTests` | v1.12.0, the shared base: the four presets' tables against the textbook waves (Gibbs overshoot 9% of the jump), table n holding exactly harmonics 1..n, `harmonicsBelowNyquist()`, the triple-buffered `WavetableBank` (a held set is never rebuilt, also under a concurrent writer: the TSan job's race check), and `<Harmonics>` / `<Drawing>` in the session (round trips exactly, absent in sessions that never used them, damaged values ignored) |
 | `FourierDspTests` | v1.12.0, NAIVE and CUSTOM in the oscillators: the naive waves equal the textbook formulas; with both off, output is bit-identical to a frozen copy of the v1.11.1 oscillators and CHOP; a band-limited custom wave at C8 has nothing folded within 165 dB, while NAIVE's folded partials land where predicted; HARMONICS changes, a glide across band edges and a new spectrum mid-note stay under the click threshold |
+| `RingFmTests` | v1.13.0, the ring modulator and FM: a sine through the ring at RATIO 2 is exactly f0 and 3 f0 (nothing else above -100 dB); FM's sidebands follow the Bessel functions within 0.5 dB on the sine and on CUSTOM; the carrier's level stays within 1e-6 over a minute, steady and under vibrato; MIX 0 and INDEX 0 render bit-identically on every source whatever RATIO, HZ and TRACK say; TRACK follows a pitch bend; turning MIX and INDEX stays under the click threshold |
 | `CycleAnalysisTests` | v1.12.0, DRAW's analysis: known harmonics come back within 1e-5, DC is dropped, a drawn square gives the SQUARE levels, levels above 1 are scaled down together, phases stay in range, the resynthesis matches the tables |
-| `RenderBenchmark` | Times `processBlock` directly (no host) for idle, one note, 16 voices, 16 voices on each of the Sample, Random and Granular sources, 16 sculpted voices (CHOP, Noise and Fold all on), the LFO on the cutoff, the mod wheel's vibrato and a moving bend on the granular source (all on 16 voices), and a dense sequencer + chords load. `RenderBenchmark --grains [rounds]` (v1.11.1) times only the granular loads on each grain loop (see [Performance](#performance)) |
+| `RenderBenchmark` | Times `processBlock` directly (no host) for idle, one note, 16 voices, 16 voices on each of the Sample, Random and Granular sources, 16 sculpted voices (CHOP, Noise and Fold all on), the LFO on the cutoff, the mod wheel's vibrato and a moving bend on the granular source (all on 16 voices), 16 sawtooth voices through the ring modulator and through FM (v1.13.0), and a dense sequencer + chords load. `RenderBenchmark --grains [rounds]` (v1.11.1) times only the granular loads on each grain loop (see [Performance](#performance)) |
 
 ### The integrity job
 
@@ -149,11 +150,13 @@ python tests/integrity.py --cppcheck # cppcheck, filtered (cppcheck 2.13 or newe
 | Check | What it requires |
 |---|---|
 | version | The same x.y.z in `CMakeLists.txt` (project and plugin), `installer.nsi`, the manual's "Applies to" line and its newest "What's new in this version" entry, the cover (`docs/images/cover.json`, written by `docs/figures/cover.py`) and the newest CHANGELOG row |
-| parameters | Every parameter in `tests/parameter-layout.txt` is named in the manual and on the help page (the text in `HelpOverlay.h`'s `buildColumns()`) by its label in the window; `PARAMETER_TERMS` in the script lists the words that count, so a new parameter needs a line there |
+| parameters | Every parameter in `tests/parameter-layout.txt` is named in the manual and on the help page (the text in `buildColumns()`, in `HelpOverlay.cpp` since v1.13.0) by its label in the window; `PARAMETER_TERMS` in the script lists the words that count, so a new parameter needs a line there |
 | links | Every local path the manual, the README, this file and the companion books link to or quote in backticks exists, and so do links into this repository on GitHub that point at master, main or the version being released |
 | constants | Each tuning constant several places depend on (the soft clipper's knee and ceiling, the voice count, the 5 ms hard-stop fade and others) is defined once |
+| presets (v1.13.0) | The manual's factory bank table lists exactly the presets of `src/state/FactoryPresets.h`, in order, with the same program numbers, names and categories, and `numFactoryPresets` in `PresetManager.h` is their count |
+| symbols (v1.13.0) | Every code name the manual, the README, this file and the companion books quote in backticks (`Chop::apply`, `prepareLegatoStep`, `filterEnvOctaves`) still exists: each part of a qualified name, and every camelCase or snake_case word, must appear in `src/`, `tests/`, the Python tools or `CMakeLists.txt` (`juce::` and `std::` names are not checked). A rename that leaves the documents behind fails here; the check cannot tell whether the prose around a name is still true, which stays the release review's job |
 
-`.github/workflows/integrity.yml` runs it on every push and pull request, in three jobs: the four checks above, cppcheck (`--enable=unusedFunction,style` on `src/` and `tests/`, with each filtered finding given its reason in the script), and a Clang build of the plugin and every test with the integrity warnings as errors (`-DNEONSYNTH_INTEGRITY=ON`), followed on a pull request by clang-tidy (`tests/clang-tidy.yaml`) on the C++ files it changes.
+`.github/workflows/integrity.yml` runs it on every push and pull request, in three jobs: the six checks above, cppcheck (`--enable=unusedFunction,style` on `src/` and `tests/`, with each filtered finding given its reason in the script), and a Clang build of the plugin and every test with the integrity warnings as errors (`-DNEONSYNTH_INTEGRITY=ON`), followed on a pull request by clang-tidy (`tests/clang-tidy.yaml`) on the C++ files it changes. Since v1.13.0 it also runs every Sunday at 18:43 UTC and on demand (Actions → Integrity → Run workflow), and those runs give clang-tidy every file in `src/` and `tests/`, so findings in files no pull request touches cannot build up.
 
 ### Sanitizers
 
@@ -171,8 +174,22 @@ it is empty, as none was needed. With Clang, the sanitizer runtime is a separate
 
 `-DNEONSYNTH_COVERAGE=ON` (v1.12.0, Clang) instruments the code for source-based coverage. The
 `coverage` job runs the unit tests, merges their profiles with `llvm-profdata` and writes the line
-coverage of each file in `src/` to the job summary, with the HTML report as an artifact. It has no
-threshold yet: it reports, it does not judge.
+coverage of each file in `src/` to the job summary, with the HTML report as an artifact. Since
+v1.13.0 `tests/coverage_gate.py` also judges it, and a failure fails the check (GitHub's failure
+email is the alert):
+
+- **Floors.** Each folder of `src/`, and the engine (every folder but `gui`) taken together, keeps
+  at least the line coverage in `tests/coverage-floors.txt`. They were set about two points under
+  the figures of 28 Nov 2026: dsp 96.4%, sequencer 98.0%, state 95.6%, plugin 90.9%, gui 92.6%,
+  engine 94.7%. Raise a floor when coverage rises; lower one only with the reason in the commit.
+- **No silent drops.** An engine file more than 2 points under its figure in
+  `tests/coverage-baseline.json` fails, even while its folder clears the floor: new code merged
+  without tests. A file new since the baseline is judged by the floors alone. At each release,
+  after looking at what changed, record a new baseline from the job's summary file:
+  `python tests/coverage_gate.py coverage-summary.json --write-baseline`.
+
+The unit tests are what is measured. Code only the Python suite reaches (the MIDI log's file
+writing, for one) shows as uncovered here.
 
 ### Performance
 
@@ -188,6 +205,14 @@ threshold yet: it reports, it does not judge.
 | 16 sawtooth voices with CHOP (Overtone 100%, Comb 4), Noise 30% and Fold (Drive 5, 100%) | 5.0% |
 | 16 voices on the granular source, 32 grains each (200 grains/s of 250 ms: the worst case) | 6.2% |
 | Sequencer at 1/32, 240 BPM, plus an 8-note chord every 250 ms | 1.3% |
+
+v1.13.0's stages, measured with RenderBenchmark on the Linux build machine (2 cores, another build running, so read them against `sculpt 16` and `saw 16` from the same run: 3.4% and 1.1% there), until they are measured on the development machine:
+
+| Load (v1.13.0) | CPU, Linux |
+|---|---|
+| 16 sawtooth voices, RING at RATIO 1.41, MIX 100% (`ring 16`) | 1.7% |
+| 16 sawtooth voices, FM at INDEX 3 (`fm 16`) | 1.8% |
+| 16 voices with CHARACTER Analog Warmth at MIX 100% (`volterra 16`; the stage runs once, for the sum) | 2.6% |
 
 The grain loop has three versions of the same arithmetic, picked at run time: AVX2 (8 samples per step, when the CPU has it), SSE2 (4 per step, every x86-64 CPU) and scalar. They render bit-identical audio, so a session sounds the same on every machine; `GranularTests` checks this. Per grain and output sample on the development machine (Core Ultra 9 185H): scalar 4.7 ns, SSE2 2.3 ns, AVX2 2.2 ns. The loop is bound by its four reads per sample, which is why the wider AVX2 registers gain little.
 
@@ -254,11 +279,15 @@ Parameters: ['source', 'waveform', 'cutoff', 'filter_enabled', 'attack', … ]
 
 ### Old sessions still sound the same
 
-`tests/compare_versions.py` renders 16 sessions (every source, CHOP, Noise and
-Fold, the sequencer, the clipper) through two builds and requires the audio to
+`tests/compare_versions.py` renders a fixed set of sessions (every source, CHOP, Noise and
+Fold, the filter, the sequencer, the clipper) through two builds and requires the audio to
 be identical sample for sample. New parameters start at neutral defaults, so a
-session saved with an earlier release must not change. CI builds the v1.6.0
-release once from its tag, caches it, and compares every pull request with it.
+session saved with an earlier release must not change. Since v1.13.0 it also plays every
+factory preset, chosen through the host's program list, in both builds: a preset the
+earlier release lacks must render the same twice, and a preset changed on purpose is
+listed in `PRESETS_CHANGED` with the reason, for that release only. CI builds the
+previous release (v1.12.0) once from its tag, caches it, and compares every pull request
+with it; at each release the reference moves to the release just tagged.
 
 ```bash
 python tests/compare_versions.py old/NeonSynth.vst3 build/NeonSynth_artefacts/Release/VST3/NeonSynth.vst3
@@ -430,7 +459,7 @@ How to read it, top to bottom, with the code that does each part:
 
 | Stage | What happens | Code |
 |---|---|---|
-| Notes in | Keyboard MIDI, filtered by the sequencer mode and by HOLD (which keeps note-offs back while it is on), is merged with the sequencer's own notes into one MIDI buffer for the block | `MidiRouter::buildPlayMidi` (`MidiRouter.cpp`), `StepSequencer.h` |
+| Notes in | Keyboard MIDI, filtered by the sequencer mode and by HOLD (which keeps note-offs back while it is on), is merged with the sequencer's own notes into one MIDI buffer for the block | `MidiRouter::buildPlayMidi` (`MidiRouter.cpp`), `StepSequencer::process` (`StepSequencer.cpp`) |
 | Voice allocation | `LimitedSynthesiser` (the Voices limit and the stealing order) on `PlayingSynthesiser`, which moves a sounding voice to a new note for LEGATO and the sequencer's slides | `VoiceAllocator.h`, `PlayingSynthesiser.h` |
 | Modulation | The LFO, pitch bend and the mod wheel are worked out once per block for all voices: a pitch ratio, a cutoff offset and a tremolo | `Modulation.h`, `Lfo.h` |
 | Voices | Up to 16 voices (the VOICES limit). Each runs its source, at the note's pitch times the glide and the modulation's pitch ratio (the Oscillator band-limited, or with CUSTOM from the 32 tables of this block's `WavetableSet`; NAIVE drops band-limiting); Oscillator and Random then pass through CHOP, Noise and Fold. Then velocity times the amp envelope, drive and the filter (one stage, bypassed together by the filter's ON switch), and a pan set by pitch | `NeonSynthVoice.h` / `.cpp`, `Oscillator.h`, `Wavetable.h`, `FourierState.h`, `Chop.h`, `Sculpt.h`, `SampleReader.h`, `GrainCloud.h`, `VoiceEnvelope.h`, `CytomicSvf.h` |
@@ -471,7 +500,7 @@ The source files are listed in [Project Structure](#project-structure).
 
 ## Project Structure
 
-The plugin's sources are grouped by job under `src/` (v1.11.0); includes name the folder, as in `#include "dsp/Oscillator.h"`. Code that runs for every sample is header-only, so the compiler sees it inline; setup, per-note work and the GUI are in `.cpp` files (v1.11.1): `NeonSynthProcessor.cpp`, `Parameters.cpp`, `MidiRouter.cpp`, `MidiLogger.cpp`, `NeonSynthVoice.cpp`, `SessionState.cpp` and `NeonSynthEditor.cpp`.
+The plugin's sources are grouped by job under `src/` (v1.11.0); includes name the folder, as in `#include "dsp/Oscillator.h"`. Code that runs for every sample is header-only, so the compiler sees it inline; setup, per-note and per-block work and the GUI are in `.cpp` files (v1.11.1; v1.13.0 moved the views, the look and feel, the sequencer's per-block code, the preset manager and the rest of the voice's per-note code out of their headers too, so editing a method body recompiles one file). The list is `neonsynth_cpp_sources` in `CMakeLists.txt`; the plugin, the tests' engine library and the integrity build all compile it.
 
 | Folder | What lives there |
 |---|---|
@@ -487,6 +516,7 @@ The plugin's sources are grouped by job under `src/` (v1.11.0); includes name th
 | `src/dsp/Blep4.h` | The 4-point band-limited step and corner residuals the oscillators and CHOP share (v1.11.1, moved from `Oscillator.h`) |
 | `src/dsp/Chop.h` | CHOP (`ChopSettings`, `Chop`): the 16-step chopper with OVERTONE and COMB (v1.11.1, moved from `Oscillator.h`) |
 | `src/dsp/Sculpt.h` | Noise and Fold: white-noise crossfade and a 2× oversampled sine wavefolder |
+| `src/dsp/RingFm.h` | The ring modulator and FM (v1.13.0): `RingFmSettings` and `RingFmCarrier`, one quadrature sine carrier per voice that multiplies the voice (MIX) and gives the oscillators their phase offset (INDEX, through `PhaseModulation` in `Oscillator.h`) |
 | `src/dsp/Wavetable.h` | CUSTOM (v1.12.0): `HarmonicSpectrum` (32 levels and phases, the textbook presets), `WavetableSet` (32 tables, table n = harmonics 1..n, cubic reads) and `WavetableBank` (the lock-free hand-off) |
 | `src/dsp/CycleAnalysis.h` | DRAW (v1.12.0): a drawn 256-point cycle analysed into its first 32 harmonics by DFT, and their resynthesis for the strip |
 | `src/dsp/SampleReader.h` | Plays a note from the sample: pitch, cubic interpolation, band-limited copies, crossfaded loops |
@@ -494,32 +524,32 @@ The plugin's sources are grouped by job under `src/` (v1.11.0); includes name th
 | `src/dsp/CytomicSvf.h` | The state-variable filter (low-pass, high-pass, band-pass, notch) with drive |
 | `src/dsp/Lfo.h` / `src/dsp/Modulation.h` | The LFO and the shared per-block modulation buffers (pitch, cutoff, tremolo), pitch bend and the mod wheel |
 | `src/dsp/VoiceEnvelope.h` | The voice's ADSR envelope (slewed sustain, release rate fixed at note-off) |
-| `src/sequencer/StepSequencer.h` | Step sequencer engine — timing, swing, gate, LENGTH, ties and slides, the scale lock, note-off queue, lock-free pattern; the pattern tools, undo history and step entry |
+| `src/sequencer/StepSequencer.h`, `.cpp` | Step sequencer engine — timing, swing, gate, LENGTH, ties and slides, the scale lock, note-off queue, lock-free pattern; the pattern tools, undo history and step entry |
 | `src/state/SampleData.h` | A prepared sample: mono, normalised, 24-bit grid, with 1/2- and 1/4-rate copies |
 | `src/state/SampleSlot.h` | Lock-free hand-off of the current sample to the audio thread; frees replaced samples only when safe |
 | `src/state/SampleLoader.h` | Loads WAV, AIFF and FLAC files and embedded FLAC; renders the built-in pad |
-| `src/state/PresetManager.h` | Presets (v1.11.0): `.neonpreset` files (the session's XML with a category and a name), the user folder, the bank order, the host's program list, and what a session remembers of its preset |
+| `src/state/PresetManager.h`, `.cpp` | Presets (v1.11.0): `.neonpreset` files (the session's XML with a category and a name), the user folder, the bank order, the host's program list, and what a session remembers of its preset |
 | `src/state/SessionState.h`, `.cpp` | The saved session (v1.11.1, moved from the processor): writing and reading the state the host stores (its layout is in `StateFormat.h`), the embedded sample and its status, CHOP's pattern string, the nesting check |
 | `src/state/FourierState.h` | CUSTOM's levels and phases and the drawn cycle (v1.12.0): saved as `<Harmonics>` and `<Drawing>` only when used, and the `WavetableBank` the voices read |
 | `src/state/FactoryPresets.h` | The 24 factory presets (16 until v1.12.0), written as data in each parameter's own units, with their patterns, CHOP steps and CUSTOM harmonics |
-| `src/gui/ShapeView.h` | The SHAPE strip's drawing of one cycle, with CHOP step editing; with CUSTOM and DRAW on (v1.12.0), drawing a cycle |
-| `src/gui/HarmonicsView.h` | The HARMONICS view (v1.12.0): the 32 bars, phase rings, presets, BUILD and ZERO PHASE |
-| `src/gui/SampleView.h` | The sample's waveform in the editor, with draggable markers and live playheads |
+| `src/gui/ShapeView.h`, `.cpp` | The SHAPE strip's drawing of one cycle, with CHOP step editing; with CUSTOM and DRAW on (v1.12.0), drawing a cycle |
+| `src/gui/HarmonicsView.h`, `.cpp` | The HARMONICS view (v1.12.0): the 32 bars, phase rings, presets, BUILD and ZERO PHASE |
+| `src/gui/SampleView.h`, `.cpp` | The sample's waveform in the editor, with draggable markers and live playheads |
 | `src/gui/NeonSynthEditor.h`, `.cpp` | The editor — layout, controls, resizing, the 30 Hz timer that feeds the visualisers, the SCANLINES switch; the `.cpp` also defines `NeonSynthProcessor::createEditor()`, so the processor does not include the GUI |
 | `src/gui/CrtTheme.h` | The retro CRT look's shared pieces (v1.10.0): palette, the embedded VT323 and IBM Plex Mono fonts, glow text, `CachedPainter` (draw once at the screen's pixel scale, then copy) and the scanline overlay |
 | `src/gui/CrtFrame.h` | The CRT frame: bezel, tube glass, panels and their titles, the GAIN fader's groove and dB marks |
-| `src/gui/CrtLookAndFeel.h` | How every stock control is drawn in the CRT look: knobs, sliders, buttons, combo boxes and pop-up menus |
+| `src/gui/CrtLookAndFeel.h`, `.cpp` | How every stock control is drawn in the CRT look: knobs, sliders, buttons, combo boxes and pop-up menus |
 | `src/gui/LfoView.h` | The LFO's drawing in the MODULATION panel |
-| `src/gui/SequencerView.h` | The 16-step grid in the editor (editing, the velocity bar, the TIE / SLD markers, the faded steps beyond LENGTH, the ENTER cursor, the playhead) |
-| `src/gui/PatternRow.h` | The sequencer's pattern row (v1.11.0): LENGTH, KEY, SCALE, TOOLS, ENTER and UNDO |
-| `src/gui/PresetBar.h` | The preset bar in the header (v1.11.0): <, the name and category with the preset menu, >, SAVE |
-| `src/gui/HelpOverlay.h` | Quick-help page opened by the editor's ? button |
+| `src/gui/SequencerView.h`, `.cpp` | The 16-step grid in the editor (editing, the velocity bar, the TIE / SLD markers, the faded steps beyond LENGTH, the ENTER cursor, the playhead) |
+| `src/gui/PatternRow.h`, `.cpp` | The sequencer's pattern row (v1.11.0): LENGTH, KEY, SCALE, TOOLS, ENTER and UNDO |
+| `src/gui/PresetBar.h`, `.cpp` | The preset bar in the header (v1.11.0): <, the name and category with the preset menu, >, SAVE |
+| `src/gui/HelpOverlay.h`, `.cpp` | Quick-help page opened by the editor's ? button |
 | `src/gui/NeonStyle.h` | The neon palette and the drawing helpers the views share: panel inset, graticule, phosphor glow, afterglow, readout formats |
 | `src/gui/SignalHistory.h` | The newest output samples from the scope FIFO, and the display window's scaling with the sample rate |
 | `src/gui/ScopeView.h` | The triggered oscilloscope, with afterglow |
-| `src/gui/SpectrumView.h` | The spectrum analyser and the filter's response curve, with afterglow |
+| `src/gui/SpectrumView.h`, `.cpp` | The spectrum analyser and the filter's response curve, with afterglow |
 | `src/gui/LevelMeter.h` | The block L/R meter with peak hold and the clip light |
-| `src/gui/AdsrView.h` | The envelope graph with its draggable points and the voices' positions |
+| `src/gui/AdsrView.h`, `.cpp` | The envelope graph with its draggable points and the voices' positions |
 | `src/gui/VoiceLights.h` | The 16 voice lights; clicking one sets the voice limit |
 | `src/plugin/NeonSynthProcessor.h`, `.cpp` | `AudioProcessor` — `processBlock` (modulation, the voices, output gain, the soft clipper), the voice views, the scope FIFO, programs, and the glue between the parts below |
 | `src/plugin/Parameters.h`, `.cpp` | The host parameters (v1.11.1): `createParameterLayout()`, every range and default, and the typed parameter pointers the processor reads each block |
@@ -549,9 +579,10 @@ The plugin's sources are grouped by job under `src/` (v1.11.0); includes name th
 | `tests/VoiceStealingTests.cpp` | The stealing order below 16 voices, against a reference synthesiser |
 | `tests/SweepTests.cpp` | Sample rates and block sizes: identical audio and exact step timing |
 | `tests/RouterTests.cpp` | The MIDI router alone: HOLD, the ENTER queue and the internal clock |
-| `tests/integrity.py` | Versions, parameters described in the manual and help page, links, constants defined once, and filtered cppcheck |
+| `tests/integrity.py` | Versions, parameters described in the manual and help page, links, constants defined once, the preset table, quoted code names, and filtered cppcheck |
 | `tests/complexity_report.py` | Lines of code and the cyclomatic complexity of every plugin function, as Markdown (`pip install lizard`); CI runs it on every push and pull request |
-| `tests/compare_versions.py` | Renders a set of sessions through two VST3 builds and requires identical audio (CI compares against the v1.6.0 release) |
+| `tests/run_demos.py` | Runs every demo script in `docs/demo` in its short form against a VST3 and checks every WAV it writes is finite and audible (CI, Linux, since v1.13.0) |
+| `tests/compare_versions.py` | Renders a set of sessions through two VST3 builds and requires identical audio (CI compares against the previous release, factory presets included) |
 | `CMakeLists.txt` | Build config — Standalone + VST3, where JUCE comes from, `NEONSYNTH_LTO`, the two test libraries and the test programs |
 | `icon.png` | Application / plugin icon |
 | `test_midi.py` | Automated Python test suite |
@@ -565,10 +596,10 @@ The plugin's sources are grouped by job under `src/` (v1.11.0); includes name th
 | `docs/requirements-manual.in`, `.txt` | Python dependencies for the PDF build: the top-level list and the hash-pinned file compiled from it |
 | `pyproject.toml` | Ruff lint configuration |
 | `.github/workflows/test.yml` | CI on every PR — Windows build, unit tests, Python suite, the comparison with the reference release, pluginval (strictness 10, as at release), CPU benchmark |
-| `.github/workflows/build.yml` | CI — CMake build and unit tests on Ubuntu (GCC, without LTO, through ccache), and the sanitizer build |
+| `.github/workflows/build.yml` | CI — CMake build and unit tests on Ubuntu (GCC, without LTO, through ccache); since v1.13.0 the Linux VST3 in a host: the Python suite, the demo scripts and pluginval (strictness 10); the sanitizer, ThreadSanitizer and coverage jobs |
 | `.github/workflows/lint.yml` | CI — ruff lint of every Python file, and the code statistics report (lines of code, cyclomatic complexity per function) on the run's Summary page |
 | `.github/workflows/manual.yml` | CI — checks the manual against the version and builds its PDF |
-| `.github/workflows/integrity.yml` | CI — `tests/integrity.py`, cppcheck, and a Clang build with the integrity warnings plus clang-tidy on a pull request's changed files, on every push and pull request |
+| `.github/workflows/integrity.yml` | CI — `tests/integrity.py`, cppcheck, and a Clang build with the integrity warnings plus clang-tidy on a pull request's changed files, on every push and pull request; weekly and on demand, clang-tidy on every file |
 | `.github/workflows/release.yml` | Release on a version tag — manual check, all tests, pluginval (strictness 10), installer, GitHub Release with the manual PDF |
 | `requirements-test.in`, `.txt` | Python dependencies for `test_midi.py` and the compare test: the top-level list and the hash-pinned file compiled from it |
 | `.github/dependabot.yml` | Monthly update proposals for the three Python requirement sets |

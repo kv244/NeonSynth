@@ -90,6 +90,16 @@ struct Parameters
     juce::AudioParameterBool*   custom        = nullptr;
     juce::AudioParameterInt*    harmonics     = nullptr;
 
+    // v1.13.0: the ring modulator and FM (RingFm.h), on the SOURCE panel's RING tab.
+    juce::AudioParameterFloat*  ringRatio     = nullptr;
+    juce::AudioParameterFloat*  ringHz        = nullptr;
+    juce::AudioParameterBool*   ringTrack     = nullptr;
+    juce::AudioParameterFloat*  ringMix       = nullptr;
+    juce::AudioParameterFloat*  fmIndex       = nullptr;
+    // v1.13.0: the Volterra CHARACTER stage on the summed voices (dsp/Volterra.h).
+    juce::AudioParameterChoice* characterType = nullptr;
+    juce::AudioParameterFloat*  characterMix  = nullptr;
+
 private:
     /** The parameter with this ID as its own type; stops the program if there is none (see the .cpp). */
     template <typename ParamType>

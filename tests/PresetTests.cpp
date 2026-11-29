@@ -3,7 +3,7 @@
 // Licensed under the GNU Affero General Public License v3; see LICENSE.
 
 /*
-    Presets (v1.11.0): PresetManager.h, FactoryPresets.h, PresetBar.h and the host program list.
+    Presets (v1.11.0): PresetManager (.h, .cpp), FactoryPresets.h, PresetBar (.h, .cpp) and the host program list.
 
       - The factory data: 24 presets (v1.12.0 appended 8), unique names, known categories, every parameter ID real and
         every value inside its range, patterns of 16 valid steps (a slide always into a step that
@@ -129,11 +129,11 @@ namespace
         std::printf ("Factory data\n");
         NeonSynthProcessor p;
         const auto& presets = FactoryPresets::all();
-        check (presets.size() == (size_t) PresetManager::numFactoryPresets, "24 factory presets (16 until v1.12.0, 8 appended)");
+        check (presets.size() == (size_t) PresetManager::numFactoryPresets, "36 factory presets (16 until v1.12.0, then appended)");
 
         std::set<juce::String> names;
         bool categoriesKnown = true, idsKnown = true, valuesInRange = true, patternsValid = true, slidesPlay = true, chopValid = true,
-             harmonicsValid = true, customHasHarmonics = true;
+             harmonicsValid = true, customHasHarmonics = true, depthsValid = true;
         juce::String problem;
         for (const auto& preset : presets)
         {
@@ -171,6 +171,8 @@ namespace
                 chopValid = chopValid && juce::String (preset.chop).length() == 16 && juce::String (preset.chop).containsOnly ("01");
             if (preset.harmonics != nullptr)
                 harmonicsValid = harmonicsValid && PresetManager::parseHarmonics (preset.harmonics).has_value();
+            if (preset.chopDepths != nullptr)
+                depthsValid = depthsValid && PresetManager::parseChopDepths (preset.chopDepths).has_value();
             bool custom = false;
             for (const auto& [id, value] : preset.values)
                 custom = custom || (juce::String (id) == "custom" && value > 0.5f);
@@ -187,6 +189,11 @@ namespace
         check (chopValid, "every CHOP pattern has 16 steps of 0 and 1");
         check (harmonicsValid, "every harmonics list parses (k 1..32 once each, level 0..1, phase 0..2 pi)");
         check (customHasHarmonics, "a preset sets harmonics exactly when it turns CUSTOM on");
+        check (depthsValid, "every CHOP depth list has 16 numbers from 0 to 15");
+        check (PresetManager::parseChopDepths ("0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15").has_value()
+                   && ! PresetManager::parseChopDepths ("0 1 2").has_value() && ! PresetManager::parseChopDepths ("0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 16").has_value()
+                   && ! PresetManager::parseChopDepths ("a b c d e f g h i j k l m n o p").has_value(),
+               "the depth notation: 16 numbers 0..15, anything else refused");
 
         const auto parsed = PresetManager::parseHarmonics ("1:1 3:0.5@1.5");
         check (parsed.has_value() && parsed->levels[0] == 1.0f && parsed->levels[2] == 0.5f && parsed->phases[2] == 1.5f
@@ -220,6 +227,9 @@ namespace
             { "Drawbar Organ", { 48, 60, 64, 67 } }, { "Square Ladder", { 60, 67, 72 } }, { "Octave Stack", { 36 } },
             { "Hollow Reed", { 60 } }, { "Phase Matters", { 48 } }, { "Aliased Arcade", { 84, 88, 91 } },
             { "Vowel Ah", { 48, 55, 60 } }, { "Fold-back Siren", { 84 } },
+            { "Tubular Bells", { 72 } }, { "Orchestra Hit", { 60, 64, 67, 72 } }, { "Swelling Brass Pad", { 48, 55, 60, 64 } },
+            { "Ring Clang", { 60 } }, { "Fixed Robot", { 48, 55 } }, { "FM Electric Piano", { 60, 64, 67 } }, { "FM Bass", { 36 } },
+            { "FM Brass", { 55, 60, 64 } }, { "Warm Console", { 48, 55, 60, 64 } }, { "Glass Choir", { 48, 55, 60 } },   // v1.13.0
         };
         const auto found = notes.find (name);
         return found != notes.end() ? found->second : std::vector<int> {};
@@ -506,7 +516,7 @@ namespace
         bool namesRight = p.getNumPrograms() == PresetManager::numFactoryPresets;
         for (int i = 0; i < p.getNumPrograms(); ++i)
             namesRight = namesRight && p.getProgramName (i) == FactoryPresets::all()[(size_t) i].name;
-        check (namesRight, "24 programs, named after the factory presets");
+        check (namesRight, "every program named after its factory preset");
         check (p.getCurrentProgram() == 0 && p.getPresetManager().getCurrentName().isEmpty(), "a new instance has no preset (program 0)");
 
         pumpMessages();

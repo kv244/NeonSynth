@@ -5,8 +5,16 @@
 #include "plugin/Parameters.h"
 #include "plugin/NeonSynthProcessor.h"   // numVoices, the range of the Voices parameter
 #include "dsp/Wavetable.h"                // HarmonicSpectrum::numHarmonics, the range of Harmonics
+#include "dsp/RingFm.h"                   // RingFmSettings: the ranges of the ring modulator and FM
+#include "dsp/Volterra.h"                 // VolterraCharacters::names, the Character choices
 #include <cstdio>
 #include <cstdlib>
+
+namespace
+{
+    constexpr float ringRatioCentre = 2.0f;   // RATIO at the knob's centre (see createParameterLayout())
+    constexpr float fmIndexCentre   = 3.0f;   // INDEX at the knob's centre
+}
 
 template <typename ParamType>
 ParamType* Parameters::getTypedParameter (juce::AudioProcessorValueTreeState& state, const char* id)
@@ -49,8 +57,12 @@ juce::AudioProcessorValueTreeState::ParameterLayout Parameters::createParameterL
     layout.add (std::make_unique<AudioParameterFloat> (ParameterID { "sustain", 1 }, "Sustain", 0.0f, 1.0f, 0.7f));
     layout.add (std::make_unique<AudioParameterFloat> (ParameterID { "release", 1 }, "Release", timeRange (10.0f), 0.30f));
 
-    layout.add (std::make_unique<AudioParameterFloat> (ParameterID { "gain", 1 }, "Output Gain (dB)",
-                                                        NormalisableRange<float> (-48.0f, 6.0f, 0.1f), 0.0f));
+    // v1.13.0: "Output Gain", with "dB" as the parameter's label (it was "Output Gain (dB)", the only
+    // name carrying its unit). Sessions and host automation use the ID, so they are unaffected, and
+    // pedalboard joins name and label, so Python scripts still read it as output_gain_db.
+    layout.add (std::make_unique<AudioParameterFloat> (ParameterID { "gain", 1 }, "Output Gain",
+                                                        NormalisableRange<float> (-48.0f, 6.0f, 0.1f), 0.0f,
+                                                        AudioParameterFloatAttributes().withLabel ("dB")));
 
     // Stereo spread of voices by pitch: 0 = mono, 1 = notes two octaves from middle C hard-panned.
     layout.add (std::make_unique<AudioParameterFloat> (ParameterID { "width", 1 }, "Stereo Width", 0.0f, 1.0f, 0.6f));
@@ -178,6 +190,38 @@ juce::AudioProcessorValueTreeState::ParameterLayout Parameters::createParameterL
     layout.add (std::make_unique<AudioParameterBool>   (ParameterID { "custom", 1 }, "Custom", false));   // play the 32-harmonic wave instead of WAVEFORM
     layout.add (std::make_unique<AudioParameterInt>    (ParameterID { "harmonics", 1 }, "Harmonics", 1,
                                                          HarmonicSpectrum::numHarmonics, HarmonicSpectrum::numHarmonics));   // how many of the 32 play
+
+    // v1.13.0: the ring modulator and FM (RingFm.h). MIX 0 and INDEX 0 skip both stages, so
+    // sessions saved before v1.13.0 render exactly as they did; RATIO, HZ and TRACK then change nothing.
+    // RATIO: half the knob from 0.5x to 2x (sub-octave to an octave up, where the bells and the
+    // classic FM ratios are), the other half on to 8x.
+    NormalisableRange<float> ringRatioRange (RingFmSettings::minRatio, RingFmSettings::maxRatio, 0.01f);
+    ringRatioRange.setSkewForCentre (ringRatioCentre);
+    // HZ: logarithmic, every octave the same knob travel (1 Hz to 5 kHz is a little over 12 octaves),
+    // snapped to 0.1 Hz. A skew can only approximate that, so the range maps it exactly.
+    NormalisableRange<float> ringHzRange (RingFmSettings::minHz, RingFmSettings::maxHz,
+        [] (float start, float end, float proportion) { return start * std::pow (end / start, proportion); },
+        [] (float start, float end, float value) { return std::log (value / start) / std::log (end / start); },
+        [] (float start, float end, float value) { return juce::jlimit (start, end, std::round (value * 10.0f) * 0.1f); });
+    ringHzRange.interval = 0.1f;   // what the snap above does (hosts and the parameter list read it)
+    // INDEX: half the knob up to 3 (the gentle, tine-like indices), the other half on to 10.
+    NormalisableRange<float> fmIndexRange (0.0f, RingFmSettings::maxIndex, 0.01f);
+    fmIndexRange.setSkewForCentre (fmIndexCentre);
+    layout.add (std::make_unique<AudioParameterFloat> (ParameterID { "ringRatio", 1 }, "Ring Ratio", ringRatioRange, RingFmSettings::defaultRatio));   // x the note's pitch
+    layout.add (std::make_unique<AudioParameterFloat> (ParameterID { "ringHz", 1 }, "Ring Hz", ringHzRange, RingFmSettings::defaultHz));             // with TRACK off
+    layout.add (std::make_unique<AudioParameterBool>  (ParameterID { "ringTrack", 1 }, "Ring Track", true));                                         // carrier follows the note
+    layout.add (std::make_unique<AudioParameterFloat> (ParameterID { "ringMix", 1 }, "Ring Mix",
+                                                        NormalisableRange<float> (0.0f, 100.0f, 0.1f), 0.0f));                                       // %: 0 skips the ring
+    layout.add (std::make_unique<AudioParameterFloat> (ParameterID { "fmIndex", 1 }, "FM Index", fmIndexRange, 0.0f));                               // radians: 0 skips FM
+    // v1.13.0: CHARACTER, the Volterra stage on the summed voices (dsp/Volterra.h). Its six kernel
+    // sets in VolterraFilter's order, complete as shipped (roadmap rule 3). MIX 0 skips the
+    // stage, so older sessions render the same and report no latency.
+    StringArray characterNames;
+    for (const auto* name : VolterraCharacters::names)
+        characterNames.add (name);
+    layout.add (std::make_unique<AudioParameterChoice> (ParameterID { "characterType", 1 }, "Character", characterNames, 0));
+    layout.add (std::make_unique<AudioParameterFloat>  (ParameterID { "characterMix", 1 }, "Character Mix",
+                                                         NormalisableRange<float> (0.0f, 100.0f, 0.1f), 0.0f));   // %: dry to processed
     return layout;
 }
 
@@ -245,4 +289,11 @@ Parameters::Parameters (juce::AudioProcessorValueTreeState& state)
     naive         = getTypedParameter<juce::AudioParameterBool>  (state, "naive");
     custom        = getTypedParameter<juce::AudioParameterBool>  (state, "custom");
     harmonics     = getTypedParameter<juce::AudioParameterInt>   (state, "harmonics");
+    ringRatio     = getTypedParameter<juce::AudioParameterFloat> (state, "ringRatio");
+    ringHz        = getTypedParameter<juce::AudioParameterFloat> (state, "ringHz");
+    ringTrack     = getTypedParameter<juce::AudioParameterBool>  (state, "ringTrack");
+    ringMix       = getTypedParameter<juce::AudioParameterFloat> (state, "ringMix");
+    fmIndex       = getTypedParameter<juce::AudioParameterFloat> (state, "fmIndex");
+    characterType = getTypedParameter<juce::AudioParameterChoice> (state, "characterType");
+    characterMix  = getTypedParameter<juce::AudioParameterFloat> (state, "characterMix");
 }

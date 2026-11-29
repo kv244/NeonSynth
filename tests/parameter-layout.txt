@@ -5,7 +5,7 @@
 4 decay v1 "Decay" float 0.001 to 5 step 0.001 skew 0.3 default 0.1
 5 sustain v1 "Sustain" float 0 to 1 step 0.01 skew 1 default 0.7
 6 release v1 "Release" float 0.001 to 10 step 0.001 skew 0.3 default 0.3
-7 gain v1 "Output Gain (dB)" float -48 to 6 step 0.1 skew 1 default 0
+7 gain v1 "Output Gain" float -48 to 6 step 0.1 skew 1 default 0 label "dB"
 8 width v1 "Stereo Width" float 0 to 1 step 0.01 skew 1 default 0.6
 9 seqOn v1 "Sequencer On" bool default off
 10 seqSync v1 "Sequencer Sync" bool default on
@@ -60,3 +60,10 @@
 59 naive v1 "Naive" bool default off
 60 custom v1 "Custom" bool default off
 61 harmonics v1 "Harmonics" int 1 to 32 step 1 skew 1 default 32
+62 ringRatio v1 "Ring Ratio" float 0.5 to 8 step 0.01 skew 0.430677 default 1
+63 ringHz v1 "Ring Hz" float 1 to 5000 step 0.1 skew 1 default 440
+64 ringTrack v1 "Ring Track" bool default on
+65 ringMix v1 "Ring Mix" float 0 to 100 step 0.1 skew 1 default 0
+66 fmIndex v1 "FM Index" float 0 to 10 step 0.01 skew 0.575717 default 0
+67 characterType v1 "Character" choice [Analog Warmth, Tape Slap, Glass Harmonic, Metallic Klang, Sub Octave, Bitecrusher] default Analog Warmth
+68 characterMix v1 "Character Mix" float 0 to 100 step 0.1 skew 1 default 0

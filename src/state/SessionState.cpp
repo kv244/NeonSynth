@@ -20,7 +20,9 @@ namespace
     using namespace StateFormat;   // the state's names and version (src/state/StateFormat.h)
 
     // State tree layout for CHOP's pattern (v1.6.0+): <Chop pattern="0101010101010101"/>,
-    // one character per step, step 1 first, "1" = chopped.
+    // one character per step, step 1 first, "1" = chopped. From v1.13.0, when a step's
+    // depth is neither 0 nor 15, also depths="15 0 8 ..." (16 numbers, 0..15); pattern then
+    // holds the nearest on/off steps, which is what an older version plays.
 
     juce::String chopPatternToString (juce::uint16 pattern)
     {
@@ -41,16 +43,72 @@ namespace
         return pattern;
     }
 
+    juce::String chopDepthsToString (ChopSettings::Depths depths)
+    {
+        juce::StringArray parts;
+        for (int i = 0; i < Chop::stepsPerPattern; ++i)
+            parts.add (juce::String (ChopSettings::depthOf (depths, i)));
+        return parts.joinIntoString (" ");
+    }
+
+    /** 16 numbers 0..15; anything else gives `fallback`. */
+    ChopSettings::Depths chopDepthsFromString (const juce::String& text, ChopSettings::Depths fallback)
+    {
+        juce::StringArray parts;
+        parts.addTokens (text, " ", "");
+        parts.removeEmptyStrings();
+        if (parts.size() != Chop::stepsPerPattern)
+            return fallback;
+        ChopSettings::Depths depths = 0;
+        for (int i = 0; i < Chop::stepsPerPattern; ++i)
+        {
+            if (! parts[i].containsOnly ("0123456789") || parts[i].length() > 2)
+                return fallback;
+            const int depth = parts[i].getIntValue();
+            if (depth > ChopSettings::maxDepth)
+                return fallback;
+            depths = ChopSettings::withDepth (depths, i, depth);
+        }
+        return depths;
+    }
+
     // State tree layout for the sample (v1.5.0+):
     //   <Sample default="1"/>                                  the built-in pad
     //   <Sample name="pad.wav" path="C:/..." hash="..." flac="<base64>"/>
     // flac is the sample itself as 24-bit FLAC, left out above 10 MB (the path is used then).
+
+    // JUCE's number parser (CharacterFunctions::readDoubleValue) adds up an exponent's digits in an
+    // int, which overflows (undefined behaviour) past nine digits: "1e2000000029". No setting is
+    // written like that, so such text is treated as damaged before JUCE reads it (found by
+    // StateFuzzTests under UBSan, 29 Nov 2026).
+    bool hasOverlongExponent (const juce::var& value)
+    {
+        if (! value.isString())
+            return false;
+        const auto text = value.toString();
+        for (int i = 0; i < text.length(); ++i)
+        {
+            if (text[i] != 'e' && text[i] != 'E')
+                continue;
+            int j = i + 1;
+            if (j < text.length() && (text[j] == '+' || text[j] == '-'))
+                ++j;
+            while (j < text.length() && text[j] == '0')   // leading zeros do not count, as in JUCE
+                ++j;
+            int digits = 0;
+            while (j < text.length() && juce::CharacterFunctions::isDigit (text[j]))
+                ++j, ++digits;
+            if (digits > 9)
+                return true;
+        }
+        return false;
+    }
 }
 
 SessionState::SessionState (juce::AudioProcessor& processorToNotify, juce::AudioProcessorValueTreeState& parameterState,
-                            StepSequencer& patternSequencer, std::atomic<juce::uint16>& chopPatternBits,
+                            StepSequencer& patternSequencer, std::atomic<ChopSettings::Depths>& chopStepDepths,
                             FourierState& fourierState)
-    : apvts (parameterState), sequencer (patternSequencer), chopPattern (chopPatternBits), fourier (fourierState),
+    : apvts (parameterState), sequencer (patternSequencer), chopDepths (chopStepDepths), fourier (fourierState),
       hostNotifier (processorToNotify)
 {
     publishSample (SampleLoader::makeDefaultSample());
@@ -192,7 +250,10 @@ void SessionState::save (juce::MemoryBlock& destData)
     state.appendChild (pattern, nullptr);
 
     juce::ValueTree chop (chopId);
-    chop.setProperty (chopPatternId, chopPatternToString (chopPattern.load()), nullptr);
+    const auto depths = chopDepths.load();
+    chop.setProperty (chopPatternId, chopPatternToString (ChopSettings::toPattern (depths)), nullptr);
+    if (! ChopSettings::isOnOff (depths))   // v1.13.0: only then, so other sessions save as before
+        chop.setProperty (chopDepthsId, chopDepthsToString (depths), nullptr);
     state.appendChild (chop, nullptr);
 
     fourier.writeTo (state);   // v1.12.0: Harmonics and Drawing, only when not a new session's
@@ -293,15 +354,27 @@ void SessionState::load (const void* data, int sizeInBytes)
     // A value that is not a finite number ("nan" parses as NaN and the APVTS passes it through
     // unchecked) would reach the DSP as NaN, where it can stall the sequencer, crash the grain
     // reader or poison a voice for good. It falls back to the parameter's default; infinities
-    // are clamped by the parameter's range, but they are not real settings either.
+    // are clamped by the parameter's range, but they are not real settings either. So does a
+    // value with an exponent JUCE cannot parse safely (hasOverlongExponent).
     for (int i = 0; i < parameters.getNumChildren(); ++i)
     {
         auto param = parameters.getChild (i);
         if (auto* p = apvts.getParameter (param.getProperty ("id").toString()); p != nullptr && param.hasProperty ("value")
-                                                                               && ! std::isfinite ((double) param.getProperty ("value")))
+                                                                               && (hasOverlongExponent (param.getProperty ("value"))
+                                                                                   || ! std::isfinite ((double) param.getProperty ("value"))))
             param.setProperty ("value", p->convertFrom0to1 (p->getDefaultValue()), nullptr);
     }
     apvts.replaceState (parameters);
+
+    // replaceState pushes a value to a parameter only when it differs from the APVTS's cached,
+    // range-snapped copy. A switch left at an in-between raw value (a host or pluginval writing
+    // 0.44 to a bool snaps to 0) is then never set back, and reads 0.44 after the restore even
+    // though the session says 0 (pluginval's state-restoration test, found 29 Nov 2026; present
+    // since the switches were added). Every parameter the session names is set to its value.
+    for (const auto param : parameters)
+        if (auto* p = apvts.getParameter (param.getProperty ("id").toString()); p != nullptr && param.hasProperty ("value"))
+            if (const auto target = p->convertTo0to1 ((float) (double) param.getProperty ("value")); ! juce::exactlyEqual (p->getValue(), target))
+                p->setValueNotifyingHost (target);
 
     // A state without a pattern (sessions saved before v1.3, or a preset that
     // only carries parameters) gets the default pattern, so loading it always
@@ -320,9 +393,12 @@ void SessionState::load (const void* data, int sizeInBytes)
                                 (bool) step.getProperty (slideId, false) });
     }
 
-    // CHOP's pattern; states from before v1.6.0 have none and get the default.
-    chopPattern.store (chopPatternFromString (tree.getChildWithName (chopId).getProperty (chopPatternId).toString(),
-                                              ChopSettings().pattern));
+    // CHOP's pattern; states from before v1.6.0 have none and get the default. Depths
+    // (v1.13.0), when present and valid, win over the on/off pattern.
+    const auto chop = tree.getChildWithName (chopId);
+    const auto onOff = ChopSettings::fromPattern (chopPatternFromString (chop.getProperty (chopPatternId).toString(),
+                                                                         ChopSettings::defaultPattern));
+    chopDepths.store (chopDepthsFromString (chop.getProperty (chopDepthsId).toString(), onOff));
 
     fourier.readFrom (tree);   // v1.12.0; states without them get the SAW set and no drawing
 

@@ -22,6 +22,11 @@
       - envelope tabs: AMP and FILTER show their own view and knobs (and the layout checks run
         on both), the filter envelope's view and knobs move only their own parameters, and the
         chosen tab survives closing and reopening the editor;
+      - the SOURCE panel's tabs (v1.13.0): the first (named SHAPE, SAMPLE or GRAINS after the
+        strip) shows the source's own knob row, RING the ring modulator's and FM's five controls
+        on every source (the layout checks run on both); HZ dims with TRACK on and RATIO with it
+        off, INDEX for Sample and Granular, with a hint saying why; the tab is kept like the
+        envelope's; the SPECTRUM marks the carrier, and the ring's products above Nyquist in red;
       - SCOPE / SPECTRUM and the help page switch what is shown;
       - the VOICES lights: clicking light N sets Voices to N (one gesture), with its readout;
       - the right-hand column: OUTPUT on top and MODULATION below, each control inside
@@ -44,6 +49,7 @@
 #include "gui/ScopeView.h"
 #include "gui/LevelMeter.h"
 #include "gui/AdsrView.h"
+#include "gui/VoiceLights.h"
 #include "gui/NeonSynthEditor.h"
 #include "gui/HarmonicsView.h"
 #include "gui/SpectrumView.h"
@@ -229,7 +235,32 @@ namespace
         { "noiseLevel",   { true,  false, false, true  } },
         { "foldDrive",    { true,  false, false, true  } },
         { "foldMix",      { true,  false, false, true  } },
+        { "ringRatio",    { false, false, false, false } },   // v1.13.0: on the RING tab (see ringControls)
+        { "ringHz",       { false, false, false, false } },
+        { "ringTrack",    { false, false, false, false } },
+        { "ringMix",      { false, false, false, false } },
+        { "fmIndex",      { false, false, false, false } },
     };
+
+    // v1.13.0: what the SOURCE panel's RING tab shows, whatever the source.
+    constexpr const char* ringControls[] = { "ringRatio", "ringHz", "ringTrack", "ringMix", "fmIndex" };
+
+    bool isRingControl (const juce::String& id)
+    {
+        for (const auto* c : ringControls)
+            if (id == c)
+                return true;
+        return false;
+    }
+
+    /** Clicks the SOURCE panel's first tab (0) or RING (1). */
+    void showSourceTab (juce::Component& ed, int tab)
+    {
+        if (auto* button = dynamic_cast<juce::Button*> (find (ed, tab == 0 ? "sourceTabButton" : "ringTabButton")))
+            if (! button->getToggleState())
+                button->triggerClick();
+        pump();
+    }
 
     // The ENVELOPE panel's tabs: what each shows (tab 0 = AMP, 1 = FILTER).
     constexpr const char* ampEnvControls[]    = { "adsrView", "attack", "decay", "sustain", "release" };
@@ -265,7 +296,7 @@ namespace
     const juce::Rectangle<int> rightColumn (964, 82, 300, 548);
     const juce::Rectangle<int> outputPanel (964, 82, 300, 266);
     const juce::Rectangle<int> modPanel    (964, 360, 300, 270);
-    constexpr const char* outputControls[] = { "gain", "width", "meter" };
+    constexpr const char* outputControls[] = { "gain", "width", "meter", "characterType", "characterMix" };   // CHARACTER, v1.13.0
     constexpr const char* modControls[] = { "lfoShape", "lfoSync", "lfoRate", "lfoDivision", "lfoPitch", "lfoCutoff", "lfoAmp",
                                             "bendRange", "vibrato", "lfoView", "bendBar", "wheelBar" };
 
@@ -595,8 +626,28 @@ int main()
         for (const auto* id : { "stepGrid", "sampleView", "shapeView", "adsrView", "filterAdsrView", "scopeView", "spectrumView",
                                 "scopeButton", "spectrumButton", "ampEnvButton", "filterEnvButton",
                                 "loadButton", "padButton", "helpButton", "helpOverlay", "meter", "lfoView", "bendBar", "wheelBar",
-                                "scanlinesButton", "scanlines" })
+                                "scanlinesButton", "scanlines", "sourceTabButton", "ringTabButton" })
             check (find (ed, id) != nullptr, juce::String ("a component with ID ") + id);
+    }
+
+    //==========================================================================
+    std::printf ("\nMouse-over hints\n");
+    {
+        // v1.13.0: Julian asked for hints on SWING and GATE, then on every control; a new
+        // parameter's control without one fails here.
+        for (const auto* id : { "seqSwing", "seqGate" })
+        {
+            auto* tip = dynamic_cast<juce::SettableTooltipClient*> (find (ed, id));
+            check (tip != nullptr && tip->getTooltip().isNotEmpty(), juce::String (id) + " has a mouse-over hint");
+        }
+        juce::StringArray withoutHint;
+        for (auto* param : processor.getParameters())
+            if (auto* ranged = dynamic_cast<juce::RangedAudioParameter*> (param))
+                if (auto* tip = dynamic_cast<juce::SettableTooltipClient*> (find (ed, ranged->getParameterID()));
+                    tip != nullptr && tip->getTooltip().isEmpty())
+                    withoutHint.add (ranged->getParameterID());
+        check (withoutHint.isEmpty(), "every parameter's control has a mouse-over hint"
+                                          + (withoutHint.isEmpty() ? juce::String() : " (missing: " + withoutHint.joinIntoString (", ") + ")"));
     }
 
     //==========================================================================
@@ -611,11 +662,32 @@ int main()
         check (wrong.isEmpty(), juce::String (sourceNames[source]) + ": the right controls shown and hidden"
                                     + (wrong.isEmpty() ? juce::String() : " (wrong: " + wrong.joinIntoString (", ") + ")"));
 
-        // Both envelope tabs: the filter envelope's knobs sit where the amp envelope's do.
-        for (int tab = 0; tab < 2; ++tab)
+        // v1.13.0: the RING tab shows its five controls instead of the source's own, on every source.
+        showSourceTab (ed, 1);
+        juce::StringArray wrongRing;
+        for (const auto& c : perSource)
+            if (auto* comp = find (ed, c.id); comp == nullptr || showing (*comp, ed) != isRingControl (c.id))
+                if (juce::String (c.id) != "sampleView" && juce::String (c.id) != "shapeView")   // the strip stays
+                    wrongRing.add (c.id);
+        check (wrongRing.isEmpty(), juce::String (sourceNames[source]) + ", RING tab: its five controls shown, the source's knobs hidden"
+                                        + (wrongRing.isEmpty() ? juce::String() : " (wrong: " + wrongRing.joinIntoString (", ") + ")"));
+        if (auto* tab = dynamic_cast<juce::Button*> (find (ed, "sourceTabButton")))
+            check (tab->getButtonText() == (source == 1 ? "SAMPLE" : source == 2 ? "GRAINS" : "SHAPE"),
+                   juce::String (sourceNames[source]) + ": the first tab is named after the strip (" + tab->getButtonText() + ")");
+        if (auto* index = dynamic_cast<juce::Slider*> (find (ed, "fmIndex")))
         {
-            showEnvTab (ed, tab);
-            const auto where = juce::String (sourceNames[source]) + (tab == 0 ? ", AMP tab" : ", FILTER tab");
+            const bool reaches = source == 0 || source == 3;   // D4: FM reaches Oscillator and Random only
+            check ((index->getAlpha() == 1.0f) == reaches && index->getTooltip().contains ("Sample and Granular ignore it") != reaches,
+                   juce::String (sourceNames[source]) + (reaches ? ": INDEX lit" : ": INDEX dimmed, its hint says why"));
+        }
+
+        // Both envelope tabs and both source tabs: the filter envelope's knobs sit where the amp
+        // envelope's do, and RING's where the source's knobs do.
+        for (int tab = 0; tab < 4; ++tab)
+        {
+            showEnvTab (ed, tab % 2);
+            showSourceTab (ed, tab / 2);
+            const auto where = juce::String (sourceNames[source]) + (tab % 2 == 0 ? ", AMP tab" : ", FILTER tab") + (tab / 2 == 0 ? "" : ", RING tab");
 
             // Overlaps among the shown, named controls (the help page covers everything on purpose).
             juce::Array<juce::Component*> shown;
@@ -646,6 +718,57 @@ int main()
                                           + (outside.isEmpty() ? juce::String() : " (" + outside.joinIntoString (", ") + ")"));
         }
         showEnvTab (ed, 0);
+        showSourceTab (ed, 0);
+    }
+
+    //==========================================================================
+    std::printf ("\nThe RING tab: TRACK dims HZ or RATIO, and the SPECTRUM marks the carrier (v1.13.0)\n");
+    {
+        set (processor, "source", 0.0f);
+        showSourceTab (ed, 1);
+        auto* ratio = find (ed, "ringRatio");
+        auto* hz = find (ed, "ringHz");
+        set (processor, "ringTrack", 1.0f);
+        pump();
+        check (ratio != nullptr && hz != nullptr && ratio->getAlpha() == 1.0f && hz->getAlpha() < 1.0f, "TRACK on: RATIO lit, HZ dimmed");
+        set (processor, "ringTrack", 0.0f);
+        pump();
+        check (ratio != nullptr && hz != nullptr && ratio->getAlpha() < 1.0f && hz->getAlpha() == 1.0f, "TRACK off: HZ lit, RATIO dimmed");
+        set (processor, "ringTrack", 1.0f);
+        showSourceTab (ed, 0);
+
+        // The marks themselves (SpectrumView::aliasMarks): a saw at 2 kHz ring-modulated at 1.5x.
+        SpectrumView::AliasSource a;
+        a.ringShown = true;
+        a.ringMix = 1.0f;
+        a.waveform = PolyBlepOscillator::sawtooth;
+        a.fundamentalHz = 2000.0f;
+        a.carrierHz = 3000.0f;
+        const auto marks = SpectrumView::aliasMarks (a, 48000.0);
+        bool right = ! marks.empty();
+        for (const auto& m : marks)
+            right = right && m.harmonic * 2000 + 3000 > 24000 && m.harmonic * 2000 <= 24000
+                          && std::abs (m.hz - SpectrumView::foldedFrequency (m.harmonic * 2000.0 + 3000.0, 48000.0)) < 1.0e-9;
+        check (right && marks.size() == 2, "a 2 kHz saw at RATIO 1.5: the products of harmonics 11 and 12 fold back, and are marked ("
+                                               + juce::String ((int) marks.size()) + " marks)");
+        a.ringMix = 0.0f;
+        check (SpectrumView::aliasMarks (a, 48000.0).empty(), "MIX 0: no products marked");
+
+        auto* spectrumView = dynamic_cast<SpectrumView*> (find (ed, "spectrumView"));
+        if (auto* spectrumButton = dynamic_cast<juce::Button*> (find (ed, "spectrumButton")))
+            spectrumButton->triggerClick();
+        set (processor, "ringTrack", 0.0f);
+        set (processor, "ringHz", 750.0f);
+        set (processor, "ringMix", 50.0f);
+        pump (100);   // a few timer ticks
+        check (spectrumView != nullptr && std::abs (spectrumView->getCarrierHz() - 750.0f) < 0.1f, "TRACK off, MIX 50%: the SPECTRUM marks the carrier at HZ");
+        set (processor, "ringMix", 0.0f);
+        pump (100);
+        check (spectrumView != nullptr && spectrumView->getCarrierHz() == 0.0f, "MIX 0 and INDEX 0: no carrier marked");
+        set (processor, "ringTrack", 1.0f);
+        set (processor, "ringHz", 440.0f);
+        if (auto* scopeButton = dynamic_cast<juce::Button*> (find (ed, "scopeButton")))
+            scopeButton->triggerClick();
     }
 
     //==========================================================================
@@ -690,6 +813,7 @@ int main()
                     for (int source = 0; source < 4; ++source)
                         if (c.shown[source]) { set (processor, "source", (float) source); break; }
             showEnvTab (ed, isFilterEnvControl (ranged->getParameterID()) ? 1 : 0);
+            showSourceTab (ed, isRingControl (ranged->getParameterID()) ? 1 : 0);   // v1.13.0
             if (auto* views = dynamic_cast<juce::Button*> (find (ed, ranged->getParameterID() == "harmonics" ? "harmonicsButton" : "scopeButton")))
                 views->setToggleState (true, juce::sendNotificationSync);   // v1.12.0: HARMONICS lives in its own view
 
@@ -707,12 +831,13 @@ int main()
             set (processor, id, before);
         }
         showEnvTab (ed, 0);
+        showSourceTab (ed, 0);
     }
 
     //==========================================================================
     std::printf ("\nCombo boxes and buttons write their parameter and follow it\n");
     set (processor, "source", 0.0f);
-    for (const auto* id : { "waveform", "source", "smpLoop", "seqRate", "seqMode", "lfoShape", "lfoDivision" })
+    for (const auto* id : { "waveform", "source", "smpLoop", "seqRate", "seqMode", "lfoShape", "lfoDivision", "characterType" })
     {
         auto* combo = dynamic_cast<juce::ComboBox*> (find (ed, id));
         if (combo == nullptr) { check (false, juce::String (id) + " is a combo box"); continue; }
@@ -729,7 +854,7 @@ int main()
         check (combo->getSelectedItemIndex() == 0, juce::String (id) + ": the box follows the parameter");
         set (processor, id, before);
     }
-    for (const auto* id : { "filterEnabled", "seqOn", "seqSync", "lfoSync" })
+    for (const auto* id : { "filterEnabled", "seqOn", "seqSync", "lfoSync", "ringTrack" })
     {
         auto* button = dynamic_cast<juce::Button*> (find (ed, id));
         if (button == nullptr) { check (false, juce::String (id) + " is a button"); continue; }
@@ -755,13 +880,29 @@ int main()
         pump();
         check (juce::roundToInt (valueOf (processor, "voiceCount")) == 4 && gestures.oneGesture (indexOf (processor, "voiceCount")),
                "clicking light 4 sets Voices to 4, in one gesture");
-        check (labelShows (ed, "4 VOICES"), "the readout says 4 VOICES");
+        check (labelShows (ed, "4 V"), "the readout says 4 V");
         mouse.click (*leds, light (1));
         pump();
         check (juce::roundToInt (valueOf (processor, "voiceCount")) == 1 && labelShows (ed, "MONO"), "light 1 sets Voices to 1, and the readout says MONO");
         mouse.click (*leds, light (16));
         pump();
-        check (juce::roundToInt (valueOf (processor, "voiceCount")) == 16 && labelShows (ed, "16 VOICES"), "light 16 sets Voices back to 16");
+        check (juce::roundToInt (valueOf (processor, "voiceCount")) == 16 && labelShows (ed, "16 V"), "light 16 sets Voices back to 16");
+
+        // v1.13.0: a playing voice's light shows its note, name and octave.
+        if (const auto* lights = dynamic_cast<const VoiceLeds*> (leds))
+        {
+            harmonicsTests::playNote (processor, 61, true);
+            int shown = -1;
+            for (int tries = 0; tries < 50 && shown < 0; ++tries)   // the lights follow on the editor's timer: wait up to 1 s, not a fixed time
+            {
+                pump (20);
+                for (int i = 0; i < NeonSynthProcessor::numVoices; ++i)
+                    if (lights->getShownNote (i) >= 0)
+                        shown = lights->getShownNote (i);
+            }
+            check (shown == 61 && VoiceLeds::noteName (shown) == "C#4", "a played C#4 lights a voice labelled C#4");
+            harmonicsTests::playNote (processor, 61, false);
+        }
     }
     else check (false, "the voice lights (ID voiceCount) and the voiceCount parameter found");
 
@@ -780,11 +921,12 @@ int main()
             return wrong;
         };
         const auto outWrong = inside (outputControls, std::size (outputControls), outputPanel);
-        check (outWrong.isEmpty(), "GAIN, WIDTH and the meter lie inside OUTPUT" + (outWrong.isEmpty() ? juce::String() : " (not: " + outWrong.joinIntoString (", ") + ")"));
+        check (outWrong.isEmpty(), "GAIN, WIDTH, CHARACTER, its MIX and the meter lie inside OUTPUT" + (outWrong.isEmpty() ? juce::String() : " (not: " + outWrong.joinIntoString (", ") + ")"));
         const auto modWrong = inside (modControls, std::size (modControls), modPanel);
         check (modWrong.isEmpty(), "every MODULATION control lies inside its panel" + (modWrong.isEmpty() ? juce::String() : " (not: " + modWrong.joinIntoString (", ") + ")"));
+        // v1.13.0: the approved layout shortens the meter and the fader (y 240..340) to make room for CHARACTER and MIX.
         if (auto* meter = find (ed, "meter"))
-            check (meter->getHeight() >= 140, "the meter is still a usable height (" + juce::String (meter->getHeight()) + " px)");
+            check (meter->getHeight() >= 96, "the meter is still a usable height (" + juce::String (meter->getHeight()) + " px)");
 
         // GAIN is a vertical fader beside the meter, like a mixer channel strip.
         auto* fader = dynamic_cast<juce::Slider*> (find (ed, "gain"));
@@ -792,7 +934,7 @@ int main()
         if (fader != nullptr && meter != nullptr)
         {
             const auto f = boundsIn (ed, *fader), mt = boundsIn (ed, *meter);
-            check (fader->getSliderStyle() == juce::Slider::LinearVertical && f.getHeight() >= 120,
+            check (fader->getSliderStyle() == juce::Slider::LinearVertical && f.getHeight() >= 80,
                    "GAIN is a vertical fader (" + juce::String (f.getHeight()) + " px of travel)");
             check (f.getRight() <= mt.getX() && f.getY() < mt.getBottom() && mt.getY() < f.getBottom(),
                    "the fader stands beside the meter, to its left");
@@ -941,6 +1083,19 @@ int main()
                 check (processor.getSequencerStep (1) == before, "TOOLS shift right moves step 1 to step 2");
                 row->undo();
                 check (processor.getSequencerStep (0) == before, "and undo moves it back");
+
+                // v1.13.0: choosing a scale fills the steps with it; a host or session changing it does not.
+                set (processor, "seqScale", 0.0f);
+                processor.setSequencerStep (2, { true, 61, 100 });   // C#4: not in C major
+                set (processor, "seqScale", 1.0f);                   // as a host would: no pick in the menu
+                pump (100);
+                check (processor.getSequencerStep (2).note == 61, "a scale set by the host or a session leaves the steps alone");
+                row->fillPatternWithScale();                         // what the user's pick in the menu does
+                check (processor.getSequencerStep (0).note == 48 && processor.getSequencerStep (2).note == 52
+                           && processor.getSequencerStep (7).note == 60 && processor.getSequencerStep (15).note == 74,
+                       "choosing C major fills the steps C3 D3 E3 .. C4 .. D5");
+                row->undo();
+                check (processor.getSequencerStep (2).note == 61, "and UNDO puts it back");   // C major stays on for ENTER below
             }
 
         auto* enter = dynamic_cast<juce::Button*> (find (ed, "seqEnter"));
@@ -986,13 +1141,32 @@ int main()
         mouse.click (*shape, at (5));
         check (bit (5) == before, "a second click toggles it back");
 
-        const bool painted = ! bit (8);
-        mouse.down (*shape, at (8));
-        for (int s = 9; s <= 11; ++s)
-            mouse.drag (*shape, at (s));
-        mouse.up (*shape, at (11), true);
-        check (bit (8) == painted && bit (9) == painted && bit (10) == painted && bit (11) == painted,
-               "a drag from step 9 to 12 gives all four the clicked step's new state");
+        // v1.13.0: a drag draws depths, each step taking the pointer's height (top = 15, bottom = 0).
+        const auto inner = shape->getLocalBounds().toFloat().reduced (4.0f, 3.0f);
+        const auto atHeight = [inner] (int step, float height)   // height 0..1 from the bottom
+        {
+            return juce::Point<float> (inner.getX() + inner.getWidth() * ((float) step + 0.5f) / 16.0f,
+                                       inner.getBottom() - height * inner.getHeight());
+        };
+        const auto depth = [&processor] (int step) { return ChopSettings::depthOf (processor.getChopDepths(), step); };
+        mouse.down (*shape, atHeight (8, 0.0f));
+        mouse.drag (*shape, atHeight (8, 0.0f));   // no movement: still a click
+        check (depth (8) == 0 || depth (8) == ChopSettings::maxDepth, "a press without moving only toggles the step");
+        const float heights[] = { 0.0f, 1.0f / 3.0f, 2.0f / 3.0f, 1.0f };
+        for (int s = 8; s <= 11; ++s)
+            mouse.drag (*shape, atHeight (s, heights[s - 8]));
+        mouse.up (*shape, atHeight (11, 1.0f), true);
+        check (depth (8) == 0 && depth (9) == 5 && depth (10) == 10 && depth (11) == 15,
+               "a drag from step 9 to 12, rising from the bottom to the top, sets depths 0, 5, 10 and 15");
+
+        mouse.down (*shape, atHeight (0, 1.0f));
+        mouse.drag (*shape, atHeight (0, 1.0f) + juce::Point<float> (0.0f, 8.0f));
+        mouse.drag (*shape, atHeight (4, 0.5f));   // a fast drag: steps 2 to 4 are filled in too
+        mouse.up (*shape, atHeight (4, 0.5f), true);
+        check (depth (1) == 8 && depth (2) == 8 && depth (3) == 8 && depth (4) == 8, "a fast drag sets the steps it skipped");
+
+        shape->mouseDoubleClick (mouse.event (*shape, atHeight (5, 0.5f), {}, false));
+        check (processor.getChopDepths() == ChopSettings::defaultDepths, "a double-click goes back to every second step");
     }
     else check (false, "shape view found");
 
@@ -1518,9 +1692,10 @@ int main()
     harmonicsTests::run (ed, processor, gestures, mouse);   // v1.12.0: the HARMONICS view and the aliasing marks
 
     //==========================================================================
-    std::printf ("\nThe envelope tab and SCANLINES are kept with the plugin's state\n");
+    std::printf ("\nThe envelope tab, the SOURCE tab and SCANLINES are kept with the plugin's state\n");
     {
         showEnvTab (ed, 1);
+        showSourceTab (ed, 1);   // v1.13.0
         if (auto* scanlinesButton = dynamic_cast<juce::Button*> (find (ed, "scanlinesButton")))
             scanlinesButton->triggerClick();   // off
         pump();   // a click arrives as a message
@@ -1535,8 +1710,15 @@ int main()
                "a reopened editor shows the FILTER tab it was closed on");
         auto* overlay = editor != nullptr ? find (*editor, "scanlines") : nullptr;
         check (overlay != nullptr && ! overlay->isVisible(), "and with the scanlines off, as it was closed");
+        auto* ringTab = editor != nullptr ? dynamic_cast<juce::Button*> (find (*editor, "ringTabButton")) : nullptr;
+        check (editor != nullptr && ringTab != nullptr && ringTab->getToggleState()
+                   && allShowing (*editor, ringControls, std::size (ringControls), true),
+               "and on the RING tab it was closed on (v1.13.0)");
         if (editor != nullptr)
+        {
             showEnvTab (*editor, 0);
+            showSourceTab (*editor, 0);
+        }
     }
 
     //==========================================================================

@@ -223,6 +223,19 @@ namespace
         h.feed ("elements nested 300 000 deep", wrapText (deep));
         h.checkGroup ("deeply nested XML does not crash");
 
+        // v1.13.0: JUCE's number parser adds an exponent's digits up in an int, which overflows
+        // past nine digits (undefined behaviour; UBSan stops the test). Byte flips in the v1.13
+        // seeds produced one; SessionState now treats such a value as damaged (its default).
+        for (const char* number : { "1e2000000029", "5E+99999999999999", "-3e-0000000000012345678901", "2e999999999" })
+            h.feed (juce::String ("parameter value ") + number,
+                    edited (pad, [number] (juce::XmlElement& xml)
+                    {
+                        for (auto* param : xml.getChildWithTagNameIterator ("PARAM"))
+                            if (param->getStringAttribute ("id") == "cutoff")
+                                param->setAttribute ("value", number);
+                    }));
+        h.checkGroup ("a parameter value with an exponent too long for JUCE's parser does not reach it");
+
         // A parameter value of "nan" in the session reaches the parameter unchecked (the APVTS
         // parses it as NaN and NormalisableRange passes NaN through), and from there the DSP:
         // seqTempo = nan hangs processBlock (StepSequencer::process never leaves its step loop),

@@ -6,16 +6,16 @@
 
 NeonSynth is a learning synthesizer: a place to hear what a waveform sounds like, see what changes when you shape it, and explore the code that makes it happen. Its oscillator, sample, random, and granular engines provide different starting points for that exploration, with source code available to read, build, and modify ([NeonSynth project](https://github.com/kv244/NeonSynth)).
 
-For musicians, begin with one note and one waveform, without stacked oscillator layers obscuring what you are hearing. For coders, follow the same sound into the C++ implementation, from waveform generation through envelope, filter, and output; the interface and the code become two views of the same instrument ([voice architecture](https://github.com/kv244/NeonSynth/blob/v1.12.0/src/plugin/NeonSynthVoice.h)).
+For musicians, begin with one note and one waveform, without stacked oscillator layers obscuring what you are hearing. For coders, follow the same sound into the C++ implementation, from waveform generation through envelope, filter, and output; the interface and the code become two views of the same instrument ([voice architecture](https://github.com/kv244/NeonSynth/blob/v1.13.0/src/plugin/NeonSynthVoice.h)).
 
 **Instrument:** NeonSynth by Razvan Julian Petrescu / AudioDSP  
-**Edition:** 3.0, updated 27 November 2026 (v1.12.0 "Fourier": NAIVE, CUSTOM with the HARMONICS view and BUILD, and drawing one cycle, in a new chapter; edition 2.0 covered v1.11.0 "Playing", 2.1 v1.11.1)<br>
-**Applies to:** NeonSynth v1.12.0, source tag `v1.12.0`  
-**Formats:** VST3 instrument and standalone application; a Windows installer is supplied for this release ([v1.12.0 release](https://github.com/kv244/NeonSynth/releases/tag/v1.12.0)).
+**Edition:** 4.0, updated 29 November 2026 (v1.13.0 "Sidebands and memory": the ring modulator, FM, CHARACTER and drawn CHOP depths, in a new chapter; edition 3.0 covered v1.12.0 "Fourier", 2.0 v1.11.0 "Playing")<br>
+**Applies to:** NeonSynth v1.13.0, source tag `v1.13.0`  
+**Formats:** VST3 instrument and standalone application; a Windows installer is supplied for this release ([v1.13.0 release](https://github.com/kv244/NeonSynth/releases/tag/v1.13.0)).
 
 ### About this manual
 
-The instructions were checked against the v1.12.0 source code. Every recipe in the sound-design chapter was rendered through the plugin, to confirm that it sounds, releases cleanly to silence and stays clear of the output soft clipper: the first six through v1.6.0, which v1.7.0 to v1.11.1 keep bit-identical at the settings they use (each version's new controls start neutral), as the project's compare test checks; the wind recipe through v1.9.0, which v1.10.0 to v1.11.1 keep bit-identical. The 16 factory presets of v1.11.0 are checked by the project's preset test: each one loads, renders below −6 dBFS, under the output soft clipper, and ends in silence. This is not a certification of compatibility with every audio device or DAW.
+The instructions were checked against the v1.13.0 source code. Every recipe in the sound-design chapter was rendered through the plugin, to confirm that it sounds, releases cleanly to silence and stays clear of the output soft clipper: the first six through v1.6.0, which v1.7.0 to v1.11.1 keep bit-identical at the settings they use (each version's new controls start neutral), as the project's compare test checks; the wind recipe through v1.9.0, which v1.10.0 to v1.11.1 keep bit-identical. The 16 factory presets of v1.11.0 are checked by the project's preset test: each one loads, renders below −6 dBFS, under the output soft clipper, and ends in silence. This is not a certification of compatibility with every audio device or DAW.
 
 Each figure is labelled by how it was made: **Actual application capture** (a screenshot of the running instrument, with numbered callouts added), **Plot derived from rendered audio** (measured from sound the plugin produced, with the settings stated), or **Explanatory schematic** (a drawing that explains an idea and is not a measurement). How to regenerate them is in [figures/README.md](figures/README.md).
 
@@ -24,6 +24,20 @@ The sound-design settings are starting points to set by hand; most of them are a
 ## What's new in this version
 
 Each release adds its entry at the top of this section; the full history, fixes and internal changes included, is in the [CHANGELOG](https://github.com/kv244/NeonSynth/blob/master/CHANGELOG.md).
+
+### v1.13.0 "Sidebands and memory"
+
+- **A new chapter, [Sidebands and memory](#sidebands-and-memory),** for three new sound stages:
+  - **RING** (a tab beside SHAPE in the SOURCE panel) multiplies each voice by a sine carrier, which splits every harmonic into a pair: whole-number ratios stay musical, the others ring like bells and metal. It works on all four sources. **TRACK** off holds the carrier at a fixed frequency (HZ), so every note gets the same metallic colour.
+  - **INDEX**, on the same tab, uses that carrier for FM (phase modulation, as Yamaha's FM synths do) on the Oscillator and Random sources, CUSTOM included: the sideband levels follow the Bessel functions exactly.
+  - **CHARACTER** (in the OUTPUT panel) is a nonlinear stage with memory after the voices are summed: six Volterra kernel sets, adapted from VolterraFilter, each colouring low and high notes differently. **MIX** blends it in; at 0 it is off.
+- **Drawn CHOP depths:** drag over the SHAPE strip to give each of CHOP's 16 steps its own depth, so one cycle can hold a ramp or a staircase. A click still toggles a step; double-click resets.
+- **The scale lock fills the pattern:** choosing a SCALE or KEY writes the scale's notes into the 16 steps, rising from octave 3 (UNDO puts the old notes back). See [Step sequencer](#step-sequencer).
+- **The voice lights show the note** each voice is playing (C#4, A2 …), and the readout says how many voices can play (16 V, or MONO).
+- **Every control has a hint** when you rest the pointer on it.
+- **Twelve new factory presets** (programs 24 to 35), from Tubular Bells and an orchestra hit to FM pianos, a ring-modulated clang and a gated CHOP ramp. See [The factory bank](#the-factory-bank).
+- **Everything else sounds as it did:** with MIX and INDEX at 0 and CHARACTER's MIX at 0, sessions from earlier versions render identically.
+- **For hosts and scripts:** "Output Gain (dB)" is now called "Output Gain", with dB as its unit; automation and sessions are unaffected (they use its ID), and Python scripts still read it as output_gain_db. CHARACTER reports 60 samples of latency to the host while its MIX is above 0.
 
 ### v1.12.0 "Fourier"
 
@@ -63,6 +77,7 @@ Earlier versions: [CHANGELOG](https://github.com/kv244/NeonSynth/blob/master/CHA
 - [Choosing a sound source](#choosing-a-sound-source)
 - [Sculpting a waveform](#sculpting-a-waveform)
 - [Fourier: hearing the harmonics](#fourier-hearing-the-harmonics)
+- [Sidebands and memory](#sidebands-and-memory)
 - [Shaping a sound](#shaping-a-sound)
 - [Movement: LFO, pitch bend and mod wheel](#movement-lfo-pitch-bend-and-mod-wheel)
 - [Playing: HOLD, GLIDE and LEGATO](#playing-hold-glide-and-legato)
@@ -172,11 +187,11 @@ The window looks like an old computer monitor: glowing phosphor text and traces 
 
 | Panel | What you do there |
 |---|---|
-| SOURCE | Pick the sound source and waveform. For Sample and Granular, load audio, choose the loop mode, and set the markers on the waveform; for Oscillator and Random, the SHAPE strip and its knobs chop, fold and add noise to the wave. |
+| SOURCE | Pick the sound source and waveform. For Sample and Granular, load audio, choose the loop mode, and set the markers on the waveform; for Oscillator and Random, the SHAPE strip and its knobs chop, fold and add noise to the wave. The **RING** tab in the title row (v1.13.0) swaps the knob row for the ring modulator and FM. |
 | Display | Switch between SCOPE and SPECTRUM to see the mix. |
 | ENVELOPE | Set the shape of each note: drag the points on the graph or turn ATTACK, DECAY, SUSTAIN and RELEASE. The **AMP** tab shapes the level, the **FILTER** tab the filter's own envelope. |
 | FILTER | Switch the filter in with ON, set its CUTOFF and mode, and the RES, DRIVE, ENV and VEL knobs. |
-| OUTPUT | Set WIDTH, raise or lower the volume with the GAIN fader beside the meters, and watch the left and right levels. |
+| OUTPUT | Set WIDTH, colour the whole sound with CHARACTER and its MIX, raise or lower the volume with the GAIN fader beside the meters, and watch the left and right levels. |
 | MODULATION | Set the LFO (shape, rate, sync) and how far it moves the pitch, cutoff and level; set the pitch-bend range and the mod wheel's vibrato; set **GLIDE** and switch **LEGATO**. |
 | Header | Choose, step through and save presets in the preset bar; latch your keys with **HOLD**; see which of the 16 voices are sounding, click a light to set how many voices can play, switch the scanlines with **SCANLINES**, and open the quick help with **?**. |
 | SEQUENCER | Start a pattern, edit its steps, and set timing and keyboard interaction. The pattern row above the grid sets the pattern's **LENGTH**, its **KEY** and **SCALE**, and holds **TOOLS**, **ENTER** and **UNDO**. |
@@ -234,13 +249,14 @@ Figure 3. The SOURCE panel with the SHAPE strip: a sawtooth, OVERTONE 100% and F
 
 While Oscillator or Random is selected, the sample strip becomes the **SHAPE** strip. Its drawing shows one cycle of the wave as it leaves the FOLD stage, with CHOP applied; noise is left out, because a single cycle of noise would mislead more than it shows. The drawing is the ideal shape rather than the exact samples, so the band-limited edges you hear are drawn as clean corners.
 
-The cycle is divided into the steps of CHOP's pattern. A shaded step is chopped; the shading stays faint while OVERTONE is 0%, because chopping then changes nothing.
+The cycle is divided into the steps of CHOP's pattern. A shaded step is chopped, and since v1.13.0 the shading rises as high as the step's depth; it stays faint while OVERTONE is 0%, because chopping then changes nothing.
 
-- **Click a step** to chop it, or to open it again.
-- **Drag across steps** to set them all the same way as the first one you clicked.
-- With COMB above 1 the pattern repeats along the cycle, so clicking any copy of a step changes every copy.
+- **Click a step** to chop it fully, or to open it again.
+- **Drag** to draw depths: each step the pointer passes takes the pointer's height, the top fully chopped and the bottom open, in 16 levels. A step at half height is cut half as far as a fully chopped one, so a rising line across the strip gives a cycle that fades in or out step by step (v1.13.0).
+- **Double-click** to go back to every second step chopped.
+- With COMB above 1 the pattern repeats along the cycle, so editing any copy of a step changes every copy.
 
-The pattern is shared by all voices and saved with the session, like the sequencer's steps. It is not a host parameter, and a click cannot be undone; click the step again instead. A new instance, or a session saved before v1.6.0, starts with every second step chopped, so turning up OVERTONE does something straight away. Pattern edits and PAD loads are not host parameters, so a DAW may not ask to save them when you close the project; save the project yourself after making them.
+The pattern is shared by all voices and saved with the session, like the sequencer's steps. It is not a host parameter, and an edit cannot be undone; click or draw again instead. A session with partly chopped steps also stores the nearest on/off pattern, which is what an earlier version plays when it opens the session. A new instance, or a session saved before v1.6.0, starts with every second step chopped, so turning up OVERTONE does something straight away. Pattern edits and PAD loads are not host parameters, so a DAW may not ask to save them when you close the project; save the project yourself after making them.
 
 With Random selected, the drawing follows the 16 levels of the lowest Random note sounding, so you can watch them drift as they are re-rolled. With no Random note sounding it shows a fixed example set.
 
@@ -256,6 +272,8 @@ CHOP is modelled on the OSC CHOP of the Roland S-1. Every cycle is cut into 16 e
 | 50% | Half as loud |
 | 100% | Silent |
 | 200% | Turned upside down, at full level |
+
+A step drawn part of the way up (v1.13.0) gets that share of the cut: it is multiplied by 1 − OVERTONE × depth, where depth runs from 0 (open) to 1 (fully chopped). At OVERTONE 100%, a step drawn at half height plays at half level.
 
 **COMB** (1–32) repeats the 16-step pattern COMB times within one cycle, so the cuts come faster and the tone turns metallic. A pattern edit or a COMB change takes effect at the start of the next cycle, so it never cuts a cycle in two; OVERTONE glides over 10 ms, so sweeping it doesn't click.
 
@@ -285,6 +303,18 @@ Play C3 with the filter bypassed, the spectrum showing, and Source set to Oscill
 ### Not in this version
 
 Every voice shares one chop pattern; there are no per-voice patterns. Pattern edits can't be undone, the noise is white only, and the three stages do not apply to Sample or Granular.
+
+### The RING tab: RATIO, HZ, TRACK, MIX and INDEX
+
+The SOURCE panel's title row has two tabs (v1.13.0). The first, named after the strip (SHAPE, SAMPLE or GRAINS), shows the source's own knobs; **RING** shows the ring modulator's and FM's five controls in the same row. Both work from one hidden sine wave per voice, the carrier, which is never heard on its own. Which tab is showing is saved with the session, like the envelope's tab.
+
+- **TRACK** (on by default): the carrier follows each note's pitch, glide, bend, vibrato and the LFO included. Off, every note uses the same carrier, set by HZ. Whichever of RATIO and HZ is not in use is dimmed.
+- **RATIO** (0.5x–8x, default 1x; 2x at the knob's centre): the carrier as a multiple of the note's pitch, with TRACK on. Whole numbers keep the sound harmonic; values in between, such as 1.41x, give bells and clangs.
+- **HZ** (1 Hz–5 kHz, default 440 Hz; every octave the same knob travel): the carrier's frequency with TRACK off.
+- **MIX** (0–100%): ring modulation, on every source. The sound is multiplied by the carrier, so each partial splits into two, at the sum and the difference of its frequency and the carrier's; at 100% only those products are heard. It comes after FOLD and before the envelope and filter. Products above half the sample rate fold back down as aliasing (they are made after the band-limiting), and the SPECTRUM marks them in red for the Oscillator source.
+- **INDEX** (0–10; 3 at the knob's centre): FM depth, for the Oscillator and Random sources (including CUSTOM). The carrier swings the phase the wave is read at, by up to INDEX radians either way, which adds sidebands either side of every harmonic; their levels follow the Bessel functions of INDEX. Sample and Granular ignore it, so it is dimmed for them. INDEX is the same for the whole note (it has no envelope in v1.13).
+
+MIX and INDEX glide over 10 ms, so turning them never clicks. At MIX 0% and INDEX 0 both stages are switched off and the voice sounds exactly as in v1.12. While either is on, the SPECTRUM marks the carrier's frequency with a dashed line.
 
 ## Fourier: hearing the harmonics
 
@@ -354,6 +384,93 @@ Play C4 with the filter off, Source set to Oscillator.
 2. **Hear that phase does not matter.** Click SQUARE, listen, then click ZERO PHASE. The cycle in the strip changes shape completely; the sound does not. The ear hears the harmonics' levels, not how they line up.
 3. **Make it alias.** Click SAW again and play high, around C7, with the SPECTRUM showing. Switch NAIVE on and play a slow rising run: the note goes up, but the red folded partials move down, a whistle against the melody. Switch NAIVE off and they are gone.
 4. **Draw a wave.** Switch DRAW on and draw a shape with a flat top and a steep fall. When you let go, the bars show its harmonics and the faint line shows how far 32 harmonics are from your drawing. Draw a smooth hill and it comes back almost exactly.
+
+## Sidebands and memory
+
+Everything so far makes **harmonic** sounds: partials at whole multiples of the note, so the ear hears one pitch. This chapter adds the two oldest ways of making sounds that are not like that, and a third stage that colours a sound by remembering it (v1.13.0):
+
+- **RING** multiplies each voice by a hidden sine wave, the carrier. Every partial splits into a pair, one above and one below, and unless the carrier's frequency is a whole multiple of the note, the pairs fall between the harmonics: bells, gongs and metal.
+- **INDEX** uses the same carrier for **FM**, swinging the phase the wave is read at. That adds a family of partials, the **sidebands**, either side of every harmonic, as many as INDEX is high: the sound of Yamaha's DX7.
+- **CHARACTER** is a nonlinear stage after the voices are mixed. Unlike FOLD or DRIVE it has a **memory** of the last 64 samples, so it treats low and high notes differently.
+
+All three start off: at RING MIX 0%, INDEX 0 and CHARACTER MIX 0% a session sounds exactly as it did before v1.13.0. The controls are described in [The RING tab](#the-ring-tab-ratio-hz-track-mix-and-index) and [CHARACTER and MIX](#character-and-mix); this chapter is about what they do to the sound.
+
+![The SOURCE panel with the RING tab chosen: the SHAPE strip shows a sine, and the knob row under it holds RATIO at 1.00x, HZ at 440 Hz dimmed, a lit TRACK switch, MIX at 0% and INDEX at 0.00.](images/fig14-ring-tab.png)
+
+Figure 14. The SOURCE panel with the RING tab chosen (v1.13.0 at 150%). *Actual application capture.* HZ is dimmed because TRACK is on: the carrier follows the note at RATIO times its pitch.
+
+### Ring modulation: every partial splits in two
+
+Multiplying two sines gives their sum and their difference, and nothing else:
+
+```equation
+cos a · cos b = ½ [ cos(a − b) + cos(a + b) ]
+```
+
+So with RING MIX at 100%, each partial at frequency f, played against a carrier at f<sub>c</sub>, becomes two partials, at f + f<sub>c</sub> and |f − f<sub>c</sub>|, each half as loud (−6 dB); the original partial and the carrier are both gone. A sine at A3 (220 Hz) ring-modulated at RATIO 2 (a 440 Hz carrier) becomes 660 Hz and 220 Hz: exactly the note and its third harmonic, measured at −6.02 dB each, with everything else 150 dB down. Between 0% and 100%, MIX blends the plain voice with the product.
+
+Whether the result sounds pitched depends only on RATIO:
+
+| RATIO | The products land at | What you hear |
+|---|---|---|
+| A whole number (1, 2, 3 …) | Whole multiples of the note | A harmonic sound, brighter or hollower (at 1 a sine becomes its octave, plus a steady offset) |
+| A half (0.5, 1.5 …) | Odd multiples of half the note | A harmonic sound an octave down: the products are harmonics of note ÷ 2 |
+| Anything else (1.41, 2.76 …) | Between the harmonics | A bell, a gong, struck metal: the ear no longer finds one pitch |
+
+With **TRACK off**, the carrier stays at HZ whatever you play, so the products move the opposite way from the note on one side: play up a scale and the difference partials fall. At a low HZ (30–100 Hz) that is the talking-robot buzz of Fixed Robot (program 29); at a few hundred hertz, every note rings with the same metallic colour.
+
+Ring modulation acts after the oscillator's band-limiting, so a product above half the sample rate folds back down as aliasing. The SPECTRUM marks those folded products in red for the Oscillator source, as it marks NAIVE's, and draws the carrier as a dashed line.
+
+### FM: sidebands by the Bessel functions
+
+**INDEX** sends the same carrier to the oscillator's phase instead: the wave is read up to INDEX radians ahead of and behind where it would be, at the carrier's rate. This is phase modulation, the form Yamaha's FM synthesizers use, and for a sine carrier it gives the same spectrum as frequency modulation. Each harmonic grows sidebands at ± 1, 2, 3 … times the carrier's frequency, with levels set by the Bessel functions of INDEX:
+
+```equation
+sin(ωt + I sin(ω_c t)) = Σ_{n=−∞..∞} J_n(I) sin((ω + n ω_c) t)
+```
+
+The higher INDEX, the more sidebands carry energy, about INDEX + 1 on each side. At INDEX 2.4 the original frequency disappears altogether (J<sub>0</sub>(2.4) ≈ 0), and at INDEX 5 the strongest sidebands are three and four steps out. NeonSynth's sidebands match the Bessel functions exactly (measured to within 0.001 dB at INDEX 1, 2.4 and 5), which makes the RING tab a good place to see the formula above on the SPECTRUM.
+
+RATIO sets how far apart the sidebands are. At RATIO 1 they land on the harmonics, so FM only changes the brightness: the electric pianos and brass of FM Electric Piano and FM Brass (programs 30 and 32). At RATIO 0.5 they also fill in the frequencies halfway between, so the pitch drops an octave: FM Bass (program 31). At other ratios the sound turns inharmonic, as with RING.
+
+FM works on the Oscillator and Random sources, CUSTOM included, and the band-limiting follows the swinging phase, so a high INDEX adds sidebands, not aliasing. Sample and Granular ignore INDEX (it is dimmed for them). In v1.13.0 INDEX stays the same for the whole note; a real FM piano also lets its brightness fade, which the factory presets imitate with the filter envelope.
+
+### CHARACTER: a stage with memory
+
+FOLD and the filter's DRIVE are **memoryless**: each output sample depends only on the input sample at that moment, so they treat every frequency alike. CHARACTER is a **Volterra** stage: each output sample is a weighted sum over the last 64 input samples, of the input itself, of x·|x| and of x³:
+
+```equation
+y[n] = Σ_{i=0..63} h1[i] x[n−i] + Σ h2[i] x[n−i] |x[n−i]| + Σ h3[i] x[n−i]³
+```
+
+The first sum alone is a filter; the other two add harmonics; and because all three remember, the colour depends on the frequency as well as the level. Both x·|x| and x³ are odd functions, so CHARACTER adds **odd** harmonics (the 3rd, 5th, 7th …), never even ones. Its harmonics grow faster than the note: the x·|x| part rises 12 dB for every 6 dB more input, the x³ part 18 dB. So a soft note passes nearly clean and a loud chord grows gritty, the way a real circuit behaves.
+
+The six kernel sets are adapted from the author's VolterraFilter plugin (under the MIT licence; its notice is at the end of this manual), scaled so that a low note passes at the same level whichever set you choose: MIX then changes the colour, not the loudness. What each one does, measured at MIX 100% on a 220 Hz sine:
+
+| CHARACTER | Its 3rd harmonic at −6 / −18 dBFS | Its filter | In short |
+|---|---|---|---|
+| Analog Warmth | −61 / −70 dB | A gentle low-pass, −6 dB at 5 kHz | Rounder and a little darker; the quietest colour |
+| Tape Slap | −56 / −82 dB | A dark low-pass, −16 dB at 5 kHz | Dull and soft, with grit only on loud notes |
+| Glass Harmonic | −66 / −82 dB | A dip between 5 and 10 kHz | A glassy, slightly hollow top |
+| Metallic Klang | −30 / −42 dB | Flat | The strongest odd harmonics: hard and brassy |
+| Sub Octave | −32 / −43 dB | A soft low-pass | A strong odd-harmonic saturator; despite its name it adds no sub-octave |
+| Bitecrusher | −38 / −64 dB | Nearly flat | Bright and biting when loud, clean when soft |
+
+CHARACTER runs at three times the sample rate, because its cube makes harmonics up to three times as high and they would otherwise fold back as aliasing (measured at least 88 dB down for a full-scale 5 kHz sine). That costs 60 samples of delay, which NeonSynth reports to the DAW while MIX is above 0%. It runs once for the whole instrument, after the voices are mixed, so a chord is coloured as a chord: notes that share the stage also make intermodulation products, as they would through one amplifier.
+
+### Drawn CHOP depths
+
+CHOP's steps can now be chopped part of the way, each one by its own depth (see [The SHAPE strip](#the-shape-strip)). A chopped step plays at 1 − OVERTONE × depth, so with OVERTONE at 100% a step at half depth is halved. A ramp of depths across the 16 steps turns each cycle into a small envelope, and since CHOP works on every cycle, that shape becomes timbre at audio rates and rhythm at slow, sequenced ones (Gated Ramp, program 35).
+
+### Listening exercise: split a harmonic, make a bell, count the sidebands
+
+Play A3 with a Sine, the filter off, and the SPECTRUM showing. Choose the RING tab.
+
+1. **Split one partial.** Set RATIO to 3 and turn MIX up to 100%. The single line at 220 Hz becomes two, at 440 and 880 Hz: the difference and the sum with the 660 Hz carrier, and 220 Hz itself is gone. Turn MIX back to 50% and it returns beside them.
+2. **Make a bell.** Switch the Waveform to Sawtooth, keep MIX at 100% and turn RATIO slowly from 1 to 2. At whole and half numbers the sound locks into a pitch; between them it rings like metal. Stop at 1.41 and play a few notes: each has its own clang (this is Ring Clang, program 28).
+3. **Count the sidebands.** Back to a Sine, MIX at 0%, RATIO at 1. Raise INDEX slowly: first one pair of sidebands appears, then two, then more, each new pair at a whole multiple of the note. At about 2.4 the fundamental itself vanishes for a moment, as J<sub>0</sub> crosses zero.
+4. **Hear memory.** Load Sampled Pad (program 6), choose CHARACTER Metallic Klang and raise its MIX to 100%. Play a note softly, then a chord loudly: the soft note is barely touched, the loud chord grows edges. Then try the same with the filter's DRIVE instead, which colours every note alike.
+5. **Draw a ramp.** Choose the SHAPE tab, a Sawtooth, OVERTONE at 100%, and drag a line from the top left of the strip to the bottom right. Each cycle now fades in; play a low note to hear it as a buzz, then load Gated Ramp to hear the same idea sequenced.
 
 ## Shaping a sound
 
@@ -466,7 +583,7 @@ Earlier versions ignored pitch bend and the mod wheel. A project that contains s
 
 ### Voices: from mono to 16
 
-The 16 voice lights at the top of the window also set how many voices can play. Click a light: click the fourth for four voices, the first for one. With one voice NeonSynth is monophonic (the readout says MONO): each new note takes over the voice that is playing, unless **LEGATO** is on (see [Playing: HOLD, GLIDE and LEGATO](#playing-hold-glide-and-legato)). The lights above the limit are drawn as faint dots. Notes already sounding on them finish normally, so lowering the limit never cuts a note off. The limit is the automatable parameter **Voices**; the initial value is 16.
+The 16 voice lights at the top of the window also set how many voices can play. Click a light: click the fourth for four voices, the first for one. With one voice NeonSynth is monophonic (the readout beside the lights says MONO; with more, it says 4 V for four, and so on): each new note takes over the voice that is playing, unless **LEGATO** is on (see [Playing: HOLD, GLIDE and LEGATO](#playing-hold-glide-and-legato)). The lights above the limit are drawn as faint dots. Notes already sounding on them finish normally, so lowering the limit never cuts a note off. The limit is the automatable parameter **Voices**; the initial value is 16.
 
 **Which voice a new note takes.** With fewer than 16 voices, a new note takes a free voice. If none is free, it reuses the oldest voice already playing that note, otherwise the oldest note already released (one held by the sustain pedal counts as held), otherwise the oldest note. At 16 voices the choice is the one NeonSynth has always made. v1.11.0 fixed two faults in this order: a note held by the sustain pedal counted as released, and of two voices on the same note the newer one was taken. A project that uses fewer than 16 voices can therefore sound different from v1.10 where a note is stolen.
 
@@ -655,7 +772,7 @@ Only a slide makes a sequencer step glide: steps without SLD before them keep th
 
 ### The scale lock: KEY and SCALE
 
-The **KEY** and **SCALE** menus in the pattern row lock the notes you set to a scale. With a scale chosen, dragging, the mouse wheel, ENTER and the randomise tool all land on notes of the scale, and a drag moves one scale note per 6 pixels. Notes already in the pattern are never changed, so you can lock to a scale and then edit only the steps you want to.
+The **KEY** and **SCALE** menus in the pattern row lock the notes you set to a scale. With a scale chosen, dragging, the mouse wheel, ENTER and the randomise tool all land on notes of the scale, and a drag moves one scale note per 6 pixels. Choosing a scale or a key in the menus also fills the 16 steps with the scale (v1.13.0): its notes in order, rising from the key's root in octave 3 and on up through the octaves as needed (C major runs from C3 to D5, a pentatonic to D6). Only the notes change; each step keeps whether it plays, its velocity, and its tie and slide. **UNDO** puts the old notes back. A scale set by your DAW's automation, a session or a preset leaves the steps as they are.
 
 The 13 choices of SCALE are Off (shown as **Scale off**, every note allowed), Major, Dorian, Phrygian, Lydian, Mixolydian, Natural minor, Locrian, Harmonic minor, Major pentatonic, Minor pentatonic, Blues and Whole tone.
 
@@ -709,12 +826,20 @@ If RUN is lit but Transpose mode is silent, hold a key and, with host synchronis
 
 WIDTH is not chorus, delay, or a stereo image restored from an imported recording. A single C4 note remains centred even at full width, so try notes on either side of it or a chord when evaluating the control.
 
+### CHARACTER and MIX
+
+![The OUTPUT panel: WIDTH at 60%, the CHARACTER menu showing Analog Warmth, its MIX bar at 0%, and the GAIN fader and the meters below, shorter than before.](images/fig15-character.png)
+
+Figure 15. The OUTPUT panel with CHARACTER and its MIX (v1.13.0 at 150%). *Actual application capture.* GAIN and the meters moved down to make room. What each CHARACTER does is in [Sidebands and memory](#sidebands-and-memory).
+
+**CHARACTER**, the menu under WIDTH (v1.13.0), colours all the voices together, after they are mixed and before the LFO's tremolo and GAIN. Unlike FOLD or the filter's DRIVE, it treats each frequency differently, because it remembers the last fraction of a millisecond of the sound. It offers six kinds: Analog Warmth, Tape Slap, Glass Harmonic, Metallic Klang, Sub Octave and Bitecrusher. **MIX**, the bar under the menu, blends from the plain sound (0%, initially) to the coloured sound (100%). At 0% the stage is switched off and costs nothing. Above 0% it delays the whole output by 60 samples (1.25 ms at 48 kHz), and NeonSynth tells the DAW so that it can compensate. Changing CHARACTER crossfades over 10 ms, so it doesn't click.
+
 ### Scope, spectrum, voices, and meters
 
 - **SCOPE:** Displays the output waveform and uses the lowest active note as its pitch reference.
 - **SPECTRUM:** Displays frequency content with the filter's response curve for the current mode, cutoff and resonance. When resonance raises a peak above the top of the display, the curve is lowered so the peak stays in view. With NAIVE on, red marks show where harmonics above Nyquist fold back to (see [NAIVE: hear aliasing](#naive-hear-aliasing)).
 - **HARMONICS:** CUSTOM's 32 harmonic levels and phases, its presets and BUILD (see [CUSTOM and the HARMONICS view](#custom-and-the-harmonics-view)).
-- **VOICES:** Provides one light per voice, with brightness following its envelope. Click a light to set how many voices can play (see [Voices: from mono to 16](#voices-from-mono-to-16)); the lights above the limit are drawn as faint dots.
+- **VOICES:** Provides one light per voice, with brightness following its envelope; a lit voice shows the note it plays, such as C#4 (middle C is C4; v1.13.0). The readout beside the lights says how many may play (16 V, or MONO). Click a light to set how many voices can play (see [Voices: from mono to 16](#voices-from-mono-to-16)); the lights above the limit are drawn as faint dots.
 - **Envelope graph:** Shows the note shape with moving voice-position dots.
 - **L/R meter:** Shows output levels, peak hold, and a clip indicator; click to reset the meter.
 
@@ -726,7 +851,7 @@ The output soft clipper leaves signals below −6 dBFS unchanged and constrains 
 
 ### The preset bar
 
-The preset bar in the header (region 11 in Figure 1) shows the current preset and its category. **<** and **>** step through the 24 factory presets, then your own, and wrap around. Click the name for the menu:
+The preset bar in the header (region 11 in Figure 1) shows the current preset and its category. **<** and **>** step through the factory presets, then your own, and wrap around. Click the name for the menu:
 
 - **FACTORY**: the factory bank, grouped by category;
 - **USER**: your presets, sorted by name;
@@ -747,7 +872,7 @@ A preset file is an ordinary NeonSynth session, so you can send one to someone, 
 
 ### Presets in a DAW
 
-The 24 factory presets are also the DAW's program list, so a host's program menu can choose them. A saved project remembers which preset it came from and shows it in the preset bar when it opens; whatever you changed after loading the preset is kept, because the project saves the sound itself.
+The factory presets are also the DAW's program list, so a host's program menu can choose them. A saved project remembers which preset it came from and shows it in the preset bar when it opens; whatever you changed after loading the preset is kept, because the project saves the sound itself.
 
 On a fresh instance, choosing program 0 (Glass Bell) from a DAW's program list does nothing until another program has been chosen: the VST3 plugin wrapper ignores a change to the program it takes to be current already. Use the preset bar instead, or choose another program first.
 
@@ -779,8 +904,20 @@ On a fresh instance, choosing program 0 (Glass Bell) from a DAW's program list d
 | 21 | Aliased Arcade | Lead | NAIVE: a square with no band-limiting and the filter off, so high notes alias into chiptune grit; play from C6 up and watch the red marks in the SPECTRUM. |
 | 22 | Vowel Ah | Pad | CUSTOM: a hump at harmonics 6 to 9 over a soft slope, like a sung vowel; it moves with the note, so it sounds most like a voice around C3. |
 | 23 | Fold-back Siren | FX | NAIVE: a sawtooth swept an octave up and down by the LFO; as it rises, the aliased harmonics fall. Hold a note from C6 up. |
+| 24 | Tubular Bells | Keys | CUSTOM: strike partials 2, 3 and 4 over a weak hum, as a tube's strike note is heard, with fainter high partials; a bright strike that mellows and a long ring with a slow beat. Play from C4 to C6 (v1.13.0). |
+| 25 | Acid Line | Sequence | A 303-style line on a resonant sawtooth: a snappy filter envelope, accented steps (higher velocity) open the filter further, and SLIDE steps glide into the next note. Press play; change the cutoff and resonance while it runs (v1.13.0). |
+| 26 | Orchestra Hit | Keys | CUSTOM: a bright brass-and-strings stab with a noisy bite, after the sampled orchestra hit of 1980s pop. Twenty-four harmonics give the brass, a touch of NOISE the bite, and the filter envelope snaps shut in 300 ms. Play short chords (v1.13.0). |
+| 27 | Swelling Brass Pad | Pad | A sawtooth that swells open: the amp envelope rises over 1.2 s and the filter envelope opens over 1.8 s, with a slow LFO vibrato and a breath of NOISE, after the brassy pads of early-1980s film scores. Hold chords; the mod wheel adds more vibrato (v1.13.0). |
+| 28 | Ring Clang | Percussion | RING at RATIO 1.41 and MIX 100% on a short square with NOISE: every harmonic splits into a pair that no longer lines up, so each note clangs like struck metal (v1.13.0). |
+| 29 | Fixed Robot | FX | RING with TRACK off at 70 Hz: the carrier stays put whatever you play, so every note gets the same metallic buzz (v1.13.0). |
+| 30 | FM Electric Piano | Keys | FM at RATIO 1 and INDEX 1.6 on a sine; the filter envelope closes after the strike, standing in for the index envelope an FM piano has. Play chords (v1.13.0). |
+| 31 | FM Bass | Bass | FM at RATIO 0.5 and INDEX 3: the sidebands fall an octave below the note, a growling sub with a snappy filter attack (v1.13.0). |
+| 32 | FM Brass | Lead | FM at RATIO 1 and INDEX 2.5, the filter opening over 120 ms as a brass patch's index swells, with a light vibrato (v1.13.0). |
+| 33 | Warm Console | Pad | Sampled Pad's settings through CHARACTER Analog Warmth at MIX 60%: rounder and darker, with a little saturation (v1.13.0). |
+| 34 | Glass Choir | Pad | Vowel Ah's CUSTOM wave through CHARACTER Glass Harmonic at MIX 70% (v1.13.0). |
+| 35 | Gated Ramp | Sequence | CHOP with drawn depths falling from 100% to 0% across the 16 steps, so the sawtooth's level ramps up within every cycle; sequenced. Draw your own shape in the SHAPE strip (v1.13.0). |
 
-The numbers are the DAW's program numbers. Presets 16 to 23 are new in v1.12.0; they were added after the first 16, so those keep their numbers.
+The numbers are the DAW's program numbers. Presets 16 to 23 are new in v1.12.0 and 24 onward in v1.13.0; each release adds its presets after the others, so the earlier ones keep their numbers.
 
 ## Saving, automation, and MIDI
 
@@ -953,9 +1090,9 @@ You do not need to understand the whole application before investigating one par
 | Start here | What to look for | Connect it to the instrument |
 |---|---|---|
 | `src/dsp/Oscillator.h` / `src/dsp/Chop.h` | Waveform generation, phase and band-limiting; CHOP in a file of its own. | Compare Sine, Triangle, Square, and Sawtooth on the same note. |
-| `src/dsp/Sculpt.h` / `src/gui/ShapeView.h` | Noise, the oversampled wavefolder, and the SHAPE strip's drawing. | Sweep DRIVE while watching the drawing and the spectrum. |
+| `src/dsp/Sculpt.h` / `src/gui/ShapeView.cpp` | Noise, the oversampled wavefolder, and the SHAPE strip's drawing. | Sweep DRIVE while watching the drawing and the spectrum. |
 | `src/dsp/Wavetable.h` / `src/dsp/CycleAnalysis.h` / `src/state/FourierState.h` | CUSTOM's Fourier series: 32 tables summed from sines, handed lock-free to the audio thread; a drawn cycle analysed into harmonics (v1.12.0). | BUILD a square and watch the table count climb; draw a corner and see the Gibbs ripple. |
-| `src/gui/HarmonicsView.h` | The HARMONICS view: bars, phase rings, presets, BUILD. | Click ZERO PHASE and compare what you see with what you hear. |
+| `src/gui/HarmonicsView.cpp` | The HARMONICS view: bars, phase rings, presets, BUILD. | Click ZERO PHASE and compare what you see with what you hear. |
 | `src/dsp/VoiceEnvelope.h` | Envelope stages and their time/level behaviour. | Move ATTACK, DECAY, SUSTAIN, and RELEASE while watching the graph. |
 | `src/plugin/NeonSynthVoice.h` / `src/plugin/NeonSynthVoice.cpp` | One note's source, envelope, filter, panning, and glide: the per-sample rendering in the header, note start and stop and the parameter plumbing in the `.cpp`. | Follow a note from source generation to stereo placement; set GLIDE and watch it slide. |
 | `src/plugin/PlayingSynthesiser.h` | LEGATO and the sequencer's slides: moving a sounding voice to a new note. | Play overlapping keys at MONO with LEGATO on and off. |
@@ -967,19 +1104,19 @@ You do not need to understand the whole application before investigating one par
 | `src/state/SampleData.h` / `src/state/SampleLoader.h` | File preparation, mono conversion, normalisation, and embedded audio. | Compare an imported recording with its prepared sample. |
 | `src/dsp/SampleReader.h` | Pitch mapping and crossfaded loop playback. | Investigate ROOT, loop boundaries, and XFADE. |
 | `src/dsp/GrainCloud.h` | Grain scheduling, windows, scan positions, and SIMD paths. | Connect SIZE, DENS, and SCAN to individual fragments. |
-| `src/sequencer/StepSequencer.h` / `src/gui/SequencerView.h` | Timing engine, ties and slides, the scale lock, the pattern tools and undo, versus the editable grid. | See how a visual step becomes a timed note event. |
-| `src/gui/PatternRow.h` | The pattern row: LENGTH, KEY, SCALE, TOOLS, ENTER and UNDO wired to the grid. | Follow an ENTER run from a played key to a written step. |
-| `src/state/PresetManager.h` / `src/state/FactoryPresets.h` / `src/gui/PresetBar.h` | Preset files, the factory bank written as data, and the preset bar. | Change a factory preset's value by ear and rebuild. |
+| `src/sequencer/StepSequencer.h` and `.cpp` / `src/gui/SequencerView.cpp` | Timing engine, ties and slides, the scale lock, the pattern tools and undo, versus the editable grid. | See how a visual step becomes a timed note event. |
+| `src/gui/PatternRow.cpp` | The pattern row: LENGTH, KEY, SCALE, TOOLS, ENTER and UNDO wired to the grid. | Follow an ENTER run from a played key to a written step. |
+| `src/state/PresetManager.cpp` / `src/state/FactoryPresets.h` / `src/gui/PresetBar.cpp` | Preset files, the factory bank written as data, and the preset bar. | Change a factory preset's value by ear and rebuild. |
 | `src/gui/ScopeView.h` / `src/gui/NeonSynthEditor.cpp` | Display processing and control attachments. | Understand how sound and parameter state reach the screen. |
 | `tests/` | Focused engine tests and the render benchmark. | Read the expected behaviour before changing its implementation. |
 
-Since v1.11.0 the source files are grouped by what they do: `src/dsp` (sound), `src/sequencer`, `src/state` (samples, presets and the saved session), `src/gui` (the window) and `src/plugin` (the processor, its parameters, the MIDI router and the voice). Since v1.11.1 the processor's jobs are in files of their own, and the editor and the voice have `.cpp` files for their setup work; the code that runs for every sample stays in headers.
+Since v1.11.0 the source files are grouped by what they do: `src/dsp` (sound), `src/sequencer`, `src/state` (samples, presets and the saved session), `src/gui` (the window) and `src/plugin` (the processor, its parameters, the MIDI router and the voice). Since v1.11.1 the processor's jobs are in files of their own, and the editor and the voice have `.cpp` files for their setup work; since v1.13.0 every view, the look and feel, the sequencer's per-block code and the preset manager have one too. The code that runs for every sample stays in headers.
 
 It is an editorial guide, not a requirement to read every file in this order.
 
 ### Make a small change, then test it
 
-A useful first experiment is to change a default envelope time in `createParameterLayout()` (in `src/plugin/Parameters.cpp`), rebuild, and open a fresh instance to hear the result. Existing saved sessions can restore their own settings, so they are not a reliable way to check that a new default has taken effect ([parameter definitions](https://github.com/kv244/NeonSynth/blob/v1.12.0/src/plugin/Parameters.cpp), [state restoration](https://github.com/kv244/NeonSynth/blob/v1.12.0/src/state/SessionState.cpp)).
+A useful first experiment is to change a default envelope time in `createParameterLayout()` (in `src/plugin/Parameters.cpp`), rebuild, and open a fresh instance to hear the result. Existing saved sessions can restore their own settings, so they are not a reliable way to check that a new default has taken effect ([parameter definitions](https://github.com/kv244/NeonSynth/blob/v1.13.0/src/plugin/Parameters.cpp), [state restoration](https://github.com/kv244/NeonSynth/blob/v1.13.0/src/state/SessionState.cpp)).
 
 For a deeper exercise, inspect why a waveform change waits for a cycle boundary or how grain size and density affect overlap. Make one change at a time, work on a branch, and run the relevant tests before comparing the result with the original; the developer notes' [Unit tests and benchmark](DEVELOPMENT.md#unit-tests-and-benchmark) section lists what each test checks.
 
@@ -995,11 +1132,11 @@ The project identifies Claude-assisted development, but Claude is not a runtime 
 
 ### Signal path
 
-Keyboard notes pass HOLD on their way in, and the voice allocator (built on JUCE's synthesiser as `PlayingSynthesiser`) moves a sounding voice to a new note for LEGATO and for the sequencer's slides instead of starting another. The voice engine places its amplitude envelope before the filter and panner; voices are then summed, followed by output gain and soft clipping. The filter's drive and its limiter scale with the envelope, so the filter behaves as if the envelope came after it. This is the implemented path, rather than a generic synthesis diagram ([voice engine](https://github.com/kv244/NeonSynth/blob/v1.12.0/src/plugin/NeonSynthVoice.h), [filter](https://github.com/kv244/NeonSynth/blob/v1.12.0/src/dsp/CytomicSvf.h), [MIDI routing](https://github.com/kv244/NeonSynth/blob/v1.12.0/src/plugin/MidiRouter.cpp), [processor](https://github.com/kv244/NeonSynth/blob/v1.12.0/src/plugin/NeonSynthProcessor.cpp)).
+Keyboard notes pass HOLD on their way in, and the voice allocator (built on JUCE's synthesiser as `PlayingSynthesiser`) moves a sounding voice to a new note for LEGATO and for the sequencer's slides instead of starting another. The voice engine places its amplitude envelope before the filter and panner; voices are then summed, followed by output gain and soft clipping. The filter's drive and its limiter scale with the envelope, so the filter behaves as if the envelope came after it. This is the implemented path, rather than a generic synthesis diagram ([voice engine](https://github.com/kv244/NeonSynth/blob/v1.13.0/src/plugin/NeonSynthVoice.h), [filter](https://github.com/kv244/NeonSynth/blob/v1.13.0/src/dsp/CytomicSvf.h), [MIDI routing](https://github.com/kv244/NeonSynth/blob/v1.13.0/src/plugin/MidiRouter.cpp), [processor](https://github.com/kv244/NeonSynth/blob/v1.13.0/src/plugin/NeonSynthProcessor.cpp)).
 
-![The signal path. Keyboard MIDI and the step sequencer go through MIDI routing to voice allocation (up to 16 voices, set by the VOICES limit). Inside each voice, the Oscillator plays band-limited (BLEP) or, with CUSTOM, from 32 harmonic tables handed over lock-free (NAIVE: no BLEP); Oscillator and Random pass through CHOP, Noise and Fold; all four sources then go through velocity times the amp envelope, drive and the filter (bypassed together by the filter's ON switch), and the pitch-based pan. The voices are summed, then tremolo, output gain and the soft clipper lead to the audio output and the displays. A shared modulation stage, worked out once per block, sends the pitch ratio to all four sources, the LFO cutoff to the filter and the tremolo to the mix.](images/fig10-signal-path.png)
+![The signal path. Keyboard MIDI (with HOLD) and the step sequencer go through MIDI routing to voice allocation (up to 16 voices, set by the VOICES limit). Inside each voice, the Oscillator plays band-limited (BLEP) or, with CUSTOM, from 32 harmonic tables handed over lock-free (NAIVE: no BLEP), and the Oscillator and Random can be phase-modulated (FM); Oscillator and Random pass through CHOP, Noise and Fold; all four sources then go through the ring modulator, velocity times the amp envelope, drive and the filter (bypassed together by the filter's ON switch), and the pitch-based pan. The voices are summed, then CHARACTER, tremolo, output gain and the soft clipper lead to the audio output and the displays. A shared modulation stage, worked out once per block, sends the pitch ratio (with each voice's GLIDE) to all four sources, the LFO cutoff to the filter and the tremolo to the mix.](images/fig10-signal-path.png)
 
-Figure 10. The signal path in v1.12.0: the Oscillator plays its waveform band-limited (BLEP), or with CUSTOM on the 32 harmonic tables built from the HARMONICS view or a drawn cycle, handed to the voices without locks (grey arrow); NAIVE drops the band-limiting. HOLD (in the MIDI routing), LEGATO and slides (in voice allocation) and the glide (in each voice's pitch) are in the text version below. *Explanatory schematic,* drawn from the source code: each box is a stage in the order the [processor](https://github.com/kv244/NeonSynth/blob/v1.12.0/src/plugin/NeonSynthProcessor.cpp) and the [voice](https://github.com/kv244/NeonSynth/blob/v1.12.0/src/plugin/NeonSynthVoice.h) run them. Solid arrows carry audio, dashed ones the shared modulation, which is worked out once per block for all voices. Drive and the filter form one stage: switching the filter OFF bypasses both. The same path in text:
+Figure 10. The signal path in v1.13.0: the Oscillator plays its waveform band-limited (BLEP), or with CUSTOM on the 32 harmonic tables built from the HARMONICS view or a drawn cycle, handed to the voices without locks (grey arrow); NAIVE drops the band-limiting. New in v1.13.0: RING, one sine carrier per voice that multiplies every source and also drives FM, the phase offset of the Oscillator and Random; and CHARACTER, the Volterra stage on the summed voices. HOLD is in the MIDI routing and GLIDE in each voice's pitch; LEGATO and slides (in voice allocation) are in the text version below. *Explanatory schematic,* drawn from the source code: each box is a stage in the order the [processor](https://github.com/kv244/NeonSynth/blob/v1.13.0/src/plugin/NeonSynthProcessor.cpp) and the [voice](https://github.com/kv244/NeonSynth/blob/v1.13.0/src/plugin/NeonSynthVoice.h) run them. Solid arrows carry audio, dashed ones the shared modulation, which is worked out once per block for all voices. Drive and the filter form one stage: switching the filter OFF bypasses both. The same path in text:
 
 ```text
 MIDI keyboard / DAW notes → HOLD ─┐
@@ -1010,10 +1147,10 @@ Shared by all voices, once per block:
 LFO, pitch bend, mod wheel vibrato → pitch ratio, LFO cutoff, tremolo
 
 Per voice:
-selected source (pitch × glide × pitch ratio; the Oscillator plays WAVEFORM or, with CUSTOM, its wavetable; NAIVE drops band-limiting) → (Oscillator and Random only: CHOP → noise → fold) → amplitude envelope → drive → filter (mode, resonance; cutoff + filter envelope + velocity + LFO)/bypass → pitch-based pan
+selected source (pitch × glide × pitch ratio; the Oscillator plays WAVEFORM or, with CUSTOM, its wavetable; NAIVE drops band-limiting; Oscillator and Random read at a phase offset by FM INDEX) → (Oscillator and Random only: CHOP → noise → fold) → ring modulator (× the carrier at RATIO × pitch or HZ; MIX) → amplitude envelope → drive → filter (mode, resonance; cutoff + filter envelope + velocity + LFO)/bypass → pitch-based pan
 
 Combined output:
-voice sum → tremolo → output gain → soft clipper → mono/stereo output and visualisers
+voice sum → CHARACTER (Volterra, 3× oversampled; MIX) → tremolo → output gain → soft clipper → mono/stereo output and visualisers
 ```
 
 ### Behaviour worth remembering
@@ -1024,7 +1161,9 @@ voice sum → tremolo → output gain → soft clipper → mono/stereo output an
 | Sample playback settings | Captured when a note starts. |
 | Granular settings | Shape subsequent grains; position remains live. |
 | Oscillator waveform changes | Applied at a cycle boundary. |
-| CHOP pattern and COMB | Applied at a cycle boundary; OVERTONE glides over 10 ms. |
+| CHOP pattern, depths and COMB | Applied at a cycle boundary; OVERTONE glides over 10 ms. |
+| Ring MIX and FM INDEX | Glide over 10 ms; at 0 the stage is skipped. The carrier keeps its phase from note to note. |
+| CHARACTER | MIX and a change of set crossfade over 10 ms; at MIX 0 the stage is skipped and no latency is reported, above 0 it reports 60 samples. |
 | Filter cutoff, resonance, drive, gain, and panning | Smoothed to reduce abrupt changes. |
 | Filter mode | Crossfaded over 10 ms. |
 | LFO | One for the whole instrument, free-running; shape changes crossfade over 10 ms, depths glide over 20 ms, and jumps are smoothed over 2 ms. Bar divisions follow the host's time signature. |
@@ -1039,7 +1178,7 @@ voice sum → tremolo → output gain → soft clipper → mono/stereo output an
 | Random / granular variation | Seeded for reproducible renders from the same reset state and event sequence. |
 | Imported sample audio | Prepared mono audio; original file is not modified. |
 
-These details follow the [voice allocator](https://github.com/kv244/NeonSynth/blob/v1.12.0/src/plugin/PlayingSynthesiser.h) and its [voice limit](https://github.com/kv244/NeonSynth/blob/v1.12.0/src/plugin/VoiceAllocator.h), the [MIDI router](https://github.com/kv244/NeonSynth/blob/v1.12.0/src/plugin/MidiRouter.cpp) (HOLD and the internal clock), [sequencer](https://github.com/kv244/NeonSynth/blob/v1.12.0/src/sequencer/StepSequencer.h), [presets](https://github.com/kv244/NeonSynth/blob/v1.12.0/src/state/PresetManager.h), the [voice engine](https://github.com/kv244/NeonSynth/blob/v1.12.0/src/plugin/NeonSynthVoice.h), [modulation](https://github.com/kv244/NeonSynth/blob/v1.12.0/src/dsp/Modulation.h), [LFO](https://github.com/kv244/NeonSynth/blob/v1.12.0/src/dsp/Lfo.h), [processor](https://github.com/kv244/NeonSynth/blob/v1.12.0/src/plugin/NeonSynthProcessor.cpp), [grain engine](https://github.com/kv244/NeonSynth/blob/v1.12.0/src/dsp/GrainCloud.h), and [sample preparation](https://github.com/kv244/NeonSynth/blob/v1.12.0/src/state/SampleData.h).
+These details follow the [voice allocator](https://github.com/kv244/NeonSynth/blob/v1.13.0/src/plugin/PlayingSynthesiser.h) and its [voice limit](https://github.com/kv244/NeonSynth/blob/v1.13.0/src/plugin/VoiceAllocator.h), the [MIDI router](https://github.com/kv244/NeonSynth/blob/v1.13.0/src/plugin/MidiRouter.cpp) (HOLD and the internal clock), [sequencer](https://github.com/kv244/NeonSynth/blob/v1.13.0/src/sequencer/StepSequencer.h), [presets](https://github.com/kv244/NeonSynth/blob/v1.13.0/src/state/PresetManager.h), the [voice engine](https://github.com/kv244/NeonSynth/blob/v1.13.0/src/plugin/NeonSynthVoice.h), [modulation](https://github.com/kv244/NeonSynth/blob/v1.13.0/src/dsp/Modulation.h), [LFO](https://github.com/kv244/NeonSynth/blob/v1.13.0/src/dsp/Lfo.h), [processor](https://github.com/kv244/NeonSynth/blob/v1.13.0/src/plugin/NeonSynthProcessor.cpp), [grain engine](https://github.com/kv244/NeonSynth/blob/v1.13.0/src/dsp/GrainCloud.h), and [sample preparation](https://github.com/kv244/NeonSynth/blob/v1.13.0/src/state/SampleData.h).
 
 ### Optional MIDI diagnostics
 
@@ -1069,5 +1208,7 @@ Record the application version, operating system, standalone/DAW context, audio 
 Keep a copy of the project and source sample before experimenting with a workaround. A small reproducible example is more useful than a screenshot of unexplained silence.
 
 <p class="fineprint"><strong>Licence.</strong> Copyright © 2026 Razvan Julian Petrescu. NeonSynth is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License, version 3 only (SPDX: AGPL-3.0-only), as published by the Free Software Foundation (<a href="https://github.com/kv244/NeonSynth/blob/v1.11.1/LICENSE">LICENSE</a>). This manual is part of the NeonSynth source repository and is distributed under the same licence. If you distribute NeonSynth or a program built from it, the licence requires you to make its complete corresponding source available under the same terms; the repository at the release's tag is that source for the official releases. NeonSynth is built on <a href="https://juce.com">JUCE</a>, used under JUCE's AGPLv3 option. The two fonts compiled into the plugin, VT323 and IBM Plex Mono, are under the SIL Open Font License 1.1; their licences are installed next to the plugin. Releases up to and including v1.3.0 were published under the MIT license; from v1.4.0 the project is licensed under the AGPLv3.</p>
+
+<p class="fineprint"><strong>Third-party code.</strong> CHARACTER's kernel sets and its pruned Volterra filter (v1.13.0, src/dsp/Volterra.h) are adapted from VolterraFilter, Copyright © 2026 Razvan Julian Petrescu, under the MIT License: Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the “Software”), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</p>
 
 <p class="fineprint"><strong>No warranty.</strong> As sections 15 and 16 of the licence set out, NeonSynth and this manual are provided “as is”, without warranty of any kind, express or implied, including the implied warranties of merchantability and fitness for a particular purpose, to the extent permitted by applicable law. The entire risk as to their quality and performance is with you. Unless required by applicable law or agreed to in writing, no copyright holder or other party who modifies or conveys the program is liable to you for damages, including any general, special, incidental or consequential damages (such as loss of data, damage to equipment or hearing) arising out of the use of or inability to use the program, even if advised of the possibility of such damages. The licence's own text is the binding version. Audio software can produce sudden loud sounds: keep monitoring levels low while experimenting.</p>
