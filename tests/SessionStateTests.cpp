@@ -368,6 +368,37 @@ int main (int argc, char* argv[])
         check (restored->getChopDepths() == ChopSettings::fromPattern (0xFF00), "a damaged depths list falls back to the on/off pattern");
     }
 
+    std::printf ("\nRestoring a state sets every parameter back (pluginval's state restoration)\n");
+    {
+        // pluginval: random values, save, other random values, restore, every value as saved.
+        // A switch given an in-between raw value (0.44 snaps to off) was not set back before
+        // v1.13.0, because the APVTS compares against its snapped copy (found 29 Nov 2026).
+        auto owner = std::make_unique<NeonSynthProcessor>();
+        auto& p = *owner;
+        juce::Random rng (0x6827da6);
+        for (auto* q : p.getParameters())
+            q->setValueNotifyingHost (rng.nextFloat());
+        std::vector<float> saved;
+        for (auto* q : p.getParameters())   // what the session holds: switches and choices snap
+        {
+            const auto* r = dynamic_cast<juce::RangedAudioParameter*> (q);
+            saved.push_back (r != nullptr ? r->convertTo0to1 (r->convertFrom0to1 (q->getValue())) : q->getValue());
+        }
+        const auto state = save (p);
+        for (auto* q : p.getParameters())
+            q->setValueNotifyingHost (rng.nextFloat());
+        load (p, state);
+        int wrong = 0;
+        for (int i = 0; i < p.getParameters().size(); ++i)
+            if (std::abs (p.getParameters()[i]->getValue() - saved[(size_t) i]) > 0.1f)
+            {
+                ++wrong;
+                std::printf ("    %s: %.3f, saved %.3f\n", p.getParameters()[i]->getName (64).toRawUTF8(),
+                             (double) p.getParameters()[i]->getValue(), (double) saved[(size_t) i]);
+            }
+        check (wrong == 0, "every parameter reads its saved value after the restore, switches with in-between raw values included");
+    }
+
     std::printf ("\nSessions saved by earlier releases\n");
     {
         // On the heap: a processor is about 400 KB, and three on the stack at once overflow

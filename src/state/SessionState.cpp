@@ -337,6 +337,16 @@ void SessionState::load (const void* data, int sizeInBytes)
     }
     apvts.replaceState (parameters);
 
+    // replaceState pushes a value to a parameter only when it differs from the APVTS's cached,
+    // range-snapped copy. A switch left at an in-between raw value (a host or pluginval writing
+    // 0.44 to a bool snaps to 0) is then never set back, and reads 0.44 after the restore even
+    // though the session says 0 (pluginval's state-restoration test, found 29 Nov 2026; present
+    // since the switches were added). Every parameter the session names is set to its value.
+    for (const auto param : parameters)
+        if (auto* p = apvts.getParameter (param.getProperty ("id").toString()); p != nullptr && param.hasProperty ("value"))
+            if (const auto target = p->convertTo0to1 ((float) (double) param.getProperty ("value")); ! juce::exactlyEqual (p->getValue(), target))
+                p->setValueNotifyingHost (target);
+
     // A state without a pattern (sessions saved before v1.3, or a preset that
     // only carries parameters) gets the default pattern, so loading it always
     // sounds the same whatever was loaded before.
