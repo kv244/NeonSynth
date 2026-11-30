@@ -162,12 +162,12 @@ void ShapeView::paint (juce::Graphics& g)
     if (const auto* text = this->caption())
     {
         const auto font = neon::font (12.0f);
-        const juce::String caption (text);
+        const juce::String captionText (text);
         const auto plate = juce::Rectangle<float> (inner.getX() + 2.0f, inner.getY() + 2.0f,
-                                                   juce::GlyphArrangement::getStringWidth (font, caption) + 10.0f, 16.0f);
+                                                   juce::GlyphArrangement::getStringWidth (font, captionText) + 10.0f, 16.0f);
         g.setColour (neon::displayInset.withAlpha (0.85f));
         g.fillRect (plate);
-        neon::crt::drawGlowText (g, caption, plate, neon::phosphorOf (neon::magenta).withAlpha (text == drawCaption ? 1.0f : 0.7f),
+        neon::crt::drawGlowText (g, captionText, plate, neon::phosphorOf (neon::magenta).withAlpha (text == drawCaption ? 1.0f : 0.7f),
                                  font, juce::Justification::centred, 0.3f);
     }
 }

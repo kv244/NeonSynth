@@ -196,7 +196,7 @@ namespace
         const auto length = (size_t) (seconds * sampleRate);
         std::vector<double> cycles (length + 1, 0.0);   // the model's phase, in cycles, at each sample
         for (size_t i = 0; i < length; ++i)
-            cycles[i + 1] = cycles[i] + noteHz * ratioAt ((juce::int64) (from + i)) / sampleRate;
+            cycles[i + 1] = cycles[i] + noteHz * ratioAt ((juce::int64) from + (juce::int64) i) / sampleRate;
 
         std::vector<double> warped;
         size_t i = 0;

@@ -159,8 +159,12 @@ public:
 
         for (int n = 0; n < numSamples; ++n)
         {
-            if (samplesToPrime > 0 && --samplesToPrime == 0)
-                mix.setTargetValue (settings.mix);   // the lines are full: MIX fades in
+            if (samplesToPrime > 0)
+            {
+                --samplesToPrime;
+                if (samplesToPrime == 0)
+                    mix.setTargetValue (settings.mix);   // the lines are full: MIX fades in
+            }
 
             const float mixNow = mix.getNextValue();
             const float width = depth.getNextValue() * sweepSamples;

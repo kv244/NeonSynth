@@ -549,7 +549,7 @@ namespace
             midi.clear();
             if (start == 0)
                 midi.addEvent (juce::MidiMessage::noteOn (1, 60, (juce::uint8) 127), 0);
-            if (start == hostBlock * 20)
+            if (start == (juce::int64) hostBlock * 20)
                 midi.addEvent (juce::MidiMessage::allNotesOff (1), 0);
             p->processBlock (buffer, midi);
         }

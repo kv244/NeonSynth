@@ -422,7 +422,7 @@ namespace
     std::vector<float> side (const std::vector<float>& both, int channel, int blockSize = 256)
     {
         std::vector<float> out;
-        for (size_t start = (size_t) (channel * blockSize); start < both.size(); start += (size_t) (2 * blockSize))
+        for (size_t start = (size_t) channel * (size_t) blockSize; start < both.size(); start += 2 * (size_t) blockSize)
             out.insert (out.end(), both.begin() + (std::ptrdiff_t) start, both.begin() + (std::ptrdiff_t) (start + (size_t) blockSize));
         return out;
     }
