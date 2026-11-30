@@ -181,6 +181,14 @@ public:
     /** The modulation's state for the MODULATION panel (v1.9.0): LFO phase and value, bend and wheel positions. Any thread. */
     const Modulation& getModulation() const noexcept   { return modulation; }
 
+    /** v1.15.0: the echo's time in ms for the current settings (SYNC's division at the tempo the
+        last block played at, or TIME), for the FX page's readout and repeats strip. Editor thread. */
+    float getEchoDelayMs() const noexcept
+    {
+        const double bpm = lastBlockBpm.load (std::memory_order_relaxed);
+        return (float) (Echo::delaySeconds (echoSettings(), bpm > 0.0 ? bpm : (double) parameters.seqTempo->get()) * 1000.0);
+    }
+
     /** Tempo the sequencer followed in the last block (host or internal), for display. */
     float getSequencerTempo() const noexcept    { return router.getSequencerTempo(); }
 
@@ -318,6 +326,7 @@ private:
     Echo echo;
     void updateEffects (double bpm) noexcept;
     EchoSettings echoSettings() const noexcept;   // the echo's parameters, as Echo takes them
+    std::atomic<double> lastBlockBpm { 0.0 };     // the tempo of the last block (0: none yet), see getEchoDelayMs()
     bool effectsActive() const noexcept   { return chorus.isActive() || echo.isActive(); }
 
     /** The end of the chain: the effects (when on), GAIN and the soft clipper. A mono bus runs it

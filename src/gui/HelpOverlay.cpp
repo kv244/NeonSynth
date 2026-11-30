@@ -192,15 +192,15 @@ void HelpOverlay::buildColumns()
     // Right column: the synth and getting sound out.
     addSection (1, { "SOUND", {
         "SOURCE: the oscillator (its Waveform), Random (16 drifting steps), the sample, or Granular: grains of it.",
-        "ENVELOPE: attack, decay, sustain and release of every note. AMP shows the loudness envelope, FILTER the cutoff's. Drag the points on the shape or turn the knobs; double-click a point to reset it.",
+        "ENVELOPE: attack, decay, sustain and release of every note. AMP: loudness, FILTER: the cutoff, PITCH: a drop of AMOUNT over DECAY. Drag the points or turn the knobs; double-click a point to reset it.",
         "FILTER: CUTOFF and the mode (low-pass, high-pass, band-pass or notch); ON switches it in. RES boosts the cutoff; near 100% the filter rings on its own. Its DRIVE soft-clips the sound before the filter. ENV: how many octaves the filter envelope moves the cutoff (up or down); VEL: how far harder notes open it.",
         "GAIN: the output level fader beside the L / R meter (double-click for 0 dB). WIDTH: how far notes are spread left and right by pitch; 0% is mono.",
         "CHARACTER colours the whole synth, each frequency differently (six kinds, from Analog Warmth to Bitecrusher); MIX sets how much. MIX 0% switches it off.",
         "VOICES lights the voices in use, each with the note it plays. Click a light to set how many voices can play: 1 = mono. SCOPE / SPECTRUM switch the display.",
         "SCANLINES (in the header) turns the CRT scanlines on or off; saved with the session." } }, neon::cyan);
 
-    addSection (1, { "PAGES (v1.14)", {
-        "PLAY (Ctrl+1): envelope, filter, LFO. FEEDBACK (Ctrl+2): the voice's output fed back to PITCH, FOLD and DELAY, a comb tuned by TUNE (0 = off)." } }, neon::hot);
+    addSection (1, { "PAGES (v1.14, v1.15)", {
+        "PLAY (Ctrl+1): envelope, filter, LFO. FEEDBACK (Ctrl+2): the output fed back to PITCH, FOLD and a comb (DELAY, TUNE). FX (Ctrl+3): CHORUS, ECHO (MIX 0 = off)." } }, neon::violet);
 
     addSection (1, { "SAMPLE", {
         "LOAD a WAV, AIFF or FLAC file (or drop one on the synth). PAD goes back to the built-in pad.",

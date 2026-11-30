@@ -4,7 +4,7 @@
 
 /*
     Screenshot comparison (v1.14.0): the editor rendered to an image and compared with the
-    reference PNGs in tests/screenshots, one per page (play.png, feedback.png).
+    reference PNGs in tests/screenshots, one per page (play.png, feedback.png, and fx.png since v1.15.0).
 
     The editor is never put on the desktop: it is rendered with createComponentSnapshot at
     100% (1280 x 860), in a fixed state: a new processor's defaults, the chosen page, the
@@ -37,9 +37,10 @@ namespace
     // ... and a page fails when more than this share of its pixels differ (0.05%: about 550 pixels).
     constexpr double maxDifferingShare = 0.0005;
 
-    struct Page { const char* name; int index; };
-    // The page shown, as kept in the session ("page", see NeonSynthEditor).
-    constexpr Page pages[] = { { "play", 0 }, { "feedback", 1 } };
+    struct Page { const char* name; int index; int envelopeTab = 0; };
+    // The page shown, as kept in the session ("page", see NeonSynthEditor). v1.15.0: FX, and PLAY
+    // with the ENVELOPE panel's PITCH tab (at AMOUNT +24, DECAY 80 ms, so the curve shows).
+    constexpr Page pages[] = { { "play", 0 }, { "feedback", 1 }, { "fx", 2 }, { "pitch", 0, 2 } };
 
     juce::File referenceDir() { return juce::File (NEONSYNTH_TESTS_DIR).getChildFile ("screenshots"); }
 
@@ -58,12 +59,17 @@ namespace
     }
 
     /** The editor for a new processor, in the fixed state, on the given page, rendered at 100%. */
-    juce::Image render (int page)
+    juce::Image render (const Page& page)
     {
         NeonSynthProcessor processor;
         processor.setRateAndBufferSizeDetails (48000.0, 512);
         processor.prepareToPlay (48000.0, 512);
-        processor.getAPVTS().state.setProperty ("page", page, nullptr);
+        processor.getAPVTS().state.setProperty ("page", page.index, nullptr);
+        processor.getAPVTS().state.setProperty ("envelopeTab", page.envelopeTab, nullptr);
+        if (page.envelopeTab == 2)
+            for (auto [id, value] : { std::pair { "pitchEnvAmount", 24.0f }, std::pair { "pitchEnvDecay", 80.0f } })
+                if (auto* p = processor.getAPVTS().getParameter (id))
+                    p->setValueNotifyingHost (p->convertTo0to1 (value));
 
         std::unique_ptr<juce::AudioProcessorEditor> editor (processor.createEditorAndMakeActive());
         if (editor == nullptr)
@@ -146,7 +152,7 @@ int main (int argc, char** argv)
                  channelTolerance, maxDifferingShare * 100.0);
     for (const auto& page : pages)
     {
-        const auto image = render (page.index);
+        const auto image = render (page);
         const auto refFile = referenceDir().getChildFile (juce::String (page.name) + ".png");
         if (! image.isValid() || image.getWidth() != baseWidth || image.getHeight() != baseHeight)
         {

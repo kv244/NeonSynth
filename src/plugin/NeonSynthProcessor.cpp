@@ -194,6 +194,7 @@ void NeonSynthProcessor::updateEffects (double bpm) noexcept
 {
     chorus.setSettings ({ parameters.chorusRate->get(), parameters.chorusDepth->get() * 0.01f, parameters.chorusMix->get() * 0.01f });
     echo.setSettings (echoSettings(), bpm);
+    lastBlockBpm.store (bpm, std::memory_order_relaxed);
 }
 
 EchoSettings NeonSynthProcessor::echoSettings() const noexcept

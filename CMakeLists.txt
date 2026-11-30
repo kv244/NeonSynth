@@ -267,6 +267,9 @@ set(neonsynth_cpp_sources
     src/gui/PlayPage.cpp
     src/gui/FeedbackPage.cpp
     src/gui/LoopView.cpp
+    src/gui/FxPage.cpp
+    src/gui/FxViews.cpp
+    src/gui/PitchEnvView.cpp
     src/plugin/NeonSynthProcessor.cpp
     src/plugin/Parameters.cpp
     src/plugin/MidiRouter.cpp
@@ -342,6 +345,9 @@ target_sources(NeonSynth
         src/gui/FeedbackPage.h
         src/gui/FeedbackPage.cpp
         src/gui/LoopView.cpp
+        src/gui/FxPage.cpp
+        src/gui/FxViews.cpp
+        src/gui/PitchEnvView.cpp
         # src/plugin
         src/plugin/NeonSynthProcessor.h
         src/plugin/NeonSynthProcessor.cpp
