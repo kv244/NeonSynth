@@ -394,6 +394,19 @@ namespace
                     }
         std::snprintf (what, sizeof (what), "key released (C1 and C2, RELEASE 0.3 s), every source, route and sign, RES 0 and 100%%: silent at most %.2f s after the release (2 s)", latest);
         check (allEnded, what);
+
+        // v1.15.0: the tail reported to the host covers the comb's ring. v1.14.0 reported RELEASE
+        // and the 5 ms fade only, so a host trimming a render to it could cut the ringing off.
+        std::snprintf (what, sizeof (what), "the longest ring measured (%.2f s) is within the bound the processor adds to its tail (%.2f s)",
+                       latest, FeedbackStage::maxTailSeconds);
+        check (latest <= FeedbackStage::maxTailSeconds, what);
+        NeonSynthProcessor tail;
+        const double plain = tail.getTailLengthSeconds();
+        if (auto* delay = tail.getAPVTS().getParameter ("fbDelay"))
+            delay->setValueNotifyingHost (delay->convertTo0to1 (60.0f));
+        const double withComb = tail.getTailLengthSeconds();
+        std::snprintf (what, sizeof (what), "the reported tail grows by the comb's bound while -> DELAY is on (%.3f s -> %.3f s)", plain, withComb);
+        check (std::abs (withComb - plain - FeedbackStage::maxTailSeconds) < 1e-6, what);
     }
 
     //==========================================================================

@@ -48,9 +48,16 @@ public:
     bool isMidiEffect() const override { return false; }
 
     /** Release time plus the 5 ms hard-stop fade (the envelope's release is linear and exact). */
-    double getTailLengthSeconds() const override { return (double) parameters.release->get() + NeonSynthVoice::hardStopFadeSeconds; }
+    // How long a voice sounds after its key is released: RELEASE and the hard-stop fade, and while
+    // -> DELAY is on, the comb's ring after the envelope ends (v1.15.0: v1.14.0 left it out, so a host
+    // trimming an offline render to the reported tail could cut the ringing off).
+    double getTailLengthSeconds() const override
+    {
+        return (double) parameters.release->get() + NeonSynthVoice::hardStopFadeSeconds
+             + (parameters.fbDelay->get() != 0.0f ? FeedbackStage::maxTailSeconds : 0.0);
+    }
 
-    // v1.11.0, region C (presets): the 16 factory presets are the host's program list. The current
+    // v1.11.0, region C (presets): the factory presets (41 since v1.14.0) are the host's program list. The current
     // program is the factory preset loaded last, remembered with the session (PresetManager.h, .cpp); 0
     // when there is none, as JUCE needs an index.
     int getNumPrograms() override                         { return PresetManager::numFactoryPresets; }
