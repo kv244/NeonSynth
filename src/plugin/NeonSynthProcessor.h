@@ -11,6 +11,8 @@
 #include "plugin/MidiLogger.h"
 #include "plugin/Parameters.h"
 #include "dsp/Volterra.h"
+#include "dsp/Chorus.h"
+#include "dsp/Echo.h"
 #include "sequencer/StepSequencer.h"
 #include "state/SessionState.h"
 #include "state/PresetManager.h"
@@ -50,11 +52,13 @@ public:
     /** Release time plus the 5 ms hard-stop fade (the envelope's release is linear and exact). */
     // How long a voice sounds after its key is released: RELEASE and the hard-stop fade, and while
     // -> DELAY is on, the comb's ring after the envelope ends (v1.15.0: v1.14.0 left it out, so a host
-    // trimming an offline render to the reported tail could cut the ringing off).
+    // trimming an offline render to the reported tail could cut the ringing off). v1.15.0: while
+    // the echo is on, its repeats after that (decision D8; the chorus adds only milliseconds).
     double getTailLengthSeconds() const override
     {
         return (double) parameters.release->get() + NeonSynthVoice::hardStopFadeSeconds
-             + (parameters.fbDelay->get() != 0.0f ? FeedbackStage::maxTailSeconds : 0.0);
+             + (parameters.fbDelay->get() != 0.0f ? FeedbackStage::maxTailSeconds : 0.0)
+             + (parameters.echoMix->get() > 0.0f ? Echo::maxTailSeconds : 0.0);
     }
 
     // v1.11.0, region C (presets): the factory presets (41 since v1.14.0) are the host's program list. The current
@@ -304,6 +308,20 @@ private:
     VolterraStage character;
     static constexpr int latencyCheckHz = 10;   // how often the timer compares MIX with the reported latency
     void timerCallback() override   { updateLatency(); }
+
+    /** v1.15.0 "Space": the effects on the summed voices, chorus -> echo (decision D1), after the
+        tremolo and before GAIN; each skipped while its MIX is 0. */
+    Chorus chorus;
+    Echo echo;
+    void updateEffects (double bpm) noexcept;
+    bool effectsActive() const noexcept   { return chorus.isActive() || echo.isActive(); }
+
+    /** The end of the chain: the effects (when on), GAIN and the soft clipper. A mono bus runs it
+        on a stereo copy and is given the sum (decision D9), in chunks of effectsScratch's size. */
+    void renderOutputStage (juce::AudioBuffer<float>& buffer, int numSamples) noexcept;
+    void softClipChannels (float* const* channels, int numChannels, int numSamples) noexcept;
+    juce::AudioBuffer<float> effectsScratch;   // 2 channels, allocated in prepareToPlay
+    static constexpr int effectsScratchSamples = 512;
 
     juce::SmoothedValue<float> outputGain { 1.0f };
     static constexpr double outputGainGlideSeconds = 0.02;   // GAIN glides over 20 ms, so automating it doesn't zipper

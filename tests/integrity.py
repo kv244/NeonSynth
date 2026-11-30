@@ -136,11 +136,25 @@ PARAMETER_TERMS = {
     "fbFold":        [r"\bFOLD\b"],
     "fbDelay":       [r"\bDELAY\b"],
     "fbTune":        [r"\bTUNE\b"],
+    "chorusRate":    [r"\bCHORUS\b.*\bRATE\b"],   # v1.15.0, the FX page
+    "chorusDepth":   [r"\bCHORUS\b.*\bDEPTH\b"],
+    "chorusMix":     [r"\bCHORUS\b.*\bMIX\b"],
+    "echoSync":      [r"\bECHO\b.*\bSYNC\b"],
+    "echoDivision":  [r"\bECHO\b.*\b(?:DIVISION|TIME)\b"],
+    "echoTime":      [r"\bECHO\b.*\bTIME\b"],
+    "echoFeedback":  [r"\bECHO\b.*\bFEEDBACK\b"],
+    "echoTone":      [r"\bECHO\b.*\bTONE\b"],
+    "echoPingPong":  [r"\bPING-PONG\b"],
+    "echoMix":       [r"\bECHO\b.*\bMIX\b"],
+    "pitchEnvAmount":[r"\bPITCH\b.*\bAMOUNT\b"],   # v1.15.0, the ENVELOPE panel's PITCH tab
+    "pitchEnvDecay": [r"\bPITCH\b.*\bDECAY\b"],
 }
 
 # Parameters appended before the manual and the help page describe them (while a release is in
 # progress): reported, but they do not fail the check. Empty at every release.
-PENDING_DOCS = set()
+# v1.15.0 in progress: the FX page's and the PITCH tab's text come in P2 and P4.
+PENDING_DOCS = {"chorusRate", "chorusDepth", "chorusMix", "echoSync", "echoDivision", "echoTime", "echoFeedback",
+                "echoTone", "echoPingPong", "echoMix", "pitchEnvAmount", "pitchEnvDecay"}   # v1.15.0, until P4
 
 # ---------------------------------------------------------------------------------------------
 # 4. Tuning constants that must be defined once. "name": a C++ name that may be defined (const

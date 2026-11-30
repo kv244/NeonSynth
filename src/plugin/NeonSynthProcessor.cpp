@@ -53,6 +53,8 @@ void NeonSynthProcessor::reset()
     synth.forgetLastKeyboardNote();   // v1.11.0: nor does the first note glide from before the reset
     modulation.reset();   // LFO phase 0, bend and wheel centred
     character.reset();    // v1.13.0: CHARACTER's memory and filters start from silence
+    chorus.reset();       // v1.15.0: the effects' delay lines are cleared (decision D8)
+    echo.reset();
 }
 
 void NeonSynthProcessor::releaseResources()
@@ -74,6 +76,10 @@ void NeonSynthProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
     character.setMix (parameters.characterMix->get() * 0.01f);
     character.prepare (sampleRate);
     updateLatency();
+
+    chorus.prepare (sampleRate);   // v1.15.0: every delay line is allocated here, never while playing
+    echo.prepare (sampleRate);
+    effectsScratch.setSize (2, effectsScratchSamples);
 
     midiLogger.setSampleRate (sampleRate);
     modulation.prepare (sampleRate, samplesPerBlock);
@@ -126,6 +132,7 @@ void NeonSynthProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::M
                       parameters.ringMix->get() * 0.01f, parameters.fmIndex->get() };
     params.feedback = { parameters.fbPitch->get() * 0.01f, parameters.fbFold->get() * 0.01f,     // v1.14.0: % to -1..1
                         parameters.fbDelay->get() * 0.01f, parameters.fbTune->get() };
+    params.pitchEnv = { parameters.pitchEnvAmount->get(), parameters.pitchEnvDecay->get() * 0.001f };   // v1.15.0: ms to seconds
 
     // Modulation (v1.9.0): the LFO, pitch bend and the mod wheel, worked out once for all voices.
     // Bend and wheel are read from the incoming MIDI, with their sample positions, so they reach
@@ -142,7 +149,8 @@ void NeonSynthProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::M
     synth.setVoiceLimit (parameters.voiceCount->get());   // new notes use only the first N voices
     synth.setMonoLegato (parameters.legato->get() && parameters.voiceCount->get() == 1);   // v1.11.0 (region B): LEGATO is MONO only
     modulation.handleMidi (midiMessages, numSamples);
-    const auto modulationBlock = modulation.render (numSamples, lfoTransport());
+    const auto transport = lfoTransport();
+    const auto modulationBlock = modulation.render (numSamples, transport);
 
     // Every voice shares the same settings and modulation.
     for (auto* v : voices)
@@ -169,23 +177,82 @@ void NeonSynthProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::M
 
     modulation.applyAmplitude (buffer, numSamples);   // the LFO's tremolo, on the summed voices
 
+    // v1.15.0: the effects, GAIN and the soft clipper. With every MIX at 0 this is v1.14's GAIN
+    // and clipper, sample for sample.
+    updateEffects (transport.bpm);
     outputGain.setTargetValue (juce::Decibels::decibelsToGain (parameters.gain->get()));
-    outputGain.applyGain (buffer, numSamples);
-
-    // Headroom: 16 full-velocity voices can sum to about +12 dBFS. The soft
-    // clipper keeps the output under -1 dBFS and is bit-transparent below -6 dBFS.
-    for (int ch = 0; ch < buffer.getNumChannels(); ++ch)
-    {
-        auto* samples = buffer.getWritePointer (ch);
-        for (int i = 0; i < numSamples; ++i)
-            samples[i] = softClip (samples[i]);
-    }
+    renderOutputStage (buffer, numSamples);
 
     pushScope (buffer.getReadPointer (0),
                buffer.getReadPointer (buffer.getNumChannels() > 1 ? 1 : 0),   // mono bus: L == R
                numSamples);
     publishVoiceViews();
     samplesProcessed += numSamples;
+}
+
+void NeonSynthProcessor::updateEffects (double bpm) noexcept
+{
+    chorus.setSettings ({ parameters.chorusRate->get(), parameters.chorusDepth->get() * 0.01f, parameters.chorusMix->get() * 0.01f });
+    echo.setSettings ({ parameters.echoSync->get(), parameters.echoDivision->getIndex(), parameters.echoTime->get(),
+                        parameters.echoFeedback->get() * 0.01f, parameters.echoTone->get(), parameters.echoPingPong->get(),
+                        parameters.echoMix->get() * 0.01f },
+                      bpm);
+}
+
+void NeonSynthProcessor::renderOutputStage (juce::AudioBuffer<float>& buffer, int numSamples) noexcept
+{
+    if (! effectsActive())
+    {
+        // v1.14's end of the chain, unchanged.
+        outputGain.applyGain (buffer, numSamples);
+        softClipChannels (buffer.getArrayOfWritePointers(), buffer.getNumChannels(), numSamples);
+        return;
+    }
+
+    const auto runEffects = [this] (float* left, float* right, int n)
+    {
+        if (chorus.isActive())
+            chorus.process (left, right, n);
+        if (echo.isActive())
+            echo.process (left, right, n);
+    };
+
+    if (buffer.getNumChannels() >= 2)
+    {
+        auto* const* channels = buffer.getArrayOfWritePointers();
+        runEffects (channels[0], channels[1], numSamples);
+        outputGain.applyGain (buffer, numSamples);
+        softClipChannels (channels, buffer.getNumChannels(), numSamples);
+        return;
+    }
+
+    // A mono bus (the Standalone on a one-channel device): the effects run in stereo on a copy,
+    // then GAIN and the clipper, and the bus gets the mean of the two sides (decision D9).
+    auto* mono = buffer.getWritePointer (0);
+    auto* const* pair = effectsScratch.getArrayOfWritePointers();
+    for (int start = 0; start < numSamples; start += effectsScratchSamples)
+    {
+        const int n = juce::jmin (effectsScratchSamples, numSamples - start);
+        std::copy (mono + start, mono + start + n, pair[0]);
+        std::copy (mono + start, mono + start + n, pair[1]);
+        runEffects (pair[0], pair[1], n);
+        outputGain.applyGain (effectsScratch, n);
+        softClipChannels (pair, 2, n);
+        for (int i = 0; i < n; ++i)
+            mono[start + i] = 0.5f * (pair[0][i] + pair[1][i]);
+    }
+}
+
+void NeonSynthProcessor::softClipChannels (float* const* channels, int numChannels, int numSamples) noexcept
+{
+    // Headroom: 16 full-velocity voices can sum to about +12 dBFS. The soft
+    // clipper keeps the output under -1 dBFS and is bit-transparent below -6 dBFS.
+    for (int ch = 0; ch < numChannels; ++ch)
+    {
+        auto* samples = channels[ch];
+        for (int i = 0; i < numSamples; ++i)
+            samples[i] = softClip (samples[i]);
+    }
 }
 
 void NeonSynthProcessor::pushScope (const float* left, const float* right, int numFrames) noexcept

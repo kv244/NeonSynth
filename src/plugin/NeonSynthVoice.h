@@ -14,6 +14,7 @@
 #include "dsp/Wavetable.h"
 #include "dsp/RingFm.h"
 #include "dsp/Feedback.h"
+#include "dsp/PitchEnvelope.h"
 #include "sequencer/StepSequencer.h"
 
 class NeonSynthSound : public juce::SynthesiserSound
@@ -130,6 +131,7 @@ public:
         // v1.14.0 "Feedback": the filter's output back to the pitch, the fold and a tuned
         // delay (Feedback.h). All three at 0 skip the stage: the voice then runs v1.13's code.
         FeedbackSettings feedback;
+        PitchEnvelopeSettings pitchEnv;   // v1.15.0: AMOUNT 0 skips it
     };
 
     /** What the editor's visualisers need to know about this voice. */
