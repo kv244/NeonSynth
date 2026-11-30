@@ -976,6 +976,11 @@ On a fresh instance, choosing program 0 (Glass Bell) from a DAW's program list d
 | 38 | Tuned Comb Pluck | Keys | A click of sawtooth into → DELAY at 95%, TUNE 1: the comb tuned to the note rings on like a plucked string; lower CUTOFF to damp it (v1.14.0). |
 | 39 | Fold Scream | Lead | A square folded hard, → FOLD at 80% and → PITCH at -30%: a lead that screams (v1.14.0). |
 | 40 | Breathing Drone | Pad | A sawtooth through → DELAY at 80%, its comb damped and freed by a slow LFO on the cutoff inside the loop; play chords (v1.14.0). |
+| 41 | Analog Kick | Percussion | A sine whose pitch drops three octaves in 60 ms (the PITCH envelope): an analog drum machine's kick; play C1 to C2 (v1.15.0). |
+| 42 | Laser Zap | FX | A square that starts four octaves up and falls in a quarter second, with a quick ping-pong echo (v1.15.0). |
+| 43 | Dub Chord | Keys | A short filtered chord stab into a synced dotted-1/8 ping-pong echo that darkens each repeat; play chords on the off-beat (v1.15.0). |
+| 44 | Chorused Strings | Pad | Slow sawtooth strings widened by the chorus, after the string machines of the 1970s; hold chords (v1.15.0). |
+| 45 | Pitch-Drop Tom | Percussion | A sine and a little noise falling an octave in 180 ms, with a short echo: a tuned electronic tom; play C2 to C3 (v1.15.0). |
 
 The numbers are the DAW's program numbers. Presets 16 to 23 are new in v1.12.0 and 24 onward in v1.13.0; each release adds its presets after the others, so the earlier ones keep their numbers.
 

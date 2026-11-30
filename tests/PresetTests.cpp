@@ -129,7 +129,7 @@ namespace
         std::printf ("Factory data\n");
         NeonSynthProcessor p;
         const auto& presets = FactoryPresets::all();
-        check (presets.size() == (size_t) PresetManager::numFactoryPresets, "41 factory presets (16 until v1.12.0, then appended)");
+        check (presets.size() == (size_t) PresetManager::numFactoryPresets, "46 factory presets (16 until v1.12.0, then appended)");
 
         std::set<juce::String> names;
         bool categoriesKnown = true, idsKnown = true, valuesInRange = true, patternsValid = true, slidesPlay = true, chopValid = true,
@@ -232,6 +232,8 @@ namespace
             { "FM Brass", { 55, 60, 64 } }, { "Warm Console", { 48, 55, 60, 64 } }, { "Glass Choir", { 48, 55, 60 } },   // v1.13.0
             { "Self-Oscillating Bell", { 72, 76, 79 } }, { "Feedback Growl", { 36 } }, { "Tuned Comb Pluck", { 60 } },   // v1.14.0
             { "Fold Scream", { 60 } }, { "Breathing Drone", { 48, 55, 60 } },
+            { "Analog Kick", { 24 } }, { "Laser Zap", { 72 } }, { "Dub Chord", { 60, 64, 67 } },              // v1.15.0
+            { "Chorused Strings", { 48, 55, 60, 64 } }, { "Pitch-Drop Tom", { 43 } },
         };
         const auto found = notes.find (name);
         return found != notes.end() ? found->second : std::vector<int> {};
@@ -356,7 +358,8 @@ namespace
             const bool sequenced = plainValue (p, "seqOn") > 0.5f;
             const double attack = plainValue (p, "attack"), release = plainValue (p, "release");
             const auto result = renderPreset (p, sequenced ? std::vector<int> {} : notesFor (preset.name), sequenced,
-                                              sequenced ? 4.0 : juce::jmax (2.0, attack + 2.0), release + 4.0);
+                                              sequenced ? 4.0 : juce::jmax (2.0, attack + 2.0),
+                                              juce::jmax (release + 4.0, p.getTailLengthSeconds()));   // v1.15.0: an echo's repeats
             const auto db = [] (float v) { return v > 0.0f ? juce::Decibels::gainToDecibels (v) : -200.0f; };
             std::printf ("        %-16s %-11s %9.1f %12.1f\n", preset.name, preset.category, db (result.peak), db (result.tail));
 
