@@ -568,8 +568,6 @@ namespace
     }
 }
 
-juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter();   // the plugin's factory, NeonSynthProcessor.cpp
-
 namespace
 {
     /** The Standalone on a one-channel device (decision D9): the effects run on a stereo copy, in

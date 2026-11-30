@@ -72,11 +72,11 @@ public:
     /** v1.12.0: while drawing, a double-click clears the drawing back to a sine. */
     void mouseDoubleClick (const juce::MouseEvent&) override;
 
-    static constexpr const char* drawCaption = "Draw one cycle; it plays as its first 32 harmonics";
-    static constexpr const char* needsCustomCaption = "DRAW: switch CUSTOM on to draw a cycle";
+    static constexpr char drawCaption[] = "Draw one cycle; it plays as its first 32 harmonics";
+    static constexpr char needsCustomCaption[] = "DRAW: switch CUSTOM on to draw a cycle";
     // v1.15.0 (Julian's report, 30 Nov 2026): DRAW does nothing on Random, and a chop does nothing at OVERTONE 0.
-    static constexpr const char* randomDrawCaption = "DRAW is for the Oscillator with CUSTOM; here clicks chop";
-    static constexpr const char* overtoneZeroCaption = "OVERTONE is 0%: turn it up to hear the chop";
+    static constexpr char randomDrawCaption[] = "DRAW is for the Oscillator with CUSTOM; here clicks chop";
+    static constexpr char overtoneZeroCaption[] = "OVERTONE is 0%: turn it up to hear the chop";
 
     /** The caption shown on the strip, or nullptr for none (v1.12.0 DRAW's; v1.15.0 Random's and OVERTONE 0's). */
     const char* caption() const noexcept;
