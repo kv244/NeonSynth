@@ -201,10 +201,6 @@ public:
     /** False at MIX 0 (once any fade to 0 has ended): the stage is skipped. */
     bool isActive() const noexcept   { return settings.mix > 0.0f || mixGain.getCurrentValue() > 0.0f; }
 
-    /** The delay the tap is gliding towards, and where it is now, in samples (for the tests). */
-    double getTargetDelaySamples() const noexcept    { return targetDelay; }
-    double getCurrentDelaySamples() const noexcept   { return currentDelay; }
-
     /** In place, on the stereo pair. Audio thread; allocates nothing. */
     void process (float* left, float* right, int numSamples) noexcept
     {
