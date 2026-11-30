@@ -10,6 +10,7 @@
     EditorTestHelpers.h. On Linux it needs an X display (in CI: xvfb-run).
 */
 #include "EditorTestHelpers.h"
+#include "gui/ShapeView.h"
 #include "DesktopWindowSupport.h"
 
 using namespace editortest;
@@ -468,6 +469,35 @@ int main()
 
         shape->mouseDoubleClick (mouse.event (*shape, atHeight (5, 0.5f), {}, false));
         check (processor.getChopDepths() == ChopSettings::defaultDepths, "a double-click goes back to every second step");
+
+        // v1.15.0 (Julian's report): the strip says why a chop changes nothing, and that DRAW does nothing on Random.
+        if (auto* view = dynamic_cast<ShapeView*> (shape))
+        {
+            set (processor, "chopOvertone", 60.0f);   // the clicks above were at OVERTONE 0: start afresh
+            view->refresh();
+            set (processor, "chopOvertone", 0.0f);
+            view->refresh();
+            check (view->caption() == nullptr, "no caption at OVERTONE 0 before a step is edited");
+            mouse.click (*shape, at (3));
+            check (view->caption() == ShapeView::overtoneZeroCaption,
+                   "a chop at OVERTONE 0 says to turn OVERTONE up");
+            set (processor, "chopOvertone", 60.0f);
+            view->refresh();
+            check (view->caption() == nullptr, "raising OVERTONE takes the hint away");
+            mouse.click (*shape, at (3));   // back as it was
+            set (processor, "source", 3.0f);   // Random
+            view->setDrawMode (true);
+            view->refresh();
+            check (view->caption() == ShapeView::randomDrawCaption, "DRAW on Random says it does nothing there and clicks chop");
+            const bool beforeRandom = bit (6);
+            mouse.click (*shape, at (6));
+            check (bit (6) != beforeRandom, "and a click on Random with DRAW on still chops");
+            mouse.click (*shape, at (6));
+            view->setDrawMode (false);
+            set (processor, "source", 0.0f);
+            view->refresh();
+        }
+        else check (false, "the strip is a ShapeView");
     }
     else check (false, "shape view found");
 

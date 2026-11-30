@@ -34,6 +34,7 @@ Each release adds its entry at the top of this section; the full history, fixes 
 - **A pitch envelope** on the ENVELOPE panel's new **PITCH** tab: each note starts **AMOUNT** semitones away (up to 48 either way) and falls back to its pitch over **DECAY**. It makes the drop of a kick drum, a tom or a laser. See [PITCH: a drop at the start of each note](#pitch-a-drop-at-the-start-of-each-note).
 - **Pages:** a third tab, **[FX]** (or **Ctrl+3**). See [Pages: PLAY, FEEDBACK and FX](#pages-play-feedback-and-fx).
 - **Five new factory presets** (programs 41 to 45): Analog Kick, Laser Zap, Dub Chord, Chorused Strings and Pitch-Drop Tom. Three earlier presets were changed on purpose, as asked: **Tubular Bells** (24) now has a soft ping-pong echo, and **Orchestra Hit** (26) and **Swelling Brass Pad** (27) a chorus. See [The factory bank](#the-factory-bank).
+- **The SHAPE strip explains itself:** after you chop a step while OVERTONE is 0%, it says to turn OVERTONE up to hear the chop; with the Random source and DRAW on, it says that DRAW does nothing there and that clicks chop. See [What a click in the strip does](#what-a-click-in-the-strip-does-and-when-you-hear-it), with four examples.
 - **Fixed:** on Windows, choosing a KEY or SCALE from its menu could set it without filling the steps with the scale. Choosing from the menu now always fills them, also when you pick the scale already shown (UNDO puts the old notes back).
 - **Fixed:** with → DELAY on, the tail NeonSynth reports to the DAW now includes the comb's ringing, so an offline render no longer cuts it short. The tail also covers the echo's repeats (see [ECHO](#echo-time-or-sync-feedback-tone-ping-pong-mix)).
 - **Everything else sounds as it did:** with every MIX and AMOUNT at 0, sessions and presets from earlier versions render identically.
@@ -309,6 +310,27 @@ A step drawn part of the way up (v1.13.0) gets that share of the cut: it is mult
 
 Each cut is band-limited like the oscillator's own edges. At high notes with a high COMB the steps become only a few samples long, too short to cut cleanly, so CHOP fades out instead of aliasing: by about two samples per step it has no effect.
 
+### What a click in the strip does, and when you hear it
+
+The SHAPE strip does two jobs: it sets CHOP's steps, and, for a drawn wave, it is where you draw. Which one a click does depends on the source and two switches:
+
+| Source | CUSTOM | DRAW | A click or drag in the strip | Caption on the strip |
+|---|---|---|---|---|
+| Oscillator | off or on | off | Chops steps (click) or draws their depths (drag) | none |
+| Oscillator | off | on | Chops steps, as with DRAW off | "DRAW: switch CUSTOM on to draw a cycle" |
+| Oscillator | on | on | Draws one cycle (see [DRAW: draw one cycle](#draw-draw-one-cycle)) | "Draw one cycle; it plays as its first 32 harmonics" |
+| Random | either | on | Chops steps: DRAW does nothing on Random | "DRAW is for the Oscillator with CUSTOM; here clicks chop" |
+| Random | either | off | Chops steps | none |
+
+Chopping a step marks it, and **OVERTONE** decides what the mark does. At 0%, the initial value, a chopped step plays exactly as before: the strip shades it faintly, the wave in the strip does not change, and you hear nothing new. The first time you chop a step with OVERTONE at 0%, the strip says "OVERTONE is 0%: turn it up to hear the chop" (since v1.15.0); the hint goes when OVERTONE is raised. Turn OVERTONE up and the chopped steps drop out of the wave in the strip and in the sound.
+
+Four examples, each from the initial patch (a Sawtooth, OVERTONE 0%). Its pattern already chops every second step, shaded faintly in the strip; a double-click in the strip brings that pattern back.
+
+1. **Gaps in a saw.** Play a low note and raise OVERTONE to 100%: every second step falls silent, the strip shows the saw in 8 slices with gaps between them, and the tone turns hollow and buzzy, as the gaps add a faster pattern to every cycle. Click step 2 to open it again and hear the pattern change.
+2. **Flip instead of silence.** Raise OVERTONE to 200%: the chopped steps come back at full level, upside down. The level stays the same but the wave has changed shape, so the tone changes again.
+3. **CHOP on Random.** Choose the Random source. Its 16 steps now drift between random levels, and CHOP works on them in the same way: with OVERTONE at 100%, chopped steps are silent whatever level Random gives them, so a sequence of chopped steps becomes a fixed rhythm inside a drifting tone. DRAW, if it is on, does nothing here (the strip says so), as a drawn cycle can only replace the Oscillator's wave.
+4. **Draw depths, then hear them.** With OVERTONE at 100%, drag across the strip from bottom left to top right: each step is chopped a little more than the one before, and every cycle fades out. At OVERTONE 50%, the same drawing only halves the last steps: OVERTONE scales every depth you drew.
+
 ### NOISE
 
 **NOISE** (0–100%) crossfades from the wave to white noise. The crossfade keeps the level steady across the knob: 50% is an even blend, and 100% is noise alone, with no pitch left. The noise follows CHOP, so a chopped step silences the wave but not the noise. Each voice has its own seeded noise, so the same notes render the same audio every time.
@@ -404,7 +426,7 @@ Figure 13. A drawn cycle and what plays (v1.12.0 at 150%). *Actual application c
 
 What plays is the 32-harmonic version of your drawing, not the drawing itself. A smooth shape comes back almost unchanged; a sharp corner comes back rounded, with ripples beside it. The strip shows your line faintly behind the wave that plays, so you can see the difference. Changing the bars, a preset or ZERO PHASE afterwards drops the drawing, since it no longer describes what plays. The drawing is saved with the session.
 
-With DRAW off, or CUSTOM off, clicks in the strip set CHOP's steps as before.
+With DRAW off, or CUSTOM off, or with the Random source (whose wave cannot be replaced by a drawing), clicks in the strip set CHOP's steps as before; the strip's caption says which (see [What a click in the strip does](#what-a-click-in-the-strip-does-and-when-you-hear-it)).
 
 ### Listening exercise: build, break and draw a wave
 

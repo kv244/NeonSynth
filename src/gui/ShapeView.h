@@ -72,6 +72,15 @@ public:
     /** v1.12.0: while drawing, a double-click clears the drawing back to a sine. */
     void mouseDoubleClick (const juce::MouseEvent&) override;
 
+    static constexpr const char* drawCaption = "Draw one cycle; it plays as its first 32 harmonics";
+    static constexpr const char* needsCustomCaption = "DRAW: switch CUSTOM on to draw a cycle";
+    // v1.15.0 (Julian's report, 30 Nov 2026): DRAW does nothing on Random, and a chop does nothing at OVERTONE 0.
+    static constexpr const char* randomDrawCaption = "DRAW is for the Oscillator with CUSTOM; here clicks chop";
+    static constexpr const char* overtoneZeroCaption = "OVERTONE is 0%: turn it up to hear the chop";
+
+    /** The caption shown on the strip, or nullptr for none (v1.12.0 DRAW's; v1.15.0 Random's and OVERTONE 0's). */
+    const char* caption() const noexcept;
+
 private:
     static_assert (CycleAnalysis::numPoints == FourierState::drawingPoints, "a drawing is one analysed cycle");
 
@@ -80,8 +89,6 @@ private:
                                                "OVERTONE sets how far the deepest steps are cut.";
     static constexpr const char* drawTooltip = "Draw one cycle; it plays as its first 32 harmonics. "
                                                "Drag across the strip to draw; double-click for a sine.";
-    static constexpr const char* drawCaption = "Draw one cycle; it plays as its first 32 harmonics";
-    static constexpr const char* needsCustomCaption = "DRAW: switch CUSTOM on to draw a cycle";
 
     /** Points of CUSTOM's wave kept for drawing it; the strip is narrower than this, so the line stays smooth. */
     static constexpr int customWavePoints = 1024;
@@ -139,6 +146,7 @@ private:
     int  lastStep = -1;
     juce::Point<float> downAt;      // v1.13.0: where the press began
     bool drawingDepths = false;     // the press has moved far enough to draw depths
+    bool choppedAtZeroOvertone = false;   // v1.15.0: a step was edited while OVERTONE was 0 (until it is raised)
 
     // v1.12.0: CUSTOM's spectrum and drawing as last read (when getFourierVersion() moved), the
     // wave they play as, and the drawing in progress.
