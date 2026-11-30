@@ -101,11 +101,7 @@ SESSIONS = {
 
 # Factory presets whose sound a release changes on purpose, with the reason; emptied after each
 # release. They are rendered and must be repeatable, but are not compared with the old build.
-PRESETS_CHANGED: dict = {   # v1.15.0, Julian's request of 28 Nov 2026
-    "Tubular Bells": "its echo (a dotted-1/8 ping-pong, ECHO MIX 18%)",
-    "Orchestra Hit": "a chorus (CHORUS MIX 35%)",
-    "Swelling Brass Pad": "a chorus (CHORUS MIX 45%)",
-}
+PRESETS_CHANGED: dict = {}
 HELD = [(48, 0.0, 3.0, 100)]   # a held note for sequenced presets (Transpose plays while it is held)
 
 
