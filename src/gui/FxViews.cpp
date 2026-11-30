@@ -54,7 +54,7 @@ void ChorusView::paint (juce::Graphics& g)
         const int steps = juce::jmax (2, (int) area.getWidth());
         for (int i = 0; i <= steps; ++i)
         {
-            const double t = ChorusView::shownSeconds * i / steps;
+            const double t = (double) ChorusView::shownSeconds * (double) i / (double) steps;
             const double phase = juce::MathConstants<double>::twoPi * rate * t;
             const double swing = side == 0 ? std::sin (phase) : std::cos (phase);
             const juce::Point<float> pt { area.getX() + area.getWidth() * (float) i / (float) steps,

@@ -140,12 +140,12 @@ namespace
     {
         std::printf ("The stage alone\n");
         char what[256];
-        constexpr double rate = 48000.0;
+        constexpr double testRate = 48000.0;
 
         // Active and inactive.
         {
             Chorus c;
-            c.prepare (rate);
+            c.prepare (testRate);
             check (! c.isActive(), "a fresh stage at MIX 0: inactive (the processor skips it)");
             ChorusSettings s;
             s.rateHz = 3.0f;
@@ -180,18 +180,18 @@ namespace
             ChorusSettings s;
             s.depth = 0.0f;
             s.mix = 1.0f;
-            auto c = makeChorus (rate, s);
-            std::vector<float> l ((size_t) (0.3 * rate), 0.0f), r = l;
-            const size_t at = (size_t) (0.2 * rate);   // after the lines have filled and MIX has faded in
+            auto c = makeChorus (testRate, s);
+            std::vector<float> l ((size_t) (0.3 * testRate), 0.0f), r = l;
+            const size_t at = (size_t) (0.2 * testRate);   // after the lines have filled and MIX has faded in
             l[at] = r[at] = 1.0f;
             run (c, s, l, r);
-            const size_t expected = at + (size_t) std::lround (Chorus::centreDelaySeconds * rate);
+            const size_t expected = at + (size_t) std::lround (Chorus::centreDelaySeconds * testRate);
             float other = 0.0f;
             for (size_t i = 0; i < l.size(); ++i)
                 if (i != expected)
                     other = std::max ({ other, std::abs (l[i]), std::abs (r[i]) });
             std::snprintf (what, sizeof (what), "DEPTH 0, MIX 100%%: an impulse comes back %.3f ms later at %.6f (left) and %.6f (right), nothing else (%.1e)",
-                           1000.0 * (double) (expected - at) / rate, (double) l[expected], (double) r[expected], (double) other);
+                           1000.0 * (double) (expected - at) / testRate, (double) l[expected], (double) r[expected], (double) other);
             check (l[expected] == 1.0f && r[expected] == 1.0f && other == 0.0f, what);
         }
 
@@ -199,11 +199,11 @@ namespace
         {
             ChorusSettings s;
             s.mix = 1.0f;
-            auto c = makeChorus (rate, s);
-            const auto primed = (size_t) std::ceil (Chorus::primeSeconds * rate);
-            std::vector<float> l ((size_t) rate / 10), r;
+            auto c = makeChorus (testRate, s);
+            const auto primed = (size_t) std::ceil (Chorus::primeSeconds * testRate);
+            std::vector<float> l ((size_t) testRate / 10), r;
             for (size_t i = 0; i < l.size(); ++i)
-                l[i] = (float) std::sin (twoPi * 300.0 * (double) i / rate);
+                l[i] = (float) std::sin (twoPi * 300.0 * (double) i / testRate);
             r = l;
             const auto dry = l;
             run (c, s, l, r);
@@ -215,12 +215,12 @@ namespace
 
             // Loud sound, then MIX 0 until the stage is skipped, then MIX 100% on silence.
             s.mix = 0.0f;
-            std::vector<float> fadeL ((size_t) rate / 10, 0.9f), fadeR = fadeL;
+            std::vector<float> fadeL ((size_t) testRate / 10, 0.9f), fadeR = fadeL;
             run (c, s, fadeL, fadeR);
             c.setSettings (s);
             check (! c.isActive(), "MIX 0 again: skipped once the fade has ended");
             s.mix = 1.0f;
-            std::vector<float> quietL ((size_t) rate / 5, 0.0f), quietR = quietL;
+            std::vector<float> quietL ((size_t) testRate / 5, 0.0f), quietR = quietL;
             run (c, s, quietL, quietR);
             const bool silent = std::all_of (quietL.begin(), quietL.end(), [] (float v) { return v == 0.0f; })
                              && std::all_of (quietR.begin(), quietR.end(), [] (float v) { return v == 0.0f; });
@@ -235,18 +235,18 @@ namespace
 
         // Level at MIX 100%.
         {
-            constexpr size_t n = (size_t) (4.5 * rate);
-            const size_t from = (size_t) (0.5 * rate);   // after the lines have filled and MIX has faded in: 4 s measured
+            constexpr size_t n = (size_t) (4.5 * testRate);
+            const size_t from = (size_t) (0.5 * testRate);   // after the lines have filled and MIX has faded in: 4 s measured
             struct Signal { const char* name; std::vector<float> x; bool gated; };
             std::vector<Signal> signals;
             for (const double hz : { 110.0, 1000.0, 5000.0, 10000.0 })
             {
                 std::vector<float> x (n);
                 for (size_t i = 0; i < n; ++i)
-                    x[i] = 0.5f * (float) std::sin (twoPi * hz * (double) i / rate);
+                    x[i] = 0.5f * (float) std::sin (twoPi * hz * (double) i / testRate);
                 signals.push_back ({ hz == 110.0 ? "110 Hz" : hz == 1000.0 ? "1 kHz" : hz == 5000.0 ? "5 kHz" : "10 kHz*", x, hz < 6000.0 });
             }
-            signals.push_back ({ "saw chord", sawChord (rate, n), true });
+            signals.push_back ({ "saw chord", sawChord (testRate, n), true });
             signals.push_back ({ "pink noise", pinkNoise (n), true });
             signals.push_back ({ "white noise*", whiteNoise (n), false });
 
@@ -256,7 +256,7 @@ namespace
                 std::printf ("    RATE %.1f Hz, DEPTH %.0f%%:", (double) sweep.rateHz, 100.0 * sweep.depth);
                 for (const auto& sig : signals)
                 {
-                    auto c = makeChorus (rate, sweep);
+                    auto c = makeChorus (testRate, sweep);
                     auto l = sig.x, r = sig.x;
                     run (c, sweep, l, r);
                     const double dryRms = rms (sig.x, from);
@@ -279,16 +279,16 @@ namespace
         // harmonics the correlation is a sum of Bessel J0 terms: it falls to about 0 by DEPTH 25%
         // and then wanders around it; the chord's figures are printed for information.)
         {
-            constexpr size_t n = (size_t) (8.5 * rate);
-            const size_t from = (size_t) (0.5 * rate);   // then 8 s: 8 whole periods at 1 Hz
+            constexpr size_t n = (size_t) (8.5 * testRate);
+            const size_t from = (size_t) (0.5 * testRate);   // then 8 s: 8 whole periods at 1 Hz
             std::vector<float> slow = whiteNoise (n);
             {
-                const float a = (float) (1.0 - std::exp (-twoPi * 50.0 / rate));
+                const float a = (float) (1.0 - std::exp (-twoPi * 50.0 / testRate));
                 float y = 0.0f;
                 for (auto& v : slow)
                     v = (y += a * (v - y)) * 4.0f;
             }
-            const auto chord = sawChord (rate, n);
+            const auto chord = sawChord (testRate, n);
             for (const float mix : { 0.5f, 1.0f })
             {
                 std::vector<double> values;
@@ -296,11 +296,11 @@ namespace
                 for (const float d : { 0.0f, 0.1f, 0.25f, 0.5f, 1.0f })
                 {
                     const ChorusSettings s { 1.0f, d, mix };
-                    auto c = makeChorus (rate, s);
+                    auto c = makeChorus (testRate, s);
                     auto l = slow, r = slow;
                     run (c, s, l, r);
                     values.push_back (correlation (l, r, from));
-                    auto c2 = makeChorus (rate, s);
+                    auto c2 = makeChorus (testRate, s);
                     auto l2 = chord, r2 = chord;
                     run (c2, s, l2, r2);
                     std::printf ("  %.0f%% %.4f (%.3f)", 100.0 * d, values.back(), correlation (l2, r2, from));
@@ -315,7 +315,7 @@ namespace
             }
         }
 
-        // Every rate: finite at the extremes, and the same delay in milliseconds.
+        // Every testRate: finite at the extremes, and the same delay in milliseconds.
         for (const double r : { 44100.0, 48000.0, 96000.0, 192000.0 })
         {
             bool finite = true;

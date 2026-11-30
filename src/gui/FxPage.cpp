@@ -158,7 +158,7 @@ void FxPage::layoutPage()
     place (echoSyncButton,     { 910, 424, 86, 24 });
     place (echoPingPongButton, { 910, 454, 86, 24 });
 
-    const auto row = [this] (std::initializer_list<juce::Slider*> knobs, std::initializer_list<juce::Label*> readouts,
+    const auto row = [] (std::initializer_list<juce::Slider*> knobs, std::initializer_list<juce::Label*> readouts,
                              const int* xs, int width)
     {
         auto k = knobs.begin();
@@ -243,7 +243,7 @@ void FxPage::paintLabels (juce::Graphics& g)
 void FxPage::paint (juce::Graphics& g)
 {
     // The lights: lit while the stage runs (its MIX above 0). The reverb's stays dark until v1.15.1.
-    const auto light = [&g, this] (juce::Rectangle<int> box, bool lit)
+    const auto light = [&g] (juce::Rectangle<int> box, bool lit)
     {
         const auto c = lightCentre (box) - area.getPosition().toFloat();
         if (lit)

@@ -48,6 +48,14 @@ if(NOT MSVC)
     target_compile_options(neonsynth_warning_tweaks INTERFACE -Wno-float-equal)
 endif()
 
+# v1.15.0: with the Visual Studio generator (the Windows CI and release builds), `--parallel`
+# builds several projects at once but each project's files one by one; /MP compiles a project's
+# files in parallel too. Ninja already runs one compiler per file, so this is for the VS
+# generator only. It does not touch the warning flags (/WX stays as set below).
+if(MSVC AND CMAKE_GENERATOR MATCHES "Visual Studio")
+    add_compile_options(/MP)
+endif()
+
 # CI turns this on, so a new warning in the project's own code fails the build. It is off by
 # default so that a newer compiler cannot stop anyone from building a release locally.
 option(NEONSYNTH_WARNINGS_AS_ERRORS "Treat compiler warnings in NeonSynth's own code as errors" OFF)
