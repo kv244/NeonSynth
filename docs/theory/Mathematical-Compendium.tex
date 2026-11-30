@@ -5,7 +5,7 @@
 % The version below must match project(NeonSynth VERSION ...) in CMakeLists.txt; the build script checks it.
 \documentclass[11pt,letterpaper]{article}
 
-\newcommand{\NSVersion}{1.14.0}
+\newcommand{\NSVersion}{1.15.0}
 \newcommand{\NSDate}{30 November 2026}
 
 % ---------------------------------------------------------------- fonts and page
@@ -119,12 +119,12 @@
                   boxrule=0pt, leftrule=3.5pt, arc=0pt, outer arc=0pt,
                   left=10pt, right=8pt, top=3pt, bottom=7pt, toptitle=5pt, bottomtitle=2pt,
                   titlerule=0pt, fonttitle=\sffamily\bfseries\small, title={Scope \& Edition Notes}]
-This compendium presents the core mathematical formulations underlying eleven groups of digital signal processing
+This compendium presents the core mathematical formulations underlying twelve groups of digital signal processing
 techniques in \textbf{NeonSynth v\NSVersion} (released \NSDate), listed below: from band-limited edges, resonant
 filtering and ADAA drive, through granular and sample playback, modulation (v1.9.0), glide and clock arithmetic (v1.11.0)
-and Fourier wavetables (v1.12.0), ring modulation, FM by phase and the Volterra CHARACTER stage (v1.13.0), to the voice's feedback loops (v1.14.0).
-All equations, boundary conditions, and numerical thresholds are aligned with the v\NSVersion{} implementation
-(\code{src/dsp}, \code{src/state}, \code{src/plugin}). This seventh edition adds Section~11, on feedback.
+and Fourier wavetables (v1.12.0), ring modulation, FM and CHARACTER (v1.13.0) and feedback (v1.14.0), to the echo, the chorus
+and the pitch envelope (v1.15.0). All equations, boundary conditions, and numerical thresholds are aligned with the v\NSVersion{}
+implementation (\code{src/dsp}, \code{src/state}, \code{src/plugin}). This eighth edition adds Section~12.
 \end{tcolorbox}
 
 \vspace{0.04in}
@@ -135,8 +135,8 @@ All equations, boundary conditions, and numerical thresholds are aligned with th
 
 \noindent
 \begingroup
-% Tighter rules so all eleven sections fit on the title page.
-\setlength{\aboverulesep}{0.15ex}\setlength{\belowrulesep}{0.35ex}\renewcommand{\arraystretch}{1.0}
+% Tighter rules so all twelve sections fit on the title page.
+\setlength{\aboverulesep}{0.1ex}\setlength{\belowrulesep}{0.2ex}\renewcommand{\arraystretch}{0.94}
 \begin{tabular*}{\textwidth}{@{}p{0.45in}@{}p{5.85in}@{\extracolsep{\fill}}r@{}}
 \contentsrow{1}{Band-Limited Edge Correction (BLEP \& BLAMP)}
   {Phase accumulation, waveform latching, cubic B-spline residuals, and treble compensation}{sec:blep}
@@ -160,6 +160,8 @@ All equations, boundary conditions, and numerical thresholds are aligned with th
   {Product to sum, Jacobi--Anger sidebands, CHOP depths, odd Volterra terms, oversampling, latency}{sec:side}
 \contentsrow{11}{Feedback: the One-Sample Loop, Self-FM and the Tuned Comb}
   {The tanh bound, the period-2 mode and the two-tap mean, comb poles of both signs, decay, tuning}{sec:fb}
+\contentsrow{12}{Space: the Echo, the Chorus and the Pitch Envelope}
+  {The echo as a long comb, decay per repeat, the $-120$\,dB tail, Doppler $1 - d'(t)$, the drop's error}{sec:space}
 \end{tabular*}
 \endgroup
 
@@ -945,6 +947,97 @@ over 65 cases (MIDI 36--96, $T = 1, 2, \tfrac12$, $a_D = \pm0.95$).
 \begin{callout}{Defaults Leave the Arithmetic Untouched}
 With $a_P = a_F = a_D = 0$ (not gliding) the voice runs v1.13's loop, compiled without the stage; TUNE moved at amounts 0 renders bit for bit
 as the defaults on every source.
+\end{callout}
+
+% ================================================================ 12
+\newpage
+\section{Space: the Echo, the Chorus and the Pitch Envelope}\label{sec:space}
+
+Version 1.15.0 (\code{Chorus.h}, \code{Echo.h}, \code{PitchEnvelope.h}, \code{NeonSynthVoice.h}) adds two stages on the summed voices,
+after CHARACTER and the tremolo and before GAIN and the soft clipper, the chorus and then the echo, each skipped while its MIX is 0
+(the processor then runs v1.14's output stage), and a pitch envelope in every voice. Both effects read their delay lines at a
+fractional point with the Catmull--Rom cubic of eq.~\eqref{eq:horner}, whose gain is at most 1 at every frequency and fraction.
+
+\subsection{The Echo as a Feedback Comb}
+
+Let $g \in [0, 0.95]$ be FEEDBACK, $T$ the time (a division at the tempo or TIME), $D = T\Fs$ samples, and
+$L(z) = (1-a)/(1 - a z^{-1})$ with $a = e^{-2\pi f_T/\Fs}$ the TONE low-pass. Each side's loop is
+\begin{equation}\label{eq:echoloop}
+  \ell[n] = x[n] + g\,w[n], \qquad w[n] = c\bigl(L * \ell\,[\,n - D + \delta\,]\bigr), \qquad y[n] = x[n] + M_e\,w[n], \qquad \delta = \frac{a}{1-a},
+\end{equation}
+with $c$ the soft clip below and $M_e$ ECHO MIX. Below the clip's knee, and with $L = 1$, it is the feedback comb of eq.~\eqref{eq:comb}
+with $\tau = D$:
+\begin{equation}\label{eq:echocomb}
+  \frac{W(z)}{X(z)} = \frac{z^{-D}}{1 - g\,z^{-D}}, \qquad w[n] = \sum_{m\ge1} g^{\,m-1}\,x[n - mD], \qquad z_k = g^{1/D}e^{\,j2\pi k/D},
+\end{equation}
+poles as in eq.~\eqref{eq:combpoles}, but with peaks $1/T$ apart (2.7\,Hz at 375\,ms): heard as repeats, not as a pitch. The low-pass's phase
+is $-\arctan\bigl(a\sin\omega/(1 - a\cos\omega)\bigr)$, whose slope at $\omega = 0$ gives its group delay $a/(1-a)$ samples; reading $\delta$
+samples sooner makes the loop's low-frequency delay exactly $D$, so the repeats' first moments lie on $kD$ (measured: within $0.00000$
+samples at 44.1--192\,kHz). Repeat $m$ at frequency $\omega$ has the gain $g^{\,m-1}\lvert L(e^{j\omega})\rvert^m$, with
+$\lvert L\rvert^2 = (1-a)^2/(1 - 2a\cos\omega + a^2)$. With PING-PONG the left line takes the mean of the inputs and the right line's
+repeats, the right line the left's: $\ell_L = \tfrac12(x_L + x_R) + g\,w_R$, $\ell_R = g\,w_L$, so the repeats alternate L, R, L\ldots
+
+\textbf{The soft clip.} Linear to $\tfrac12$ ($-6$\,dBFS), then with $u = \min(2\lvert x\rvert - 1,\ 3)$
+\begin{equation}\label{eq:echoclip}
+  c(x) = \operatorname{sign}(x)\Bigl[\tfrac12 + \tfrac12\,\frac{u\,(27 + u^2)}{27 + 9u^2}\Bigr], \qquad \lvert c(x)\rvert \le \min(\lvert x\rvert, 1),\quad 0 \le c'(x) \le 1,
+\end{equation}
+the output clipper's curve with knee $\tfrac12$ and ceiling 1, reached with zero slope at $\lvert x\rvert = 2$.
+
+\subsection{Decay per Repeat and the $-120$\,dB Tail}
+
+Every element of the loop is non-expansive: $\lvert L\rvert \le 1$, the cubic's gain $\le 1$, and $c$ by eq.~\eqref{eq:echoclip}. Each pass is
+therefore at least $-20\log_{10} g$\,dB quieter than the last, $0.45$\,dB at $g = 0.95$ and $9.1$\,dB at the default $0.35$, and the
+repeats are $60$\,dB down after $\ln 1000/(-\ln g)$ of them ($134.7$ and $6.6$). After the input stops no repeat exceeds the ceiling 1,
+so the wet signal is under $10^{-6}$ after at most $\ln 10^{-6}/\ln g$ more. \code{Echo::tailSeconds} reports, with $T$ at 40\,BPM while
+SYNC is on,
+\begin{equation}\label{eq:echotail}
+  T_{\mathrm{tail}} = \Bigl(3 + \Bigl\lceil \frac{\ln 10^{-6}}{\ln g} \Bigr\rceil\Bigr)\,T, \qquad g = 0.95:\ (3 + 270)\,T = 819\,\mathrm{s\ at\ } T = 3\,\mathrm{s},
+\end{equation}
+the first repeat and two for the glide and rounding included; the host is told it while ECHO MIX $> 0$. Measured at $g = 0.95$, $T = 50$\,ms:
+under $-120$\,dBFS after 13.30\,s against $T_{\mathrm{tail}} = 13.65$\,s.
+
+\textbf{The glide.} When $T$ changes the delay follows
+$d[n+1] = d[n] + \clamp\bigl((D - d[n])(1 - e^{-1/(0.05\,\Fs)}),\ -1,\ 1\bigr)$, so the line is read at a speed $1 - \Delta d \in [0, 2]$:
+by eq.~\eqref{eq:doppler} below, the repeats in flight bend by at most an octave up and never run backwards.
+
+\subsection{The Chorus: a Time-Varying Delay}
+
+A delay $d(t)$ that moves turns $x(t) = e^{\,j2\pi f t}$ into $y(t) = x(t - d(t)) = e^{\,j2\pi f (t - d(t))}$, whose instantaneous frequency is
+\begin{equation}\label{eq:doppler}
+  f_{\mathrm{out}}(t) = \frac{1}{2\pi}\frac{d}{dt}\Bigl[2\pi f\bigl(t - d(t)\bigr)\Bigr] = f\,\bigl(1 - d'(t)\bigr),
+\end{equation}
+the same ratio for every partial. The chorus reads its two copies at
+\begin{equation}\label{eq:chorusdelay}
+  d_L(t) = d_0 + W\sin\theta(t), \quad d_R(t) = d_0 + W\cos\theta(t), \quad \theta = 2\pi R\,t, \quad d_0 = 15\,\mathrm{ms},\ W = \mathrm{DEPTH}\times 10\,\mathrm{ms},
+\end{equation}
+so $\lvert d'\rvert \le 2\pi R W$: a ratio of $1 \pm 0.0188$ at the defaults ($R = 0.6$\,Hz, DEPTH $50\%$) and $1 \pm 0.314$ at 5\,Hz and $100\%$.
+The two deviations are in quadrature too, so the sides never carry the same copy. $(\cos\theta, \sin\theta)$ is a unit phasor rotated by
+$\varphi = 2\pi R/\Fs$ each sample and renormalised once per block. Each side's output is the linear crossfade
+\begin{equation}\label{eq:chorusmix}
+  y = (1 - M_c)\,x + M_c\,x_d, \qquad d \text{ frozen: } \lvert H\rvert^2 = (1-M_c)^2 + M_c^2 + 2M_c(1-M_c)\cos\omega d \in \bigl[(1 - 2M_c)^2,\ 1\bigr],
+\end{equation}
+never above the louder input; for a broadband input the comb averages to $(1-M_c)^2 + M_c^2$, $-3.01$\,dB at $M_c = \tfrac12$, while an
+equal-power fade ($\cos$, $\sin$ of $\tfrac{\pi}{2}M_c$) would reach $\sqrt2$, $+3.01$\,dB, at the comb's peaks.
+
+\subsection{The Pitch Envelope and its Interpolation Error}
+
+Each note's offset in semitones, applied as $2^{p/12}$ to the voice's pitch ratio (so the four sources, the ring and FM carrier with TRACK on, and the comb follow), is
+\begin{equation}\label{eq:pitchenv}
+  p(t) = A\,e^{-t/\tau_p}, \qquad \tau_p = \frac{\mathrm{DECAY}}{\ln 1000}, \qquad A = \mathrm{AMOUNT} \in [-48, 48],\ \mathrm{DECAY} \in [1\,\mathrm{ms}, 5\,\mathrm{s}],
+\end{equation}
+$60$\,dB down at DECAY. It is exact at every $N = 8$ samples, $p_j = A k^j$ with $k = e^{-N/(\tau_p\Fs)}$ (in double), and linear in semitones
+between: the ratio is multiplied each sample by $2^{(p_{j+1} - p_j)/(12N)}$. For linear interpolation over $h = N/\Fs$ seconds the error is at most
+$\tfrac{h^2}{8}\max\lvert p''\rvert$, and $\lvert p''\rvert = \lvert p\rvert/\tau_p^2$ is largest at $t = 0$:
+\begin{equation}\label{eq:pitchenverr}
+  \bigl\lvert p(t) - \hat p(t)\bigr\rvert \le \frac{N^2\,\lvert A\rvert}{8\,\Fs^2\,\tau_p^2} = \frac{8\,\lvert A\rvert\,(\ln 1000)^2}{\Fs^2\,\mathrm{DECAY}^2}\ \text{semitones},
+\end{equation}
+$p$ being convex, the chord lies on one side of it. At $\lvert A\rvert = 48$ and 44.1\,kHz: $0.094$ cent at 100\,ms and $9.4$ cents at 10\,ms
+(measured $0.093$ and $8.85$); $0.50$ cent at 10\,ms and 192\,kHz (measured $0.49$). It ends on exactly 1 once $\lvert p\rvert < 10^{-4}$,
+at $t = \mathrm{DECAY}\,\ln(\lvert A\rvert/10^{-4})/\ln 1000$, and restarts with every note but a legato step or a slide.
+
+\begin{callout}{Defaults Leave the Arithmetic Untouched}
+With CHORUS MIX and ECHO MIX at 0 neither stage is called and the output stage is v1.14's; with AMOUNT at 0 the envelope never starts and the
+voice runs v1.14's code. Moving the other controls at those settings renders bit for bit as the defaults.
 \end{callout}
 
 \end{document}
