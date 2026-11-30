@@ -2750,3 +2750,54 @@ For a feature: define behavior and neutral setting; isolate the DSP; test spectr
 ### 23.4 The learning loop
 
 Predict a result, listen under controlled conditions, inspect the appropriate display, explain the relationship, locate the responsible state and algorithm, and verify with repeatable tests. The manual supplies experiments; the source and tests connect them to mathematics and engineering decisions. This loop, rather than any individual synthesis trick, is the most transferable lesson of the instrument.
+
+### 23.5 Modern C++ and JUCE idioms in the source
+
+NeonSynth builds as C++20, but the language features that carry its design are older: C++17 constants and initializers, C++11 atomics and lambdas, and a habit of making real-time guarantees visible to the compiler. The sources use no feature that only C++20 has; the tests use one, `std::bit_cast`, to compare floats bit for bit. This section lists the idioms a reader meets in the files this book cites, why each is there, and where to find it. It covers the files named under "Repository reading", not every file in the project.
+
+#### Language features
+
+| Feature | Where it appears | What it buys |
+|---|---|---|
+| `inline constexpr` variables and `static constexpr` members (C++17) | CHARACTER's names and count (`Volterra.h`); the ring and FM ranges (`RingFm.h`); the feedback routes' ranges and times (`Feedback.h`) | A constant is defined once, can be used in other constants, and costs nothing at run time. |
+| `static_assert` on `std::atomic<T>::is_always_lock_free` (C++17) | CHOP's packed depths in the processor | The build fails if the atomic would take a lock; the audio thread reads it without waiting. |
+| `if` with an initializer (C++17) | Reading the host's playhead (tempo, signature, position); finding the MIDI log's path | The name exists only inside the check that uses it. |
+| `std::optional` and `std::nullopt` (C++17) | The drawn cycle (§2.9) | "No drawing" is a value, not a flag that must be kept in step with another field. |
+| Immediately invoked lambda | The tables of the 3× filters around CHARACTER (§14.3) | A table is built once, thread-safely, by an expression, and can be `const`. |
+| Perfect forwarding with a deduced return type | `NeonSynthProcessor::withCurrentSample`, which runs a callback on the current sample | One generic interface over the lock-free sample slot, with no virtual call. |
+| `alignas` and fixed-size `std::array` | The Volterra kernels, histories and filter tables | SIMD-aligned storage with no heap allocation. |
+| `noexcept` and `override` | Almost every audio-thread function | The promise is stated; the compiler may optimise on it, and a changed base signature is an error. |
+| Default member initializers and brace-initialized settings structs | The settings the processor hands each voice once per block (`NeonSynthVoice::Params`, with its `RingFmSettings` and `FeedbackSettings`) | A block's settings are copied as plain values, with no setters to call out of order. |
+
+#### Patterns the language makes possible
+
+**Template parameters as switches.** The voice's per-sample loop, `renderSamples<steady, feedback>`, is compiled four times: with the pitch steady or gliding, and with the feedback stage (Chapter 13) on or off. Which version runs is decided once per block, so the common case, a steady note with no feedback, carries no arithmetic for the rare ones (what is left is one test of a flag per sample where the source is read). The sources' sample functions use the same device for pitch modulation, phase modulation and a scaled fold.
+
+**State packed into one atomic word.** CHOP's sixteen four-bit depths fit one 64-bit integer. A step edit from the editor goes through the processor, which changes that one step with a compare-and-exchange loop; the audio thread reads the whole pattern in one load: no lock and no torn pattern.
+
+**A history stored twice.** The Volterra stage keeps each history newest first and twice over, so the latest 64 values are always contiguous, with no wrap-around inside the multiply-add loop.
+
+```text
+the write position moves backwards (a power-of-two mask)
+store the new value at pos and at pos + N
+the newest N values are now one contiguous run starting at pos
+```
+
+**A fixed order of floating-point sums.** The dot products add eight interleaved partial sums, then combine them in a fixed order. The result is the same on every machine and compiler, and the compiler can still turn the loop into SIMD. Floating-point addition is not associative, so a free order would give different bits.
+
+**Tables built early.** A function-local static is initialised once and thread-safely, but the first caller pays. The Volterra stage calls its table function in `prepare`, on the message thread, so the first audio block never builds one. Where the result must match across platforms, the code computes sin (πx) and the Bessel function I0 of the Kaiser window itself instead of calling the maths library (as `Sculpt.h` does for its sine).
+
+**A buffer sized once.** The feedback stage's delay line (§13.5) is allocated in `prepare` for the longest delay it can need at that sample rate and rounded up to a power of two, so the audio thread only masks an index and never allocates, whatever the note or TUNE.
+
+#### JUCE patterns
+
+- **Parameters.** The processor owns an `AudioProcessorValueTreeState`. A `Parameters` class creates the layout and keeps typed pointers into it, so the audio thread reads a control as `parameters.cutoff->get()` with no lookup by name. Member order matters, because the pointers are taken after the tree exists, and the source says so where the members are declared.
+- **State.** `getStateInformation` and `setStateInformation` only delegate to `SessionState`, which also saves what the host does not see as parameters: the sequencer pattern, CHOP's depths, the harmonics and the drawing, the sample, and the editor's view settings (the page shown, SCANLINES). New parameters are added last, so older sessions load unchanged.
+- **Voices.** Each voice implements `startNote`, `stopNote` and `renderNextBlock`. A `juce::Synthesiser` subclass, `PlayingSynthesiser`, overrides the note handling for LEGATO and the sequencer's slides; voice stealing (§1.5) is `juce::Synthesiser`'s own policy. A minimum rendering subdivision of one sample makes every note start on its exact sample instead of up to 31 samples early.
+- **Smoothing.** `SmoothedValue` glides a control over 2 to 20 ms (the level over 2 ms; a pitch bend over 5 ms; the filter's switch, CHOP's OVERTONE, the ring MIX and INDEX and the feedback amounts over 10 ms; GAIN and the other controls over 20 ms), so automating it never produces a zipper noise or a click.
+- **Crossing threads.** Display data (voice levels, notes, grain positions) is written with relaxed atomic stores once per block and read by the editor's timer; a block's fields may come from neighbouring blocks, which a display tolerates. The scope uses an `AbstractFifo`. The reported latency is checked by a 10 Hz timer on the message thread, because a host may automate MIX from its audio thread and a VST3 latency change must not be announced there.
+- **Telling the host.** A change that is not a parameter, such as a step edit, is announced with `updateHostDisplay` and a non-parameter state flag, so the project is marked as modified.
+- **Housekeeping.** `ScopedNoDenormals` in `processBlock`; `jlimit`, `jmin` and `jmax` for clamping; `MathConstants` for π; and `JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR` on the processor.
+- **Build.** CMake fetches JUCE 9.0.0 pinned to its release's commit, unless `JUCE_DIR` names a copy (§23.3); precompiled headers, and on Linux the mold or lld linker, shorten rebuilds.
+
+**Repository reading:** [`src/dsp/Volterra.h`](https://github.com/kv244/NeonSynth/blob/v1.14.0/src/dsp/Volterra.h), [`src/dsp/RingFm.h`](https://github.com/kv244/NeonSynth/blob/v1.14.0/src/dsp/RingFm.h), [`src/dsp/Feedback.h`](https://github.com/kv244/NeonSynth/blob/v1.14.0/src/dsp/Feedback.h), [`src/plugin/NeonSynthProcessor.h`](https://github.com/kv244/NeonSynth/blob/v1.14.0/src/plugin/NeonSynthProcessor.h), [`src/plugin/NeonSynthProcessor.cpp`](https://github.com/kv244/NeonSynth/blob/v1.14.0/src/plugin/NeonSynthProcessor.cpp), [`src/plugin/NeonSynthVoice.h`](https://github.com/kv244/NeonSynth/blob/v1.14.0/src/plugin/NeonSynthVoice.h), [`src/plugin/NeonSynthVoice.cpp`](https://github.com/kv244/NeonSynth/blob/v1.14.0/src/plugin/NeonSynthVoice.cpp), [`src/plugin/PlayingSynthesiser.h`](https://github.com/kv244/NeonSynth/blob/v1.14.0/src/plugin/PlayingSynthesiser.h), [`src/state/SessionState.cpp`](https://github.com/kv244/NeonSynth/blob/v1.14.0/src/state/SessionState.cpp).
