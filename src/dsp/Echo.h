@@ -4,21 +4,75 @@
 
 #pragma once
 #include <juce_audio_basics/juce_audio_basics.h>
+#include <algorithm>
 #include <array>
+#include <cmath>
+#include <vector>
 
 /**
     @file Echo.h
 
     v1.15.0 "Space": the echo (a stereo delay), after the chorus on the summed voices.
 
-    TIME in ms (SYNC off) or one of nine divisions of the tempo (SYNC on); FEEDBACK up to 95%
-    through a TONE low-pass and a soft clipper in the loop, so each repeat is darker and any
-    setting dies away; PING-PONG sends each repeat to the other side. The delay line is
-    allocated in prepare() for the longest echo (a 1/2 note at 40 BPM, 3 s); TIME glides when
-    the tempo or the knob moves. MIX 0 skips the stage: the processor does not call process()
-    while isActive() is false.
+    The time. With SYNC on, one of nine divisions of the tempo: divisionBeats[division] x 60 /
+    bpm seconds, bpm being the host's tempo or, without one, the Sequencer Tempo parameter (as
+    the LFO's). With SYNC off, TIME in ms (1..2000). The tempo is held to minBpm and above, so
+    no echo is longer than maxDelaySeconds (a 1/2 note at 40 BPM, 3 s).
 
-    (P0 interface; agent F fills in the DSP.)
+    The loop, on each side:
+
+        in --(+)--> [ delay line ] --> Hermite tap --> TONE low-pass --> soft clip --> wet
+              ^                                                                      |
+              +---------------------------- x FEEDBACK <----------------------------+
+
+        out = in + MIX x wet
+
+    So the dry signal passes at its own level whatever MIX is (a session that turns the echo
+    on and back off renders the dry sound exactly), and MIX 100% plays the repeats at the
+    level they have in the loop. Each pass goes through the TONE low-pass once more, so each
+    repeat is darker than the last, as on a tape or bucket-brigade echo. The soft clipper
+    (linear to clipKnee, then bending towards clipCeiling, never above it) bounds the repeats
+    whatever the input and the settings. Its slope is never above 1, and nor is the gain of
+    the low-pass or of the Hermite tap at any frequency, so with FEEDBACK at most 95% every
+    pass is at least 0.45 dB quieter than the one before: any setting dies away.
+
+    PING-PONG: the two sides are summed to mono (their mean) into the left line, the left
+    line's repeats feed the right line and the right line's feed the left. The first repeat is
+    on the left, the second on the right, and so on: L, R, L... Turning PING-PONG on or off
+    crossfades the routing over smoothingSeconds, so the switch does not click.
+
+    The delay line, one per side, is allocated in prepare() for maxDelaySeconds plus the Hermite
+    tap's margin at the session's rate (4.6 MB for the pair at 192 kHz). It is read with one
+    4-point, third-order Hermite (Catmull-Rom) tap, as Feedback.h's comb: flat in level at
+    every fractional position and continuous in its slope as the read point moves. The tap
+    reads delaySamples - the low-pass's group delay at low frequencies, a / (1 - a) samples
+    for the one-pole y += (1 - a)(x - y): so the repeats land at whole multiples of the time
+    asked even at 192 kHz, where TONE 20 kHz alone would add a sample a pass.
+
+    TIME glides. When the tempo or the knob moves, the delay follows its new length through a
+    one-pole glide with a time constant of glideSeconds (50 ms), and never faster than
+    maxGlideRate samples per sample: the read point then moves between standing still and
+    twice the normal speed, a short pitch bend of at most an octave up (the delay getting
+    shorter) and never backwards, as a tape echo whose heads move. A small change settles in
+    about 150 ms; a large one is limited by the rate (from 2 s to 100 ms takes 1.9 s).
+    FEEDBACK, TONE and MIX glide over smoothingSeconds (20 ms), so turning them never
+    zippers.
+
+    The tail. With no input, each repeat is at most FEEDBACK times the one before and none is
+    above clipCeiling, so the wet signal is under silenceLevel (-120 dBFS) after
+    ln (silenceLevel / clipCeiling) / ln (FEEDBACK) further repeats: tailSeconds() gives that
+    time for the settings (with SYNC on, at minBpm, the slowest tempo, so it holds at any).
+    At FEEDBACK 95% that is 270 repeats (273 with the first and tailMarginRepeats), 102 s at
+    375 ms and 819 s at 3 s: maxTailSeconds is the longest, and the host is told tailSeconds()
+    for the current settings (NeonSynthProcessor::getTailLengthSeconds()).
+
+    MIX 0 skips the stage: the processor does not call process() while isActive() is false.
+    Turning MIX to 0 fades the wet signal out over smoothingSeconds; isActive() stays true
+    until the fade has ended. The lines then hold what was in them; the next process() after
+    MIX rises again clears the part that was written (the old repeats do not come back) and
+    starts every glide at its target. reset() clears the lines.
+
+    Nothing here allocates or locks on the audio thread.
 */
 struct EchoSettings
 {
@@ -39,28 +93,250 @@ public:
     static constexpr std::array<double, 9> divisionBeats { 2.0, 1.5, 1.0, 2.0 / 3.0, 0.75, 0.5, 1.0 / 3.0, 0.375, 0.25 };
     static constexpr double minBpm = 40.0;                                    // the sequencer's slowest tempo
     static constexpr double maxDelaySeconds = 2.0 * 60.0 / minBpm;           // a 1/2 note at 40 BPM: 3 s
-    static constexpr double maxTailSeconds = 10.0;                            // what the host is told (D8)
     static constexpr float  minTimeMs = 1.0f, maxTimeMs = 2000.0f;
     static constexpr float  maxFeedback = 0.95f;
     static constexpr float  minToneHz = 500.0f, maxToneHz = 20000.0f;
 
-    void prepare (double newSampleRate) noexcept   { sampleRate = newSampleRate; reset(); }
-    void reset() noexcept                          {}
+    /** The loop's soft clipper: linear up to the knee (-6 dBFS), then bending towards the ceiling (0 dBFS). */
+    static constexpr float clipKnee = 0.5f;
+    static constexpr float clipCeiling = 1.0f;
+
+    /** The tail ends when the repeats are under this level: -120 dBFS. */
+    static constexpr double silenceLevel = 1.0e-6;
+
+    /** Repeats counted on top of the computed ones in tailSeconds(), a margin for the glide and rounding. */
+    static constexpr int tailMarginRepeats = 2;
+
+    /**
+        The longest tail, what tailSeconds() gives at the longest echo (3 s) and FEEDBACK 95%:
+        (ceil (ln 1e-6 / ln 0.95) + 1 + tailMarginRepeats) x 3 s = (270 + 1 + 2) x 3 = 819 s.
+        EchoTests checks that it is tailSeconds() of those settings, and no less than any other.
+    */
+    static constexpr double maxTailSeconds = 819.0;
+
+    /** TIME's glide: the one-pole's time constant, and the fastest the delay may change (samples per sample). */
+    static constexpr double glideSeconds = 0.05;
+    static constexpr double maxGlideRate = 1.0;
+
+    /** FEEDBACK, TONE, MIX and the PING-PONG routing glide this long. */
+    static constexpr double smoothingSeconds = 0.02;
+
+    /** The shortest delay the tap reads, in samples: it reads one sample either side, all of them already written. */
+    static constexpr double minDelaySamples = 3.0;
+
+    /** The line's samples beyond the longest delay, for the Hermite tap's reach. */
+    static constexpr int guardSamples = 4;
+
+    /** The tempo the host may give is held to this range. */
+    static constexpr double maxBpm = 999.0;
+
+    /** The echo's time in seconds for these settings at this tempo (bpm held to minBpm..maxBpm). */
+    static double delaySeconds (const EchoSettings& s, double bpm) noexcept
+    {
+        if (s.sync)
+        {
+            const auto index = (size_t) juce::jlimit (0, (int) divisionBeats.size() - 1, s.division);
+            return divisionBeats[index] * 60.0 / juce::jlimit (minBpm, maxBpm, bpm);
+        }
+        return (double) juce::jlimit (minTimeMs, maxTimeMs, s.timeMs) * 0.001;
+    }
+
+    /**
+        How long the repeats take to fall under silenceLevel after the input stops, for these
+        settings (MIX aside), with SYNC on at the slowest tempo: one repeat for the first,
+        then as many as FEEDBACK needs from clipCeiling, plus tailMarginRepeats.
+    */
+    static double tailSeconds (const EchoSettings& s) noexcept
+    {
+        const double seconds = delaySeconds (s, minBpm);
+        const double feedback = juce::jlimit (0.0, (double) maxFeedback, (double) s.feedback);
+        double repeats = 1.0 + tailMarginRepeats;
+        if (feedback > silenceLevel)
+            repeats += std::ceil (std::log (silenceLevel / clipCeiling) / std::log (feedback));
+        return repeats * seconds;
+    }
+
+    /** Allocates the lines for maxDelaySeconds at this rate. Not on the audio thread. */
+    void prepare (double newSampleRate)
+    {
+        sampleRate = newSampleRate;
+        maxDelay = maxDelaySeconds * sampleRate;
+        const auto length = (size_t) std::ceil (maxDelay) + (size_t) guardSamples;
+        for (auto& line : lines)
+            line.assign (length, 0.0f);
+        const double smoothing = smoothingSeconds;
+        mixGain.reset (sampleRate, smoothing);
+        feedbackGain.reset (sampleRate, smoothing);
+        toneHz.reset (sampleRate, smoothing);
+        pingPongAmount.reset (sampleRate, smoothing);
+        glideCoefficient = 1.0 - std::exp (-1.0 / (glideSeconds * sampleRate));
+        setSettings (settings, tempo);
+        reset();
+    }
+
+    /** Clears the lines and the filters; the next process() starts every glide at its target. */
+    void reset() noexcept
+    {
+        for (auto& line : lines)
+            std::fill (line.begin(), line.end(), 0.0f);
+        for (auto& side : sides)
+            side = {};
+        writeIndex = 0;
+        written = 0;
+        fresh = true;
+    }
 
     /** bpm: the host's tempo, or the Sequencer Tempo parameter without one (as the LFO). */
-    void setSettings (const EchoSettings& s, double bpm) noexcept   { settings = s; tempo = bpm; }
+    void setSettings (const EchoSettings& s, double bpm) noexcept
+    {
+        settings = s;
+        tempo = bpm;
+        targetDelay = juce::jlimit (minDelaySamples, maxDelay, delaySeconds (s, bpm) * sampleRate);
+        mixGain.setTargetValue (juce::jlimit (0.0f, 1.0f, s.mix));
+        feedbackGain.setTargetValue (juce::jlimit (0.0f, maxFeedback, s.feedback));
+        toneHz.setTargetValue (juce::jlimit (minToneHz, maxToneHz, s.toneHz));
+        pingPongAmount.setTargetValue (s.pingPong ? 1.0f : 0.0f);
+    }
 
     /** False at MIX 0 (once any fade to 0 has ended): the stage is skipped. */
-    bool isActive() const noexcept   { return settings.mix > 0.0f; }
+    bool isActive() const noexcept   { return settings.mix > 0.0f || mixGain.getCurrentValue() > 0.0f; }
 
     /** In place, on the stereo pair. Audio thread; allocates nothing. */
     void process (float* left, float* right, int numSamples) noexcept
     {
-        juce::ignoreUnused (left, right, numSamples);
+        if (lines[0].empty())
+            return;   // not prepared
+        if (fresh)
+            start();
+
+        const int length = (int) lines[0].size();
+        float* const lineL = lines[0].data();
+        float* const lineR = lines[1].data();
+        auto& sideL = sides[0];
+        auto& sideR = sides[1];
+
+        for (int n = 0; n < numSamples; ++n)
+        {
+            if (toneHz.isSmoothing())
+                updateTone (toneHz.getNextValue());
+            const float mix = mixGain.getNextValue();
+            const float feedback = feedbackGain.getNextValue();
+            const float pingPong = pingPongAmount.getNextValue();
+
+            const double step = juce::jlimit (-maxGlideRate, maxGlideRate, (targetDelay - currentDelay) * glideCoefficient);
+            currentDelay += step;
+            const double tapDelay = juce::jmax (minDelaySamples, currentDelay - toneDelay);
+            const int whole = (int) tapDelay;
+            const float t = 1.0f - (float) (tapDelay - (double) whole);
+            int base = writeIndex - whole - 1;
+            if (base < 0)
+                base += length;
+
+            const float wetL = shape (sideL, readHermite (lineL, length, base, t));
+            const float wetR = shape (sideR, readHermite (lineR, length, base, t));
+
+            const float inL = left[n], inR = right[n];
+            const float mono = 0.5f * (inL + inR);
+            const float straight = 1.0f - pingPong;
+            lineL[writeIndex] = straight * (inL + feedback * wetL) + pingPong * (mono + feedback * wetR);
+            lineR[writeIndex] = straight * (inR + feedback * wetR) + pingPong * (feedback * wetL);
+            if (++writeIndex == length)
+                writeIndex = 0;
+
+            left[n]  = inL + mix * wetL;
+            right[n] = inR + mix * wetR;
+        }
+        written = juce::jmin (written + numSamples, length);
+
+        if (settings.mix <= 0.0f && mixGain.getCurrentValue() <= 0.0f)
+            fresh = true;   // faded out: the stage is skipped from here, and the lines are cleared when it comes back
     }
 
 private:
+    struct Side
+    {
+        float lowpass = 0.0f;
+    };
+
+    /** The first process() after reset() or after a fade to 0: clears what was written and puts every glide at its target. */
+    void start() noexcept
+    {
+        const int length = (int) lines[0].size();
+        for (auto& line : lines)
+            for (int i = 1; i <= written; ++i)
+                line[(size_t) ((writeIndex - i + length) % length)] = 0.0f;
+        for (auto& side : sides)
+            side = {};
+        written = 0;
+        currentDelay = targetDelay;
+        mixGain.setCurrentAndTargetValue (mixGain.getTargetValue());
+        feedbackGain.setCurrentAndTargetValue (feedbackGain.getTargetValue());
+        toneHz.setCurrentAndTargetValue (toneHz.getTargetValue());
+        pingPongAmount.setCurrentAndTargetValue (pingPongAmount.getTargetValue());
+        updateTone (toneHz.getCurrentValue());
+        fresh = false;
+    }
+
+    /** The one-pole's coefficient for this cutoff, and its group delay at low frequencies in samples. */
+    void updateTone (float hz) noexcept
+    {
+        const double a = std::exp (-juce::MathConstants<double>::twoPi * (double) hz / sampleRate);
+        toneCoefficient = (float) (1.0 - a);
+        toneDelay = a / (1.0 - a);
+    }
+
+    /** TONE, then the soft clip. */
+    float shape (Side& side, float x) const noexcept
+    {
+        side.lowpass += toneCoefficient * (x - side.lowpass);
+        return softClip (side.lowpass);
+    }
+
+    /**
+        Linear to clipKnee, then u (27 + u^2) / (27 + 9 u^2) of the way on to clipCeiling (the
+        output clipper's curve, NeonSynthProcessor::softClip): slope 1 at the knee, never above
+        1, the ceiling reached with zero slope at u = 3 and held above.
+    */
+    static float softClip (float x) noexcept
+    {
+        const float magnitude = std::abs (x);
+        if (magnitude <= clipKnee)
+            return x;
+        constexpr float range = clipCeiling - clipKnee;
+        const float u = juce::jmin ((magnitude - clipKnee) / range, 3.0f);
+        const float bend = u * (27.0f + u * u) / (27.0f + 9.0f * u * u);
+        return x < 0.0f ? -(clipKnee + range * bend) : clipKnee + range * bend;
+    }
+
+    /** Catmull-Rom between line[base] and line[base + 1], t of the way (base - 1 .. base + 2 read, wrapping). */
+    static float readHermite (const float* line, int length, int base, float t) noexcept
+    {
+        const int i0 = base;
+        const int im1 = i0 == 0 ? length - 1 : i0 - 1;
+        const int i1 = i0 + 1 == length ? 0 : i0 + 1;
+        const int i2 = i1 + 1 == length ? 0 : i1 + 1;
+        const float xm1 = line[im1], x0 = line[i0], x1 = line[i1], x2 = line[i2];
+        const float c1 = 0.5f * (x1 - xm1);
+        const float c2 = xm1 - 2.5f * x0 + 2.0f * x1 - 0.5f * x2;
+        const float c3 = 0.5f * (x2 - xm1) + 1.5f * (x0 - x1);
+        return ((c3 * t + c2) * t + c1) * t + x0;
+    }
+
     double sampleRate = 44100.0;
     double tempo = 120.0;
     EchoSettings settings;
+
+    std::array<std::vector<float>, 2> lines;   // sized in prepare()
+    std::array<Side, 2> sides;
+    int writeIndex = 0, written = 0;
+    bool fresh = true;
+
+    double maxDelay = maxDelaySeconds * 44100.0;
+    double targetDelay = minDelaySamples, currentDelay = minDelaySamples;
+    double glideCoefficient = 1.0;
+    float toneCoefficient = 1.0f;
+    double toneDelay = 0.0;
+
+    juce::SmoothedValue<float> mixGain { 0.0f }, feedbackGain { 0.0f }, pingPongAmount { 1.0f };
+    juce::SmoothedValue<float, juce::ValueSmoothingTypes::Multiplicative> toneHz { 6000.0f };
 };

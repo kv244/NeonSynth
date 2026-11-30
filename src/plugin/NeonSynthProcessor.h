@@ -53,12 +53,15 @@ public:
     // How long a voice sounds after its key is released: RELEASE and the hard-stop fade, and while
     // -> DELAY is on, the comb's ring after the envelope ends (v1.15.0: v1.14.0 left it out, so a host
     // trimming an offline render to the reported tail could cut the ringing off). v1.15.0: while
-    // the echo is on, its repeats after that (decision D8; the chorus adds only milliseconds).
+    // the echo is on, its repeats after that (decision D8; the chorus adds only milliseconds):
+    // until they are under -120 dBFS for the current FEEDBACK and TIME, at the slowest tempo with
+    // SYNC on (Echo::tailSeconds(); up to Echo::maxTailSeconds, more than D8's 10 s at long
+    // FEEDBACK settings, see Echo.h).
     double getTailLengthSeconds() const override
     {
         return (double) parameters.release->get() + NeonSynthVoice::hardStopFadeSeconds
              + (parameters.fbDelay->get() != 0.0f ? FeedbackStage::maxTailSeconds : 0.0)
-             + (parameters.echoMix->get() > 0.0f ? Echo::maxTailSeconds : 0.0);
+             + (parameters.echoMix->get() > 0.0f ? Echo::tailSeconds (echoSettings()) : 0.0);
     }
 
     // v1.11.0, region C (presets): the factory presets (41 since v1.14.0) are the host's program list. The current
@@ -314,6 +317,7 @@ private:
     Chorus chorus;
     Echo echo;
     void updateEffects (double bpm) noexcept;
+    EchoSettings echoSettings() const noexcept;   // the echo's parameters, as Echo takes them
     bool effectsActive() const noexcept   { return chorus.isActive() || echo.isActive(); }
 
     /** The end of the chain: the effects (when on), GAIN and the soft clipper. A mono bus runs it
