@@ -266,9 +266,11 @@ int main()
                 if (ranged->getParameterID() == c.id)
                     for (int source = 0; source < 4; ++source)
                         if (c.shown[source]) { set (processor, "source", (float) source); break; }
-            showEnvTab (ed, isFilterEnvControl (ranged->getParameterID()) ? 1 : 0);
+            showEnvTab (ed, envTabOf (ranged->getParameterID()));
             showSourceTab (ed, isRingControl (ranged->getParameterID()) ? 1 : 0);   // v1.13.0
             showPage (ed, pageOf (ranged->getParameterID()));                      // v1.14.0
+            set (processor, "echoSync", ranged->getParameterID() == "echoTime" ? 0.0f : 1.0f);   // v1.15.0: TIME shows with SYNC off
+            pump();
             if (auto* views = dynamic_cast<juce::Button*> (find (ed, ranged->getParameterID() == "harmonics" ? "harmonicsButton" : "scopeButton")))
                 views->setToggleState (true, juce::sendNotificationSync);   // v1.12.0: HARMONICS lives in its own view
 
@@ -288,6 +290,7 @@ int main()
         showEnvTab (ed, 0);
         showSourceTab (ed, 0);
         showPage (ed, 0);
+        set (processor, "echoSync", 1.0f);
     }
 
     //==========================================================================

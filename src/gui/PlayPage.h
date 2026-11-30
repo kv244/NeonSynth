@@ -7,6 +7,7 @@
 #include "plugin/NeonSynthProcessor.h"
 #include "gui/NeonStyle.h"
 #include "gui/AdsrView.h"
+#include "gui/PitchEnvView.h"   // v1.15.0
 #include "gui/LfoView.h"
 
 /**
@@ -14,7 +15,8 @@
     editor until v1.13 (same places, same pixels), moved here from NeonSynthEditor.
 
     ENVELOPE (428, 356, 330 x 274): the shape and four knobs, AMP / FILTER tabs; the filter
-    envelope is a second view and set of knobs in the same places, in magenta.
+    envelope is a second view and set of knobs in the same places, in magenta. v1.15.0: a third
+    tab, PITCH (cyan), with the pitch envelope's picture and its AMOUNT and DECAY knobs.
     FILTER (770, 356, 182 x 274): ON, CUTOFF (with the LFO's green band under it), the mode,
     then RES DRIVE and ENV VEL.
     MODULATION (964, 360, 300 x 270, green, v1.9.0): the LFO (shape, SYNC, rate or note length,
@@ -48,7 +50,7 @@ private:
     using ButtonAttachment   = juce::AudioProcessorValueTreeState::ButtonAttachment;
     using ComboBoxAttachment = juce::AudioProcessorValueTreeState::ComboBoxAttachment;
 
-    static inline const juce::Identifier envTabPropertyId { "envelopeTab" };   // 0 = AMP, 1 = FILTER
+    static inline const juce::Identifier envTabPropertyId { "envelopeTab" };   // 0 = AMP, 1 = FILTER, 2 = PITCH (v1.15.0)
 
     // Top of the filter panel's two knob rows; each knob's label sits 42 px below its top, the readout 56 px.
     static constexpr int filterKnobRow1 = 474, filterKnobRow2 = 550;
@@ -74,7 +76,7 @@ private:
         this is the LFO's share alone. */
     CutoffBand cutoffBandNow() const;
 
-    /** 0: the amp envelope's view and knobs, 1: the filter envelope's, in the same places. */
+    /** 0: the amp envelope's view and knobs, 1: the filter envelope's, 2: the pitch envelope's, in the same places. */
     void setEnvTab (int tab);
     void updateFilterState (bool on);
 
@@ -117,7 +119,17 @@ private:
     juce::Slider     filterAttackKnob, filterDecayKnob, filterSustainKnob, filterReleaseKnob;
     juce::Label      filterAttackReadout, filterDecayReadout, filterSustainReadout, filterReleaseReadout;
     std::array<std::unique_ptr<SliderAttachment>, 4> filterEnvKnobAttachments;
+    // v1.15.0: the pitch envelope, on the PITCH tab.
+    PitchEnvView     pitchEnvView;
+    juce::Slider     pitchAmountKnob, pitchDecayKnob;
+    juce::Label      pitchAmountReadout, pitchDecayReadout;
+    std::array<std::unique_ptr<SliderAttachment>, 2> pitchEnvKnobAttachments;
+    juce::TextButton pitchEnvButton { "PITCH" };
+    std::atomic<float>* pitchEnvAmountValue = nullptr;
+    std::atomic<float>* pitchEnvDecayValue = nullptr;
     int envTab = 0;   // which envelope the panel shows (see setEnvTab)
+    /** The panel's colour for a tab: AMP amber, FILTER magenta, PITCH cyan. */
+    static juce::Colour envColour (int tab) noexcept   { return tab == 1 ? neon::magenta : tab == 2 ? neon::cyan : neon::amber; }
 
     // Filter
     juce::Slider       cutoffSlider;

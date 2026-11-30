@@ -1,7 +1,7 @@
 # NeonSynth - Copyright (C) 2026 Razvan Julian Petrescu
 # SPDX-License-Identifier: AGPL-3.0-only
 # Licensed under the GNU Affero General Public License v3; see LICENSE.
-"""Figure 10: the signal path (explanatory schematic, v1.14.0).
+"""Figure 10: the signal path (explanatory schematic, v1.15.0).
 
 Drawn from the source, not from audio: every box names a stage in the order
 NeonSynthProcessor::processBlock() and NeonSynthVoice::renderSamples() run
@@ -22,6 +22,7 @@ import figstyle as fs  # noqa: E402
 W, H = 160.0, 112.0          # mm; the axes use millimetres as data units
 SMALL, BODY = 6.0, 7.0       # pt
 FB = "#c8442a"                # v1.14.0: the feedback routes (the FEEDBACK page's red-orange, darkened for print)
+FX = "#6a46c8"                # v1.15.0: the effects and the pitch envelope (the FX page's violet, darkened for print)
 
 
 def box(ax, x, y, w, h, title, lines=(), edge=fs.INK, fill="white", bold=True, dashed=False):
@@ -94,6 +95,7 @@ def draw():
     box(ax, 6, 42, 28, 9, "Sample", ["3 rate-reduced copies"])
     box(ax, 6, 31.5, 28, 9, "Granular", ["up to 32 grains"])
     label(ax, 40, 77.8, "pitch × pitch ratio (all four sources; GLIDE per voice)", color=MOD)
+    label(ax, 112, 77.8, "× pitch env. (v1.15)", color=FX)
     arrow(ax, [(110, 88), (110, 76), (20, 76), (20, 73)], color=MOD, dashed=True)
 
     # sculpting: Oscillator and Random only
@@ -148,23 +150,28 @@ def draw():
     label(ax, 133.6, 53.2, "tap", color=FB)
 
     # --- Bottom: the mix ---------------------------------------------------------------------
-    box(ax, 2, 10, 18, 11, "Voice sum", ["all voices"])
+    box(ax, 2, 10, 14, 11, "Sum", ["all voices"])
     # v1.13.0: CHARACTER, the Volterra stage on the summed voices (skipped at MIX 0).
-    box(ax, 23, 10, 26, 11, "CHARACTER", ["Volterra, 64 taps,", "3× oversampled; MIX"], edge=fs.INK)
-    box(ax, 52, 10, 20, 11, "Tremolo", ["LFO AMP: dips"], edge=MOD)
-    box(ax, 75, 10, 18, 11, "Output gain", ["GAIN fader"])
-    box(ax, 96, 10, 25, 11, "Soft clipper", ["−6 dBFS knee,", "−1 dBFS ceiling"])
+    box(ax, 18, 10, 19, 11, "CHARACTER", ["Volterra, 3×", "oversampled"], edge=fs.INK)
+    box(ax, 39, 10, 14, 11, "Tremolo", ["LFO AMP"], edge=MOD)
+    # v1.15.0: the effects on the summed voices, chorus then echo (each skipped at MIX 0).
+    box(ax, 55, 10, 15, 11, "Chorus", ["2 moving", "delays; MIX"], edge=FX)
+    box(ax, 72, 10, 16, 11, "Echo", ["repeats;", "MIX"], edge=FX)
+    box(ax, 90, 10, 13, 11, "Gain", ["GAIN fader"])
+    box(ax, 105, 10, 20, 11, "Soft clipper", ["−6 dBFS knee,", "−1 dBFS max"])
     box(ax, 128, 14, 28, 9, "Audio output", ["mono or stereo"], fill=fs.LIGHT)
     box(ax, 128, 2, 29, 9, "Displays", ["scope, spectrum, meters"])
     arrow(ax, [(145, 40), (145, 26.5), (11, 26.5), (11, 21)])
-    arrow(ax, [(20, 15.5), (23, 15.5)])
-    arrow(ax, [(49, 15.5), (52, 15.5)])
-    arrow(ax, [(72, 15.5), (75, 15.5)])
-    arrow(ax, [(93, 15.5), (96, 15.5)])
-    arrow(ax, [(121, 18.5), (128, 18.5)])
-    arrow(ax, [(121, 12.5), (124, 12.5), (124, 6.5), (128, 6.5)])
-    label(ax, 121.5, 4.0, "lock-free FIFO", ha="right")
-    arrow(ax, [(158, 95), (159.3, 95), (159.3, 24.5), (62, 24.5), (62, 21)], color=MOD, dashed=True)
+    arrow(ax, [(16, 15.5), (18, 15.5)])
+    arrow(ax, [(37, 15.5), (39, 15.5)])
+    arrow(ax, [(53, 15.5), (55, 15.5)])
+    arrow(ax, [(70, 15.5), (72, 15.5)])
+    arrow(ax, [(88, 15.5), (90, 15.5)])
+    arrow(ax, [(103, 15.5), (105, 15.5)])
+    arrow(ax, [(125, 18.5), (128, 18.5)])
+    arrow(ax, [(125, 12.5), (126.5, 12.5), (126.5, 6.5), (128, 6.5)])
+    label(ax, 122.5, 4.0, "lock-free FIFO", ha="right")
+    arrow(ax, [(158, 95), (159.3, 95), (159.3, 24.5), (46, 24.5), (46, 21)], color=MOD, dashed=True)
     label(ax, 104, 22.8, "tremolo", color=MOD)
     return fig
 

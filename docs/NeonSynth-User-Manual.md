@@ -6,12 +6,12 @@
 
 NeonSynth is a learning synthesizer: a place to hear what a waveform sounds like, see what changes when you shape it, and explore the code that makes it happen. Its oscillator, sample, random, and granular engines provide different starting points for that exploration, with source code available to read, build, and modify ([NeonSynth project](https://github.com/kv244/NeonSynth)).
 
-For musicians, begin with one note and one waveform, without stacked oscillator layers obscuring what you are hearing. For coders, follow the same sound into the C++ implementation, from waveform generation through envelope, filter, and output; the interface and the code become two views of the same instrument ([voice architecture](https://github.com/kv244/NeonSynth/blob/v1.14.0/src/plugin/NeonSynthVoice.h)).
+For musicians, begin with one note and one waveform, without stacked oscillator layers obscuring what you are hearing. For coders, follow the same sound into the C++ implementation, from waveform generation through envelope, filter, and output; the interface and the code become two views of the same instrument ([voice architecture](https://github.com/kv244/NeonSynth/blob/v1.15.0/src/plugin/NeonSynthVoice.h)).
 
 **Instrument:** NeonSynth by Razvan Julian Petrescu / AudioDSP  
-**Edition:** 5.0, updated 30 November 2026 (v1.14.0 "Feedback": the voice's feedback loop and the editor's pages, in a new chapter; edition 4.0 covered v1.13.0 "Sidebands and memory", 3.0 v1.12.0 "Fourier", 2.0 v1.11.0 "Playing")<br>
-**Applies to:** NeonSynth v1.14.0, source tag `v1.14.0`  
-**Formats:** VST3 instrument and standalone application; a Windows installer is supplied for this release ([v1.13.0 release](https://github.com/kv244/NeonSynth/releases/tag/v1.13.0)).
+**Edition:** 6.0, updated 30 November 2026 (v1.15.0 "Space": the chorus and the echo on a new FX page, and a pitch envelope, in a new chapter and the envelope section; edition 5.0 covered v1.14.0 "Feedback", 4.0 v1.13.0 "Sidebands and memory", 3.0 v1.12.0 "Fourier", 2.0 v1.11.0 "Playing")<br>
+**Applies to:** NeonSynth v1.15.0, source tag `v1.15.0`  
+**Formats:** VST3 instrument and standalone application; a Windows installer is supplied for this release ([v1.15.0 release](https://github.com/kv244/NeonSynth/releases/tag/v1.15.0)).
 
 ### About this manual
 
@@ -25,13 +25,27 @@ The sound-design settings are starting points to set by hand; most of them are a
 
 Each release adds its entry at the top of this section; the full history, fixes and internal changes included, is in the [CHANGELOG](https://github.com/kv244/NeonSynth/blob/master/CHANGELOG.md).
 
+### v1.15.0 "Space"
+
+- **A new chapter, [Space: chorus and echo](#space-chorus-and-echo),** for the first effects: they act on all the voices together, after CHARACTER and before GAIN, on a new **FX** page.
+  - **CHORUS** (RATE, DEPTH, MIX) adds two copies of the sound, each delayed by a few milliseconds that keep changing: thicker and wider, as an ensemble of players is.
+  - **ECHO** repeats the sound: every **TIME** milliseconds, or with **SYNC** every note length of the tempo (1/2 to 1/16, dotted and triplet). **FEEDBACK** sets how many repeats, **TONE** how fast they darken, **PING-PONG** sends them left and right in turn, and **MIX** how loud they are.
+  - **REVERB** is on the page, dimmed: it arrives in v1.15.1.
+- **A pitch envelope** on the ENVELOPE panel's new **PITCH** tab: each note starts **AMOUNT** semitones away (up to 48 either way) and falls back to its pitch over **DECAY**. It makes the drop of a kick drum, a tom or a laser. See [PITCH: a drop at the start of each note](#pitch-a-drop-at-the-start-of-each-note).
+- **Pages:** a third tab, **[FX]** (or **Ctrl+3**). See [Pages: PLAY, FEEDBACK and FX](#pages-play-feedback-and-fx).
+- **Five new factory presets** (programs 41 to 45): Analog Kick, Laser Zap, Dub Chord, Chorused Strings and Pitch-Drop Tom. Three earlier presets were changed on purpose, as asked: **Tubular Bells** (24) now has a soft ping-pong echo, and **Orchestra Hit** (26) and **Swelling Brass Pad** (27) a chorus. See [The factory bank](#the-factory-bank).
+- **The SHAPE strip explains itself:** after you chop a step while OVERTONE is 0%, it says to turn OVERTONE up to hear the chop; with the Random source and DRAW on, it says that DRAW does nothing there and that clicks chop. See [What a click in the strip does](#what-a-click-in-the-strip-does-and-when-you-hear-it), with four examples.
+- **Fixed:** on Windows, choosing a KEY or SCALE from its menu could set it without filling the steps with the scale. Choosing from the menu now always fills them, also when you pick the scale already shown (UNDO puts the old notes back).
+- **Fixed:** with → DELAY on, the tail NeonSynth reports to the DAW now includes the comb's ringing, so an offline render no longer cuts it short. The tail also covers the echo's repeats (see [ECHO](#echo-time-or-sync-feedback-tone-ping-pong-mix)).
+- **Everything else sounds as it did:** with every MIX and AMOUNT at 0, sessions and presets from earlier versions render identically.
+
 ### v1.14.0 "Feedback"
 
 - **A new chapter, [Feedback: a sound that plays itself](#feedback-a-sound-that-plays-itself),** for the voice's feedback loop: each voice can send its own filtered output back into itself, so the sound moves and rings on its own.
   - **→ PITCH** swings the oscillator's phase with the voice's output (self-FM): edge and growl, then roughness.
   - **→ FOLD** pushes the fold's DRIVE up on one half of each wave and down on the other, so the fold changes from cycle to cycle: a growl.
   - **→ DELAY** sends it round a short delay tuned to the note, back into the filter: a comb that rings like a plucked string. **TUNE** sets the delay as a multiple of the note's period.
-- **Pages:** the window has two pages now, **PLAY** and **FEEDBACK**, chosen with the new tabs in the header (or **Ctrl+1** and **Ctrl+2**). FEEDBACK holds the four new knobs and a live picture of the loop; SOURCE, the scope, OUTPUT and the SEQUENCER stay on both. See [Pages: PLAY and FEEDBACK](#pages-play-and-feedback).
+- **Pages:** the window has two pages now, **PLAY** and **FEEDBACK**, chosen with the new tabs in the header (or **Ctrl+1** and **Ctrl+2**). FEEDBACK holds the four new knobs and a live picture of the loop; SOURCE, the scope, OUTPUT and the SEQUENCER stay on both. See [Pages: PLAY and FEEDBACK](#pages-play-feedback-and-fx).
 - **Five new factory presets** (programs 36 to 40): Self-Oscillating Bell, Feedback Growl, Tuned Comb Pluck, Fold Scream and Breathing Drone. See [The factory bank](#the-factory-bank).
 - **Everything else sounds as it did:** with the three feedback amounts at 0, sessions from earlier versions render identically.
 - **For builders:** the editor's tests are split into smaller programs and checked against reference screenshots. See `docs/DEVELOPMENT.md`.
@@ -90,6 +104,7 @@ Earlier versions: [CHANGELOG](https://github.com/kv244/NeonSynth/blob/master/CHA
 - [Fourier: hearing the harmonics](#fourier-hearing-the-harmonics)
 - [Sidebands and memory](#sidebands-and-memory)
 - [Feedback: a sound that plays itself](#feedback-a-sound-that-plays-itself)
+- [Space: chorus and echo](#space-chorus-and-echo)
 - [Shaping a sound](#shaping-a-sound)
 - [Movement: LFO, pitch bend and mod wheel](#movement-lfo-pitch-bend-and-mod-wheel)
 - [Playing: HOLD, GLIDE and LEGATO](#playing-hold-glide-and-legato)
@@ -195,22 +210,22 @@ Only after those differences become familiar should you add chords, sequencing, 
 
 Figure 1. The main window (v1.12.0 at 150%, Source set to Oscillator, Sawtooth, with the sequencer running, and LFO CUTOFF at +1.5 octaves at 2 Hz, so the green band under CUTOFF and the dot in the LFO view show). *Actual application capture; the numbered outlines and the key below the picture were added.* Regions 1–14 are explained in the key, and the window is described panel by panel in the table below. Regions 11 to 14 are new in v1.11.0: 11, the preset bar in the header; 12, HOLD beside it; 13, the GLIDE knob and the LEGATO switch in the second row of the MODULATION panel; 14, the pattern row across the top of the step grid (LENGTH, KEY, SCALE, TOOLS, ENTER, UNDO).
 
-The window looks like an old computer monitor: glowing phosphor text and traces on a dark green screen, behind a grey bezel, with faint scanlines across it. It has six panels, each outlined in its own colour. SOURCE, on the left, is where the sound starts: what plays, and how it is shaped before the envelope. The middle column shows the sound (scope or spectrum) above the envelope and filter. On the right, OUTPUT sets and measures the level, and MODULATION below it makes the sound move. SEQUENCER runs along the bottom. Above them all, the header holds the preset bar, HOLD, SCANLINES, the page tabs (v1.14.0), the voice lights and the help button. Colours carry the same meaning everywhere: cyan for the source and output, amber for the envelope and sequencer, magenta for the filter and the granular controls, and green for modulation.
+The window looks like an old computer monitor: glowing phosphor text and traces on a dark green screen, behind a grey bezel, with faint scanlines across it. It has six panels, each outlined in its own colour. SOURCE, on the left, is where the sound starts: what plays, and how it is shaped before the envelope. The middle column shows the sound (scope or spectrum) above the envelope and filter. On the right, OUTPUT sets and measures the level, and MODULATION below it makes the sound move. SEQUENCER runs along the bottom. Above them all, the header holds the preset bar, HOLD, SCANLINES, the page tabs (v1.14.0; FX since v1.15.0), the voice lights and the help button. Colours carry the same meaning everywhere: cyan for the source and output, amber for the envelope and sequencer, magenta for the filter and the granular controls, and green for modulation.
 
 | Panel | What you do there |
 |---|---|
 | SOURCE | Pick the sound source and waveform. For Sample and Granular, load audio, choose the loop mode, and set the markers on the waveform; for Oscillator and Random, the SHAPE strip and its knobs chop, fold and add noise to the wave. The **RING** tab in the title row (v1.13.0) swaps the knob row for the ring modulator and FM. |
 | Display | Switch between SCOPE and SPECTRUM to see the mix. |
-| ENVELOPE | Set the shape of each note: drag the points on the graph or turn ATTACK, DECAY, SUSTAIN and RELEASE. The **AMP** tab shapes the level, the **FILTER** tab the filter's own envelope. |
+| ENVELOPE | Set the shape of each note: drag the points on the graph or turn ATTACK, DECAY, SUSTAIN and RELEASE. The **AMP** tab shapes the level, the **FILTER** tab the filter's own envelope, the **PITCH** tab (v1.15.0) a drop in pitch at the start of each note. |
 | FILTER | Switch the filter in with ON, set its CUTOFF and mode, and the RES, DRIVE, ENV and VEL knobs. |
 | OUTPUT | Set WIDTH, colour the whole sound with CHARACTER and its MIX, raise or lower the volume with the GAIN fader beside the meters, and watch the left and right levels. |
 | MODULATION | Set the LFO (shape, rate, sync) and how far it moves the pitch, cutoff and level; set the pitch-bend range and the mod wheel's vibrato; set **GLIDE** and switch **LEGATO**. |
-| Header | Choose, step through and save presets in the preset bar; latch your keys with **HOLD**; switch between the **PLAY** and **FEEDBACK** pages; see which of the 16 voices are sounding, click a light to set how many voices can play, switch the scanlines with **SCANLINES**, and open the quick help with **?**. |
+| Header | Choose, step through and save presets in the preset bar; latch your keys with **HOLD**; switch between the **PLAY**, **FEEDBACK** and **FX** pages; see which of the 16 voices are sounding, click a light to set how many voices can play, switch the scanlines with **SCANLINES**, and open the quick help with **?**. |
 | SEQUENCER | Start a pattern, edit its steps, and set timing and keyboard interaction. The pattern row above the grid sets the pattern's **LENGTH**, its **KEY** and **SCALE**, and holds **TOOLS**, **ENTER** and **UNDO**. |
 
-### Pages: PLAY and FEEDBACK
+### Pages: PLAY, FEEDBACK and FX
 
-Since v1.14.0 the window has two pages. The tabs in the header, **[PLAY]** and **[FEEDBACK]**, swap the middle row of the window, right of SOURCE, between the scope and OUTPUT above and the SEQUENCER below: **PLAY** shows the ENVELOPE, FILTER and MODULATION panels as before, and **FEEDBACK** shows the voice's feedback loop (see [Feedback: a sound that plays itself](#feedback-a-sound-that-plays-itself)). SOURCE, the scope, OUTPUT, the header and the SEQUENCER are on both pages, so you can play the sequencer and watch the spectrum while you turn the feedback up. **Ctrl+1** and **Ctrl+2** switch pages from the keyboard. The page shown is saved with the session, like SCANLINES; it is a view setting, so a DAW cannot automate it and it never changes the sound.
+Since v1.14.0 the window has pages; v1.15.0 adds the third. The tabs in the header, **[PLAY]**, **[FEEDBACK]** and **[FX]**, swap the middle row of the window, right of SOURCE, between the scope and OUTPUT above and the SEQUENCER below: **PLAY** shows the ENVELOPE, FILTER and MODULATION panels as before, **FEEDBACK** shows the voice's feedback loop (see [Feedback: a sound that plays itself](#feedback-a-sound-that-plays-itself)), and **FX** the effects on the summed voices (see [Space: chorus and echo](#space-chorus-and-echo)). SOURCE, the scope, OUTPUT, the header and the SEQUENCER are on every page, so you can play the sequencer and watch the spectrum while you turn the feedback or the echo up. **Ctrl+1**, **Ctrl+2** and **Ctrl+3** switch pages from the keyboard. The page shown is saved with the session, like SCANLINES; it is a view setting, so a DAW cannot automate it and it never changes the sound.
 
 ### Window size
 
@@ -294,6 +309,27 @@ A step drawn part of the way up (v1.13.0) gets that share of the cut: it is mult
 **COMB** (1–32) repeats the 16-step pattern COMB times within one cycle, so the cuts come faster and the tone turns metallic. A pattern edit or a COMB change takes effect at the start of the next cycle, so it never cuts a cycle in two; OVERTONE glides over 10 ms, so sweeping it doesn't click.
 
 Each cut is band-limited like the oscillator's own edges. At high notes with a high COMB the steps become only a few samples long, too short to cut cleanly, so CHOP fades out instead of aliasing: by about two samples per step it has no effect.
+
+### What a click in the strip does, and when you hear it
+
+The SHAPE strip does two jobs: it sets CHOP's steps, and, for a drawn wave, it is where you draw. Which one a click does depends on the source and two switches:
+
+| Source | CUSTOM | DRAW | A click or drag in the strip | Caption on the strip |
+|---|---|---|---|---|
+| Oscillator | off or on | off | Chops steps (click) or draws their depths (drag) | none |
+| Oscillator | off | on | Chops steps, as with DRAW off | "DRAW: switch CUSTOM on to draw a cycle" |
+| Oscillator | on | on | Draws one cycle (see [DRAW: draw one cycle](#draw-draw-one-cycle)) | "Draw one cycle; it plays as its first 32 harmonics" |
+| Random | either | on | Chops steps: DRAW does nothing on Random | "DRAW is for the Oscillator with CUSTOM; here clicks chop" |
+| Random | either | off | Chops steps | none |
+
+Chopping a step marks it, and **OVERTONE** decides what the mark does. At 0%, the initial value, a chopped step plays exactly as before: the strip shades it faintly, the wave in the strip does not change, and you hear nothing new. The first time you chop a step with OVERTONE at 0%, the strip says "OVERTONE is 0%: turn it up to hear the chop" (since v1.15.0); the hint goes when OVERTONE is raised. Turn OVERTONE up and the chopped steps drop out of the wave in the strip and in the sound.
+
+Four examples, each from the initial patch (a Sawtooth, OVERTONE 0%). Its pattern already chops every second step, shaded faintly in the strip; a double-click in the strip brings that pattern back.
+
+1. **Gaps in a saw.** Play a low note and raise OVERTONE to 100%: every second step falls silent, the strip shows the saw in 8 slices with gaps between them, and the tone turns hollow and buzzy, as the gaps add a faster pattern to every cycle. Click step 2 to open it again and hear the pattern change.
+2. **Flip instead of silence.** Raise OVERTONE to 200%: the chopped steps come back at full level, upside down. The level stays the same but the wave has changed shape, so the tone changes again.
+3. **CHOP on Random.** Choose the Random source. Its 16 steps now drift between random levels, and CHOP works on them in the same way: with OVERTONE at 100%, chopped steps are silent whatever level Random gives them, so a sequence of chopped steps becomes a fixed rhythm inside a drifting tone. DRAW, if it is on, does nothing here (the strip says so), as a drawn cycle can only replace the Oscillator's wave.
+4. **Draw depths, then hear them.** With OVERTONE at 100%, drag across the strip from bottom left to top right: each step is chopped a little more than the one before, and every cycle fades out. At OVERTONE 50%, the same drawing only halves the last steps: OVERTONE scales every depth you drew.
 
 ### NOISE
 
@@ -390,7 +426,7 @@ Figure 13. A drawn cycle and what plays (v1.12.0 at 150%). *Actual application c
 
 What plays is the 32-harmonic version of your drawing, not the drawing itself. A smooth shape comes back almost unchanged; a sharp corner comes back rounded, with ripples beside it. The strip shows your line faintly behind the wave that plays, so you can see the difference. Changing the bars, a preset or ZERO PHASE afterwards drops the drawing, since it no longer describes what plays. The drawing is saved with the session.
 
-With DRAW off, or CUSTOM off, clicks in the strip set CHOP's steps as before.
+With DRAW off, or CUSTOM off, or with the Random source (whose wave cannot be replaced by a drawing), clicks in the strip set CHOP's steps as before; the strip's caption says which (see [What a click in the strip does](#what-a-click-in-the-strip-does-and-when-you-hear-it)).
 
 ### Listening exercise: build, break and draw a wave
 
@@ -435,7 +471,7 @@ Whether the result sounds pitched depends only on RATIO:
 
 With **TRACK off**, the carrier stays at HZ whatever you play, so the products move the opposite way from the note on one side: play up a scale and the difference partials fall. At a low HZ (30–100 Hz) that is the talking-robot buzz of Fixed Robot (program 29); at a few hundred hertz, every note rings with the same metallic colour.
 
-Ring modulation acts after the oscillator's band-limiting, so a product above half the sample rate folds back down as aliasing. The SPECTRUM marks those folded products in red for the Oscillator source, as it marks NAIVE's, and draws the carrier as a dashed line.
+Ring modulation acts after the oscillator's band-limiting, so a product above half the sample rate folds back down as aliasing: nothing removes it. A bright wave with a high RATIO, played high, folds the most; the SPECTRUM marks those folded products in red for the Oscillator source, as it marks NAIVE's, and draws the carrier as a dashed line. To keep them few, use a lower RATIO, play lower, or let the filter take out the highs (it comes after the ring).
 
 ### FM: sidebands by the Bessel functions
 
@@ -449,7 +485,7 @@ The higher INDEX, the more sidebands carry energy, about INDEX + 1 on each side.
 
 RATIO sets how far apart the sidebands are. At RATIO 1 they land on the harmonics, so FM only changes the brightness: the electric pianos and brass of FM Electric Piano and FM Brass (programs 30 and 32). At RATIO 0.5 they also fill in the frequencies halfway between, so the pitch drops an octave: FM Bass (program 31). At other ratios the sound turns inharmonic, as with RING.
 
-FM works on the Oscillator and Random sources, CUSTOM included, and the band-limiting follows the swinging phase, so a high INDEX adds sidebands, not aliasing. Sample and Granular ignore INDEX (it is dimmed for them). In v1.13.0 INDEX stays the same for the whole note; a real FM piano also lets its brightness fade, which the factory presets imitate with the filter envelope.
+FM works on the Oscillator and Random sources, CUSTOM included. The band-limiting follows the swinging phase, which keeps the main sidebands clean, but the outer sidebands reach about (INDEX + 1) × the carrier's frequency, and at high notes they pass half the sample rate and fold back as aliasing. Measured on a sine at 48 kHz with the filter off, the folded part stays 70 dB or more below the sound up to C6 at RATIO 1, whatever the INDEX; at C7 it rises to −54 dB at INDEX 6 and −17 dB at INDEX 10 (−24 and −4 dB at RATIO 1.41), which is why a high INDEX sounds harsh and grainy at the top of the keyboard. Keep INDEX lower for high notes, or close the filter a little. Sample and Granular ignore INDEX (it is dimmed for them). In v1.13.0 INDEX stays the same for the whole note; a real FM piano also lets its brightness fade, which the factory presets imitate with the filter envelope.
 
 ### CHARACTER: a stage with memory
 
@@ -470,7 +506,7 @@ The six kernel sets are adapted from the author's VolterraFilter plugin (under t
 | Glass Harmonic | −66 / −82 dB | A dip between 5 and 10 kHz | A glassy, slightly hollow top |
 | Metallic Klang | −30 / −42 dB | Flat | The strongest odd harmonics: hard and brassy |
 | Sub Octave | −32 / −43 dB | A soft low-pass | A strong odd-harmonic saturator; despite its name it adds no sub-octave |
-| Bitecrusher | −38 / −64 dB | Nearly flat | Bright and biting when loud, clean when soft |
+| Bitecrusher | −38 / −64 dB | Nearly flat | Bright and biting when loud, clean when soft; on loud chords it raises the level well above full scale (see below) |
 
 CHARACTER runs at three times the sample rate, because its cube makes harmonics up to three times as high and they would otherwise fold back as aliasing (measured at least 88 dB down for a full-scale 5 kHz sine). That costs 60 samples of delay, which NeonSynth reports to the DAW while MIX is above 0%. It runs once for the whole instrument, after the voices are mixed, so a chord is coloured as a chord: notes that share the stage also make intermodulation products, as they would through one amplifier.
 
@@ -492,7 +528,7 @@ Play A3 with a Sine, the filter off, and the SPECTRUM showing. Choose the RING t
 
 Every sound so far runs one way: the source makes a wave, and the stages after it shape it. Since v1.14.0 each voice can also listen to itself. It takes its own output just after the filter, the **tap**, and sends it back to three places earlier in the voice. A sound that feeds on itself changes from moment to moment by its own rules, so it moves, rings or growls even when you hold one key and touch nothing. This is how analogue synthesists made unstable, living tones, and it is the idea behind a plucked string, which rings because its own vibration keeps returning along it.
 
-The three routes are on the **FEEDBACK** page (the **[FEEDBACK]** tab in the header, or Ctrl+1 / Ctrl+2 to switch; see [Pages: PLAY and FEEDBACK](#pages-play-and-feedback)). → PITCH and → FOLD run from −100% to +100% and → DELAY from −98% to +98%; at 0 each is off: with all three at 0 the voice is exactly as it was before v1.14.0.
+The three routes are on the **FEEDBACK** page (the **[FEEDBACK]** tab in the header, or Ctrl+2; see [Pages: PLAY, FEEDBACK and FX](#pages-play-feedback-and-fx)). → PITCH and → FOLD run from −100% to +100% and → DELAY from −98% to +98%; at 0 each is off: with all three at 0 the voice is exactly as it was before v1.14.0.
 
 ![The FEEDBACK page: on the left a picture of the voice's chain, OSC, CHOP, NOISE, FOLD, AMP, a plus sign, DRIVE, FILTER, a dot marked tap, and PAN, with three lit lines running back from the tap: one above to OSC labelled PITCH -30%, one above to FOLD labelled FOLD +80%, and one below through a box reading 1.50 x period into the plus sign, labelled DELAY +40%. On the right four knobs: PITCH at -30%, FOLD at +80%, DELAY at +40% and TUNE at 1.50.](images/fig16-feedback-page.png)
 
@@ -516,7 +552,7 @@ Figure 16. The FEEDBACK page with three routes working (v1.14.0 at 150%). *Actua
 - **Negative amounts** ring an octave lower, on the odd harmonics only: hollow, like a clarinet. This is clearest on short notes; a held wave has little energy at those frequencies.
 - **CUTOFF damps the ringing** (with the filter ON in its low-pass mode), because the filter is inside the loop: each trip round the loop passes through the filter again, so a lower cutoff loses the highs faster, exactly as a real string loses its brightness as it rings. In high-pass mode CUTOFF thins the low end of the ringing instead; with the filter OFF nothing damps it but the amount.
 
-→ DELAY works on all four sources. It stops at ±98% so that the comb always dies away; after the key is released the ringing fades out within a few seconds, and the voice ends when it has.
+→ DELAY works on all four sources. It stops at ±98% so that the comb always dies away, but near the limit that takes a while: at 98% each trip round the loop keeps 98% of the sound, so while a key is held the ringing takes about 340 trips to fall 60 dB, about 5 seconds for C2 at TUNE 1 and four times as long at TUNE 4 (a lower CUTOFF shortens it). Once the amp envelope has ended, after RELEASE, the ringing is faded out at 60 dB per second, and the voice ends within about 1.6 seconds. NeonSynth includes that time in the tail it reports to the DAW, so an offline render does not cut it off.
 
 ### Listening exercise: find the edge
 
@@ -524,6 +560,57 @@ Figure 16. The FEEDBACK page with three routes working (v1.14.0 at 150%). *Actua
 2. Set **TUNE** to 1.5, then 0.5, then 2 while you play. Watch the box under the loop picture follow it.
 3. Load **Feedback Growl** (program 37) and hold a low note. Turn **→ FOLD** slowly from 0 to 100%: the growl grows with it. Then try −60%: the other half of each wave now folds harder, a different growl.
 4. Choose the Oscillator source with a Sine and set **→ PITCH** to 20%, then 50%, then 80% while you hold a note, watching the SPECTRUM. Find the point where the tone stops being steady and starts to rattle: that is the edge of instability. Lower the **CUTOFF** and hear the edge move: the filter decides how much comes back.
+
+## Space: chorus and echo
+
+Everything so far happens inside a voice. Since v1.15.0 the sound of all the voices together can pass through two effects, and both are made of the same simple thing: a **delay**, the sound played back a moment later. A delay of a few milliseconds that keeps moving, added to the sound, makes it thicker and wider: a **chorus**. A delay of a tenth of a second or more, fed back into itself, makes the sound repeat: an **echo**. A third effect, the **reverb**, is a great many short delays mixed together; it arrives in v1.15.1.
+
+The effects are on the **FX** page (the **[FX]** tab in the header, or **Ctrl+3**; see [Pages: PLAY, FEEDBACK and FX](#pages-play-feedback-and-fx)), in the order they work: CHORUS, then ECHO, then REVERB. They act after CHARACTER and the LFO's tremolo and before **GAIN** and the output's soft clipper, so GAIN still sets the final level and the output still never passes −1 dBFS. Each has a **MIX** knob, the right-most in its box, and a light that is on while its MIX is above 0. At MIX 0 an effect is off and costs nothing; with both at 0 NeonSynth sounds exactly as it did before v1.15.0.
+
+![The FX page: three boxes from left to right joined by arrows. CHORUS, its light on, shows two wavy lines, one solid and one dashed, and the knobs RATE 0.80 Hz, DEPTH 50% and MIX 40%. ECHO, its light on, shows a strip of bars that shrink from left to right, alternately up and down, the SYNC and PING-PONG switches lit, a menu reading 1/8. in place of the TIME knob, and FEEDBACK 45%, TONE 6.0 kHz and MIX 30%; under it the hint reads repeats every 1/8. (375 ms), L and R in turn. REVERB is dimmed, marked in v1.15.1.](images/fig17-fx-page.png)
+
+Figure 17. The FX page with the chorus and the echo working (v1.15.0 at 150%). *Actual application capture.* The echo's strip draws its repeats as they fade, on a 48 dB scale: left repeats upward, right ones downward.
+
+### CHORUS: RATE, DEPTH, MIX
+
+The chorus adds two copies of the sound, one on each side, each delayed by between 5 and 25 milliseconds. The delays keep moving, swung by a slow wave, and a moving delay changes the pitch a little as it moves (the copy is played back slightly faster while its delay shrinks, slightly slower while it grows), so each copy drifts in and out of tune with the original. Several voices slightly out of step and out of tune is what an ensemble sounds like, and why the effect is called a chorus.
+
+| Control | What it does | Range | Initial value |
+|---|---|---|---|
+| RATE | How fast the delays swing. Slow is a gentle shimmer; 5 Hz is closer to vibrato. | 0.05–5 Hz | 0.6 Hz |
+| DEPTH | How far they swing: 0 holds both copies at 15 ms, 100% swings them over the whole 5–25 ms. More is wider and more detuned. | 0–100% | 50% |
+| MIX | From the sound alone (0, off) to the two copies alone (100%). 40 to 60% is the classic chorus. | 0–100% | 0 |
+
+The two copies swing a quarter of a cycle apart, so when one side's delay is growing the other's is near its turn: the left and right sides differ, and a sound in the middle spreads across the stereo field. The picture above the knobs shows the two delays over four seconds, the left solid and the right dashed. MIX fades between the sound and the copies rather than adding them, so the chorus is never louder than the sound itself; at about 50%, broad sounds such as chords lose about 3 dB of power, as the two halves partly cancel.
+
+### ECHO: TIME or SYNC, FEEDBACK, TONE, PING-PONG, MIX
+
+The echo plays the sound back after a fixed time, then feeds each repeat back in to be repeated again, each a little quieter and a little darker than the last.
+
+| Control | What it does | Range | Initial value |
+|---|---|---|---|
+| SYNC | On: the time between repeats is a note length at the tempo (the DAW's, or the sequencer's TEMPO in the Standalone), chosen in the menu that takes TIME's place. Off: it is TIME. | on / off | on |
+| Note length (SYNC on) | 1/2, 1/4. (dotted), 1/4, 1/4T (triplet), 1/8., 1/8, 1/8T, 1/16., 1/16. | | 1/8. |
+| TIME (SYNC off) | The time between repeats. | 1 ms–2 s | 350 ms |
+| FEEDBACK | How much of each repeat comes back: 0 gives one repeat, 50% repeats that fall 6 dB each time, 95% (the most) a long trail. | 0–95% | 35% |
+| TONE | A low-pass filter inside the loop: each repeat passes through it once more, so a lower TONE darkens the trail faster, like a tape echo. | 500 Hz–20 kHz | 6 kHz |
+| PING-PONG | On: the repeats take turns, left, right, left. Off: each repeat is on both sides. | on / off | on |
+| MIX | How loud the repeats are. The sound itself stays at its own level whatever MIX is. | 0–100% | 0 |
+
+The readout under TIME shows the time in milliseconds even with SYNC on, and the hint under the knobs says it in words ("repeats every 1/8. (375 ms), L and R in turn"). When the time changes, from the knob or from the tempo, the repeats glide to the new time over about a twentieth of a second instead of jumping, so they bend in pitch for a moment, as a tape echo does when its heads move. A soft limiter inside the loop keeps the repeats below full scale whatever you set, and every setting dies away: even at 95% each repeat is at least 0.45 dB quieter than the one before.
+
+That can take a long time. At 95% the repeats need about 270 trips to fall below −120 dBFS, which at a dotted eighth at 120 BPM (375 ms) is about 100 seconds. NeonSynth tells the DAW how long its sound may go on after the last note (its *tail*), and with the echo on that tail follows FEEDBACK and the time, up to about 14 minutes at 95% and a 3-second echo; a DAW exporting a project waits for it, so the end of an export is not cut off. Lower FEEDBACK, or set MIX to 0, if an export runs on longer than you want.
+
+### What the scope and the meters show
+
+The scope, the spectrum and the meters show the sound after the effects, as you hear it: the chorus's widening and the echo's repeats are there to see. In the Standalone on a one-channel (mono) output device, the effects still work in stereo and the two sides are added together at the end, so the sound is the same, only summed: PING-PONG's alternation is then heard as plain repeats.
+
+### Listening exercise: one delay, four sounds
+
+1. Load **Chorused Strings** (program 44) and hold a chord. Turn the chorus **MIX** down to 0 and back to 50%: the sound narrows to the centre and thins, then spreads again. Raise **DEPTH** to 100% and **RATE** to 5 Hz: the shimmer becomes a wobble, the copies now detuned like a vibrato.
+2. Load **Dub Chord** (program 43) and play a chord on the off-beat. Raise **FEEDBACK** towards 90% and lower **TONE** to 800 Hz: the trail grows long and dark. Switch **PING-PONG** off and hear the repeats return to the middle.
+3. With the echo still on, switch **SYNC** off and turn **TIME** down slowly to 20 ms, then 5 ms, with FEEDBACK at 80%. Below about 30 ms the repeats are too close to hear apart and fuse into a tone: the echo has become a comb, the same effect as → DELAY on the FEEDBACK page, only on all the voices at once and not tuned to the note (see [→ DELAY and TUNE](#-delay-and-tune-a-comb-tuned-to-the-note)).
+4. Load **Tubular Bells** (program 24) and play a few notes: its echo is set low (MIX 18%) to give the bells room around them rather than to be heard as repeats.
 
 ## Shaping a sound
 
@@ -556,6 +643,19 @@ The value appears in the top-right corner of the graph while you drag. Double-cl
 ![Two level-against-time graphs. Top: a note held for 1.2 s rises linearly to a peak in 300 ms, falls to the sustain level of 50% in 300 ms, holds, and falls to zero in 500 ms after the key is released. Bottom: a note released after 150 ms, during the attack, falls from the level it had reached, 50%, to zero in 500 ms.](images/fig04-envelope.png)
 
 Figure 4. The amplitude envelope. *Plot derived from rendered audio:* a sine at A6 was rendered at 48 kHz with ATTACK 300 ms, DECAY 300 ms, SUSTAIN 50% and RELEASE 500 ms, and the plot shows the peak level in each 2 ms frame, scaled so that 1 is the attack peak. Both curves are measured, not drawn: the sustain measures 50.1% and the early release starts from 50.0%. The labels and the dotted key-down and key-up lines were added.
+
+### PITCH: a drop at the start of each note
+
+The **PITCH** tab on the ENVELOPE panel (v1.15.0) holds a third envelope, for pitch, with only two controls: each note starts **AMOUNT** semitones away from its pitch and falls back to it over **DECAY**. The fall is fast at first and slows as it nears the note, the way a struck drumhead's pitch falls as its vibration dies, and the way the ear expects a drop to sound.
+
+| Control | Meaning | Range | Initial value |
+|---|---|---|---|
+| AMOUNT | How far from its pitch each note starts: up (+) or down (−). 0 is off. | −48 to +48 semitones | 0 |
+| DECAY | How long the pitch takes to get back to the note (to within a thousandth of AMOUNT). | 1 ms–5 s | 100 ms |
+
+A large AMOUNT with a short DECAY is the thump of a drum machine's kick (+36 semitones over 60 ms: **Analog Kick**, program 41) or a tom (**Pitch-Drop Tom**, 45); a long DECAY makes a laser or a siren (**Laser Zap**, 42); a few semitones over 10 to 30 ms adds a click of attack to a pluck or a bass. The graph on the tab draws the drop: drag its square point up or down for AMOUNT and its round point left or right for DECAY, or double-click a point to reset it, as on the AMP and FILTER tabs.
+
+The pitch envelope moves the note's pitch together with GLIDE, the bend and the vibrato, so it works on all four sources, and on everything that follows the note: the FM carrier, the ring modulator's carrier with TRACK on, and → DELAY's comb. A new note restarts it; a LEGATO note or a sequencer SLIDE step does not, so a sliding line keeps its smooth glide. AMOUNT and DECAY are read when a note starts: turning them changes the next note, not the one already sounding.
 
 ### Filter
 
@@ -877,7 +977,7 @@ If RUN is lit but Transpose mode is silent, hold a key and, with host synchronis
 
 **GAIN** is the vertical fader beside the meters: it sets the output level from −48 dB to +6 dB, initially 0 dB, with the value shown under it. Drag it, nudge it with the mouse wheel, or double-click it to return to 0 dB. **WIDTH**, the slider at the top of the panel, controls pitch-based voice placement from 0% to 100%, initially 60%. At zero width, voices are centred; increasing width places notes below C4 towards the left and notes above C4 towards the right, reaching the extremes two octaves either side at full width.
 
-WIDTH is not chorus, delay, or a stereo image restored from an imported recording. A single C4 note remains centred even at full width, so try notes on either side of it or a chord when evaluating the control.
+WIDTH is not the chorus or the echo (those are on the FX page, see [Space: chorus and echo](#space-chorus-and-echo)), nor a stereo image restored from an imported recording. A single C4 note remains centred even at full width, so try notes on either side of it or a chord when evaluating the control.
 
 ### CHARACTER and MIX
 
@@ -886,6 +986,8 @@ WIDTH is not chorus, delay, or a stereo image restored from an imported recordin
 Figure 15. The OUTPUT panel with CHARACTER and its MIX (v1.13.0 at 150%). *Actual application capture.* GAIN and the meters moved down to make room. What each CHARACTER does is in [Sidebands and memory](#sidebands-and-memory).
 
 **CHARACTER**, the menu under WIDTH (v1.13.0), colours all the voices together, after they are mixed and before the LFO's tremolo and GAIN. Unlike FOLD or the filter's DRIVE, it treats each frequency differently, because it remembers the last fraction of a millisecond of the sound. It offers six kinds: Analog Warmth, Tape Slap, Glass Harmonic, Metallic Klang, Sub Octave and Bitecrusher. **MIX**, the bar under the menu, blends from the plain sound (0%, initially) to the coloured sound (100%). At 0% the stage is switched off and costs nothing. Above 0% it delays the whole output by 60 samples (1.25 ms at 48 kHz), and NeonSynth tells the DAW so that it can compensate. Changing CHARACTER crossfades over 10 ms, so it doesn't click.
+
+**Bitecrusher and loud chords.** Bitecrusher's cube grows fast above full scale: below about 0 dBFS it barely changes the level, but on dense, loud chords it adds several decibels before the output's soft clipper. Measured with 16 sawtooth notes at full velocity, the peak rose from +5.9 to +10.2 dBFS, and with 16 square waves stacked in octaves and fifths from +8.4 to +15.4 dBFS. The clipper still holds the output at −1 dBFS and nothing distorts out of control, but the sound leans on the clipper and turns harder. Lowering GAIN does not tame it, because GAIN comes after CHARACTER: play softer, use fewer voices, or lower CHARACTER's MIX.
 
 ### Scope, spectrum, voices, and meters
 
@@ -974,6 +1076,11 @@ On a fresh instance, choosing program 0 (Glass Bell) from a DAW's program list d
 | 38 | Tuned Comb Pluck | Keys | A click of sawtooth into → DELAY at 95%, TUNE 1: the comb tuned to the note rings on like a plucked string; lower CUTOFF to damp it (v1.14.0). |
 | 39 | Fold Scream | Lead | A square folded hard, → FOLD at 80% and → PITCH at -30%: a lead that screams (v1.14.0). |
 | 40 | Breathing Drone | Pad | A sawtooth through → DELAY at 80%, its comb damped and freed by a slow LFO on the cutoff inside the loop; play chords (v1.14.0). |
+| 41 | Analog Kick | Percussion | A sine whose pitch drops three octaves in 60 ms (the PITCH envelope): an analog drum machine's kick; play C1 to C2 (v1.15.0). |
+| 42 | Laser Zap | FX | A square that starts four octaves up and falls in a quarter second, with a quick ping-pong echo (v1.15.0). |
+| 43 | Dub Chord | Keys | A short filtered chord stab into a synced dotted-1/8 ping-pong echo that darkens each repeat; play chords on the off-beat (v1.15.0). |
+| 44 | Chorused Strings | Pad | Slow sawtooth strings widened by the chorus, after the string machines of the 1970s; hold chords (v1.15.0). |
+| 45 | Pitch-Drop Tom | Percussion | A sine and a little noise falling an octave in 180 ms, with a short echo: a tuned electronic tom; play C2 to C3 (v1.15.0). |
 
 The numbers are the DAW's program numbers. Presets 16 to 23 are new in v1.12.0 and 24 onward in v1.13.0; each release adds its presets after the others, so the earlier ones keep their numbers.
 
@@ -1100,6 +1207,9 @@ Work through the signal path rather than changing several settings at once. In s
 - **WIDTH not obvious:** Try a chord spanning notes below and above C4.
 - **→ PITCH or → FOLD dimmed:** they act on the Oscillator and Random sources only; on Sample and Granular use → DELAY. **→ FOLD** also needs **FOLD** above 0 to be heard.
 - **→ DELAY barely changes a held note:** the comb rings most on short notes; shorten the DECAY and set SUSTAIN to 0, or raise CUTOFF so less of the ringing is lost on each trip round the loop (a lower CUTOFF damps it).
+- **The echo goes on after I stop, or an export runs long:** at high FEEDBACK the repeats take a long time to die away, and NeonSynth reports that time to the DAW so an export does not cut them off. Lower FEEDBACK or TONE, or set the echo's MIX to 0.
+- **The chorus or the echo does nothing:** its MIX is at 0 (its light on the FX page is off).
+- **Turning the pitch AMOUNT changes nothing on a held note:** the pitch envelope is read when a note starts; play a new note. A LEGATO or SLIDE note does not restart it either.
 - **OVERTONE has no effect:** No steps are chopped; click some steps in the SHAPE strip.
 - **DRIVE has no effect:** FOLD is at 0%, which switches the folder off.
 - **SHAPE knobs have no effect:** They act on Oscillator and Random only.
@@ -1176,7 +1286,7 @@ It is an editorial guide, not a requirement to read every file in this order.
 
 ### Make a small change, then test it
 
-A useful first experiment is to change a default envelope time in `createParameterLayout()` (in `src/plugin/Parameters.cpp`), rebuild, and open a fresh instance to hear the result. Existing saved sessions can restore their own settings, so they are not a reliable way to check that a new default has taken effect ([parameter definitions](https://github.com/kv244/NeonSynth/blob/v1.14.0/src/plugin/Parameters.cpp), [state restoration](https://github.com/kv244/NeonSynth/blob/v1.14.0/src/state/SessionState.cpp)).
+A useful first experiment is to change a default envelope time in `createParameterLayout()` (in `src/plugin/Parameters.cpp`), rebuild, and open a fresh instance to hear the result. Existing saved sessions can restore their own settings, so they are not a reliable way to check that a new default has taken effect ([parameter definitions](https://github.com/kv244/NeonSynth/blob/v1.15.0/src/plugin/Parameters.cpp), [state restoration](https://github.com/kv244/NeonSynth/blob/v1.15.0/src/state/SessionState.cpp)).
 
 For a deeper exercise, inspect why a waveform change waits for a cycle boundary or how grain size and density affect overlap. Make one change at a time, work on a branch, and run the relevant tests before comparing the result with the original; the developer notes' [Unit tests and benchmark](DEVELOPMENT.md#unit-tests-and-benchmark) section lists what each test checks.
 
@@ -1192,11 +1302,11 @@ The project identifies Claude-assisted development, but Claude is not a runtime 
 
 ### Signal path
 
-Keyboard notes pass HOLD on their way in, and the voice allocator (built on JUCE's synthesiser as `PlayingSynthesiser`) moves a sounding voice to a new note for LEGATO and for the sequencer's slides instead of starting another. The voice engine places its amplitude envelope before the filter and panner; voices are then summed, followed by output gain and soft clipping. The filter's drive and its limiter scale with the envelope, so the filter behaves as if the envelope came after it. This is the implemented path, rather than a generic synthesis diagram ([voice engine](https://github.com/kv244/NeonSynth/blob/v1.14.0/src/plugin/NeonSynthVoice.h), [filter](https://github.com/kv244/NeonSynth/blob/v1.14.0/src/dsp/CytomicSvf.h), [MIDI routing](https://github.com/kv244/NeonSynth/blob/v1.14.0/src/plugin/MidiRouter.cpp), [processor](https://github.com/kv244/NeonSynth/blob/v1.14.0/src/plugin/NeonSynthProcessor.cpp)).
+Keyboard notes pass HOLD on their way in, and the voice allocator (built on JUCE's synthesiser as `PlayingSynthesiser`) moves a sounding voice to a new note for LEGATO and for the sequencer's slides instead of starting another. The voice engine places its amplitude envelope before the filter and panner; voices are then summed, followed by output gain and soft clipping. The filter's drive and its limiter scale with the envelope, so the filter behaves as if the envelope came after it. This is the implemented path, rather than a generic synthesis diagram ([voice engine](https://github.com/kv244/NeonSynth/blob/v1.15.0/src/plugin/NeonSynthVoice.h), [filter](https://github.com/kv244/NeonSynth/blob/v1.15.0/src/dsp/CytomicSvf.h), [MIDI routing](https://github.com/kv244/NeonSynth/blob/v1.15.0/src/plugin/MidiRouter.cpp), [processor](https://github.com/kv244/NeonSynth/blob/v1.15.0/src/plugin/NeonSynthProcessor.cpp)).
 
-![The signal path. Keyboard MIDI (with HOLD) and the step sequencer go through MIDI routing to voice allocation (up to 16 voices, set by the VOICES limit). Inside each voice, the Oscillator plays band-limited (BLEP) or, with CUSTOM, from 32 harmonic tables handed over lock-free (NAIVE: no BLEP), and the Oscillator and Random can be phase-modulated (FM); Oscillator and Random pass through CHOP, Noise and Fold; all four sources then go through the ring modulator, velocity times the amp envelope, drive and the filter (bypassed together by the filter's ON switch), and the pitch-based pan. A tap after the filter feeds three return routes: to the oscillator's phase (PITCH) and the fold's drive (FOLD), and through a delay of TUNE times the note's period (DELAY) into a summing point after the amp envelope. The voices are summed, then CHARACTER, tremolo, output gain and the soft clipper lead to the audio output and the displays. A shared modulation stage, worked out once per block, sends the pitch ratio (with each voice's GLIDE) to all four sources, the LFO cutoff to the filter and the tremolo to the mix.](images/fig10-signal-path.png)
+![The signal path. Keyboard MIDI (with HOLD) and the step sequencer go through MIDI routing to voice allocation (up to 16 voices, set by the VOICES limit). Inside each voice, the Oscillator plays band-limited (BLEP) or, with CUSTOM, from 32 harmonic tables handed over lock-free (NAIVE: no BLEP), and the Oscillator and Random can be phase-modulated (FM); Oscillator and Random pass through CHOP, Noise and Fold; all four sources then go through the ring modulator, velocity times the amp envelope, drive and the filter (bypassed together by the filter's ON switch), and the pitch-based pan. A tap after the filter feeds three return routes: to the oscillator's phase (PITCH) and the fold's drive (FOLD), and through a delay of TUNE times the note's period (DELAY) into a summing point after the amp envelope. The voices are summed, then CHARACTER, tremolo, the chorus, the echo, output gain and the soft clipper lead to the audio output and the displays. A shared modulation stage, worked out once per block, sends the pitch ratio (with each voice's GLIDE, and the pitch envelope) to all four sources, the LFO cutoff to the filter and the tremolo to the mix.](images/fig10-signal-path.png)
 
-Figure 10. The signal path in v1.14.0: the Oscillator plays its waveform band-limited (BLEP), or with CUSTOM on the 32 harmonic tables built from the HARMONICS view or a drawn cycle, handed to the voices without locks (grey arrow); NAIVE drops the band-limiting. New in v1.13.0: RING, one sine carrier per voice that multiplies every source and also drives FM, the phase offset of the Oscillator and Random; and CHARACTER, the Volterra stage on the summed voices. New in v1.14.0 (red): the voice's feedback loop, from the tap after the filter back to the oscillator's phase (→ PITCH), the fold's drive (→ FOLD) and, through DELAY × TUNE, into the sum after the amp envelope (→ DELAY); each is off at 0. HOLD is in the MIDI routing and GLIDE in each voice's pitch; LEGATO and slides (in voice allocation) are in the text version below. *Explanatory schematic,* drawn from the source code: each box is a stage in the order the [processor](https://github.com/kv244/NeonSynth/blob/v1.14.0/src/plugin/NeonSynthProcessor.cpp) and the [voice](https://github.com/kv244/NeonSynth/blob/v1.14.0/src/plugin/NeonSynthVoice.h) run them. Solid arrows carry audio, dashed ones the shared modulation, which is worked out once per block for all voices. Drive and the filter form one stage: switching the filter OFF bypasses both. The same path in text:
+Figure 10. The signal path in v1.15.0: the Oscillator plays its waveform band-limited (BLEP), or with CUSTOM on the 32 harmonic tables built from the HARMONICS view or a drawn cycle, handed to the voices without locks (grey arrow); NAIVE drops the band-limiting. New in v1.13.0: RING, one sine carrier per voice that multiplies every source and also drives FM, the phase offset of the Oscillator and Random; and CHARACTER, the Volterra stage on the summed voices. New in v1.14.0 (red): the voice's feedback loop, from the tap after the filter back to the oscillator's phase (→ PITCH), the fold's drive (→ FOLD) and, through DELAY × TUNE, into the sum after the amp envelope (→ DELAY); each is off at 0. New in v1.15.0 (violet): the chorus and the echo on the summed voices, after the tremolo and before GAIN, and the pitch envelope, which multiplies each voice's pitch; each is off at 0. HOLD is in the MIDI routing and GLIDE in each voice's pitch; LEGATO and slides (in voice allocation) are in the text version below. *Explanatory schematic,* drawn from the source code: each box is a stage in the order the [processor](https://github.com/kv244/NeonSynth/blob/v1.15.0/src/plugin/NeonSynthProcessor.cpp) and the [voice](https://github.com/kv244/NeonSynth/blob/v1.15.0/src/plugin/NeonSynthVoice.h) run them. Solid arrows carry audio, dashed ones the shared modulation, which is worked out once per block for all voices. Drive and the filter form one stage: switching the filter OFF bypasses both. The same path in text:
 
 ```text
 MIDI keyboard / DAW notes → HOLD ─┐
@@ -1207,11 +1317,12 @@ Shared by all voices, once per block:
 LFO, pitch bend, mod wheel vibrato → pitch ratio, LFO cutoff, tremolo
 
 Per voice:
-selected source (pitch × glide × pitch ratio; the Oscillator plays WAVEFORM or, with CUSTOM, its wavetable; NAIVE drops band-limiting; Oscillator and Random read at a phase offset by FM INDEX) → (Oscillator and Random only: CHOP → noise → fold) → ring modulator (× the carrier at RATIO × pitch or HZ; MIX) → amplitude envelope → + delay return → drive → filter (mode, resonance; cutoff + filter envelope + velocity + LFO)/bypass → tap → pitch-based pan
+selected source (pitch × glide × pitch ratio × pitch envelope, v1.15.0; the Oscillator plays WAVEFORM or, with CUSTOM, its wavetable; NAIVE drops band-limiting; Oscillator and Random read at a phase offset by FM INDEX) → (Oscillator and Random only: CHOP → noise → fold) → ring modulator (× the carrier at RATIO × pitch or HZ; MIX) → amplitude envelope → + delay return → drive → filter (mode, resonance; cutoff + filter envelope + velocity + LFO)/bypass → tap → pitch-based pan
 Feedback (each 0 = off): tap → PITCH (the oscillator's phase, with FM's) and → FOLD (the fold's drive), Oscillator and Random only; tap → delay of TUNE × the note's period → DELAY → the + after the amplitude envelope, every source
 
 Combined output:
-voice sum → CHARACTER (Volterra, 3× oversampled; MIX) → tremolo → output gain → soft clipper → mono/stereo output and visualisers
+voice sum → CHARACTER (Volterra, 3× oversampled; MIX) → tremolo → chorus (MIX) → echo (MIX) → output gain → soft clipper → mono/stereo output and visualisers
+(each MIX 0 = that stage skipped; on a mono output the effects run in stereo and the two sides are summed after the clipper)
 ```
 
 ### Behaviour worth remembering
@@ -1225,6 +1336,9 @@ voice sum → CHARACTER (Volterra, 3× oversampled; MIX) → tremolo → output 
 | Feedback amounts and TUNE | Glide over 10 ms. A new note starts with a clear loop, except a LEGATO step or a sequencer slide, where the same voice glides on and keeps its ringing. With → DELAY on, a note rings on after its envelope ends and fades out before the voice is freed; its voice light goes out when the envelope ends (v1.14.0). |
 | CHOP pattern, depths and COMB | Applied at a cycle boundary; OVERTONE glides over 10 ms. |
 | Ring MIX and FM INDEX | Glide over 10 ms; at 0 the stage is skipped. The carrier keeps its phase from note to note. |
+| Chorus | MIX glides over 20 ms, RATE over 50 ms, DEPTH over 200 ms; switched on, it fills its delay lines for 25 ms before fading in, so it never replays old sound. At MIX 0 it is skipped (v1.15.0). |
+| Echo | FEEDBACK, TONE, MIX and the PING-PONG routing glide over 20 ms; a new time (knob or tempo) glides over about 50 ms, at most an octave up in pitch while it does. Switched on again, its old repeats are cleared. The reported tail follows FEEDBACK and the time (with SYNC, at the slowest tempo, 40 BPM). At MIX 0 it is skipped (v1.15.0). |
+| Pitch envelope | AMOUNT and DECAY are read when a note starts; a new note restarts it, a LEGATO note or a SLIDE step does not. Worked out exactly every 8 samples and in a straight line (in semitones) between. At AMOUNT 0 it is skipped (v1.15.0). |
 | CHARACTER | MIX and a change of set crossfade over 10 ms; at MIX 0 the stage is skipped and no latency is reported, above 0 it reports 60 samples. |
 | Filter cutoff, resonance, drive, gain, and panning | Smoothed to reduce abrupt changes. |
 | Filter mode | Crossfaded over 10 ms. |
@@ -1240,7 +1354,7 @@ voice sum → CHARACTER (Volterra, 3× oversampled; MIX) → tremolo → output 
 | Random / granular variation | Seeded for reproducible renders from the same reset state and event sequence. |
 | Imported sample audio | Prepared mono audio; original file is not modified. |
 
-These details follow the [voice allocator](https://github.com/kv244/NeonSynth/blob/v1.14.0/src/plugin/PlayingSynthesiser.h) and its [voice limit](https://github.com/kv244/NeonSynth/blob/v1.14.0/src/plugin/VoiceAllocator.h), the [MIDI router](https://github.com/kv244/NeonSynth/blob/v1.14.0/src/plugin/MidiRouter.cpp) (HOLD and the internal clock), [sequencer](https://github.com/kv244/NeonSynth/blob/v1.14.0/src/sequencer/StepSequencer.h), [presets](https://github.com/kv244/NeonSynth/blob/v1.14.0/src/state/PresetManager.h), the [voice engine](https://github.com/kv244/NeonSynth/blob/v1.14.0/src/plugin/NeonSynthVoice.h), [modulation](https://github.com/kv244/NeonSynth/blob/v1.14.0/src/dsp/Modulation.h), [LFO](https://github.com/kv244/NeonSynth/blob/v1.14.0/src/dsp/Lfo.h), [processor](https://github.com/kv244/NeonSynth/blob/v1.14.0/src/plugin/NeonSynthProcessor.cpp), [grain engine](https://github.com/kv244/NeonSynth/blob/v1.14.0/src/dsp/GrainCloud.h), and [sample preparation](https://github.com/kv244/NeonSynth/blob/v1.14.0/src/state/SampleData.h).
+These details follow the [voice allocator](https://github.com/kv244/NeonSynth/blob/v1.15.0/src/plugin/PlayingSynthesiser.h) and its [voice limit](https://github.com/kv244/NeonSynth/blob/v1.15.0/src/plugin/VoiceAllocator.h), the [MIDI router](https://github.com/kv244/NeonSynth/blob/v1.15.0/src/plugin/MidiRouter.cpp) (HOLD and the internal clock), [sequencer](https://github.com/kv244/NeonSynth/blob/v1.15.0/src/sequencer/StepSequencer.h), [presets](https://github.com/kv244/NeonSynth/blob/v1.15.0/src/state/PresetManager.h), the [voice engine](https://github.com/kv244/NeonSynth/blob/v1.15.0/src/plugin/NeonSynthVoice.h), [modulation](https://github.com/kv244/NeonSynth/blob/v1.15.0/src/dsp/Modulation.h), [LFO](https://github.com/kv244/NeonSynth/blob/v1.15.0/src/dsp/Lfo.h), [processor](https://github.com/kv244/NeonSynth/blob/v1.15.0/src/plugin/NeonSynthProcessor.cpp), [grain engine](https://github.com/kv244/NeonSynth/blob/v1.15.0/src/dsp/GrainCloud.h), and [sample preparation](https://github.com/kv244/NeonSynth/blob/v1.15.0/src/state/SampleData.h).
 
 ### Optional MIDI diagnostics
 

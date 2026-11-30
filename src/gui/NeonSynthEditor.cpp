@@ -477,6 +477,7 @@ NeonSynthEditor::NeonSynthEditor (NeonSynthProcessor& p)
     // v1.14.0: the pages (the middle row) and their tabs in the header; see Page.h.
     pages[0] = std::make_unique<PlayPage> (synthProcessor, apvts);
     pages[1] = std::make_unique<FeedbackPage> (synthProcessor, apvts);
+    pages[2] = std::make_unique<FxPage> (synthProcessor, apvts);   // v1.15.0
     for (auto& page : pages)
     {
         content.addChildComponent (*page);
@@ -568,7 +569,7 @@ bool NeonSynthEditor::keyPressed (const juce::KeyPress& key)
     if (key == juce::KeyPress::escapeKey && helpOverlay.dismiss())
         return true;
     if (patternRow.handleUndoKey (key)) return true;   // v1.11.0: Ctrl+Z, pattern undo
-    // v1.14.0: Ctrl+1, Ctrl+2 show PLAY, FEEDBACK (Ctrl+3 and Ctrl+4 are kept for v1.15's FX and v1.16's GRAIN).
+    // v1.14.0: Ctrl+1, Ctrl+2 show PLAY, FEEDBACK; v1.15.0: Ctrl+3 FX (Ctrl+4 is kept for v1.16's GRAIN).
     if (key.getModifiers() == juce::ModifierKeys::commandModifier)
         for (int page = 0; page < numPages; ++page)
             if (key.getKeyCode() == '1' + page)
@@ -667,9 +668,10 @@ void NeonSynthEditor::layout()
     // v1.14.0: the page tabs after SCANLINES; the preset box narrower (130 of 166) and everything moved left:
     // [<] box [>] [SAVE] [HOLD] [SCANLINES] [PLAY] [FEEDBACK] "16 V" and the lights, then [?].
     presetBar.setBounds (228, 26, 272, 32);          // v1.11.0
-    holdButton.setBounds (504, 26, 60, 32);          // v1.11.0
-    scanlinesButton.setBounds (568, 26, 100, 32);
-    pageBar.setBounds (672, 26, pageBar.getTotalWidth(), 32);   // PLAY 60, FEEDBACK 90: 672 to 826
+    // v1.15.0: narrower, so the FX tab fits in the same span (the mock-up Julian approved on 30 Nov 2026).
+    holdButton.setBounds (504, 26, 52, 32);          // v1.11.0
+    scanlinesButton.setBounds (560, 26, 84, 32);
+    pageBar.setBounds (648, 26, pageBar.getTotalWidth(), 32);   // PLAY 50, FEEDBACK 78, FX 42: 648 to 826
     voiceCountReadout.setBounds (828, 33, 30, 18);   // "16 V" or "MONO"
     voiceLeds.setBounds (860, 31, 368, 22);          // v1.13.0: 23 px a light, room for "C#4"
     helpButton.setBounds (1230, 26, 34, 32);

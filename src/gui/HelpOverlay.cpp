@@ -60,6 +60,11 @@ bool HelpOverlay::dismiss()
     return true;
 }
 
+juce::String HelpOverlay::versionText()
+{
+    return "v" + juce::String (NEONSYNTH_VERSION_STRING);   // CMakeLists.txt's project VERSION
+}
+
 void HelpOverlay::paintPage (juce::Graphics& g) const
 {
     g.fillAll (neon::crt::screenEdge.withAlpha (0.95f));
@@ -76,12 +81,16 @@ void HelpOverlay::paintPage (juce::Graphics& g) const
     g.setColour (hue.withAlpha (0.65f));
     g.drawRect (frame, 1.0f);
 
-    neon::crt::drawGlowText (g, "> NEON SYNTH - QUICK HELP", { 40.0f, 24.0f, 600.0f, 36.0f },
+    // v1.15.0: the version in the title, so a screenshot or a question says which NeonSynth it is.
+    neon::crt::drawGlowText (g, "> NEON SYNTH " + versionText() + " - QUICK HELP", { 40.0f, 24.0f, 700.0f, 36.0f },
                              neon::crt::phosphor, neon::crt::displayFont (32.0f), juce::Justification::left);
 
     g.setColour (neon::crt::phosphorDim);
     g.setFont (neon::crt::labelFont (13.0f));
-    g.drawText ("Click anywhere or press Esc to close", baseWidth - 440, 32, 400, 22,
+    g.drawText ("Click anywhere or press Esc to close", baseWidth - 680, 24, 640, 18,
+                juce::Justification::right);
+    // v1.15.0: this page is the short version; the manual has every control in full.
+    g.drawText ("More in the User Manual: Start menu > NeonSynth, or github.com/kv244/NeonSynth", baseWidth - 680, 42, 640, 18,
                 juce::Justification::right);
 
     // A dotted rule under the header, like a terminal's separator line.
@@ -191,16 +200,17 @@ void HelpOverlay::buildColumns()
 
     // Right column: the synth and getting sound out.
     addSection (1, { "SOUND", {
-        "SOURCE: the oscillator (its Waveform), Random (16 drifting steps), the sample, or Granular: grains of it.",
-        "ENVELOPE: attack, decay, sustain and release of every note. AMP shows the loudness envelope, FILTER the cutoff's. Drag the points on the shape or turn the knobs; double-click a point to reset it.",
-        "FILTER: CUTOFF and the mode (low-pass, high-pass, band-pass or notch); ON switches it in. RES boosts the cutoff; near 100% the filter rings on its own. Its DRIVE soft-clips the sound before the filter. ENV: how many octaves the filter envelope moves the cutoff (up or down); VEL: how far harder notes open it.",
-        "GAIN: the output level fader beside the L / R meter (double-click for 0 dB). WIDTH: how far notes are spread left and right by pitch; 0% is mono.",
+        "SOURCE: the oscillator (its Waveform), Random (16 drifting steps), the sample, or Granular.",
+        "ENVELOPE: attack, decay, sustain and release of every note. AMP: loudness, FILTER: the cutoff, PITCH: a drop of AMOUNT over DECAY. Drag the points or turn the knobs; double-click a point to reset it.",
+        "FILTER: CUTOFF and the mode (low-pass, high-pass, band-pass, notch); ON switches it in. RES boosts the cutoff; near 100% it rings on its own. DRIVE soft-clips before the filter. ENV: octaves the filter envelope moves the cutoff; VEL: how far harder notes open it.",
+        "GAIN: the output fader beside the meter (double-click: 0 dB). WIDTH spreads notes left and right by pitch; 0% is mono.",
         "CHARACTER colours the whole synth, each frequency differently (six kinds, from Analog Warmth to Bitecrusher); MIX sets how much. MIX 0% switches it off.",
-        "VOICES lights the voices in use, each with the note it plays. Click a light to set how many voices can play: 1 = mono. SCOPE / SPECTRUM switch the display.",
-        "SCANLINES (in the header) turns the CRT scanlines on or off; saved with the session." } }, neon::cyan);
+        "VOICES: each lit voice shows its note; click a light to set how many can play (1 = mono). SCOPE / SPECTRUM switch the display.",
+        "SCANLINES (in the header): the CRT lines on or off." } }, neon::cyan);
 
-    addSection (1, { "PAGES (v1.14)", {
-        "PLAY (Ctrl+1): envelope, filter, LFO. FEEDBACK (Ctrl+2): the voice's output fed back to PITCH, FOLD and DELAY, a comb tuned by TUNE (0 = off)." } }, neon::hot);
+    addSection (1, { "PAGES (v1.14, v1.15)", {
+        "PLAY (Ctrl+1): envelope, filter, LFO. FEEDBACK (Ctrl+2): PITCH, FOLD, DELAY and its TUNE.",
+        "FX (Ctrl+3), on all the voices: CHORUS RATE and DEPTH; ECHO TIME, or with SYNC a note length; FEEDBACK, TONE, PING-PONG. Each MIX 0 = off." } }, neon::violet);
 
     addSection (1, { "SAMPLE", {
         "LOAD a WAV, AIFF or FLAC file (or drop one on the synth). PAD goes back to the built-in pad.",
@@ -217,9 +227,9 @@ void HelpOverlay::buildColumns()
 
     addSection (1, { "PLAYING NOTES", {
         "MIDI keyboard in the Standalone: tick it under MIDI inputs in Options > Audio/MIDI Settings. No keyboard? Press RUN, or use a virtual keyboard such as VMPK with loopMIDI.",
-        "No sound? Check the output device and its active channels there. Laptop speakers play very little below about 200 Hz: pick Sawtooth or Square, raise the notes, or use headphones." } }, neon::cyan);
+        "No sound? Check the output device and its channels there. Laptop speakers barely play below 200 Hz: play higher, or use headphones." } }, neon::cyan);
 
     addSection (1, { "PRESETS AND SAVING", {
         "The preset bar: < and > step through the presets; click the name for the menu; SAVE keeps your sound in Documents/NeonSynth/Presets.",
-        "The pattern, the sample (up to 10 MB, otherwise by its path) and all settings are saved with your DAW project (and by the Standalone between runs)." } }, neon::cyan);
+        "The pattern, the sample (up to 10 MB, else its path) and every setting are saved with the DAW project and by the Standalone." } }, neon::cyan);
 }

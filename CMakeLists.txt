@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)   # JUCE 9.0.0 needs 3.22
-project(NeonSynth VERSION 1.14.0 LANGUAGES C CXX)
+project(NeonSynth VERSION 1.15.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -12,6 +12,10 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 # The JUCE team recommends fetching it from GitHub over package managers; with one dependency
 # and no transitive ones, FetchContent needs no extra tool.
 set(NEONSYNTH_JUCE_VERSION "9.0.0")
+
+# v1.15.0: the version as a string for the code (the help page's title), in every target,
+# including the engine library the tests link, which does not get JUCE's JucePlugin_ macros.
+add_compile_definitions(NEONSYNTH_VERSION_STRING="${PROJECT_VERSION}")
 set(NEONSYNTH_JUCE_COMMIT "f8f8864172464b9adf9eba6101e1f784838d1597")   # tag 9.0.0
 if(NOT DEFINED JUCE_DIR AND EXISTS "${CMAKE_CURRENT_LIST_DIR}/JUCE/CMakeLists.txt")
     set(JUCE_DIR "${CMAKE_CURRENT_LIST_DIR}/JUCE")
@@ -46,6 +50,14 @@ add_compile_options($<$<OR:$<CXX_COMPILER_ID:GNU>,$<CXX_COMPILER_ID:Clang>,$<CXX
 add_library(neonsynth_warning_tweaks INTERFACE)
 if(NOT MSVC)
     target_compile_options(neonsynth_warning_tweaks INTERFACE -Wno-float-equal)
+endif()
+
+# v1.15.0: with the Visual Studio generator (the Windows CI and release builds), `--parallel`
+# builds several projects at once but each project's files one by one; /MP compiles a project's
+# files in parallel too. Ninja already runs one compiler per file, so this is for the VS
+# generator only. It does not touch the warning flags (/WX stays as set below).
+if(MSVC AND CMAKE_GENERATOR MATCHES "Visual Studio")
+    add_compile_options(/MP)
 endif()
 
 # CI turns this on, so a new warning in the project's own code fails the build. It is off by
@@ -216,7 +228,7 @@ if(NEONSYNTH_SPLIT_DWARF AND CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_CXX_CO
 endif()
 
 juce_add_plugin(NeonSynth
-    VERSION                     1.14.0
+    VERSION                     1.15.0
     COMPANY_NAME                "AudioDSP"
     COMPANY_WEBSITE             "https://github.com/kv244/NeonSynth"   # until a company site is decided (A12)
     BUNDLE_ID                   "com.audiodsp.neonsynth"
@@ -267,6 +279,9 @@ set(neonsynth_cpp_sources
     src/gui/PlayPage.cpp
     src/gui/FeedbackPage.cpp
     src/gui/LoopView.cpp
+    src/gui/FxPage.cpp
+    src/gui/FxViews.cpp
+    src/gui/PitchEnvView.cpp
     src/plugin/NeonSynthProcessor.cpp
     src/plugin/Parameters.cpp
     src/plugin/MidiRouter.cpp
@@ -342,6 +357,9 @@ target_sources(NeonSynth
         src/gui/FeedbackPage.h
         src/gui/FeedbackPage.cpp
         src/gui/LoopView.cpp
+        src/gui/FxPage.cpp
+        src/gui/FxViews.cpp
+        src/gui/PitchEnvView.cpp
         # src/plugin
         src/plugin/NeonSynthProcessor.h
         src/plugin/NeonSynthProcessor.cpp
@@ -486,7 +504,8 @@ if(NEONSYNTH_BUILD_TESTS)
     endif()
 
     # Unit tests of single classes: one program per file, linking only JUCE.
-    set(NEONSYNTH_UNIT_TESTS StepSequencerTests VoiceEnvelopeTests OscillatorTests ChopTests SculptTests SampleDataTests SampleReaderTests GranularTests FilterTests LfoTests ModulationTests CycleAnalysisTests)
+    set(NEONSYNTH_UNIT_TESTS StepSequencerTests VoiceEnvelopeTests OscillatorTests ChopTests SculptTests SampleDataTests SampleReaderTests GranularTests FilterTests LfoTests ModulationTests CycleAnalysisTests
+        MidiLoggerTests)   # v1.15.0: the MIDI logger alone (plugin/MidiLogger.h, .cpp)
 
     # Programs that drive the whole processor directly (no host, no Python), linking the engine:
     #   RenderBenchmark       times processBlock for a few load scenarios (not run by ctest)
@@ -511,9 +530,12 @@ if(NEONSYNTH_BUILD_TESTS)
     #   ScreenshotTests       v1.14.0: the editor rendered offscreen, each page compared with tests/screenshots/*.png
     #                         (--write regenerates them; an X display on Linux, like EditorTests)
     #   FeedbackTests         v1.14.0: the feedback stage (dsp/Feedback.h): routes at 0 = v1.13, finite, no DC, level, tuning, clicks
+    #   ChorusTests           v1.15.0: the chorus (dsp/Chorus.h): MIX 0 = v1.14, delay, level, width, clicks, every rate
+    #   EchoTests             v1.15.0: the echo (dsp/Echo.h): MIX 0 skips it, timing, ping-pong, decay, tail, clicks, reset
+    #   PitchEnvelopeTests    v1.15.0: the pitch envelope (dsp/PitchEnvelope.h): its curve, pitch on every source, legato, clicks
     set(NEONSYNTH_ENGINE_TESTS RealtimeSafetyTests ParameterLayoutTests SessionStateTests StateFuzzTests EditorTests PitchTests MidiModulationTests
         PlayingTests PresetTests VoiceStealingTests SweepTests RouterTests FourierTests FourierDspTests RingFmTests VolterraTests
-        ScreenshotTests PageTests EditorViewTests EditorLookTests HarmonicsViewTests FeedbackTests)
+        ScreenshotTests PageTests EditorViewTests EditorLookTests HarmonicsViewTests FeedbackTests ChorusTests EchoTests PitchEnvelopeTests)
     if(NEONSYNTH_TSAN)
         # RealtimeSafetyTests replaces operator new to catch allocations, and so does TSan's
         # runtime: the two cannot be linked together. The other jobs run it.
@@ -538,6 +560,7 @@ if(NEONSYNTH_BUILD_TESTS)
     endforeach()
     # Unit tests whose class has a .cpp of its own (v1.13.0) compile it in, still without the engine.
     target_sources(StepSequencerTests PRIVATE src/sequencer/StepSequencer.cpp)
+    target_sources(MidiLoggerTests PRIVATE src/plugin/MidiLogger.cpp)
 
     # One precompiled header for all the test programs, built by this small target with the
     # same flags they use (a precompiled header only fits a compile with matching flags).

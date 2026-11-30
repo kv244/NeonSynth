@@ -72,6 +72,9 @@ void ShapeView::refresh()
         }
     }
 
+    if (now.overtone > 0.0f)
+        choppedAtZeroOvertone = false;   // v1.15.0: the chop is heard now; the hint goes (the change repaints)
+
     if (! (now == shown))
     {
         const bool newSpectrum = now.fourierVersion != shown.fourierVersion;
@@ -153,19 +156,29 @@ void ShapeView::paint (juce::Graphics& g)
     }
     neon::strokeGlow (g, wave, neon::cyan, 1.5f);
 
-    // v1.12.0: while DRAW is on, say what drawing does (or what it needs).
+    // v1.12.0: while DRAW is on, say what drawing does (or what it needs); v1.15.0: on Random, that
+    // DRAW does nothing there, and after a chop at OVERTONE 0, why nothing changed.
     // On a dark plate, so it reads over the wave where the two cross.
-    if (drawMode && ! shown.random)
+    if (const auto* text = this->caption())
     {
         const auto font = neon::font (12.0f);
-        const juce::String caption (shown.drawing ? drawCaption : needsCustomCaption);
+        const juce::String captionText (text);
         const auto plate = juce::Rectangle<float> (inner.getX() + 2.0f, inner.getY() + 2.0f,
-                                                   juce::GlyphArrangement::getStringWidth (font, caption) + 10.0f, 16.0f);
+                                                   juce::GlyphArrangement::getStringWidth (font, captionText) + 10.0f, 16.0f);
         g.setColour (neon::displayInset.withAlpha (0.85f));
         g.fillRect (plate);
-        neon::crt::drawGlowText (g, caption, plate, neon::phosphorOf (neon::magenta).withAlpha (shown.drawing ? 1.0f : 0.7f),
+        neon::crt::drawGlowText (g, captionText, plate, neon::phosphorOf (neon::magenta).withAlpha (text == drawCaption ? 1.0f : 0.7f),
                                  font, juce::Justification::centred, 0.3f);
     }
+}
+
+const char* ShapeView::caption() const noexcept
+{
+    if (drawMode)
+        return shown.random ? randomDrawCaption : shown.drawing ? drawCaption : needsCustomCaption;
+    if (choppedAtZeroOvertone && shown.overtone <= 0.0f)
+        return overtoneZeroCaption;
+    return nullptr;
 }
 
 void ShapeView::mouseDown (const juce::MouseEvent& e)
@@ -186,6 +199,8 @@ void ShapeView::mouseDown (const juce::MouseEvent& e)
     if (step < 0)
         return;
     paintChopped = ((processor.getChopPattern() >> step) & 1u) == 0;   // the click flips this step
+    if (shown.overtone <= 0.0f && ! std::exchange (choppedAtZeroOvertone, true))
+        repaint();   // v1.15.0: say why the shape did not change
     lastStep = step;
     downAt = e.position;
     drawingDepths = false;

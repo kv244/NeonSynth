@@ -71,3 +71,15 @@
 70 fbFold v1 "Feedback Fold" float -100 to 100 step 0.1 skew 1 default 0
 71 fbDelay v1 "Feedback Delay" float -98 to 98 step 0.1 skew 1 default 0
 72 fbTune v1 "Feedback Tune" float 0.25 to 4 step 0.01 skew 0.430677 default 1
+73 chorusRate v1 "Chorus Rate" float 0.05 to 5 step 0.01 skew 1 default 0.6
+74 chorusDepth v1 "Chorus Depth" float 0 to 100 step 0.1 skew 1 default 50
+75 chorusMix v1 "Chorus Mix" float 0 to 100 step 0.1 skew 1 default 0
+76 echoSync v1 "Echo Sync" bool default on
+77 echoDivision v1 "Echo Division" choice [1/2, 1/4., 1/4, 1/4T, 1/8., 1/8, 1/8T, 1/16., 1/16] default 1/8.
+78 echoTime v1 "Echo Time" float 1 to 2000 step 1 skew 1 default 350
+79 echoFeedback v1 "Echo Feedback" float 0 to 95 step 0.1 skew 1 default 35
+80 echoTone v1 "Echo Tone" float 500 to 20000 step 1 skew 1 default 6000
+81 echoPingPong v1 "Echo Ping-Pong" bool default on
+82 echoMix v1 "Echo Mix" float 0 to 100 step 0.1 skew 1 default 0
+83 pitchEnvAmount v1 "Pitch Env Amount" float -48 to 48 step 0.01 skew 1 default 0
+84 pitchEnvDecay v1 "Pitch Env Decay" float 1 to 5000 step 0.1 skew 1 default 100

@@ -136,6 +136,18 @@ PARAMETER_TERMS = {
     "fbFold":        [r"\bFOLD\b"],
     "fbDelay":       [r"\bDELAY\b"],
     "fbTune":        [r"\bTUNE\b"],
+    "chorusRate":    [r"\bCHORUS\b.*\bRATE\b"],   # v1.15.0, the FX page
+    "chorusDepth":   [r"\bCHORUS\b.*\bDEPTH\b"],
+    "chorusMix":     [r"\bCHORUS\b.*\bMIX\b"],
+    "echoSync":      [r"\bECHO\b.*\bSYNC\b"],
+    "echoDivision":  [r"\bECHO\b.*\b(?:DIVISION|TIME)\b"],
+    "echoTime":      [r"\bECHO\b.*\bTIME\b"],
+    "echoFeedback":  [r"\bECHO\b.*\bFEEDBACK\b"],
+    "echoTone":      [r"\bECHO\b.*\bTONE\b"],
+    "echoPingPong":  [r"\bPING-PONG\b"],
+    "echoMix":       [r"\bECHO\b.*\bMIX\b"],
+    "pitchEnvAmount":[r"\bPITCH\b.*\bAMOUNT\b"],   # v1.15.0, the ENVELOPE panel's PITCH tab
+    "pitchEnvDecay": [r"\bPITCH\b.*\bDECAY\b"],
 }
 
 # Parameters appended before the manual and the help page describe them (while a release is in
@@ -444,6 +456,23 @@ SYMBOL_SOURCES = ["src/**/*.h", "src/**/*.cpp", "tests/**/*.h", "tests/**/*.cpp"
                   "*.py", "docs/**/*.py", "CMakeLists.txt"]
 CODE_LIKE = re.compile(r"[a-z][A-Z]|_[a-z]|^[A-Z][a-z]+[A-Z]")
 
+# Names from outside NeonSynth that the books quote: namespaces whose names belong to their
+# libraries, and the VST3 SDK's interfaces and JUCE's VST3 wrapper classes that the DSP book's
+# section 23.6 describes (each checked against pluginterfaces/vst and
+# juce_audio_plugin_client_VST3.cpp in JUCE 9.0.0, 30 Nov 2026). Keep this list short: a name of
+# NeonSynth's own never belongs here.
+EXTERNAL_NAMESPACES = ("std", "juce", "Vst", "Steinberg")
+EXTERNAL_NAMES = {
+    "IPluginBase", "IComponent", "IAudioProcessor", "IEditController", "IComponentHandler",
+    "IComponentHandler2", "IConnectionPoint", "IMessage", "IEventList", "IParameterChanges",
+    "IParamValueQueue", "IUnitInfo", "IPlugView", "ParameterInfo", "ProcessContext", "ProcessData",
+    "ProcessSetup", "getControllerClassId", "setActive", "setupProcessing", "setProcessing",
+    "getState", "setState", "setComponentState", "getTailSamples", "normalizedParamToPlain",
+    "stepCount", "beginEdit", "performEdit", "endEdit", "startGroupEdit", "finishGroupEdit",
+    "restartComponent", "kDistributable", "kLatencyChanged",
+    "JuceVST3Component", "JuceVST3EditController", "juce_audio_plugin_client_VST3",
+}
+
 
 def check_symbols():
     words = set()
@@ -457,7 +486,7 @@ def check_symbols():
             for quoted in re.findall(r"`([^`\n]+)`", read(doc)):
                 for symbol in re.findall(r"(?<![\w/.~-])[A-Za-z_]\w*(?:::~?[A-Za-z_]\w*)*", quoted):
                     parts = [part.lstrip("~") for part in symbol.split("::")]
-                    if parts[0] in ("std", "juce"):
+                    if parts[0] in EXTERNAL_NAMESPACES or (len(parts) == 1 and symbol in EXTERNAL_NAMES):
                         continue
                     if len(parts) == 1 and not CODE_LIKE.search(symbol):
                         continue

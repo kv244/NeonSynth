@@ -3,18 +3,22 @@
 // Licensed under the GNU Affero General Public License v3; see LICENSE.
 
 /*
-    The views you drag in: the step grid, the CHOP strip, the sample view and sample loading, the envelope view and its tabs.
+    The views you drag in: the step grid and the pattern row (v1.15.0: each tool, the TOOLS menu, UNDO, KEY and
+    SCALE picks, ENTER), the CHOP strip, the sample view and sample loading, the envelope view and its tabs.
 
     Part of the offscreen editor tests (see EditorTests.cpp for how they work); shares
     EditorTestHelpers.h. On Linux it needs an X display (in CI: xvfb-run).
 */
 #include "EditorTestHelpers.h"
+#include "gui/ShapeView.h"
+#include "DesktopWindowSupport.h"
 
 using namespace editortest;
 
 int main()
 {
     EditorFixture fixture;
+    desktoptest::ignoreXErrorsLikeAJuceApplication();   // the pattern row's menus (DesktopWindowSupport.h)
     if (! fixture.open())
         return 1;
     [[maybe_unused]] auto& processor = fixture.processor;
@@ -138,6 +142,289 @@ int main()
     else check (false, "step grid found");
 
     //==========================================================================
+    // v1.15.0: the pattern row's own wiring (PatternRow.h, .cpp): each tool on a known pattern and
+    // LENGTH, the TOOLS menu, the undo chain and its key, a pick in KEY or SCALE as against the
+    // same change from a host, ENTER ending at LENGTH, and a loaded session clearing the history.
+    std::printf ("\nPattern row\n");
+    {
+        auto* tools = dynamic_cast<juce::Button*> (find (ed, "seqTools"));
+        auto* row = tools != nullptr ? dynamic_cast<PatternRow*> (tools->getParentComponent()) : nullptr;
+        auto* undoButton = dynamic_cast<juce::Button*> (find (ed, "seqUndo"));
+        auto* enter = dynamic_cast<juce::Button*> (find (ed, "seqEnter"));
+        auto* keyBox = dynamic_cast<juce::ComboBox*> (find (ed, "seqKey"));
+        auto* scaleBox = dynamic_cast<juce::ComboBox*> (find (ed, "seqScale"));
+        auto* grid = dynamic_cast<StepGrid*> (find (ed, "stepGrid"));
+        if (row != nullptr && undoButton != nullptr && enter != nullptr && keyBox != nullptr && scaleBox != nullptr && grid != nullptr)
+        {
+            using Pattern = StepSequencer::Pattern;
+            const auto patternNow = [&processor]
+            {
+                Pattern p;
+                for (int i = 0; i < StepSequencer::numSteps; ++i)
+                    p[(size_t) i] = processor.getSequencerStep (i);
+                return p;
+            };
+            // Every other step on, notes 60..75, velocities 70..85, a tie on step 3 and a slide on step 6.
+            Pattern known;
+            for (int i = 0; i < StepSequencer::numSteps; ++i)
+                known[(size_t) i] = { i % 2 == 0, 60 + i, 70 + i, i == 2, i == 5 };
+            const auto emptyHistory = [&]
+            {
+                while (row->canUndo())
+                    row->undo();
+                processor.setSequencerPattern (known);
+            };
+            set (processor, "seqScale", 0.0f);
+            set (processor, "seqKey", 0.0f);
+            set (processor, "seqLength", 16.0f);
+            pump (100);
+
+            // A session or preset loaded since: the history belonged to another sound.
+            processor.setSequencerPattern (known);
+            row->rememberPattern();
+            check (row->canUndo() && undoButton->isEnabled(), "a snapshot enables UNDO");
+            const auto session = [&processor]
+            {
+                juce::MemoryBlock block;
+                processor.getStateInformation (block);
+                return block;
+            }();
+            processor.setStateInformation (session.getData(), (int) session.getSize());
+            pump (150);   // the editor's timer notices the load
+            check (! row->canUndo() && ! undoButton->isEnabled(), "a loaded session clears the undo history and disables UNDO");
+            row->undo();
+            check (patternNow() == known, "UNDO with no history changes nothing");
+
+            // Each tool, against the pattern worked out here.
+            Pattern expected = known;
+            std::rotate (expected.begin(), expected.begin() + 1, expected.end());
+            row->applyTool (PatternRow::Tool::shiftLeft);
+            check (patternNow() == expected && undoButton->isEnabled(), "Shift left: step 1 goes to the end, the rest move one place earlier");
+            row->applyTool (PatternRow::Tool::shiftRight);
+            check (patternNow() == known, "Shift right moves them back");
+            row->applyTool (PatternRow::Tool::octaveUp);
+            bool up = true;
+            for (int i = 0; i < StepSequencer::numSteps; ++i)
+            {
+                auto s = known[(size_t) i];
+                s.note += 12;
+                up = up && processor.getSequencerStep (i) == s;
+            }
+            check (up, "Octave up raises every note by 12 and nothing else");
+            row->applyTool (PatternRow::Tool::octaveDown);
+            check (patternNow() == known, "Octave down lowers them again");
+            row->applyTool (PatternRow::Tool::reverse);
+            bool reversed = true;
+            for (int j = 0; j < StepSequencer::numSteps; ++j)
+            {
+                const auto s = processor.getSequencerStep (j);
+                const auto& from = known[(size_t) (15 - j)];
+                reversed = reversed && s.on == from.on && s.note == from.note && s.velocity == from.velocity
+                           && s.tie == (j == 12) && s.slide == (j == 9);   // the gaps 3-4 and 6-7 become 13-14 and 10-11
+            }
+            check (reversed, "Reverse plays the steps backwards, each tie and slide kept between the same two notes");
+            row->applyTool (PatternRow::Tool::reverse);
+            check (patternNow() == known, "and twice gives the pattern back");
+            row->applyTool (PatternRow::Tool::clear);
+            bool cleared = true;
+            for (int i = 0; i < StepSequencer::numSteps; ++i)
+            {
+                const auto s = processor.getSequencerStep (i);
+                cleared = cleared && ! s.on && ! s.tie && ! s.slide && s.note == 60 + i && s.velocity == 70 + i;
+            }
+            check (cleared, "Clear turns every step off and drops ties and slides, keeping notes and velocities");
+
+            // Undo walks back through the tools one at a time, newest first.
+            row->undo();
+            check (patternNow() == known, "UNDO after Clear gives the pattern back");
+            row->undo();
+            Pattern reversedOnce = known;
+            for (int j = 0; j < StepSequencer::numSteps; ++j)
+            {
+                const auto& from = known[(size_t) (15 - j)];
+                reversedOnce[(size_t) j] = { from.on, from.note, from.velocity, j == 12, j == 9 };
+            }
+            check (patternNow() == reversedOnce, "the next UNDO the pattern as the first Reverse left it");
+            check (! row->handleUndoKey (juce::KeyPress ('z', juce::ModifierKeys(), 0)) && ! row->handleUndoKey (juce::KeyPress ('y', juce::ModifierKeys::commandModifier, 0))
+                       && patternNow() == reversedOnce,
+                   "Z alone and Ctrl+Y are not UNDO's key and change nothing");
+            check (row->handleUndoKey (juce::KeyPress ('z', juce::ModifierKeys::commandModifier, 0)) && patternNow() == known,
+                   "Ctrl+Z is, and steps back once more");
+
+            // A tool that changes nothing leaves nothing to undo.
+            emptyHistory();
+            auto high = known;
+            high[4].note = 120;
+            processor.setSequencerPattern (high);
+            row->applyTool (PatternRow::Tool::octaveUp);
+            check (patternNow() == high && ! row->canUndo(), "Octave up with a note above 115 changes nothing and adds no undo level");
+            processor.setSequencerPattern (PatternTools::clear (known, 16));
+            row->applyTool (PatternRow::Tool::clear);
+            check (! row->canUndo(), "nor does Clear on a cleared pattern");
+
+            // LENGTH: the tools act on the steps that play.
+            processor.setSequencerPattern (known);
+            set (processor, "seqLength", 5.0f);
+            pump (100);
+            row->applyTool (PatternRow::Tool::shiftRight);
+            expected = known;
+            std::rotate (expected.begin(), expected.begin() + 4, expected.begin() + 5);
+            check (grid->getLength() == 5 && patternNow() == expected, "at LENGTH 5, Shift right turns over steps 1 to 5 only");
+
+            set (processor, "seqScale", 1.0f);   // C major, set as a host would (the steps stay)
+            row->applyTool (PatternRow::Tool::randomise);
+            bool inScale = true, restKept = true;
+            for (int i = 0; i < 5; ++i)
+            {
+                const auto s = processor.getSequencerStep (i);
+                inScale = inScale && s.note >= 48 && s.note <= 60 && StepSequencer::isInScale (s.note, 0, StepSequencer::Scale::major)
+                          && s.velocity >= 64 && s.velocity <= 127 && ! s.tie && ! s.slide;
+            }
+            for (int i = 5; i < StepSequencer::numSteps; ++i)
+                restKept = restKept && processor.getSequencerStep (i) == expected[(size_t) i];
+            check (inScale, "Randomise in C major: notes of the scale from C3 to C4, velocities 64..127, no ties or slides");
+            check (restKept, "and leaves the steps past LENGTH alone");
+            set (processor, "seqScale", 0.0f);
+            set (processor, "seqLength", 16.0f);
+            pump (100);
+
+            // The TOOLS menu: its fifth entry is Reverse (separators are skipped by the arrow keys). A popup
+            // menu closes itself while the component it belongs to is not on screen, so for the menus
+            // the editor is put in a window of its own (taken off again after KEY and SCALE).
+            ed.addToDesktop (juce::ComponentPeer::windowIsTemporary);
+            ed.setVisible (true);
+            pump();
+            check (tools->isShowing(), "the editor is on screen for the menus");
+            emptyHistory();
+            const auto openToolsMenu = [tools]() -> juce::Component*
+            {
+                auto& desktop = juce::Desktop::getInstance();
+                const int windowsBefore = desktop.getNumComponents();
+                tools->grabKeyboardFocus();   // an open menu closes itself while no window of the program has the focus
+                pump();
+                tools->triggerClick();
+                pump();
+                return desktop.getNumComponents() > windowsBefore ? desktop.getComponent (desktop.getNumComponents() - 1) : nullptr;
+            };
+            if (auto* menu = openToolsMenu())
+            {
+                for (int i = 0; i < 5; ++i)
+                    menu->keyPressed (juce::KeyPress (juce::KeyPress::downKey));
+                menu->keyPressed (juce::KeyPress (juce::KeyPress::returnKey));
+                pump();
+                check (patternNow() == reversedOnce && row->canUndo(), "TOOLS opens its menu; choosing Reverse in it reverses the pattern, with an undo level");
+            }
+            else check (false, "TOOLS opens its menu");
+            if (auto* menu = openToolsMenu())
+            {
+                menu->keyPressed (juce::KeyPress (juce::KeyPress::escapeKey));
+                pump();
+                check (patternNow() == reversedOnce && ! juce::PopupMenu::dismissAllActiveMenus(), "Esc closes it again with nothing changed");
+            }
+            else check (false, "TOOLS opens its menu a second time");
+
+            // KEY and SCALE: only a pick from the menu's own popup fills the steps (v1.15.0: taken in
+            // the popup's callback, so this drives the real popup with the keyboard).
+            const auto openPopup = [] (juce::ComboBox& box) -> juce::Component*
+            {
+                auto& desktop = juce::Desktop::getInstance();
+                const int windowsBefore = desktop.getNumComponents();
+                box.grabKeyboardFocus();   // an open menu closes itself while no window of the program has the focus
+                pump();
+                box.showPopup();
+                pump();
+                return desktop.getNumComponents() > windowsBefore ? desktop.getComponent (desktop.getNumComponents() - 1) : nullptr;
+            };
+            const auto pickWithKeys = [&openPopup] (juce::ComboBox& box, int downs)
+            {
+                auto* menu = openPopup (box);
+                if (menu == nullptr)
+                    return false;
+                for (int k = 0; k < downs; ++k)
+                    menu->keyPressed (juce::KeyPress (juce::KeyPress::downKey));
+                menu->keyPressed (juce::KeyPress (juce::KeyPress::returnKey));
+                pump();
+                return true;
+            };
+            emptyHistory();
+            const bool opened = pickWithKeys (*scaleBox, 1);   // the list opens on "Scale off"; one down is "Major"
+            bool filled = true;
+            const int cMajor[] = { 48, 50, 52, 53, 55, 57, 59, 60, 62, 64, 65, 67, 69, 71, 72, 74 };
+            for (int i = 0; i < StepSequencer::numSteps; ++i)
+            {
+                auto s = known[(size_t) i];
+                s.note = cMajor[i];
+                filled = filled && processor.getSequencerStep (i) == s;
+            }
+            check (opened && juce::approximatelyEqual (valueOf (processor, "seqScale"), 1.0f) && filled,
+                   "picking Major in SCALE's popup sets the scale and fills the steps C3 D3 E3 .. D5, nothing else changing");
+            row->undo();
+            check (patternNow() == known, "UNDO puts the notes back");
+            pickWithKeys (*scaleBox, 0);   // Major again, the item already chosen
+            check (processor.getSequencerStep (0).note == 48 && processor.getSequencerStep (15).note == 74,
+                   "picking the scale already chosen fills the steps too (a second try works if the first did not)");
+            row->undo();
+            emptyHistory();
+            processor.setSequencerPattern (PatternTools::fillWithScale (known, 0, StepSequencer::Scale::major));
+            row->fillPatternWithScale();
+            check (! row->canUndo(), "filling steps already in the scale changes nothing and adds no undo level");
+            processor.setSequencerPattern (known);
+
+            if (auto* menu = openPopup (*keyBox))
+            {
+                menu->keyPressed (juce::KeyPress (juce::KeyPress::escapeKey));   // closed with nothing picked
+                pump();
+            }
+            set (processor, "seqKey", 2.0f);   // then a host moves KEY to D
+            pump (100);
+            check (keyBox->getSelectedId() == 3 && patternNow() == known,
+                   "a KEY change from the host, after the popup was closed unpicked, leaves the steps alone");
+            pickWithKeys (*keyBox, 0);   // the user picks D in the popup
+            check (processor.getSequencerStep (0).note == 50 && processor.getSequencerStep (15).note == 76,
+                   "picking D in KEY's popup refills the steps from D3");
+            set (processor, "seqScale", 0.0f);
+            processor.setSequencerPattern (known);
+            ed.removeFromDesktop();
+            pump (100);
+
+            // ENTER: notes before a step is clicked are ignored; the run ends on LENGTH's last step.
+            emptyHistory();
+            set (processor, "seqLength", 4.0f);
+            pump (100);
+            const float w = (float) grid->getWidth() / (float) StepSequencer::numSteps;
+            const auto play = [&processor] (std::initializer_list<int> notes)
+            {
+                juce::AudioBuffer<float> buffer (2, 512);
+                juce::MidiBuffer midi;
+                int at = 0;
+                for (const int n : notes)
+                    midi.addEvent (juce::MidiMessage::noteOn (1, n, (juce::uint8) 90), at += 10);
+                processor.processBlock (buffer, midi);
+                pump (150);
+            };
+            enter->triggerClick();
+            pump();
+            play ({ 70 });
+            check (enter->getToggleState() && patternNow() == known && ! row->canUndo(), "a note played before a step is clicked writes nothing");
+            mouse.click (*grid, juce::Point<float> (w * 2.5f, (float) grid->getHeight() * 0.5f));
+            play ({ 62, 64 });
+            check (processor.getSequencerStep (2).note == 62 && processor.getSequencerStep (2).on && processor.getSequencerStep (3).note == 64
+                       && processor.getSequencerStep (3).on && processor.getSequencerStep (3).velocity == 90,
+                   "from step 3, two notes fill steps 3 and 4");
+            check (! enter->getToggleState(), "step 4 is the last of LENGTH 4: ENTER switches itself off");
+            play ({ 65 });
+            check (processor.getSequencerStep (0) == known[0] && processor.getSequencerStep (1) == known[1]
+                       && processor.getSequencerStep (3).note == 64,
+                   "notes played after that are not entered");
+            row->undo();
+            check (patternNow() == known && ! row->canUndo(), "one UNDO takes back the whole run");
+            set (processor, "seqLength", 16.0f);
+            pump (100);
+        }
+        else check (false, "the pattern row and its controls found");
+    }
+
+    //==========================================================================
     std::printf ("\nCHOP strip (Oscillator)\n");
     set (processor, "source", 0.0f);
     set (processor, "chopComb", 1.0f);
@@ -182,6 +469,35 @@ int main()
 
         shape->mouseDoubleClick (mouse.event (*shape, atHeight (5, 0.5f), {}, false));
         check (processor.getChopDepths() == ChopSettings::defaultDepths, "a double-click goes back to every second step");
+
+        // v1.15.0 (Julian's report): the strip says why a chop changes nothing, and that DRAW does nothing on Random.
+        if (auto* view = dynamic_cast<ShapeView*> (shape))
+        {
+            set (processor, "chopOvertone", 60.0f);   // the clicks above were at OVERTONE 0: start afresh
+            view->refresh();
+            set (processor, "chopOvertone", 0.0f);
+            view->refresh();
+            check (view->caption() == nullptr, "no caption at OVERTONE 0 before a step is edited");
+            mouse.click (*shape, at (3));
+            check (view->caption() == ShapeView::overtoneZeroCaption,
+                   "a chop at OVERTONE 0 says to turn OVERTONE up");
+            set (processor, "chopOvertone", 60.0f);
+            view->refresh();
+            check (view->caption() == nullptr, "raising OVERTONE takes the hint away");
+            mouse.click (*shape, at (3));   // back as it was
+            set (processor, "source", 3.0f);   // Random
+            view->setDrawMode (true);
+            view->refresh();
+            check (view->caption() == ShapeView::randomDrawCaption, "DRAW on Random says it does nothing there and clicks chop");
+            const bool beforeRandom = bit (6);
+            mouse.click (*shape, at (6));
+            check (bit (6) != beforeRandom, "and a click on Random with DRAW on still chops");
+            mouse.click (*shape, at (6));
+            view->setDrawMode (false);
+            set (processor, "source", 0.0f);
+            view->refresh();
+        }
+        else check (false, "the strip is a ShapeView");
     }
     else check (false, "shape view found");
 

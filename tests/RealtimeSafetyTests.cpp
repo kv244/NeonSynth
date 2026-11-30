@@ -22,6 +22,7 @@
     Run the resulting RealtimeSafetyTests executable; it exits non-zero on failure.
 */
 #include "plugin/NeonSynthProcessor.h"
+#include <array>
 #include <atomic>
 #include <cstdio>
 #include <cstdlib>
@@ -379,6 +380,39 @@ int main()
             setParameter (processor, "fbDelay", (b / 55) % 6 == 5 ? 0.0f : (float) ((b / 55) % 5) * 49.0f - 98.0f + 10.0f);     // -88 ... 98, and 0
         if (b % 25 == 0)
             setParameter (processor, "fbTune", 0.25f + (float) ((b / 25) % 4) * 1.25f);   // 0.25, 1.5, 2.75, 4
+        // v1.15.0 "Space": the chorus on from the first block, switched off now and then (its fade
+        // to 0 ends, the stage is skipped, and it starts again, clearing and filling its lines),
+        // with RATE and DEPTH moving over their whole ranges.
+        if (b % 60 == 0)
+            setParameter (processor, "chorusMix", (b / 60) % 4 == 3 ? 0.0f : 30.0f + (float) ((b / 60) % 3) * 35.0f);   // 30, 65, 100, and 0
+        if (b % 70 == 0)
+            setParameter (processor, "chorusRate", (b / 70) % 2 == 0 ? 0.05f : 5.0f);
+        if (b % 50 == 0)
+            setParameter (processor, "chorusDepth", (float) ((b / 50) % 3) * 50.0f);          // 0, 50, 100 %
+        // v1.15.0 "Space": the echo on from the first block, now and then faded to 0 and back (which
+        // clears its lines), its TIME, SYNC, division, FEEDBACK, TONE and PING-PONG all moving, so
+        // the delay glides over the whole line, up to 3 s.
+        if (b % 75 == 0)
+            setParameter (processor, "echoMix", (b / 75) % 4 == 3 ? 0.0f : 30.0f + (float) ((b / 75) % 3) * 35.0f);   // 30, 65, 100 %, and 0
+        if (b % 50 == 0)
+            setParameter (processor, "echoSync", (float) ((b / 50) % 2));
+        if (b % 30 == 0)
+            setParameter (processor, "echoDivision", (float) ((b / 30) % 9));
+        if (b % 40 == 0)
+            setParameter (processor, "echoTime", (b / 40) % 3 == 0 ? 1.0f : (b / 40) % 3 == 1 ? 2000.0f : 250.0f);
+        if (b % 60 == 0)
+            setParameter (processor, "echoFeedback", (float) ((b / 60) % 3) * 47.5f);   // 0, 47.5, 95 %
+        if (b % 70 == 0)
+            setParameter (processor, "echoTone", (b / 70) % 2 == 0 ? 500.0f : 20000.0f);
+        if (b % 90 == 0)
+            setParameter (processor, "echoPingPong", (float) ((b / 90) % 2));
+        // v1.15.0: the pitch envelope, both signs up to +-48 and now and then 0 (which skips it),
+        // DECAY from 1 ms to 5 s, so the sources (and the grains, reading ahead) follow it and notes
+        // start, end and slide with it running.
+        if (b % 60 == 0)
+            setParameter (processor, "pitchEnvAmount", std::array<float, 4> { -41.0f, 7.0f, 48.0f, 0.0f }[(size_t) ((b / 60) % 4)]);   // semitones
+        if (b % 50 == 0)
+            setParameter (processor, "pitchEnvDecay", (b / 50) % 3 == 0 ? 1.0f : (b / 50) % 3 == 1 ? 100.0f : 5000.0f);   // ms
 
         if (b % 45 == 0)
         {

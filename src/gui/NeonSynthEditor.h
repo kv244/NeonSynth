@@ -23,6 +23,7 @@
 #include "gui/PageBar.h"     // v1.14.0
 #include "gui/PlayPage.h"
 #include "gui/FeedbackPage.h"
+#include "gui/FxPage.h"         // v1.15.0
 
 /**
     Neon Synth editor.
@@ -33,15 +34,15 @@
     layout needs no scale arithmetic and a font size means pixels at 100%. The
     window opens at 100% if that fits the screen, otherwise at 75%.
 
-    Header: name, the preset bar, HOLD, SCANLINES, the page tabs (v1.14.0: PLAY, FEEDBACK;
-    Ctrl+1, Ctrl+2), voice lights (click one to set how many voices can play), help.
+    Header: name, the preset bar, HOLD, SCANLINES, the page tabs (v1.14.0: PLAY, FEEDBACK; v1.15.0: FX;
+    Ctrl+1, Ctrl+2, Ctrl+3), voice lights (click one to set how many voices can play), help.
     SOURCE panel: source and waveform, the sample controls (load, built-in pad, loop
     mode), the strip (sample waveform with draggable markers, or the sculpted
     cycle) and the knob row under it. A file can also be dropped anywhere.
     Middle: scope / spectrum, and OUTPUT (stereo width, CHARACTER and its MIX (v1.13.0), then
     the gain fader beside the stereo meter).
     The page (v1.14.0, Page.h): the row under the scope and OUTPUT. PLAY (PlayPage) has the
-    ENVELOPE, FILTER and MODULATION panels; FEEDBACK (FeedbackPage) the feedback loop.
+    ENVELOPE, FILTER and MODULATION panels; FEEDBACK (FeedbackPage) the feedback loop; FX (FxPage, v1.15.0) the effects.
     SEQUENCER panel: run / sync / rate / mode / tempo / swing / gate, then the 16 steps.
 
     The "?" button in the top-right corner opens HelpOverlay, a quick-reference
@@ -85,7 +86,7 @@ private:
     static inline const juce::Identifier viewPropertyId { "view" };
     static inline const juce::Identifier drawPropertyId { "draw" };   // v1.12.0: DRAW in the SHAPE strip
     static inline const juce::Identifier sourceTabPropertyId { "sourceTab" };  // v1.13.0: 0 = the source's own knobs, 1 = RING
-    static inline const juce::Identifier pagePropertyId { "page" };            // v1.14.0: 0 = PLAY, 1 = FEEDBACK
+    static inline const juce::Identifier pagePropertyId { "page" };            // v1.14.0: 0 = PLAY, 1 = FEEDBACK; v1.15.0: 2 = FX
 
     float scale() const noexcept { return (float) getWidth() / (float) baseWidth; }
 
@@ -304,12 +305,13 @@ private:
     neon::crt::ScanlineOverlay scanlines;
 
     // v1.14.0: the pages and their tabs. Adding a page: its class, a slot here and a tab below.
-    static constexpr int numPages = 2;
+    static constexpr int numPages = 3;
     std::array<std::unique_ptr<Page>, numPages> pages;
     std::array<bool, numPages> pageLaidOut {};
     int shownPage = 0;
-    PageBar pageBar { { "PLAY", "The play page: ENVELOPE, FILTER and MODULATION", 60 },
-                      { "FEEDBACK", "The feedback page: the voice feeds its own filtered output back", 90 } };
+    PageBar pageBar { { "PLAY", "The play page: ENVELOPE, FILTER and MODULATION", 50 },
+                      { "FEEDBACK", "The feedback page: the voice feeds its own filtered output back", 78 },
+                      { "FX", "The effects page: chorus, echo (and reverb in v1.15.1) on the summed voices", 42 } };
 
     std::unique_ptr<juce::ParameterAttachment> sourceListener;   // last: destroyed first
 

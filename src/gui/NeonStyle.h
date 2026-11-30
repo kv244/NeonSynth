@@ -28,6 +28,7 @@ namespace neon
     inline const juce::Colour green   { 0xff5cff6a };   // modulation: the LFO, pitch bend and the mod wheel (v1.9.0)
     inline const juce::Colour red     { 0xffff3355 };
     inline const juce::Colour hot     { 0xffff6848 };   // v1.14.0: the FEEDBACK page, a hot red-orange (255, 104, 72)
+    inline const juce::Colour violet  { 0xff9c6cff };   // v1.15.0: the FX page (156, 108, 255)
     inline const juce::Colour panel   { 0xff0b0e17 };   // the dark inset behind a view
 
     inline const juce::Colour background  { 0xff0a0c13 };   // the window

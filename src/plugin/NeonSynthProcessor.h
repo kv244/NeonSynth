@@ -11,6 +11,8 @@
 #include "plugin/MidiLogger.h"
 #include "plugin/Parameters.h"
 #include "dsp/Volterra.h"
+#include "dsp/Chorus.h"
+#include "dsp/Echo.h"
 #include "sequencer/StepSequencer.h"
 #include "state/SessionState.h"
 #include "state/PresetManager.h"
@@ -48,9 +50,21 @@ public:
     bool isMidiEffect() const override { return false; }
 
     /** Release time plus the 5 ms hard-stop fade (the envelope's release is linear and exact). */
-    double getTailLengthSeconds() const override { return (double) parameters.release->get() + NeonSynthVoice::hardStopFadeSeconds; }
+    // How long a voice sounds after its key is released: RELEASE and the hard-stop fade, and while
+    // -> DELAY is on, the comb's ring after the envelope ends (v1.15.0: v1.14.0 left it out, so a host
+    // trimming an offline render to the reported tail could cut the ringing off). v1.15.0: while
+    // the echo is on, its repeats after that (decision D8; the chorus adds only milliseconds):
+    // until they are under -120 dBFS for the current FEEDBACK and TIME, at the slowest tempo with
+    // SYNC on (Echo::tailSeconds(); up to Echo::maxTailSeconds, more than D8's 10 s at long
+    // FEEDBACK settings, see Echo.h).
+    double getTailLengthSeconds() const override
+    {
+        return (double) parameters.release->get() + NeonSynthVoice::hardStopFadeSeconds
+             + (parameters.fbDelay->get() != 0.0f ? FeedbackStage::maxTailSeconds : 0.0)
+             + (parameters.echoMix->get() > 0.0f ? Echo::tailSeconds (echoSettings()) : 0.0);
+    }
 
-    // v1.11.0, region C (presets): the 16 factory presets are the host's program list. The current
+    // v1.11.0, region C (presets): the factory presets (41 since v1.14.0) are the host's program list. The current
     // program is the factory preset loaded last, remembered with the session (PresetManager.h, .cpp); 0
     // when there is none, as JUCE needs an index.
     int getNumPrograms() override                         { return PresetManager::numFactoryPresets; }
@@ -166,6 +180,14 @@ public:
 
     /** The modulation's state for the MODULATION panel (v1.9.0): LFO phase and value, bend and wheel positions. Any thread. */
     const Modulation& getModulation() const noexcept   { return modulation; }
+
+    /** v1.15.0: the echo's time in ms for the current settings (SYNC's division at the tempo the
+        last block played at, or TIME), for the FX page's readout and repeats strip. Editor thread. */
+    float getEchoDelayMs() const noexcept
+    {
+        const double bpm = lastBlockBpm.load (std::memory_order_relaxed);
+        return (float) (Echo::delaySeconds (echoSettings(), bpm > 0.0 ? bpm : (double) parameters.seqTempo->get()) * 1000.0);
+    }
 
     /** Tempo the sequencer followed in the last block (host or internal), for display. */
     float getSequencerTempo() const noexcept    { return router.getSequencerTempo(); }
@@ -297,6 +319,22 @@ private:
     VolterraStage character;
     static constexpr int latencyCheckHz = 10;   // how often the timer compares MIX with the reported latency
     void timerCallback() override   { updateLatency(); }
+
+    /** v1.15.0 "Space": the effects on the summed voices, chorus -> echo (decision D1), after the
+        tremolo and before GAIN; each skipped while its MIX is 0. */
+    Chorus chorus;
+    Echo echo;
+    void updateEffects (double bpm) noexcept;
+    EchoSettings echoSettings() const noexcept;   // the echo's parameters, as Echo takes them
+    std::atomic<double> lastBlockBpm { 0.0 };     // the tempo of the last block (0: none yet), see getEchoDelayMs()
+    bool effectsActive() const noexcept   { return chorus.isActive() || echo.isActive(); }
+
+    /** The end of the chain: the effects (when on), GAIN and the soft clipper. A mono bus runs it
+        on a stereo copy and is given the sum (decision D9), in chunks of effectsScratch's size. */
+    void renderOutputStage (juce::AudioBuffer<float>& buffer, int numSamples) noexcept;
+    void softClipChannels (float* const* channels, int numChannels, int numSamples) noexcept;
+    juce::AudioBuffer<float> effectsScratch;   // 2 channels, allocated in prepareToPlay
+    static constexpr int effectsScratchSamples = 512;
 
     juce::SmoothedValue<float> outputGain { 1.0f };
     static constexpr double outputGainGlideSeconds = 0.02;   // GAIN glides over 20 ms, so automating it doesn't zipper

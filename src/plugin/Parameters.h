@@ -104,6 +104,20 @@ struct Parameters
     juce::AudioParameterFloat*  fbFold        = nullptr;   // %, -100..100: to the fold's drive
     juce::AudioParameterFloat*  fbDelay       = nullptr;   // %, -98..98: round a tuned delay to the filter's input
     juce::AudioParameterFloat*  fbTune        = nullptr;   // the delay as a multiple of the note's period, 0.25..4
+    // v1.15.0 "Space": the chorus and echo on the FX page (dsp/Chorus.h, dsp/Echo.h) and the
+    // pitch envelope on the ENVELOPE panel's PITCH tab (dsp/PitchEnvelope.h).
+    juce::AudioParameterFloat*  chorusRate    = nullptr;   // Hz, 0.05..5
+    juce::AudioParameterFloat*  chorusDepth   = nullptr;   // %
+    juce::AudioParameterFloat*  chorusMix     = nullptr;   // %: 0 skips the chorus
+    juce::AudioParameterBool*   echoSync      = nullptr;   // TIME from the tempo's divisions
+    juce::AudioParameterChoice* echoDivision  = nullptr;   // index into Echo::divisionBeats
+    juce::AudioParameterFloat*  echoTime      = nullptr;   // ms, 1..2000, with SYNC off
+    juce::AudioParameterFloat*  echoFeedback  = nullptr;   // %, 0..95
+    juce::AudioParameterFloat*  echoTone      = nullptr;   // Hz, 500..20000: the loop's low-pass
+    juce::AudioParameterBool*   echoPingPong  = nullptr;
+    juce::AudioParameterFloat*  echoMix       = nullptr;   // %: 0 skips the echo
+    juce::AudioParameterFloat*  pitchEnvAmount = nullptr;  // semitones, -48..48: 0 skips it
+    juce::AudioParameterFloat*  pitchEnvDecay  = nullptr;  // ms, 1..5000
 
 private:
     /** The parameter with this ID as its own type; stops the program if there is none (see the .cpp). */

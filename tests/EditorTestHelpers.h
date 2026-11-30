@@ -210,7 +210,7 @@ namespace editortest
     /** Clicks AMP (0) or FILTER (1) in the ENVELOPE panel. */
     inline void showEnvTab (juce::Component& ed, int tab)
     {
-        if (auto* button = dynamic_cast<juce::Button*> (find (ed, tab == 0 ? "ampEnvButton" : "filterEnvButton")))
+        if (auto* button = dynamic_cast<juce::Button*> (find (ed, tab == 0 ? "ampEnvButton" : tab == 1 ? "filterEnvButton" : "pitchEnvButton")))
             if (! button->getToggleState())
                 button->triggerClick();
         pump();
@@ -289,16 +289,26 @@ namespace editortest
         return count;
     }
 
-    /** Shows a page (v1.14.0): 0 = PLAY, 1 = FEEDBACK, by clicking its tab. */
+    /** Shows a page (v1.14.0): 0 = PLAY, 1 = FEEDBACK, 2 = FX (v1.15.0), by clicking its tab. */
     inline void showPage (juce::Component& ed, int page)
     {
-        if (auto* tab = dynamic_cast<juce::Button*> (find (ed, page == 1 ? "feedbackPageTab" : "playPageTab")))
+        if (auto* tab = dynamic_cast<juce::Button*> (find (ed, page == 1 ? "feedbackPageTab" : page == 2 ? "fxPageTab" : "playPageTab")))
             tab->triggerClick();
         pump();
     }
 
-    /** The page a parameter's control is on (v1.14.0): the feedback routes are on FEEDBACK. */
-    inline int pageOf (const juce::String& id)   { return id.startsWith ("fb") ? 1 : 0; }
+    /** The page a parameter's control is on (v1.14.0): the feedback routes are on FEEDBACK, the
+        chorus and the echo on FX (v1.15.0); the pitch envelope is on PLAY, on its PITCH tab. */
+    inline int pageOf (const juce::String& id)
+    {
+        return id.startsWith ("fb") ? 1 : id.startsWith ("chorus") || id.startsWith ("echo") ? 2 : 0;
+    }
+
+    /** The envelope tab a parameter's control is on: 1 FILTER, 2 PITCH (v1.15.0), else 0 AMP. */
+    inline int envTabOf (const juce::String& id)
+    {
+        return id.startsWith ("pitchEnv") ? 2 : isFilterEnvControl (id) ? 1 : 0;
+    }
 
     /** Holds one note (or lets it go), rendering a few blocks so the voices report it. */
     inline void playNote (NeonSynthProcessor& p, int note, bool on)

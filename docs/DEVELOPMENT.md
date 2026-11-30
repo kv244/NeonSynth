@@ -103,7 +103,7 @@ cmake --build build --config Release --target unit_tests RenderBenchmark
 ctest --test-dir build -C Release --output-on-failure
 ```
 
-There are 29 programs. `ctest` knows 28 of them: the 12 unit tests in `NEONSYNTH_UNIT_TESTS`, which link only JUCE, and the 16 in `NEONSYNTH_ENGINE_TESTS`, which link the engine (every program in the table below except `RenderBenchmark`, which is run by hand). A new test needs only its name in one of the two lists.
+There are 39 programs. `ctest` knows 38 of them: the 13 unit tests in `NEONSYNTH_UNIT_TESTS`, which link only JUCE, and the 25 in `NEONSYNTH_ENGINE_TESTS`, which link the engine (every program in the table below except `RenderBenchmark`, which is run by hand). A new test needs only its name in one of the two lists.
 
 CI also configures with `-DNEONSYNTH_WARNINGS_AS_ERRORS=ON`, so a compiler warning in NeonSynth's own code fails the build. It is off by default, so a newer compiler cannot stop anyone from building locally. One warning is switched off for the project, `-Wfloat-equal` (GCC and Clang), because the code compares floats exactly on purpose; the CMake file says why.
 
@@ -140,8 +140,12 @@ CI also configures with `-DNEONSYNTH_WARNINGS_AS_ERRORS=ON`, so a compiler warni
 | `FourierDspTests` | v1.12.0, NAIVE and CUSTOM in the oscillators: the naive waves equal the textbook formulas; with both off, output is bit-identical to a frozen copy of the v1.11.1 oscillators and CHOP; a band-limited custom wave at C8 has nothing folded within 165 dB, while NAIVE's folded partials land where predicted; HARMONICS changes, a glide across band edges and a new spectrum mid-note stay under the click threshold |
 | `RingFmTests` | v1.13.0, the ring modulator and FM: a sine through the ring at RATIO 2 is exactly f0 and 3 f0 (nothing else above -100 dB); FM's sidebands follow the Bessel functions within 0.5 dB on the sine and on CUSTOM; the carrier's level stays within 1e-6 over a minute, steady and under vibrato; MIX 0 and INDEX 0 render bit-identically on every source whatever RATIO, HZ and TRACK say; TRACK follows a pitch bend; turning MIX and INDEX stays under the click threshold |
 | `FeedbackTests` | v1.14.0, the feedback stage (`src/dsp/Feedback.h`): all amounts at 0 leave the stage off and render bit-identically on every source whatever TUNE says; the soft clip is odd, bounded and within 1e-4 of tanh; the Hermite tap delays a tone by a fractional length; 10 s of each route at +-full (DELAY +-98%) on every source with RES 100% and FOLD DRIVE 10 at 44.1, 48, 96 and 192 kHz is finite and has its DC under -60 dBFS; a held note at each route's full amount keeps the soft clipper engaged on at most 1% of samples, a released one is silent within RELEASE + 2 s; DELAY's comb peaks within 5 cents of f0 / TUNE (half that for negative amounts) from MIDI 36 to 96; turning each amount and TUNE stays under the click threshold; -> PITCH's aliasing at MIDI 48 and 96 is no worse than v1.13's FM at the same deviation. `FeedbackTests --quick` skips the 10 s renders |
+| `ChorusTests` | v1.15.0, the chorus (`src/dsp/Chorus.h`): skipped at MIX 0 (with RATE and DEPTH moved, the processor's output bit-identical), active through its fade to 0; an impulse comes back 15 ms later at DEPTH 0; exactly dry while the lines fill after a stop or `reset()`; level within 0.5 dB of dry at MIX 100% (sines, a saw chord, pink noise); stereo correlation falling as DEPTH rises; no click when MIX, DEPTH or RATE move; finite at 44.1 to 192 kHz |
+| `EchoTests` | v1.15.0, the echo (`src/dsp/Echo.h`): skipped at MIX 0; an impulse's repeats on the expected samples for every division at 60 to 180 BPM and for TIME 1 ms to 2 s, at 44.1 to 192 kHz; PING-PONG alternating L, R; at FEEDBACK 95% and TONE 20 kHz each repeat lower than the last and none above the loop's ceiling; the measured tail within `tailSeconds()`, also through the processor's reported tail; no click through a TIME sweep, a jump, a tempo change or the other controls moving; `reset()` silences it |
+| `PitchEnvelopeTests` | v1.15.0, the pitch envelope (`src/dsp/PitchEnvelope.h` and the voice): the pitch at note start within 5 cents of the note plus AMOUNT (±12, ±48) and within 5 cents of the note after DECAY, on the Oscillator, Sample, Granular and Random sources; carried on by LEGATO and SLIDE, restarted by other notes; no click on a retrigger; AMOUNT 0 (and AMOUNT or DECAY moved mid-note) bit-identical; finite at 44.1 to 192 kHz |
 | `CycleAnalysisTests` | v1.12.0, DRAW's analysis: known harmonics come back within 1e-5, DC is dropped, a drawn square gives the SQUARE levels, levels above 1 are scaled down together, phases stay in range, the resynthesis matches the tables |
-| `RenderBenchmark` | Times `processBlock` directly (no host) for idle, one note, 16 voices, 16 voices on each of the Sample, Random and Granular sources, 16 sculpted voices (CHOP, Noise and Fold all on), the LFO on the cutoff, the mod wheel's vibrato and a moving bend on the granular source (all on 16 voices), 16 sawtooth voices through the ring modulator and through FM (v1.13.0), `sculpt 16` with all three feedback routes at 50% (`feedback 16`, v1.14.0), and a dense sequencer + chords load. `RenderBenchmark --grains [rounds]` (v1.11.1) times only the granular loads on each grain loop (see [Performance](#performance)) |
+| `MidiLoggerTests` | v1.15.0, the MIDI logger alone (`src/plugin/MidiLogger.h`, `.cpp`): one line per event in the format `log_to_midi.py` reads, timed from the sample counter (a rate of 0 counts as 1 Hz); SysEx over 16 bytes cut and marked; nothing logged before `start()` or after `stop()`, `start()` truncating the file and failing on one that cannot be opened; the writer thread writing while logging goes on; a full FIFO's dropped events counted, none lost uncounted; the log path from `NEONSYNTH_MIDILOG`, `BASICSYNTH_MIDILOG` and the Standalone's `--midilog`, and the -2, -3 suffixes of later instances |
+| `RenderBenchmark` | Times `processBlock` directly (no host) for idle, one note, 16 voices, 16 voices on each of the Sample, Random and Granular sources, 16 sculpted voices (CHOP, Noise and Fold all on), the LFO on the cutoff, the mod wheel's vibrato and a moving bend on the granular source (all on 16 voices), 16 sawtooth voices through the ring modulator and through FM (v1.13.0), `sculpt 16` with all three feedback routes at 50% (`feedback 16`, v1.14.0), `sculpt 16` through the chorus, the echo and both at MIX 50% (`chorus`, `echo`, `effects`, v1.15.0), 16 notes with a +24 semitone pitch drop retriggered every 250 ms (`pitch drop 16`, v1.15.0), and a dense sequencer + chords load. `RenderBenchmark --grains [rounds]` (v1.11.1) times only the granular loads on each grain loop (see [Performance](#performance)) |
 
 ### The editor's pages and the screenshot test
 
@@ -251,6 +255,15 @@ v1.14.0's feedback stage, measured the same way on the Linux build machine (29 N
 |---|---|
 | `sculpt 16` with -> PITCH, -> FOLD and -> DELAY all at 50% (`feedback 16`) | 9.4% (5.6 points above `sculpt 16`; the plan's budget was 2, raised to 6 by Julian on 29 Nov 2026, with vectorising the voice loop across voices put on the roadmap; the cost applies only while a route is above 0) |
 
+| Load (v1.15.0) | CPU, Linux |
+|---|---|
+| `sculpt 16` through the chorus at MIX 50% (`chorus`) | 3.4% (`sculpt 16` 3.4% in the same run: the chorus alone measured 0.08% of a core in isolation) |
+| `sculpt 16` through the echo at MIX 50% (`echo`) | 3.7% (+0.3 points) |
+| `sculpt 16` through both (`effects`) | 3.9% (+0.45 points; the plan's budget for the effects together was 1.5% of a core: they run once on the sum, not per voice) |
+| 16 notes, pitch drop +24 st over 100 ms, retriggered every 250 ms (`pitch drop 16`) | 2.1% (16 voices: 1.5%; part of the difference is the retriggering) |
+
+Measured on 30 Nov 2026 with two other builds sharing the machine, so each figure is compared with `sculpt 16` or `16 voices` from the same run; the CUSTOM budget check (custom / saw) read 1.11 and 1.35 in two runs minutes apart, which is that noise.
+
 Each route alone, in an earlier run on the same machine (sculpt 16 at 3.7% there): -> PITCH +3.8 points, -> FOLD +2.4, -> DELAY +2.2. The cost is spread scalar work per voice and sample (the glides, the two soft clips, the DC blockers, the Hermite tap), not one hot spot (callgrind: about 200 extra instructions per voice-sample for -> DELAY alone). Reading the tap two samples late instead of one did not change it, so the one-sample loop does not make the voice latency-bound.
 
 The grain loop has three versions of the same arithmetic, picked at run time: AVX2 (8 samples per step, when the CPU has it), SSE2 (4 per step, every x86-64 CPU) and scalar. They render bit-identical audio, so a session sounds the same on every machine; `GranularTests` checks this. Per grain and output sample on the development machine (Core Ultra 9 185H): scalar 4.7 ns, SSE2 2.3 ns, AVX2 2.2 ns. The loop is bound by its four reads per sample, which is why the wider AVX2 registers gain little.
@@ -325,7 +338,7 @@ session saved with an earlier release must not change. Since v1.13.0 it also pla
 factory preset, chosen through the host's program list, in both builds: a preset the
 earlier release lacks must render the same twice, and a preset changed on purpose is
 listed in `PRESETS_CHANGED` with the reason, for that release only. CI builds the
-previous release (v1.13.0) once from its tag, caches it, and compares every pull request
+previous release (v1.14.0) once from its tag, caches it, and compares every pull request
 with it; at each release the reference moves to the release just tagged.
 
 ```bash
@@ -624,6 +637,7 @@ The plugin's sources are grouped by job under `src/` (v1.11.0); includes name th
 | `tests/VoiceStealingTests.cpp` | The stealing order below 16 voices, against a reference synthesiser |
 | `tests/SweepTests.cpp` | Sample rates and block sizes: identical audio and exact step timing |
 | `tests/RouterTests.cpp` | The MIDI router alone: HOLD, the ENTER queue and the internal clock |
+| `tests/MidiLoggerTests.cpp` | The MIDI logger alone: the log's lines, start and stop, the writer thread, a full FIFO, the log's path |
 | `tests/integrity.py` | Versions, parameters described in the manual and help page, links, constants defined once, the preset table, quoted code names, code file sizes, and filtered cppcheck |
 | `tests/complexity_report.py` | Lines of code and the cyclomatic complexity of every plugin function, as Markdown (`pip install lizard`); CI runs it on every push and pull request |
 | `tests/run_demos.py` | Runs every demo script in `docs/demo` in its short form against a VST3 and checks every WAV it writes is finite and audible (CI, Linux, since v1.13.0) |

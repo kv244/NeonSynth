@@ -84,8 +84,29 @@ PlayPage::PlayPage (NeonSynthProcessor& p, juce::AudioProcessorValueTreeState& s
     for (auto* label : { &filterAttackReadout, &filterDecayReadout, &filterSustainReadout, &filterReleaseReadout })
         setUpReadout (*label, neon::magenta, juce::Justification::centred);
 
-    // AMP / FILTER: which envelope the panel shows (both always run).
-    for (auto [button, colour] : { std::pair { &ampEnvButton, neon::amber }, std::pair { &filterEnvButton, neon::magenta } })
+    // v1.15.0: the pitch envelope, a third view and pair of knobs in the same places, in cyan.
+    pitchEnvAmountValue = apvts.getRawParameterValue ("pitchEnvAmount");
+    pitchEnvDecayValue  = apvts.getRawParameterValue ("pitchEnvDecay");
+    addChildComponent (pitchEnvView);
+    pitchEnvView.attach (apvts.getParameter ("pitchEnvAmount"), apvts.getParameter ("pitchEnvDecay"));
+    const std::pair<juce::Slider*, const char*> pitchEnvKnobs[] = { { &pitchAmountKnob, "pitchEnvAmount" }, { &pitchDecayKnob, "pitchEnvDecay" } };
+    for (size_t i = 0; i < std::size (pitchEnvKnobs); ++i)
+    {
+        setUpKnob (*pitchEnvKnobs[i].first, neon::cyan);
+        addChildComponent (pitchEnvKnobs[i].first);
+        pitchEnvKnobAttachments[i] = std::make_unique<SliderAttachment> (apvts, pitchEnvKnobs[i].second, *pitchEnvKnobs[i].first);
+    }
+    pitchAmountKnob.setDoubleClickReturnValue (true, 0.0);
+    pitchAmountKnob.setTooltip ("Pitch AMOUNT: how far above (+) or below (-) its pitch each note starts, up to 48 semitones; "
+                                "it falls back over DECAY. 0 is off. A kick or a tom: +24 to +36 with a short DECAY");
+    pitchDecayKnob.setTooltip ("Pitch DECAY: how long the pitch takes to fall back to the note, 1 ms to 5 s. "
+                               "A new note starts it again; a LEGATO or SLIDE note lets it carry on");
+    for (auto* label : { &pitchAmountReadout, &pitchDecayReadout })
+        setUpReadout (*label, neon::cyan, juce::Justification::centred);
+
+    // AMP / FILTER / PITCH: which envelope the panel shows (all always run).
+    for (auto [button, colour] : { std::pair { &ampEnvButton, neon::amber }, std::pair { &filterEnvButton, neon::magenta },
+                                   std::pair { &pitchEnvButton, neon::cyan } })
     {
         button->setClickingTogglesState (true);
         button->setRadioGroupId (2);
@@ -97,11 +118,14 @@ PlayPage::PlayPage (NeonSynthProcessor& p, juce::AudioProcessorValueTreeState& s
         addAndMakeVisible (button);
     }
     ampEnvButton.setConnectedEdges (juce::Button::ConnectedOnRight);
-    filterEnvButton.setConnectedEdges (juce::Button::ConnectedOnLeft);
+    filterEnvButton.setConnectedEdges (juce::Button::ConnectedOnLeft | juce::Button::ConnectedOnRight);
+    pitchEnvButton.setConnectedEdges (juce::Button::ConnectedOnLeft);
     ampEnvButton.setTooltip ("Show the amp envelope: how the loudness of each note rises and falls");
     filterEnvButton.setTooltip ("Show the filter envelope: how the cutoff moves during each note (how far: ENV in FILTER)");
     ampEnvButton.onClick    = [this] { if (ampEnvButton.getToggleState())    setEnvTab (0); };
     filterEnvButton.onClick = [this] { if (filterEnvButton.getToggleState()) setEnvTab (1); };
+    pitchEnvButton.setTooltip ("Show the pitch envelope: how far each note's pitch starts away and how fast it falls back");
+    pitchEnvButton.onClick  = [this] { if (pitchEnvButton.getToggleState())  setEnvTab (2); };
 
     // ── Filter ───────────────────────────────────────────────────────────
     setUpLinearSlider (cutoffSlider, neon::magenta);
@@ -246,6 +270,8 @@ PlayPage::PlayPage (NeonSynthProcessor& p, juce::AudioProcessorValueTreeState& s
         { &lfoView, "lfoView" }, { &bendBar, "bendBar" }, { &wheelBar, "wheelBar" },
         { &adsrView, "adsrView" }, { &filterAdsrView, "filterAdsrView" },
         { &ampEnvButton, "ampEnvButton" }, { &filterEnvButton, "filterEnvButton" },
+        { &pitchEnvButton, "pitchEnvButton" }, { &pitchEnvView, "pitchEnvView" },
+        { &pitchAmountKnob, "pitchEnvAmount" }, { &pitchDecayKnob, "pitchEnvDecay" },
         { &glideKnob, "glide" }, { &legatoButton, "legato" } };
     for (const auto& [component, id] : ids)
         component->setComponentID (id);
@@ -253,6 +279,7 @@ PlayPage::PlayPage (NeonSynthProcessor& p, juce::AudioProcessorValueTreeState& s
     // Every readout is 12 px or more at 100%.
     for (auto* label : { &attackReadout, &decayReadout, &sustainReadout, &releaseReadout,
                          &filterAttackReadout, &filterDecayReadout, &filterSustainReadout, &filterReleaseReadout,
+                         &pitchAmountReadout, &pitchDecayReadout,
                          &cutoffReadout, &filterResReadout, &filterDriveReadout, &filterEnvAmtReadout, &filterVelReadout,
                          &lfoRateReadout, &lfoPitchReadout, &lfoCutoffReadout, &lfoAmpReadout, &bendRangeReadout, &vibratoReadout, &glideReadout })
         label->setFont (neon::font (12.0f));
@@ -294,11 +321,18 @@ void PlayPage::setUpReadout (juce::Label& label, juce::Colour colour, juce::Just
 
 void PlayPage::layoutPage()
 {
-    // Envelope: AMP / FILTER tabs in the header, then the view and knobs (each tab's in the same places).
-    place (ampEnvButton, { 630, 363, 52, 22 });
-    place (filterEnvButton, { 682, 363, 60, 22 });
+    // Envelope: AMP / FILTER / PITCH tabs in the header (v1.15.0: AMP and FILTER 52 px further left,
+    // to make room), then the view and knobs (each tab's in the same places).
+    place (ampEnvButton, { 578, 363, 52, 22 });
+    place (filterEnvButton, { 630, 363, 60, 22 });
+    place (pitchEnvButton, { 690, 363, 52, 22 });
     place (adsrView, { 444, 392, 298, 116 });
     place (filterAdsrView, { 444, 392, 298, 116 });
+    place (pitchEnvView, { 444, 392, 298, 116 });
+    place (pitchAmountKnob, { 444, 516, 70, 52 });
+    place (pitchDecayKnob, { 519, 516, 70, 52 });
+    place (pitchAmountReadout, { 444, 588, 70, 14 });
+    place (pitchDecayReadout, { 519, 588, 70, 14 });
     juce::Slider* knobs[] = { &attackKnob, &decayKnob, &sustainKnob, &releaseKnob };
     juce::Label*  reads[] = { &attackReadout, &decayReadout, &sustainReadout, &releaseReadout };
     juce::Slider* filterKnobs[] = { &filterAttackKnob, &filterDecayKnob, &filterSustainKnob, &filterReleaseKnob };
@@ -357,7 +391,7 @@ void PlayPage::layoutPage()
 void PlayPage::paintPanels (juce::Graphics& g)
 {
     namespace frame = neon::crt::frame;
-    frame::drawSection (g, envelopePanel.toFloat(), envTab == 1 ? neon::magenta : neon::amber, 30.0f);   // the tab's colour
+    frame::drawSection (g, envelopePanel.toFloat(), envColour (envTab), 30.0f);   // the tab's colour
     frame::drawSection (g, filterPanel.toFloat(), neon::magenta, 30.0f);
     frame::drawSection (g, modPanel.toFloat(), neon::green, 30.0f);   // v1.9.0
 }
@@ -375,10 +409,24 @@ void PlayPage::paintLabels (juce::Graphics& g)
     };
 
     // Envelope: the knob names take the colour of the envelope shown
-    title ("ENVELOPE", envTab == 1 ? neon::magenta : neon::amber, 444, 366, 180);   // in the tab's colour, like its panel
-    const char* names[] = { "ATTACK", "DECAY", "SUSTAIN", "RELEASE" };
-    for (int i = 0; i < 4; ++i)
-        label (names[i], envTab == 1 ? neon::magenta : neon::amber, 444 + 75 * i, 572, 70, 14, juce::Justification::centred);
+    title ("ENVELOPE", envColour (envTab), 444, 366, 130);   // in the tab's colour, like its panel (130 wide: the tabs start at 578)
+    if (envTab == 2)
+    {
+        label ("AMOUNT", neon::cyan, 444, 572, 70, 14, juce::Justification::centred);
+        label ("DECAY", neon::cyan, 519, 572, 70, 14, juce::Justification::centred);
+        int y = 528;
+        for (const auto* line : { "each note starts AMOUNT", "away and falls back to", "its pitch over DECAY" })
+        {
+            frame::drawHint (g, line, juce::Rectangle<int> (598, y, 150, 14).toFloat());
+            y += 16;
+        }
+    }
+    else
+    {
+        const char* names[] = { "ATTACK", "DECAY", "SUSTAIN", "RELEASE" };
+        for (int i = 0; i < 4; ++i)
+            label (names[i], envColour (envTab), 444 + 75 * i, 572, 70, 14, juce::Justification::centred);
+    }
 
     // Filter
     title ("FILTER", neon::magenta, 786, 366, 82);
@@ -445,6 +493,7 @@ void PlayPage::refresh()
     adsrView.update (attackValue->load(), decayValue->load(), sustainValue->load(), releaseValue->load(), &voices);
     filterAdsrView.update (filterAttackValue->load(), filterDecayValue->load(), filterSustainValue->load(),
                            filterReleaseValue->load(), nullptr);   // no voice dots: the voices report the amp envelope only
+    pitchEnvView.update (pitchEnvAmountValue->load(), pitchEnvDecayValue->load());
 
     const auto& modulation = synthProcessor.getModulation();
     const bool lfoActive = lfoPitchValue->load() != 0.0f || lfoCutoffValue->load() != 0.0f || lfoAmpValue->load() != 0.0f;
@@ -475,20 +524,25 @@ void PlayPage::updateFilterState (bool on)
 
 void PlayPage::setEnvTab (int tab)
 {
-    tab = juce::jlimit (0, 1, tab);
-    const bool filter = tab == 1;
+    tab = juce::jlimit (0, 2, tab);
+    const bool amp = tab == 0, filter = tab == 1, pitch = tab == 2;
     for (juce::Component* c : { static_cast<juce::Component*> (&adsrView), static_cast<juce::Component*> (&attackKnob), static_cast<juce::Component*> (&decayKnob),
                                 static_cast<juce::Component*> (&sustainKnob), static_cast<juce::Component*> (&releaseKnob),
                                 static_cast<juce::Component*> (&attackReadout), static_cast<juce::Component*> (&decayReadout),
                                 static_cast<juce::Component*> (&sustainReadout), static_cast<juce::Component*> (&releaseReadout) })
-        c->setVisible (! filter);
+        c->setVisible (amp);
     for (juce::Component* c : { static_cast<juce::Component*> (&filterAdsrView), static_cast<juce::Component*> (&filterAttackKnob), static_cast<juce::Component*> (&filterDecayKnob),
                                 static_cast<juce::Component*> (&filterSustainKnob), static_cast<juce::Component*> (&filterReleaseKnob),
                                 static_cast<juce::Component*> (&filterAttackReadout), static_cast<juce::Component*> (&filterDecayReadout),
                                 static_cast<juce::Component*> (&filterSustainReadout), static_cast<juce::Component*> (&filterReleaseReadout) })
         c->setVisible (filter);
-    ampEnvButton.setToggleState (! filter, juce::dontSendNotification);
+    for (juce::Component* c : { static_cast<juce::Component*> (&pitchEnvView), static_cast<juce::Component*> (&pitchAmountKnob),
+                                static_cast<juce::Component*> (&pitchDecayKnob), static_cast<juce::Component*> (&pitchAmountReadout),
+                                static_cast<juce::Component*> (&pitchDecayReadout) })
+        c->setVisible (pitch);
+    ampEnvButton.setToggleState (amp, juce::dontSendNotification);
     filterEnvButton.setToggleState (filter, juce::dontSendNotification);
+    pitchEnvButton.setToggleState (pitch, juce::dontSendNotification);
     apvts.state.setProperty (envTabPropertyId, tab, nullptr);
     if (std::exchange (envTab, tab) != tab)
         backdropChanged (envelopePanel.expanded (4));   // the knob names and the panel's glow change colour
@@ -516,6 +570,9 @@ void PlayPage::updateReadouts()
     set (filterDecayReadout,   neon::formatTime (filterDecayValue->load()));
     set (filterSustainReadout, juce::String (juce::roundToInt (filterSustainValue->load() * 100.0f)) + "%");
     set (filterReleaseReadout, neon::formatTime (filterReleaseValue->load()));
+    const float pitchSt = (float) juce::roundToInt (pitchEnvAmountValue->load() * 10.0f) / 10.0f;   // v1.15.0
+    set (pitchAmountReadout, (pitchSt > 0.0f ? "+" : "") + juce::String (pitchSt, std::abs (pitchSt - std::round (pitchSt)) < 0.05f ? 0 : 1) + " st");
+    set (pitchDecayReadout, neon::formatTime (pitchEnvDecayValue->load() * 0.001f));
 
     // Modulation. Signed values are rounded first, so a hair either side of 0 reads "0.00", not "-0.00".
     const auto signedText = [] (float v, const char* unit)

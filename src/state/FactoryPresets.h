@@ -219,7 +219,10 @@ namespace FactoryPresets
                 { "attack", 0.001f }, { "decay", 5.0f }, { "sustain", 0.0f }, { "release", 4.0f },
                 { "cutoff", 2500.0f }, { "filterEnvAmt", 2.0f }, { "filterAttack", 0.001f }, { "filterDecay", 1.5f }, { "filterSustain", 0.0f },
                 { "filterRelease", 2.0f }, { "lfoRate", 3.5f }, { "lfoAmp", 8.0f }, { "width", 0.5f }, { "gain", -8.0f },
-                { "ringRatio", 2.76f }, { "ringMix", 12.0f } },   // a touch of ring at a bell's inharmonic ratio
+                { "ringRatio", 2.76f }, { "ringMix", 12.0f },     // a touch of ring at a bell's inharmonic ratio
+                // v1.15.0 (Julian, 28 Nov 2026): a dotted-1/8 ping-pong echo, low in the mix, darker each repeat.
+                { "echoSync", 1.0f }, { "echoDivision", 4.0f }, { "echoFeedback", 35.0f }, { "echoTone", 4000.0f },
+                { "echoPingPong", 1.0f }, { "echoMix", 18.0f } },
               nullptr, nullptr, "1:0.15 2:0.9 3:0.8 4:0.7 5:0.2 6:0.35 8:0.2 9:0.25 11:0.12 13:0.15 17:0.08" },
 
             { "Acid Line", "Sequence", "A 303-style line: resonant sawtooth, snappy filter envelope, accents open the filter, SLIDE steps glide",
@@ -236,7 +239,8 @@ namespace FactoryPresets
                 { "attack", 0.002f }, { "decay", 0.45f }, { "sustain", 0.0f }, { "release", 0.3f },
                 { "cutoff", 1600.0f }, { "filterEnvAmt", 2.6f }, { "filterAttack", 0.001f }, { "filterDecay", 0.3f },
                 { "filterSustain", 0.0f }, { "filterRelease", 0.3f }, { "filterVel", 1.0f }, { "filterDrive", 25.0f },
-                { "width", 0.7f }, { "gain", -12.0f } },
+                { "width", 0.7f }, { "gain", -12.0f },
+                { "chorusRate", 0.8f }, { "chorusDepth", 40.0f }, { "chorusMix", 35.0f } },   // v1.15.0: a chorus, as the sampled section's spread
               nullptr, nullptr,
               "1:1 2:0.8 3:0.65 4:0.55 5:0.45 6:0.38 7:0.32 8:0.27 9:0.23 10:0.2 11:0.17 12:0.15 14:0.12 16:0.1 18:0.08 20:0.06 22:0.05 24:0.04" },
 
@@ -245,7 +249,8 @@ namespace FactoryPresets
                 { "attack", 1.2f }, { "decay", 1.5f }, { "sustain", 0.85f }, { "release", 2.5f },
                 { "cutoff", 600.0f }, { "filterRes", 15.0f }, { "filterEnvAmt", 2.2f }, { "filterAttack", 1.8f },
                 { "filterDecay", 2.5f }, { "filterSustain", 0.6f }, { "filterRelease", 2.5f }, { "filterVel", 0.6f },
-                { "lfoRate", 5.0f }, { "lfoPitch", 0.12f }, { "width", 0.8f }, { "gain", -12.0f } } },
+                { "lfoRate", 5.0f }, { "lfoPitch", 0.12f }, { "width", 0.8f }, { "gain", -12.0f },
+                { "chorusRate", 0.4f }, { "chorusDepth", 50.0f }, { "chorusMix", 45.0f } } },   // v1.15.0: an ensemble chorus
 
             // ── v1.13.0: the ring modulator, FM, CHARACTER and drawn CHOP depths ─────
             { "Ring Clang", "Percussion", "Ring modulation at RATIO 1.41 on a short noisy square: struck metal, a different clang on every note",
@@ -323,6 +328,37 @@ namespace FactoryPresets
               { { "waveform", 3.0f }, { "fbDelay", 80.0f }, { "fbTune", 1.0f }, { "lfoCutoff", 1.5f }, { "lfoRate", 0.1f },
                 { "attack", 1.5f }, { "decay", 1.0f }, { "sustain", 0.8f }, { "release", 3.0f },
                 { "cutoff", 1800.0f }, { "width", 1.0f }, { "gain", -8.0f } } },
+
+            // v1.15.0 "Space": the pitch envelope and the effects (decision D10; names may change
+            // after Julian's listening pass).
+            { "Analog Kick", "Percussion", "A sine whose pitch drops three octaves in 60 ms: the thump of an analog drum machine's kick; play C1 to C2",
+              { { "waveform", 0.0f }, { "pitchEnvAmount", 36.0f }, { "pitchEnvDecay", 60.0f },
+                { "attack", 0.001f }, { "decay", 0.4f }, { "sustain", 0.0f }, { "release", 0.25f },
+                { "cutoff", 20000.0f }, { "filterDrive", 20.0f }, { "width", 0.0f }, { "gain", -2.0f } } },
+
+            { "Laser Zap", "FX", "A square that starts four octaves up and falls in a quarter second, with a quick ping-pong echo: a laser",
+              { { "waveform", 1.0f }, { "pitchEnvAmount", 48.0f }, { "pitchEnvDecay", 250.0f },
+                { "attack", 0.001f }, { "decay", 0.3f }, { "sustain", 0.0f }, { "release", 0.15f },
+                { "cutoff", 6000.0f }, { "filterRes", 25.0f },
+                { "echoSync", 1.0f }, { "echoDivision", 8.0f }, { "echoFeedback", 45.0f }, { "echoTone", 5000.0f },
+                { "echoPingPong", 1.0f }, { "echoMix", 30.0f }, { "width", 0.3f }, { "gain", -10.0f } } },
+
+            { "Dub Chord", "Keys", "A short, filtered chord stab thrown into a synced dotted-1/8 ping-pong echo that darkens as it repeats; play chords on the off-beat",
+              { { "waveform", 3.0f }, { "attack", 0.002f }, { "decay", 0.18f }, { "sustain", 0.0f }, { "release", 0.12f },
+                { "cutoff", 1400.0f }, { "filterRes", 35.0f }, { "filterEnvAmt", 1.2f }, { "filterDecay", 0.15f }, { "filterSustain", 0.0f },
+                { "echoSync", 1.0f }, { "echoDivision", 4.0f }, { "echoFeedback", 62.0f }, { "echoTone", 1800.0f },
+                { "echoPingPong", 1.0f }, { "echoMix", 45.0f }, { "width", 0.4f }, { "gain", -10.0f } } },
+
+            { "Chorused Strings", "Pad", "Sawtooth strings, slow to rise, widened by the chorus: two swinging copies, after the string machines of the 1970s; hold chords",
+              { { "waveform", 3.0f }, { "attack", 0.8f }, { "decay", 1.0f }, { "sustain", 0.9f }, { "release", 1.8f },
+                { "cutoff", 2600.0f }, { "filterRes", 10.0f },
+                { "chorusRate", 0.5f }, { "chorusDepth", 60.0f }, { "chorusMix", 50.0f }, { "width", 0.6f }, { "gain", -12.0f } } },
+
+            { "Pitch-Drop Tom", "Percussion", "A sine and a little noise falling an octave in 180 ms, with a short echo: a tuned electronic tom; play C2 to C3",
+              { { "waveform", 0.0f }, { "noiseLevel", 6.0f }, { "pitchEnvAmount", 12.0f }, { "pitchEnvDecay", 180.0f },
+                { "attack", 0.001f }, { "decay", 0.5f }, { "sustain", 0.0f }, { "release", 0.3f },
+                { "cutoff", 8000.0f }, { "echoSync", 1.0f }, { "echoDivision", 5.0f }, { "echoFeedback", 20.0f },
+                { "echoTone", 3000.0f }, { "echoMix", 15.0f }, { "width", 0.2f }, { "gain", -3.0f } } },
         };
         return presets;
     }

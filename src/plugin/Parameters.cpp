@@ -7,6 +7,9 @@
 #include "dsp/Wavetable.h"                // HarmonicSpectrum::numHarmonics, the range of Harmonics
 #include "dsp/RingFm.h"                   // RingFmSettings: the ranges of the ring modulator and FM
 #include "dsp/Volterra.h"                 // VolterraCharacters::names, the Character choices
+#include "dsp/Chorus.h"                   // v1.15.0: the chorus, echo and pitch envelope ranges
+#include "dsp/Echo.h"
+#include "dsp/PitchEnvelope.h"
 #include <cstdio>
 #include <cstdlib>
 
@@ -14,6 +17,17 @@ namespace
 {
     constexpr float ringRatioCentre = 2.0f;   // RATIO at the knob's centre (see createParameterLayout())
     constexpr float fmIndexCentre   = 3.0f;   // INDEX at the knob's centre
+
+    /** v1.15.0: a logarithmic range (every octave the same knob travel), snapped to step. */
+    juce::NormalisableRange<float> logarithmicRange (float start, float end, float step)
+    {
+        juce::NormalisableRange<float> range (start, end,
+            [] (float from, float to, float proportion) { return from * std::pow (to / from, proportion); },
+            [] (float from, float to, float value) { return std::log (value / from) / std::log (to / from); },
+            [step] (float from, float to, float value) { return juce::jlimit (from, to, std::round (value / step) * step); });
+        range.interval = step;   // what the snap does (hosts and the parameter list read it)
+        return range;
+    }
 }
 
 template <typename ParamType>
@@ -237,6 +251,33 @@ juce::AudioProcessorValueTreeState::ParameterLayout Parameters::createParameterL
     NormalisableRange<float> fbTuneRange (0.25f, 4.0f, 0.01f);
     fbTuneRange.setSkewForCentre (1.0f);
     layout.add (std::make_unique<AudioParameterFloat> (ParameterID { "fbTune", 1 }, "Feedback Tune", fbTuneRange, 1.0f));   // x the period
+
+    // v1.15.0 "Space": the chorus and the echo on the summed voices (dsp/Chorus.h, dsp/Echo.h),
+    // on the FX page, and the per-voice pitch envelope (dsp/PitchEnvelope.h), on the ENVELOPE
+    // panel's PITCH tab. Each MIX and the AMOUNT default to 0, which skips the stage, so older
+    // sessions render the same. The division list is complete as shipped (roadmap rule 3).
+    const auto percent = [] { return NormalisableRange<float> (0.0f, 100.0f, 0.1f); };
+    layout.add (std::make_unique<AudioParameterFloat> (ParameterID { "chorusRate", 1 }, "Chorus Rate",
+                                                        logarithmicRange (Chorus::minRateHz, Chorus::maxRateHz, 0.01f), 0.6f));   // Hz
+    layout.add (std::make_unique<AudioParameterFloat> (ParameterID { "chorusDepth", 1 }, "Chorus Depth", percent(), 50.0f));      // %
+    layout.add (std::make_unique<AudioParameterFloat> (ParameterID { "chorusMix", 1 }, "Chorus Mix", percent(), 0.0f));           // %: 0 skips the chorus
+    layout.add (std::make_unique<AudioParameterBool>  (ParameterID { "echoSync", 1 }, "Echo Sync", true));                        // TIME from the tempo
+    layout.add (std::make_unique<AudioParameterChoice> (ParameterID { "echoDivision", 1 }, "Echo Division",                        // order matches Echo::divisionBeats
+                                                         StringArray { "1/2", "1/4.", "1/4", "1/4T", "1/8.", "1/8", "1/8T", "1/16.", "1/16" }, 4));
+    layout.add (std::make_unique<AudioParameterFloat> (ParameterID { "echoTime", 1 }, "Echo Time",
+                                                        logarithmicRange (Echo::minTimeMs, Echo::maxTimeMs, 1.0f), 350.0f));      // ms, with SYNC off
+    layout.add (std::make_unique<AudioParameterFloat> (ParameterID { "echoFeedback", 1 }, "Echo Feedback",
+                                                        NormalisableRange<float> (0.0f, Echo::maxFeedback * 100.0f, 0.1f), 35.0f));   // %
+    layout.add (std::make_unique<AudioParameterFloat> (ParameterID { "echoTone", 1 }, "Echo Tone",
+                                                        logarithmicRange (Echo::minToneHz, Echo::maxToneHz, 1.0f), 6000.0f));     // Hz, the loop's low-pass
+    layout.add (std::make_unique<AudioParameterBool>  (ParameterID { "echoPingPong", 1 }, "Echo Ping-Pong", true));
+    layout.add (std::make_unique<AudioParameterFloat> (ParameterID { "echoMix", 1 }, "Echo Mix", percent(), 0.0f));               // %: 0 skips the echo
+    layout.add (std::make_unique<AudioParameterFloat> (ParameterID { "pitchEnvAmount", 1 }, "Pitch Env Amount",
+                                                        NormalisableRange<float> (-PitchEnvelopeSettings::maxAmountSemitones,
+                                                                                  PitchEnvelopeSettings::maxAmountSemitones, 0.01f), 0.0f));   // semitones: 0 skips it
+    layout.add (std::make_unique<AudioParameterFloat> (ParameterID { "pitchEnvDecay", 1 }, "Pitch Env Decay",
+                                                        logarithmicRange (PitchEnvelopeSettings::minDecaySeconds * 1000.0f,
+                                                                          PitchEnvelopeSettings::maxDecaySeconds * 1000.0f, 0.1f), 100.0f));   // ms
     return layout;
 }
 
@@ -315,4 +356,16 @@ Parameters::Parameters (juce::AudioProcessorValueTreeState& state)
     fbFold        = getTypedParameter<juce::AudioParameterFloat> (state, "fbFold");
     fbDelay       = getTypedParameter<juce::AudioParameterFloat> (state, "fbDelay");
     fbTune        = getTypedParameter<juce::AudioParameterFloat> (state, "fbTune");
+    chorusRate    = getTypedParameter<juce::AudioParameterFloat> (state, "chorusRate");
+    chorusDepth   = getTypedParameter<juce::AudioParameterFloat> (state, "chorusDepth");
+    chorusMix     = getTypedParameter<juce::AudioParameterFloat> (state, "chorusMix");
+    echoSync      = getTypedParameter<juce::AudioParameterBool>  (state, "echoSync");
+    echoDivision  = getTypedParameter<juce::AudioParameterChoice> (state, "echoDivision");
+    echoTime      = getTypedParameter<juce::AudioParameterFloat> (state, "echoTime");
+    echoFeedback  = getTypedParameter<juce::AudioParameterFloat> (state, "echoFeedback");
+    echoTone      = getTypedParameter<juce::AudioParameterFloat> (state, "echoTone");
+    echoPingPong  = getTypedParameter<juce::AudioParameterBool>  (state, "echoPingPong");
+    echoMix       = getTypedParameter<juce::AudioParameterFloat> (state, "echoMix");
+    pitchEnvAmount = getTypedParameter<juce::AudioParameterFloat> (state, "pitchEnvAmount");
+    pitchEnvDecay  = getTypedParameter<juce::AudioParameterFloat> (state, "pitchEnvDecay");
 }
