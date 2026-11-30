@@ -26,6 +26,8 @@
                   (v1.14.0): this minus "sculpt 16" is the feedback stage's own cost (its budget:
                   at most 6 points of a core; 9.4% against 3.8% on 29 Nov 2026, accepted by Julian,
                   the plan's 2 points to come from vectorising the voice loop, a roadmap item)
+      chorus    - sculpt 16 with the chorus at MIX 50% (RATE 0.6 Hz, DEPTH 50%, v1.15.0): the stage
+                  runs once for the synth, so this minus "sculpt 16" is its own cost
       ring 16 / fm 16 - the same 16 notes on the sawtooth with the ring modulator at MIX 100% and
                   RATIO 1.41, and with FM at INDEX 3 and RATIO 1 (v1.13.0)
       volterra 16 - the same 16 notes with CHARACTER (Analog Warmth) at MIX 100% (v1.13.0): the
@@ -351,6 +353,17 @@ int main (int argc, char* argv[])
                                        setParameter (p, "fbFold", 50.0f);
                                        setParameter (p, "fbDelay", 50.0f);
                                    }));
+    report ("chorus", render (held ({ 48, 50, 52, 53, 55, 57, 59, 60, 62, 64, 65, 67, 69, 71, 72, 74 }, 127),
+                              [] (juce::AudioProcessor& p)
+                              {
+                                  setParameter (p, "waveform", 3.0f);         // sculpt 16's settings ...
+                                  setParameter (p, "chopOvertone", 100.0f);
+                                  setParameter (p, "chopComb", 4.0f);
+                                  setParameter (p, "noiseLevel", 30.0f);
+                                  setParameter (p, "foldDrive", 5.0f);
+                                  setParameter (p, "foldMix", 100.0f);
+                                  setParameter (p, "chorusMix", 50.0f);       // ... with the chorus at MIX 50% (v1.15.0)
+                              }));
     report ("ring 16", render (held ({ 48, 50, 52, 53, 55, 57, 59, 60, 62, 64, 65, 67, 69, 71, 72, 74 }, 127),
                                [] (juce::AudioProcessor& p)
                                {
