@@ -222,6 +222,21 @@ juce::AudioProcessorValueTreeState::ParameterLayout Parameters::createParameterL
     layout.add (std::make_unique<AudioParameterChoice> (ParameterID { "characterType", 1 }, "Character", characterNames, 0));
     layout.add (std::make_unique<AudioParameterFloat>  (ParameterID { "characterMix", 1 }, "Character Mix",
                                                          NormalisableRange<float> (0.0f, 100.0f, 0.1f), 0.0f));   // %: dry to processed
+    // v1.14.0 "Feedback": the per-voice feedback stage (dsp/Feedback.h). The voice taps its own
+    // filter output and sends it to the oscillator's phase (-> PITCH, through v1.13's FM input),
+    // to the fold's drive (-> FOLD) and round a tuned delay back to the filter's input (-> DELAY,
+    // capped below 100% so the comb always decays). Each bipolar, 0 skips its route, so older
+    // sessions render the same. TUNE sets the delay as a multiple of the note's period, 1 at the
+    // centre of the knob (the editor snaps it to whole and half ratios unless Shift is held).
+    layout.add (std::make_unique<AudioParameterFloat> (ParameterID { "fbPitch", 1 }, "Feedback Pitch",
+                                                        NormalisableRange<float> (-100.0f, 100.0f, 0.1f), 0.0f));   // %
+    layout.add (std::make_unique<AudioParameterFloat> (ParameterID { "fbFold", 1 }, "Feedback Fold",
+                                                        NormalisableRange<float> (-100.0f, 100.0f, 0.1f), 0.0f));   // %
+    layout.add (std::make_unique<AudioParameterFloat> (ParameterID { "fbDelay", 1 }, "Feedback Delay",
+                                                        NormalisableRange<float> (-98.0f, 98.0f, 0.1f), 0.0f));     // %
+    NormalisableRange<float> fbTuneRange (0.25f, 4.0f, 0.01f);
+    fbTuneRange.setSkewForCentre (1.0f);
+    layout.add (std::make_unique<AudioParameterFloat> (ParameterID { "fbTune", 1 }, "Feedback Tune", fbTuneRange, 1.0f));   // x the period
     return layout;
 }
 
@@ -296,4 +311,8 @@ Parameters::Parameters (juce::AudioProcessorValueTreeState& state)
     fmIndex       = getTypedParameter<juce::AudioParameterFloat> (state, "fmIndex");
     characterType = getTypedParameter<juce::AudioParameterChoice> (state, "characterType");
     characterMix  = getTypedParameter<juce::AudioParameterFloat> (state, "characterMix");
+    fbPitch       = getTypedParameter<juce::AudioParameterFloat> (state, "fbPitch");
+    fbFold        = getTypedParameter<juce::AudioParameterFloat> (state, "fbFold");
+    fbDelay       = getTypedParameter<juce::AudioParameterFloat> (state, "fbDelay");
+    fbTune        = getTypedParameter<juce::AudioParameterFloat> (state, "fbTune");
 }

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)   # JUCE 9.0.0 needs 3.22
-project(NeonSynth VERSION 1.13.0 LANGUAGES C CXX)
+project(NeonSynth VERSION 1.14.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -216,7 +216,7 @@ if(NEONSYNTH_SPLIT_DWARF AND CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_CXX_CO
 endif()
 
 juce_add_plugin(NeonSynth
-    VERSION                     1.13.0
+    VERSION                     1.14.0
     COMPANY_NAME                "AudioDSP"
     COMPANY_WEBSITE             "https://github.com/kv244/NeonSynth"   # until a company site is decided (A12)
     BUNDLE_ID                   "com.audiodsp.neonsynth"
@@ -263,6 +263,10 @@ set(neonsynth_cpp_sources
     src/gui/PresetBar.cpp
     src/gui/HelpOverlay.cpp
     src/gui/SampleView.cpp
+    src/gui/PageBar.cpp
+    src/gui/PlayPage.cpp
+    src/gui/FeedbackPage.cpp
+    src/gui/LoopView.cpp
     src/plugin/NeonSynthProcessor.cpp
     src/plugin/Parameters.cpp
     src/plugin/MidiRouter.cpp
@@ -282,6 +286,7 @@ target_sources(NeonSynth
         src/dsp/Lfo.h
         src/dsp/Modulation.h
         src/dsp/Sculpt.h
+        src/dsp/Feedback.h
         src/dsp/Wavetable.h
         src/dsp/RingFm.h
         src/dsp/Volterra.h
@@ -329,6 +334,14 @@ target_sources(NeonSynth
         src/gui/HelpOverlay.cpp
         src/gui/PresetBar.h
         src/gui/PresetBar.cpp
+        src/gui/Page.h
+        src/gui/PageBar.h
+        src/gui/PageBar.cpp
+        src/gui/PlayPage.h
+        src/gui/PlayPage.cpp
+        src/gui/FeedbackPage.h
+        src/gui/FeedbackPage.cpp
+        src/gui/LoopView.cpp
         # src/plugin
         src/plugin/NeonSynthProcessor.h
         src/plugin/NeonSynthProcessor.cpp
@@ -481,14 +494,26 @@ if(NEONSYNTH_BUILD_TESTS)
     #   ParameterLayoutTests  fails if a parameter changed other than by being appended
     #   SessionStateTests     saving and restoring the sample with a session
     #   StateFuzzTests        damaged and hostile sessions must not crash or break the processor
-    #   EditorTests           drives the editor offscreen with mouse events and paints it (on
-    #                         Linux it needs an X display, e.g. xvfb-run)
+    #   EditorTests           drives the editor offscreen with mouse events: every parameter's control,
+    #                         the sources' controls, knobs, boxes, buttons, the voice lights, OUTPUT and
+    #                         MODULATION (on Linux the editor tests need an X display, e.g. xvfb-run)
+    #   EditorViewTests       v1.14.0, split from EditorTests: the step grid, the CHOP strip, the sample view,
+    #                         sample loading, the envelope view and its tabs
+    #   EditorLookTests       v1.14.0, split from EditorTests: view buttons and help, SCANLINES, the CRT look,
+    #                         every view painting at every size, what is kept with the state
+    #   HarmonicsViewTests    v1.14.0, split from EditorTests: HARMONICS, the aliasing marks, DRAW
     #   PitchTests, MidiModulationTests, PlayingTests, PresetTests, VoiceStealingTests, SweepTests
     #   RouterTests           the MIDI router alone (HOLD, the ENTER queue, the internal clock)
     #   RingFmTests           v1.13.0: the ring modulator and FM, alone and through the processor
     #   VolterraTests         v1.13.0: CHARACTER (dsp/Volterra.h): its sum, harmonics, aliasing, latency, MIX 0 = v1.12
+    #   PageTests             v1.14.0: the page tabs, Ctrl+1 / Ctrl+2, the page kept with the session, PLAY's
+    #                         v1.13 bounds, the header's order at 75%, 100% and 150% (an X display on Linux)
+    #   ScreenshotTests       v1.14.0: the editor rendered offscreen, each page compared with tests/screenshots/*.png
+    #                         (--write regenerates them; an X display on Linux, like EditorTests)
+    #   FeedbackTests         v1.14.0: the feedback stage (dsp/Feedback.h): routes at 0 = v1.13, finite, no DC, level, tuning, clicks
     set(NEONSYNTH_ENGINE_TESTS RealtimeSafetyTests ParameterLayoutTests SessionStateTests StateFuzzTests EditorTests PitchTests MidiModulationTests
-        PlayingTests PresetTests VoiceStealingTests SweepTests RouterTests FourierTests FourierDspTests RingFmTests VolterraTests)
+        PlayingTests PresetTests VoiceStealingTests SweepTests RouterTests FourierTests FourierDspTests RingFmTests VolterraTests
+        ScreenshotTests PageTests EditorViewTests EditorLookTests HarmonicsViewTests FeedbackTests)
     if(NEONSYNTH_TSAN)
         # RealtimeSafetyTests replaces operator new to catch allocations, and so does TSan's
         # runtime: the two cannot be linked together. The other jobs run it.
@@ -537,6 +562,9 @@ if(NEONSYNTH_BUILD_TESTS)
     foreach(program ${NEONSYNTH_UNIT_TESTS} ${NEONSYNTH_ENGINE_TESTS})
         add_dependencies(unit_tests ${program})
         add_test(NAME ${program} COMMAND ${program})
+        if(program STREQUAL "ScreenshotTests")
+            set_tests_properties(${program} PROPERTIES SKIP_RETURN_CODE 77)   # skipped off Linux: its references are Linux renders
+        endif()
     endforeach()
 
     if(NEONSYNTH_SANITIZE)

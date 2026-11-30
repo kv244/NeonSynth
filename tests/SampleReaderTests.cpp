@@ -237,6 +237,29 @@ int main()
         r.end();
     }
 
+    std::printf ("A step longer than the loop\n");
+    {
+        // v1.14.0: the loop's jump went back one loop (less the crossfade) whatever the step, so
+        // a step longer than that (a high note or a bend on a tiny loop: the loop is at least 4
+        // samples, its jump at least 2) gained on every sample and read past the end of the data
+        // (pluginval and a parameter fuzz found NaNs in the output; present since the loops).
+        auto sample = sineSample (440.0, 0.25);
+        for (const float ratio : { 1.0f, 3.0f, 8.0f, 40.0f })
+        {
+            SampleReader r;
+            r.begin (sample.get(), 96, hostRate, settings (60, SampleReader::loop, 0.5f, 0.5f, 10.0f));   // the shortest loop
+            bool sane = true;
+            for (int i = 0; i < 96000 && sane; ++i)
+            {
+                const float x = r.nextSample (ratio);
+                sane = std::isfinite (x) && std::abs (x) <= 1.5f && r.isActive();
+            }
+            std::snprintf (what, sizeof (what), "a 4-sample loop played %g x faster than its step for 2 s stays inside the sample", (double) ratio);
+            check (sane, what);
+            r.end();
+        }
+    }
+
     std::printf ("Sample reference\n");
     {
         auto sample = sineSample (440.0, 0.1);

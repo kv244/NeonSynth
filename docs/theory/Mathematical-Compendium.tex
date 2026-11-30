@@ -5,8 +5,8 @@
 % The version below must match project(NeonSynth VERSION ...) in CMakeLists.txt; the build script checks it.
 \documentclass[11pt,letterpaper]{article}
 
-\newcommand{\NSVersion}{1.13.0}
-\newcommand{\NSDate}{29 November 2026}
+\newcommand{\NSVersion}{1.14.0}
+\newcommand{\NSDate}{30 November 2026}
 
 % ---------------------------------------------------------------- fonts and page
 \usepackage[T1]{fontenc}
@@ -119,12 +119,12 @@
                   boxrule=0pt, leftrule=3.5pt, arc=0pt, outer arc=0pt,
                   left=10pt, right=8pt, top=3pt, bottom=7pt, toptitle=5pt, bottomtitle=2pt,
                   titlerule=0pt, fonttitle=\sffamily\bfseries\small, title={Scope \& Edition Notes}]
-This compendium presents the core mathematical formulations underlying ten groups of digital signal processing
+This compendium presents the core mathematical formulations underlying eleven groups of digital signal processing
 techniques in \textbf{NeonSynth v\NSVersion} (released \NSDate), listed below: from band-limited edges, resonant
 filtering and ADAA drive, through granular and sample playback, modulation (v1.9.0), glide and clock arithmetic (v1.11.0)
-and Fourier wavetables (v1.12.0), to ring modulation, FM by phase and the Volterra CHARACTER stage (v1.13.0).
+and Fourier wavetables (v1.12.0), ring modulation, FM by phase and the Volterra CHARACTER stage (v1.13.0), to the voice's feedback loops (v1.14.0).
 All equations, boundary conditions, and numerical thresholds are aligned with the v\NSVersion{} implementation
-(\code{src/dsp}, \code{src/state}, \code{src/plugin}). This sixth edition adds Section~10, with CHOP's drawn depths.
+(\code{src/dsp}, \code{src/state}, \code{src/plugin}). This seventh edition adds Section~11, on feedback.
 \end{tcolorbox}
 
 \vspace{0.04in}
@@ -135,8 +135,8 @@ All equations, boundary conditions, and numerical thresholds are aligned with th
 
 \noindent
 \begingroup
-% Tighter rules so all ten sections fit on the title page.
-\setlength{\aboverulesep}{0.15ex}\setlength{\belowrulesep}{0.35ex}
+% Tighter rules so all eleven sections fit on the title page.
+\setlength{\aboverulesep}{0.15ex}\setlength{\belowrulesep}{0.35ex}\renewcommand{\arraystretch}{1.0}
 \begin{tabular*}{\textwidth}{@{}p{0.45in}@{}p{5.85in}@{\extracolsep{\fill}}r@{}}
 \contentsrow{1}{Band-Limited Edge Correction (BLEP \& BLAMP)}
   {Phase accumulation, waveform latching, cubic B-spline residuals, and treble compensation}{sec:blep}
@@ -158,6 +158,8 @@ All equations, boundary conditions, and numerical thresholds are aligned with th
   {Series presets, Gibbs overshoot, folding, cumulative tables, Catmull--Rom reads, and cycle analysis}{sec:fourier}
 \contentsrow{10}{Sidebands and Memory: Ring, FM and CHARACTER}
   {Product to sum, Jacobi--Anger sidebands, CHOP depths, odd Volterra terms, oversampling, latency}{sec:side}
+\contentsrow{11}{Feedback: the One-Sample Loop, Self-FM and the Tuned Comb}
+  {The tanh bound, the period-2 mode and the two-tap mean, comb poles of both signs, decay, tuning}{sec:fb}
 \end{tabular*}
 \endgroup
 
@@ -855,6 +857,94 @@ channel is $3 \cdot 3 \cdot 64 = 576$ multiply-adds for eq.~\eqref{eq:volterra} 
 \begin{callout}{Defaults Leave the Arithmetic Untouched}
 With MIX and INDEX at 0 (not gliding) the carrier is not run and every voice takes its v1.12 code path; with CHARACTER's MIX at 0 the
 stage is not called and no latency is reported; depths 0 and 15 are the old CHOP steps. Sessions from earlier versions render exactly as before.
+\end{callout}
+
+% ================================================================ 11
+\newpage
+\section{Feedback: the One-Sample Loop, Self-FM and the Tuned Comb}\label{sec:fb}
+
+Version 1.14.0 (\code{Feedback.h}, \code{NeonSynthVoice.h}) feeds each voice's output back into the voice.
+The tap $w[n]$ is the filter's output before the pan, and three routes read $w[n-1]$. \textrightarrow\,PITCH moves the oscillator's
+phase, with amount $a_P \in [-1,1]$; \textrightarrow\,FOLD moves the fold's drive, with $a_F \in [-1,1]$; both act on Oscillator and
+Random only. \textrightarrow\,DELAY adds a delay line's output after the amp envelope, with $a_D \in [-0.98, 0.98]$, on every
+source. With all three at 0 the stage is not run.
+
+\subsection{The One-Sample Loop and the tanh Bound}
+
+A loop through nonlinear stages, $y[n] = F(x[n], y[n])$, has no algebraic solution in general (the TPT filter's loop, being linear, does;
+Section~\ref{sec:tpt}), so the loop takes the previous sample: $y[n] = F(x[n], w[n-1])$. The delay $z^{-1}$ turns the phase of
+$\omega$ by $-\omega$, inverting the feedback at $\omega = \pi$. Every route begins with the soft clip and ends with a DC blocker and its
+amount, glided over 10\,ms:
+\begin{equation}\label{eq:fbshape}
+  S(w) = \tanh\frac{w}{0.25}, \qquad
+  \mathrm{DC}:\ y[n] = x[n] - x[n-1] + r\,y[n-1],\quad r = 1 - \frac{2\pi\cdot 10}{\Fs}.
+\end{equation}
+$0.25$ is a voice's level at full velocity. $\lvert S\rvert < 1$ and $S(w)/w$ falls as $1/\lvert w\rvert$, so a loop of small-signal gain $G > 1$
+grows only until its large-signal gain has fallen to 1: a bounded limit cycle. The blocker's impulse response, $1$ then $(r-1)r^{m-1}$,
+has $\sum\lvert h\rvert = 2$, so each route's output is bounded by $2\lvert a\rvert$. $S$ is computed as Lambert's continued fraction
+$c\,(135135 + 17325c^2 + 378c^4 + c^6)/(135135 + 62370c^2 + 3150c^4 + 28c^6)$ with $c = \clamp(u, \pm 4.97)$, then clamped to $\pm1$
+(measured within $9.6\times10^{-5}$ of $\tanh$).
+
+\subsection{Phase Feedback (Self-FM) as a Recursion}
+
+Feedback FM, $y[n] = \sin\!\bigl(2\pi t[n] + \beta\,y[n-1]\bigr)$, is linearised about a running tone by $e[n] \approx \beta\cos\theta[n]\,e[n-1]$:
+where $\beta\cos\theta < -1$ an error alternates in sign and grows, the period-2 mode at $\omega = \pi$. The two-tap mean
+$\tfrac12(1 + z^{-1}) = \cos\tfrac{\omega}{2}\,e^{-j\omega/2}$ has a zero at $\omega = \pi$ and removes it. NeonSynth's offset, in cycles, is
+\begin{align}
+  m[n] &= m[n-1] + \lambda\Bigl(\tfrac12\bigl(S(w[n-1]) + S(w[n-2])\bigr) - m[n-1]\Bigr), \qquad \lambda = 1 - e^{-2\pi\cdot 3000/\Fs}, \label{eq:fbpitch}\\
+  \delta_P[n] &= \max\!\bigl(a_P \cdot \tfrac12\,\mathrm{DC}(m)[n],\ \ \delta_P[n-1] - 0.9\,\Delta t\bigr), \qquad
+  t_{\mathrm{read}}[n] = \frc\!\Bigl(t[n] + \frac{I\,c[n]}{2\pi} + \delta_P[n]\Bigr), \nonumber
+\end{align}
+added to FM's offset of eq.~\eqref{eq:pmread}, so eq.~\eqref{eq:pmstep} band-limits it. At $\lvert a_P\rvert = 1$ its ceiling is
+$\tfrac12$ cycle ($\pi$ radians), approached only as $S \to 1$; with the tap at full level, $S = \tanh 1 = 0.76$, it is 0.38 cycle
+(2.39\,rad), and $\pi\tanh(v/127)$ at velocity $v$ (2.06\,rad at $v = 100$). The one-pole low-pass
+has $\lvert H\rvert = (1 + (f/3000)^2)^{-1/2}$: $-1.7$\,dB at C7. The second argument of the $\max$ keeps the read point advancing by at
+least $0.1\,\Delta t$ per sample whatever the feedback does. Measured (C7, velocity 100): energy away from the harmonics $-50.7$\,dB at 75\%
+against $-13.8$\,dB for FM at the same peak deviation.
+
+\textbf{\textrightarrow\,FOLD} scales the sine folder's drive $c$ ($\sin(\tfrac{\pi}{2}c\,x)$, oversampled twice):
+$c[n] = \clamp\bigl(c_{\mathrm{knob}}\,(1 + a_F\,\mathrm{DC}(S(w[n-1]))),\ 1,\ 10\bigr)$.
+
+\subsection{The Comb: Transfer Function, Poles, Peaks and Decay}
+
+With the return $r[n] = a_D \cdot 0.25\,\mathrm{DC}\bigl(S(w[n-\tau])\bigr)$ added to the enveloped source $v[n]$ and $w = F(\mathrm{drive}(v + r))$,
+the small-signal loop ($0.25\,S(w) \approx w$) is
+\begin{equation}\label{eq:comb}
+  \frac{W(z)}{V(z)} = \frac{F(z)}{1 - a_D\,H_{\mathrm{DC}}(z)\,F(z)\,z^{-\tau}};
+  \qquad F = H_{\mathrm{DC}} = 1:\quad H(z) = \frac{1}{1 - g\,z^{-\tau}},\ \ g = a_D .
+\end{equation}
+The poles solve $z^\tau = g$:
+\begin{equation}\label{eq:combpoles}
+  g > 0:\ z_k = g^{1/\tau}e^{\,j2\pi k/\tau},\quad f_k = \frac{k\,\Fs}{\tau}; \qquad
+  g < 0:\ z_k = \lvert g\rvert^{1/\tau}e^{\,j(2k+1)\pi/\tau},\quad f_k = \frac{(2k+1)\,\Fs}{2\tau},
+\end{equation}
+and on the unit circle $\lvert H\rvert^2 = 1/(1 - 2g\cos\omega\tau + g^2)$, between $1/(1-\lvert g\rvert)$ at the peaks ($+34.0$\,dB at 0.98) and
+$1/(1+\lvert g\rvert)$ ($-5.9$\,dB). With $\tau = \Fs T/f_0$ ($T$ = TUNE) the lowest peak is $f_0/T$ for $g > 0$ and $f_0/(2T)$, odd multiples only,
+for $g < 0$. The free response decays by $\lvert g\rvert$ per trip, so
+\begin{equation}\label{eq:t60}
+  T_{60} = \frac{\tau}{\Fs}\cdot\frac{\ln 1000}{-\ln\lvert g\rvert}, \qquad
+  T_{60}(k) = \frac{\tau}{\Fs}\cdot\frac{\ln 1000}{-\ln\bigl(\lvert g\rvert\,\lvert F(e^{j\omega_k})\rvert\bigr)}
+\end{equation}
+for harmonic $k$ with the low-pass in the loop (Karplus--Strong): 134.7 trips at $g = 0.95$, 341.9 at $0.98$ (1.31\,s at C4). Where a
+resonant $F$ exceeds $1/\lvert g\rvert$ the loop grows and $S$ bounds it.
+
+\textbf{Tuning.} At a peak the loop's phase lag must be $2\pi k$ for $g > 0$ and $(2k+1)\pi$ for $g < 0$. The DC blocker leads and the low-pass lags, so the
+delay is set, at the lowest peak $\omega_1 = 2\pi/(\Fs T/f_0)$ (halved for $g < 0$), to
+\begin{equation}\label{eq:combtune}
+  \tau = \frac{\Fs T}{f_0} + \frac{\varphi_{\mathrm{DC}}(\omega_1) - \varphi_{\mathrm{LP}}(\omega_1)}{\omega_1} - \frac{b}{2},\qquad
+  \begin{aligned}
+  \varphi_{\mathrm{DC}}(\omega) &= \frac{\pi - \omega}{2} - \operatorname{atan2}(r\sin\omega,\ 1 - r\cos\omega),\\
+  \varphi_{\mathrm{LP}}(\omega) &= \operatorname{atan2}(k\,u,\ 1 - u^2),
+  \end{aligned}
+\end{equation}
+$u = \tan(\omega/2)/\tan(\pi f_c/\Fs)$ and $k$ the filter's damping (Section~\ref{sec:vdp}), with $\varphi_{\mathrm{LP}}$ and the drive's ADAA half sample (blend $b$) only while the low-pass is on.
+$f_0$ is the pitch as it sounds, the target is renewed every 16 samples and approached through a 5\,ms one-pole glide, and $w$ is read at
+fractional $\tau \in [3, \Fs\cdot 0.2]$ by the Catmull--Rom cubic of eq.~\eqref{eq:horner}. Measured: the lowest peak within 3.87 cents
+over 65 cases (MIDI 36--96, $T = 1, 2, \tfrac12$, $a_D = \pm0.95$).
+
+\begin{callout}{Defaults Leave the Arithmetic Untouched}
+With $a_P = a_F = a_D = 0$ (not gliding) the voice runs v1.13's loop, compiled without the stage; TUNE moved at amounts 0 renders bit for bit
+as the defaults on every source.
 \end{callout}
 
 \end{document}

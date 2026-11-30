@@ -129,7 +129,7 @@ namespace
         std::printf ("Factory data\n");
         NeonSynthProcessor p;
         const auto& presets = FactoryPresets::all();
-        check (presets.size() == (size_t) PresetManager::numFactoryPresets, "36 factory presets (16 until v1.12.0, then appended)");
+        check (presets.size() == (size_t) PresetManager::numFactoryPresets, "41 factory presets (16 until v1.12.0, then appended)");
 
         std::set<juce::String> names;
         bool categoriesKnown = true, idsKnown = true, valuesInRange = true, patternsValid = true, slidesPlay = true, chopValid = true,
@@ -230,6 +230,8 @@ namespace
             { "Tubular Bells", { 72 } }, { "Orchestra Hit", { 60, 64, 67, 72 } }, { "Swelling Brass Pad", { 48, 55, 60, 64 } },
             { "Ring Clang", { 60 } }, { "Fixed Robot", { 48, 55 } }, { "FM Electric Piano", { 60, 64, 67 } }, { "FM Bass", { 36 } },
             { "FM Brass", { 55, 60, 64 } }, { "Warm Console", { 48, 55, 60, 64 } }, { "Glass Choir", { 48, 55, 60 } },   // v1.13.0
+            { "Self-Oscillating Bell", { 72, 76, 79 } }, { "Feedback Growl", { 36 } }, { "Tuned Comb Pluck", { 60 } },   // v1.14.0
+            { "Fold Scream", { 60 } }, { "Breathing Drone", { 48, 55, 60 } },
         };
         const auto found = notes.find (name);
         return found != notes.end() ? found->second : std::vector<int> {};

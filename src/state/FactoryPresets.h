@@ -297,6 +297,32 @@ namespace FactoryPresets
                 { "cutoff", 2500.0f }, { "filterRes", 30.0f },
                 { "seqOn", 1.0f }, { "seqRate", 1.0f }, { "seqGate", 0.6f } },
               nullptr, nullptr, nullptr, "15 14 13 12 11 10 9 8 7 6 5 4 3 2 1 0" },
+
+            // v1.14.0 "Feedback": one preset per route, and two that combine them (decision D9).
+            { "Self-Oscillating Bell", "Keys", "-> PITCH and a comb tuned to 1.5 periods on a sine: the voice rings against itself, a bell with a metallic edge",
+              { { "waveform", 0.0f }, { "fbPitch", 45.0f }, { "fbDelay", 55.0f }, { "fbTune", 1.5f },
+                { "attack", 0.002f }, { "decay", 1.6f }, { "sustain", 0.0f }, { "release", 1.5f },
+                { "cutoff", 9000.0f }, { "width", 0.7f }, { "gain", -6.0f } } },
+
+            { "Feedback Growl", "Bass", "-> FOLD on a folded sawtooth: the drive moves with each wave, so the fold changes cycle by cycle and the bass growls",
+              { { "waveform", 3.0f }, { "foldMix", 50.0f }, { "foldDrive", 3.0f }, { "fbFold", 60.0f }, { "fbPitch", 20.0f },
+                { "attack", 0.005f }, { "decay", 0.4f }, { "sustain", 0.7f }, { "release", 0.2f },
+                { "cutoff", 1200.0f }, { "filterRes", 30.0f }, { "width", 0.3f }, { "gain", 4.0f } } },
+
+            { "Tuned Comb Pluck", "Keys", "A click of sawtooth into -> DELAY at 95%, tuned to the note: the comb rings on like a plucked string",
+              { { "waveform", 3.0f }, { "fbDelay", 95.0f }, { "fbTune", 1.0f },
+                { "attack", 0.001f }, { "decay", 0.04f }, { "sustain", 0.0f }, { "release", 0.05f },
+                { "cutoff", 5000.0f }, { "width", 0.5f }, { "gain", 1.5f } } },
+
+            { "Fold Scream", "Lead", "A square folded hard with -> FOLD and a negative -> PITCH: a lead that screams",
+              { { "waveform", 1.0f }, { "foldMix", 80.0f }, { "foldDrive", 6.0f }, { "fbFold", 80.0f }, { "fbPitch", -30.0f },
+                { "attack", 0.01f }, { "decay", 0.3f }, { "sustain", 0.8f }, { "release", 0.3f },
+                { "cutoff", 3500.0f }, { "filterRes", 40.0f }, { "width", 0.4f }, { "gain", 2.0f } } },
+
+            { "Breathing Drone", "Pad", "A sawtooth through -> DELAY at 80%, its comb damped and released by a slow LFO on the cutoff inside the loop",
+              { { "waveform", 3.0f }, { "fbDelay", 80.0f }, { "fbTune", 1.0f }, { "lfoCutoff", 1.5f }, { "lfoRate", 0.1f },
+                { "attack", 1.5f }, { "decay", 1.0f }, { "sustain", 0.8f }, { "release", 3.0f },
+                { "cutoff", 1800.0f }, { "width", 1.0f }, { "gain", -8.0f } } },
         };
         return presets;
     }

@@ -11,7 +11,12 @@ name: Release
 # the manual or its cover still names another version, or if a release for the tag
 # already exists, so a release is never overwritten. Pushing to master publishes
 # nothing. The manual is printed to PDF first (job manual); the installer carries that PDF in
-# the NeonSynth folder, and after the release is created attach-manual attaches the same file.
+# the NeonSynth folder, and after the release is created attach-documents attaches the same file
+# and the two companion books (docs/theory: The DSP Behind NeonSynth and the Mathematical
+# Compendium). The books are attached as committed, and only their latest edition: the release
+# stops before publishing unless docs/theory holds exactly one PDF of each, of the edition for the
+# tag's minor version (an edition holds for that minor's patch releases: v1.13.1 attaches the
+# v1.13.0 books).
 
 on:
   push:
@@ -85,6 +90,25 @@ jobs:
 
       - name: Check the manual matches this release
         run: python docs/build_manual.py --check
+
+      - name: Check the companion books (one PDF of each, this minor version's edition)
+        shell: bash
+        run: |
+          TAG_VERSION="${GITHUB_REF_NAME#v}"
+          MINOR="${TAG_VERSION%.*}"              # 1.13.1 -> 1.13
+          for book in The-DSP-Behind-NeonSynth Mathematical-Compendium; do
+            shopt -s nullglob
+            files=(docs/theory/$book-v*.pdf)
+            if [[ ${#files[@]} -ne 1 ]]; then
+              echo "::error::docs/theory must hold exactly one $book PDF (the latest edition); found ${#files[@]}: ${files[*]}"
+              exit 1
+            fi
+            if [[ "${files[0]}" != docs/theory/$book-v$MINOR.0.pdf ]]; then
+              echo "::error::${files[0]} is not the v$MINOR.0 edition this release needs; rebuild the books (docs/theory/build_book.py, build_compendium.sh)"
+              exit 1
+            fi
+          done
+          python docs/theory/build_book.py --check
 
       - name: Cache JUCE
         id: cache-juce
@@ -169,7 +193,9 @@ jobs:
             `BasicSynth.vst3`; projects saved with BasicSynth open with NeonSynth.
 
             The user manual is attached as **NeonSynth-User-Manual-${{ steps.version.outputs.tag }}.pdf**
-            (also readable online in `docs/NeonSynth-User-Manual.md`).
+            (also readable online in `docs/NeonSynth-User-Manual.md`), with the two companion books:
+            **The DSP Behind NeonSynth** and the **Mathematical Compendium** (PDFs, the latest edition;
+            the book's text is also in `docs/theory/DSP-Behind-NeonSynth.md`).
 
             ### Requirements
             - Windows 10 / 11 (64-bit)
@@ -179,21 +205,27 @@ jobs:
           files: NeonSynth-${{ steps.version.outputs.tag }}-Windows-Setup.exe
           generate_release_notes: true
 
-  # Attaches the manual PDF (the one inside the installer) to the release created above.
-  attach-manual:
+  # Attaches the manual PDF (the one inside the installer) and the two companion books' PDFs,
+  # as committed in docs/theory (build-installer checked there is one of each, the right edition),
+  # to the release created above.
+  attach-documents:
     needs: build-installer
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
     steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4.4.0
+
       - name: Get the manual PDF
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093   # v4.3.0
         with:
           name: NeonSynth-User-Manual
           path: build/manual
 
-      - name: Attach the PDF to the release
+      - name: Attach the manual and the books to the release
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-        run: gh release upload "$GITHUB_REF_NAME" build/manual/*.pdf --clobber
+        run: |
+          gh release upload "$GITHUB_REF_NAME" build/manual/*.pdf \
+            docs/theory/The-DSP-Behind-NeonSynth-v*.pdf docs/theory/Mathematical-Compendium-v*.pdf --clobber

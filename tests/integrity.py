@@ -29,6 +29,11 @@
    the code: each part of a qualified name, and every camelCase, PascalCase-with-capitals or
    snake_case word, must appear in src/, tests/, the Python tools or CMakeLists.txt. juce:: and
    std:: names are left to their libraries. A rename that leaves the documents behind fails here.
+7. File sizes (v1.14.0, Julian: files had grown past 100 KB again): no C++ or Python file under
+   src/ or tests/ (and CMakeLists.txt) may exceed SIZE_LIMIT; past SIZE_WARNING it is reported
+   as a warning (printed, does not fail) so it is split before it reaches the limit. The manual,
+   the books and other documents under docs/ are not checked: they stay single files (Julian,
+   29 Nov 2026). tests/screenshots and other binary files are not code and are not checked.
 
 With --cppcheck it runs cppcheck --enable=unusedFunction,style over src/ and tests/ instead
 (cppcheck 2.13 or newer on the PATH) and fails on what is left after the filters in
@@ -127,7 +132,15 @@ PARAMETER_TERMS = {
     "fmIndex":       [r"\bINDEX\b"],
     "characterType": [r"\bCHARACTER\b"],   # v1.13.0
     "characterMix":  [r"\bCHARACTER\b.*\bMIX\b"],
+    "fbPitch":       [r"\bPITCH\b"],         # v1.14.0, the FEEDBACK page
+    "fbFold":        [r"\bFOLD\b"],
+    "fbDelay":       [r"\bDELAY\b"],
+    "fbTune":        [r"\bTUNE\b"],
 }
+
+# Parameters appended before the manual and the help page describe them (while a release is in
+# progress): reported, but they do not fail the check. Empty at every release.
+PENDING_DOCS = set()
 
 # ---------------------------------------------------------------------------------------------
 # 4. Tuning constants that must be defined once. "name": a C++ name that may be defined (const
@@ -245,6 +258,8 @@ def check_parameters():
         for where, text in texts.items():
             if any(re.search(t, text) for t in terms):
                 note(f"{pid}: in {where}")
+            elif pid in PENDING_DOCS:
+                note(f"{pid}: not yet in {where} (pending, v1.14.0)")
             else:
                 problem("parameters", f"{pid} is not described in {where} (looked for {' or '.join(terms)})")
     for pid in sorted(set(PARAMETER_TERMS) - set(ids)):
@@ -344,6 +359,10 @@ CPPCHECK_SUPPRESSIONS = [
     ("containerOutOfBounds", "src/gui/SpectrumView.cpp", "curve has numPoints + 1 entries; cppcheck takes it for numPoints"),
     ("badBitmaskCheck", "src/plugin/MidiRouter.cpp", "keyboardChannel - 1 is 0 on purpose: the channel bits are replaced"),
     ("knownConditionTrueFalse", "tests/EditorTests.cpp", "the page cache's count changes inside paint calls cppcheck does not follow"),
+    # v1.14.0: EditorTests.cpp was split; the same kind of check moved with its sections.
+    ("knownConditionTrueFalse", "tests/EditorLookTests.cpp", "the page cache's count changes inside paint calls cppcheck does not follow"),
+    ("knownConditionTrueFalse", "tests/EditorViewTests.cpp", "the step changes inside mouse events delivered through JUCE, which cppcheck does not follow"),
+    ("knownConditionTrueFalse", "tests/HarmonicsViewTests.cpp", "the processor's Fourier version and CHOP pattern change inside clicks delivered through JUCE"),
     ("knownConditionTrueFalse", "tests/SampleDataTests.cpp", "where no hash was recorded for the platform, the pad is compared with itself"),
     ("knownConditionTrueFalse", "tests/PresetTests.cpp", "the host's counters change inside pumpMessages(), on the message thread, which cppcheck does not follow"),
     ("knownArgument", "tests/PresetTests.cpp", "the same: the counter is read again after pumpMessages()"),
@@ -450,6 +469,32 @@ def check_symbols():
     note(f"{looked} quoted code names checked against {len(words)} words of code")
 
 
+# ---------------------------------------------------------------------------------------------
+# 7. File sizes. Code only: docs/ (the manual, the books) stays as single files.
+SIZE_WARNING = 80 * 1024
+SIZE_LIMIT = 100 * 1024
+SIZE_PATTERNS = ["src/**/*.h", "src/**/*.cpp", "tests/**/*.h", "tests/**/*.cpp", "tests/**/*.py", "*.py",
+                 "CMakeLists.txt"]
+
+
+def check_sizes():
+    looked = 0
+    for pattern in SIZE_PATTERNS:
+        for path in sorted(ROOT.glob(pattern)):
+            if "build" in path.relative_to(ROOT).parts[0]:
+                continue
+            looked += 1
+            size = path.stat().st_size
+            name = path.relative_to(ROOT).as_posix()
+            if size > SIZE_LIMIT:
+                problem("sizes", f"{name} is {size // 1024} KB, over the {SIZE_LIMIT // 1024} KB limit: split it")
+            elif size > SIZE_WARNING:
+                print(f"  WARN  {name} is {size // 1024} KB (the limit is {SIZE_LIMIT // 1024} KB): split it soon")
+            else:
+                note(f"{name}: {size // 1024} KB")
+    note(f"{looked} code files checked")
+
+
 def main():
     global verbose
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
@@ -461,7 +506,7 @@ def main():
         return run_cppcheck()
 
     checks = [("version", check_version), ("parameters", check_parameters), ("links", None), ("constants", check_constants),
-              ("presets", check_presets), ("symbols", check_symbols)]
+              ("presets", check_presets), ("symbols", check_symbols), ("sizes", check_sizes)]
     version = None
     for name, fn in checks:
         print(f"{name}")

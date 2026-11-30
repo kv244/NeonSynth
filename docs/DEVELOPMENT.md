@@ -103,7 +103,7 @@ cmake --build build --config Release --target unit_tests RenderBenchmark
 ctest --test-dir build -C Release --output-on-failure
 ```
 
-There are 27 programs. `ctest` knows 26 of them: the 12 unit tests in `NEONSYNTH_UNIT_TESTS`, which link only JUCE, and the 14 in `NEONSYNTH_ENGINE_TESTS`, which link the engine (every program in the table below except `RenderBenchmark`, which is run by hand). A new test needs only its name in one of the two lists.
+There are 29 programs. `ctest` knows 28 of them: the 12 unit tests in `NEONSYNTH_UNIT_TESTS`, which link only JUCE, and the 16 in `NEONSYNTH_ENGINE_TESTS`, which link the engine (every program in the table below except `RenderBenchmark`, which is run by hand). A new test needs only its name in one of the two lists.
 
 CI also configures with `-DNEONSYNTH_WARNINGS_AS_ERRORS=ON`, so a compiler warning in NeonSynth's own code fails the build. It is off by default, so a newer compiler cannot stop anyone from building locally. One warning is switched off for the project, `-Wfloat-equal` (GCC and Clang), because the code compares floats exactly on purpose; the CMake file says why.
 
@@ -123,7 +123,12 @@ CI also configures with `-DNEONSYNTH_WARNINGS_AS_ERRORS=ON`, so a compiler warni
 | `MidiModulationTests` | Pitch bend and the mod wheel through the whole processor: keyboard and sequencer notes (Replace and Layer) both bend, a bend mid-block starts on its sample, the wheel's vibrato, LFO CUTOFF moving the brightness |
 | `RealtimeSafetyTests` | Hooks `operator new`/`delete` and fails if `processBlock` allocates or frees while rendering chords, the sequencer, every waveform and every source, the LFO on all three depths, pitch bend, the mod wheel and the Voices limit moving, as another thread keeps replacing the sample |
 | `ParameterLayoutTests` | Every parameter's ID, place, type, range, skew, default and choices against `tests/parameter-layout.txt`: parameters may only be appended (hosts store sessions by ID and normalised value). After appending one, update the reference with `ParameterLayoutTests --write` |
-| `EditorTests` | Opens the editor offscreen and drives it with mouse events: every parameter has a control, each source shows its own controls with nothing overlapping, knobs, boxes and buttons write their parameter in one gesture and follow it, the step grid, the CHOP strip, the sample markers, the four envelope points, the view and help buttons (Esc closes help from any control), a replaced sample being freed once its notes end, and a background load that is overtaken; the SCANLINES switch (clicks pass through, the choice is saved); the CRT look's text contrast (4.5:1 on the glass) and that its backdrop, graticules and help page are drawn once and reused; then paints every view at 75%, 100% and 150% for every source (set `NEONSYNTH_SNAPSHOT_DIR` to keep the pictures). Finds controls only by component ID, so it carries over to a new layout. On Linux it needs an X display (`xvfb-run`) |
+| `EditorTests` | Opens the editor offscreen and drives it with mouse events: every parameter has a control (and a hint), each source shows its own controls with nothing overlapping, the RING tab, the window's size and limits, knobs, boxes and buttons write their parameter in one gesture and follow it, the voice lights, OUTPUT and MODULATION. Finds controls only by component ID, so it carries over to a new layout. On Linux the editor tests need an X display (`xvfb-run`). v1.14.0: split in four for size (with the three below), sharing `tests/EditorTestHelpers.h` |
+| `EditorViewTests` | v1.14.0, split from `EditorTests`: the step grid, the CHOP strip, the sample markers, a replaced sample being freed once its notes end and a background load that is overtaken, the four envelope points and the AMP / FILTER tabs |
+| `EditorLookTests` | v1.14.0, split from `EditorTests`: the view and help buttons (Esc closes help from any control), the SCANLINES switch (clicks pass through, the choice is saved), the CRT look's text contrast (4.5:1 on the glass) and that its backdrop, graticules and help page are drawn once and reused; every view painted at 75%, 100% and 150% for every source (set `NEONSYNTH_SNAPSHOT_DIR` to keep the pictures); what is kept with the plugin's state |
+| `HarmonicsViewTests` | v1.14.0, split from `EditorTests`: the HARMONICS view, the SPECTRUM's aliasing marks and DRAW one cycle (v1.12.0) |
+| `PageTests` | v1.14.0, the editor's pages: PLAY by default with ENVELOPE, FILTER and MODULATION at exactly their v1.13 bounds; the tabs switch the page by a click and by Ctrl+1 / Ctrl+2 (Ctrl+3 and Ctrl+4 do nothing yet), each with a hint; the FEEDBACK panel is drawn in `neon::hot` only on FEEDBACK; SOURCE, the scope, OUTPUT, the header and the SEQUENCER stay on every page; nothing shown overlaps on either page; the header's items in order, none overlapping, inside the header band, every button's text at full size, at 75%, 100% and 150%; the page kept with the session (PLAY for a session without one). Shares `tests/EditorTestSupport.h`; needs an X display on Linux |
+| `ScreenshotTests` | v1.14.0, each page rendered offscreen and compared with `tests/screenshots/<page>.png` (see [The editor's pages and the screenshot test](#the-editors-pages-and-the-screenshot-test)); `--write` regenerates the references. Needs an X display on Linux |
 | `SessionStateTests` | Saving and loading sessions: round trips, the embedded sample, missing and changed files, and sessions saved by v1.2, v1.4, v1.5 and v1.10 (`tests/fixtures/state`): each loads with every newer parameter at its neutral default, plays, and renders the same once saved again |
 | `StateFuzzTests` | About 1 600 damaged and hostile sessions (truncated or garbled XML, bad embedded-sample text, parameter values that are not numbers, deep nesting, huge patterns, long paths), seeded so a failure repeats; after each the plugin must still render finite audio, and the cases that crashed or hung v1.10.0 stay in the list |
 | `PlayingTests` | GLIDE, LEGATO, HOLD and the voice side of SLIDE: the glide reaches its pitch in the set time, evenly in octaves, for intervals up and down, in every source; LEGATO keeps the envelope through overlapping keys and returns to the key still held, and does nothing above one voice; HOLD keeps keyboard notes, releases them when switched off, passes sequencer notes and latches Transpose; the slide MIDI glides the held voice, also to the same pitch, while unmarked overlaps retrigger as before; at the defaults the renders are identical to ones that never touch these controls; no clicks when switching them while notes sound |
@@ -134,8 +139,26 @@ CI also configures with `-DNEONSYNTH_WARNINGS_AS_ERRORS=ON`, so a compiler warni
 | `FourierTests` | v1.12.0, the shared base: the four presets' tables against the textbook waves (Gibbs overshoot 9% of the jump), table n holding exactly harmonics 1..n, `harmonicsBelowNyquist()`, the triple-buffered `WavetableBank` (a held set is never rebuilt, also under a concurrent writer: the TSan job's race check), and `<Harmonics>` / `<Drawing>` in the session (round trips exactly, absent in sessions that never used them, damaged values ignored) |
 | `FourierDspTests` | v1.12.0, NAIVE and CUSTOM in the oscillators: the naive waves equal the textbook formulas; with both off, output is bit-identical to a frozen copy of the v1.11.1 oscillators and CHOP; a band-limited custom wave at C8 has nothing folded within 165 dB, while NAIVE's folded partials land where predicted; HARMONICS changes, a glide across band edges and a new spectrum mid-note stay under the click threshold |
 | `RingFmTests` | v1.13.0, the ring modulator and FM: a sine through the ring at RATIO 2 is exactly f0 and 3 f0 (nothing else above -100 dB); FM's sidebands follow the Bessel functions within 0.5 dB on the sine and on CUSTOM; the carrier's level stays within 1e-6 over a minute, steady and under vibrato; MIX 0 and INDEX 0 render bit-identically on every source whatever RATIO, HZ and TRACK say; TRACK follows a pitch bend; turning MIX and INDEX stays under the click threshold |
+| `FeedbackTests` | v1.14.0, the feedback stage (`src/dsp/Feedback.h`): all amounts at 0 leave the stage off and render bit-identically on every source whatever TUNE says; the soft clip is odd, bounded and within 1e-4 of tanh; the Hermite tap delays a tone by a fractional length; 10 s of each route at +-full (DELAY +-98%) on every source with RES 100% and FOLD DRIVE 10 at 44.1, 48, 96 and 192 kHz is finite and has its DC under -60 dBFS; a held note at each route's full amount keeps the soft clipper engaged on at most 1% of samples, a released one is silent within RELEASE + 2 s; DELAY's comb peaks within 5 cents of f0 / TUNE (half that for negative amounts) from MIDI 36 to 96; turning each amount and TUNE stays under the click threshold; -> PITCH's aliasing at MIDI 48 and 96 is no worse than v1.13's FM at the same deviation. `FeedbackTests --quick` skips the 10 s renders |
 | `CycleAnalysisTests` | v1.12.0, DRAW's analysis: known harmonics come back within 1e-5, DC is dropped, a drawn square gives the SQUARE levels, levels above 1 are scaled down together, phases stay in range, the resynthesis matches the tables |
-| `RenderBenchmark` | Times `processBlock` directly (no host) for idle, one note, 16 voices, 16 voices on each of the Sample, Random and Granular sources, 16 sculpted voices (CHOP, Noise and Fold all on), the LFO on the cutoff, the mod wheel's vibrato and a moving bend on the granular source (all on 16 voices), 16 sawtooth voices through the ring modulator and through FM (v1.13.0), and a dense sequencer + chords load. `RenderBenchmark --grains [rounds]` (v1.11.1) times only the granular loads on each grain loop (see [Performance](#performance)) |
+| `RenderBenchmark` | Times `processBlock` directly (no host) for idle, one note, 16 voices, 16 voices on each of the Sample, Random and Granular sources, 16 sculpted voices (CHOP, Noise and Fold all on), the LFO on the cutoff, the mod wheel's vibrato and a moving bend on the granular source (all on 16 voices), 16 sawtooth voices through the ring modulator and through FM (v1.13.0), `sculpt 16` with all three feedback routes at 50% (`feedback 16`, v1.14.0), and a dense sequencer + chords load. `RenderBenchmark --grains [rounds]` (v1.11.1) times only the granular loads on each grain loop (see [Performance](#performance)) |
+
+### The editor's pages and the screenshot test
+
+Since v1.14.0 the middle row of the editor (x 428 to 1264, y 356 to 630: right of SOURCE, between the scope / OUTPUT and the SEQUENCER) is a *page*, chosen by the tabs after SCANLINES in the header or by Ctrl+1, Ctrl+2. SOURCE, the scope, OUTPUT, the header and the SEQUENCER are on every page. Which page is shown is view state, not sound: the session property `page` (0 = PLAY, the default; 1 = FEEDBACK), like `view`, `envelopeTab`, `sourceTab` and `scanlines`, never a parameter.
+
+- `src/gui/Page.h`: the base class. A page is a transparent component covering exactly `Page::area`; it owns its controls and lays them out in `layoutPage()`, which the editor calls only while the page is shown; `place()` takes design coordinates, so a page's code keeps the editor's grid. It adds its panels (`paintPanels`) and titles and labels (`paintLabels`) to the editor's cached backdrop, and while shown the editor's 30 Hz timer calls its `refresh()`. A change to its backdrop (a tab's colour) goes through `backdropChanged()`.
+- `src/gui/PlayPage.h`, `.cpp`: PLAY, the ENVELOPE, FILTER and MODULATION panels, moved out of the editor unchanged (same bounds, same pixels).
+- `src/gui/FeedbackPage.h`, `.cpp`: FEEDBACK, one panel over the whole row in `neon::hot`; its controls go in `contentArea()`.
+- `src/gui/PageBar.h`, `.cpp`: the tabs; each is a `TextButton` with the ID `<name>PageTab`.
+
+Adding a page (v1.15's FX, v1.16's GRAIN): a class derived from `Page`; a slot in `NeonSynthEditor::pages` (raise `numPages`) made in the editor's constructor; a tab in the `pageBar` list in `NeonSynthEditor.h` (its name, hint and width; the order is the page's number and its Ctrl key); room for the tab in the header (`PageTests` checks the header still fits at 75%, 100% and 150%); a line in the help page's PAGES section; and the page's reference in `ScreenshotTests`' `pages` list.
+
+**The screenshot test** (`tests/ScreenshotTests.cpp`) renders the editor with `createComponentSnapshot` at 100% (1280 x 860) in a fixed state: a new processor's defaults, the page chosen through the session, no audio ever rendered (the scope is fed nothing and the voice lights stay idle). No window is opened and no window manager is needed. JUCE draws the text in software from the embedded fonts, so the image does not depend on the machine; for small differences between machines a pixel only counts as different when a channel differs by more than 24 of 255, and a page fails when more than 0.05% of its pixels differ. On a failure it prints the page, how many pixels differ, the largest difference and the box they lie in, and writes `<page>-actual.png` and `<page>-diff.png` (red on the dimmed reference) into `./screenshot-diffs` (`--out DIR` elsewhere); the `screenshots` job in `build.yml` keeps them as an artifact. The references are `tests/screenshots/play.png` and `feedback.png`. A change that moves anything on screen updates them in the same commit:
+
+```bash
+build/ScreenshotTests_artefacts/Release/ScreenshotTests --write   # Linux: under xvfb-run, or with DISPLAY set
+```
 
 ### The integrity job
 
@@ -155,8 +178,9 @@ python tests/integrity.py --cppcheck # cppcheck, filtered (cppcheck 2.13 or newe
 | constants | Each tuning constant several places depend on (the soft clipper's knee and ceiling, the voice count, the 5 ms hard-stop fade and others) is defined once |
 | presets (v1.13.0) | The manual's factory bank table lists exactly the presets of `src/state/FactoryPresets.h`, in order, with the same program numbers, names and categories, and `numFactoryPresets` in `PresetManager.h` is their count |
 | symbols (v1.13.0) | Every code name the manual, the README, this file and the companion books quote in backticks (`Chop::apply`, `prepareLegatoStep`, `filterEnvOctaves`) still exists: each part of a qualified name, and every camelCase or snake_case word, must appear in `src/`, `tests/`, the Python tools or `CMakeLists.txt` (`juce::` and `std::` names are not checked). A rename that leaves the documents behind fails here; the check cannot tell whether the prose around a name is still true, which stays the release review's job |
+| sizes (v1.14.0) | No C++ or Python file in `src/` or `tests/` (and `CMakeLists.txt`) is over 100 KB; one over 80 KB is printed as a warning so it is split first. `docs/` is not checked: the manual and the books stay single files |
 
-`.github/workflows/integrity.yml` runs it on every push and pull request, in three jobs: the six checks above, cppcheck (`--enable=unusedFunction,style` on `src/` and `tests/`, with each filtered finding given its reason in the script), and a Clang build of the plugin and every test with the integrity warnings as errors (`-DNEONSYNTH_INTEGRITY=ON`), followed on a pull request by clang-tidy (`tests/clang-tidy.yaml`) on the C++ files it changes. Since v1.13.0 it also runs every Sunday at 18:43 UTC and on demand (Actions → Integrity → Run workflow), and those runs give clang-tidy every file in `src/` and `tests/`, so findings in files no pull request touches cannot build up.
+`.github/workflows/integrity.yml` runs it on every push and pull request, in three jobs: the seven checks above, cppcheck (`--enable=unusedFunction,style` on `src/` and `tests/`, with each filtered finding given its reason in the script), and a Clang build of the plugin and every test with the integrity warnings as errors (`-DNEONSYNTH_INTEGRITY=ON`), followed on a pull request by clang-tidy (`tests/clang-tidy.yaml`) on the C++ files it changes. Since v1.13.0 it also runs every Sunday at 18:43 UTC and on demand (Actions → Integrity → Run workflow), and those runs give clang-tidy every file in `src/` and `tests/`, so findings in files no pull request touches cannot build up.
 
 ### Sanitizers
 
@@ -181,12 +205,19 @@ email is the alert):
 - **Floors.** Each folder of `src/`, and the engine (every folder but `gui`) taken together, keeps
   at least the line coverage in `tests/coverage-floors.txt`. They were set about two points under
   the figures of 28 Nov 2026: dsp 96.4%, sequencer 98.0%, state 95.6%, plugin 90.9%, gui 92.6%,
-  engine 94.7%. Raise a floor when coverage rises; lower one only with the reason in the commit.
+  engine 94.7%; state, plugin and engine went up a point at v1.13.0's release (94, 89, 93). Raise a
+  floor when coverage rises; lower one only with the reason in the commit.
 - **No silent drops.** An engine file more than 2 points under its figure in
   `tests/coverage-baseline.json` fails, even while its folder clears the floor: new code merged
   without tests. A file new since the baseline is judged by the floors alone. At each release,
   after looking at what changed, record a new baseline from the job's summary file:
   `python tests/coverage_gate.py coverage-summary.json --write-baseline`.
+- **Locally.** `bash tests/coverage_local.sh` builds and measures the way the job does (Clang,
+  Debug, `build-cov/`) and runs the gate; `--write-baseline` records the baseline from that run.
+  It first clears stale builds, since a coverage build is about 3 GB (one filled the disk on
+  29 Nov 2026): every `build*/` in another worktree whose branch is already merged into
+  `origin/master`, except the latest release's `build/`, kept as the local reference for
+  `tests/compare_versions.py`. `--dry-run` lists what it would clear; `--keep-stale` skips it.
 
 The unit tests are what is measured. Code only the Python suite reaches (the MIDI log's file
 writing, for one) shows as uncovered here.
@@ -213,6 +244,14 @@ v1.13.0's stages, measured with RenderBenchmark on the Linux build machine (2 co
 | 16 sawtooth voices, RING at RATIO 1.41, MIX 100% (`ring 16`) | 1.7% |
 | 16 sawtooth voices, FM at INDEX 3 (`fm 16`) | 1.8% |
 | 16 voices with CHARACTER Analog Warmth at MIX 100% (`volterra 16`; the stage runs once, for the sum) | 2.6% |
+
+v1.14.0's feedback stage, measured the same way on the Linux build machine (29 Nov 2026, another agent's build sharing it; `sculpt 16` was 3.8% in the same run):
+
+| Load (v1.14.0) | CPU, Linux |
+|---|---|
+| `sculpt 16` with -> PITCH, -> FOLD and -> DELAY all at 50% (`feedback 16`) | 9.4% (5.6 points above `sculpt 16`; the plan's budget was 2, raised to 6 by Julian on 29 Nov 2026, with vectorising the voice loop across voices put on the roadmap; the cost applies only while a route is above 0) |
+
+Each route alone, in an earlier run on the same machine (sculpt 16 at 3.7% there): -> PITCH +3.8 points, -> FOLD +2.4, -> DELAY +2.2. The cost is spread scalar work per voice and sample (the glides, the two soft clips, the DC blockers, the Hermite tap), not one hot spot (callgrind: about 200 extra instructions per voice-sample for -> DELAY alone). Reading the tap two samples late instead of one did not change it, so the one-sample loop does not make the voice latency-bound.
 
 The grain loop has three versions of the same arithmetic, picked at run time: AVX2 (8 samples per step, when the CPU has it), SSE2 (4 per step, every x86-64 CPU) and scalar. They render bit-identical audio, so a session sounds the same on every machine; `GranularTests` checks this. Per grain and output sample on the development machine (Core Ultra 9 185H): scalar 4.7 ns, SSE2 2.3 ns, AVX2 2.2 ns. The loop is bound by its four reads per sample, which is why the wider AVX2 registers gain little.
 
@@ -286,7 +325,7 @@ session saved with an earlier release must not change. Since v1.13.0 it also pla
 factory preset, chosen through the host's program list, in both builds: a preset the
 earlier release lacks must render the same twice, and a preset changed on purpose is
 listed in `PRESETS_CHANGED` with the reason, for that release only. CI builds the
-previous release (v1.12.0) once from its tag, caches it, and compares every pull request
+previous release (v1.13.0) once from its tag, caches it, and compares every pull request
 with it; at each release the reference moves to the release just tagged.
 
 ```bash
@@ -535,13 +574,17 @@ The plugin's sources are grouped by job under `src/` (v1.11.0); includes name th
 | `src/gui/ShapeView.h`, `.cpp` | The SHAPE strip's drawing of one cycle, with CHOP step editing; with CUSTOM and DRAW on (v1.12.0), drawing a cycle |
 | `src/gui/HarmonicsView.h`, `.cpp` | The HARMONICS view (v1.12.0): the 32 bars, phase rings, presets, BUILD and ZERO PHASE |
 | `src/gui/SampleView.h`, `.cpp` | The sample's waveform in the editor, with draggable markers and live playheads |
-| `src/gui/NeonSynthEditor.h`, `.cpp` | The editor — layout, controls, resizing, the 30 Hz timer that feeds the visualisers, the SCANLINES switch; the `.cpp` also defines `NeonSynthProcessor::createEditor()`, so the processor does not include the GUI |
+| `src/gui/NeonSynthEditor.h`, `.cpp` | The editor — layout, controls, resizing, the 30 Hz timer that feeds the visualisers, the SCANLINES switch, the pages and their tabs (v1.14.0); the `.cpp` also defines `NeonSynthProcessor::createEditor()`, so the processor does not include the GUI |
 | `src/gui/CrtTheme.h` | The retro CRT look's shared pieces (v1.10.0): palette, the embedded VT323 and IBM Plex Mono fonts, glow text, `CachedPainter` (draw once at the screen's pixel scale, then copy) and the scanline overlay |
 | `src/gui/CrtFrame.h` | The CRT frame: bezel, tube glass, panels and their titles, the GAIN fader's groove and dB marks |
 | `src/gui/CrtLookAndFeel.h`, `.cpp` | How every stock control is drawn in the CRT look: knobs, sliders, buttons, combo boxes and pop-up menus |
 | `src/gui/LfoView.h` | The LFO's drawing in the MODULATION panel |
 | `src/gui/SequencerView.h`, `.cpp` | The 16-step grid in the editor (editing, the velocity bar, the TIE / SLD markers, the faded steps beyond LENGTH, the ENTER cursor, the playhead) |
 | `src/gui/PatternRow.h`, `.cpp` | The sequencer's pattern row (v1.11.0): LENGTH, KEY, SCALE, TOOLS, ENTER and UNDO |
+| `src/gui/Page.h` | The page base class (v1.14.0): the middle row, its layout while shown, its share of the backdrop |
+| `src/gui/PageBar.h`, `.cpp` | The page tabs in the header (v1.14.0): PLAY, FEEDBACK |
+| `src/gui/PlayPage.h`, `.cpp` | The PLAY page (v1.14.0): the ENVELOPE, FILTER and MODULATION panels |
+| `src/gui/FeedbackPage.h`, `.cpp` | The FEEDBACK page (v1.14.0): its panel in `neon::hot`, the place for the feedback controls |
 | `src/gui/PresetBar.h`, `.cpp` | The preset bar in the header (v1.11.0): <, the name and category with the preset menu, >, SAVE |
 | `src/gui/HelpOverlay.h`, `.cpp` | Quick-help page opened by the editor's ? button |
 | `src/gui/NeonStyle.h` | The neon palette and the drawing helpers the views share: panel inset, graticule, phosphor glow, afterglow, readout formats |
@@ -573,13 +616,15 @@ The plugin's sources are grouped by job under `src/` (v1.11.0); includes name th
 | `tests/StateFuzzTests.cpp` | Damaged and hostile sessions |
 | `tests/sanitizer-suppressions.txt` | The two JUCE-internal UBSan reports the sanitizer build tolerates, and why |
 | `tests/ParameterLayoutTests.cpp`, `tests/parameter-layout.txt` | The parameter-layout test and its reference |
-| `tests/EditorTests.cpp` | Offscreen editor tests (gestures, painting, the CRT look's contrast and caches) |
+| `tests/EditorTests.cpp`, `EditorViewTests.cpp`, `EditorLookTests.cpp`, `HarmonicsViewTests.cpp`, `EditorTestHelpers.h` | Offscreen editor tests (controls, the views, painting, the CRT look's contrast and caches, HARMONICS and DRAW), split in four in v1.14.0, and their shared helpers and fixture |
+| `tests/PageTests.cpp`, `tests/EditorTestSupport.h` | The editor's pages, tabs and header (v1.14.0), and the offscreen tests' shared helpers |
+| `tests/ScreenshotTests.cpp`, `tests/screenshots/` | Each page rendered and compared with its reference PNG (v1.14.0) |
 | `tests/PlayingTests.cpp` | GLIDE, LEGATO, HOLD and the voice side of slides |
 | `tests/PresetTests.cpp` | Presets, the factory bank, programs and the preset bar |
 | `tests/VoiceStealingTests.cpp` | The stealing order below 16 voices, against a reference synthesiser |
 | `tests/SweepTests.cpp` | Sample rates and block sizes: identical audio and exact step timing |
 | `tests/RouterTests.cpp` | The MIDI router alone: HOLD, the ENTER queue and the internal clock |
-| `tests/integrity.py` | Versions, parameters described in the manual and help page, links, constants defined once, the preset table, quoted code names, and filtered cppcheck |
+| `tests/integrity.py` | Versions, parameters described in the manual and help page, links, constants defined once, the preset table, quoted code names, code file sizes, and filtered cppcheck |
 | `tests/complexity_report.py` | Lines of code and the cyclomatic complexity of every plugin function, as Markdown (`pip install lizard`); CI runs it on every push and pull request |
 | `tests/run_demos.py` | Runs every demo script in `docs/demo` in its short form against a VST3 and checks every WAV it writes is finite and audible (CI, Linux, since v1.13.0) |
 | `tests/compare_versions.py` | Renders a set of sessions through two VST3 builds and requires identical audio (CI compares against the previous release, factory presets included) |
@@ -596,11 +641,11 @@ The plugin's sources are grouped by job under `src/` (v1.11.0); includes name th
 | `docs/requirements-manual.in`, `.txt` | Python dependencies for the PDF build: the top-level list and the hash-pinned file compiled from it |
 | `pyproject.toml` | Ruff lint configuration |
 | `.github/workflows/test.yml` | CI on every PR — Windows build, unit tests, Python suite, the comparison with the reference release, pluginval (strictness 10, as at release), CPU benchmark |
-| `.github/workflows/build.yml` | CI — CMake build and unit tests on Ubuntu (GCC, without LTO, through ccache); since v1.13.0 the Linux VST3 in a host: the Python suite, the demo scripts and pluginval (strictness 10); the sanitizer, ThreadSanitizer and coverage jobs |
+| `.github/workflows/build.yml` | CI — CMake build and unit tests on Ubuntu (GCC, without LTO, through ccache); since v1.13.0 the Linux VST3 in a host: the Python suite, the demo scripts and pluginval (strictness 10); since v1.14.0 the `screenshots` job (each page against `tests/screenshots`, the diff images kept as an artifact on a failure); the sanitizer, ThreadSanitizer and coverage jobs |
 | `.github/workflows/lint.yml` | CI — ruff lint of every Python file, and the code statistics report (lines of code, cyclomatic complexity per function) on the run's Summary page |
 | `.github/workflows/manual.yml` | CI — checks the manual against the version and builds its PDF |
 | `.github/workflows/integrity.yml` | CI — `tests/integrity.py`, cppcheck, and a Clang build with the integrity warnings plus clang-tidy on a pull request's changed files, on every push and pull request; weekly and on demand, clang-tidy on every file |
-| `.github/workflows/release.yml` | Release on a version tag — manual check, all tests, pluginval (strictness 10), installer, GitHub Release with the manual PDF |
+| `.github/workflows/release.yml` | Release on a version tag — manual check, all tests, pluginval (strictness 10), installer, GitHub Release with the manual PDF and, since v1.14.0, the two companion books' PDFs: only their latest edition, as committed in `docs/theory` (the release stops unless there is exactly one PDF of each, the edition for the tag's minor version) |
 | `requirements-test.in`, `.txt` | Python dependencies for `test_midi.py` and the compare test: the top-level list and the hash-pinned file compiled from it |
 | `.github/dependabot.yml` | Monthly update proposals for the three Python requirement sets |
 | `installer.nsi` | NSIS installer script (VST3 + Standalone) |

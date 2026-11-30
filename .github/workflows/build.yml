@@ -101,6 +101,80 @@ jobs:
           xvfb-run -a ./pluginval/pluginval --strictness-level 10 --validate-in-process --skip-gui-tests \
             --output-dir pluginval-logs --validate build/NeonSynth_artefacts/Release/VST3/NeonSynth.vst3
 
+  # v1.14.0: the editor's pages rendered offscreen (createComponentSnapshot at 100%, a fixed
+  # state, nothing playing) and compared with tests/screenshots/*.png. A pixel differs past 24
+  # of 255 in a channel; a page fails past 0.05% of its pixels (see tests/ScreenshotTests.cpp).
+  # On a failure the log names the page, how many pixels differ and where, and the image and a
+  # diff are kept as the "screenshot-diffs" artifact. A layout change regenerates the
+  # references in the same commit: ScreenshotTests --write.
+  screenshots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4.4.0
+
+      - name: Install required system dependencies
+        run: |
+          APT='-o Acquire::Retries=3 -o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20'
+          sudo apt-get $APT update -q
+          sudo apt-get $APT install -y \
+            cmake ninja-build ccache mold \
+            libasound2-dev \
+            libx11-dev libxcomposite-dev libxcursor-dev \
+            libxext-dev libxinerama-dev libxrandr-dev libxrender-dev \
+            libfreetype6-dev libglib2.0-dev libgl1-mesa-dev libgtk-3-dev \
+            xvfb
+
+      - name: Cache JUCE
+        id: cache-juce
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830        # v4.3.0
+        with:
+          path: /tmp/JUCE
+          key: juce-${{ runner.os }}-9.0.0
+
+      - name: Clone JUCE
+        if: steps.cache-juce.outputs.cache-hit != 'true'
+        run: git clone --depth=1 --branch 9.0.0 https://github.com/juce-framework/JUCE.git /tmp/JUCE
+
+      - name: Compile cache settings (500 MB, GitHub keeps 10 GB per repository; the precompiled header)
+        run: |
+          echo "CCACHE_MAXSIZE=500M" >> "$GITHUB_ENV"
+          echo "CCACHE_SLOPPINESS=pch_defines,time_macros,include_file_mtime,include_file_ctime" >> "$GITHUB_ENV"
+
+      - name: Cache compiled objects (ccache)
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830        # v4.3.0
+        with:
+          path: ~/.cache/ccache
+          key: ccache-screenshots-${{ runner.os }}-juce-9.0.0-${{ github.sha }}
+          restore-keys: |
+            ccache-screenshots-${{ runner.os }}-juce-9.0.0-
+            ccache-build-${{ runner.os }}-juce-9.0.0-
+
+      - name: Configure
+        run: |
+          cmake -S . -B build \
+            -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
+            -G Ninja \
+            -DJUCE_DIR=/tmp/JUCE \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DNEONSYNTH_BUILD_TESTS=ON \
+            -DNEONSYNTH_LTO=OFF
+
+      - name: Build the screenshot test
+        run: cmake --build build --target ScreenshotTests
+
+      - name: Compare the pages with tests/screenshots
+        run: xvfb-run -a build/ScreenshotTests_artefacts/Release/ScreenshotTests --out screenshot-diffs
+
+      - name: Keep the differing images
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02   # v4.6.2
+        with:
+          name: screenshot-diffs
+          path: screenshot-diffs/
+          if-no-files-found: ignore
+
   # The unit tests again, built with AddressSanitizer and UndefinedBehaviorSanitizer
   # (NEONSYNTH_SANITIZE): a memory error or undefined behaviour anywhere in the tests,
   # including StateFuzzTests' damaged sessions, fails the job. Debug, so there is no LTO and

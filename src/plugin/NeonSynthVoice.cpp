@@ -62,6 +62,9 @@ void NeonSynthVoice::prepare (double newSampleRate, int maxBlockSize)
     randomOscillator.prepare (newSampleRate);
     sculpt.prepare (newSampleRate);
     ringFm.prepare (newSampleRate);            // v1.13.0: MIX and INDEX's glides
+    feedbackStage.prepare (newSampleRate);     // v1.14.0: allocates the delay line for this rate (200 ms)
+    feedbackTail = false;
+    feedbackSnapDelay = true;
 
     filter.prepare (newSampleRate);
     cloudBuffer.assign ((size_t) juce::jmax (1, maxBlockSize), 0.0f);   // the granular source renders a block at a time
@@ -105,6 +108,7 @@ void NeonSynthVoice::setParameters (const Params& p) noexcept
     randomOscillator.setChop (p.chop);
     sculpt.set (p.sculpt);
     ringFm.set (p.ringFm);                            // v1.13.0
+    feedbackStage.set (p.feedback);                   // v1.14.0
     cutoff.setTargetValue (clampCutoff (p.cutoffHz));
     filterMix.setTargetValue (p.filterOn ? 1.0f : 0.0f);
     resonance.setTargetValue (juce::jlimit (0.0f, 1.0f, p.filterResonance));
@@ -180,6 +184,15 @@ void NeonSynthVoice::startNote (int midiNote, float velocity, juce::SynthesiserS
     noteVelocity = juce::jlimit (0.0f, 1.0f, velocity);
     filterEnvelope.noteOn();
 
+    // v1.14.0: notes don't inherit each other's loop. A sounding loop fades out over 2 ms and
+    // is cleared (no click); a silent voice's is cleared at once.
+    if ((adsr.isActive() || feedbackTail) && (feedbackOn || feedbackTail))
+        feedbackStage.fadeOutAndClear();
+    else
+        feedbackStage.clear();
+    feedbackTail = false;
+    feedbackDelayCountdown = 0;   // the delay follows the new pitch from the first sample
+
     if (adsr.isActive())
     {
         level.setTargetValue (newLevel);
@@ -199,6 +212,8 @@ void NeonSynthVoice::startNote (int midiNote, float velocity, juce::SynthesiserS
         setFilterCoefficients();   // at once, not at the next 16-sample boundary
         filterMix.setCurrentAndTargetValue (filterMix.getTargetValue());
         ringFm.snapToSettings();   // v1.13.0: MIX and INDEX too
+        feedbackStage.snapToSettings();   // v1.14.0: the amounts and TUNE
+        feedbackSnapDelay = true;
     }
 
     if (hardStopping)
@@ -234,6 +249,8 @@ void NeonSynthVoice::stopNote (float, bool allowTailOff)
     // a click, a stolen voice's next note retriggers it from where it is, and when the fade
     // ends the voice resets it.
     hardStopping = true;
+    if (feedbackOn || feedbackTail)
+        feedbackStage.fadeOut();   // v1.14.0: the comb, after the amp envelope, fades too
     adsr.setParameters ({ hardStopAttackDecaySeconds, hardStopAttackDecaySeconds, 1.0f, (float) hardStopFadeSeconds });
     adsr.noteOff();
     clearCurrentNote();
@@ -315,6 +332,8 @@ void NeonSynthVoice::resetSeeds() noexcept
     randomOscillator.reseed ((juce::uint32) (voiceIndex + 1) * seedHashA);
     sculpt.reseed ((juce::uint32) (voiceIndex + 1) * seedHashB);
     ringFm.resetPhase();   // v1.13.0: the carrier starts at phase 0, as on the first render
+    feedbackStage.clear(); // v1.14.0: and the feedback loop empty
+    feedbackTail = false;
 
     // v1.11.0: forget the last pitch too, so a repeated render's first notes don't glide.
     hasGlidePitch = false;
@@ -334,7 +353,7 @@ void NeonSynthVoice::renderNextBlock (juce::AudioBuffer<float>& output, int star
     // filter coefficients there, with the LFO cutoff of that sample (v1.9.0).
     const int nextModulationIndex = startSample + numSamples;
 
-    if (! adsr.isActive())
+    if (! adsr.isActive() && ! feedbackTail)   // (v1.14.0: a comb ringing on keeps the voice)
     {
         modulationIndex = nextModulationIndex;
         return;
@@ -370,8 +389,10 @@ void NeonSynthVoice::renderNextBlock (juce::AudioBuffer<float>& output, int star
     // loop stays exactly what it was before the filter envelope existed.
     const bool stepFilterEnvelopeAfter = steady && ! filterEnvelope.isConstant();
 
-    const int rendered = steady ? renderSamples<true>  (left, right, startSample, numSamples, cloudSounds)
-                                : renderSamples<false> (left, right, startSample, numSamples, cloudSounds);
+    const int rendered = feedbackOn ? (steady ? renderSamples<true, true>  (left, right, startSample, numSamples, cloudSounds)
+                                              : renderSamples<false, true> (left, right, startSample, numSamples, cloudSounds))
+                                    : (steady ? renderSamples<true, false>  (left, right, startSample, numSamples, cloudSounds)
+                                              : renderSamples<false, false> (left, right, startSample, numSamples, cloudSounds));
 
     if (stepFilterEnvelopeAfter && adsr.isActive())   // (a voice that ended has reset it)
         for (int n = 0; n < rendered; ++n)
@@ -409,15 +430,30 @@ void NeonSynthVoice::endVoice() noexcept
     fadingSamplesLeft = 0;
     fadingCopy = false;
     cloud.end();
+    feedbackStage.clear();   // v1.14.0: the next note starts with an empty loop
+    feedbackTail = false;
 }
 
 void NeonSynthVoice::beginRingFmBlock() noexcept
 {
     ringFmOn = ringFm.isActive();
 
+    // v1.14.0: the feedback stage, on while a route is on or gliding (PITCH and FOLD only count
+    // on Oscillator and Random). Coming on again mid-note, it starts from an empty loop.
+    const bool phaseSource = source == Source::oscillator || source == Source::random;
+    const bool feedbackWasOn = feedbackOn;
+    feedbackOn = feedbackStage.isActive (phaseSource) || feedbackTail;
+    feedbackStage.beginBlock (phaseSource);
+    if (feedbackOn && ! feedbackWasOn && ! feedbackTail && ! feedbackStage.isFadingOut())
+    {
+        feedbackStage.clear();
+        feedbackSnapDelay = true;
+        feedbackDelayCountdown = 0;
+    }
+
     // FM starting (again) on the oscillators: their last offset is stale, and the new one
-    // starts from 0 (INDEX glides up from 0), so they forget it.
-    const bool modulating = ringFmOn && ringFm.fmActive() && (source == Source::oscillator || source == Source::random);
+    // starts from 0 (INDEX glides up from 0), so they forget it. (So does v1.14's -> PITCH.)
+    const bool modulating = ((ringFmOn && ringFm.fmActive()) || (feedbackOn && feedbackStage.pitchOn())) && phaseSource;
     if (modulating && ! phaseModulating)
     {
         oscillator.resetPhaseModulation();
@@ -486,4 +522,47 @@ void NeonSynthVoice::settleSampleCopy (float ratio, bool withHysteresis) noexcep
     reader.moveToLevel (wanted);
     fadingSamplesLeft = fadingSamplesTotal = juce::jmax (1, (int) (sampleCrossfadeSeconds * sampleRate));
     fadingCopy = true;
+}
+
+void NeonSynthVoice::updateFeedbackDelay (int index) noexcept
+{
+    feedbackDelayCountdown = feedbackDelayInterval;
+
+    // The period of the pitch as it sounds now (glide, bend, vibrato, the LFO), in samples.
+    const float ratio = isPitchModulated() ? pitchRatioAt (index, 0) : 1.0f;
+    const double hz = juce::jmax (1.0, (double) frequencyHz * (double) ratio);
+    const bool negative = feedbackStage.getDelayAmount() < 0.0f;
+    const bool lowpassOn = filterMix.getTargetValue() > 0.0f && mode == CytomicSvf::Mode::lowpass;
+
+    // The correction below costs six transcendental functions: worked out again only when
+    // something it depends on has moved (a held note at rest never does).
+    if (hz != delayCache.hz || feedbackStage.getTune() != delayCache.tune || negative != delayCache.negative
+        || lowpassOn != delayCache.lowpassOn || coefficientCutoffHz != delayCache.cutoffHz
+        || filter.getK() != delayCache.k || coefficientDrive != delayCache.drive)
+    {
+        delayCache = { hz, feedbackStage.getTune(), negative, lowpassOn, coefficientCutoffHz, filter.getK(), coefficientDrive, 0.0 };
+        const double delay = sampleRate / hz * (double) feedbackStage.getTune();
+
+        // The comb's lowest peak: 1 / delay with a positive amount, half that with a negative one.
+        // The loop's filters shift it: the DC blocker leads, the low-pass (when it is on) and the
+        // drive's ADAA (half a sample) lag. The delay is corrected by those phases at that peak,
+        // so it lands on the pitch; higher peaks are off by less (the phases matter less there).
+        const double omega = juce::MathConstants<double>::twoPi / delay * (negative ? 0.5 : 1.0);
+        double correction = feedbackStage.dcBlockerLead (omega) / omega;
+        if (lowpassOn)
+        {
+            const double w = std::tan (0.5 * omega) / std::tan (juce::MathConstants<double>::pi * (double) coefficientCutoffHz / sampleRate);
+            correction -= std::atan2 ((double) filter.getK() * w, 1.0 - w * w) / omega;
+            if (coefficientDrive > 0.0f)
+                correction -= 0.5 * driveSettings.blend;
+        }
+        delayCache.correction = correction;
+    }
+
+    feedbackStage.setDelayTarget ((float) (sampleRate / hz), (float) delayCache.correction);
+    if (feedbackSnapDelay)
+    {
+        feedbackStage.snapDelay();
+        feedbackSnapDelay = false;
+    }
 }

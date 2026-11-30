@@ -99,6 +99,11 @@ struct Parameters
     // v1.13.0: the Volterra CHARACTER stage on the summed voices (dsp/Volterra.h).
     juce::AudioParameterChoice* characterType = nullptr;
     juce::AudioParameterFloat*  characterMix  = nullptr;
+    // v1.14.0 "Feedback": the per-voice feedback routes (dsp/Feedback.h), on the FEEDBACK page.
+    juce::AudioParameterFloat*  fbPitch       = nullptr;   // %, -100..100: the filter output to the oscillator's phase
+    juce::AudioParameterFloat*  fbFold        = nullptr;   // %, -100..100: to the fold's drive
+    juce::AudioParameterFloat*  fbDelay       = nullptr;   // %, -98..98: round a tuned delay to the filter's input
+    juce::AudioParameterFloat*  fbTune        = nullptr;   // the delay as a multiple of the note's period, 0.25..4
 
 private:
     /** The parameter with this ID as its own type; stops the program if there is none (see the .cpp). */

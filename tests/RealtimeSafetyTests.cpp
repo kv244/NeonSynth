@@ -368,6 +368,17 @@ int main()
             setParameter (processor, "characterMix", (float) ((b / 115) % 3) * 50.0f);  // 0, 50, 100 %
         if (b % 40 == 0)
             setParameter (processor, "characterType", (float) ((b / 40) % 6));
+        // v1.14.0 "Feedback": all three routes on from the first block and moving (through both
+        // signs; now and then one at 0, which switches it off and on again), and TUNE moving, so
+        // the comb's delay glides over the whole buffer, and voices ring on after their release.
+        if (b % 35 == 0)
+            setParameter (processor, "fbPitch", (float) ((b / 35) % 5) * 50.0f - 100.0f + ((b / 35) % 5 == 2 ? 30.0f : 0.0f));   // -100, -50, 30, 50, 100
+        if (b % 45 == 0)
+            setParameter (processor, "fbFold", 100.0f - (float) ((b / 45) % 5) * 50.0f + ((b / 45) % 7 == 3 ? 0.0f : 10.0f));    // ... and now and then 0
+        if (b % 55 == 0)
+            setParameter (processor, "fbDelay", (b / 55) % 6 == 5 ? 0.0f : (float) ((b / 55) % 5) * 49.0f - 98.0f + 10.0f);     // -88 ... 98, and 0
+        if (b % 25 == 0)
+            setParameter (processor, "fbTune", 0.25f + (float) ((b / 25) % 4) * 1.25f);   // 0.25, 1.5, 2.75, 4
 
         if (b % 45 == 0)
         {
