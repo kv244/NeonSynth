@@ -19,11 +19,11 @@ Eighth edition • 30 November 2026 • Target instrument: NeonSynth v1.15.0
 
 This book connects NeonSynth's controls, sounds, mathematics, implementation, and tests. It covers the four sources, waveform sculpting, ring modulation and FM, envelopes and the pitch envelope, modulation by the LFO, pitch bend and the mod wheel, glide, legato and hold, resonant multi-mode filtering with drive, the voice's feedback loops, the CHARACTER stage, the chorus and the echo, stereo placement, output protection, voice allocation, sequencing (with pattern length, ties, slides and the scale lock), presets, visualizers, and the JUCE development workflow.
 
-The eighth edition follows v1.15.0, "Space". One chapter is new and takes its place in the signal path, after CHARACTER and before the output stage: the chorus and the echo, the first effects on the summed voices, as delay lines read at a fractional, moving point (Chapter 15). It covers Hermite interpolation of a moving delay, the Doppler shift a moving delay makes and the quadrature sweep that widens the chorus, the linear crossfade and its −3 dB, the echo as a feedback comb many periods long (the loop of §13.5 at another length), its poles, its decay per repeat and the tail it reports to the host, the low-pass and the clipper inside its loop, the synced divisions and the glide of its time. The chapters after it move up by one (Stereo and output protection is now Chapter 16, Part II starts at Chapter 20, and Part IV is Chapter 24), and Part II has twenty-two laboratories (Lab 22). Also new: the pitch envelope, an exponential drop in semitones interpolated in straight lines, with its error bound (§11.9); the FX page and the PITCH tab among the displays (Chapter 18); the effects and the pitch envelope in the signal path (§1.1) and the cost table (§1.4); and a Section 12 in the Mathematical Compendium. The reverb drawn dimmed on the FX page is not part of v1.15.0. Every repository link points at v1.15.0.
+The eighth edition follows v1.15.0, "Space". One chapter is new and takes its place in the signal path, after CHARACTER and before the output stage: the chorus and the echo, the first effects on the summed voices, as delay lines read at a fractional, moving point (Chapter 15). It covers Hermite interpolation of a moving delay, the Doppler shift a moving delay makes and the quadrature sweep that widens the chorus, the linear crossfade and its −3 dB, the echo as a feedback comb many periods long (the loop of §13.5 at another length), its poles, its decay per repeat and the tail it reports to the host, the low-pass and the clipper inside its loop, the synced divisions and the glide of its time. The chapters after it move up by one (Stereo and output protection is now Chapter 16, Part II starts at Chapter 20, and Part IV is Chapter 24), and Part II has twenty-two laboratories (Lab 22). Also new: the pitch envelope, an exponential drop in semitones interpolated in straight lines, with its error bound (§11.9); the FX page and the PITCH tab among the displays (Chapter 18); the effects and the pitch envelope in the signal path (§1.1) and the cost table (§1.4); and a Section 12 in the Mathematical Compendium. The appendices are reordered so the mathematics comes first (Julian, 30 November 2026): filters as difference equations and modulation follow the mathematics primer as Appendices B and C (they were E and F), then troubleshooting, the feature-to-source index and model → algorithm as D, E and F (they were B, C and D); MIDI stays G, and every reference to them, older edition notes included, uses the new letters. The reverb drawn dimmed on the FX page is not part of v1.15.0. Every repository link points at v1.15.0.
 
-The seventh edition follows v1.14.0, "Feedback". One chapter is new and takes its place in the signal path, after the filter whose output it taps: each voice's output fed back into the voice by three routes, to the oscillator's phase (self-FM), to the fold's drive, and round a delay line tuned to the note (a comb filter with the filter inside its loop, the Karplus–Strong arrangement), with the one-sample delay every digital loop needs, the tanh that bounds its gain, and the DC blockers a nonlinear loop needs (Chapter 13). The chapters after it move up by one (CHARACTER is now Chapter 14, Part II starts at Chapter 19, and Part IV is Chapter 23), and Part II has twenty-one laboratories (Lab 21). Also new: the FEEDBACK page and its live loop picture among the displays (Chapter 18), the feedback stage in the signal path (§1.1) and the cost table (§1.4), comb filters in Appendix E (§E.3), and a Section 11 in the Mathematical Compendium. Every repository link points at v1.14.0; the editor's ENVELOPE, FILTER and MODULATION panels now live in `src/gui/PlayPage.cpp`, and Appendix C names it.
+The seventh edition follows v1.14.0, "Feedback". One chapter is new and takes its place in the signal path, after the filter whose output it taps: each voice's output fed back into the voice by three routes, to the oscillator's phase (self-FM), to the fold's drive, and round a delay line tuned to the note (a comb filter with the filter inside its loop, the Karplus–Strong arrangement), with the one-sample delay every digital loop needs, the tanh that bounds its gain, and the DC blockers a nonlinear loop needs (Chapter 13). The chapters after it move up by one (CHARACTER is now Chapter 14, Part II starts at Chapter 19, and Part IV is Chapter 23), and Part II has twenty-one laboratories (Lab 21). Also new: the FEEDBACK page and its live loop picture among the displays (Chapter 18), the feedback stage in the signal path (§1.1) and the cost table (§1.4), comb filters in Appendix B (§B.3), and a Section 11 in the Mathematical Compendium. Every repository link points at v1.14.0; the editor's ENVELOPE, FILTER and MODULATION panels now live in `src/gui/PlayPage.cpp`, and Appendix E names it.
 
-The sixth edition follows v1.13.0, "Sidebands and memory". Two chapters are new and take their places in the signal path: ring modulation and FM by phase from one sine carrier per voice (Chapter 9), and CHARACTER, a pruned Volterra series with 64 taps of memory, oversampled three times, on the summed voices (Chapter 14); the chapters after each move up by one, and Part II now has twenty laboratories (Labs 19 and 20). Also new: CHOP's drawn depths (Chapter 4), the scale fill (§17.4), ring modulation and phase modulation in Appendix F (§F.4, §F.5), and a Section 10 in the Mathematical Compendium. v1.13.0 moved message-thread code out of the headers into `.cpp` files (more of the voice into `NeonSynthVoice.cpp`; new `StepSequencer.cpp`, `PatternRow.cpp`, `PresetManager.cpp`, `PresetBar.cpp`, and a `.cpp` beside each view); every repository link points at v1.13.0 and names the file that now holds the code, and the references that already named the wrong file in the fifth edition (the MIDI routing, the glide, the editor, parameters and state) are corrected.
+The sixth edition follows v1.13.0, "Sidebands and memory". Two chapters are new and take their places in the signal path: ring modulation and FM by phase from one sine carrier per voice (Chapter 9), and CHARACTER, a pruned Volterra series with 64 taps of memory, oversampled three times, on the summed voices (Chapter 14); the chapters after each move up by one, and Part II now has twenty laboratories (Labs 19 and 20). Also new: CHOP's drawn depths (Chapter 4), the scale fill (§17.4), ring modulation and phase modulation in Appendix C (§C.4, §C.5), and a Section 10 in the Mathematical Compendium. v1.13.0 moved message-thread code out of the headers into `.cpp` files (more of the voice into `NeonSynthVoice.cpp`; new `StepSequencer.cpp`, `PatternRow.cpp`, `PresetManager.cpp`, `PresetBar.cpp`, and a `.cpp` beside each view); every repository link points at v1.13.0 and names the file that now holds the code, and the references that already named the wrong file in the fifth edition (the MIDI routing, the glide, the editor, parameters and state) are corrected.
 
 The fifth edition follows v1.12.0, "Fourier". New material: aliasing as folding and what the NAIVE switch removes (§2.6); the Fourier series, the presets as series and the Gibbs phenomenon (§2.7); CUSTOM's cumulative wavetables, band-limited by choosing a table, with their crossfades (§2.8); the DFT behind DRAW (§2.9); two granular fixes (Chapter 8); a lock-free triple buffer (Chapter 19); and Lab 18. Every repository link points at v1.12.0, where v1.11.1 has moved some code into files of its own (`Chop.h`, `Blep4.h`, `MidiRouter.cpp`, `VoiceAllocator.h`).
 
@@ -43,11 +43,11 @@ For every topic, distinguish three things: the ideal mathematical model, the pra
 
 - **ADAA (Antiderivative Anti-Aliasing):** A technique that reduces aliasing in memoryless nonlinearities by evaluating the continuous-time integral (antiderivative) of the waveshaping curve across each sample interval rather than sampling the curve instantaneously.
 - **Aliasing:** Frequency folding that occurs when continuous or discrete signals contain components above the Nyquist frequency (F<sub>s</sub> / 2), causing those components to appear as lower, unintended frequencies.
-- **Bessel functions J<sub>n</sub>:** The functions that give the level of each sideband when a sine modulates the phase of another: sideband n of a carrier phase-modulated with index β has amplitude J<sub>n</sub>(β) (§9.3, Appendix F).
+- **Bessel functions J<sub>n</sub>:** The functions that give the level of each sideband when a sine modulates the phase of another: sideband n of a carrier phase-modulated with index β has amplitude J<sub>n</sub>(β) (§9.3, Appendix C).
 - **BLAMP (Band-Limited Ramp):** A polynomial residual added near waveform slope discontinuities (such as triangle corners) to attenuate high-frequency harmonics before sampling.
 - **BLEP (Band-Limited Step):** A polynomial residual added near instantaneous amplitude jumps (such as sawtooth resets or square transitions) to attenuate aliasing.
 - **Chorus:** A copy of a sound delayed by a few milliseconds, the delay swept slowly up and down, mixed with the sound itself. The moving delay detunes the copy a little (a Doppler shift), and the sum is a comb whose notches move. NeonSynth's sweeps two copies, one per side, 90° apart (§15.2).
-- **Comb filter:** A filter that adds a signal to a delayed copy of itself. Fed back (y[n] = x[n] + g y[n − τ]) it has resonant peaks at every multiple of F<sub>s</sub>/τ for g > 0, or at the odd multiples of F<sub>s</sub>/2τ for g < 0, which ring longer the closer |g| is to 1; NeonSynth's → DELAY is one, tuned to the note (§13.5, §E.3), and its echo is another, many periods long (§15.3).
+- **Comb filter:** A filter that adds a signal to a delayed copy of itself. Fed back (y[n] = x[n] + g y[n − τ]) it has resonant peaks at every multiple of F<sub>s</sub>/τ for g > 0, or at the odd multiples of F<sub>s</sub>/2τ for g < 0, which ring longer the closer |g| is to 1; NeonSynth's → DELAY is one, tuned to the note (§13.5, §B.3), and its echo is another, many periods long (§15.3).
 - **DC blocker:** A one-pole high-pass filter, y[n] = x[n] − x[n − 1] + r y[n − 1] with r just below 1, that removes a constant offset while passing everything above a few hertz. NeonSynth's are at about 10 Hz: one on CHARACTER's output, and since v1.14.0 one in each feedback route and one on a fed-back voice's output (§13.7).
 - **DFT (Discrete Fourier Transform):** The sum that measures how much of each harmonic a sampled cycle contains, as a cosine part and a sine part; from them come the harmonic's amplitude and phase. DRAW uses it on a 256-point cycle (§2.9).
 - **Doppler shift:** The change of pitch heard when the distance between a source and a listener changes. A delay line read at a delay d(t) that changes does the same: a frequency f comes out at f (1 − d′(t)), higher while the delay shortens (§15.1).
@@ -114,7 +114,7 @@ For every topic, distinguish three things: the ideal mathematical model, the pra
 | d(t) | A moving delay: a chorus copy's, or the echo's while its time glides | Seconds or samples |
 | M<sub>c</sub>, M<sub>e</sub> | CHORUS MIX, ECHO MIX | 0 to 1 |
 | T, D | The echo's time (a division at the tempo, or TIME), and the same in samples, D = T F<sub>s</sub> | Seconds (0.001 to 3); samples |
-| g | ECHO FEEDBACK, the gain round the echo's loop (as in §13.2 and §E.3, a comb's feedback gain) | 0 to 0.95 |
+| g | ECHO FEEDBACK, the gain round the echo's loop (as in §13.2 and §B.3, a comb's feedback gain) | 0 to 0.95 |
 
 ## Contents
 
@@ -152,11 +152,11 @@ For every topic, distinguish three things: the ideal mathematical model, the pra
 **Part III — Supporting material**
 
 - [Appendix A. Mathematics for DSP](#appendix-a-mathematics-for-dsp)
-- [Appendix B. Troubleshooting by signal path](#appendix-b-troubleshooting-by-signal-path)
-- [Appendix C. Versioned feature-to-source index](#appendix-c-versioned-feature-to-source-index)
-- [Appendix D. Model → Algorithm → Verified Behavior](#appendix-d-model--algorithm--verified-behavior)
-- [Appendix E. Filters as difference equations](#appendix-e-filters-as-difference-equations)
-- [Appendix F. Modulation: sidebands, beats and FM](#appendix-f-modulation-sidebands-beats-and-fm)
+- [Appendix B. Filters as difference equations](#appendix-b-filters-as-difference-equations)
+- [Appendix C. Modulation: sidebands, beats and FM](#appendix-c-modulation-sidebands-beats-and-fm)
+- [Appendix D. Troubleshooting by signal path](#appendix-d-troubleshooting-by-signal-path)
+- [Appendix E. Versioned feature-to-source index](#appendix-e-versioned-feature-to-source-index)
+- [Appendix F. Model → Algorithm → Verified Behavior](#appendix-f-model--algorithm--verified-behavior)
 - [Appendix G. MIDI messages](#appendix-g-midi-messages)
 
 **Part IV — JUCE and development**
@@ -721,13 +721,13 @@ When the pitch moves, θ changes every sample. A change of less than 0.01 radian
 y[n] = (1 − M) x[n] + M x[n] c[n]
 ```
 
-For one partial of amplitude a at f, the product-to-sum identity of Appendix F gives
+For one partial of amplitude a at f, the product-to-sum identity of Appendix C gives
 
 ```equation
 a sin(2π f t) · sin(2π f_car t) = (a/2) cos(2π (f − f_car) t) − (a/2) cos(2π (f + f_car) t)
 ```
 
-so each partial is replaced by two, at f + f<sub>car</sub> and |f − f<sub>car</sub>|, each with half its amplitude (−6.02 dB); at M = 100% the original partial is gone. This is amplitude modulation without the carrier term (§F.4): an AM modulator 1 + m c[n] keeps the partial and adds the sidebands, a ring modulator keeps only the sidebands. A difference that comes out negative is reflected to the positive frequency |f − f<sub>car</sub>|, and one of exactly 0 Hz is a DC offset: a sine at RATIO 1 and MIX 100% becomes sin² = (1 − cos 2θ)/2, half DC and half an octave up. Nothing after the ring removes DC except the filter in high-pass mode.
+so each partial is replaced by two, at f + f<sub>car</sub> and |f − f<sub>car</sub>|, each with half its amplitude (−6.02 dB); at M = 100% the original partial is gone. This is amplitude modulation without the carrier term (§C.4): an AM modulator 1 + m c[n] keeps the partial and adds the sidebands, a ring modulator keeps only the sidebands. A difference that comes out negative is reflected to the positive frequency |f − f<sub>car</sub>|, and one of exactly 0 Hz is a DC offset: a sine at RATIO 1 and MIX 100% becomes sin² = (1 − cos 2θ)/2, half DC and half an octave up. Nothing after the ring removes DC except the filter in high-pass mode.
 
 **Harmonic or not.** A note with harmonics k f<sub>0</sub> and a tracking carrier at R f<sub>0</sub> gives
 
@@ -750,7 +750,7 @@ y(t) = sin(2π f_0 t + I sin 2π f_m t)
      = Σ_{n=−∞}^{∞} J_n(I) sin(2π (f_0 + n f_m) t)        (Jacobi–Anger)
 ```
 
-gives sidebands at f<sub>0</sub> ± n f<sub>m</sub> with amplitudes the Bessel functions J<sub>n</sub>(I), and J<sub>−n</sub> = (−1)<sup>n</sup> J<sub>n</sub>. The instantaneous frequency is f<sub>0</sub> + I f<sub>m</sub> cos 2π f<sub>m</sub> t, a peak deviation Δf = I f<sub>m</sub>, so the FM index of Appendix F, β = Δf / f<sub>m</sub>, is I itself. For a sine modulator the two descriptions are the same sound; phase modulation is what Yamaha's FM synthesizers implement, and its depth does not depend on the modulator's frequency.
+gives sidebands at f<sub>0</sub> ± n f<sub>m</sub> with amplitudes the Bessel functions J<sub>n</sub>(I), and J<sub>−n</sub> = (−1)<sup>n</sup> J<sub>n</sub>. The instantaneous frequency is f<sub>0</sub> + I f<sub>m</sub> cos 2π f<sub>m</sub> t, a peak deviation Δf = I f<sub>m</sub>, so the FM index of Appendix C, β = Δf / f<sub>m</sub>, is I itself. For a sine modulator the two descriptions are the same sound; phase modulation is what Yamaha's FM synthesizers implement, and its depth does not depend on the modulator's frequency.
 
 NeonSynth's INDEX (0 to 10) is I, the peak phase deviation in radians. The oscillator keeps its phase t advancing at the note's pitch and reads its wave at an offset, in cycles:
 
@@ -758,9 +758,9 @@ NeonSynth's INDEX (0 to 10) is I, the peak phase deviation in radians. The oscil
 t_read[n] = frac(t[n] + I c[n] / 2π)
 ```
 
-A sine read this way is the formula above with f<sub>m</sub> = f<sub>car</sub>. A wave with harmonics k f<sub>0</sub> is read at the same offset in cycles, which is an offset of k I c[n] radians for harmonic k: each harmonic is phase-modulated with index k I, the proportional modulation of §F.3. FM applies to Oscillator and Random, CUSTOM included; Sample and Granular ignore INDEX (its knob dims, with a hint saying why), but the ring still applies to them.
+A sine read this way is the formula above with f<sub>m</sub> = f<sub>car</sub>. A wave with harmonics k f<sub>0</sub> is read at the same offset in cycles, which is an offset of k I c[n] radians for harmonic k: each harmonic is phase-modulated with index k I, the proportional modulation of §C.3. FM applies to Oscillator and Random, CUSTOM included; Sample and Granular ignore INDEX (its knob dims, with a hint saying why), but the ring still applies to them.
 
-Some values help the ear. At I = 1, J<sub>0</sub> = 0.77, J<sub>1</sub> = 0.44 and J<sub>2</sub> = 0.11: a little brightness. At I = 2.4, close to the first zero of J<sub>0</sub> (2.405), the component at f<sub>0</sub> almost vanishes (J<sub>0</sub>(2.4) = 0.0025, −52 dB) while J<sub>1</sub> = 0.52 and J<sub>2</sub> = 0.43 dominate. At I = 5 energy spreads to about I + 1 = 6 sidebands each side, as Carson's rule predicts (§F.3). At a whole-number RATIO the lower sidebands f<sub>0</sub> − n f<sub>car</sub> reflect through 0 Hz onto harmonics of f<sub>0</sub>, where they add to or cancel what is there; that is why whole-number ratios sound harmonic and the others metallic.
+Some values help the ear. At I = 1, J<sub>0</sub> = 0.77, J<sub>1</sub> = 0.44 and J<sub>2</sub> = 0.11: a little brightness. At I = 2.4, close to the first zero of J<sub>0</sub> (2.405), the component at f<sub>0</sub> almost vanishes (J<sub>0</sub>(2.4) = 0.0025, −52 dB) while J<sub>1</sub> = 0.52 and J<sub>2</sub> = 0.43 dominate. At I = 5 energy spreads to about I + 1 = 6 sidebands each side, as Carson's rule predicts (§C.3). At a whole-number RATIO the lower sidebands f<sub>0</sub> − n f<sub>car</sub> reflect through 0 Hz onto harmonics of f<sub>0</sub>, where they add to or cancel what is there; that is why whole-number ratios sound harmonic and the others metallic.
 
 **Band-limiting a moving read point.** A band-limited oscillator smooths an edge according to how far the wave moves between samples (§2.4). Under FM the read point no longer moves by Δt per sample but by Δt plus the change in the offset, which can be larger, smaller or negative (the read point runs backwards whenever the offset falls faster than the phase rises). The residuals, CHOP's edges and Random's steps are therefore given the effective step
 
@@ -774,7 +774,7 @@ Some values help the ear. At I = 1, J<sub>0</sub> = 0.77, J<sub>1</sub> = 0.44 a
 n_play = min(HARMONICS, ⌈1 / (2 (Δt + I · step_car))⌉ − 1)
 ```
 
-and the instantaneous frequency of every harmonic it plays stays below Nyquist, at any INDEX. The cost is a darker wave at high INDEX and high carrier frequencies, since fewer harmonics fit; the FM sidebands beyond the instantaneous-frequency range are the Bessel tails, which fall away quickly, but not fast enough at the top of the keyboard. The modulated wave's sidebands reach about (I + 1) f<sub>car</sub> (Carson's rule, §F.3), and those above F<sub>s</sub>/2 fold back. Measured on a sine at 48 kHz with the filter off (the energy outside the frequencies f<sub>0</sub> + n f<sub>car</sub>), the folded part stays 71 dB or more below the tone up to C6 at RATIO 1 and any INDEX; at C7 it is −72, −54 and −17 dB at INDEX 3, 6 and 10 at RATIO 1, and −65, −24 and −4 dB at RATIO 1.41. The phase itself still advances at the note's pitch, so the cycle-boundary switches of WAVEFORM, NAIVE, CUSTOM and CHOP's pattern happen where they did.
+and the instantaneous frequency of every harmonic it plays stays below Nyquist, at any INDEX. The cost is a darker wave at high INDEX and high carrier frequencies, since fewer harmonics fit; the FM sidebands beyond the instantaneous-frequency range are the Bessel tails, which fall away quickly, but not fast enough at the top of the keyboard. The modulated wave's sidebands reach about (I + 1) f<sub>car</sub> (Carson's rule, §C.3), and those above F<sub>s</sub>/2 fold back. Measured on a sine at 48 kHz with the filter off (the energy outside the frequencies f<sub>0</sub> + n f<sub>car</sub>), the folded part stays 71 dB or more below the tone up to C6 at RATIO 1 and any INDEX; at C7 it is −72, −54 and −17 dB at INDEX 3, 6 and 10 at RATIO 1, and −65, −24 and −4 dB at RATIO 1.41. The phase itself still advances at the note's pitch, so the cycle-boundary switches of WAVEFORM, NAIVE, CUSTOM and CHOP's pattern happen where they did.
 
 **Smoothing and the default path.** INDEX glides linearly over 10 ms. It has no envelope of its own (v1.15.0 still), so an FM tone keeps its brightness for the whole note; the filter envelope is the way to make it fall, or → PITCH, whose self-FM follows the voice's level (§13.3). When FM starts again after resting, the oscillators forget the last offset (`resetPhaseModulation`), since INDEX glides up from 0. With MIX and INDEX both at 0 and not gliding, the carrier is not run at all and the voice takes v1.12.0's code path, operation for operation (`RingFmCarrier::isActive`), so every older session and preset renders as before.
 
@@ -1351,7 +1351,7 @@ With a<sub>F</sub> > 0 the fold drives harder while the voice's output is positi
 
 ### 13.5 → DELAY: a comb filter and its poles
 
-**Model.** Start from the difference equation of Appendix E with one feedback term, a<sub>τ</sub> = −g:
+**Model.** Start from the difference equation of Appendix B with one feedback term, a<sub>τ</sub> = −g:
 
 ```equation
 y[n] = x[n] + g y[n − τ],        H(z) = 1 / (1 − g z^{−τ})
@@ -1627,7 +1627,7 @@ The LFO is a unit phasor, (cos θ, sin θ), turned by the angle 2π RATE / F<sub
 out = dry + M_c (copy − dry) = (1 − M_c) dry + M_c copy
 ```
 
-At MIX 100% the output is the two copies alone. At any MIX the output is a weighted mean of two signals with weights that sum to 1, so it is never louder, sample by sample, than the louder of the two. With the copy a delayed dry signal, the sum is a feedforward comb (§E.3):
+At MIX 100% the output is the two copies alone. At any MIX the output is a weighted mean of two signals with weights that sum to 1, so it is never louder, sample by sample, than the louder of the two. With the copy a delayed dry signal, the sum is a feedforward comb (§B.3):
 
 ```equation
 H(e^{jω}) = (1 − M_c) + M_c e^{−jωd},    |H|^2 = (1 − M_c)^2 + M_c^2 + 2 M_c (1 − M_c) cos ωd
@@ -1651,7 +1651,7 @@ An equal-power crossfade, weights cos(π M<sub>c</sub>/2) and sin(π M<sub>c</su
   out = in + M_e · wet
 ```
 
-The dry signal passes at its own level whatever ECHO MIX is, so turning the echo on and off again renders the dry sound exactly, and MIX 100% plays the repeats at the level they have in the loop. Write g for FEEDBACK (0 to 95%) and D = T F<sub>s</sub> for the time T in samples. With the low-pass flat and the clipper below its knee, the loop is the feedback comb of §13.5 and §E.3:
+The dry signal passes at its own level whatever ECHO MIX is, so turning the echo on and off again renders the dry sound exactly, and MIX 100% plays the repeats at the level they have in the loop. Write g for FEEDBACK (0 to 95%) and D = T F<sub>s</sub> for the time T in samples. With the low-pass flat and the clipper below its knee, the loop is the feedback comb of §13.5 and §B.3:
 
 ```equation
 line[n] = in[n] + g · wet[n],    wet[n] = line[n − D]
@@ -2178,8 +2178,8 @@ Use this map to pair each listening laboratory with its mathematical concepts, c
 | **Lab 18** | Build, break and draw a wave | Ch. 2 (§2.3, §2.6–2.9), Ch. 18, Ch. 19 | `src/dsp/Wavetable.h`, `src/dsp/CycleAnalysis.h`, `src/dsp/Oscillator.h`, `tests/FourierTests.cpp`, `tests/FourierDspTests.cpp`, `tests/CycleAnalysisTests.cpp` |
 | **Lab 19** | Sidebands: ring modulation and FM | Ch. 2 (§2.6, §2.8), Ch. 9, Ch. 18, App. F | `src/dsp/RingFm.h`, `src/dsp/Oscillator.h`, `src/plugin/NeonSynthVoice.h`, `src/gui/SpectrumView.cpp`, `tests/RingFmTests.cpp` |
 | **Lab 20** | Memory and odd harmonics: CHARACTER | Ch. 6, Ch. 14, Ch. 16 (§16.2–16.3), Ch. 18 | `src/dsp/Volterra.h`, `src/plugin/NeonSynthProcessor.cpp`, `tests/VolterraTests.cpp` |
-| **Lab 21** | Feedback: the edge, the comb's two signs, and the filter in the loop | Ch. 6, Ch. 12 (§12.3), Ch. 13, Ch. 18, App. E (§E.3) | `src/dsp/Feedback.h`, `src/plugin/NeonSynthVoice.h`, `src/plugin/NeonSynthVoice.cpp`, `src/state/FactoryPresets.h`, `tests/FeedbackTests.cpp` |
-| **Lab 22** | Space: the moving delay, the echo's comb, and the pitch drop | Ch. 11 (§11.9), Ch. 13 (§13.5), Ch. 15, Ch. 16 (§16.2), Ch. 18, App. E (§E.3) | `src/dsp/Chorus.h`, `src/dsp/Echo.h`, `src/dsp/PitchEnvelope.h`, `src/plugin/NeonSynthProcessor.cpp`, `src/state/FactoryPresets.h`, `tests/ChorusTests.cpp`, `tests/EchoTests.cpp`, `tests/PitchEnvelopeTests.cpp` |
+| **Lab 21** | Feedback: the edge, the comb's two signs, and the filter in the loop | Ch. 6, Ch. 12 (§12.3), Ch. 13, Ch. 18, App. E (§B.3) | `src/dsp/Feedback.h`, `src/plugin/NeonSynthVoice.h`, `src/plugin/NeonSynthVoice.cpp`, `src/state/FactoryPresets.h`, `tests/FeedbackTests.cpp` |
+| **Lab 22** | Space: the moving delay, the echo's comb, and the pitch drop | Ch. 11 (§11.9), Ch. 13 (§13.5), Ch. 15, Ch. 16 (§16.2), Ch. 18, App. E (§B.3) | `src/dsp/Chorus.h`, `src/dsp/Echo.h`, `src/dsp/PitchEnvelope.h`, `src/plugin/NeonSynthProcessor.cpp`, `src/state/FactoryPresets.h`, `tests/ChorusTests.cpp`, `tests/EchoTests.cpp`, `tests/PitchEnvelopeTests.cpp` |
 
 ## 22. Twenty-two guided laboratories
 
@@ -2444,7 +2444,7 @@ Gate ends → note-off → Release
 
 **Prediction:** Analog Kick's pitch falls three octaves, nine tenths of the way in its first 20 ms (τ<sub>p</sub> = 60 / 6.91 = 8.7 ms), a thump rather than a sweep; at DECAY 10 ms it is a click of pitch, at 500 ms a long fall. At AMOUNT −36 the note rises into its pitch instead. Turning AMOUNT during a note changes nothing until the next note. With CHORUS DEPTH 0 the copy is the note 15 ms late, which sounds the same; at DEPTH 50% and 0.6 Hz the two sides drift about ±33 cents in and out of tune, 90° apart, and the note spreads across the stereo field although WIDTH is 0; at 5 Hz and 100% the detuning is several semitones, a seasick vibrato. At MIX 50% notches sweep through the spectrum, and on noise the level drops by about 3 dB while the peaks stay where they were. The three chorused presets are wider and gently moving with their chorus, narrower and steadier without it. Dub Chord's repeats come 375 ms apart, alternately left and right, each about 4.2 dB quieter (62%) and darker; at TONE 20 kHz they stay bright; at 95% they last close to a minute. At TIME 5 ms the repeats fuse into a metallic ring at 200 Hz and its multiples after each note, at 2 ms at 500 Hz: the echo has become a comb. Tubular Bells' quiet ping-pong echo (MIX 18%) sets each strike's repeats left and right of the bell. Moving TIME bends the repeats in flight, upwards while the time shortens, by at most an octave, and down while it lengthens.
 
-**Interpretation:** A delay read at d(t) plays a frequency f at f (1 − d′(t)) (§15.1), so a swept delay detunes and a gliding echo bends. The chorus's two copies are swept in quadrature, so the sides differ (§15.2). Its linear crossfade is a mean of two signals: never louder than the louder of them, its notches complete at MIX 50%, and a broadband sound loses half its power there (§15.2). The echo is the feedback comb of §13.5 and §E.3 at another length: its poles are spaced 1/T apart, so at hundreds of milliseconds they are heard as repeats in time and at a few milliseconds as a pitch (§15.3); each repeat is FEEDBACK times the last and has passed once more through TONE (§15.4). The pitch envelope is an exponential in semitones, AMOUNT · e<sup>−t/τ<sub>p</sub></sup>, read at the note's start (§11.9).
+**Interpretation:** A delay read at d(t) plays a frequency f at f (1 − d′(t)) (§15.1), so a swept delay detunes and a gliding echo bends. The chorus's two copies are swept in quadrature, so the sides differ (§15.2). Its linear crossfade is a mean of two signals: never louder than the louder of them, its notches complete at MIX 50%, and a broadband sound loses half its power there (§15.2). The echo is the feedback comb of §13.5 and §B.3 at another length: its poles are spaced 1/T apart, so at hundreds of milliseconds they are heard as repeats in time and at a few milliseconds as a pitch (§15.3); each repeat is FEEDBACK times the last and has passed once more through TONE (§15.4). The pitch envelope is an exponential in semitones, AMOUNT · e<sup>−t/τ<sub>p</sub></sup>, read at the note's start (§11.9).
 
 **Code connection:** `Chorus::process` and `Chorus::readDelay` in `Chorus.h`; `Echo::process`, `Echo::tailSeconds` and `Echo::softClip` in `Echo.h`; `PitchEnvelope::start` and `PitchEnvelope::advance` in `PitchEnvelope.h`; `NeonSynthProcessor::renderOutputStage` and `getTailLengthSeconds`; `ChorusView`, `EchoView` and `PitchEnvView` for the pictures.
 
@@ -2469,6 +2469,8 @@ Programmers should also name the responsible classes and one test that would pro
 # Part III — Supporting material
 
 ## Appendix A. Mathematics for DSP
+
+> **More detail.** This appendix is a primer: the mathematics the chapters lean on, stated briefly. For the mathematics behind NeonSynth worked out in full (derivations, proofs, and the stability and error bounds of each stage), see the companion [Mathematical Compendium](https://github.com/kv244/NeonSynth/blob/v1.15.0/docs/theory/Mathematical-Compendium-v1.15.0.pdf) ([LaTeX source](https://github.com/kv244/NeonSynth/blob/v1.15.0/docs/theory/Mathematical-Compendium.tex)), which follows the same release.
 
 ### A.1 Notation and complex numbers
 
@@ -2576,13 +2578,164 @@ A zero at z = 1 rejects DC; a nearby pole controls the low-frequency transition.
 | Pole analysis | Fixed-filter stability | Modulation and van der Pol damping need nonlinear analysis |
 | Statistical power | Noise/grain overlap | Correlation changes sums |
 
-## Appendix B. Troubleshooting by signal path
+## Appendix B. Filters as difference equations
 
-### B.1 Restore a diagnostic patch
+A digital filter turns an input sequence x[n] into an output sequence y[n] by a fixed rule. The filters in this book are linear and time-invariant (LTI): doubling the input doubles the output, and delaying the input delays the output by the same amount. A sine going in therefore comes out as a sine of the same frequency, changed only in amplitude and phase, so a filter is described completely by what it does to each frequency (Appendix A.5).
+
+With the convention a<sub>0</sub> = 1, every such filter is a difference equation:
+
+```equation
+y[n] = Σ_{k≥0} b_k x[n − k] − Σ_{k≥1} a_k y[n − k]
+```
+
+It is **FIR** (finite impulse response, §2.5) when every a<sub>k</sub> with k ≥ 1 is zero: each output is a weighted sum of recent inputs, and an impulse dies out after the last tap. It is **IIR** (infinite impulse response) when past outputs are fed back, so an impulse rings on, decaying for ever if the filter is stable. For the same amount of computation an IIR filter can reach a steeper slope; an FIR filter can have exactly linear phase.
+
+The frequency response follows by feeding in a complex exponential e<sup>jωn</sup>, where ω is the frequency in radians per sample (π is the Nyquist frequency):
+
+```equation
+H(e^{jω}) = Σ_k h[k] e^{−jωk}
+```
+
+Here h[k] is the impulse response, the output for a single unit impulse as input. |H| is the gain at ω, and the angle of H is the phase shift. Appendix A.6 gives the same response as H(z) on the unit circle, z = e<sup>jω</sup>.
+
+### B.1 Worked FIR example: treble compensation
+
+The treble compensation of §2.5 is a three-tap FIR filter:
+
+```equation
+y[n] = (1 + 2a) x[n − 1] − a ( x[n] + x[n − 2] ),   a = 0.27
+```
+
+Its taps are symmetric about the middle one, so its response factors into a pure one-sample delay and a real gain:
+
+```equation
+H(e^{jω}) = e^{−jω} [ (1 + 2a) − 2a cos ω ]
+```
+
+The bracket is never below 1, so every frequency is delayed by exactly one sample and no phase is distorted. With a = 0.27 the gain is:
+
+| Frequency | Gain | Gain in dB |
+|---|---|---|
+| 0 (DC) | 1.00 | 0.0 |
+| F<sub>s</sub> / 8 | 1.16 | +1.3 |
+| F<sub>s</sub> / 4 | 1.54 | +3.8 |
+| 3 F<sub>s</sub> / 8 | 1.92 | +5.7 |
+| F<sub>s</sub> / 2 (Nyquist) | 2.08 | +6.4 |
+
+The filter leaves low frequencies alone and lifts the top octave by up to 6.4 dB. This is the arithmetic behind the warning in §2.5 that restoring treble also amplifies any alias left near Nyquist, and the reason the sine (which has no edges to correct) and the Random source (whose steps run far above Nyquist at high notes) bypass it. NAIVE (§2.6) bypasses it along with the band-limiting.
+
+### B.2 IIR examples in NeonSynth
+
+The one-pole smoother of Appendix A.6, y[n] = (1 − a) x[n] + a y[n − 1], is the smallest IIR filter: one feedback term, stable for |a| < 1 (A.7), slow to respond when a is close to 1. The state-variable filter of Chapter 12 is a two-pole IIR filter whose feedback runs through two integrators with states s<sub>1</sub> and s<sub>2</sub>.
+
+### B.3 Comb filters: one delayed term
+
+A **feedforward comb** adds one delayed copy of the input, and a **feedback comb** one delayed copy of the output:
+
+```equation
+y[n] = x[n] + g x[n − τ]:     H(z) = 1 + g z^{−τ}            zeros at z^τ = −g
+y[n] = x[n] + g y[n − τ]:     H(z) = 1 / (1 − g z^{−τ})      poles at z^τ = g
+```
+
+In the notation above the feedback comb has a<sub>τ</sub> = −g and every other a<sub>k</sub> zero: an IIR filter with τ poles, evenly spaced round the circle of radius |g|<sup>1/τ</sup>, stable exactly when |g| < 1 (A.7). On the unit circle
+
+```equation
+|H(e^{jω})|^2 = 1 / (1 − 2g cos ωτ + g^2)
+```
+
+which is largest, 1/(1 − |g|)<sup>2</sup>, where g cos ωτ = |g|: at ωτ = 2πk for g > 0, and at ωτ = (2k + 1)π for g < 0. A positive g therefore puts peaks at every multiple of F<sub>s</sub>/τ, including 0 Hz; a negative g at the odd multiples of F<sub>s</sub>/(2τ), half-way between, with a trough at 0 Hz. The impulse response is g<sup>m</sup> at n = mτ and zero between, so a sound circulating in the loop loses −20 log<sub>10</sub>|g| dB per trip: 0.18 dB at g = 0.98, a 60 dB decay after 342 trips. NeonSynth's → DELAY is a feedback comb with τ one period of the note times TUNE, a fractional delay read by Hermite interpolation, and the voice's filter and a DC blocker inside the loop (§13.5–13.7).
+
+The effects of v1.15.0 are combs too. The echo is a feedback comb with g = FEEDBACK and τ the echo's time, thousands of samples rather than one period of a note, a one-pole low-pass and a soft clip inside its loop (§15.3–15.4). The chorus at MIX M<sub>c</sub> is a feedforward comb with the gains 1 − M<sub>c</sub> and M<sub>c</sub>, y[n] = (1 − M<sub>c</sub>) x[n] + M<sub>c</sub> x[n − τ], whose τ moves with the sweep, so its notches move (§15.2).
+
+*Background reading: Audio Engineering Explained (Elsevier, 2010), Chapter 16, DSP Technology.*
+
+## Appendix C. Modulation: sidebands, beats and FM
+
+Multiplying two sines produces their sum and difference frequencies:
+
+```equation
+cos a · cos b = ½ [ cos(a − b) + cos(a + b) ]
+```
+
+### C.1 Amplitude modulation, and why CHOP stays harmonic
+
+Multiplying a carrier of frequency f<sub>c</sub> by (1 + m cos 2π f<sub>m</sub> t) gives the carrier plus two sidebands, each with m/2 of the carrier's amplitude:
+
+```equation
+(1 + m cos 2π f_m t) cos 2π f_c t
+  = cos 2π f_c t + (m/2) cos 2π (f_c − f_m) t + (m/2) cos 2π (f_c + f_m) t
+```
+
+The LFO's tremolo (§11.4) is this case with a slow f<sub>m</sub>, so its sidebands sit close enough to each partial to be heard as movement, not as new tones.
+
+CHOP (Chapter 4) is also amplitude modulation, but its modulator is locked to the oscillator. The mask repeats C times per cycle (C = COMB), so it is periodic at C f<sub>0</sub>, and its own spectrum contains only multiples m C f<sub>0</sub>. Each harmonic k f<sub>0</sub> of the source therefore gains sidebands at
+
+```equation
+(k ± m C) f_0,   m = 1, 2, 3, …
+```
+
+which are again harmonics of f<sub>0</sub>. CHOP moves energy between harmonics (that is what "redistributes harmonics" in Chapter 4 means) and never adds an inharmonic tone: the pitch stays f<sub>0</sub> whatever the pattern. A modulator at a frequency unrelated to the note, such as a ring modulator whose ratio is not a whole number (§C.4, Chapter 9), is what makes sidebands fall between the harmonics and the sound clang.
+
+### C.2 Beats
+
+Two sines of nearly equal frequency f<sub>1</sub> and f<sub>2</sub> add to a wave whose loudness swells and fades at the difference frequency:
+
+```equation
+f_beat = | f_2 − f_1 |
+```
+
+For example, 440 Hz and 442 Hz beat twice a second. Two voices on the same pitch beat this way, which is one reason voice stealing takes a voice already playing that pitch first (§1.5).
+
+### C.3 Frequency modulation: Carson's rule and proportional modulation
+
+Modulating a carrier's frequency with a sine at f<sub>m</sub> gives the carrier plus sidebands at f<sub>c</sub> ± k f<sub>m</sub>, for k = 1, 2, 3 and so on, with amplitudes given by Bessel functions of the modulation index β, the peak frequency deviation Δf over the modulating frequency. Carson's rule estimates the bandwidth that holds about 98% of the power:
+
+```equation
+β = Δf / f_m
+BW ≈ 2 (Δf + f_m)
+```
+
+The larger β is, the further out the sidebands carry significant energy.
+
+**Worked example (NeonSynth's vibrato).** The mod wheel's default vibrato, ±30 cents at 5.5 Hz on A4 (§11.2), moves the pitch by 440 × (2<sup>0.3/12</sup> − 1) ≈ 7.7 Hz, so β ≈ 1.4 and BW ≈ 2 (7.7 + 5.5) ≈ 26 Hz. That is about two of the Spectrum display's 11.72 Hz bins, with sidebands 5.5 Hz apart, which is why a vibrating note shows as a widened peak rather than separate lines (Chapter 18).
+
+**Proportional modulation.** NeonSynth's vibrato scales the pitch ratio of the whole sound (§11.2), so harmonic n moves by n times the deviation of the fundamental, at the same rate, and its index is β<sub>n</sub> = n β. In the example, β is 1.4 for the fundamental, 2.8 for the second harmonic and 4.2 for the third. Perception research lists this common, proportional movement among the cues that help the ear fuse harmonics into one sound.
+
+### C.4 Ring modulation: amplitude modulation without the carrier
+
+Take the AM formula of §C.1 and remove the 1: the product of the carrier alone with the modulating sine keeps only the two sidebands.
+
+```equation
+cos 2π f_m t · cos 2π f_c t = ½ cos 2π (f_c − f_m) t + ½ cos 2π (f_c + f_m) t
+```
+
+This is ring modulation, named after the ring of four diodes that computed it in analog equipment; radio engineers call it double-sideband suppressed-carrier modulation. Applied to a note, the "carrier" is the note's every partial and the modulating sine is NeonSynth's carrier at f<sub>car</sub>, so each harmonic k f<sub>0</sub> becomes the pair k f<sub>0</sub> ± f<sub>car</sub>, each at half its amplitude, and the harmonic itself is gone (Chapter 9). With f<sub>car</sub> = R f<sub>0</sub> the pairs are (k ± R) f<sub>0</sub>. For a whole-number R these are harmonics again, as CHOP's sidebands are (§C.1). For any other R they fall between the harmonics, at a spacing that is still f<sub>0</sub>, but offset from its multiples: the sound has no common fundamental at f<sub>0</sub>, and the ear hears a clang, a bell or a metallic tone. At RATIO 1.41, for instance, A3 (220 Hz) with its carrier at 310.2 Hz gives 90, 130, 350, 570 … Hz from the lower sidebands and 530, 750, 970 … from the upper ones: two interleaved series, neither on a multiple of 220. NeonSynth's MIX blends the product with the dry note, (1 − M) x + M x c; at M below 100% the original partials remain, at 1 − M of their level, beside sidebands at M/2.
+
+### C.5 Phase modulation and NeonSynth's FM
+
+Frequency modulation and phase modulation are two descriptions of one family of signals. Modulating the phase directly by a sine,
+
+```equation
+y(t) = sin(2π f_c t + I sin 2π f_m t)
+```
+
+gives an instantaneous frequency f<sub>c</sub> + I f<sub>m</sub> cos 2π f<sub>m</sub> t: a frequency modulation with peak deviation Δf = I f<sub>m</sub>, so its index β = Δf / f<sub>m</sub> of §C.3 is I. The sidebands therefore follow the same Bessel functions, by the Jacobi–Anger expansion:
+
+```equation
+sin(θ + β sin φ) = Σ_{n=−∞}^{∞} J_n(β) sin(θ + n φ),    J_{−n}(β) = (−1)^n J_n(β)
+```
+
+The difference between the two forms appears only when the modulator changes. In FM proper a fixed frequency deviation gives an index that falls as the modulator's frequency rises; in phase modulation the index is the depth itself, whatever the modulator's frequency, so a patch keeps its brightness across the keyboard when the modulator tracks the note. Yamaha's FM synthesizers compute phase modulation for that reason, and NeonSynth's FM does the same: INDEX is the peak phase deviation in radians (0 to 10) and β = INDEX (§9.3). Carson's rule (§C.3) then estimates about INDEX + 1 significant sidebands each side of every partial, and since the whole wave is read at one offset, harmonic k of the note is modulated with index k · INDEX, the proportional modulation of §C.3.
+
+*Background reading: L. Gunther, The Physics of Music and Color (Springer, 2019), Chapter 8, Complex Waves.*
+
+## Appendix D. Troubleshooting by signal path
+
+### D.1 Restore a diagnostic patch
 
 Use Oscillator/Sawtooth, neutral sculpting, filter off (or LP, Cutoff max, Res 0%, Drive 0%), LFO depths at 0, mod wheel down and bend centred, GLIDE 0, LEGATO and HOLD off, RING MIX and FM INDEX at 0, CHARACTER MIX at 0, the three feedback amounts at 0, PITCH AMOUNT at 0, CHORUS and ECHO MIX at 0, Voices 16, Width zero, Gain 0 dB, fast Attack, full Sustain, moderate Release. Retrigger after selecting Source. Keep hardware volume low.
 
-### B.2 No sound
+### D.2 No sound
 
 ```text
 Does the built-in sequencer make sound?
@@ -2597,19 +2750,19 @@ Does the built-in sequencer make sound?
 
 For standalone isolation, use internal clock (SYNC off), Layer, about 120 BPM, and RUN. In DAW sync, start host playback as well. Displays are clues, not infallible proof: their own update path can fail. LFO AMP at 100% with a Square shape silences every other half-cycle by design.
 
-### B.3 Sequencer works, keyboard does not
+### D.3 Sequencer works, keyboard does not
 
 Enable the MIDI input in standalone settings. In a DAW, route the controller to the instrument and enable required monitoring/record-arm. Test Layer mode. The editor has no built-in piano keyboard; computer keys are not automatically MIDI notes.
 
-### B.4 Displayed output but silence
+### D.4 Displayed output but silence
 
 Trace instrument → track → routing → master → selected device/channels → physical playback. Compare meters at successive stages. Standalone Audio/MIDI Settings controls its own output. Host-specific menus vary; this book is not a certification for every DAW.
 
-### B.5 Silent Sample/Granular
+### D.5 Silent Sample/Granular
 
 Restore PAD, select the source, and retrigger. Inspect loading errors, then test a simple known file. Check Start, loop region, and envelope. Opposing stereo channels can cancel after mono downmix. ROOT is mapping, not pitch analysis.
 
-### B.6 Apparently ineffective controls
+### D.6 Apparently ineffective controls
 
 | Symptom | Check |
 |---|---|
@@ -2653,21 +2806,21 @@ Restore PAD, select the source, and retrigger. Inspect loading errors, then test
 | Pitch envelope does not restart | A LEGATO step or a SLIDE carries the drop on (§11.9) |
 | The FX page's third box does nothing | It is drawn for v1.15.1 and has no parameters in v1.15.0 |
 
-### B.7 Unexpected duration
+### D.7 Unexpected duration
 
 Short notes: inspect note-off, Gate, Sustain/Release, sample ending, and voice stealing, which happens sooner with Voices below 16. Long notes: inspect Release, overlapping events, sustain pedal, HOLD, ties, and looping. The whole instrument late by 60 samples: CHARACTER's MIX is above 0 and the host does not compensate latency, or the Standalone is in use (§14.4). One-shot still uses ADSR; Loop until release may fade before the remaining file is audible. A bend changes a sample's duration together with its pitch. Note that the filter envelope never ends a voice; only the amplitude envelope governs voice lifetime, except that since v1.14.0 a voice whose → DELAY comb still rings after the amp envelope stays until the comb has been under −90 dBFS for 10 ms, its return fading 60 dB a second (§13.5). Since v1.15.0 the echo goes on repeating after every voice has ended, as long as its FEEDBACK makes it; the tail the host is told grows with ECHO MIX above 0, up to 819 s at 95% and 3 s (§15.3).
 
-### B.8 Clicks and crackles
+### D.8 Clicks and crackles
 
 Loop-periodic artifacts suggest joins; repeatable control artifacts suggest smoothing/state; real-time-only failures warrant host/device/deadline investigation; replacement artifacts suggest publication/lifetime handling. A periodic pulse at the LFO rate is the tremolo or the cutoff sweep, not a fault. A whistle that falls as the notes rise, with the ring on at a high RATIO, is its upper products folding from above Nyquist (§9.2); when CHARACTER's MIX leaves 0 the output crossfades over 10 ms from the undelayed signal to the 60-sample-late one, and during the fade the two sound together. A whistle near the cutoff that does not fade while a key is held, with → DELAY high and RES raised, is the comb's loop gain above 1 at the filter's peak (§13.6), bounded but sustained. A short pitch bend of the repeats when TIME or the tempo moves is the echo's glide, not a fault; a click when CHORUS MIX leaves 0 would be one, as the stage fills its lines with MIX held at 0 first (§15.2, §15.5).
 
 Reproduce with a simple patch and identical MIDI. A stable offline reproduction focuses attention on DSP/state, but does not prove every environmental cause absent. Run the relevant repository tests instead of diagnosing by sound alone.
 
-### B.9 Expected display differences
+### D.9 Expected display differences
 
 SHAPE can have sharp corners while rendered samples are corrected, and it shows neither the ring modulator nor FM. The filter overlay can lead smoothed cutoff, does not include envelope, velocity, or LFO modulation (the green band under CUTOFF shows the LFO's swing), and scales down by up to 30 dB when resonant peaks exceed 0 dB. The LFO view's dot and the bend and wheel bars are read once per block. Noisy signals need not show harmonic lines. Short analyses may not resolve nearby tones. Peak and RMS measure different properties.
 
-### B.10 Report enough to reproduce
+### D.10 Report enough to reproduce
 
 ```text
 Version and resolved revision:
@@ -2683,13 +2836,13 @@ Offline, real-time, or both:
 
 Include the smallest render/test that reproduces the problem. Preserve an unprocessed audio example rather than adding effects that hide the artifact.
 
-## Appendix C. Versioned feature-to-source index
+## Appendix E. Versioned feature-to-source index
 
-### C.1 Scope
+### E.1 Scope
 
 This index targets release tag `v1.15.0` ([kv244/NeonSynth at v1.15.0](https://github.com/kv244/NeonSynth/tree/v1.15.0)). Paths are relative to the repository root; class names are more durable than line numbers. Since v1.11.0 the source is in five folders: `src/dsp` (sources, filter, envelopes, LFO and modulation), `src/sequencer`, `src/state` (samples, presets), `src/gui`, and `src/plugin` (the processor, the voice, and the synthesiser classes). The former `Visualisers.h` is split into `NeonStyle.h`, `SignalHistory.h`, `ScopeView.h`, `SpectrumView.h`, `LevelMeter.h`, `AdsrView.h`, and `VoiceLights.h`. Since v1.13.0 the per-sample DSP stays in headers (`src/dsp/*.h`, and the voice's sample loop in `NeonSynthVoice.h`), while message-thread code is in `.cpp` files beside them; where a feature spans both, the rows name both.
 
-### C.2 DSP and sources
+### E.2 DSP and sources
 
 | Feature | Source / entry point (v1.15.0) | Verification |
 |---|---|---|
@@ -2732,7 +2885,7 @@ This index targets release tag `v1.15.0` ([kv244/NeonSynth at v1.15.0](https://g
 
 Test filenames above are under `tests/`. A processor-level check does not imply a dedicated test file for every row.
 
-### C.3 Events and interface
+### E.3 Events and interface
 
 | Feature | Source (v1.15.0) |
 |---|---|
@@ -2765,13 +2918,13 @@ Test filenames above are under `tests/`. A processor-level check does not imply 
 
 Integration checks include `ParameterLayoutTests`, `EditorTests`, `RealtimeSafetyTests`, `MidiModulationTests`, `PlayingTests`, `PresetTests`, `VoiceStealingTests`, `SweepTests`, `RingFmTests`, `VolterraTests`, `FeedbackTests`, `ChorusTests`, `EchoTests`, `PitchEnvelopeTests`, `PageTests`, `RenderBenchmark`, `test_midi.py`, and `tests/compare_versions.py`.
 
-### C.4 Maintaining the index
+### E.4 Maintaining the index
 
 Record book edition, plugin version, resolved commit/tag, manual revision, review date, tests executed, tests only documented, and known discrepancies. At release, verify paths and symbols, recheck ranges and update policies, run tests, and review prose whenever behavior changes.
 
 An automated checker can verify files/symbols and flag changed dependencies; it cannot decide whether a claim such as "latched at note-on" remains semantically correct.
 
-## Appendix D. Model → Algorithm → Verified Behavior
+## Appendix F. Model → Algorithm → Verified Behavior
 
 This summary table contrasts the ideal continuous-time mathematical model, the discrete-time implementation in NeonSynth v1.15.0, and the verified behavior established by source inspection and automated tests.
 
@@ -2803,157 +2956,6 @@ This summary table contrasts the ideal continuous-time mathematical model, the d
 | **Chorus (§15.1–15.2)** | Two copies x(t − d(t)), d = 15 ms ± DEPTH × 10 ms swept in quadrature; Doppler ratio 1 − d′(t); out = (1 − M<sub>c</sub>) dry + M<sub>c</sub> copy | Per side a power-of-two line, one Catmull–Rom read; one unit phasor rotated per sample (renormalised per block); MIX, RATE, DEPTH linear over 20, 50, 200 ms; 25 ms priming with MIX at 0; skipped at MIX 0 | Impulse back after exactly 15.000 ms at DEPTH 0; MIX 100% within 0.156 dB of the dry level (to 5 kHz, chords, pink noise); side correlation 1 → 0.18 as DEPTH rises (MIX 100%); MIX 0 bit-identical; no step above the steady sound's |
 | **Echo (§15.3–15.5)** | Feedback comb y = x + g y[n − D] with poles at z<sup>D</sup> = g, heard as repeats; −20 log<sub>10</sub> g dB per repeat | Hermite tap at D − a/(1 − a), one-pole TONE, soft clip (knee 0.5, ceiling 1), FEEDBACK ≤ 0.95; out = in + M<sub>e</sub> wet; ping-pong cross-feed; nine synced divisions at 40–999 BPM or TIME; one-pole 50 ms glide limited to 1 sample/sample; tail (3 + ⌈ln 10<sup>−6</sup> / ln g⌉) T reported to the host | Repeats on k T within 0.00000 samples at 44.1–192 kHz; L, R, L… in ping-pong; each repeat lower than the last, none above the ceiling; under −120 dBFS within `tailSeconds` (13.30 s against 13.65 s); 819 s the longest; no allocation |
 | **Output Soft Clipper (§16.3)** | Smooth static saturation curve bounding summed voice peaks | Rational polynomial q(u) = u(27+u<sup>2</sup>)/(27+9u<sup>2</sup>) between knee a = 0.50118723 (−6 dBFS) and ceiling b = 0.89125094 (−1 dBFS), capped at u = 3 (+4.5 dBFS) | Zero slope above +4.5 dBFS; ≈ 4 ns/sample vs ≈ 16 ns/sample for `std::tanh` (MSVC) |
-
-## Appendix E. Filters as difference equations
-
-A digital filter turns an input sequence x[n] into an output sequence y[n] by a fixed rule. The filters in this book are linear and time-invariant (LTI): doubling the input doubles the output, and delaying the input delays the output by the same amount. A sine going in therefore comes out as a sine of the same frequency, changed only in amplitude and phase, so a filter is described completely by what it does to each frequency (Appendix A.5).
-
-With the convention a<sub>0</sub> = 1, every such filter is a difference equation:
-
-```equation
-y[n] = Σ_{k≥0} b_k x[n − k] − Σ_{k≥1} a_k y[n − k]
-```
-
-It is **FIR** (finite impulse response, §2.5) when every a<sub>k</sub> with k ≥ 1 is zero: each output is a weighted sum of recent inputs, and an impulse dies out after the last tap. It is **IIR** (infinite impulse response) when past outputs are fed back, so an impulse rings on, decaying for ever if the filter is stable. For the same amount of computation an IIR filter can reach a steeper slope; an FIR filter can have exactly linear phase.
-
-The frequency response follows by feeding in a complex exponential e<sup>jωn</sup>, where ω is the frequency in radians per sample (π is the Nyquist frequency):
-
-```equation
-H(e^{jω}) = Σ_k h[k] e^{−jωk}
-```
-
-Here h[k] is the impulse response, the output for a single unit impulse as input. |H| is the gain at ω, and the angle of H is the phase shift. Appendix A.6 gives the same response as H(z) on the unit circle, z = e<sup>jω</sup>.
-
-### E.1 Worked FIR example: treble compensation
-
-The treble compensation of §2.5 is a three-tap FIR filter:
-
-```equation
-y[n] = (1 + 2a) x[n − 1] − a ( x[n] + x[n − 2] ),   a = 0.27
-```
-
-Its taps are symmetric about the middle one, so its response factors into a pure one-sample delay and a real gain:
-
-```equation
-H(e^{jω}) = e^{−jω} [ (1 + 2a) − 2a cos ω ]
-```
-
-The bracket is never below 1, so every frequency is delayed by exactly one sample and no phase is distorted. With a = 0.27 the gain is:
-
-| Frequency | Gain | Gain in dB |
-|---|---|---|
-| 0 (DC) | 1.00 | 0.0 |
-| F<sub>s</sub> / 8 | 1.16 | +1.3 |
-| F<sub>s</sub> / 4 | 1.54 | +3.8 |
-| 3 F<sub>s</sub> / 8 | 1.92 | +5.7 |
-| F<sub>s</sub> / 2 (Nyquist) | 2.08 | +6.4 |
-
-The filter leaves low frequencies alone and lifts the top octave by up to 6.4 dB. This is the arithmetic behind the warning in §2.5 that restoring treble also amplifies any alias left near Nyquist, and the reason the sine (which has no edges to correct) and the Random source (whose steps run far above Nyquist at high notes) bypass it. NAIVE (§2.6) bypasses it along with the band-limiting.
-
-### E.2 IIR examples in NeonSynth
-
-The one-pole smoother of Appendix A.6, y[n] = (1 − a) x[n] + a y[n − 1], is the smallest IIR filter: one feedback term, stable for |a| < 1 (A.7), slow to respond when a is close to 1. The state-variable filter of Chapter 12 is a two-pole IIR filter whose feedback runs through two integrators with states s<sub>1</sub> and s<sub>2</sub>.
-
-### E.3 Comb filters: one delayed term
-
-A **feedforward comb** adds one delayed copy of the input, and a **feedback comb** one delayed copy of the output:
-
-```equation
-y[n] = x[n] + g x[n − τ]:     H(z) = 1 + g z^{−τ}            zeros at z^τ = −g
-y[n] = x[n] + g y[n − τ]:     H(z) = 1 / (1 − g z^{−τ})      poles at z^τ = g
-```
-
-In the notation above the feedback comb has a<sub>τ</sub> = −g and every other a<sub>k</sub> zero: an IIR filter with τ poles, evenly spaced round the circle of radius |g|<sup>1/τ</sup>, stable exactly when |g| < 1 (A.7). On the unit circle
-
-```equation
-|H(e^{jω})|^2 = 1 / (1 − 2g cos ωτ + g^2)
-```
-
-which is largest, 1/(1 − |g|)<sup>2</sup>, where g cos ωτ = |g|: at ωτ = 2πk for g > 0, and at ωτ = (2k + 1)π for g < 0. A positive g therefore puts peaks at every multiple of F<sub>s</sub>/τ, including 0 Hz; a negative g at the odd multiples of F<sub>s</sub>/(2τ), half-way between, with a trough at 0 Hz. The impulse response is g<sup>m</sup> at n = mτ and zero between, so a sound circulating in the loop loses −20 log<sub>10</sub>|g| dB per trip: 0.18 dB at g = 0.98, a 60 dB decay after 342 trips. NeonSynth's → DELAY is a feedback comb with τ one period of the note times TUNE, a fractional delay read by Hermite interpolation, and the voice's filter and a DC blocker inside the loop (§13.5–13.7).
-
-The effects of v1.15.0 are combs too. The echo is a feedback comb with g = FEEDBACK and τ the echo's time, thousands of samples rather than one period of a note, a one-pole low-pass and a soft clip inside its loop (§15.3–15.4). The chorus at MIX M<sub>c</sub> is a feedforward comb with the gains 1 − M<sub>c</sub> and M<sub>c</sub>, y[n] = (1 − M<sub>c</sub>) x[n] + M<sub>c</sub> x[n − τ], whose τ moves with the sweep, so its notches move (§15.2).
-
-*Background reading: Audio Engineering Explained (Elsevier, 2010), Chapter 16, DSP Technology.*
-
-## Appendix F. Modulation: sidebands, beats and FM
-
-Multiplying two sines produces their sum and difference frequencies:
-
-```equation
-cos a · cos b = ½ [ cos(a − b) + cos(a + b) ]
-```
-
-### F.1 Amplitude modulation, and why CHOP stays harmonic
-
-Multiplying a carrier of frequency f<sub>c</sub> by (1 + m cos 2π f<sub>m</sub> t) gives the carrier plus two sidebands, each with m/2 of the carrier's amplitude:
-
-```equation
-(1 + m cos 2π f_m t) cos 2π f_c t
-  = cos 2π f_c t + (m/2) cos 2π (f_c − f_m) t + (m/2) cos 2π (f_c + f_m) t
-```
-
-The LFO's tremolo (§11.4) is this case with a slow f<sub>m</sub>, so its sidebands sit close enough to each partial to be heard as movement, not as new tones.
-
-CHOP (Chapter 4) is also amplitude modulation, but its modulator is locked to the oscillator. The mask repeats C times per cycle (C = COMB), so it is periodic at C f<sub>0</sub>, and its own spectrum contains only multiples m C f<sub>0</sub>. Each harmonic k f<sub>0</sub> of the source therefore gains sidebands at
-
-```equation
-(k ± m C) f_0,   m = 1, 2, 3, …
-```
-
-which are again harmonics of f<sub>0</sub>. CHOP moves energy between harmonics (that is what "redistributes harmonics" in Chapter 4 means) and never adds an inharmonic tone: the pitch stays f<sub>0</sub> whatever the pattern. A modulator at a frequency unrelated to the note, such as a ring modulator whose ratio is not a whole number (§F.4, Chapter 9), is what makes sidebands fall between the harmonics and the sound clang.
-
-### F.2 Beats
-
-Two sines of nearly equal frequency f<sub>1</sub> and f<sub>2</sub> add to a wave whose loudness swells and fades at the difference frequency:
-
-```equation
-f_beat = | f_2 − f_1 |
-```
-
-For example, 440 Hz and 442 Hz beat twice a second. Two voices on the same pitch beat this way, which is one reason voice stealing takes a voice already playing that pitch first (§1.5).
-
-### F.3 Frequency modulation: Carson's rule and proportional modulation
-
-Modulating a carrier's frequency with a sine at f<sub>m</sub> gives the carrier plus sidebands at f<sub>c</sub> ± k f<sub>m</sub>, for k = 1, 2, 3 and so on, with amplitudes given by Bessel functions of the modulation index β, the peak frequency deviation Δf over the modulating frequency. Carson's rule estimates the bandwidth that holds about 98% of the power:
-
-```equation
-β = Δf / f_m
-BW ≈ 2 (Δf + f_m)
-```
-
-The larger β is, the further out the sidebands carry significant energy.
-
-**Worked example (NeonSynth's vibrato).** The mod wheel's default vibrato, ±30 cents at 5.5 Hz on A4 (§11.2), moves the pitch by 440 × (2<sup>0.3/12</sup> − 1) ≈ 7.7 Hz, so β ≈ 1.4 and BW ≈ 2 (7.7 + 5.5) ≈ 26 Hz. That is about two of the Spectrum display's 11.72 Hz bins, with sidebands 5.5 Hz apart, which is why a vibrating note shows as a widened peak rather than separate lines (Chapter 18).
-
-**Proportional modulation.** NeonSynth's vibrato scales the pitch ratio of the whole sound (§11.2), so harmonic n moves by n times the deviation of the fundamental, at the same rate, and its index is β<sub>n</sub> = n β. In the example, β is 1.4 for the fundamental, 2.8 for the second harmonic and 4.2 for the third. Perception research lists this common, proportional movement among the cues that help the ear fuse harmonics into one sound.
-
-### F.4 Ring modulation: amplitude modulation without the carrier
-
-Take the AM formula of §F.1 and remove the 1: the product of the carrier alone with the modulating sine keeps only the two sidebands.
-
-```equation
-cos 2π f_m t · cos 2π f_c t = ½ cos 2π (f_c − f_m) t + ½ cos 2π (f_c + f_m) t
-```
-
-This is ring modulation, named after the ring of four diodes that computed it in analog equipment; radio engineers call it double-sideband suppressed-carrier modulation. Applied to a note, the "carrier" is the note's every partial and the modulating sine is NeonSynth's carrier at f<sub>car</sub>, so each harmonic k f<sub>0</sub> becomes the pair k f<sub>0</sub> ± f<sub>car</sub>, each at half its amplitude, and the harmonic itself is gone (Chapter 9). With f<sub>car</sub> = R f<sub>0</sub> the pairs are (k ± R) f<sub>0</sub>. For a whole-number R these are harmonics again, as CHOP's sidebands are (§F.1). For any other R they fall between the harmonics, at a spacing that is still f<sub>0</sub>, but offset from its multiples: the sound has no common fundamental at f<sub>0</sub>, and the ear hears a clang, a bell or a metallic tone. At RATIO 1.41, for instance, A3 (220 Hz) with its carrier at 310.2 Hz gives 90, 130, 350, 570 … Hz from the lower sidebands and 530, 750, 970 … from the upper ones: two interleaved series, neither on a multiple of 220. NeonSynth's MIX blends the product with the dry note, (1 − M) x + M x c; at M below 100% the original partials remain, at 1 − M of their level, beside sidebands at M/2.
-
-### F.5 Phase modulation and NeonSynth's FM
-
-Frequency modulation and phase modulation are two descriptions of one family of signals. Modulating the phase directly by a sine,
-
-```equation
-y(t) = sin(2π f_c t + I sin 2π f_m t)
-```
-
-gives an instantaneous frequency f<sub>c</sub> + I f<sub>m</sub> cos 2π f<sub>m</sub> t: a frequency modulation with peak deviation Δf = I f<sub>m</sub>, so its index β = Δf / f<sub>m</sub> of §F.3 is I. The sidebands therefore follow the same Bessel functions, by the Jacobi–Anger expansion:
-
-```equation
-sin(θ + β sin φ) = Σ_{n=−∞}^{∞} J_n(β) sin(θ + n φ),    J_{−n}(β) = (−1)^n J_n(β)
-```
-
-The difference between the two forms appears only when the modulator changes. In FM proper a fixed frequency deviation gives an index that falls as the modulator's frequency rises; in phase modulation the index is the depth itself, whatever the modulator's frequency, so a patch keeps its brightness across the keyboard when the modulator tracks the note. Yamaha's FM synthesizers compute phase modulation for that reason, and NeonSynth's FM does the same: INDEX is the peak phase deviation in radians (0 to 10) and β = INDEX (§9.3). Carson's rule (§F.3) then estimates about INDEX + 1 significant sidebands each side of every partial, and since the whole wave is read at one offset, harmonic k of the note is modulated with index k · INDEX, the proportional modulation of §F.3.
-
-*Background reading: L. Gunther, The Physics of Music and Color (Springer, 2019), Chapter 8, Complex Waves.*
 
 ## Appendix G. MIDI messages
 
