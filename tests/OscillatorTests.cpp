@@ -444,8 +444,9 @@ int main()
         check (std::abs (s.phases[0] - (twoPi - 0.5f)) < 1.0e-5f && std::abs (s.phases[1] - 0.5f * twoPi) < 1.0e-4f
                    && s.phases[2] == 0.0f && s.phases[3] == 1.0f,
                "sanitise: a negative phase wraps up into 0..2 pi, a large one down, infinity becomes 0");
-        auto t = s;
-        check (t == s && ! (t != s), "a spectrum equals its copy");
+        const auto t0 = s;
+        auto t = t0;   // cppcheck (newer than 2.13) reads "t == s" straight after "t = s" as always true
+        check (t == s && ! (t != s), "a spectrum equals its copy");   // cppcheck-suppress knownConditionTrueFalse
         t.phases[31] = 0.001f;
         check (t != s, "and differs from it by one phase");
 

@@ -100,13 +100,13 @@ void PatternRow::PickedComboBox::showPopup()
         if (item.getItem().itemID != 0)
             item.getItem().isTicked = item.getItem().itemID == selected;
 
-    juce::Label* label = nullptr;
+    juce::Label* textLabel = nullptr;   // the box's own label (not "label": that names a ComboBox member, MSVC C4458)
     for (auto* child : getChildren())
         if (auto* l = dynamic_cast<juce::Label*> (child))
-            label = l;
+            textLabel = l;
     auto& lf = getLookAndFeel();
     menu.setLookAndFeel (&lf);
-    const auto options = label != nullptr ? lf.getOptionsForComboBoxPopupMenu (*this, *label)
+    const auto options = textLabel != nullptr ? lf.getOptionsForComboBoxPopupMenu (*this, *textLabel)
                                           : juce::PopupMenu::Options().withTargetComponent (this);
 
     menu.showMenuAsync (options, [safe = juce::Component::SafePointer<PickedComboBox> (this)] (int result)
