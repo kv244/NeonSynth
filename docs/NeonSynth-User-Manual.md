@@ -435,7 +435,7 @@ Whether the result sounds pitched depends only on RATIO:
 
 With **TRACK off**, the carrier stays at HZ whatever you play, so the products move the opposite way from the note on one side: play up a scale and the difference partials fall. At a low HZ (30–100 Hz) that is the talking-robot buzz of Fixed Robot (program 29); at a few hundred hertz, every note rings with the same metallic colour.
 
-Ring modulation acts after the oscillator's band-limiting, so a product above half the sample rate folds back down as aliasing. The SPECTRUM marks those folded products in red for the Oscillator source, as it marks NAIVE's, and draws the carrier as a dashed line.
+Ring modulation acts after the oscillator's band-limiting, so a product above half the sample rate folds back down as aliasing: nothing removes it. A bright wave with a high RATIO, played high, folds the most; the SPECTRUM marks those folded products in red for the Oscillator source, as it marks NAIVE's, and draws the carrier as a dashed line. To keep them few, use a lower RATIO, play lower, or let the filter take out the highs (it comes after the ring).
 
 ### FM: sidebands by the Bessel functions
 
@@ -449,7 +449,7 @@ The higher INDEX, the more sidebands carry energy, about INDEX + 1 on each side.
 
 RATIO sets how far apart the sidebands are. At RATIO 1 they land on the harmonics, so FM only changes the brightness: the electric pianos and brass of FM Electric Piano and FM Brass (programs 30 and 32). At RATIO 0.5 they also fill in the frequencies halfway between, so the pitch drops an octave: FM Bass (program 31). At other ratios the sound turns inharmonic, as with RING.
 
-FM works on the Oscillator and Random sources, CUSTOM included, and the band-limiting follows the swinging phase, so a high INDEX adds sidebands, not aliasing. Sample and Granular ignore INDEX (it is dimmed for them). In v1.13.0 INDEX stays the same for the whole note; a real FM piano also lets its brightness fade, which the factory presets imitate with the filter envelope.
+FM works on the Oscillator and Random sources, CUSTOM included. The band-limiting follows the swinging phase, which keeps the main sidebands clean, but the outer sidebands reach about (INDEX + 1) × the carrier's frequency, and at high notes they pass half the sample rate and fold back as aliasing. Measured on a sine at 48 kHz with the filter off, the folded part stays 70 dB or more below the sound up to C6 at RATIO 1, whatever the INDEX; at C7 it rises to −54 dB at INDEX 6 and −17 dB at INDEX 10 (−24 and −4 dB at RATIO 1.41), which is why a high INDEX sounds harsh and grainy at the top of the keyboard. Keep INDEX lower for high notes, or close the filter a little. Sample and Granular ignore INDEX (it is dimmed for them). In v1.13.0 INDEX stays the same for the whole note; a real FM piano also lets its brightness fade, which the factory presets imitate with the filter envelope.
 
 ### CHARACTER: a stage with memory
 
@@ -470,7 +470,7 @@ The six kernel sets are adapted from the author's VolterraFilter plugin (under t
 | Glass Harmonic | −66 / −82 dB | A dip between 5 and 10 kHz | A glassy, slightly hollow top |
 | Metallic Klang | −30 / −42 dB | Flat | The strongest odd harmonics: hard and brassy |
 | Sub Octave | −32 / −43 dB | A soft low-pass | A strong odd-harmonic saturator; despite its name it adds no sub-octave |
-| Bitecrusher | −38 / −64 dB | Nearly flat | Bright and biting when loud, clean when soft |
+| Bitecrusher | −38 / −64 dB | Nearly flat | Bright and biting when loud, clean when soft; on loud chords it raises the level well above full scale (see below) |
 
 CHARACTER runs at three times the sample rate, because its cube makes harmonics up to three times as high and they would otherwise fold back as aliasing (measured at least 88 dB down for a full-scale 5 kHz sine). That costs 60 samples of delay, which NeonSynth reports to the DAW while MIX is above 0%. It runs once for the whole instrument, after the voices are mixed, so a chord is coloured as a chord: notes that share the stage also make intermodulation products, as they would through one amplifier.
 
@@ -516,7 +516,7 @@ Figure 16. The FEEDBACK page with three routes working (v1.14.0 at 150%). *Actua
 - **Negative amounts** ring an octave lower, on the odd harmonics only: hollow, like a clarinet. This is clearest on short notes; a held wave has little energy at those frequencies.
 - **CUTOFF damps the ringing** (with the filter ON in its low-pass mode), because the filter is inside the loop: each trip round the loop passes through the filter again, so a lower cutoff loses the highs faster, exactly as a real string loses its brightness as it rings. In high-pass mode CUTOFF thins the low end of the ringing instead; with the filter OFF nothing damps it but the amount.
 
-→ DELAY works on all four sources. It stops at ±98% so that the comb always dies away; after the key is released the ringing fades out within a few seconds, and the voice ends when it has.
+→ DELAY works on all four sources. It stops at ±98% so that the comb always dies away, but near the limit that takes a while: at 98% each trip round the loop keeps 98% of the sound, so while a key is held the ringing takes about 340 trips to fall 60 dB, about 5 seconds for C2 at TUNE 1 and four times as long at TUNE 4 (a lower CUTOFF shortens it). Once the amp envelope has ended, after RELEASE, the ringing is faded out at 60 dB per second, and the voice ends within about 1.6 seconds. NeonSynth includes that time in the tail it reports to the DAW, so an offline render does not cut it off.
 
 ### Listening exercise: find the edge
 
@@ -886,6 +886,8 @@ WIDTH is not chorus, delay, or a stereo image restored from an imported recordin
 Figure 15. The OUTPUT panel with CHARACTER and its MIX (v1.13.0 at 150%). *Actual application capture.* GAIN and the meters moved down to make room. What each CHARACTER does is in [Sidebands and memory](#sidebands-and-memory).
 
 **CHARACTER**, the menu under WIDTH (v1.13.0), colours all the voices together, after they are mixed and before the LFO's tremolo and GAIN. Unlike FOLD or the filter's DRIVE, it treats each frequency differently, because it remembers the last fraction of a millisecond of the sound. It offers six kinds: Analog Warmth, Tape Slap, Glass Harmonic, Metallic Klang, Sub Octave and Bitecrusher. **MIX**, the bar under the menu, blends from the plain sound (0%, initially) to the coloured sound (100%). At 0% the stage is switched off and costs nothing. Above 0% it delays the whole output by 60 samples (1.25 ms at 48 kHz), and NeonSynth tells the DAW so that it can compensate. Changing CHARACTER crossfades over 10 ms, so it doesn't click.
+
+**Bitecrusher and loud chords.** Bitecrusher's cube grows fast above full scale: below about 0 dBFS it barely changes the level, but on dense, loud chords it adds several decibels before the output's soft clipper. Measured with 16 sawtooth notes at full velocity, the peak rose from +5.9 to +10.2 dBFS, and with 16 square waves stacked in octaves and fifths from +8.4 to +15.4 dBFS. The clipper still holds the output at −1 dBFS and nothing distorts out of control, but the sound leans on the clipper and turns harder. Lowering GAIN does not tame it, because GAIN comes after CHARACTER: play softer, use fewer voices, or lower CHARACTER's MIX.
 
 ### Scope, spectrum, voices, and meters
 
