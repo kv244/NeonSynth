@@ -26,11 +26,7 @@ PatternRow::PatternRow (NeonSynthProcessor& p, StepGrid& stepGrid)
     scaleCombo.setTooltip ("Scale lock: choosing a scale fills the 16 steps with its notes, rising from the key in octave 3 "
                            "(UNDO puts the old notes back); notes you set afterwards snap to it");
     for (auto* combo : { &keyCombo, &scaleCombo })
-        combo->onChange = [this, combo]
-        {
-            if (combo->takeUserPick())
-                fillPatternWithScale();
-        };
+        combo->onUserPick = [this] { fillPatternWithScale(); };
     lengthAttachment = std::make_unique<ComboBoxAttachment> (apvts, "seqLength", lengthCombo);
     keyAttachment    = std::make_unique<ComboBoxAttachment> (apvts, "seqKey",    keyCombo);
     scaleAttachment  = std::make_unique<ComboBoxAttachment> (apvts, "seqScale",  scaleCombo);
@@ -90,6 +86,40 @@ bool PatternRow::handleUndoKey (const juce::KeyPress& key)
         return false;
     undo();
     return true;
+}
+
+void PatternRow::PickedComboBox::showPopup()
+{
+    if (! isEnabled())
+        return;
+
+    // The same list juce::ComboBox shows: its items, the current one ticked, the look-and-feel's options.
+    auto menu = *getRootMenu();
+    const int selected = getSelectedId();
+    for (juce::PopupMenu::MenuItemIterator item (menu, true); item.next();)
+        if (item.getItem().itemID != 0)
+            item.getItem().isTicked = item.getItem().itemID == selected;
+
+    juce::Label* label = nullptr;
+    for (auto* child : getChildren())
+        if (auto* l = dynamic_cast<juce::Label*> (child))
+            label = l;
+    auto& lf = getLookAndFeel();
+    menu.setLookAndFeel (&lf);
+    const auto options = label != nullptr ? lf.getOptionsForComboBoxPopupMenu (*this, *label)
+                                          : juce::PopupMenu::Options().withTargetComponent (this);
+
+    menu.showMenuAsync (options, [safe = juce::Component::SafePointer<PickedComboBox> (this)] (int result)
+    {
+        if (safe == nullptr)
+            return;
+        safe->hidePopup();      // as juce::ComboBox's own callback: the box no longer shows its popup as open
+        if (result == 0)
+            return;             // closed with nothing picked
+        safe->setSelectedId (result, juce::sendNotificationSync);   // the attachment sets the parameter now
+        if (safe != nullptr && safe->onUserPick != nullptr)
+            safe->onUserPick();
+    });
 }
 
 void PatternRow::undo()

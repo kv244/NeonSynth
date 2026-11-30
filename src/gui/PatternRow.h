@@ -103,40 +103,24 @@ private:
     /**
         A menu that knows when the user picked from it (v1.13.0). A host's automation, a
         session or a preset changes the parameter, and through the attachment the menu, the
-        same way; only a change that follows the menu's own popup counts as the user's.
+        same way; only a pick from the menu's own popup counts as the user's.
+
+        v1.15.0: the pick is taken in the popup's own callback, which shows the same list as
+        juce::ComboBox's (the look-and-feel's options, the current item ticked), sets the item
+        with a synchronous notification, so the parameter has the new value, and then calls
+        onUserPick. v1.13.0 set a flag when the popup opened and took the next onChange as the
+        pick, clearing the flag two timer ticks after the popup closed; on Windows that change
+        could come too late, and a picked scale was set but did not fill the steps (Julian,
+        30 Nov 2026). Picking the item already chosen counts too, so a second pick fills the
+        steps if the first did not.
     */
-    class PickedComboBox : public juce::ComboBox, private juce::Timer
+    class PickedComboBox : public juce::ComboBox
     {
     public:
-        /** Called after the user picks a new item (the parameter is already set). */
+        /** Called after the user picks an item from the popup (the parameter is already set). */
         std::function<void()> onUserPick;
 
-        void showPopup() override
-        {
-            picking = true;
-            closedTicks = 0;
-            juce::ComboBox::showPopup();
-            startTimerHz (30);
-        }
-
-        /** The ComboBox's own onChange, routed here; true if the user made this change. */
-        bool takeUserPick() noexcept   { return std::exchange (picking, false); }
-
-    private:
-        void timerCallback() override
-        {
-            // The popup closed with nothing picked: after two quiet ticks, stop listening.
-            if (isPopupActive())
-                closedTicks = 0;
-            else if (++closedTicks >= 2)
-            {
-                picking = false;
-                stopTimer();
-            }
-        }
-
-        bool picking = false;
-        int  closedTicks = 0;
+        void showPopup() override;
     };
 
     PickedComboBox   lengthCombo, keyCombo, scaleCombo;   // LENGTH's pick changes no steps

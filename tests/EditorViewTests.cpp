@@ -322,13 +322,31 @@ int main()
             }
             else check (false, "TOOLS opens its menu a second time");
 
-            // KEY and SCALE: only a change that follows the menu's own popup fills the steps.
+            // KEY and SCALE: only a pick from the menu's own popup fills the steps (v1.15.0: taken in
+            // the popup's callback, so this drives the real popup with the keyboard).
+            const auto openPopup = [] (juce::ComboBox& box) -> juce::Component*
+            {
+                auto& desktop = juce::Desktop::getInstance();
+                const int windowsBefore = desktop.getNumComponents();
+                box.grabKeyboardFocus();   // an open menu closes itself while no window of the program has the focus
+                pump();
+                box.showPopup();
+                pump();
+                return desktop.getNumComponents() > windowsBefore ? desktop.getComponent (desktop.getNumComponents() - 1) : nullptr;
+            };
+            const auto pickWithKeys = [&openPopup] (juce::ComboBox& box, int downs)
+            {
+                auto* menu = openPopup (box);
+                if (menu == nullptr)
+                    return false;
+                for (int k = 0; k < downs; ++k)
+                    menu->keyPressed (juce::KeyPress (juce::KeyPress::downKey));
+                menu->keyPressed (juce::KeyPress (juce::KeyPress::returnKey));
+                pump();
+                return true;
+            };
             emptyHistory();
-            scaleBox->showPopup();
-            check (scaleBox->isPopupActive(), "SCALE's popup opens");
-            scaleBox->setSelectedId (2, juce::sendNotificationSync);   // what picking "Major" in it does
-            juce::PopupMenu::dismissAllActiveMenus();
-            pump();
+            const bool opened = pickWithKeys (*scaleBox, 1);   // the list opens on "Scale off"; one down is "Major"
             bool filled = true;
             const int cMajor[] = { 48, 50, 52, 53, 55, 57, 59, 60, 62, 64, 65, 67, 69, 71, 72, 74 };
             for (int i = 0; i < StepSequencer::numSteps; ++i)
@@ -337,30 +355,32 @@ int main()
                 s.note = cMajor[i];
                 filled = filled && processor.getSequencerStep (i) == s;
             }
-            check (juce::approximatelyEqual (valueOf (processor, "seqScale"), 1.0f) && filled,
-                   "picking Major in SCALE sets the scale and fills the steps C3 D3 E3 .. D5, nothing else changing");
+            check (opened && juce::approximatelyEqual (valueOf (processor, "seqScale"), 1.0f) && filled,
+                   "picking Major in SCALE's popup sets the scale and fills the steps C3 D3 E3 .. D5, nothing else changing");
             row->undo();
             check (patternNow() == known, "UNDO puts the notes back");
+            pickWithKeys (*scaleBox, 0);   // Major again, the item already chosen
+            check (processor.getSequencerStep (0).note == 48 && processor.getSequencerStep (15).note == 74,
+                   "picking the scale already chosen fills the steps too (a second try works if the first did not)");
+            row->undo();
             emptyHistory();
             processor.setSequencerPattern (PatternTools::fillWithScale (known, 0, StepSequencer::Scale::major));
             row->fillPatternWithScale();
             check (! row->canUndo(), "filling steps already in the scale changes nothing and adds no undo level");
             processor.setSequencerPattern (known);
 
-            keyBox->showPopup();
-            pump();
-            juce::PopupMenu::dismissAllActiveMenus();   // closed with nothing picked
-            pump (200);                                  // the box stops listening two ticks later
-            set (processor, "seqKey", 2.0f);             // then a host moves KEY to D
+            if (auto* menu = openPopup (*keyBox))
+            {
+                menu->keyPressed (juce::KeyPress (juce::KeyPress::escapeKey));   // closed with nothing picked
+                pump();
+            }
+            set (processor, "seqKey", 2.0f);   // then a host moves KEY to D
             pump (100);
             check (keyBox->getSelectedId() == 3 && patternNow() == known,
-                   "a KEY change from the host after the popup was closed unpicked leaves the steps alone");
-            keyBox->showPopup();
-            keyBox->setSelectedId (1, juce::sendNotificationSync);   // the user picks C
-            juce::PopupMenu::dismissAllActiveMenus();
-            pump();
-            check (processor.getSequencerStep (0).note == 48 && processor.getSequencerStep (15).note == 74,
-                   "picking C in KEY refills the steps from C3");
+                   "a KEY change from the host, after the popup was closed unpicked, leaves the steps alone");
+            pickWithKeys (*keyBox, 0);   // the user picks D in the popup
+            check (processor.getSequencerStep (0).note == 50 && processor.getSequencerStep (15).note == 76,
+                   "picking D in KEY's popup refills the steps from D3");
             set (processor, "seqScale", 0.0f);
             processor.setSequencerPattern (known);
             ed.removeFromDesktop();

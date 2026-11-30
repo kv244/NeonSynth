@@ -34,6 +34,7 @@ Each release adds its entry at the top of this section; the full history, fixes 
 - **A pitch envelope** on the ENVELOPE panel's new **PITCH** tab: each note starts **AMOUNT** semitones away (up to 48 either way) and falls back to its pitch over **DECAY**. It makes the drop of a kick drum, a tom or a laser. See [PITCH: a drop at the start of each note](#pitch-a-drop-at-the-start-of-each-note).
 - **Pages:** a third tab, **[FX]** (or **Ctrl+3**). See [Pages: PLAY, FEEDBACK and FX](#pages-play-feedback-and-fx).
 - **Five new factory presets** (programs 41 to 45): Analog Kick, Laser Zap, Dub Chord, Chorused Strings and Pitch-Drop Tom. Three earlier presets were changed on purpose, as asked: **Tubular Bells** (24) now has a soft ping-pong echo, and **Orchestra Hit** (26) and **Swelling Brass Pad** (27) a chorus. See [The factory bank](#the-factory-bank).
+- **Fixed:** on Windows, choosing a KEY or SCALE from its menu could set it without filling the steps with the scale. Choosing from the menu now always fills them, also when you pick the scale already shown (UNDO puts the old notes back).
 - **Fixed:** with → DELAY on, the tail NeonSynth reports to the DAW now includes the comb's ringing, so an offline render no longer cuts it short. The tail also covers the echo's repeats (see [ECHO](#echo-time-or-sync-feedback-tone-ping-pong-mix)).
 - **Everything else sounds as it did:** with every MIX and AMOUNT at 0, sessions and presets from earlier versions render identically.
 
