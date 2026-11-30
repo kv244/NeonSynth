@@ -5,7 +5,9 @@
 /*
     Unit tests for the voice's band-limited oscillators: PolyBlepOscillator
     and RandomStepOscillator (the Random source), including how much less
-    they alias than the pre-v1.6.0 oscillator.
+    they alias than the pre-v1.6.0 oscillator. v1.15.0: CUSTOM's tables (Wavetable.h):
+    sanitise(), the one scale of build() (silence, added harmonics, a wave scaled down to
+    maxPeak), rebuilding, the guard points and reads, and the oscillator playing a set.
 
     Build with CMake:  cmake -B build -DJUCE_DIR=... -DNEONSYNTH_BUILD_TESTS=ON
                        cmake --build build --target OscillatorTests
@@ -17,6 +19,7 @@
 #include <cmath>
 #include <vector>
 #include <algorithm>
+#include <limits>
 
 namespace
 {
@@ -417,6 +420,122 @@ int main()
         char what[160];
         std::snprintf (what, sizeof (what), "PolyBLEP edges cut the energy at 18-24 kHz by %.1f dB against hard steps (at least 6 dB)", gain);
         check (gain > 6.0, what);
+    }
+
+
+    // v1.15.0: CUSTOM's tables (dsp/Wavetable.h) on their own, and played by the oscillator.
+    // FourierTests checks the presets' shapes and the hand-off; these are the rules of
+    // HarmonicSpectrum::sanitise() and WavetableSet::build() that nothing else pins down.
+    std::printf ("CUSTOM: the spectrum and the tables\n");
+    {
+        constexpr float twoPi = juce::MathConstants<float>::twoPi;
+        HarmonicSpectrum s;
+        s.levels[0] = 1.5f;
+        s.levels[1] = -0.25f;
+        s.levels[2] = std::numeric_limits<float>::quiet_NaN();
+        s.levels[3] = 0.25f;
+        s.phases[0] = -0.5f;
+        s.phases[1] = 3.5f * twoPi;
+        s.phases[2] = std::numeric_limits<float>::infinity();
+        s.phases[3] = 1.0f;
+        s.sanitise();
+        check (s.levels[0] == 1.0f && s.levels[1] == 0.0f && s.levels[2] == 0.0f && s.levels[3] == 0.25f,
+               "sanitise: levels clamp to 0..1, a NaN becomes 0, a level in range stays");
+        check (std::abs (s.phases[0] - (twoPi - 0.5f)) < 1.0e-5f && std::abs (s.phases[1] - 0.5f * twoPi) < 1.0e-4f
+                   && s.phases[2] == 0.0f && s.phases[3] == 1.0f,
+               "sanitise: a negative phase wraps up into 0..2 pi, a large one down, infinity becomes 0");
+        auto t = s;
+        check (t == s && ! (t != s), "a spectrum equals its copy");
+        t.phases[31] = 0.001f;
+        check (t != s, "and differs from it by one phase");
+
+        WavetableSet silent;
+        silent.build (HarmonicSpectrum {});
+        bool zero = true;
+        for (int n = 1; n <= WavetableSet::numTables; ++n)
+            for (int i = 0; i < WavetableSet::tableSize + WavetableSet::guardPoints; ++i)
+                zero = zero && silent.getTable (n)[i] == 0.0f;
+        // (Its scale is left unpinned: build() makes it 1 when the peak is 0, where getScale()'s comment
+        // says 4/pi; on silent tables the two are the same.)
+        check (zero, "an all-zero spectrum builds silent tables, guard points included");
+
+        // BUILD adds harmonics: the ones already there keep their level (one scale for every table).
+        HarmonicSpectrum four, eight;
+        for (int k = 1; k <= 8; ++k)
+        {
+            if (k <= 4)
+                four.levels[(size_t) (k - 1)] = 0.5f / (float) k;
+            eight.levels[(size_t) (k - 1)] = 0.5f / (float) k;   // the SAW preset's levels: well under maxPeak
+        }
+        WavetableSet a, b;
+        a.build (four);
+        b.build (eight);
+        bool same = a.getScale() == b.getScale();
+        for (int i = 0; i < WavetableSet::tableSize; ++i)
+            same = same && a.getTable (4)[i] == b.getTable (4)[i] && a.getTable (32)[i] == a.getTable (4)[i];
+        check (same, "adding harmonics 5..8 leaves table 4 (and harmonics 1..4 everywhere) as it was");
+
+        // 32 harmonics at full level, in phase, would peak far above maxPeak: the scale comes down,
+        // the same for every table, so table 1 is the fundamental at that scale.
+        HarmonicSpectrum loud;
+        loud.levels.fill (1.0f);
+        loud.phases.fill (0.5f * juce::MathConstants<float>::pi);   // cosines: every harmonic peaks at t = 0
+        a.build (loud);
+        float peak = 0.0f;
+        for (int i = 0; i < WavetableSet::tableSize; ++i)
+            peak = std::max (peak, std::abs (a.getTable (32)[i]));
+        check (a.getScale() < HarmonicSpectrum::seriesGain && std::abs (peak - (float) WavetableSet::maxPeak) < 1.0e-4f
+                   && std::abs (a.getTable (1)[0] - a.getScale()) < 1.0e-6f,
+               "a wave that would peak above maxPeak is scaled to peak exactly there, every table by the same scale");
+        check (a.getSpectrum() == loud, "the set remembers the spectrum it was built from");
+
+        // A rebuild replaces everything: a sine built over that leaves no other harmonic behind.
+        a.build (HarmonicSpectrum::sine());
+        double worst = 0.0;
+        for (int i = 0; i < WavetableSet::tableSize; ++i)
+            worst = std::max (worst, std::abs ((double) a.getTable (32)[i] - std::sin (juce::MathConstants<double>::twoPi * i / WavetableSet::tableSize)));
+        check (worst < 1.0e-6 && a.getScale() == HarmonicSpectrum::seriesGain, "rebuilt as a sine, table 32 is sin (2 pi t) and nothing else");
+
+        // Reading: the guard points copy the cycle's first points, so a read across the wrap is smooth.
+        b.build (HarmonicSpectrum::saw());
+        bool guards = true;
+        for (int n : { 1, 7, 32 })
+            for (int g = 0; g < WavetableSet::guardPoints; ++g)
+                guards = guards && b.getTable (n)[WavetableSet::tableSize + g] == b.getTable (n)[g];
+        check (guards, "each table ends with copies of its first three points");
+        const float justBefore = b.read (3, 1.0f - 0.25f / (float) WavetableSet::tableSize);
+        const float atStart = b.read (3, 0.0f);
+        const float justAfter = b.read (3, 0.25f / (float) WavetableSet::tableSize);
+        check (std::abs (justBefore - atStart) < 0.01f && std::abs (justAfter - atStart) < 0.01f,
+               "table 3 read a quarter point either side of the wrap is within 0.01 of its value there");
+        bool samePath = true;
+        for (int i = 0; i < 997; ++i)
+        {
+            const float phase = (float) i / 997.0f;
+            samePath = samePath && b.read (9, phase) == WavetableSet::readTable (b.getTable (9), phase);
+        }
+        check (samePath && b.getTable (0) == b.getTable (1) && b.getTable (99) == b.getTable (32),
+               "readTable on getTable (n) is read (n); table numbers outside 1..32 are clamped");
+
+        // The oscillator plays them: a CUSTOM sine at 440 Hz crosses zero 440 times a second and peaks at 1.
+        PolyBlepOscillator osc;
+        osc.prepare (testSampleRate);
+        osc.setWaveform (PolyBlepOscillator::sawtooth);
+        osc.setFrequency (440.0f, testSampleRate);
+        osc.setCustom (true, 32, &a);
+        for (int i = 0; i < 4800; ++i)   // 100 ms: switched at a cycle boundary
+            osc.nextSample();
+        int crossings = 0;
+        float previous = osc.nextSample(), top = 0.0f;
+        for (int i = 1; i < (int) testSampleRate; ++i)
+        {
+            const float x = osc.nextSample();
+            crossings += previous < 0.0f && x >= 0.0f ? 1 : 0;
+            top = std::max (top, std::abs (x));
+            previous = x;
+        }
+        check (std::abs (crossings - 440) <= 1 && std::abs (top - 1.0f) < 0.01f,
+               "the oscillator plays a CUSTOM sine set at its pitch and level (not the sawtooth it is set to)");
     }
 
     std::printf ("\n%s (%d failure%s)\n", failures == 0 ? "ALL PASSED" : "FAILED", failures, failures == 1 ? "" : "s");
