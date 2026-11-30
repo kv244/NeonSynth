@@ -2789,7 +2789,7 @@ the newest N values are now one contiguous run starting at pos
 
 **A buffer sized once.** The feedback stage's delay line (§13.5) is allocated in `prepare` for the longest delay it can need at that sample rate and rounded up to a power of two, so the audio thread only masks an index and never allocates, whatever the note or TUNE.
 
-**One sample around the loop, in a fixed order.** Each sample, the voice asks the feedback stage for its routes first (`pitchOffset`, `foldScale`, `delayReturn`), renders the sample through the chain in the order drawn at the head of Chapter 13, and hands the filter's output back last (`push`). Every route therefore hears the filter exactly one sample late, the delay a digital loop needs (§13.1), and the order never depends on which routes are on, so a render is the same every time it is repeated.
+**One sample around the loop, in a fixed order.** Each sample, the voice runs the chain in the order drawn at the head of Chapter 13 and reads each route where the chain needs it (`pitchOffset` and `foldScale` while the source renders, `delayReturn` after the amp envelope), and it hands the filter's output back last (`push`). Every route therefore hears the filter exactly one sample late, the delay a digital loop needs (§13.1), and the order never depends on which routes are on, so a render is the same every time it is repeated.
 
 #### JUCE patterns
 
