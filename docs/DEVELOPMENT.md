@@ -325,7 +325,7 @@ session saved with an earlier release must not change. Since v1.13.0 it also pla
 factory preset, chosen through the host's program list, in both builds: a preset the
 earlier release lacks must render the same twice, and a preset changed on purpose is
 listed in `PRESETS_CHANGED` with the reason, for that release only. CI builds the
-previous release (v1.13.0) once from its tag, caches it, and compares every pull request
+previous release (v1.14.0) once from its tag, caches it, and compares every pull request
 with it; at each release the reference moves to the release just tagged.
 
 ```bash
