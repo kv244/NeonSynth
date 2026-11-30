@@ -513,9 +513,10 @@ if(NEONSYNTH_BUILD_TESTS)
     #   FeedbackTests         v1.14.0: the feedback stage (dsp/Feedback.h): routes at 0 = v1.13, finite, no DC, level, tuning, clicks
     #   ChorusTests           v1.15.0: the chorus (dsp/Chorus.h): MIX 0 = v1.14, delay, level, width, clicks, every rate
     #   EchoTests             v1.15.0: the echo (dsp/Echo.h): MIX 0 skips it, timing, ping-pong, decay, tail, clicks, reset
+    #   PitchEnvelopeTests    v1.15.0: the pitch envelope (dsp/PitchEnvelope.h): its curve, pitch on every source, legato, clicks
     set(NEONSYNTH_ENGINE_TESTS RealtimeSafetyTests ParameterLayoutTests SessionStateTests StateFuzzTests EditorTests PitchTests MidiModulationTests
         PlayingTests PresetTests VoiceStealingTests SweepTests RouterTests FourierTests FourierDspTests RingFmTests VolterraTests
-        ScreenshotTests PageTests EditorViewTests EditorLookTests HarmonicsViewTests FeedbackTests ChorusTests EchoTests)
+        ScreenshotTests PageTests EditorViewTests EditorLookTests HarmonicsViewTests FeedbackTests ChorusTests EchoTests PitchEnvelopeTests)
     if(NEONSYNTH_TSAN)
         # RealtimeSafetyTests replaces operator new to catch allocations, and so does TSan's
         # runtime: the two cannot be linked together. The other jobs run it.

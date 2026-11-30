@@ -63,6 +63,7 @@ void NeonSynthVoice::prepare (double newSampleRate, int maxBlockSize)
     sculpt.prepare (newSampleRate);
     ringFm.prepare (newSampleRate);            // v1.13.0: MIX and INDEX's glides
     feedbackStage.prepare (newSampleRate);     // v1.14.0: allocates the delay line for this rate (200 ms)
+    pitchEnvelope.prepare (newSampleRate);     // v1.15.0
     feedbackTail = false;
     feedbackSnapDelay = true;
 
@@ -126,6 +127,7 @@ void NeonSynthVoice::setParameters (const Params& p) noexcept
     sampleSettings = p.sampleSettings;
     cloud.setSettings (p.grainSettings);
     glideSeconds = juce::jmax (0.0f, p.glideSeconds);   // v1.11.0: latched by each note that glides
+    pitchEnvSettings = p.pitchEnv;                      // v1.15.0: latched by each note that starts
 }
 
 void NeonSynthVoice::startNote (int midiNote, float velocity, juce::SynthesiserSound*, int)
@@ -161,6 +163,10 @@ void NeonSynthVoice::startNote (int midiNote, float velocity, juce::SynthesiserS
     glideBaseNote = midiNote;
     hasGlidePitch = true;
     beginGlide (glideFrom, 0.0f);
+
+    // v1.15.0: the pitch envelope starts again from AMOUNT (a legato step, above, keeps it
+    // running). At AMOUNT 0 it doesn't start, and one still running from the last note ends.
+    pitchEnvelope.start (pitchEnvSettings);
 
     // The note's own pitch; a glide (above) multiplies it towards 1 from where it was.
     frequencyHz     = (float) juce::MidiMessage::getMidiNoteInHertz (midiNote);
@@ -340,6 +346,7 @@ void NeonSynthVoice::resetSeeds() noexcept
     glideBaseNote = firstGlideBaseNote;
     glideOctaves = glideTargetOctaves = 0.0f;
     glideRatio = 1.0f;
+    pitchEnvelope.reset();   // v1.15.0
 }
 
 bool NeonSynthVoice::canPlaySound (juce::SynthesiserSound* s)
@@ -370,7 +377,7 @@ void NeonSynthVoice::renderNextBlock (juce::AudioBuffer<float>& output, int star
 
     // Pitch modulation ended (or never started) with the sample on another copy than
     // the note's own: go back to it. Never happens without pitch modulation.
-    if (modulation.pitchRatio == nullptr && ! glideActive())   // (v1.11.0: nor a glide)
+    if (modulation.pitchRatio == nullptr && ! glideActive() && ! pitchEnvelope.isActive())   // (v1.11.0: nor a glide; v1.15.0: nor the pitch envelope)
         settleSampleCopy (1.0f, false);
 
     beginRingFmBlock();   // v1.13.0: off (MIX and INDEX at 0) it only notes that
@@ -420,6 +427,7 @@ void NeonSynthVoice::endVoice() noexcept
     if (isVoiceActive())
         clearCurrentNote();
     finishGlide();   // v1.11.0: the next note glides from where this one was going
+    pitchEnvelope.reset();   // v1.15.0
     phaseModulating = false;   // v1.13.0: FM starts afresh with the next note
     filter.reset();
     filterEnvelope.reset();

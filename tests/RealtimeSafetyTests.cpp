@@ -22,6 +22,7 @@
     Run the resulting RealtimeSafetyTests executable; it exits non-zero on failure.
 */
 #include "plugin/NeonSynthProcessor.h"
+#include <array>
 #include <atomic>
 #include <cstdio>
 #include <cstdlib>
@@ -405,6 +406,13 @@ int main()
             setParameter (processor, "echoTone", (b / 70) % 2 == 0 ? 500.0f : 20000.0f);
         if (b % 90 == 0)
             setParameter (processor, "echoPingPong", (float) ((b / 90) % 2));
+        // v1.15.0: the pitch envelope, both signs up to +-48 and now and then 0 (which skips it),
+        // DECAY from 1 ms to 5 s, so the sources (and the grains, reading ahead) follow it and notes
+        // start, end and slide with it running.
+        if (b % 60 == 0)
+            setParameter (processor, "pitchEnvAmount", std::array<float, 4> { -41.0f, 7.0f, 48.0f, 0.0f }[(size_t) ((b / 60) % 4)]);   // semitones
+        if (b % 50 == 0)
+            setParameter (processor, "pitchEnvDecay", (b / 50) % 3 == 0 ? 1.0f : (b / 50) % 3 == 1 ? 100.0f : 5000.0f);   // ms
 
         if (b % 45 == 0)
         {

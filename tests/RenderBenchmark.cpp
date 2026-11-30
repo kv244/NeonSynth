@@ -32,6 +32,9 @@
                   the defaults): this minus "sculpt 16" is the echo's own cost
       effects   - sculpt 16 with the chorus and the echo at MIX 50% (v1.15.0): the effects' cost
                   together (the plan's budget: at most 1.5 points of a core)
+      pitch drop 16 - the same 16 notes with the pitch envelope at AMOUNT +24 and DECAY 100 ms
+                  (v1.15.0), all retriggered every 250 ms, so every voice's pitch is dropping for
+                  most of the render: this minus "16 voices" is the envelope's own cost
       ring 16 / fm 16 - the same 16 notes on the sawtooth with the ring modulator at MIX 100% and
                   RATIO 1.41, and with FM at INDEX 3 and RATIO 1 (v1.13.0)
       volterra 16 - the same 16 notes with CHARACTER (Analog Warmth) at MIX 100% (v1.13.0): the
@@ -390,6 +393,25 @@ int main (int argc, char* argv[])
                                    setParameter (p, "chorusMix", 50.0f);   // v1.15.0: the chorus and the echo
                                    setParameter (p, "echoMix", 50.0f);
                                }));
+    report ("pitch drop 16", render ([] (juce::MidiBuffer& midi, juce::int64 blockStart)
+                                     {
+                                         // The 16 notes again every 250 ms (12000 samples): each a note-off and a new
+                                         // note-on at one sample, which retriggers the voice and restarts its drop.
+                                         constexpr juce::int64 every = 12000;
+                                         for (juce::int64 s = blockStart; s < blockStart + benchBlockSize; ++s)
+                                             if (s % every == 0)
+                                                 for (int n : { 48, 50, 52, 53, 55, 57, 59, 60, 62, 64, 65, 67, 69, 71, 72, 74 })
+                                                 {
+                                                     if (s > 0)
+                                                         midi.addEvent (juce::MidiMessage::noteOff (1, n), (int) (s - blockStart));
+                                                     midi.addEvent (juce::MidiMessage::noteOn (1, n, (juce::uint8) 127), (int) (s - blockStart));
+                                                 }
+                                     },
+                                     [] (juce::AudioProcessor& p)
+                                     {
+                                         setParameter (p, "pitchEnvAmount", 24.0f);
+                                         setParameter (p, "pitchEnvDecay", 100.0f);   // ms
+                                     }));
     report ("ring 16", render (held ({ 48, 50, 52, 53, 55, 57, 59, 60, 62, 64, 65, 67, 69, 71, 72, 74 }, 127),
                                [] (juce::AudioProcessor& p)
                                {
