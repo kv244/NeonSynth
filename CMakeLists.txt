@@ -12,6 +12,10 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 # The JUCE team recommends fetching it from GitHub over package managers; with one dependency
 # and no transitive ones, FetchContent needs no extra tool.
 set(NEONSYNTH_JUCE_VERSION "9.0.0")
+
+# v1.15.0: the version as a string for the code (the help page's title), in every target,
+# including the engine library the tests link, which does not get JUCE's JucePlugin_ macros.
+add_compile_definitions(NEONSYNTH_VERSION_STRING="${PROJECT_VERSION}")
 set(NEONSYNTH_JUCE_COMMIT "f8f8864172464b9adf9eba6101e1f784838d1597")   # tag 9.0.0
 if(NOT DEFINED JUCE_DIR AND EXISTS "${CMAKE_CURRENT_LIST_DIR}/JUCE/CMakeLists.txt")
     set(JUCE_DIR "${CMAKE_CURRENT_LIST_DIR}/JUCE")

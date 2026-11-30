@@ -74,6 +74,9 @@ public:
     float getColumnBottom (size_t column) const;
     float getFrameBottom() const noexcept   { return (float) baseHeight - 16.0f; }
 
+    /** "v1.15.0": the version shown in the title (NEONSYNTH_VERSION_STRING, CMakeLists.txt's project VERSION). */
+    static juce::String versionText();
+
 private:
     void timerCallback() override   { pollEscapeKey(); }
 

@@ -60,6 +60,11 @@ bool HelpOverlay::dismiss()
     return true;
 }
 
+juce::String HelpOverlay::versionText()
+{
+    return "v" + juce::String (NEONSYNTH_VERSION_STRING);   // CMakeLists.txt's project VERSION
+}
+
 void HelpOverlay::paintPage (juce::Graphics& g) const
 {
     g.fillAll (neon::crt::screenEdge.withAlpha (0.95f));
@@ -76,12 +81,16 @@ void HelpOverlay::paintPage (juce::Graphics& g) const
     g.setColour (hue.withAlpha (0.65f));
     g.drawRect (frame, 1.0f);
 
-    neon::crt::drawGlowText (g, "> NEON SYNTH - QUICK HELP", { 40.0f, 24.0f, 600.0f, 36.0f },
+    // v1.15.0: the version in the title, so a screenshot or a question says which NeonSynth it is.
+    neon::crt::drawGlowText (g, "> NEON SYNTH " + versionText() + " - QUICK HELP", { 40.0f, 24.0f, 700.0f, 36.0f },
                              neon::crt::phosphor, neon::crt::displayFont (32.0f), juce::Justification::left);
 
     g.setColour (neon::crt::phosphorDim);
     g.setFont (neon::crt::labelFont (13.0f));
-    g.drawText ("Click anywhere or press Esc to close", baseWidth - 440, 32, 400, 22,
+    g.drawText ("Click anywhere or press Esc to close", baseWidth - 680, 24, 640, 18,
+                juce::Justification::right);
+    // v1.15.0: this page is the short version; the manual has every control in full.
+    g.drawText ("More in the User Manual: Start menu > NeonSynth, or github.com/kv244/NeonSynth", baseWidth - 680, 42, 640, 18,
                 juce::Justification::right);
 
     // A dotted rule under the header, like a terminal's separator line.
