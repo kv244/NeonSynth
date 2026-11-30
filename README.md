@@ -12,7 +12,7 @@ by **Razvan Julian Petrescu** / **AudioDSP**.
 NeonSynth is a learning synthesizer for musicians and coders: every control shows what it does to the sound,
 and the **[user manual](docs/NeonSynth-User-Manual.md)** teaches it by ear and maps it to the C++ source.
 
-![NeonSynth v1.13.0 playing FM on a sine (INDEX 2.4) with a ring-modulation touch at RATIO 1.5 and CHARACTER Analog Warmth at 40%: the RING tab shows the carrier's controls, the SPECTRUM the sidebands and the carrier's line, while the step sequencer runs a C minor pentatonic pattern](docs/images/captures/ui-readme.png)
+![NeonSynth v1.15.0 on its FX page: a sawtooth line from the step sequencer through the chorus (RATE 0.8 Hz, DEPTH 50%, MIX 40%) and a dotted-eighth ping-pong echo (FEEDBACK 45%, MIX 30%), its repeats drawn as they fade; the scope above shows the chorused, echoed sound, and the reverb's box waits, dimmed, for v1.15.1](docs/images/captures/ui-readme.png)
 
 **[If you want to hear it in action](https://github.com/kv244/NeonSynth/releases/download/demo/neonsynth-demo.wav)**: a 42-second piece (WAV, 8 MB) in which every
 sound is NeonSynth, the drums included. Nine instances play together: a kick, snare and crash made by
@@ -38,7 +38,11 @@ and a final pitch bend. [`docs/demo/make_demo.py`](docs/demo/make_demo.py) rende
   soft, low and high differently. CHOP's 16 steps can each be drawn to their own depth.
 - **Feedback**: each voice can feed its own filtered output back into itself: into the oscillator's phase
   (self-FM), into the fold's drive, and round a delay tuned to the note (a comb that rings like a plucked
-  string), on a FEEDBACK page with a live picture of the loop. The window now has pages (PLAY, FEEDBACK).
+  string), on a FEEDBACK page with a live picture of the loop. The window now has pages (PLAY, FEEDBACK, FX).
+- **Space**: a chorus (two copies on moving delays, swinging in quadrature for width) and an echo (free or
+  synced to nine note lengths, feedback darkened by a TONE filter in the loop, ping-pong) on the summed
+  voices, on an FX page; and a pitch envelope on every note (a drop of up to 48 semitones for kicks, toms
+  and lasers), on the ENVELOPE panel's PITCH tab.
 - **Envelope, filter and output**: an ADSR you can drag on its own graph; a state-variable filter with four
   modes, resonance up to self-oscillation, drive, its own envelope and velocity; up to 16 voices panned by
   pitch (click the voice lights for fewer, down to mono), and a soft clipper that keeps the output under −1 dBFS.
@@ -51,7 +55,7 @@ and a final pitch bend. [`docs/demo/make_demo.py`](docs/demo/make_demo.py) rende
   keyboard modes; a LENGTH of 1 to 16 steps, TIE and SLD (303-style slides) on every step, velocity as the
   accent, a KEY and SCALE lock with 13 scales (choosing one fills the steps with it), ENTER to fill steps from your keyboard, pattern TOOLS
   (shift, octave, reverse, randomise in the scale, clear) and 32 levels of UNDO.
-- **Presets**: a preset bar with 41 factory presets in seven categories (also the DAW's program list), and
+- **Presets**: a preset bar with 46 factory presets in seven categories (also the DAW's program list), and
   SAVE for your own, as `.neonpreset` files you can send to someone.
 - **You see what you hear**: oscilloscope, spectrum with the filter curve (and NAIVE's folded harmonics in red), the harmonics as bars, envelope with a dot per voice,
   the LFO's shape and position, the bend and mod-wheel positions, voice lights showing each voice's note and a stereo meter, a hint on every control, in a window that scales from 75% to 150%. It looks like an old
@@ -61,7 +65,7 @@ and a final pitch bend. [`docs/demo/make_demo.py`](docs/demo/make_demo.py) rende
 
 ## How the sound is made
 
-![NeonSynth's signal path: MIDI (with HOLD) and the step sequencer feed up to 16 voices; each voice runs its source (the Oscillator band-limited, or from CUSTOM's 32 harmonic tables, and phase-modulated by FM on Oscillator and Random; CHOP, Noise and Fold for Oscillator and Random), the ring modulator, velocity and the amp envelope, drive and the filter, and a pitch-based pan; the voices are summed, then CHARACTER (a Volterra stage), tremolo, output gain and a soft clipper. A shared modulation stage (LFO, pitch bend, mod-wheel vibrato, with each voice's GLIDE) moves the pitch, the cutoff and the level.](docs/images/fig10-signal-path.png)
+![NeonSynth's signal path: MIDI (with HOLD) and the step sequencer feed up to 16 voices; each voice runs its source (the Oscillator band-limited, or from CUSTOM's 32 harmonic tables, and phase-modulated by FM on Oscillator and Random; CHOP, Noise and Fold for Oscillator and Random), the ring modulator, velocity and the amp envelope, drive and the filter, and a pitch-based pan; the voices are summed, then CHARACTER (a Volterra stage), tremolo, the chorus and the echo, output gain and a soft clipper. A shared modulation stage (LFO, pitch bend, mod-wheel vibrato, with each voice's GLIDE and pitch envelope) moves the pitch, the cutoff and the level.](docs/images/fig10-signal-path.png)
 
 The **[user manual](docs/NeonSynth-User-Manual.md)** explains every control, with listening exercises,
 sound-design starting points, troubleshooting and a tour of the C++ source. Each release also carries it
@@ -71,9 +75,9 @@ For the theory behind it, two companion books live in [`docs/theory`](docs/theor
 **[The DSP Behind NeonSynth](docs/theory/DSP-Behind-NeonSynth.md)**, a short textbook for musicians and
 programmers that connects each control to its mathematics, its code and its tests, with twenty-one listening
 laboratories; and the **[Mathematical Compendium](docs/theory/Mathematical-Compendium.tex)** (LaTeX,
-[PDF](docs/theory/Mathematical-Compendium-v1.14.0.pdf)), the derivations: band-limited edges, the
+[PDF](docs/theory/Mathematical-Compendium-v1.15.0.pdf)), the derivations: band-limited edges, the
 zero-delay-feedback filter and its self-oscillation limiter, anti-aliased drive, granular synthesis,
-resampling, modulation, glide and the sequencer's clock, Fourier series and wavetables, ring modulation, FM, Volterra series and feedback loops. Both are checked against the release they name, like the manual; an edition holds for every patch release of its version (the v1.14.0 editions hold for every v1.14.x).
+resampling, modulation, glide and the sequencer's clock, Fourier series and wavetables, ring modulation, FM, Volterra series, feedback loops, delay-based effects and the pitch envelope. Both are checked against the release they name, like the manual; an edition holds for every patch release of its version (the v1.15.0 editions hold for every v1.15.x).
 
 ## Installation
 
@@ -122,10 +126,10 @@ MIDI logging and the layout of the source.
 
 | Version | Date | What changed |
 |---|---|---|
+| [v1.15.0](https://github.com/kv244/NeonSynth/releases/tag/v1.15.0) | 30 Nov 2026 | "Space": a chorus and an echo (free or synced, ping-pong, a darkening TONE in the loop) on the summed voices, on a new FX page; a pitch envelope per note on the ENVELOPE panel's PITCH tab; five new factory presets, and an echo or a chorus on three earlier ones; the reported tail now covers → DELAY's ringing and the echo's repeats |
 | [v1.14.0](https://github.com/kv244/NeonSynth/releases/tag/v1.14.0) | 30 Nov 2026 | "Feedback": each voice feeds its filtered output back into its oscillator's phase, its fold's drive and a comb tuned to the note; the window gains pages (PLAY / FEEDBACK) with a live picture of the loop; five new factory presets; the editor checked against reference screenshots in CI |
 | [v1.13.0](https://github.com/kv244/NeonSynth/releases/tag/v1.13.0) | 29 Nov 2026 | "Sidebands and memory": RING (a per-voice sine carrier on any source) and FM by phase from the same carrier, on a RING tab; CHARACTER, a Volterra stage with memory after the voices, six kernel sets from VolterraFilter; drawn CHOP depths; the scale lock fills the pattern; note names in the voice lights; a hint on every control; twelve new factory presets; message-thread code moved into .cpp files and much more checked in CI |
 | [v1.12.0](https://github.com/kv244/NeonSynth/releases/tag/v1.12.0) | 27 Nov 2026 | "Fourier": NAIVE to hear aliasing, CUSTOM waves of up to 32 harmonics in a new HARMONICS view with BUILD and ZERO PHASE, and DRAW to draw one cycle; eight new factory presets that use them; two granular fixes; C++20 and faster builds |
-| [v1.11.1](https://github.com/kv244/NeonSynth/releases/tag/v1.11.1) | 23 Nov 2026 | Refactor release: controls, window and sound unchanged, except that a granular grain bent up past the end of its sample now ends there whatever the block size. The manual's licence and warranty text follows AGPL-3.0-only. JUCE is fetched by CMake when no JUCE_DIR is given; the processor is split by job into smaller files, and a cold build of the plugin and its tests is about five times faster (32 min to 6 min on 2 cores); Python dependencies are pinned with hashes and updated by Dependabot |
 
 Every release is in the **[changelog](CHANGELOG.md)**, linked to its GitHub release with the installer
 (and, from v1.6.0, the manual as a PDF).

@@ -152,9 +152,7 @@ PARAMETER_TERMS = {
 
 # Parameters appended before the manual and the help page describe them (while a release is in
 # progress): reported, but they do not fail the check. Empty at every release.
-# v1.15.0 in progress: the FX page's and the PITCH tab's text come in P2 and P4.
-PENDING_DOCS = {"chorusRate", "chorusDepth", "chorusMix", "echoSync", "echoDivision", "echoTime", "echoFeedback",
-                "echoTone", "echoPingPong", "echoMix", "pitchEnvAmount", "pitchEnvDecay"}   # v1.15.0, until P4
+PENDING_DOCS = set()
 
 # ---------------------------------------------------------------------------------------------
 # 4. Tuning constants that must be defined once. "name": a C++ name that may be defined (const
