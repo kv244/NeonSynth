@@ -379,6 +379,15 @@ int main()
             setParameter (processor, "fbDelay", (b / 55) % 6 == 5 ? 0.0f : (float) ((b / 55) % 5) * 49.0f - 98.0f + 10.0f);     // -88 ... 98, and 0
         if (b % 25 == 0)
             setParameter (processor, "fbTune", 0.25f + (float) ((b / 25) % 4) * 1.25f);   // 0.25, 1.5, 2.75, 4
+        // v1.15.0 "Space": the chorus on from the first block, switched off now and then (its fade
+        // to 0 ends, the stage is skipped, and it starts again, clearing and filling its lines),
+        // with RATE and DEPTH moving over their whole ranges.
+        if (b % 60 == 0)
+            setParameter (processor, "chorusMix", (b / 60) % 4 == 3 ? 0.0f : 30.0f + (float) ((b / 60) % 3) * 35.0f);   // 30, 65, 100, and 0
+        if (b % 70 == 0)
+            setParameter (processor, "chorusRate", (b / 70) % 2 == 0 ? 0.05f : 5.0f);
+        if (b % 50 == 0)
+            setParameter (processor, "chorusDepth", (float) ((b / 50) % 3) * 50.0f);          // 0, 50, 100 %
 
         if (b % 45 == 0)
         {
