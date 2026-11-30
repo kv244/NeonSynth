@@ -500,7 +500,8 @@ if(NEONSYNTH_BUILD_TESTS)
     endif()
 
     # Unit tests of single classes: one program per file, linking only JUCE.
-    set(NEONSYNTH_UNIT_TESTS StepSequencerTests VoiceEnvelopeTests OscillatorTests ChopTests SculptTests SampleDataTests SampleReaderTests GranularTests FilterTests LfoTests ModulationTests CycleAnalysisTests)
+    set(NEONSYNTH_UNIT_TESTS StepSequencerTests VoiceEnvelopeTests OscillatorTests ChopTests SculptTests SampleDataTests SampleReaderTests GranularTests FilterTests LfoTests ModulationTests CycleAnalysisTests
+        MidiLoggerTests)   # v1.15.0: the MIDI logger alone (plugin/MidiLogger.h, .cpp)
 
     # Programs that drive the whole processor directly (no host, no Python), linking the engine:
     #   RenderBenchmark       times processBlock for a few load scenarios (not run by ctest)
@@ -555,6 +556,7 @@ if(NEONSYNTH_BUILD_TESTS)
     endforeach()
     # Unit tests whose class has a .cpp of its own (v1.13.0) compile it in, still without the engine.
     target_sources(StepSequencerTests PRIVATE src/sequencer/StepSequencer.cpp)
+    target_sources(MidiLoggerTests PRIVATE src/plugin/MidiLogger.cpp)
 
     # One precompiled header for all the test programs, built by this small target with the
     # same flags they use (a precompiled header only fits a compile with matching flags).
