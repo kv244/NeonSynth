@@ -193,10 +193,14 @@ void NeonSynthProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::M
 void NeonSynthProcessor::updateEffects (double bpm) noexcept
 {
     chorus.setSettings ({ parameters.chorusRate->get(), parameters.chorusDepth->get() * 0.01f, parameters.chorusMix->get() * 0.01f });
-    echo.setSettings ({ parameters.echoSync->get(), parameters.echoDivision->getIndex(), parameters.echoTime->get(),
-                        parameters.echoFeedback->get() * 0.01f, parameters.echoTone->get(), parameters.echoPingPong->get(),
-                        parameters.echoMix->get() * 0.01f },
-                      bpm);
+    echo.setSettings (echoSettings(), bpm);
+}
+
+EchoSettings NeonSynthProcessor::echoSettings() const noexcept
+{
+    return { parameters.echoSync->get(), parameters.echoDivision->getIndex(), parameters.echoTime->get(),
+             parameters.echoFeedback->get() * 0.01f, parameters.echoTone->get(), parameters.echoPingPong->get(),
+             parameters.echoMix->get() * 0.01f };
 }
 
 void NeonSynthProcessor::renderOutputStage (juce::AudioBuffer<float>& buffer, int numSamples) noexcept

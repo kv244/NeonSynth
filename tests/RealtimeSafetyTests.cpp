@@ -379,6 +379,23 @@ int main()
             setParameter (processor, "fbDelay", (b / 55) % 6 == 5 ? 0.0f : (float) ((b / 55) % 5) * 49.0f - 98.0f + 10.0f);     // -88 ... 98, and 0
         if (b % 25 == 0)
             setParameter (processor, "fbTune", 0.25f + (float) ((b / 25) % 4) * 1.25f);   // 0.25, 1.5, 2.75, 4
+        // v1.15.0 "Space": the echo on from the first block, now and then faded to 0 and back (which
+        // clears its lines), its TIME, SYNC, division, FEEDBACK, TONE and PING-PONG all moving, so
+        // the delay glides over the whole line, up to 3 s.
+        if (b % 75 == 0)
+            setParameter (processor, "echoMix", (b / 75) % 4 == 3 ? 0.0f : 30.0f + (float) ((b / 75) % 3) * 35.0f);   // 30, 65, 100 %, and 0
+        if (b % 50 == 0)
+            setParameter (processor, "echoSync", (float) ((b / 50) % 2));
+        if (b % 30 == 0)
+            setParameter (processor, "echoDivision", (float) ((b / 30) % 9));
+        if (b % 40 == 0)
+            setParameter (processor, "echoTime", (b / 40) % 3 == 0 ? 1.0f : (b / 40) % 3 == 1 ? 2000.0f : 250.0f);
+        if (b % 60 == 0)
+            setParameter (processor, "echoFeedback", (float) ((b / 60) % 3) * 47.5f);   // 0, 47.5, 95 %
+        if (b % 70 == 0)
+            setParameter (processor, "echoTone", (b / 70) % 2 == 0 ? 500.0f : 20000.0f);
+        if (b % 90 == 0)
+            setParameter (processor, "echoPingPong", (float) ((b / 90) % 2));
 
         if (b % 45 == 0)
         {
