@@ -2801,3 +2801,45 @@ the newest N values are now one contiguous run starting at pos
 - **Build.** CMake fetches JUCE 9.0.0 pinned to its release's commit, unless `JUCE_DIR` names a copy (§23.3); precompiled headers, and on Linux the mold or lld linker, shorten rebuilds.
 
 **Repository reading:** [`src/dsp/Volterra.h`](https://github.com/kv244/NeonSynth/blob/v1.14.0/src/dsp/Volterra.h), [`src/dsp/RingFm.h`](https://github.com/kv244/NeonSynth/blob/v1.14.0/src/dsp/RingFm.h), [`src/dsp/Feedback.h`](https://github.com/kv244/NeonSynth/blob/v1.14.0/src/dsp/Feedback.h), [`src/plugin/NeonSynthProcessor.h`](https://github.com/kv244/NeonSynth/blob/v1.14.0/src/plugin/NeonSynthProcessor.h), [`src/plugin/NeonSynthProcessor.cpp`](https://github.com/kv244/NeonSynth/blob/v1.14.0/src/plugin/NeonSynthProcessor.cpp), [`src/plugin/NeonSynthVoice.h`](https://github.com/kv244/NeonSynth/blob/v1.14.0/src/plugin/NeonSynthVoice.h), [`src/plugin/NeonSynthVoice.cpp`](https://github.com/kv244/NeonSynth/blob/v1.14.0/src/plugin/NeonSynthVoice.cpp), [`src/plugin/PlayingSynthesiser.h`](https://github.com/kv244/NeonSynth/blob/v1.14.0/src/plugin/PlayingSynthesiser.h), [`src/state/SessionState.cpp`](https://github.com/kv244/NeonSynth/blob/v1.14.0/src/state/SessionState.cpp).
+
+### 23.6 VST3 underneath the wrapper
+
+NeonSynth is written once, as a JUCE `AudioProcessor`, and JUCE's VST3 wrapper turns it into what a VST3 host expects. This section describes that format from Steinberg's interface headers (`pluginterfaces/vst`, which ship with JUCE as part of the VST3 SDK) and the developer portal, and then how the wrapper and NeonSynth meet it. It covers the core interfaces; units beyond the program list, note expression, MIDI mapping and the view interface (`IPlugView`) are left out.
+
+#### Two components and a module
+
+VST3 sits on the VST Module Architecture (VST-MA). A plug-in is split into a real-time **processor**, which implements `Vst::IComponent` and `Vst::IAudioProcessor`, and a non-real-time **edit controller**, which implements `Vst::IEditController`; they are joined only by interfaces the host mediates. Both derive from `IPluginBase`, whose `initialize` and `terminate` are each called once per object. The host creates the processor from the module's class factory and asks it for the controller's class ID (`getControllerClassId`); a plug-in that implements both in one object is queried for `IEditController` instead. The processor must be able to run without its controller, and one that can run in another context or on another machine says so with the `kDistributable` class flag.
+
+#### The processing lifecycle
+
+`IComponent` carries information and state: the buses and their activation, on and off through `setActive`, and the processing model's `getState` and `setState`. `IAudioProcessor` adds a sequence on top of it:
+
+1. `setupProcessing` delivers a `ProcessSetup` (the sample rate, the maximum block size, realtime or offline) while the component is inactive. The maximum block size may change during the plug-in's life, but only while it is inactive: the host stops processing, deactivates, sets up again and reactivates.
+2. `setActive (true)` says the configuration is complete.
+3. `setProcessing (true)` comes before the first `process` call and `setProcessing (false)` after the last. It must stay light (no allocation, no large reconfiguration), and it is the natural place to clear buffers such as delay lines; it may be toggled with no `process` call in between.
+4. `process (ProcessData&)` is called repeatedly. The number of samples can change from call to call, but never exceeds the maximum from `setupProcessing`.
+
+`ProcessData` holds the sample count, the audio buffers of every bus (inactive ones included), the incoming and outgoing parameter changes (`IParameterChanges`), the incoming and outgoing events (`IEventList`, which carries the notes), and a `ProcessContext` with the host's transport. The host may also call `process` with no audio buffers only to flush parameter changes, for example while the plug-in is bypassed.
+
+#### Parameters and automation
+
+Every parameter value crossing the interface is a normalised double from 0 to 1. Its `ParameterInfo` gives a step count: 0 for a continuous control, 1 for a two-state switch, n for n + 1 choices; a discrete value v is sent as v / `stepCount`. The controller converts between normalised and plain values (`normalizedParamToPlain`) and to and from text. A gesture in the plug-in's own interface is reported through `IComponentHandler` as `beginEdit`, one or more `performEdit` calls and `endEdit`, on the UI thread and in that order, which is what lets the host record automation; `IComponentHandler2`'s `startGroupEdit` and `finishGroupEdit` give several parameters one automation timestamp. The host passes the changes on to the processor as `IParameterChanges` made of `IParamValueQueue`s, so a control moved on screen and automation arrive the same way, with sample offsets inside the block; the processor can send changes back in the output queues.
+
+#### Threads, state and messages
+
+Steinberg's headers mark each call with the thread it may come from: nearly everything is called on the UI thread; `process` on the processing thread; `setProcessing` on either. `restartComponent` and the edit callbacks must be called on the UI thread. In realtime use `getState` and `setState` also come from the UI thread; in offline rendering they may share the processing thread.
+
+The processor's `getState` and `setState` save and restore the model; the controller's own pair holds settings only the editor needs. On a restore the host gives the processor's state to the processor first and then to the controller (`setComponentState`), which must update itself without calling back through `IComponentHandler`. Private data that neither side exposes as parameters travels as `IMessage`s over `IConnectionPoint`, never from inside `process`. When the plug-in's latency or its parameter list changes, the controller asks the host to reconfigure with `restartComponent` and a flag (`kLatencyChanged` for latency).
+
+#### How NeonSynth fits
+
+These points come from NeonSynth's source and JUCE's VST3 wrapper (`juce_audio_plugin_client_VST3.cpp` in JUCE 9.0.0).
+
+- **One class, two VST3 objects.** The wrapper builds a `JuceVST3Component` (the processor) and a `JuceVST3EditController` around the one `NeonSynthProcessor`; they find each other through `IConnectionPoint`. The class is not marked `kDistributable`: both halves must live in one process.
+- **Parameters.** Each JUCE parameter becomes a VST3 parameter with its normalised range and step count; the host's queues reach `processBlock` as parameter changes, and a gesture on NeonSynth's own controls (the knobs' attachments) becomes `beginEdit`, `performEdit` and `endEdit`.
+- **Programs.** The 41 factory presets are the host's program list: the wrapper exposes them through `IUnitInfo` and a program-change parameter, and choosing one calls `setCurrentProgram`, which loads that preset.
+- **State.** `getStateInformation` and `setStateInformation` (§23.5) are the processor's `getState` and `setState`; what is not a parameter (the sequencer pattern, CHOP's depths, the harmonics and the drawing, the sample, the editor's view settings) travels inside that state. A change to it is announced with `updateHostDisplay` and the non-parameter-state flag, which the wrapper passes on as its "mark the project as changed" restart flag.
+- **Latency.** CHARACTER's 60-sample latency follows its MIX. The wrapper sends `restartComponent (kLatencyChanged)` on the message thread itself (it defers the call with an `AsyncUpdater` if it is asked from another thread), but NeonSynth keeps the change off the audio thread entirely: a 10 Hz timer on the message thread compares MIX with the latency it reported, because a host may automate MIX from its audio thread.
+- **Tail.** NeonSynth reports its tail (`getTailLengthSeconds`, VST3's `getTailSamples`) as the RELEASE time plus a 5 ms fade, and, while → DELAY is on, `FeedbackStage::maxTailSeconds` more (about 1.6 s) for the comb's ring after the envelope ends (§13.5), so a host knows how long a voice can sound after its key is released. v1.14.0 left the comb's ring out.
+
+**Repository reading:** [`src/plugin/NeonSynthProcessor.h`](https://github.com/kv244/NeonSynth/blob/v1.14.0/src/plugin/NeonSynthProcessor.h), [`src/plugin/NeonSynthProcessor.cpp`](https://github.com/kv244/NeonSynth/blob/v1.14.0/src/plugin/NeonSynthProcessor.cpp), [`src/state/PresetManager.cpp`](https://github.com/kv244/NeonSynth/blob/v1.14.0/src/state/PresetManager.cpp), [`src/state/SessionState.cpp`](https://github.com/kv244/NeonSynth/blob/v1.14.0/src/state/SessionState.cpp). In JUCE: `modules/juce_audio_plugin_client/juce_audio_plugin_client_VST3.cpp`; in the VST3 SDK: `pluginterfaces/vst/ivstaudioprocessor.h`, `ivstcomponent.h`, `ivsteditcontroller.h`.
