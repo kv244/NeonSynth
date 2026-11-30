@@ -511,9 +511,10 @@ if(NEONSYNTH_BUILD_TESTS)
     #   ScreenshotTests       v1.14.0: the editor rendered offscreen, each page compared with tests/screenshots/*.png
     #                         (--write regenerates them; an X display on Linux, like EditorTests)
     #   FeedbackTests         v1.14.0: the feedback stage (dsp/Feedback.h): routes at 0 = v1.13, finite, no DC, level, tuning, clicks
+    #   PitchEnvelopeTests    v1.15.0: the pitch envelope (dsp/PitchEnvelope.h): its curve, pitch on every source, legato, clicks
     set(NEONSYNTH_ENGINE_TESTS RealtimeSafetyTests ParameterLayoutTests SessionStateTests StateFuzzTests EditorTests PitchTests MidiModulationTests
         PlayingTests PresetTests VoiceStealingTests SweepTests RouterTests FourierTests FourierDspTests RingFmTests VolterraTests
-        ScreenshotTests PageTests EditorViewTests EditorLookTests HarmonicsViewTests FeedbackTests)
+        ScreenshotTests PageTests EditorViewTests EditorLookTests HarmonicsViewTests FeedbackTests PitchEnvelopeTests)
     if(NEONSYNTH_TSAN)
         # RealtimeSafetyTests replaces operator new to catch allocations, and so does TSan's
         # runtime: the two cannot be linked together. The other jobs run it.

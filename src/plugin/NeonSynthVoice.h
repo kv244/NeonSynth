@@ -488,8 +488,9 @@ private:
 
     bool isModulated() const noexcept        { return modulation.pitchRatio != nullptr && modulation.numSamples > 0; }
 
-    /** True if anything moves the voice's pitch away from its note: the modulation (v1.9.0) or a glide (v1.11.0). */
-    bool isPitchModulated() const noexcept   { return isModulated() || glideActive(); }
+    /** True if anything moves the voice's pitch away from its note: the modulation (v1.9.0), a glide
+        (v1.11.0) or the pitch envelope (v1.15.0; at AMOUNT 0 it never starts, and this is v1.14's test). */
+    bool isPitchModulated() const noexcept   { return isModulated() || glideActive() || pitchEnvelope.isActive(); }
 
     /** The modulation's pitch ratio at a block index (only while isModulated()); past the buffer, its last value. */
     float pitchAt (int index) const noexcept
@@ -499,17 +500,26 @@ private:
 
     /**
         The voice's shared pitch, as a ratio to its note, at a block index (only while
-        isPitchModulated()): the modulation times the glide, `samplesAhead` samples after the
-        glide's current position. Every source reads it (oscillators, sample, grains), so they
-        all glide together (v1.11.0). Without a glide it is pitchAt() exactly, bit for bit.
+        isPitchModulated()): the modulation times the glide times the pitch envelope (v1.15.0),
+        `samplesAhead` samples after their current positions. Every source reads it (oscillators,
+        sample, grains), so they all glide and drop together (v1.11.0). Without a glide or the
+        envelope it is pitchAt() exactly, bit for bit; without the envelope, v1.14's product.
     */
     float pitchRatioAt (int index, int samplesAhead) const noexcept
     {
-        const float modulated = isModulated() ? pitchAt (index) : 1.0f;
-        if (! glideActive())
-            return modulated;
-        const float glide = samplesAhead == 0 ? glideRatio : std::exp2 (glideOctavesAhead (samplesAhead));
-        return modulated * glide;
+        float ratio = isModulated() ? pitchAt (index) : 1.0f;
+        if (glideActive())
+            ratio *= samplesAhead == 0 ? glideRatio : std::exp2 (glideOctavesAhead (samplesAhead));
+        if (pitchEnvelope.isActive())
+            ratio *= samplesAhead == 0 ? pitchEnvelope.ratio() : pitchEnvelope.ratioAhead (samplesAhead);
+        return ratio;
+    }
+
+    /** One sample along the glide and the pitch envelope (each does nothing at rest). */
+    void advancePitch() noexcept
+    {
+        advanceGlide();
+        pitchEnvelope.advance();
     }
 
     /** The current note's sound source, one sample; index is its position in the processor's block. */
@@ -522,7 +532,7 @@ private:
         if (! isPitchModulated())
             return sourceSample<false> (cloudSounds, 1.0f, index);   // v1.8.0's path, operation for operation
         const float ratio = pitchRatioAt (index, 0);
-        advanceGlide();   // v1.11.0: one sample on (nothing happens unless a glide is moving)
+        advancePitch();   // v1.11.0: one sample on (nothing happens unless a glide or, v1.15.0, the pitch envelope is moving)
         return sourceSample<true> (cloudSounds, ratio, index);
     }
 
@@ -544,7 +554,7 @@ private:
         const bool pitched = isPitchModulated();
         const float ratio = pitched ? pitchRatioAt (index, 0) : 1.0f;
         if (pitched)
-            advanceGlide();
+            advancePitch();
         const bool ringFmRuns = ! withFeedback || ringFmOn;
         const float c = ! ringFmRuns ? 0.0f
                       : pitched && ringFm.tracksPitch() ? ringFm.next (ratio) : ringFm.next();
@@ -796,6 +806,10 @@ private:
     float glideStepOctaves = 0.0f;                  // per sample
     float glideRatio = 1.0f;                        // exp2 (glideOctaves)
     bool  legatoStepPending = false;                // see prepareLegatoStep()
+
+    // v1.15.0: the pitch envelope (PitchEnvelope.h), restarted by every note but a legato step.
+    PitchEnvelope pitchEnvelope;
+    PitchEnvelopeSettings pitchEnvSettings;         // this block's AMOUNT and DECAY, read by the next note
     int   keyboardGlideFrom = -1;                   // see setKeyboardGlideFrom()
 
     // Telemetry for the GUI (written here on the audio thread, copied out by the processor).
