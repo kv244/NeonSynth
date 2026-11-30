@@ -8,8 +8,12 @@ python render_phase_transitions.py --out phase_score
 python render_phase_transitions.py --vst "C:/Program Files/Common Files/VST3/NeonSynth.vst3" --out phase_transitions
 python render_phase_transitions.py --vst /path/to/NeonSynth.vst3 --preview --out phase_preview
 
-Audio dependencies: numpy, mido, pedalboard, compatible NeonSynth v1.11 VST3.
-No audio was rendered or auditioned when this script was prepared.
+Audio dependencies: numpy, mido, pedalboard, NeonSynth v1.15 VST3 or later.
+Written for v1.11; brought up to v1.15.0 (30 Nov 2026) so each part also uses what NeonSynth
+gained since: the pitch envelope (v1.15) on the dust's grains, the feedback comb (v1.14,
+FEEDBACK page) growing in the machinery, CHARACTER (v1.13) and the chorus (v1.15) on the
+recurring voice, and the synced echo (v1.15) on the dissolving memory and its sparks. The
+echoes follow the Sequencer Tempo parameter (120 BPM, the score's), as pedalboard sends no tempo.
 """
 import argparse
 import json
@@ -46,12 +50,14 @@ def make_score(stage_seconds=STAGE):
 
     dust = part('01_dust',0,dict(source='Random',chop_overtone=110.,chop_comb=3,
                 fold_drive=4.,fold_mix=35.,cutoff=4200.,attack=.001,decay=.025,
-                sustain=0.,release=.012,stereo_width=.5),.32,-.25)
+                sustain=0.,release=.012,stereo_width=.5,
+                pitch_env_amount=12.,pitch_env_decay=25.),.32,-.25)   # v1.15: each grain chirps
     clock = part('02_coalescence',0,dict(waveform='Square',chop_overtone=160.,chop_comb=4,
                 cutoff=1700.,attack=.001,decay=.045,sustain=.08,release=.03,
-                stereo_width=.35),.27,.25)
+                stereo_width=.35,feedback_tune=1.),.27,.25)   # v1.14: the comb rings in (curves)
     anchor = part('03_fingerprint',0,dict(waveform='Sine',attack=.012,decay=.3,
-                 sustain=.7,release=.4,cutoff=5000.,stereo_width=0.),.35,0)
+                 sustain=.7,release=.4,cutoff=5000.,stereo_width=0.,
+                 chorus_rate=.4,chorus_depth=40.,chorus_mix=25.),.35,0)   # v1.15: a light chorus
     # Density rises while timing scatter decreases: scattered events become a pulse.
     # This remains note-level scheduling, not access to the synth's internal grains.
     t=0.
@@ -78,15 +84,23 @@ def make_score(stage_seconds=STAGE):
                         grain_spray=.5,grain_pitch_jitter=12.,grain_scan=.04,
                         attack=1.,decay=1.,sustain=.75,release=4.,cutoff=2600.,
                         stereo_width=1.,lfo_shape='Sine',lfo_sync=False,
-                        lfo_rate=.08,lfo_amp=24.,vibrato_depth=10.),.3,.1,True)
+                        lfo_rate=.08,lfo_amp=24.,vibrato_depth=10.,
+                        # v1.15: a dotted-quarter ping-pong echo, darker each repeat
+                        echo_sync=True,echo_division='1/4.',echo_feedback=45.,
+                        echo_tone=2500.,echo_ping_pong=True,echo_mix=22.),.3,.1,True)
         sparks=part(f'{stage+1}3_swarm_sparks',stage,
                     dict(source='Granular',sample_root=69,grain_size=25.,grain_density=70.,
                          grain_spray=.7,grain_pitch_jitter=30.,grain_scan=.1,
                          attack=.003,decay=.12,sustain=.1,release=.15,
-                         filter_mode='High-pass',cutoff=3600.,stereo_width=.8),.17,.3,True)
+                         filter_mode='High-pass',cutoff=3600.,stereo_width=.8,
+                         echo_sync=True,echo_division='1/16',echo_feedback=30.,
+                         echo_ping_pong=True,echo_mix=18.),.17,.3,True)   # v1.15
         center=part(f'{stage+1}4_identity',stage,
                     dict(waveform='Triangle',attack=.03,decay=.5,sustain=.65,
-                         release=1.2,cutoff=2000.,stereo_width=0.,vibrato_depth=20.),.27,0)
+                         release=1.2,cutoff=2000.,stereo_width=0.,vibrato_depth=20.,
+                         # v1.13 CHARACTER and v1.15 chorus: the voice warms as it returns
+                         character='Analog Warmth',character_mix=40.,
+                         chorus_rate=.5,chorus_depth=45.,chorus_mix=35.),.27,0)
         # Root=69 is a playback reference, not a claim that the mixed sample is in A.
         # Transpositions are intentional musical shifts of a complex recording.
         for t in range(0,int(stage_seconds)-8,16):
@@ -149,7 +163,8 @@ def midi_bytes(tracks,stage_seconds):
 def curves(item,t,duration):
     x=min(1,max(0,t/duration));name=item['name']
     if name=='01_dust':return dict(cutoff=1200+5000*x,fold_mix=20+55*x)
-    if name=='02_coalescence':return dict(cutoff=800+2400*x,chop_overtone=150-90*x)
+    if name=='02_coalescence':return dict(cutoff=800+2400*x,chop_overtone=150-90*x,
+                                          feedback_delay=70*x*x)   # v1.14: the comb rings in
     if 'dissolved_memory' in name:
         return dict(grain_position=.5+.4*math.sin(2*math.pi*t/53),
                     grain_size=45+350*x,grain_density=20+65*x,
