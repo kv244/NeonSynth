@@ -568,6 +568,82 @@ namespace
     }
 }
 
+juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter();   // the plugin's factory, NeonSynthProcessor.cpp
+
+namespace
+{
+    /** The Standalone on a one-channel device (decision D9): the effects run on a stereo copy, in
+        chunks of the scratch buffer's size, and the bus gets the mean of the two sides after GAIN
+        and the clipper. A block longer than the scratch exercises the chunking. */
+    void monoBusTests()
+    {
+        std::printf ("\nA mono output\n");
+        char what[256];
+        constexpr double rate = 48000.0;
+        constexpr int hostBlock = 1200;   // more than the processor's 512-sample effects scratch
+        std::unique_ptr<juce::AudioProcessor> p (createPluginFilter());
+        check (p != nullptr && dynamic_cast<NeonSynthProcessor*> (p.get()) != nullptr, "createPluginFilter makes a NeonSynthProcessor");
+        if (p == nullptr)
+            return;
+
+        auto layout = p->getBusesLayout();
+        layout.outputBuses.getReference (0) = juce::AudioChannelSet::mono();
+        const bool monoOk = p->checkBusesLayoutSupported (layout) && p->setBusesLayout (layout);
+        auto quad = layout;
+        quad.outputBuses.getReference (0) = juce::AudioChannelSet::quadraphonic();
+        auto stereo = layout;
+        stereo.outputBuses.getReference (0) = juce::AudioChannelSet::stereo();
+        check (monoOk && p->checkBusesLayoutSupported (stereo) && ! p->checkBusesLayoutSupported (quad),
+               "the output may be mono or stereo, not quadraphonic");
+
+        setParameter (*p, "echoSync", 0.0f);
+        setParameter (*p, "echoTime", 100.0f);
+        setParameter (*p, "echoFeedback", 50.0f);
+        setParameter (*p, "echoMix", 100.0f);
+        setParameter (*p, "chorusMix", 50.0f);
+        setParameter (*p, "release", 0.01f);
+        setParameter (*p, "decay", 0.02f);
+        setParameter (*p, "sustain", 0.0f);
+        p->setRateAndBufferSizeDetails (rate, hostBlock);
+        p->prepareToPlay (rate, hostBlock);
+
+        juce::AudioBuffer<float> buffer (1, hostBlock);
+        juce::MidiBuffer midi;
+        std::vector<float> out;
+        for (int b = 0; b < 40; ++b)   // 1 s
+        {
+            midi.clear();
+            if (b == 0)
+                midi.addEvent (juce::MidiMessage::noteOn (1, 60, (juce::uint8) 127), 0);
+            if (b == 1)
+                midi.addEvent (juce::MidiMessage::noteOff (1, 60), 0);
+            buffer.clear();
+            p->processBlock (buffer, midi);
+            out.insert (out.end(), buffer.getReadPointer (0), buffer.getReadPointer (0) + hostBlock);
+        }
+        bool finite = true;
+        float peak = 0.0f;
+        for (float v : out)
+        {
+            finite = finite && std::isfinite (v);
+            peak = std::max (peak, std::abs (v));
+        }
+        // The note (20 ms of decay) is long gone by 300 ms; the repeats every 100 ms are not.
+        const auto level = [&out] (double from, double to)
+        {
+            float m = 0.0f;
+            for (auto i = (size_t) (from * rate); i < (size_t) (to * rate) && i < out.size(); ++i)
+                m = std::max (m, std::abs (out[i]));
+            return m;
+        };
+        const float repeats = level (0.3, 0.6), early = level (0.0, 0.1);
+        std::snprintf (what, sizeof (what), "on a mono bus in blocks of %d: finite, peak %.1f dBFS, repeats at 0.3-0.6 s %.1f dB under the note",
+                       hostBlock, db (peak), db (early) - db (repeats));
+        check (finite && peak > 0.0f && peak <= 1.0f && repeats > 1.0e-4f && repeats < early, what);
+        p->releaseResources();
+    }
+}
+
 int main()
 {
     juce::ScopedJuceInitialiser_GUI juceInit;   // the processor's message-thread parts
@@ -580,6 +656,7 @@ int main()
     clickTests();
     resetAndRangeTests();
     processorTests();
+    monoBusTests();
 
     std::printf ("\n%s (%d failure%s)\n", failures == 0 ? "ALL PASSED" : "SOME TESTS FAILED", failures, failures == 1 ? "" : "s");
     return failures == 0 ? 0 : 1;

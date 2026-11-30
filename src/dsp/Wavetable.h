@@ -192,7 +192,7 @@ public:
         return juce::jlimit (1, numTables, (int) std::ceil (0.5f / dt) - 1);
     }
 
-    /** The scale build() applied (4/pi unless the wave would have peaked above maxPeak). */
+    /** The scale build() applied: 4/pi unless the wave would have peaked above maxPeak, and 1 for an all-zero spectrum (whose tables are silent). */
     float getScale() const noexcept   { return scale; }
 
     /** The spectrum these tables were built from. */
