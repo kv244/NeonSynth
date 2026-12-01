@@ -19,7 +19,7 @@
     (its name). Loading one goes through setStateInformation(), so a preset file gets every check
     a session gets: it is untrusted input, a file someone may have sent.
 
-    The bank is the 24 factory presets (FactoryPresets.h, compiled in; 16 until v1.12.0) followed by the user's
+    The bank is the 46 factory presets (FactoryPresets.h, compiled in) followed by the user's
     files in Documents/NeonSynth/Presets (created on the first save). Previous and next step
     through both in that order and wrap around. The factory presets are the host's program list.
 

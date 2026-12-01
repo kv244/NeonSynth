@@ -86,7 +86,7 @@ Each release adds its entry at the top of this section; the full history, fixes 
 - **HOLD** keeps keyboard notes sounding after you let go, until you switch it off; in Transpose mode it latches the key, so the pattern plays on. See [Playing: HOLD, GLIDE and LEGATO](#playing-hold-glide-and-legato).
 - **GLIDE** slides each new note from the last one in a set time, and **LEGATO**, with one voice, makes overlapping keys glide without a new attack.
 - **The step sequencer** gains a pattern LENGTH of 1 to 16 steps, TIE and SLD (slide) on each step, a KEY and SCALE lock, note entry from the keyboard (ENTER), pattern TOOLS, and UNDO. The velocity bar of each step can be dragged: velocity is the accent. See [Step sequencer](#step-sequencer).
-- **Presets:** a preset bar in the header, your own presets in Documents/NeonSynth/Presets, and 16 factory presets, which are also the DAW's program list. See [Presets](#presets).
+- **Presets:** a preset bar in the header, your own presets in Documents/NeonSynth/Presets, and 46 factory presets, which are also the DAW's program list. See [Presets](#presets).
 - **Changed:** a synced LFO set in bars follows the DAW's time signature (in 3/4 a bar is three beats), so such a session in a project that is not in 4/4 sounds different from v1.10. With fewer than 16 voices, the voice taken when all are busy is now the right one (a note held by the sustain pedal is no longer taken first).
 - **Fixed:** Esc closes the help page in DAWs that keep the key to themselves; the internal clock no longer drifts by a sample with very small audio blocks.
 - **The window:** the header, the MODULATION panel and the sequencer gained controls (Figures 1 and 8 show the v1.11.0 window); every other panel is where it was.
@@ -1082,7 +1082,7 @@ On a fresh instance, choosing program 0 (Glass Bell) from a DAW's program list d
 | 44 | Chorused Strings | Pad | Slow sawtooth strings widened by the chorus, after the string machines of the 1970s; hold chords (v1.15.0). |
 | 45 | Pitch-Drop Tom | Percussion | A sine and a little noise falling an octave in 180 ms, with a short echo: a tuned electronic tom; play C2 to C3 (v1.15.0). |
 
-The numbers are the DAW's program numbers. Presets 16 to 23 are new in v1.12.0 and 24 onward in v1.13.0; each release adds its presets after the others, so the earlier ones keep their numbers.
+The numbers are the DAW's program numbers. Presets 16 to 23 are new in v1.12.0, 24 to 35 in v1.13.0, 36 to 40 in v1.14.0 and 41 to 45 in v1.15.0; each release adds its presets after the others, so the earlier ones keep their numbers.
 
 ## Saving, automation, and MIDI
 

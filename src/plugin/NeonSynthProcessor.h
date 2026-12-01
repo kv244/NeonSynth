@@ -64,7 +64,7 @@ public:
              + (parameters.echoMix->get() > 0.0f ? Echo::tailSeconds (echoSettings()) : 0.0);
     }
 
-    // v1.11.0, region C (presets): the factory presets (41 since v1.14.0) are the host's program list. The current
+    // v1.11.0, region C (presets): the 46 factory presets are the host's program list. The current
     // program is the factory preset loaded last, remembered with the session (PresetManager.h, .cpp); 0
     // when there is none, as JUCE needs an index.
     int getNumPrograms() override                         { return PresetManager::numFactoryPresets; }
