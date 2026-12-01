@@ -8,7 +8,7 @@
 #include <vector>
 
 /**
-    The factory bank (v1.11.0): 16 presets compiled into the plugin, 24 from v1.12.0, which are also the host's
+    The factory bank (v1.11.0): 46 presets compiled into the plugin (PresetManager::numFactoryPresets), which are also the host's
     program list (NeonSynthProcessor::getProgramName and friends).
 
     Each preset is written as data, in each parameter's own units (Hz, seconds, %, a choice's
