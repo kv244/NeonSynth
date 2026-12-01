@@ -11,7 +11,7 @@
 /**
     @file CycleAnalysis.h
 
-    DRAW's arithmetic (v1.12.0): a cycle drawn in the SHAPE strip becomes CUSTOM's 32 harmonics,
+    DRAW's arithmetic: a cycle drawn in the SHAPE strip becomes CUSTOM's 32 harmonics,
     and a spectrum becomes the cycle that plays.
 
     - analyse() takes one period drawn as 256 points (values -1..1, point i at phase i / 256)

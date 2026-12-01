@@ -122,7 +122,7 @@ std::vector<SpectrumView::AliasMark> SpectrumView::aliasMarks (const AliasSource
             if (const double level = levelOf (k); k * f0 > nyquist && level > 0.0)
                 marks.push_back ({ k, foldedFrequency (k * f0, sampleRate), (float) (level / loudest) });
 
-    // v1.13.0: the ring's upper products. A sine (no harmonics above the first in levelOf's
+    // The ring's upper products. A sine (no harmonics above the first in levelOf's
     // series) still has its fundamental to multiply.
     const double fc = source.carrierHz, mix = juce::jlimit (0.0, 1.0, (double) source.ringMix);
     if (source.ringShown && fc > 0.0 && mix > 0.0)

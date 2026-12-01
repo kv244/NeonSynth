@@ -9,7 +9,7 @@
 /**
     CHOP's settings, shared by every voice; read once per block.
 
-    Depths (v1.13.0): each of the 16 steps has a depth from 0 (open) to 15 (fully chopped),
+    Depths: each of the 16 steps has a depth from 0 (open) to 15 (fully chopped),
     four bits each in one 64-bit word, so the whole pattern still travels to the audio thread
     in one lock-free atomic. A step plays at 1 - Overtone x depth / 15. Depths 0 and 15 are
     v1.12's off and on steps, computed exactly as before.
@@ -94,7 +94,7 @@ static_assert (ChopSettings::toPattern (ChopSettings::defaultDepths) == ChopSett
     while it is being corrected; Overtone glides over 10 ms. With Overtone at 0 and
     not gliding, apply() returns its input untouched (bit-identical to no CHOP).
 
-    NAIVE (v1.12.0): with hard edges on (setHardEdges(), which the oscillator calls at
+    NAIVE: with hard edges on (setHardEdges(), which the oscillator calls at
     its cycle boundary) the gain changes from one sample to the next with no residual
     and no fade-out as steps shrink, so CHOP's edges alias like the textbook waves.
     With them off, apply() is the band-limited CHOP above, operation for operation.
@@ -133,7 +133,7 @@ public:
         comb    = pendingComb;
     }
 
-    /** NAIVE (v1.12.0): hard edges, no residuals. The caller switches it at a cycle boundary. */
+    /** NAIVE: hard edges, no residuals. The caller switches it at a cycle boundary. */
     void setHardEdges (bool hard) noexcept   { hardEdges = hard; }
 
     /**
@@ -161,7 +161,7 @@ public:
                 return chopGain * x;
             if (stepDepth == 0)
                 return x;
-            return (1.0f - (1.0f - chopGain) * depthScale (stepDepth)) * x;   // v1.13.0: a partial depth
+            return (1.0f - (1.0f - chopGain) * depthScale (stepDepth)) * x;   // a partial depth
         }
 
         // Full CHOP while a segment lasts four samples or more, none below two.
@@ -171,7 +171,7 @@ public:
         const float chopped = 1.0f - depth * (1.0f - chopGain);
 
         // Depth 15 and 0 are v1.12's on and off steps, computed as before; between them
-        // (v1.13.0) the step's share of the cut scales the same arithmetic.
+        // the step's share of the cut scales the same arithmetic.
         const auto gainOf = [&] (int k) noexcept
         {
             const int stepDepth = ChopSettings::depthOf (depths, (k + segments) % stepsPerPattern);
@@ -210,5 +210,5 @@ private:
     ChopSettings::Depths depths = ChopSettings::defaultDepths, pendingDepths = ChopSettings::defaultDepths;
     int   comb = 1, pendingComb = 1;
     float pendingOvertone = 0.0f;
-    bool  hardEdges = false;   // NAIVE (v1.12.0)
+    bool  hardEdges = false;   // NAIVE
 };

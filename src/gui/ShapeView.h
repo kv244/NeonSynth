@@ -11,13 +11,13 @@
 
 /**
     One cycle of the Oscillator or Random wave as it leaves the Fold stage
-    (v1.6.0), shown in the sample strip's place while either source plays.
+    shown in the sample strip's place while either source plays.
 
     - The wave is drawn with CHOP and Fold applied; Noise is left out, since a
       single drawn cycle of noise would mislead more than it shows.
     - CHOP's 16 x Comb steps are marked along the cycle, the chopped ones shaded
       (faintly while Overtone is 0, when chopping changes nothing).
-    - Click a step to toggle it (fully chopped or open). Drag to draw depths (v1.13.0):
+    - Click a step to toggle it (fully chopped or open). Drag to draw depths:
       each step the pointer passes takes the pointer's height, the top fully chopped and
       the bottom open; a chopped step is shaded by its depth. Double-click goes back to
       every second step. Steps repeat with Comb, so an edit changes every copy of a step.
@@ -29,7 +29,7 @@
     not of the exact samples. refresh() is called by the editor's 30 Hz timer
     and repaints only when something shown has changed. Message thread only.
 
-    v1.12.0, CUSTOM and DRAW:
+    CUSTOM and DRAW:
     - With CUSTOM on (and the Oscillator source) the wave is CUSTOM's: its spectrum's first
       HARMONICS harmonics, scaled as the voices' tables are, then CHOP and Fold as before.
     - If a cycle has been drawn, the drawn line is shown faintly behind that wave, so the
@@ -47,14 +47,14 @@ public:
     ShapeView (NeonSynthProcessor& p, juce::AudioProcessorValueTreeState& state);
 
     /**
-        v1.12.0, DRAW (the editor's switch, saved with the editor's view): with DRAW on and
+        DRAW (the editor's switch, saved with the editor's view): with DRAW on and
         CUSTOM on, the pointer draws one cycle instead of toggling CHOP's steps.
     */
     void setDrawMode (bool on);
 
     bool isDrawMode() const noexcept   { return drawMode; }
 
-    /** True while the pointer draws the cycle: DRAW and CUSTOM on, with the Oscillator source (v1.12.0). */
+    /** True while the pointer draws the cycle: DRAW and CUSTOM on, with the Oscillator source. */
     bool isDrawing() const noexcept;
 
     /** Re-reads the settings and, for Random, the sounding levels. Message thread. */
@@ -66,10 +66,10 @@ public:
 
     void mouseDrag (const juce::MouseEvent& e) override;
 
-    /** v1.12.0: a drawing is analysed and handed over once, when the drag ends. */
+    /** A drawing is analysed and handed over once, when the drag ends. */
     void mouseUp (const juce::MouseEvent&) override;
 
-    /** v1.12.0: while drawing, a double-click clears the drawing back to a sine. */
+    /** While drawing, a double-click clears the drawing back to a sine. */
     void mouseDoubleClick (const juce::MouseEvent&) override;
 
     static constexpr char drawCaption[] = "Draw one cycle; it plays as its first 32 harmonics";
@@ -101,15 +101,15 @@ private:
     /** The cycle now playing (before CHOP and Fold) at the drawing's points, to start a drawing from. */
     CycleAnalysis::Cycle playingCycle() const noexcept;
 
-    bool drawMode = false;   // v1.12.0
+    bool drawMode = false;
     struct Shown
     {
         bool random = false;
         int waveform = 0, comb = 1;
         float overtone = 0.0f, drive = 3.0f, foldMix = 0.0f;
-        ChopSettings::Depths depths = 0;   // v1.13.0: step k's depth 0..15 (was an on/off pattern)
+        ChopSettings::Depths depths = 0;   // step k's depth 0..15 (was an on/off pattern)
         std::array<float, RandomStepOscillator::numSteps> levels {};
-        bool custom = false, drawing = false;      // v1.12.0
+        bool custom = false, drawing = false;
         int harmonics = HarmonicSpectrum::numHarmonics;
         int fourierVersion = -1;                   // -1: not read yet
 
@@ -137,18 +137,18 @@ private:
     std::atomic<float>* combValue = nullptr;
     std::atomic<float>* driveValue = nullptr;
     std::atomic<float>* foldMixValue = nullptr;
-    std::atomic<float>* customValue = nullptr;      // v1.12.0
+    std::atomic<float>* customValue = nullptr;
     std::atomic<float>* harmonicsValue = nullptr;
 
     std::array<float, RandomStepOscillator::numSteps> exampleLevels {};
     Shown shown;
     bool paintChopped = true;
     int  lastStep = -1;
-    juce::Point<float> downAt;      // v1.13.0: where the press began
+    juce::Point<float> downAt;      // where the press began
     bool drawingDepths = false;     // the press has moved far enough to draw depths
-    bool choppedAtZeroOvertone = false;   // v1.15.0: a step was edited while OVERTONE was 0 (until it is raised)
+    bool choppedAtZeroOvertone = false;   // a step was edited while OVERTONE was 0 (until it is raised)
 
-    // v1.12.0: CUSTOM's spectrum and drawing as last read (when getFourierVersion() moved), the
+    // CUSTOM's spectrum and drawing as last read (when getFourierVersion() moved), the
     // wave they play as, and the drawing in progress.
     HarmonicSpectrum spectrum = HarmonicSpectrum::defaultSpectrum();
     std::optional<FourierState::Drawing> drawing;

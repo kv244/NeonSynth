@@ -12,7 +12,7 @@
 /**
     @file Wavetable.h
 
-    CUSTOM's wave (v1.12.0): a Fourier series of up to 32 harmonics, played from tables.
+    CUSTOM's wave: a Fourier series of up to 32 harmonics, played from tables.
 
         wave (t) = gain * sum over k = 1..n of  level[k] * sin (2 pi k t + phase[k])
 

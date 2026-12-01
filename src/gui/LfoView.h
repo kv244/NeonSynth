@@ -8,7 +8,7 @@
 #include "gui/NeonStyle.h"
 
 /**
-    The MODULATION panel's LFO picture (v1.9.0): one cycle of the chosen shape,
+    The MODULATION panel's LFO picture: one cycle of the chosen shape,
     with a dot at the LFO's current phase.
 
     - Sine, Triangle, Square and Saw are drawn from shapeAt() below; the dot
@@ -114,7 +114,7 @@ private:
 };
 
 /**
-    A small bar showing where a MIDI controller is now (v1.9.0): the pitch bend
+    A small bar showing where a MIDI controller is now: the pitch bend
     (centred, -1 to +1, lit from the middle out) or the mod wheel (0 to 1, lit
     from the left). It only shows; the controller itself moves it.
 */

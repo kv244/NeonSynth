@@ -48,7 +48,7 @@ public:
     The per-sample loop (renderSamples<steady>() and what it runs every sample) is
     here, where every file that uses it sees it inline. Preparing, starting and
     stopping notes, the per-block parameters and the telemetry are in
-    NeonSynthVoice.cpp (v1.11.1), and so since v1.13.0 is the per-block code
+    NeonSynthVoice.cpp, and so since v1.13.0 is the per-block code
     around the loop (renderNextBlock(), endVoice(), renderCloud() and the rest).
 */
 class NeonSynthVoice : public juce::SynthesiserVoice
@@ -96,12 +96,12 @@ public:
         float cutoffHz = defaultCutoffHz;
         bool  filterOn = true;
 
-        // Filter character (v1.8.0); the defaults are the v1.7.1 filter.
+        // Filter character; the defaults are the v1.7.1 filter.
         int   filterMode = 0;          // CytomicSvf::Mode: 0 Low-pass, 1 High-pass, 2 Band-pass, 3 Notch
         float filterResonance = 0.0f;  // 0..1
         float filterDrive = 0.0f;      // 0..1
 
-        // Filter envelope and velocity (v1.8.0), in octaves added to the cutoff; 0 = none.
+        // Filter envelope and velocity, in octaves added to the cutoff; 0 = none.
         float filterEnvOctaves = 0.0f;           // -5..+5, at the envelope's peak
         VoiceEnvelope::Parameters filterEnv { 0.01f, 0.3f, 0.5f, 0.3f };
         float filterVelOctaves = 0.0f;           // 0..+4, at full velocity
@@ -116,7 +116,7 @@ public:
         ChopSettings chop;                        // Oscillator and Random; pattern and Comb take effect at a cycle boundary
         SculptSettings sculpt;                    // Oscillator and Random: Noise, then Fold
 
-        float glideSeconds = 0.0f;                // v1.11.0, GLIDE: time to slide to a new note; 0 = jump (v1.10.1)
+        float glideSeconds = 0.0f;                // GLIDE: time to slide to a new note; 0 = jump
 
         // v1.12.0 "Fourier" (Oscillator source; NAIVE also Random and CHOP). Both off = v1.11's path.
         bool  naive = false;                      // NAIVE: no band-limiting, so harmonics above Nyquist alias
@@ -124,14 +124,14 @@ public:
         int   harmonics = HarmonicSpectrum::numHarmonics;   // CUSTOM: how many of the 32 play
         const WavetableSet* wavetables = nullptr; // CUSTOM: this block's tables (FourierState::acquireForAudio)
 
-        // v1.13.0: the ring modulator (every source) and FM (Oscillator and Random). MIX 0 and
+        // The ring modulator (every source) and FM (Oscillator and Random). MIX 0 and
         // INDEX 0 skip both: the voice then runs v1.12's code.
         RingFmSettings ringFm;
 
         // v1.14.0 "Feedback": the filter's output back to the pitch, the fold and a tuned
         // delay (Feedback.h). All three at 0 skip the stage: the voice then runs v1.13's code.
         FeedbackSettings feedback;
-        PitchEnvelopeSettings pitchEnv;   // v1.15.0: AMOUNT 0 skips it
+        PitchEnvelopeSettings pitchEnv;   // AMOUNT 0 skips it
     };
 
     /** What the editor's visualisers need to know about this voice. */
@@ -147,7 +147,7 @@ public:
         std::array<float, maxShownGrains> grainPositions {};   // read positions 0..1 of up to 8 sounding grains
         int numGrains = 0;
         bool playingRandom = false;      // the note plays the Random source
-        int  note = -1;                  // v1.13.0: the MIDI note it plays (through its release), else -1
+        int  note = -1;                  // the MIDI note it plays (through its release), else -1
         std::array<float, RandomStepOscillator::numSteps> randomLevels {};   // its current 16 levels (for the shape view)
     };
 
@@ -164,7 +164,7 @@ public:
     /** Audio thread, once per block before rendering. */
     void setParameters (const Params& p) noexcept;
 
-    /** Audio thread, once per block after setParameters(): this block's modulation buffers (v1.9.0).
+    /** Audio thread, once per block after setParameters(): this block's modulation buffers.
         Indexed like the block, so renderNextBlock()'s startSample is the index of its first sample.
         Null buffers mean nothing modulates; the voice then renders exactly as v1.8.0 did.
         The source path reads modulation.pitchRatio (oscillators, sample, grains);
@@ -172,7 +172,7 @@ public:
     void setModulation (const ModulationBlock& block) noexcept   { modulation = block; modulationIndex = 0; }
 
     /**
-        v1.11.0, LEGATO and SLIDE: makes the next start of this voice a legato step. The synth
+        LEGATO and SLIDE: makes the next start of this voice a legato step. The synth
         (PlayingSynthesiser) calls this just before juce::Synthesiser::startVoice(), which sends
         a hard stopNote() and then startNote(): the stop is ignored, and startNote() glides the
         sounding note to the new pitch at GLIDE time (0 = a jump) without restarting the
@@ -181,7 +181,7 @@ public:
     void prepareLegatoStep() noexcept   { legatoStepPending = true; }
 
     /**
-        v1.11.0, GLIDE with several voices: the keyboard note played before the one about to
+        GLIDE with several voices: the keyboard note played before the one about to
         start (-1 = none yet), set on every voice by PlayingSynthesiser just before a keyboard
         note-on. A keyboard note glides from there, so the glide starts from the last note you
         played, whichever voice played it (Julian, 23 Nov 2026).
@@ -247,7 +247,7 @@ public:
 
 private:
     /** The render loop (see renderNextBlock()); returns how many samples it rendered. With
-        `feedback` (v1.14.0) the feedback stage runs; without it, this is v1.13's loop exactly. */
+        `feedback` the feedback stage runs; without it, this is v1.13's loop exactly. */
     template <bool steady, bool feedback>
     int renderSamples (float* left, float* right, int startSample, int numSamples, bool cloudSounds) noexcept
     {
@@ -266,7 +266,7 @@ private:
         {
             if constexpr (! steady)
             {
-                modulationIndex = i;   // the coefficient updates read the LFO cutoff of this sample (v1.9.0)
+                modulationIndex = i;   // the coefficient updates read the LFO cutoff of this sample
                 advanceFilterControls (advanceFilterEnvelope);
             }
 
@@ -275,7 +275,7 @@ private:
             float dry;
             if constexpr (feedback)
             {
-                // v1.14.0: the routes read last sample's tap; the comb's return comes after the
+                // The routes read last sample's tap; the comb's return comes after the
                 // amp envelope and before the filter's drive.
                 feedbackStage.beginSample();
                 dry = nextSourceSample (cloudSounds, i) * levelNow * lastEnvelope;
@@ -316,7 +316,7 @@ private:
 
             if (! adsr.isActive())
             {
-                // v1.14.0: the comb rings on after the amp envelope; the voice stays until it
+                // The comb rings on after the amp envelope; the voice stays until it
                 // has been under -90 dBFS for 10 ms.
                 if constexpr (feedback)
                 {
@@ -488,8 +488,8 @@ private:
 
     bool isModulated() const noexcept        { return modulation.pitchRatio != nullptr && modulation.numSamples > 0; }
 
-    /** True if anything moves the voice's pitch away from its note: the modulation (v1.9.0), a glide
-        (v1.11.0) or the pitch envelope (v1.15.0; at AMOUNT 0 it never starts, and this is v1.14's test). */
+    /** True if anything moves the voice's pitch away from its note: the modulation, a glide
+        or the pitch envelope (at AMOUNT 0 it never starts, and this is v1.14's test). */
     bool isPitchModulated() const noexcept   { return isModulated() || glideActive() || pitchEnvelope.isActive(); }
 
     /** The modulation's pitch ratio at a block index (only while isModulated()); past the buffer, its last value. */
@@ -500,9 +500,9 @@ private:
 
     /**
         The voice's shared pitch, as a ratio to its note, at a block index (only while
-        isPitchModulated()): the modulation times the glide times the pitch envelope (v1.15.0),
+        isPitchModulated()): the modulation times the glide times the pitch envelope,
         `samplesAhead` samples after their current positions. Every source reads it (oscillators,
-        sample, grains), so they all glide and drop together (v1.11.0). Without a glide or the
+        sample, grains), so they all glide and drop together. Without a glide or the
         envelope it is pitchAt() exactly, bit for bit; without the envelope, v1.14's product.
     */
     float pitchRatioAt (int index, int samplesAhead) const noexcept
@@ -526,24 +526,24 @@ private:
     float nextSourceSample (bool cloudSounds, int index) noexcept
     {
         if (feedbackOn)
-            return nextRingFmSourceSample<true> (cloudSounds, index);    // v1.14.0: the feedback routes too
+            return nextRingFmSourceSample<true> (cloudSounds, index);    // the feedback routes too
         if (ringFmOn)
-            return nextRingFmSourceSample<false> (cloudSounds, index);   // v1.13.0; off, what follows is v1.12's
+            return nextRingFmSourceSample<false> (cloudSounds, index);   // Off, what follows is v1.12's
         if (! isPitchModulated())
             return sourceSample<false> (cloudSounds, 1.0f, index);   // v1.8.0's path, operation for operation
         const float ratio = pitchRatioAt (index, 0);
-        advancePitch();   // v1.11.0: one sample on (nothing happens unless a glide or, v1.15.0, the pitch envelope is moving)
+        advancePitch();   // one sample on (nothing happens unless a glide or the pitch envelope is moving)
         return sourceSample<true> (cloudSounds, ratio, index);
     }
 
     /**
-        v1.13.0: nextSourceSample() with the ring modulator or FM on. The carrier takes one step
+        nextSourceSample() with the ring modulator or FM on. The carrier takes one step
         (at the shared pitch with TRACK on), FM reads the oscillators at its phase offset, and
         the ring multiplies whatever the source played, after FOLD and before the envelope.
         Each stage runs only while it is on or gliding off; INDEX glides whatever the source,
         so it always comes to rest.
 
-        v1.14.0, withFeedback: the feedback stage is on (the ring and FM may be off). -> PITCH
+        withFeedback: the feedback stage is on (the ring and FM may be off). -> PITCH
         adds its offset to FM's (Oscillator and Random only, FM's rule) and -> FOLD scales the
         fold's drive; both go through the same PhaseModulation and Sculpt calls as FM and FOLD.
         Without it, this is v1.13's function exactly.
@@ -579,7 +579,7 @@ private:
         {
             if (phaseSource)
             {
-                if (feedbackStage.pitchRuns())   // v1.14.0: the feedback's offset adds to FM's
+                if (feedbackStage.pitchRuns())   // the feedback's offset adds to FM's
                 {
                     pm.offset   += feedbackStage.pitchOffset ((pitched ? ratio : 1.0f) * (float) (frequencyHz / sampleRate));
                     pm.maxSlope += feedbackStage.pitchOffsetSlope();
@@ -617,14 +617,14 @@ private:
         return ringFmRuns && ringFm.ringActive() ? ringFm.ring (out, c) : out;
     }
 
-    /** v1.14.0: the comb's delay from the pitch as it sounds at block index `index` (every 16 samples). */
+    /** The comb's delay from the pitch as it sounds at block index `index` (every 16 samples). */
     void updateFeedbackDelay (int index) noexcept;
 
-    /** v1.13.0, once per block: whether the ring modulator or FM runs, and the carrier's step. */
+    /** Once per block: whether the ring modulator or FM runs, and the carrier's step. */
     void beginRingFmBlock() noexcept;
 
     //==============================================================================
-    // GLIDE (v1.11.0). The pitch is kept as the note the source started on (glideBaseNote,
+    // GLIDE. The pitch is kept as the note the source started on (glideBaseNote,
     // whose frequency the oscillators and the sample reader were set to) plus an offset in
     // octaves, which moves in a straight line to its target: equal steps in octaves, so a
     // glide sounds even, and a step size worked out from the distance, so any interval takes
@@ -670,7 +670,7 @@ private:
     }
 
     /** One sample of the source: at the note's own pitch, or (pitched) times `ratio`; phaseModulated
-        (v1.13.0, Oscillator and Random only) reads the oscillator at the offset `pm` gives. */
+        (Oscillator and Random only) reads the oscillator at the offset `pm` gives. */
     template <bool pitched, bool phaseModulated = false, bool foldScaled = false>
     float sourceSample (bool cloudSounds, float ratio, int index, PhaseModulation pm = {}, float foldScale = 1.0f) noexcept
     {
@@ -683,7 +683,7 @@ private:
         }
 
         float out;
-        if constexpr (foldScaled)   // v1.14.0, -> FOLD: Oscillator and Random only
+        if constexpr (foldScaled)   // -> FOLD: Oscillator and Random only
         {
             if constexpr (phaseModulated)
                 out = sculpt.process (source == Source::oscillator ? (pitched ? oscillator.nextSample (ratio, pm) : oscillator.nextSample (pm))
@@ -751,7 +751,7 @@ private:
     PolyBlepOscillator oscillator;
     RandomStepOscillator randomOscillator;   // the Random source
     Sculpt sculpt;                           // Noise and Fold, after CHOP
-    RingFmCarrier ringFm;                    // v1.13.0: the ring modulator and FM's carrier
+    RingFmCarrier ringFm;                    // the ring modulator and FM's carrier
     bool ringFmOn = false;                   // this block: either stage on or gliding (see beginRingFmBlock())
     bool phaseModulating = false;            // the last block ran FM (or v1.14's -> PITCH) on the oscillators
 
@@ -797,7 +797,7 @@ public:
 private:
     bool   hardStopping = false;
 
-    // GLIDE and legato (v1.11.0); see beginGlide().
+    // GLIDE and legato; see beginGlide().
     float glideSeconds = 0.0f;                      // from the GLIDE parameter
     static constexpr int firstGlideBaseNote = 60;   // before a voice's first note, and after resetSeeds(): unused until then
     int   glideBaseNote = firstGlideBaseNote;       // the note the source was started on
@@ -807,7 +807,7 @@ private:
     float glideRatio = 1.0f;                        // exp2 (glideOctaves)
     bool  legatoStepPending = false;                // see prepareLegatoStep()
 
-    // v1.15.0: the pitch envelope (PitchEnvelope.h), restarted by every note but a legato step.
+    // The pitch envelope (PitchEnvelope.h), restarted by every note but a legato step.
     PitchEnvelope pitchEnvelope;
     PitchEnvelopeSettings pitchEnvSettings;         // this block's AMOUNT and DECAY, read by the next note
     int   keyboardGlideFrom = -1;                   // see setKeyboardGlideFrom()
@@ -839,7 +839,7 @@ private:
     float notePan = 0.0f, width = 0.0f, gainLeft = 1.0f, gainRight = 1.0f;
     juce::SmoothedValue<float> pan { 0.0f };
 
-    // This block's modulation (v1.9.0), from setModulation().
+    // This block's modulation, from setModulation().
     ModulationBlock modulation;
     int modulationIndex = 0;   // the sample of the block being rendered (or about to be): where modulatedCutoffHz() reads the LFO
 };

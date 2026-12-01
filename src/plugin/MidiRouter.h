@@ -10,7 +10,7 @@
 #include "sequencer/StepSequencer.h"
 
 /**
-    Builds the MIDI the synth plays each block (v1.11.1: moved out of NeonSynthProcessor):
+    Builds the MIDI the synth plays each block (moved out of NeonSynthProcessor):
     the keyboard's input, moved to its own channel and filtered by the sequencer mode, HOLD's
     kept-back note-offs, and the step sequencer's events, clocked by the host's transport or by
     the internal clock. It also keeps ENTER's queue of keyboard notes for the editor.
@@ -72,7 +72,7 @@ public:
                                            const Controls& controls, juce::AudioPlayHead* playHead) noexcept;
 
     /**
-        v1.11.0, ENTER: while armed, every keyboard note-on is also queued for the editor, which
+        ENTER: while armed, every keyboard note-on is also queued for the editor, which
         writes it into the step being entered. Message thread arms and reads; the audio thread
         only pushes (lock-free, dropped when the queue is full).
     */
@@ -92,13 +92,13 @@ private:
     /** Keeps the list of held keys up to date (Transpose mode). */
     void trackHeldKey (int note, bool isDown) noexcept;
 
-    // v1.11.0 (region B), HOLD: keyboard note-offs kept back while it is on, sent when it goes off.
+    // HOLD: keyboard note-offs kept back while it is on, sent when it goes off.
     std::array<bool, (size_t) StepSequencer::numMidiNotes> notesHeldByHold {};   // keyboard notes whose note-off HOLD is keeping back
     bool wasHolding = false;
     void releaseHeldNotes (SequencerMode mode) noexcept;
 
     juce::MidiBuffer playMidi;                 // keyboard + sequencer events for the synth; capacity reserved in prepare()
-    // The internal clock (v1.11.0): the beat at the last tempo change or restart, the samples
+    // The internal clock: the beat at the last tempo change or restart, the samples
     // since then and the tempo in force, so the position is one multiplication, not a running sum.
     double       internalBeatOrigin = 0.0;
     juce::int64  internalSamples    = 0;

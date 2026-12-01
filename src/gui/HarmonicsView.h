@@ -8,7 +8,7 @@
 #include "gui/NeonStyle.h"
 
 /**
-    The HARMONICS view (v1.12.0), the third view beside SCOPE and SPECTRUM: CUSTOM's wave as
+    The HARMONICS view, the third view beside SCOPE and SPECTRUM: CUSTOM's wave as
     32 harmonics, the lesson's second part.
 
     - 32 bars, one per harmonic, level 0..100%. Drag up or down to set a level, and across to

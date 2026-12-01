@@ -51,7 +51,7 @@ public:
 
     /** Release time plus the 5 ms hard-stop fade (the envelope's release is linear and exact). */
     // How long a voice sounds after its key is released: RELEASE and the hard-stop fade, and while
-    // -> DELAY is on, the comb's ring after the envelope ends (v1.15.0: v1.14.0 left it out, so a host
+    // -> DELAY is on, the comb's ring after the envelope ends (v1.14.0 left it out, so a host
     // trimming an offline render to the reported tail could cut the ringing off). v1.15.0: while
     // the echo is on, its repeats after that (decision D8; the chorus adds only milliseconds):
     // until they are under -120 dBFS for the current FEEDBACK and TIME, at the slowest tempo with
@@ -73,7 +73,7 @@ public:
     const juce::String getProgramName (int index) override { return PresetManager::getFactoryName (index); }
     void changeProgramName (int, const juce::String&) override {}   // the factory names are fixed
 
-    /** Counts the sessions and presets loaded (v1.11.0): the pattern row clears its undo
+    /** Counts the sessions and presets loaded: the pattern row clears its undo
         history when it changes, so UNDO never writes an old sound's pattern onto a new one. */
     int getStateLoadCount() const noexcept                { return session.getLoadCount(); }
 
@@ -84,7 +84,7 @@ public:
     void setStateInformation (const void* data, int sizeInBytes) override  { session.load (data, sizeInBytes); updateLatency(); }
 
     /**
-        v1.13.0: reports the CHARACTER stage's latency to the host: 60 samples while its MIX is
+        Reports the CHARACTER stage's latency to the host: 60 samples while its MIX is
         above 0, else 0 (the stage is skipped, as in v1.12). Message thread: prepareToPlay, a
         session load and a 10 Hz timer call it. The timer, rather than the parameter's listener,
         because a host can automate MIX from its audio thread, and telling the host about new
@@ -135,7 +135,7 @@ public:
         std::atomic<float> samplePosition { -1.0f };   // 0..1 while playing the sample, else -1
         std::array<std::atomic<float>, NeonSynthVoice::Telemetry::maxShownGrains> grainPositions;   // 0..1 per sounding grain, else -1
         std::atomic<bool>  playingRandom { false };
-        std::atomic<int>   note { -1 };                 // v1.13.0: the MIDI note it plays, else -1 (the voice lights)
+        std::atomic<int>   note { -1 };                 // the MIDI note it plays, else -1 (the voice lights)
         std::array<std::atomic<float>, RandomStepOscillator::numSteps> randomLevels;   // valid while playingRandom
 
         VoiceView()
@@ -163,12 +163,12 @@ public:
     */
     void setSequencerStep (int index, const StepSequencer::Step& step);
 
-    /** v1.11.0: writes every step that differs from `pattern`, then tells the host once (the
+    /** Writes every step that differs from `pattern`, then tells the host once (the
         pattern tools, undo and ENTER). Message thread. */
     void setSequencerPattern (const StepSequencer::Pattern& pattern);
 
     /**
-        v1.11.0, ENTER: while armed, every keyboard note-on is also queued for the editor, which
+        ENTER: while armed, every keyboard note-on is also queued for the editor, which
         writes it into the step being entered. Message thread arms and reads; the audio thread
         only pushes (lock-free, dropped when the queue is full).
     */
@@ -178,10 +178,10 @@ public:
     /** Step that most recently started, or -1 while the sequencer is stopped. Any thread. */
     int getSequencerPlayhead() const noexcept   { return sequencer.getCurrentStep(); }
 
-    /** The modulation's state for the MODULATION panel (v1.9.0): LFO phase and value, bend and wheel positions. Any thread. */
+    /** The modulation's state for the MODULATION panel: LFO phase and value, bend and wheel positions. Any thread. */
     const Modulation& getModulation() const noexcept   { return modulation; }
 
-    /** v1.15.0: the echo's time in ms for the current settings (SYNC's division at the tempo the
+    /** The echo's time in ms for the current settings (SYNC's division at the tempo the
         last block played at, or TIME), for the FX page's readout and repeats strip. Editor thread. */
     float getEchoDelayMs() const noexcept
     {
@@ -237,7 +237,7 @@ public:
     int getNumEmbeddedSampleEncodes() const noexcept   { return session.getNumEmbeddedSampleEncodes(); }
 
     //==========================================================================
-    // CHOP's pattern (v1.6.0): 16 steps, saved with the session, not host parameters. From
+    // CHOP's pattern: 16 steps, saved with the session, not host parameters. From
     // v1.13.0 each step has a depth, 0..15 (ChopSettings).
 
     /** Any thread except the audio thread. Sounding voices pick it up at their next cycle. */
@@ -307,15 +307,15 @@ private:
 
     juce::AudioProcessorValueTreeState apvts;
     Parameters    parameters { apvts };            // after apvts, whose parameters it looks up
-    PresetManager presetManager { *this, apvts };   // v1.11.0, region C; after apvts, whose state it listens to
+    PresetManager presetManager { *this, apvts };   // after apvts, whose state it listens to
 
-    /** The LFO, pitch bend and mod wheel (v1.9.0), shared by all voices. */
+    /** The LFO, pitch bend and mod wheel, shared by all voices. */
     Modulation modulation;
 
     /** The musical time the LFO follows this block (host song position, or free-running). Audio thread. */
     Lfo::Transport lfoTransport() const;
 
-    /** v1.13.0: CHARACTER, the Volterra stage on the summed voices; skipped while its MIX is 0. */
+    /** CHARACTER, the Volterra stage on the summed voices; skipped while its MIX is 0. */
     VolterraStage character;
     static constexpr int latencyCheckHz = 10;   // how often the timer compares MIX with the reported latency
     void timerCallback() override   { updateLatency(); }
@@ -339,7 +339,7 @@ private:
     juce::SmoothedValue<float> outputGain { 1.0f };
     static constexpr double outputGainGlideSeconds = 0.02;   // GAIN glides over 20 ms, so automating it doesn't zipper
 
-    /** v1.12.0: CUSTOM's harmonics, the drawn cycle and their wavetables. */
+    /** CUSTOM's harmonics, the drawn cycle and their wavetables. */
     FourierState fourier;
 
     // The session and its sample; after apvts, the sequencer, chopDepths and fourier, which it saves and restores.

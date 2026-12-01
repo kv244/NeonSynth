@@ -7,7 +7,7 @@
 #include "NeonFonts.h"
 
 /*
-    The retro CRT theme (v1.10.0): the one place the look's shared pieces live.
+    The retro CRT theme: the one place the look's shared pieces live.
 
     Palette: phosphor white-green text on a near-black green tube, inside a warm grey
     bezel. The four panel hues (cyan, magenta, amber, green) stay as they were; they live

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Licensed under the GNU Affero General Public License v3; see LICENSE.
 
-// The PLAY page (v1.14.0): the ENVELOPE, FILTER and MODULATION panels' construction, layout,
+// The PLAY page: the ENVELOPE, FILTER and MODULATION panels' construction, layout,
 // painting and readouts, moved here unchanged from NeonSynthEditor.cpp.
 
 #include "gui/PlayPage.h"
@@ -37,7 +37,7 @@ PlayPage::PlayPage (NeonSynthProcessor& p, juce::AudioProcessorValueTreeState& s
     lfoAmpValue    = apvts.getRawParameterValue ("lfoAmp");
     bendRangeValue = apvts.getRawParameterValue ("bendRange");
     vibratoValue   = apvts.getRawParameterValue ("vibrato");
-    glideValue     = apvts.getRawParameterValue ("glide");   // v1.11.0
+    glideValue     = apvts.getRawParameterValue ("glide");
 
     // ── Envelope ─────────────────────────────────────────────────────────
     addAndMakeVisible (adsrView);
@@ -59,7 +59,7 @@ PlayPage::PlayPage (NeonSynthProcessor& p, juce::AudioProcessorValueTreeState& s
     for (auto* label : { &attackReadout, &decayReadout, &sustainReadout, &releaseReadout })
         setUpReadout (*label, neon::amber, juce::Justification::centred);
 
-    // The filter envelope (v1.8.0): a second view and set of knobs in the same places, in
+    // The filter envelope: a second view and set of knobs in the same places, in
     // magenta, shown instead of the amp envelope's by the FILTER tab. Two fixed sets rather
     // than one set re-bound on a tab change: each control stays attached to one parameter, so
     // host automation and undo gestures never land on the wrong one.
@@ -84,7 +84,7 @@ PlayPage::PlayPage (NeonSynthProcessor& p, juce::AudioProcessorValueTreeState& s
     for (auto* label : { &filterAttackReadout, &filterDecayReadout, &filterSustainReadout, &filterReleaseReadout })
         setUpReadout (*label, neon::magenta, juce::Justification::centred);
 
-    // v1.15.0: the pitch envelope, a third view and pair of knobs in the same places, in cyan.
+    // The pitch envelope, a third view and pair of knobs in the same places, in cyan.
     pitchEnvAmountValue = apvts.getRawParameterValue ("pitchEnvAmount");
     pitchEnvDecayValue  = apvts.getRawParameterValue ("pitchEnvDecay");
     addChildComponent (pitchEnvView);
@@ -145,7 +145,7 @@ PlayPage::PlayPage (NeonSynthProcessor& p, juce::AudioProcessorValueTreeState& s
     filterEnabledListener = std::make_unique<juce::ParameterAttachment> (
         *apvts.getParameter ("filterEnabled"),
         [this] (float value) { updateFilterState (value >= 0.5f); });
-    // Mode, resonance and drive (v1.8.0)
+    // Mode, resonance and drive
     addAndMakeVisible (filterModeCombo);
     filterModeCombo.addItemList ({ "Low-pass", "High-pass", "Band-pass", "Notch" }, 1);   // same order as the parameter
     filterModeCombo.setTooltip ("Filter mode: which part of the spectrum the filter keeps. Low-pass keeps the lows, "
@@ -174,7 +174,7 @@ PlayPage::PlayPage (NeonSynthProcessor& p, juce::AudioProcessorValueTreeState& s
 
     filterEnabledListener->sendInitialUpdate();
 
-    // ── Modulation (v1.9.0) ──────────────────────────────────────────────
+    // ── Modulation ──────────────────────────────────────────────
     // Its own hue, green, for everything that moves the sound over time.
     addAndMakeVisible (lfoView);
     addAndMakeVisible (bendBar);
@@ -233,7 +233,7 @@ PlayPage::PlayPage (NeonSynthProcessor& p, juce::AudioProcessorValueTreeState& s
     for (auto* label : { &lfoPitchReadout, &lfoCutoffReadout, &lfoAmpReadout, &bendRangeReadout, &vibratoReadout })
         setUpReadout (*label, neon::green, juce::Justification::centred);
 
-    // v1.11.0: GLIDE and LEGATO, beside the other pitch controls.
+    // GLIDE and LEGATO, beside the other pitch controls.
     setUpKnob (glideKnob, neon::green);
     glideKnob.setTooltip ("Glide: how long each voice takes to slide to a new note (0 = jump straight there)");
     addAndMakeVisible (glideKnob);
@@ -321,7 +321,7 @@ void PlayPage::setUpReadout (juce::Label& label, juce::Colour colour, juce::Just
 
 void PlayPage::layoutPage()
 {
-    // Envelope: AMP / FILTER / PITCH tabs in the header (v1.15.0: AMP and FILTER 52 px further left,
+    // Envelope: AMP / FILTER / PITCH tabs in the header (AMP and FILTER 52 px further left,
     // to make room), then the view and knobs (each tab's in the same places).
     place (ampEnvButton, { 578, 363, 52, 22 });
     place (filterEnvButton, { 630, 363, 60, 22 });
@@ -376,7 +376,7 @@ void PlayPage::layoutPage()
         place (*depthKnobs[i], { 1068 + 60 * i, m + modKnobRow1, 60, 42 });
         place (*depthReads[i], { 1068 + 60 * i, m + modKnobRow1 + 56, 60, 14 });
     }
-    // Row 2 (v1.11.0): the three pitch knobs, then LEGATO above the two controller bars.
+    // Row 2: the three pitch knobs, then LEGATO above the two controller bars.
     place (bendRangeKnob, { 980, m + modKnobRow2, 56, 42 });
     place (bendRangeReadout, { 980, m + modKnobRow2 + 56, 56, 14 });
     place (vibratoKnob, { 1036, m + modKnobRow2, 56, 42 });
@@ -393,7 +393,7 @@ void PlayPage::paintPanels (juce::Graphics& g)
     namespace frame = neon::crt::frame;
     frame::drawSection (g, envelopePanel.toFloat(), envColour (envTab), 30.0f);   // the tab's colour
     frame::drawSection (g, filterPanel.toFloat(), neon::magenta, 30.0f);
-    frame::drawSection (g, modPanel.toFloat(), neon::green, 30.0f);   // v1.9.0
+    frame::drawSection (g, modPanel.toFloat(), neon::green, 30.0f);
 }
 
 void PlayPage::paintLabels (juce::Graphics& g)
@@ -570,7 +570,7 @@ void PlayPage::updateReadouts()
     set (filterDecayReadout,   neon::formatTime (filterDecayValue->load()));
     set (filterSustainReadout, juce::String (juce::roundToInt (filterSustainValue->load() * 100.0f)) + "%");
     set (filterReleaseReadout, neon::formatTime (filterReleaseValue->load()));
-    const float pitchSt = (float) juce::roundToInt (pitchEnvAmountValue->load() * 10.0f) / 10.0f;   // v1.15.0
+    const float pitchSt = (float) juce::roundToInt (pitchEnvAmountValue->load() * 10.0f) / 10.0f;
     set (pitchAmountReadout, (pitchSt > 0.0f ? "+" : "") + juce::String (pitchSt, std::abs (pitchSt - std::round (pitchSt)) < 0.05f ? 0 : 1) + " st");
     set (pitchDecayReadout, neon::formatTime (pitchEnvDecayValue->load() * 0.001f));
 

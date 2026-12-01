@@ -89,7 +89,7 @@ std::unique_ptr<juce::XmlElement> PresetManager::createFactoryXml (int index) co
             if (parsed.slide) s->setAttribute (StateFormat::slideId, 1);
         }
     }
-    if (preset.chopDepths != nullptr)   // v1.13.0: depths, with the nearest on/off pattern beside them
+    if (preset.chopDepths != nullptr)   // Depths, with the nearest on/off pattern beside them
     {
         const auto parsed = parseChopDepths (preset.chopDepths);
         jassert (parsed.has_value());   // PresetTests checks every factory depth list parses
@@ -106,7 +106,7 @@ std::unique_ptr<juce::XmlElement> PresetManager::createFactoryXml (int index) co
     }
     else if (preset.chop != nullptr)
         xml->createNewChildElement (StateFormat::chopId)->setAttribute (StateFormat::chopPatternId, preset.chop);
-    if (preset.harmonics != nullptr)   // v1.12.0: CUSTOM's harmonics, as a session saves them
+    if (preset.harmonics != nullptr)   // CUSTOM's harmonics, as a session saves them
     {
         const auto spectrum = parseHarmonics (preset.harmonics);
         jassert (spectrum.has_value());   // PresetTests checks every factory harmonics string parses

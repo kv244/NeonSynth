@@ -128,7 +128,7 @@ public:
 
     /** The longest the comb can ring on after the amp envelope ends: its return fades from at most
         +6 dBFS to the -90 dBFS at which the voice ends, then the 10 ms of quiet it waits for. The
-        processor adds this to the tail it reports while -> DELAY is on (v1.15.0; measured tails are
+        processor adds this to the tail it reports while -> DELAY is on (measured tails are
         far shorter, under 0.3 s, as the comb decays by itself too). */
     static constexpr double maxTailSeconds = (6.0 + 90.0) / tailFadeDbPerSecond + silenceSeconds;
 

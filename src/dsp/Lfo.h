@@ -9,7 +9,7 @@
 #include <algorithm>
 
 /**
-    The LFO (v1.9.0): one for the whole synth, free-running, rendered once per
+    The LFO: one for the whole synth, free-running, rendered once per
     block into a buffer of values from -1 to +1. Modulation.h scales it by the
     PITCH, CUTOFF and AMP depths and hands the results to the voices.
 
@@ -21,7 +21,7 @@
         playing host, the phase comes from the song position: frac (ppq / beats),
         so it lands on the beat after a jump or a loop. Otherwise (host stopped,
         no host, the Standalone) it free-runs at the given tempo.
-      - Bars follow the host's time signature (v1.11.0): a bar is numerator x 4 /
+      - Bars follow the host's time signature: a bar is numerator x 4 /
         denominator beats (3 in 3/4, 3.5 in 7/8), 4 in 4/4 or with no host. Note
         lengths (1/2 .. 1/16T) stay in beats whatever the signature. When the
         signature changed earlier in the song, the bars no longer line up with beat
@@ -67,7 +67,7 @@ public:
     static constexpr double minBeatsPerBar = 0.0625;
     static constexpr double maxBeatsPerBar = 64.0;
 
-    /** 4 bars, 2 bars and 1 bar: lengths that follow the time signature (v1.11.0). */
+    /** 4 bars, 2 bars and 1 bar: lengths that follow the time signature. */
     static constexpr bool isBarDivision (Division d) noexcept   { return d == Division::bars4 || d == Division::bars2 || d == Division::bar1; }
 
     struct Settings
@@ -84,8 +84,8 @@ public:
         bool   hostPlaying = false;   // a host transport is running: take the phase from ppq
         double ppq = 0.0;             // song position at the block's first sample, in beats
         double bpm = 120.0;           // tempo (host or internal)
-        double beatsPerBar = commonTimeBeatsPerBar;     // v1.11.0: the host's time signature, numerator x 4 / denominator
-        bool   hasBarStart = false;   // v1.11.0: the host reported where the current bar began
+        double beatsPerBar = commonTimeBeatsPerBar;     // the host's time signature, numerator x 4 / denominator
+        bool   hasBarStart = false;   // the host reported where the current bar began
         double barStartPpq = 0.0;     //          ... at this song position, in beats
     };
 

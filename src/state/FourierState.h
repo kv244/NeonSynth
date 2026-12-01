@@ -11,7 +11,7 @@
 #include "state/StateFormat.h"
 
 /**
-    CUSTOM's harmonics and the drawn cycle (v1.12.0): what the session saves, the HARMONICS view
+    CUSTOM's harmonics and the drawn cycle: what the session saves, the HARMONICS view
     and the SHAPE strip edit, and the wavetables the voices play.
 
     - The spectrum (32 levels and phases) and the drawing (256 points, or none) are read and

@@ -7,11 +7,11 @@
 #include <optional>
 #include "state/FactoryPresets.h"
 #include "state/FourierState.h"
-#include "dsp/Chop.h"   // ChopSettings::Depths (v1.13.0)
+#include "dsp/Chop.h"   // ChopSettings::Depths
 #include "state/StateFormat.h"
 
 /**
-    Presets (v1.11.0).
+    Presets.
 
     A .neonpreset file is the session's own XML, exactly what getStateInformation() writes (every
     parameter, the pattern, CHOP, the sample by reference or embedded), with two attributes on the
@@ -105,7 +105,7 @@ public:
     static PatternStep parseStep (juce::String token);
 
     /**
-        A factory preset's harmonics (v1.12.0): "k:level" or "k:level@phase", separated by spaces,
+        A factory preset's harmonics: "k:level" or "k:level@phase", separated by spaces,
         k 1..32, level 0..1, phase in radians 0..2 pi. Unlisted harmonics are 0. Empty if any
         token is malformed or out of range, or a harmonic is listed twice.
     */
@@ -113,7 +113,7 @@ public:
 
     static std::vector<PatternStep> parsePattern (const char* text);
 
-    /** A factory preset's CHOP depths (v1.13.0): 16 numbers 0..15 separated by spaces; empty otherwise. */
+    /** A factory preset's CHOP depths: 16 numbers 0..15 separated by spaces; empty otherwise. */
     static std::optional<ChopSettings::Depths> parseChopDepths (const char* text);
 
     //==========================================================================

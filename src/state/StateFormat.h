@@ -6,7 +6,7 @@
 #include <JuceHeader.h>
 
 /*
-    The saved state's names and version, in one place (v1.11.0): the processor writes and
+    The saved state's names and version, in one place: the processor writes and
     reads sessions with them, and the preset manager builds the factory presets with them, so
     a factory preset can never drift from what the processor reads.
 
@@ -48,12 +48,12 @@ namespace StateFormat
     inline const juce::Identifier onId       { "on" };
     inline const juce::Identifier noteId     { "note" };
     inline const juce::Identifier velocityId { "velocity" };
-    inline const juce::Identifier tieId      { "tie" };     // v1.11.0; written only when set, absent = off
-    inline const juce::Identifier slideId    { "slide" };   // v1.11.0; written only when set, absent = off
+    inline const juce::Identifier tieId      { "tie" };     // written only when set, absent = off
+    inline const juce::Identifier slideId    { "slide" };   // written only when set, absent = off
 
     inline const juce::Identifier chopId        { "Chop" };
     inline const juce::Identifier chopPatternId { "pattern" };
-    inline const juce::Identifier chopDepthsId  { "depths" };   // v1.13.0, only when a depth is not 0 or 15
+    inline const juce::Identifier chopDepthsId  { "depths" };   // only when a depth is not 0 or 15
 
     inline const juce::Identifier sampleId        { "Sample" };
     inline const juce::Identifier sampleDefaultId { "default" };

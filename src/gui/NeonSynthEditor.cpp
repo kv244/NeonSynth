@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Licensed under the GNU Affero General Public License v3; see LICENSE.
 
-// The editor's code (v1.11.1): construction, layout, painting, the timer and the mouse and file
+// The editor's code: construction, layout, painting, the timer and the mouse and file
 // handling, compiled once here instead of in every file that includes NeonSynthEditor.h. The
 // header keeps the class, its members and the one-line helpers.
 
@@ -23,7 +23,7 @@ NeonSynthEditor::NeonSynthEditor (NeonSynthProcessor& p)
       sampleView (p, p.getAPVTS()), shapeView (p, p.getAPVTS()), stepGrid (p)
 {
     addAndMakeVisible (content);
-    content.setLookAndFeel (&crtLook);   // every control inherits the CRT look (v1.10.0)
+    content.setLookAndFeel (&crtLook);   // every control inherits the CRT look
     content.setOpaque (true);            // the backdrop covers it, so nothing behind it is ever drawn
     content.onPaint = [this] (juce::Graphics& g)
     {
@@ -36,7 +36,7 @@ NeonSynthEditor::NeonSynthEditor (NeonSynthProcessor& p)
     filterValue  = apvts.getRawParameterValue ("filterEnabled");
     gainValue    = apvts.getRawParameterValue ("gain");
     widthValue   = apvts.getRawParameterValue ("width");
-    characterMixValue = apvts.getRawParameterValue ("characterMix");   // v1.13.0
+    characterMixValue = apvts.getRawParameterValue ("characterMix");
     seqTempoValue = apvts.getRawParameterValue ("seqTempo");
     seqSwingValue = apvts.getRawParameterValue ("seqSwing");
     seqGateValue  = apvts.getRawParameterValue ("seqGate");
@@ -58,13 +58,13 @@ NeonSynthEditor::NeonSynthEditor (NeonSynthProcessor& p)
     foldMixValue      = apvts.getRawParameterValue ("foldMix");
     filterResValue    = apvts.getRawParameterValue ("filterRes");
     filterModeValue   = apvts.getRawParameterValue ("filterMode");
-    voiceCountValue = apvts.getRawParameterValue ("voiceCount");   // v1.9.0; null in a build without it
-    naiveValue     = apvts.getRawParameterValue ("naive");       // v1.12.0: the SPECTRUM's aliasing marks
+    voiceCountValue = apvts.getRawParameterValue ("voiceCount");   // null in a build without it
+    naiveValue     = apvts.getRawParameterValue ("naive");       // the SPECTRUM's aliasing marks
     customValue    = apvts.getRawParameterValue ("custom");
     harmonicsValue = apvts.getRawParameterValue ("harmonics");
     waveformValue  = apvts.getRawParameterValue ("waveform");
     sourceValue    = apvts.getRawParameterValue ("source");
-    ringRatioValue = apvts.getRawParameterValue ("ringRatio");   // v1.13.0
+    ringRatioValue = apvts.getRawParameterValue ("ringRatio");
     ringHzValue    = apvts.getRawParameterValue ("ringHz");
     ringTrackValue = apvts.getRawParameterValue ("ringTrack");
     ringMixValue   = apvts.getRawParameterValue ("ringMix");
@@ -157,7 +157,7 @@ NeonSynthEditor::NeonSynthEditor (NeonSynthProcessor& p)
     grSprayKnob.setTooltip ("Spray: how far each grain may start from the cloud's position");
     grJitterKnob.setTooltip ("Pitch jitter: random detune of each grain, in cents");
 
-    // Waveform sculpting (v1.6.0): the knob row while Oscillator or Random plays.
+    // Waveform sculpting: the knob row while Oscillator or Random plays.
     const std::pair<juce::Slider*, const char*> shapeKnobs[] = {
         { &chopOvertoneKnob, "chopOvertone" }, { &chopCombKnob, "chopComb" }, { &noiseKnob, "noiseLevel" },
         { &foldDriveKnob, "foldDrive" }, { &foldMixKnob, "foldMix" } };
@@ -184,7 +184,7 @@ NeonSynthEditor::NeonSynthEditor (NeonSynthProcessor& p)
                          &grPosReadout, &grScanReadout, &grSizeReadout, &grDensityReadout, &grSprayReadout, &grJitterReadout })
         setUpReadout (*label, neon::cyan, juce::Justification::centred);
 
-    // v1.13.0: the ring modulator and FM, the knob row's RING tab (every source has it, D3).
+    // The ring modulator and FM, the knob row's RING tab (every source has it, D3).
     const std::pair<juce::Slider*, const char*> ringKnobs[] = {
         { &ringRatioKnob, "ringRatio" }, { &ringHzKnob, "ringHz" }, { &ringMixKnob, "ringMix" }, { &fmIndexKnob, "fmIndex" } };
     for (size_t i = 0; i < std::size (ringKnobs); ++i)
@@ -260,12 +260,12 @@ NeonSynthEditor::NeonSynthEditor (NeonSynthProcessor& p)
             sampleNameLabel.setAlpha (mode == StripMode::shape ? unusedAlpha : 1.0f);
             sampleView.setVisible (mode != StripMode::shape);
             shapeView.setVisible (mode == StripMode::shape);
-            // v1.12.0: CUSTOM, NAIVE and DRAW take the sample name's row while the strip shows the shape.
+            // CUSTOM, NAIVE and DRAW take the sample name's row while the strip shows the shape.
             sampleNameLabel.setVisible (mode != StripMode::shape);
             sampleStatusLabel.setVisible (mode != StripMode::shape);
             for (auto* b : { &customButton, &naiveButton, &drawButton })
                 b->setVisible (mode == StripMode::shape);
-            // v1.13.0: the first tab is named after what the strip shows; INDEX dims for Sample and Granular.
+            // The first tab is named after what the strip shows; INDEX dims for Sample and Granular.
             sourceTabButton.setButtonText (mode == StripMode::sample ? "SAMPLE" : mode == StripMode::granular ? "GRAINS" : "SHAPE");
             sourceTabButton.setTooltip (mode == StripMode::sample   ? "Show the sample's knobs (the markers on the waveform can be dragged too)"
                                       : mode == StripMode::granular ? "Show the grain knobs (POS on the waveform can be dragged too)"
@@ -290,7 +290,7 @@ NeonSynthEditor::NeonSynthEditor (NeonSynthProcessor& p)
 
     // ── Voices ───────────────────────────────────────────────────────────
     content.addAndMakeVisible (voiceLeds);
-    // Click light N for N voices (v1.9.0): one gesture, so a host records it as one edit.
+    // Click light N for N voices: one gesture, so a host records it as one edit.
     voiceLeds.onLightClicked = [this] (int count)
     {
         if (auto* param = apvts.getParameter ("voiceCount"))
@@ -305,7 +305,7 @@ NeonSynthEditor::NeonSynthEditor (NeonSynthProcessor& p)
     // ── Output: display, meter, gain, width ──────────────────────────────
     content.addChildComponent (oscilloscope);
     content.addChildComponent (spectrum);
-    content.addChildComponent (harmonicsView);   // v1.12.0
+    content.addChildComponent (harmonicsView);
     content.addAndMakeVisible (meter);
 
     for (auto* button : { &scopeButton, &spectrumButton, &harmonicsButton })
@@ -324,7 +324,7 @@ NeonSynthEditor::NeonSynthEditor (NeonSynthProcessor& p)
     harmonicsButton.setConnectedEdges (juce::Button::ConnectedOnLeft);
     scopeButton.onClick     = [this] { if (scopeButton.getToggleState())     setView (0); };
     spectrumButton.onClick  = [this] { if (spectrumButton.getToggleState())  setView (1); };
-    harmonicsButton.onClick = [this] { if (harmonicsButton.getToggleState()) setView (2); };   // v1.12.0
+    harmonicsButton.onClick = [this] { if (harmonicsButton.getToggleState()) setView (2); };
 
     // GAIN: a vertical fader beside the meter, like a mixer's channel strip. The attachment
     // makes a double-click return it to 0 dB; the wheel nudges it.
@@ -339,7 +339,7 @@ NeonSynthEditor::NeonSynthEditor (NeonSynthProcessor& p)
     widthAttachment = std::make_unique<SliderAttachment> (apvts, "width", widthSlider);
     setUpReadout (widthReadout, neon::cyan, juce::Justification::centredRight);
 
-    // v1.13.0: CHARACTER, a menu like the LFO's in OUTPUT's cyan, and its MIX, a bar like WIDTH's.
+    // CHARACTER, a menu like the LFO's in OUTPUT's cyan, and its MIX, a bar like WIDTH's.
     for (auto id : { juce::ComboBox::outlineColourId, juce::ComboBox::textColourId, juce::ComboBox::arrowColourId })
         characterCombo.setColour (id, neon::cyan);
     for (const auto* name : VolterraCharacters::names)
@@ -393,7 +393,7 @@ NeonSynthEditor::NeonSynthEditor (NeonSynthProcessor& p)
     seqRateAttachment = std::make_unique<ComboBoxAttachment> (apvts, "seqRate", seqRateCombo);
     seqModeAttachment = std::make_unique<ComboBoxAttachment> (apvts, "seqMode", seqModeCombo);
 
-    // v1.11.0: the pattern row (LENGTH, KEY, SCALE, TOOLS, ENTER, UNDO), one component; see PatternRow.h.
+    // The pattern row (LENGTH, KEY, SCALE, TOOLS, ENTER, UNDO), one component; see PatternRow.h.
     content.addAndMakeVisible (patternRow);
 
     content.addAndMakeVisible (stepGrid);
@@ -410,7 +410,7 @@ NeonSynthEditor::NeonSynthEditor (NeonSynthProcessor& p)
     seqGateSlider.setTooltip ("Gate: how long each note lasts, as a share of one step. Low values are short "
                               "and staccato; 100% holds each note until the next one starts (legato).");
 
-    // v1.13.0: hints for the last controls that had none (EditorTests now requires one on every
+    // Hints for the last controls that had none (EditorTests now requires one on every
     // parameter's control).
     waveformCombo.setTooltip ("Waveform: the oscillator's basic shape. Sine is a pure tone; square, triangle and "
                               "sawtooth add harmonics, the sawtooth the most");
@@ -433,7 +433,7 @@ NeonSynthEditor::NeonSynthEditor (NeonSynthProcessor& p)
     helpOverlay.onClose = [this] { helpButton.setToggleState (false, juce::dontSendNotification); };
     content.addAndMakeVisible (helpButton);
 
-    // SCANLINES (v1.10.0): a view setting saved with the session, like SCOPE / SPECTRUM.
+    // SCANLINES: a view setting saved with the session, like SCOPE / SPECTRUM.
     scanlinesButton.setClickingTogglesState (true);
     scanlinesButton.setTooltip ("The CRT's scanlines on or off");
     scanlinesButton.setColour (juce::TextButton::buttonColourId,   juce::Colours::transparentBlack);
@@ -444,7 +444,7 @@ NeonSynthEditor::NeonSynthEditor (NeonSynthProcessor& p)
     scanlinesButton.onClick = [this] { setScanlines (scanlinesButton.getToggleState()); };
     content.addAndMakeVisible (scanlinesButton);
 
-    // v1.11.0: the preset bar (PresetBar.h) and HOLD.
+    // The preset bar (PresetBar.h) and HOLD.
     content.addAndMakeVisible (presetBar);
     holdButton.setClickingTogglesState (true);
     holdButton.setColour (juce::TextButton::buttonColourId,   juce::Colours::transparentBlack);
@@ -474,10 +474,10 @@ NeonSynthEditor::NeonSynthEditor (NeonSynthProcessor& p)
     naiveAttachment  = std::make_unique<ButtonAttachment> (apvts, "naive", naiveButton);
     drawButton.onClick = [this] { setDrawMode (drawButton.getToggleState()); };
 
-    // v1.14.0: the pages (the middle row) and their tabs in the header; see Page.h.
+    // The pages (the middle row) and their tabs in the header; see Page.h.
     pages[0] = std::make_unique<PlayPage> (synthProcessor, apvts);
     pages[1] = std::make_unique<FeedbackPage> (synthProcessor, apvts);
-    pages[2] = std::make_unique<FxPage> (synthProcessor, apvts);   // v1.15.0
+    pages[2] = std::make_unique<FxPage> (synthProcessor, apvts);
     for (auto& page : pages)
     {
         content.addChildComponent (*page);
@@ -518,11 +518,11 @@ NeonSynthEditor::NeonSynthEditor (NeonSynthProcessor& p)
         { &voiceLeds, "voiceCount" }, { &helpButton, "helpButton" }, { &helpOverlay, "helpOverlay" },
         { &scanlinesButton, "scanlinesButton" }, { &scanlines, "scanlines" },
         { &presetBar, "presetBar" }, { &holdButton, "hold" },
-        { &ringRatioKnob, "ringRatio" }, { &ringHzKnob, "ringHz" }, { &ringTrackButton, "ringTrack" },   // v1.13.0
+        { &ringRatioKnob, "ringRatio" }, { &ringHzKnob, "ringHz" }, { &ringTrackButton, "ringTrack" },
         { &ringMixKnob, "ringMix" }, { &fmIndexKnob, "fmIndex" },
         { &sourceTabButton, "sourceTabButton" }, { &ringTabButton, "ringTabButton" } };
-    // (v1.11.0: the pattern row gives its six controls their IDs, seqLength ... seqUndo, itself;
-    // v1.14.0: each page its own controls', and the PageBar its tabs'.)
+    // (the pattern row gives its six controls their IDs, seqLength ... seqUndo, itself;
+    // Each page its own controls', and the PageBar its tabs'.)
     for (const auto& [component, id] : ids)
         component->setComponentID (id);
 
@@ -533,7 +533,7 @@ NeonSynthEditor::NeonSynthEditor (NeonSynthProcessor& p)
     setSourceTab ((int) apvts.state.getProperty (sourceTabPropertyId, 0));
     setScanlines ((bool) apvts.state.getProperty (neon::crt::scanlinesPropertyId, true));
 
-    setPage ((int) apvts.state.getProperty (pagePropertyId, 0));   // v1.14.0: shows the page and lays it out
+    setPage ((int) apvts.state.getProperty (pagePropertyId, 0));   // shows the page and lays it out
     layout();
 
     // 75% to 150%, fixed aspect ratio; opens at the largest of 75% and 100% that fits the screen.
@@ -568,8 +568,8 @@ bool NeonSynthEditor::keyPressed (const juce::KeyPress& key)
 {
     if (key == juce::KeyPress::escapeKey && helpOverlay.dismiss())
         return true;
-    if (patternRow.handleUndoKey (key)) return true;   // v1.11.0: Ctrl+Z, pattern undo
-    // v1.14.0: Ctrl+1, Ctrl+2 show PLAY, FEEDBACK; v1.15.0: Ctrl+3 FX (Ctrl+4 is kept for v1.16's GRAIN).
+    if (patternRow.handleUndoKey (key)) return true;   // Ctrl+Z, pattern undo
+    // Ctrl+1, Ctrl+2 show PLAY, FEEDBACK; Ctrl+3 FX (Ctrl+4 is kept for v1.16's GRAIN).
     if (key.getModifiers() == juce::ModifierKeys::commandModifier)
         for (int page = 0; page < numPages; ++page)
             if (key.getKeyCode() == '1' + page)
@@ -665,15 +665,15 @@ void NeonSynthEditor::layoutKnobRow()
 void NeonSynthEditor::layout()
 {
     // Header
-    // v1.14.0: the page tabs after SCANLINES; the preset box narrower (130 of 166) and everything moved left:
+    // The page tabs after SCANLINES; the preset box narrower (130 of 166) and everything moved left:
     // [<] box [>] [SAVE] [HOLD] [SCANLINES] [PLAY] [FEEDBACK] "16 V" and the lights, then [?].
-    presetBar.setBounds (228, 26, 272, 32);          // v1.11.0
-    // v1.15.0: narrower, so the FX tab fits in the same span (the mock-up Julian approved on 30 Nov 2026).
-    holdButton.setBounds (504, 26, 52, 32);          // v1.11.0
+    presetBar.setBounds (228, 26, 272, 32);
+    // Narrower, so the FX tab fits in the same span (the mock-up Julian approved on 30 Nov 2026).
+    holdButton.setBounds (504, 26, 52, 32);
     scanlinesButton.setBounds (560, 26, 84, 32);
     pageBar.setBounds (648, 26, pageBar.getTotalWidth(), 32);   // PLAY 50, FEEDBACK 78, FX 42: 648 to 826
     voiceCountReadout.setBounds (828, 33, 30, 18);   // "16 V" or "MONO"
-    voiceLeds.setBounds (860, 31, 368, 22);          // v1.13.0: 23 px a light, room for "C#4"
+    voiceLeds.setBounds (860, 31, 368, 22);          // 23 px a light, room for "C#4"
     helpButton.setBounds (1230, 26, 34, 32);
 
     // SOURCE panel (16, 82, 400 x 548)
@@ -686,23 +686,23 @@ void NeonSynthEditor::layout()
     sampleStatusLabel.setBounds (294, 194, 106, 18);
     sampleView.setBounds (32, 218, 368, 290);
     shapeView.setBounds (32, 218, 368, 290);
-    customButton.setBounds (32, 192, 84, 22);   // v1.12.0: in the sample name's row, which the shape strip doesn't use
+    customButton.setBounds (32, 192, 84, 22);   // in the sample name's row, which the shape strip doesn't use
     naiveButton.setBounds (122, 192, 76, 22);
     drawButton.setBounds (204, 192, 68, 22);
-    sourceTabButton.setBounds (284, 89, 64, 22);   // v1.13.0: in the title row, as AMP / FILTER sit in the envelope's
+    sourceTabButton.setBounds (284, 89, 64, 22);   // in the title row, as AMP / FILTER sit in the envelope's
     ringTabButton.setBounds (348, 89, 52, 22);
     layoutKnobRow();
 
     // Middle: view (428, 82, 524 x 262); under it (and under OUTPUT) the page (Page::area)
     scopeButton.setBounds (444, 92, 92, 28);
     spectrumButton.setBounds (536, 92, 110, 28);
-    harmonicsButton.setBounds (646, 92, 120, 28);   // v1.12.0
+    harmonicsButton.setBounds (646, 92, 120, 28);
     oscilloscope.setBounds (444, 128, 492, 204);
     spectrum.setBounds (444, 128, 492, 204);
     harmonicsView.setBounds (444, 128, 492, 204);
 
     // OUTPUT panel (the top of the right-hand column): WIDTH across the top, CHARACTER and its
-    // MIX under it (v1.13.0), then a channel strip: the GAIN fader (dB marks to its left,
+    // MIX under it, then a channel strip: the GAIN fader (dB marks to its left,
     // readout under it) beside the L / R meter, shortened in v1.13.0 to make room.
     widthSlider.setBounds (1030, 126, 150, 28);
     widthReadout.setBounds (1184, 132, 64, 16);
@@ -724,7 +724,7 @@ void NeonSynthEditor::layout()
     seqSwingReadout.setBounds (988, 656, 48, 20);
     seqGateSlider.setBounds (1100, 652, 92, 28);
     seqGateReadout.setBounds (1196, 656, 52, 20);
-    // The pattern row (v1.11.0), then the grid, 30 px shorter than before.
+    // The pattern row, then the grid, 30 px shorter than before.
     patternRow.setBounds (150, 690, 604, 24);   // LENGTH 150, KEY 262, SCALE 326, TOOLS 502, ENTER 594, UNDO 682
     stepGrid.setBounds (32, 722, 1216, 112);
 
@@ -762,7 +762,7 @@ void NeonSynthEditor::paintContent (juce::Graphics& g)
                                Panel { outputPanel,            neon::cyan,    30 },   // output
                                Panel { { 16, 642, 1248, 204 }, neon::amber,   46 } }) // sequencer: its control row
             frame::drawSection (g, p.area.toFloat(), p.colour, (float) p.header);
-        pages[(size_t) shownPage]->paintPanels (g);   // v1.14.0: the middle row's panels
+        pages[(size_t) shownPage]->paintPanels (g);   // the middle row's panels
         frame::drawHeaderRule (g, { 16.0f, 14.0f, 1248.0f, 56.0f });   // the header band (16, 14, 1248 x 56) has no box
     }
 
@@ -779,7 +779,7 @@ void NeonSynthEditor::paintContent (juce::Graphics& g)
     };
 
     // SOURCE: the title, what the strip below shows, and the names of the knobs under it
-    // (v1.13.0: the SHAPE / RING tabs took the title row's hint; the first tab names the strip.)
+    // (the SHAPE / RING tabs took the title row's hint; the first tab names the strip.)
     title ("SOURCE", neon::cyan, 32, 92, 118);
     const auto row = knobRow();
     for (size_t i = 0; i < row.size(); ++i)
@@ -817,7 +817,7 @@ void NeonSynthEditor::paintContent (juce::Graphics& g)
     label ("SWING", neon::amber, 830, 656, 52, 20);
     label ("GATE",  neon::amber, 1056, 656, 42, 20);
 
-    pages[(size_t) shownPage]->paintLabels (g);   // v1.14.0
+    pages[(size_t) shownPage]->paintLabels (g);
 }
 
 juce::String NeonSynthEditor::fitSampleName (const juce::String& name, const juce::String& details) const
@@ -907,7 +907,7 @@ void NeonSynthEditor::setView (int view)
     view = juce::jlimit (0, 2, view);
     oscilloscope.setVisible (view == 0);
     spectrum.setVisible (view == 1);
-    harmonicsView.setVisible (view == 2);   // v1.12.0
+    harmonicsView.setVisible (view == 2);
     scopeButton.setToggleState (view == 0, juce::dontSendNotification);
     spectrumButton.setToggleState (view == 1, juce::dontSendNotification);
     harmonicsButton.setToggleState (view == 2, juce::dontSendNotification);
@@ -1000,7 +1000,7 @@ void NeonSynthEditor::updateReadouts()
     set (seqSwingReadout, juce::String (juce::roundToInt (seqSwingValue->load() * 100.0f)) + "%");
     set (seqGateReadout,  juce::String (juce::roundToInt (seqGateValue->load() * 100.0f)) + "%");
 
-    set (voiceCountReadout, voiceCount() == 1 ? juce::String ("MONO") : juce::String (voiceCount()) + " V");   // v1.13.0: shorter, for the note names
+    set (voiceCountReadout, voiceCount() == 1 ? juce::String ("MONO") : juce::String (voiceCount()) + " V");   // Shorter, for the note names
 
     const auto percent = [] (float v) { return juce::String (juce::roundToInt (v * 100.0f)) + "%"; };
     set (smpRootReadout,      juce::MidiMessage::getMidiNoteName (juce::roundToInt (smpRootValue->load()), true, true, 4));
@@ -1023,7 +1023,7 @@ void NeonSynthEditor::updateReadouts()
     set (foldDriveReadout,    juce::String (foldDriveValue->load(), 1));
     set (foldMixReadout,      juce::String (juce::roundToInt (foldMixValue->load())) + "%");
 
-    set (ringRatioReadout, juce::String (ringRatioValue->load(), 2) + "x");   // v1.13.0
+    set (ringRatioReadout, juce::String (ringRatioValue->load(), 2) + "x");
     set (ringHzReadout,    neon::formatHz (ringHzValue->load()));
     set (ringTrackReadout, ringTrackValue->load() >= 0.5f ? "on" : "off");
     set (ringMixReadout,   juce::String (juce::roundToInt (ringMixValue->load())) + "%");
@@ -1070,18 +1070,18 @@ void NeonSynthEditor::timerCallback()
     {
         spectrum.update (history, sampleRate, cutoffValue->load(), filterValue->load() >= 0.5f,
                          juce::roundToInt (filterModeValue->load()), filterResValue->load() * 0.01f);
-        spectrum.setAliasSource (aliasSourceNow (lowestHz));   // v1.12.0
-        spectrum.setCarrierHz (carrierHzNow (lowestHz));      // v1.13.0
+        spectrum.setAliasSource (aliasSourceNow (lowestHz));
+        spectrum.setCarrierHz (carrierHzNow (lowestHz));
     }
 
     voiceLeds.update (voices);
     voiceLeds.setLimit (voiceCount());
 
-    pages[(size_t) shownPage]->refresh();   // v1.14.0: the page shown (PLAY: the envelopes, the LFO, the wheels, the cutoff band)
+    pages[(size_t) shownPage]->refresh();   // the page shown (PLAY: the envelopes, the LFO, the wheels, the cutoff band)
     stepGrid.refresh();   // pattern + playhead
     sampleView.refresh(); // sample, markers, playheads
     shapeView.refresh();  // the sculpted cycle, CHOP's steps
-    harmonicsView.refresh();   // v1.12.0
+    harmonicsView.refresh();
     updateReadouts();
     synthProcessor.freeReplacedSamples();   // a sample replaced while notes played it, once they have ended
     patternRow.forgetHistoryIfStateLoaded();
@@ -1101,7 +1101,7 @@ SpectrumView::AliasSource NeonSynthEditor::aliasSourceNow (float lowestHz) const
     SpectrumView::AliasSource a;
     const bool oscillatorPlays = lowestHz > 0.0f && juce::roundToInt (sourceValue->load()) == (int) NeonSynthVoice::Source::oscillator;
     a.shown = naiveValue->load() >= 0.5f && oscillatorPlays;
-    a.ringShown = ringMixValue->load() > 0.0f && oscillatorPlays;   // v1.13.0
+    a.ringShown = ringMixValue->load() > 0.0f && oscillatorPlays;
     if (! a.shown && ! a.ringShown)
         return a;   // nothing else matters: comparing equal, it costs no recomputation
     a.naive = naiveValue->load() >= 0.5f;
@@ -1119,7 +1119,7 @@ SpectrumView::AliasSource NeonSynthEditor::aliasSourceNow (float lowestHz) const
     return a;
 }
 
-// The processor's editor is made here (v1.11.1), so NeonSynthProcessor.cpp needs no GUI header.
+// The processor's editor is made here, so NeonSynthProcessor.cpp needs no GUI header.
 juce::AudioProcessorEditor* NeonSynthProcessor::createEditor()
 {
     return new NeonSynthEditor (*this);

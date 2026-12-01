@@ -7,11 +7,11 @@
 #include "plugin/NeonSynthProcessor.h"
 #include "gui/NeonStyle.h"
 #include "gui/AdsrView.h"
-#include "gui/PitchEnvView.h"   // v1.15.0
+#include "gui/PitchEnvView.h"
 #include "gui/LfoView.h"
 
 /**
-    The PLAY page (v1.14.0): the ENVELOPE, FILTER and MODULATION panels, as they were in the
+    The PLAY page: the ENVELOPE, FILTER and MODULATION panels, as they were in the
     editor until v1.13 (same places, same pixels), moved here from NeonSynthEditor.
 
     ENVELOPE (428, 356, 330 x 274): the shape and four knobs, AMP / FILTER tabs; the filter
@@ -50,7 +50,7 @@ private:
     using ButtonAttachment   = juce::AudioProcessorValueTreeState::ButtonAttachment;
     using ComboBoxAttachment = juce::AudioProcessorValueTreeState::ComboBoxAttachment;
 
-    static inline const juce::Identifier envTabPropertyId { "envelopeTab" };   // 0 = AMP, 1 = FILTER, 2 = PITCH (v1.15.0)
+    static inline const juce::Identifier envTabPropertyId { "envelopeTab" };   // 0 = AMP, 1 = FILTER, 2 = PITCH
 
     // Top of the filter panel's two knob rows; each knob's label sits 42 px below its top, the readout 56 px.
     static constexpr int filterKnobRow1 = 474, filterKnobRow2 = 550;
@@ -119,7 +119,7 @@ private:
     juce::Slider     filterAttackKnob, filterDecayKnob, filterSustainKnob, filterReleaseKnob;
     juce::Label      filterAttackReadout, filterDecayReadout, filterSustainReadout, filterReleaseReadout;
     std::array<std::unique_ptr<SliderAttachment>, 4> filterEnvKnobAttachments;
-    // v1.15.0: the pitch envelope, on the PITCH tab.
+    // The pitch envelope, on the PITCH tab.
     PitchEnvView     pitchEnvView;
     juce::Slider     pitchAmountKnob, pitchDecayKnob;
     juce::Label      pitchAmountReadout, pitchDecayReadout;
@@ -144,7 +144,7 @@ private:
     std::array<std::unique_ptr<SliderAttachment>, 4> filterKnobAttachments;
     CutoffBand cutoffBand;   // as last drawn under the cutoff slider
 
-    // Modulation (v1.9.0)
+    // Modulation
     LfoView          lfoView;
     ControllerBar    bendBar { true }, wheelBar { false };
     juce::ComboBox   lfoShapeCombo, lfoDivisionCombo;
@@ -155,7 +155,7 @@ private:
     std::unique_ptr<ButtonAttachment>   lfoSyncAttachment;
     std::unique_ptr<SliderAttachment>   lfoRateAttachment;
     std::array<std::unique_ptr<SliderAttachment>, 5> modKnobAttachments;
-    // v1.11.0: glide and legato
+    // Glide and legato
     juce::Slider     glideKnob;
     juce::Label      glideReadout;
     juce::TextButton legatoButton { "LEGATO" };

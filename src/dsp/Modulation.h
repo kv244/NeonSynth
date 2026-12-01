@@ -12,7 +12,7 @@
 #include "dsp/Lfo.h"
 
 /**
-    What the voices read from the modulation each block (v1.9.0). Both buffers
+    What the voices read from the modulation each block. Both buffers
     are indexed by the sample's position in the processor's block (the same
     index as the startSample the synth passes to renderNextBlock()).
 
@@ -28,7 +28,7 @@ struct ModulationBlock
 };
 
 /**
-    All the synth's modulation (v1.9.0), shared by every voice: the LFO, MIDI
+    All the synth's modulation, shared by every voice: the LFO, MIDI
     pitch bend, and the mod wheel's vibrato. The processor owns one.
 
     How it behaves:
