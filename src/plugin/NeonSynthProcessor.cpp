@@ -50,10 +50,10 @@ void NeonSynthProcessor::reset()
     // Repeating a render from here gives the same grains (hosts call this before offline renders).
     for (auto* v : voices)
         v->resetSeeds();
-    synth.forgetLastKeyboardNote();   // v1.11.0: nor does the first note glide from before the reset
+    synth.forgetLastKeyboardNote();   // nor does the first note glide from before the reset
     modulation.reset();   // LFO phase 0, bend and wheel centred
-    character.reset();    // v1.13.0: CHARACTER's memory and filters start from silence
-    chorus.reset();       // v1.15.0: the effects' delay lines are cleared (decision D8)
+    character.reset();    // CHARACTER's memory and filters start from silence
+    chorus.reset();       // the effects' delay lines are cleared (decision D8)
     echo.reset();
 }
 
@@ -77,7 +77,7 @@ void NeonSynthProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
     character.prepare (sampleRate);
     updateLatency();
 
-    chorus.prepare (sampleRate);   // v1.15.0: every delay line is allocated here, never while playing
+    chorus.prepare (sampleRate);   // every delay line is allocated here, never while playing
     echo.prepare (sampleRate);
     effectsScratch.setSize (2, effectsScratchSamples);
 
@@ -123,18 +123,18 @@ void NeonSynthProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::M
                               parameters.grDensity->get(), parameters.grSpray->get(), parameters.grJitter->get() };
     params.chop = { chopDepths.load (std::memory_order_relaxed), parameters.chopComb->get(), parameters.chopOvertone->get() * 0.01f };
     params.sculpt = { parameters.noiseLevel->get() * 0.01f, parameters.foldDrive->get(), parameters.foldMix->get() * 0.01f };
-    params.glideSeconds = parameters.glide->get() * 0.001f;   // v1.11.0 (region B): GLIDE, ms to seconds
+    params.glideSeconds = parameters.glide->get() * 0.001f;   // GLIDE, ms to seconds
     params.naive      = parameters.naive->get();               // v1.12.0 "Fourier"
     params.custom     = parameters.custom->get();
     params.harmonics  = parameters.harmonics->get();
     params.wavetables = &fourier.acquireForAudio();            // lock-free; the newest finished tables
-    params.ringFm = { parameters.ringRatio->get(), parameters.ringHz->get(), parameters.ringTrack->get(),   // v1.13.0
+    params.ringFm = { parameters.ringRatio->get(), parameters.ringHz->get(), parameters.ringTrack->get(),
                       parameters.ringMix->get() * 0.01f, parameters.fmIndex->get() };
-    params.feedback = { parameters.fbPitch->get() * 0.01f, parameters.fbFold->get() * 0.01f,     // v1.14.0: % to -1..1
+    params.feedback = { parameters.fbPitch->get() * 0.01f, parameters.fbFold->get() * 0.01f,     // % to -1..1
                         parameters.fbDelay->get() * 0.01f, parameters.fbTune->get() };
-    params.pitchEnv = { parameters.pitchEnvAmount->get(), parameters.pitchEnvDecay->get() * 0.001f };   // v1.15.0: ms to seconds
+    params.pitchEnv = { parameters.pitchEnvAmount->get(), parameters.pitchEnvDecay->get() * 0.001f };   // ms to seconds
 
-    // Modulation (v1.9.0): the LFO, pitch bend and the mod wheel, worked out once for all voices.
+    // Modulation: the LFO, pitch bend and the mod wheel, worked out once for all voices.
     // Bend and wheel are read from the incoming MIDI, with their sample positions, so they reach
     // every voice (keyboard and sequencer notes alike) on the right sample.
     Modulation::Settings modSettings;
@@ -147,7 +147,7 @@ void NeonSynthProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::M
     modSettings.vibratoCents       = parameters.vibrato->get();
     modulation.setSettings (modSettings);
     synth.setVoiceLimit (parameters.voiceCount->get());   // new notes use only the first N voices
-    synth.setMonoLegato (parameters.legato->get() && parameters.voiceCount->get() == 1);   // v1.11.0 (region B): LEGATO is MONO only
+    synth.setMonoLegato (parameters.legato->get() && parameters.voiceCount->get() == 1);   // LEGATO is MONO only
     modulation.handleMidi (midiMessages, numSamples);
     const auto transport = lfoTransport();
     const auto modulationBlock = modulation.render (numSamples, transport);
@@ -168,7 +168,7 @@ void NeonSynthProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::M
     const auto& playMidi = router.buildPlayMidi (midiMessages, numSamples, routerControls(), getPlayHead());
     synth.renderNextBlock (buffer, playMidi, 0, numSamples);
 
-    // v1.13.0: CHARACTER, on the summed voices. At MIX 0 it is not run at all, so the output is
+    // CHARACTER, on the summed voices. At MIX 0 it is not run at all, so the output is
     // v1.12's, sample for sample, with no latency.
     character.setCharacter (parameters.characterType->getIndex());
     character.setMix (parameters.characterMix->get() * 0.01f);
@@ -177,7 +177,7 @@ void NeonSynthProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::M
 
     modulation.applyAmplitude (buffer, numSamples);   // the LFO's tremolo, on the summed voices
 
-    // v1.15.0: the effects, GAIN and the soft clipper. With every MIX at 0 this is v1.14's GAIN
+    // The effects, GAIN and the soft clipper. With every MIX at 0 this is v1.14's GAIN
     // and clipper, sample for sample.
     updateEffects (transport.bpm);
     outputGain.setTargetValue (juce::Decibels::decibelsToGain (parameters.gain->get()));
@@ -324,7 +324,7 @@ void NeonSynthProcessor::setSequencerStep (int index, const StepSequencer::Step&
 
 void NeonSynthProcessor::setSequencerPattern (const StepSequencer::Pattern& pattern)
 {
-    // v1.11.0: the pattern tools, undo and ENTER change several steps at once; the host is told
+    // The pattern tools, undo and ENTER change several steps at once; the host is told
     // once, not once per step. Message thread, like setSequencerStep().
     bool changed = false;
     for (int i = 0; i < StepSequencer::numSteps; ++i)
@@ -353,7 +353,7 @@ Lfo::Transport NeonSynthProcessor::lfoTransport() const
             if (const auto bpm = position->getBpm(); bpm.hasValue())
                 transport.bpm = *bpm;
 
-            // v1.11.0: the bar divisions follow the host's time signature (4/4 gives 4 beats,
+            // The bar divisions follow the host's time signature (4/4 gives 4 beats,
             // exactly as before); Lfo::render() falls back to 4/4 for a signature that makes no sense.
             if (const auto signature = position->getTimeSignature(); signature.hasValue() && signature->numerator > 0 && signature->denominator > 0)
                 transport.beatsPerBar = 4.0 * (double) signature->numerator / (double) signature->denominator;

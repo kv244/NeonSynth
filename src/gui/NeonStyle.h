@@ -25,10 +25,10 @@ namespace neon
     inline const juce::Colour cyan    { 0xff19e6ff };
     inline const juce::Colour magenta { 0xffff4fd8 };
     inline const juce::Colour amber   { 0xffffb319 };
-    inline const juce::Colour green   { 0xff5cff6a };   // modulation: the LFO, pitch bend and the mod wheel (v1.9.0)
+    inline const juce::Colour green   { 0xff5cff6a };   // modulation: the LFO, pitch bend and the mod wheel
     inline const juce::Colour red     { 0xffff3355 };
-    inline const juce::Colour hot     { 0xffff6848 };   // v1.14.0: the FEEDBACK page, a hot red-orange (255, 104, 72)
-    inline const juce::Colour violet  { 0xff9c6cff };   // v1.15.0: the FX page (156, 108, 255)
+    inline const juce::Colour hot     { 0xffff6848 };   // the FEEDBACK page, a hot red-orange (255, 104, 72)
+    inline const juce::Colour violet  { 0xff9c6cff };   // the FX page (156, 108, 255)
     inline const juce::Colour panel   { 0xff0b0e17 };   // the dark inset behind a view
 
     inline const juce::Colour background  { 0xff0a0c13 };   // the window
@@ -37,13 +37,13 @@ namespace neon
     inline const juce::Colour text        { 0xffe6ebf5 };
     inline const juce::Colour muted       { 0xffa3adc2 };
 
-    /** The small-text font (v1.10.0: IBM Plex Mono, embedded; SemiBold for "bold"). */
+    /** The small-text font (IBM Plex Mono, embedded; SemiBold for "bold"). */
     inline juce::Font font (float height, bool bold = false)
     {
         return crt::labelFont (height, bold);
     }
 
-    /** The glass behind a display (v1.10.0): darker than the tube around it, so a view reads as
+    /** The glass behind a display: darker than the tube around it, so a view reads as
         a screen set into the panel. */
     inline const juce::Colour displayInset { 0xff020906 };
 
@@ -129,7 +129,7 @@ namespace neon
 
     //==========================================================================
     /**
-        The phosphor's afterglow (v1.10.0) for the scope and the spectrum: the last few traces,
+        The phosphor's afterglow for the scope and the spectrum: the last few traces,
         each fading out over crt::afterglowSeconds after it left the screen. Kept as paths, not
         as an image, so it costs one thin stroke per remembered trace and stays sharp at every
         zoom. Once the last one has faded, advance() says so and the view can stop repainting.

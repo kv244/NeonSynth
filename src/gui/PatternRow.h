@@ -11,7 +11,7 @@
 /**
     @file PatternRow.h
 
-    v1.11.0: the sequencer's pattern row, one self-contained component above the step grid:
+    The sequencer's pattern row, one self-contained component above the step grid:
     LENGTH, KEY and SCALE (parameters), TOOLS (a menu of pattern tools), ENTER (step entry from
     the keyboard) and UNDO. It is one component, not loose controls in the editor, so a later
     page layout can move it whole (the "Three schools" rule). The row itself has no component
@@ -52,7 +52,7 @@ public:
     /** Takes a snapshot of the pattern as it is now, before a change. */
     void rememberPattern();
 
-    /** v1.13.0: the user chose a scale or key: the 16 steps' notes become the scale, ascending
+    /** The user chose a scale or key: the 16 steps' notes become the scale, ascending
         from the key's root in octave 3 (PatternTools::fillWithScale; one undo level). */
     void fillPatternWithScale();
 
@@ -86,7 +86,7 @@ private:
 
 public:
     /** The editor's timer: a session or preset was loaded since the last call, so the undo
-        history belongs to another sound; it starts afresh (v1.11.0). */
+        history belongs to another sound; it starts afresh. */
     void forgetHistoryIfStateLoaded();
 
 private:
@@ -101,11 +101,11 @@ private:
     StepGrid& grid;
 
     /**
-        A menu that knows when the user picked from it (v1.13.0). A host's automation, a
+        A menu that knows when the user picked from it. A host's automation, a
         session or a preset changes the parameter, and through the attachment the menu, the
         same way; only a pick from the menu's own popup counts as the user's.
 
-        v1.15.0: the pick is taken in the popup's own callback, which shows the same list as
+        The pick is taken in the popup's own callback, which shows the same list as
         juce::ComboBox's (the look-and-feel's options, the current item ticked), sets the item
         with a synchronous notification, so the parameter has the new value, and then calls
         onUserPick. v1.13.0 set a flag when the popup opened and took the next onChange as the

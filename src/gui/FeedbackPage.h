@@ -8,7 +8,7 @@
 #include "plugin/NeonSynthProcessor.h"
 
 /**
-    The FEEDBACK page (v1.14.0): one panel over the whole middle row, in its own colour
+    The FEEDBACK page: one panel over the whole middle row, in its own colour
     (neon::hot), titled "> FEEDBACK", laid out as in the mock-up Julian approved on 29 Nov 2026:
     the live picture of the voice's loop (LoopView) on the left, and the four knobs in a 2 x 2
     grid on the right: -> PITCH, -> FOLD (top), -> DELAY, TUNE (bottom), each with its name and

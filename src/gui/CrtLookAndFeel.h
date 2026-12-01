@@ -7,7 +7,7 @@
 #include "gui/CrtTheme.h"
 
 /*
-    The CRT look for every stock JUCE control in the editor (v1.10.0).
+    The CRT look for every stock JUCE control in the editor.
 
     Each control keeps the colour IDs the editor gives it (its panel's hue), so this
     class decides only HOW a control is drawn, never which colour it is: a knob drawn

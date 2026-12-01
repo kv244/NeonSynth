@@ -9,7 +9,7 @@
 #include "sequencer/StepSequencer.h"
 
 /**
-    v1.11.0: juce::Synthesiser with NeonSynth's two ways of moving a sounding note to a new
+    juce::Synthesiser with NeonSynth's two ways of moving a sounding note to a new
     pitch instead of starting a new one. All its voices must be NeonSynthVoices.
 
     LEGATO (keyboard, with the voice limit at 1, MONO). The synth keeps a stack of the

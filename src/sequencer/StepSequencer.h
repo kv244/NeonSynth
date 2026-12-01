@@ -75,7 +75,7 @@
     rounding). Ties and slides are separate: their notes are held until the
     next step fires, whatever the gate.
 
-    Tie and slide (v1.11.0; the contract between the sequencer and the voices)
+    Tie and slide (the contract between the sequencer and the voices)
     ------------------------------------------------------------------------
     Each step carries two more flags, stored in the same atomic word as the rest. A tied step
     keeps its note sounding into the next step: the next step sends no note-on of its own and
@@ -110,7 +110,7 @@
     edit steps (setStep) while the audio thread reads them (getStep). The
     current playhead position is published the same way for the editor.
 
-    The contract, member by member (v1.11.1):
+    The contract, member by member:
       - prepare(), process(), releaseAll(): the audio thread only (prepare()
         from prepareToPlay(), which a host never runs at the same time as
         processBlock()). They share the note-off queue and the timing state,
@@ -156,8 +156,8 @@ public:
         bool on       = false;   ///< whether the step plays
         int  note     = 60;      ///< MIDI note number, 0..127 (kept while the step is off)
         int  velocity = 100;     ///< MIDI velocity, 1..127
-        bool tie      = false;   ///< v1.11.0: held into the next step, which does not retrigger
-        bool slide    = false;   ///< v1.11.0: overlaps the next step, so the voice glides to its note
+        bool tie      = false;   ///< Held into the next step, which does not retrigger
+        bool slide    = false;   ///< Overlaps the next step, so the voice glides to its note
 
         bool operator== (const Step& other) const noexcept
         {
@@ -199,7 +199,7 @@ public:
         float gate      = defaultGate;    ///< 0.05..1: note length as a fraction of one nominal step (see "Gate and swing")
         int   transpose = 0;       ///< semitones added to every step's note
         bool  triggersEnabled = true;  ///< false = keep time but start no new notes (Transpose mode, no key held)
-        int   length    = numSteps;  ///< v1.11.0: 1..16, the pattern repeats after this many steps (16 = as before)
+        int   length    = numSteps;  ///< 1..16, the pattern repeats after this many steps (16 = as before)
     };
 
     //==========================================================================
@@ -236,7 +236,7 @@ public:
                  : Step {};
     }
 
-    /** v1.11.0: all 16 steps at once, as the pattern tools and undo work on them. */
+    /** All 16 steps at once, as the pattern tools and undo work on them. */
     using Pattern = std::array<Step, numSteps>;
 
     /** Index of the step that most recently started, or -1 while stopped. For the GUI playhead. */
@@ -260,12 +260,12 @@ public:
     void releaseAll (juce::MidiBuffer& midi, int offset) noexcept;
 
     //==========================================================================
-    /** v1.11.0: the scale lock (the Sequencer Scale parameter, same order; final once shipped). */
+    /** The scale lock (the Sequencer Scale parameter, same order; final once shipped). */
     enum class Scale { off, major, dorian, phrygian, lydian, mixolydian, naturalMinor, locrian,
                        harmonicMinor, majorPentatonic, minorPentatonic, blues, wholeTone };
 
     static constexpr int numScales = 13;
-    static constexpr int fillRootNote = 48;   ///< v1.13.0: C3, where filling the pattern with a scale starts
+    static constexpr int fillRootNote = 48;   ///< C3, where filling the pattern with a scale starts
 
     /** The scale's notes as a 12-bit mask, bit i = i semitones above the key. Off = every note. */
     static int scaleMask (Scale scale) noexcept;
@@ -320,20 +320,20 @@ private:
     {
         int  note = 0;
         int  samplesLeft = 0;
-        bool held = false;   ///< v1.11.0: tied or sliding, held until the next step fires (samplesLeft unused)
+        bool held = false;   ///< Tied or sliding, held until the next step fires (samplesLeft unused)
     };
 
-    /** v1.11.0: what the last step that fired hands to the next one. */
+    /** What the last step that fired hands to the next one. */
     enum class Carry { none, tie, slide };
 
 
-    /** v1.11.0: the note just started is tied or sliding, so it is held until the next step. */
+    /** The note just started is tied or sliding, so it is held until the next step. */
     void holdNewest (const Step& step) noexcept;
 
     /** Index of the held note `carryNote` in the pending queue, or -1 (released meanwhile). */
     int findCarried() const noexcept;
 
-    /** v1.11.0: a step fires while the step before tied or slid into it. Returns true when it
+    /** A step fires while the step before tied or slid into it. Returns true when it
         is dealt with; false to play it as an ordinary step (the held note has gone already). */
     bool continueCarry (juce::MidiBuffer& midi, const Step& step, int note, bool triggersEnabled,
                         int offset, int gateSamples) noexcept
@@ -415,7 +415,7 @@ private:
     static constexpr size_t maxPendingNotes = 32;   ///< note-offs waiting at once; a 33rd ends the oldest early
     std::array<PendingNoteOff, maxPendingNotes> pending {};
     int    numPending   = 0;
-    Carry  carry        = Carry::none;   ///< v1.11.0: a tie or slide from the last step that fired
+    Carry  carry        = Carry::none;   ///< A tie or slide from the last step that fired
     int    carryNote    = 0;             ///< ...and the note it holds
     double sampleRate   = placeholderSampleRate;
     double expectedBeat = 0.0;
@@ -428,7 +428,7 @@ private:
 
 //==============================================================================
 /**
-    v1.11.0: the pattern tools behind the TOOLS menu, as pure functions on a pattern (message
+    The pattern tools behind the TOOLS menu, as pure functions on a pattern (message
     thread; nothing here touches the audio thread). Each acts on the first `length` steps, the
     ones that play: LENGTH shortens a pattern within its 16 steps, and the steps beyond it are
     kept as they are for when the pattern is made longer again.
@@ -446,7 +446,7 @@ namespace PatternTools
 
     inline int clampLength (int length) noexcept   { return juce::jlimit (1, StepSequencer::numSteps, length); }
 
-    /** v1.13.0: the 16 steps filled with the scale, ascending from the key's root in octave 3
+    /** The 16 steps filled with the scale, ascending from the key's root in octave 3
         (C3 = MIDI 48) and on up through the octaves as needed: C major is C3 D3 E3 .. B3 C4 .. D5,
         a pentatonic reaches C6. Only the notes change; each step keeps on/off, velocity, tie and
         slide. With the scale off, the pattern unchanged. */
@@ -558,7 +558,7 @@ namespace PatternTools
 
 //==============================================================================
 /**
-    v1.11.0: pattern undo, 32 levels of whole-pattern snapshots (message thread only).
+    Pattern undo, 32 levels of whole-pattern snapshots (message thread only).
 
     remember() takes the pattern as it is just BEFORE a change; undo() hands back the newest
     snapshot that differs from the pattern now. A snapshot equal to the one before it is not
@@ -612,7 +612,7 @@ private:
 
 //==============================================================================
 /**
-    v1.11.0: ENTER, step entry from the keyboard (message thread only; the editor's pattern row
+    ENTER, step entry from the keyboard (message thread only; the editor's pattern row
     drives it with the notes NeonSynthProcessor::popEnteredNote() hands over).
 
     arm(), then start (step) when a step is clicked; until then played notes are ignored. Each

@@ -19,11 +19,11 @@
 #include "gui/SampleView.h"
 #include "gui/ShapeView.h"
 #include "gui/HarmonicsView.h"
-#include "gui/PresetBar.h"   // v1.11.0
-#include "gui/PageBar.h"     // v1.14.0
+#include "gui/PresetBar.h"
+#include "gui/PageBar.h"
 #include "gui/PlayPage.h"
 #include "gui/FeedbackPage.h"
-#include "gui/FxPage.h"         // v1.15.0
+#include "gui/FxPage.h"
 
 /**
     Neon Synth editor.
@@ -34,14 +34,14 @@
     layout needs no scale arithmetic and a font size means pixels at 100%. The
     window opens at 100% if that fits the screen, otherwise at 75%.
 
-    Header: name, the preset bar, HOLD, SCANLINES, the page tabs (v1.14.0: PLAY, FEEDBACK; v1.15.0: FX;
+    Header: name, the preset bar, HOLD, SCANLINES, the page tabs (PLAY, FEEDBACK; FX;
     Ctrl+1, Ctrl+2, Ctrl+3), voice lights (click one to set how many voices can play), help.
     SOURCE panel: source and waveform, the sample controls (load, built-in pad, loop
     mode), the strip (sample waveform with draggable markers, or the sculpted
     cycle) and the knob row under it. A file can also be dropped anywhere.
-    Middle: scope / spectrum, and OUTPUT (stereo width, CHARACTER and its MIX (v1.13.0), then
+    Middle: scope / spectrum, and OUTPUT (stereo width, CHARACTER and its MIX, then
     the gain fader beside the stereo meter).
-    The page (v1.14.0, Page.h): the row under the scope and OUTPUT. PLAY (PlayPage) has the
+    The page (Page.h): the row under the scope and OUTPUT. PLAY (PlayPage) has the
     ENVELOPE, FILTER and MODULATION panels; FEEDBACK (FeedbackPage) the feedback loop; FX (FxPage, v1.15.0) the effects.
     SEQUENCER panel: run / sync / rate / mode / tempo / swing / gate, then the 16 steps.
 
@@ -52,7 +52,7 @@
     per-voice atomics; it is the only path from audio to GUI. Each view repaints
     only when what it shows has changed, so an idle editor costs almost nothing.
 
-    The code is in NeonSynthEditor.cpp (v1.11.1), and so is NeonSynthProcessor::createEditor(),
+    The code is in NeonSynthEditor.cpp, and so is NeonSynthProcessor::createEditor(),
     so the processor needs no GUI header.
 */
 class NeonSynthEditor : public juce::AudioProcessorEditor,
@@ -84,9 +84,9 @@ private:
     static constexpr int baseHeight = 860;
     static constexpr int timerHz    = 30;
     static inline const juce::Identifier viewPropertyId { "view" };
-    static inline const juce::Identifier drawPropertyId { "draw" };   // v1.12.0: DRAW in the SHAPE strip
-    static inline const juce::Identifier sourceTabPropertyId { "sourceTab" };  // v1.13.0: 0 = the source's own knobs, 1 = RING
-    static inline const juce::Identifier pagePropertyId { "page" };            // v1.14.0: 0 = PLAY, 1 = FEEDBACK; v1.15.0: 2 = FX
+    static inline const juce::Identifier drawPropertyId { "draw" };   // DRAW in the SHAPE strip
+    static inline const juce::Identifier sourceTabPropertyId { "sourceTab" };  // 0 = the source's own knobs, 1 = RING
+    static inline const juce::Identifier pagePropertyId { "page" };            // 0 = PLAY, 1 = FEEDBACK; 2 = FX
 
     float scale() const noexcept { return (float) getWidth() / (float) baseWidth; }
 
@@ -94,7 +94,7 @@ private:
     static float openingScale();
 
     // The knob row of the sample strip: Sample's five knobs, Granular's seven (sharing ROOT),
-    // or the five sculpting knobs while Oscillator or Random plays; or (v1.13.0, the RING tab)
+    // or the five sculpting knobs while Oscillator or Random plays; or (the RING tab)
     // the ring modulator's and FM's five controls, whatever the source. A slot holds a knob, or
     // TRACK's switch.
     struct KnobSlot { juce::Component* knob; juce::Label* readout; const char* name; };
@@ -115,7 +115,7 @@ private:
 
     // The right-hand column (964, 82, 300 x 548): OUTPUT on top, the page's (PLAY: MODULATION) below.
     static inline const juce::Rectangle<int> outputPanel { 964, 82, 300, 266 };
-    static constexpr int outputStripTop = 228;   // v1.13.0: GAIN's label; the fader and meter below it, under CHARACTER's MIX
+    static constexpr int outputStripTop = 228;   // GAIN's label; the fader and meter below it, under CHARACTER's MIX
 
     /** The CRT frame, the panels and the static labels, drawn on the design grid (under the
         controls) and cached in `backdrop`; how each piece looks lives in CrtFrame.h. */
@@ -145,13 +145,13 @@ private:
     void setScanlines (bool on);
     void setView (int view);
 
-    /** v1.14.0: shows page 0 (PLAY) or 1 (FEEDBACK) in the middle row, kept with the session (not a parameter). */
+    /** Shows page 0 (PLAY) or 1 (FEEDBACK) in the middle row, kept with the session (not a parameter). */
     void setPage (int page);
 
-    /** v1.13.0: 0: the source's own knob row (SHAPE, SAMPLE or GRAINS), 1: RING's, in the same place. */
+    /** 0: the source's own knob row (SHAPE, SAMPLE or GRAINS), 1: RING's, in the same place. */
     void setSourceTab (int tab);
 
-    /** v1.13.0: HZ dimmed while TRACK is on, RATIO while it is off, INDEX for Sample and Granular (D4). */
+    /** HZ dimmed while TRACK is on, RATIO while it is off, INDEX for Sample and Granular (D4). */
     void updateRingControls();
 
     /** The Voices parameter: how many voices may play (16 if this build has no such parameter). */
@@ -177,7 +177,7 @@ private:
     std::atomic<float>* filterValue = nullptr;
     std::atomic<float>* gainValue = nullptr;
     std::atomic<float>* widthValue = nullptr;
-    std::atomic<float>* characterMixValue = nullptr;   // v1.13.0
+    std::atomic<float>* characterMixValue = nullptr;
     std::atomic<float>* seqTempoValue = nullptr;
     std::atomic<float>* seqSwingValue = nullptr;
     std::atomic<float>* seqGateValue = nullptr;
@@ -210,7 +210,7 @@ private:
     std::array<float, NeonSynthProcessor::scopeFifoSize> scratchLeft {}, scratchRight {}, scratchMid {};
 
     juce::TextButton scopeButton { "SCOPE" }, spectrumButton { "SPECTRUM" }, harmonicsButton { "HARMONICS" };
-    HarmonicsView    harmonicsView;   // v1.12.0: the third view
+    HarmonicsView    harmonicsView;   // the third view
     juce::TooltipWindow tooltipWindow { this };
 
     // Controls
@@ -222,7 +222,7 @@ private:
     std::unique_ptr<juce::AudioProcessorValueTreeState::ComboBoxAttachment> waveformAttachment;
     std::unique_ptr<SliderAttachment> gainAttachment, widthAttachment;
 
-    // v1.13.0: CHARACTER (the Volterra stage) and its MIX, in the OUTPUT panel under WIDTH
+    // CHARACTER (the Volterra stage) and its MIX, in the OUTPUT panel under WIDTH
     juce::ComboBox   characterCombo;
     juce::Slider     characterMixSlider;
     juce::Label      characterMixReadout;
@@ -247,7 +247,7 @@ private:
     std::array<std::unique_ptr<SliderAttachment>, 5> shapeKnobAttachments;
     StripMode stripMode = StripMode::shape;   // what the sample strip shows (follows Source)
 
-    // v1.13.0: the ring modulator and FM, on the RING tab of the SOURCE panel's title row.
+    // The ring modulator and FM, on the RING tab of the SOURCE panel's title row.
     juce::TextButton sourceTabButton { "SHAPE" }, ringTabButton { "RING" };   // the first is named after the strip
     juce::Slider     ringRatioKnob, ringHzKnob, ringMixKnob, fmIndexKnob;
     juce::TextButton ringTrackButton { "TRACK" };
@@ -276,10 +276,10 @@ private:
     std::unique_ptr<ButtonAttachment>   seqOnAttachment, seqSyncAttachment;
     std::unique_ptr<SliderAttachment>   seqTempoAttachment, seqSwingAttachment, seqGateAttachment;
     std::unique_ptr<ComboBoxAttachment> seqRateAttachment, seqModeAttachment;
-    // v1.11.0: the pattern row (after stepGrid, which it hooks into)
+    // The pattern row (after stepGrid, which it hooks into)
     PatternRow         patternRow { synthProcessor, stepGrid };
 
-    // v1.11.0: the header's preset bar (PresetBar.h) and HOLD
+    // The header's preset bar (PresetBar.h) and HOLD
     PresetBar        presetBar { synthProcessor.getPresetManager() };
     juce::TextButton holdButton { "HOLD" };
     std::unique_ptr<ButtonAttachment> holdAttachment;
@@ -288,14 +288,14 @@ private:
     juce::TextButton customButton { "CUSTOM" }, naiveButton { "NAIVE" }, drawButton { "DRAW" };
     std::unique_ptr<ButtonAttachment> customAttachment, naiveAttachment;
     void setDrawMode (bool on);
-    // v1.12.0: what the SPECTRUM's aliasing marks follow (see aliasSourceNow()).
+    // What the SPECTRUM's aliasing marks follow (see aliasSourceNow()).
     std::atomic<float>* naiveValue = nullptr;
     std::atomic<float>* customValue = nullptr;
     std::atomic<float>* harmonicsValue = nullptr;
     std::atomic<float>* waveformValue = nullptr;
     std::atomic<float>* sourceValue = nullptr;
     SpectrumView::AliasSource aliasSourceNow (float lowestHz) const;
-    /** v1.13.0: the carrier's frequency for the SPECTRUM's mark (RATIO x the lowest note, or HZ); 0 with both stages off. */
+    /** The carrier's frequency for the SPECTRUM's mark (RATIO x the lowest note, or HZ); 0 with both stages off. */
     float carrierHzNow (float lowestHz) const;
 
     // Help
@@ -304,7 +304,7 @@ private:
     juce::TextButton scanlinesButton { "SCANLINES" };
     neon::crt::ScanlineOverlay scanlines;
 
-    // v1.14.0: the pages and their tabs. Adding a page: its class, a slot here and a tab below.
+    // The pages and their tabs. Adding a page: its class, a slot here and a tab below.
     static constexpr int numPages = 3;
     std::array<std::unique_ptr<Page>, numPages> pages;
     std::array<bool, numPages> pageLaidOut {};

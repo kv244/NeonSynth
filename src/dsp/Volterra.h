@@ -39,7 +39,7 @@
 /**
     @file Volterra.h
 
-    CHARACTER (v1.13.0): a nonlinear stage with memory, once for the whole synth, after the
+    CHARACTER: a nonlinear stage with memory, once for the whole synth, after the
     voices are summed and before the tremolo and the output gain.
 
         y[n] = sum h1[i] x[n-i]  +  sum h2[i] x[n-i] |x[n-i]|  +  sum h3[i] x[n-i]^3,   i = 0..63

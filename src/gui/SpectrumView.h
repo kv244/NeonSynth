@@ -22,12 +22,12 @@
     resonant peak included. Drive and the resonance limiter are not linear,
     so they have no curve; the analyser above shows what they do.
 
-    v1.12.0: with NAIVE on and the Oscillator playing, red marks show where the
+    With NAIVE on and the Oscillator playing, red marks show where the
     harmonics above Nyquist of the lowest sounding note land once they fold back
     (see aliasMarks()), at the height their series gives them relative to the
     loudest peak on screen, so they sit on the aliased peaks the analyser shows.
 
-    v1.13.0: with the ring modulator or FM on, a dashed line marks the carrier's frequency;
+    With the ring modulator or FM on, a dashed line marks the carrier's frequency;
     with the ring on and the Oscillator playing, red marks also show where its products
     k f0 + fc above Nyquist land once they fold back (the ring makes them after the
     band-limiting, so nothing removes them).
@@ -41,7 +41,7 @@ public:
                  int newMode = 0, float newResonance = 0.0f);
 
     //==========================================================================
-    // v1.12.0: the aliasing marks
+    // The aliasing marks
 
     /** What decides the aliasing marks: the editor fills one from the parameters and the voices each tick. */
     struct AliasSource
@@ -53,7 +53,7 @@ public:
         float fundamentalHz = 0.0f;   ///< the lowest sounding note
         std::array<float, HarmonicSpectrum::numHarmonics> levels {};   ///< CUSTOM's levels
 
-        // v1.13.0: the ring modulator's products (the Oscillator source, a note sounding).
+        // The ring modulator's products (the Oscillator source, a note sounding).
         bool  naive = false;          ///< NAIVE on: the series runs past Nyquist (with `shown`, its own marks)
         bool  ringShown = false;      ///< the ring is on: mark the products above Nyquist
         float ringMix = 0.0f;         ///< 0..1
@@ -86,7 +86,7 @@ public:
         Which k and how loud: CUSTOM, k up to HARMONICS with a level above 0, at that level; otherwise
         WAVEFORM's series: saw every k at 1/k, square every odd k at 1/k, triangle every odd k at
         1/k squared, sine none. Levels are relative to the loudest harmonic below Nyquist.
-        v1.13.0, with ringShown: also each product k f0 + fc above Nyquist of a harmonic the wave
+        With ringShown: also each product k f0 + fc above Nyquist of a harmonic the wave
         plays (all of them with NAIVE, else those below Nyquist), at half its level times MIX,
         relative to the loudest partial heard after the ring.
     */
@@ -97,7 +97,7 @@ public:
 
     const std::vector<AliasMark>& getAliasMarks() const noexcept   { return aliases; }
 
-    /** v1.13.0: the ring modulator's and FM's carrier frequency to mark, or 0 for none. Message thread. */
+    /** The ring modulator's and FM's carrier frequency to mark, or 0 for none. Message thread. */
     void setCarrierHz (float hz);
 
     float getCarrierHz() const noexcept   { return carrierHz; }
@@ -110,13 +110,13 @@ public:
 
 private:
     /**
-        v1.12.0: the aliasing marks, a small red diamond on a short stem at each folded harmonic,
+        The aliasing marks, a small red diamond on a short stem at each folded harmonic,
         as high as its series puts it below the loudest peak now on screen (so a mark sits on the
         aliased peak it explains), and the legend.
     */
     void paintAliasMarks (juce::Graphics& g, juce::Rectangle<float> area) const;
 
-    /** v1.13.0: the carrier, a dashed line from the axis up with its frequency beside it. */
+    /** The carrier, a dashed line from the axis up with its frequency beside it. */
     void paintCarrier (juce::Graphics& g, juce::Rectangle<float> area) const;
 
     juce::Rectangle<float> plotArea() const;
@@ -156,10 +156,10 @@ private:
     int    filterMode = 0;          // CytomicSvf::Mode
     float  resonance = 0.0f;        // 0..1
 
-    AliasSource aliasSource;        // v1.12.0: what the marks were made from
+    AliasSource aliasSource;        // what the marks were made from
     double aliasRate = 0.0;
     std::vector<AliasMark> aliases;
-    float carrierHz = 0.0f;         // v1.13.0: 0 = no carrier marked
+    float carrierHz = 0.0f;         // 0 = no carrier marked
 
     juce::Path outline;             // the frame on screen
     neon::Afterglow afterglow;      // the frames before it, fading

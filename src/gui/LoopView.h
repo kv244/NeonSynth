@@ -6,7 +6,7 @@
 #include <JuceHeader.h>
 
 /**
-    The FEEDBACK page's live picture of the voice's loop (v1.14.0, the mock-up Julian approved
+    The FEEDBACK page's live picture of the voice's loop (the mock-up Julian approved
     on 29 Nov 2026): the voice's chain left to right, OSC -> CHOP -> NOISE -> FOLD -> AMP -> + ->
     DRIVE -> FILTER -> tap -> PAN, and the three returns from the tap: PITCH back to the
     oscillator and FOLD back to the fold above the chain, DELAY below it, through a box showing

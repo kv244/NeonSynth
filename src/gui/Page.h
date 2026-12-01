@@ -6,7 +6,7 @@
 #include <JuceHeader.h>
 
 /**
-    One page of the editor (v1.14.0): the controls of the middle row, right of SOURCE, between
+    One page of the editor: the controls of the middle row, right of SOURCE, between
     the top row (SOURCE, the scope / SPECTRUM, OUTPUT) and the SEQUENCER. Everything else is on
     every page. PLAY (PlayPage) holds the ENVELOPE, FILTER and MODULATION panels; FEEDBACK
     (FeedbackPage) the voice's feedback loop; v1.15's FX and v1.16's GRAIN come next.

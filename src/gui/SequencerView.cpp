@@ -6,7 +6,7 @@
 
 StepGrid::StepGrid (NeonSynthProcessor& p)
     : processor (p),
-          lengthValue (p.getAPVTS().getRawParameterValue ("seqLength")),   // v1.11.0
+          lengthValue (p.getAPVTS().getRawParameterValue ("seqLength")),
           keyValue    (p.getAPVTS().getRawParameterValue ("seqKey")),
           scaleValue  (p.getAPVTS().getRawParameterValue ("seqScale"))
 {
@@ -45,7 +45,7 @@ void StepGrid::refresh()
     const int head = processor.getSequencerPlayhead();
     if (head != playhead) { playhead = head; changed = true; }
 
-    if (const int length = getLength(); length != shownLength) { shownLength = length; changed = true; }   // v1.11.0
+    if (const int length = getLength(); length != shownLength) { shownLength = length; changed = true; }
 
     if (changed)
         repaint();
@@ -78,10 +78,10 @@ void StepGrid::mouseDrag (const juce::MouseEvent& e)
     dragged = true;
 
     auto s = dragStart;
-    if (e.mods.isShiftDown() || e.mods.isRightButtonDown() || dragZone != Zone::body)   // v1.11.0: or on the velocity bar
+    if (e.mods.isShiftDown() || e.mods.isRightButtonDown() || dragZone != Zone::body)   // or on the velocity bar
         s.velocity = juce::jlimit (1, StepSequencer::maxMidiValue, dragStart.velocity + juce::roundToInt (dy));
     else
-        s.note = StepSequencer::moveInScale (dragStart.note, key(), scale(), juce::roundToInt (dy / 6.0f));   // v1.11.0: snaps
+        s.note = StepSequencer::moveInScale (dragStart.note, key(), scale(), juce::roundToInt (dy / 6.0f));   // snaps
 
     if (! (s == steps[(size_t) dragStep]))
         write (dragStep, s);
@@ -92,7 +92,7 @@ void StepGrid::mouseUp (const juce::MouseEvent&)
     if (dragStep >= 0 && ! dragged)
     {
         auto s = steps[(size_t) dragStep];
-        if (dragZone == Zone::tie)         s.tie   = ! s.tie;     // v1.11.0
+        if (dragZone == Zone::tie)         s.tie   = ! s.tie;
         else if (dragZone == Zone::slide)  s.slide = ! s.slide;
         else if (onStepClicked != nullptr && onStepClicked (dragStep)) { dragStep = -1; return; }
         else                               s.on = ! s.on;
@@ -109,7 +109,7 @@ void StepGrid::mouseWheelMove (const juce::MouseEvent& e, const juce::MouseWheel
     const int direction = wheel.deltaY > 0.0f ? 1 : -1;
     auto s = steps[(size_t) index];
     if (e.mods.isShiftDown()) s.velocity = juce::jlimit (1, StepSequencer::maxMidiValue, s.velocity + wheelVelocityStep * direction);
-    else                      s.note     = StepSequencer::moveInScale (s.note, key(), scale(), direction);   // v1.11.0: snaps
+    else                      s.note     = StepSequencer::moveInScale (s.note, key(), scale(), direction);   // snaps
     editNoted = false;   // each wheel notch is an edit of its own
     if (! (s == steps[(size_t) index]))
         write (index, s);
@@ -127,7 +127,7 @@ StepGrid::Zone StepGrid::zoneAt (int index, juce::Point<float> position) const
 
 void StepGrid::paintStep (juce::Graphics& g, int i) const
 {
-    // v1.11.0: a step beyond LENGTH is drawn faded: it keeps its note but does not play.
+    // A step beyond LENGTH is drawn faded: it keeps its note but does not play.
     const bool beyond = i >= shownLength;
     if (beyond)
         g.beginTransparencyLayer (0.3f);
@@ -137,7 +137,7 @@ void StepGrid::paintStep (juce::Graphics& g, int i) const
     if (beyond)
         g.endTransparencyLayer();
 
-    if (i == entryCursor)   // v1.11.0: where ENTER writes the next note
+    if (i == entryCursor)   // where ENTER writes the next note
     {
         g.setColour (neon::cyan);
         g.drawRect (cellBounds (i).expanded (1.0f), 2.0f);
@@ -225,7 +225,7 @@ void StepGrid::paintCell (juce::Graphics& g, int i) const
         g.fillRect (block);
     }
 
-    // v1.11.0: TIE and SLD along the bottom edge, lit when set. A set tie also draws a line
+    // TIE and SLD along the bottom edge, lit when set. A set tie also draws a line
     // across the gap to the next cell, so a tied run reads as one long note.
     const auto markers = cell.reduced (3.0f, 0.0f).removeFromBottom (markerHeight).withTrimmedBottom (1.0f);
     const auto markerFont = neon::crt::displayFont (markerHeight + 1.0f);
@@ -266,7 +266,7 @@ int StepGrid::stepAt (juce::Point<float> position) const
 
 void StepGrid::write (int index, const StepSequencer::Step& s)
 {
-    if (! editNoted && onBeforeEdit != nullptr)   // v1.11.0: once per gesture, before the change
+    if (! editNoted && onBeforeEdit != nullptr)   // once per gesture, before the change
         onBeforeEdit();
     editNoted = true;
     processor.setSequencerStep (index, s);

@@ -20,7 +20,7 @@
     their top end; beyond that the copy's anti-alias filter has already
     removed what would fold back.
 
-    Pitch modulation (v1.9.0): nextSample (pitchRatio) reads at increment x
+    Pitch modulation: nextSample (pitchRatio) reads at increment x
     pitchRatio. When bend, vibrato or the LFO carry the read rate across a
     copy's range, the voice moves the note to the right copy (wantsOtherLevel(),
     copyNoteTo(), moveToLevel()), crossfading over 2 ms. A copy is left for a
@@ -252,7 +252,7 @@ public:
     /** One sample at the note's own pitch. */
     float nextSample() noexcept   { return nextSampleWithStep (increment); }
 
-    /** One sample with the read rate multiplied by `pitchRatio` (v1.9.0). The copy isn't changed here: see wantsOtherLevel(). */
+    /** One sample with the read rate multiplied by `pitchRatio`. The copy isn't changed here: see wantsOtherLevel(). */
     float nextSample (float pitchRatio) noexcept   { return nextSampleWithStep (increment * (double) pitchRatio); }
 
 private:
@@ -281,7 +281,7 @@ private:
         {
             // Back by whole jumps (the loop less its crossfade): a step longer than one jump (a high
             // note or a bend on a tiny loop) would otherwise gain on every sample and read past the
-            // end of the data (v1.14.0, found by pluginval). fmod leaves an overshoot shorter than a
+            // end of the data (found by pluginval). fmod leaves an overshoot shorter than a
             // jump exactly as it is, so every step that fits the loop plays as before.
             const double jump = loopEndPos - loopStartPos - crossfade;   // > 0: the crossfade is at most half the loop
             position = jump > 0.0 ? loopStartPos + crossfade + std::fmod (position - loopEndPos, jump) : loopStartPos;

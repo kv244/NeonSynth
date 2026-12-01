@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Licensed under the GNU Affero General Public License v3; see LICENSE.
 
-// The voice's work outside the sample loop (v1.11.1): preparing, starting and stopping notes,
+// The voice's work outside the sample loop: preparing, starting and stopping notes,
 // taking each block's parameters, and the telemetry for the editor. Since v1.13.0 also the
 // per-block code around the loop: renderNextBlock() (which picks the steady or gliding loop),
 // endVoice(), setFilterCoefficients(), renderCloud() and settleSampleCopy(). The per-sample loop
@@ -61,9 +61,9 @@ void NeonSynthVoice::prepare (double newSampleRate, int maxBlockSize)
     oscillator.prepare (newSampleRate);        // CHOP's Overtone glide
     randomOscillator.prepare (newSampleRate);
     sculpt.prepare (newSampleRate);
-    ringFm.prepare (newSampleRate);            // v1.13.0: MIX and INDEX's glides
-    feedbackStage.prepare (newSampleRate);     // v1.14.0: allocates the delay line for this rate (200 ms)
-    pitchEnvelope.prepare (newSampleRate);     // v1.15.0
+    ringFm.prepare (newSampleRate);            // MIX and INDEX's glides
+    feedbackStage.prepare (newSampleRate);     // allocates the delay line for this rate (200 ms)
+    pitchEnvelope.prepare (newSampleRate);
     feedbackTail = false;
     feedbackSnapDelay = true;
 
@@ -102,14 +102,14 @@ void NeonSynthVoice::setParameters (const Params& p) noexcept
         adsr.setParameters (adsrParams);
 
     oscillator.setWaveform (p.waveform);              // applied at the next cycle boundary
-    oscillator.setNaive (p.naive);                    // v1.12.0: NAIVE and CUSTOM too; a new set of
+    oscillator.setNaive (p.naive);                    // NAIVE and CUSTOM too; a new set of
     oscillator.setCustom (p.custom, p.harmonics, p.wavetables);   // tables fades in from the old wave
     oscillator.setChop (p.chop);
     randomOscillator.setNaive (p.naive);
     randomOscillator.setChop (p.chop);
     sculpt.set (p.sculpt);
-    ringFm.set (p.ringFm);                            // v1.13.0
-    feedbackStage.set (p.feedback);                   // v1.14.0
+    ringFm.set (p.ringFm);
+    feedbackStage.set (p.feedback);
     cutoff.setTargetValue (clampCutoff (p.cutoffHz));
     filterMix.setTargetValue (p.filterOn ? 1.0f : 0.0f);
     resonance.setTargetValue (juce::jlimit (0.0f, 1.0f, p.filterResonance));
@@ -126,13 +126,13 @@ void NeonSynthVoice::setParameters (const Params& p) noexcept
     blockSample    = p.sample;
     sampleSettings = p.sampleSettings;
     cloud.setSettings (p.grainSettings);
-    glideSeconds = juce::jmax (0.0f, p.glideSeconds);   // v1.11.0: latched by each note that glides
-    pitchEnvSettings = p.pitchEnv;                      // v1.15.0: latched by each note that starts
+    glideSeconds = juce::jmax (0.0f, p.glideSeconds);   // latched by each note that glides
+    pitchEnvSettings = p.pitchEnv;                      // latched by each note that starts
 }
 
 void NeonSynthVoice::startNote (int midiNote, float velocity, juce::SynthesiserSound*, int)
 {
-    // v1.11.0: a legato step keeps everything sounding and only moves the pitch.
+    // A legato step keeps everything sounding and only moves the pitch.
     if (legatoStepPending)
     {
         legatoStepPending = false;
@@ -143,7 +143,7 @@ void NeonSynthVoice::startNote (int midiNote, float velocity, juce::SynthesiserS
         }
     }
 
-    // v1.11.0, GLIDE: where the pitch was (the note playing, or the one this voice last played),
+    // GLIDE: where the pitch was (the note playing, or the one this voice last played),
     // as an offset in octaves from the new note; the glide starts there. With GLIDE at 0, or on
     // a voice's first note, it is 0 and the note starts exactly at its pitch, as in v1.10.1.
     // The sequencer's notes never glide here: like a 303, a step glides only when the step
@@ -164,7 +164,7 @@ void NeonSynthVoice::startNote (int midiNote, float velocity, juce::SynthesiserS
     hasGlidePitch = true;
     beginGlide (glideFrom, 0.0f);
 
-    // v1.15.0: the pitch envelope starts again from AMOUNT (a legato step, above, keeps it
+    // The pitch envelope starts again from AMOUNT (a legato step, above, keeps it
     // running). At AMOUNT 0 it doesn't start, and one still running from the last note ends.
     pitchEnvelope.start (pitchEnvSettings);
 
@@ -190,7 +190,7 @@ void NeonSynthVoice::startNote (int midiNote, float velocity, juce::SynthesiserS
     noteVelocity = juce::jlimit (0.0f, 1.0f, velocity);
     filterEnvelope.noteOn();
 
-    // v1.14.0: notes don't inherit each other's loop. A sounding loop fades out over 2 ms and
+    // Notes don't inherit each other's loop. A sounding loop fades out over 2 ms and
     // is cleared (no click); a silent voice's is cleared at once.
     if ((adsr.isActive() || feedbackTail) && (feedbackOn || feedbackTail))
         feedbackStage.fadeOutAndClear();
@@ -217,8 +217,8 @@ void NeonSynthVoice::startNote (int midiNote, float velocity, juce::SynthesiserS
         modeFade.setCurrentAndTargetValue (1.0f);
         setFilterCoefficients();   // at once, not at the next 16-sample boundary
         filterMix.setCurrentAndTargetValue (filterMix.getTargetValue());
-        ringFm.snapToSettings();   // v1.13.0: MIX and INDEX too
-        feedbackStage.snapToSettings();   // v1.14.0: the amounts and TUNE
+        ringFm.snapToSettings();   // MIX and INDEX too
+        feedbackStage.snapToSettings();   // the amounts and TUNE
         feedbackSnapDelay = true;
     }
 
@@ -235,7 +235,7 @@ void NeonSynthVoice::startNote (int midiNote, float velocity, juce::SynthesiserS
 
 void NeonSynthVoice::stopNote (float, bool allowTailOff)
 {
-    // v1.11.0: the hard stop juce::Synthesiser::startVoice() sends ahead of a legato step.
+    // The hard stop juce::Synthesiser::startVoice() sends ahead of a legato step.
     if (legatoStepPending && ! allowTailOff)
         return;
 
@@ -256,7 +256,7 @@ void NeonSynthVoice::stopNote (float, bool allowTailOff)
     // ends the voice resets it.
     hardStopping = true;
     if (feedbackOn || feedbackTail)
-        feedbackStage.fadeOut();   // v1.14.0: the comb, after the amp envelope, fades too
+        feedbackStage.fadeOut();   // the comb, after the amp envelope, fades too
     adsr.setParameters ({ hardStopAttackDecaySeconds, hardStopAttackDecaySeconds, 1.0f, (float) hardStopFadeSeconds });
     adsr.noteOff();
     clearCurrentNote();
@@ -337,16 +337,16 @@ void NeonSynthVoice::resetSeeds() noexcept
     noteCounter = 0;
     randomOscillator.reseed ((juce::uint32) (voiceIndex + 1) * seedHashA);
     sculpt.reseed ((juce::uint32) (voiceIndex + 1) * seedHashB);
-    ringFm.resetPhase();   // v1.13.0: the carrier starts at phase 0, as on the first render
-    feedbackStage.clear(); // v1.14.0: and the feedback loop empty
+    ringFm.resetPhase();   // the carrier starts at phase 0, as on the first render
+    feedbackStage.clear(); // and the feedback loop empty
     feedbackTail = false;
 
-    // v1.11.0: forget the last pitch too, so a repeated render's first notes don't glide.
+    // Forget the last pitch too, so a repeated render's first notes don't glide.
     hasGlidePitch = false;
     glideBaseNote = firstGlideBaseNote;
     glideOctaves = glideTargetOctaves = 0.0f;
     glideRatio = 1.0f;
-    pitchEnvelope.reset();   // v1.15.0
+    pitchEnvelope.reset();
 }
 
 bool NeonSynthVoice::canPlaySound (juce::SynthesiserSound* s)
@@ -357,10 +357,10 @@ bool NeonSynthVoice::canPlaySound (juce::SynthesiserSound* s)
 void NeonSynthVoice::renderNextBlock (juce::AudioBuffer<float>& output, int startSample, int numSamples)
 {
     // Where the block stands after this call: a note started before the next call sets its
-    // filter coefficients there, with the LFO cutoff of that sample (v1.9.0).
+    // filter coefficients there, with the LFO cutoff of that sample.
     const int nextModulationIndex = startSample + numSamples;
 
-    if (! adsr.isActive() && ! feedbackTail)   // (v1.14.0: a comb ringing on keeps the voice)
+    if (! adsr.isActive() && ! feedbackTail)   // (a comb ringing on keeps the voice)
     {
         modulationIndex = nextModulationIndex;
         return;
@@ -377,10 +377,10 @@ void NeonSynthVoice::renderNextBlock (juce::AudioBuffer<float>& output, int star
 
     // Pitch modulation ended (or never started) with the sample on another copy than
     // the note's own: go back to it. Never happens without pitch modulation.
-    if (modulation.pitchRatio == nullptr && ! glideActive() && ! pitchEnvelope.isActive())   // (v1.11.0: nor a glide; v1.15.0: nor the pitch envelope)
+    if (modulation.pitchRatio == nullptr && ! glideActive() && ! pitchEnvelope.isActive())   // (nor a glide; nor the pitch envelope)
         settleSampleCopy (1.0f, false);
 
-    beginRingFmBlock();   // v1.13.0: off (MIX and INDEX at 0) it only notes that
+    beginRingFmBlock();   // off (MIX and INDEX at 0) it only notes that
 
     const bool steady = ! level.isSmoothing() && ! cutoff.isSmoothing() && ! filterMix.isSmoothing() && ! pan.isSmoothing()
                      && ! resonance.isSmoothing() && ! drive.isSmoothing() && ! modeFade.isSmoothing()
@@ -426,9 +426,9 @@ void NeonSynthVoice::endVoice() noexcept
 {
     if (isVoiceActive())
         clearCurrentNote();
-    finishGlide();   // v1.11.0: the next note glides from where this one was going
-    pitchEnvelope.reset();   // v1.15.0
-    phaseModulating = false;   // v1.13.0: FM starts afresh with the next note
+    finishGlide();   // the next note glides from where this one was going
+    pitchEnvelope.reset();
+    phaseModulating = false;   // FM starts afresh with the next note
     filter.reset();
     filterEnvelope.reset();
     modeFade.setCurrentAndTargetValue (1.0f);
@@ -438,7 +438,7 @@ void NeonSynthVoice::endVoice() noexcept
     fadingSamplesLeft = 0;
     fadingCopy = false;
     cloud.end();
-    feedbackStage.clear();   // v1.14.0: the next note starts with an empty loop
+    feedbackStage.clear();   // the next note starts with an empty loop
     feedbackTail = false;
 }
 
@@ -446,7 +446,7 @@ void NeonSynthVoice::beginRingFmBlock() noexcept
 {
     ringFmOn = ringFm.isActive();
 
-    // v1.14.0: the feedback stage, on while a route is on or gliding (PITCH and FOLD only count
+    // The feedback stage, on while a route is on or gliding (PITCH and FOLD only count
     // on Oscillator and Random). Coming on again mid-note, it starts from an empty loop.
     const bool phaseSource = source == Source::oscillator || source == Source::random;
     const bool feedbackWasOn = feedbackOn;

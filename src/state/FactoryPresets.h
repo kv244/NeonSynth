@@ -37,10 +37,10 @@ namespace FactoryPresets
         std::vector<std::pair<const char*, float>> values;   ///< parameter ID, value in the parameter's units
         const char* pattern = nullptr;   ///< nullptr: the default bassline
         const char* chop    = nullptr;   ///< CHOP's 16 steps, "1" = chopped; nullptr: every second step
-        const char* harmonics = nullptr; ///< v1.12.0: CUSTOM's harmonics, "k:level" or "k:level@phase"
+        const char* harmonics = nullptr; ///< CUSTOM's harmonics, "k:level" or "k:level@phase"
                                          ///< (k 1..32, level 0..1, phase in radians), unlisted ones 0;
                                          ///< nullptr: the SAW set a new session starts with
-        const char* chopDepths = nullptr; ///< v1.13.0: CHOP's 16 depths, "0".."15" separated by spaces;
+        const char* chopDepths = nullptr; ///< CHOP's 16 depths, "0".."15" separated by spaces;
                                           ///< replaces `chop` when given
     };
 
@@ -240,7 +240,7 @@ namespace FactoryPresets
                 { "cutoff", 1600.0f }, { "filterEnvAmt", 2.6f }, { "filterAttack", 0.001f }, { "filterDecay", 0.3f },
                 { "filterSustain", 0.0f }, { "filterRelease", 0.3f }, { "filterVel", 1.0f }, { "filterDrive", 25.0f },
                 { "width", 0.7f }, { "gain", -12.0f },
-                { "chorusRate", 0.8f }, { "chorusDepth", 40.0f }, { "chorusMix", 35.0f } },   // v1.15.0: a chorus, as the sampled section's spread
+                { "chorusRate", 0.8f }, { "chorusDepth", 40.0f }, { "chorusMix", 35.0f } },   // a chorus, as the sampled section's spread
               nullptr, nullptr,
               "1:1 2:0.8 3:0.65 4:0.55 5:0.45 6:0.38 7:0.32 8:0.27 9:0.23 10:0.2 11:0.17 12:0.15 14:0.12 16:0.1 18:0.08 20:0.06 22:0.05 24:0.04" },
 
@@ -250,7 +250,7 @@ namespace FactoryPresets
                 { "cutoff", 600.0f }, { "filterRes", 15.0f }, { "filterEnvAmt", 2.2f }, { "filterAttack", 1.8f },
                 { "filterDecay", 2.5f }, { "filterSustain", 0.6f }, { "filterRelease", 2.5f }, { "filterVel", 0.6f },
                 { "lfoRate", 5.0f }, { "lfoPitch", 0.12f }, { "width", 0.8f }, { "gain", -12.0f },
-                { "chorusRate", 0.4f }, { "chorusDepth", 50.0f }, { "chorusMix", 45.0f } } },   // v1.15.0: an ensemble chorus
+                { "chorusRate", 0.4f }, { "chorusDepth", 50.0f }, { "chorusMix", 45.0f } } },   // an ensemble chorus
 
             // ── v1.13.0: the ring modulator, FM, CHARACTER and drawn CHOP depths ─────
             { "Ring Clang", "Percussion", "Ring modulation at RATIO 1.41 on a short noisy square: struck metal, a different clang on every note",

@@ -41,7 +41,7 @@ void MidiRouter::trackHeldKey (int note, bool isDown) noexcept
 
 void MidiRouter::releaseHeldNotes (SequencerMode mode) noexcept
 {
-    // v1.11.0 (region B): HOLD switched off. Each kept-back note-off goes to the synth (which
+    // HOLD switched off. Each kept-back note-off goes to the synth (which
     // ignores one for a note no longer sounding) and, in Transpose mode, lets go of the key.
     for (int note = 0; note < (int) notesHeldByHold.size(); ++note)
     {
@@ -84,7 +84,7 @@ const juce::MidiBuffer& MidiRouter::buildPlayMidi (const juce::MidiBuffer& input
     if (mode != SequencerMode::transpose)
         numHeldKeys = 0;   // forget keys held under another mode
 
-    // v1.11.0 (region B), HOLD: like a sustain pedal for the keyboard. While it is on, keyboard
+    // HOLD: like a sustain pedal for the keyboard. While it is on, keyboard
     // note-offs are kept back (below); switching it off sends them all, at the block's first
     // sample. The sequencer's notes are made after this and never pass through it. Off (the
     // default), nothing here runs and the keyboard path is exactly v1.10.1's.
@@ -126,7 +126,7 @@ const juce::MidiBuffer& MidiRouter::buildPlayMidi (const juce::MidiBuffer& input
         const bool noteOn  = status == 0x90 && bytes[2] > 0;
         const bool noteOff = status == 0x80 || (status == 0x90 && bytes[2] == 0);
 
-        // v1.11.0 (region B), HOLD: the key stays down for the synth, and for Transpose mode too
+        // HOLD: the key stays down for the synth, and for Transpose mode too
         // (the pattern goes on playing, latched), until HOLD is switched off.
         if (noteOff && holding)
         {
@@ -203,7 +203,7 @@ const juce::MidiBuffer& MidiRouter::buildPlayMidi (const juce::MidiBuffer& input
     settings.rate  = controls.rate;
     settings.swing = controls.swing;
     settings.gate  = controls.gate;
-    settings.length = controls.length;   // v1.11.0 (region A); 16, the default, plays as before
+    settings.length = controls.length;   // 16, the default, plays as before
 
     if (mode == SequencerMode::transpose)
     {

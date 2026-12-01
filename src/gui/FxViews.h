@@ -6,7 +6,7 @@
 #include <JuceHeader.h>
 
 /**
-    The FX page's three pictures (v1.15.0, the mock-up Julian approved on 30 Nov 2026), one in
+    The FX page's three pictures (the mock-up Julian approved on 30 Nov 2026), one in
     each panel above its knobs. Each reads nothing itself: the page calls update() from its
     30 Hz refresh, and a view repaints only when something it shows has changed.
 

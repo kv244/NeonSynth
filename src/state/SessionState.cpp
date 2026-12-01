@@ -252,11 +252,11 @@ void SessionState::save (juce::MemoryBlock& destData)
     juce::ValueTree chop (chopId);
     const auto depths = chopDepths.load();
     chop.setProperty (chopPatternId, chopPatternToString (ChopSettings::toPattern (depths)), nullptr);
-    if (! ChopSettings::isOnOff (depths))   // v1.13.0: only then, so other sessions save as before
+    if (! ChopSettings::isOnOff (depths))   // only then, so other sessions save as before
         chop.setProperty (chopDepthsId, chopDepthsToString (depths), nullptr);
     state.appendChild (chop, nullptr);
 
-    fourier.writeTo (state);   // v1.12.0: Harmonics and Drawing, only when not a new session's
+    fourier.writeTo (state);   // Harmonics and Drawing, only when not a new session's
 
     juce::ValueTree sampleTree (sampleId);
     sampleSlot.withCurrent ([&] (const SampleData* sample)
@@ -394,16 +394,16 @@ void SessionState::load (const void* data, int sizeInBytes)
     }
 
     // CHOP's pattern; states from before v1.6.0 have none and get the default. Depths
-    // (v1.13.0), when present and valid, win over the on/off pattern.
+    // when present and valid, win over the on/off pattern.
     const auto chop = tree.getChildWithName (chopId);
     const auto onOff = ChopSettings::fromPattern (chopPatternFromString (chop.getProperty (chopPatternId).toString(),
                                                                          ChopSettings::defaultPattern));
     chopDepths.store (chopDepthsFromString (chop.getProperty (chopDepthsId).toString(), onOff));
 
-    fourier.readFrom (tree);   // v1.12.0; states without them get the SAW set and no drawing
+    fourier.readFrom (tree);   // states without them get the SAW set and no drawing
 
     restoreSample (tree.getChildWithName (sampleId));
-    loads.fetch_add (1, std::memory_order_release);   // v1.11.0: the editor's pattern undo starts afresh
+    loads.fetch_add (1, std::memory_order_release);   // the editor's pattern undo starts afresh
 }
 
 void SessionState::restoreSample (const juce::ValueTree& sampleTree)

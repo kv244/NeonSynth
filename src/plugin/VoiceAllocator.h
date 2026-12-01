@@ -7,7 +7,7 @@
 #include "plugin/PlayingSynthesiser.h"
 
 /*
-    The voice allocator (v1.11.1: moved here from NeonSynthProcessor.h, unchanged). The
+    The voice allocator (moved here from NeonSynthProcessor.h, unchanged). The
     processor owns one and renders the voices through it; PlayingSynthesiser.h adds LEGATO and
     the sequencer's SLIDE underneath.
 */
@@ -17,7 +17,7 @@
     16 is the full pool. At 16 it defers to juce::Synthesiser's own voice choice, so sessions
     saved before v1.9.0 allocate and steal voices exactly as before. Lowering N lets the voices
     above it finish their notes; new notes only go to the first N.
-    v1.11.0 (region B): built on PlayingSynthesiser, which adds LEGATO and the sequencer's SLIDE.
+    Built on PlayingSynthesiser, which adds LEGATO and the sequencer's SLIDE.
 */
 class LimitedSynthesiser : public PlayingSynthesiser
 {

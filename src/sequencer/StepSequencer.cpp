@@ -50,7 +50,7 @@ void StepSequencer::process (juce::MidiBuffer& midi, int numSamples,
     const double stepLength  = stepLengthInBeats (settings.rate);
     // Non-finite settings (they come from parameters, so only a bug could send them) fall
     // back to the defaults rather than turn positions into NaN. The gate is worked out in
-    // doubles and capped, so a very slow host tempo cannot overflow an int (v1.11.0).
+    // doubles and capped, so a very slow host tempo cannot overflow an int.
     const float  swing       = std::isfinite (settings.swing) ? juce::jlimit (0.0f, 1.0f, settings.swing) : 0.0f;
     const float  gate        = std::isfinite (settings.gate)  ? juce::jlimit (minGate, 1.0f, settings.gate) : defaultGate;
     const double swingDelay  = (double) swing * 0.5 * stepLength;
@@ -85,7 +85,7 @@ void StepSequencer::process (juce::MidiBuffer& midi, int numSamples,
         {
             // Already fired (it can reappear after a small backward drift)? Compared on the
             // grid, not the swung position: turning SWING up just after an odd step fired
-            // would otherwise move that step past the mark and fire it again (v1.11.0).
+            // would otherwise move that step past the mark and fire it again.
             if (gridBeat <= lastFiredBeat + epsilon / samplesPerBeat)
                 continue;
             // Skipped by a small forward drift: fire it now rather than never. Likewise an
@@ -106,7 +106,7 @@ void StepSequencer::process (juce::MidiBuffer& midi, int numSamples,
 
         lastFiredBeat = gridBeat;
 
-        // v1.11.0: the pattern repeats after `length` steps; at 16 this is the same index as before.
+        // The pattern repeats after `length` steps; at 16 this is the same index as before.
         const int length = juce::jlimit (1, numSteps, settings.length);
         const int index  = (int) (((k % length) + length) % length);
         currentStep.store (index, std::memory_order_relaxed);
@@ -114,7 +114,7 @@ void StepSequencer::process (juce::MidiBuffer& midi, int numSamples,
         const auto step = getStep (index);
         const int  note = step.note + settings.transpose;
 
-        // v1.11.0: a tie or slide from the step before decides this step (see the contract
+        // A tie or slide from the step before decides this step (see the contract
         // above). Without ties and slides `carry` is always none and this is skipped.
         if (carry != Carry::none && continueCarry (midi, step, note, settings.triggersEnabled, (int) offset, gateSamples))
             continue;
@@ -258,7 +258,7 @@ void StepSequencer::advancePendingNoteOffs (juce::MidiBuffer& midi, int numSampl
         auto& p = pending[(size_t) i];
         if (p.held)
         {
-            ++i;   // v1.11.0: tied or sliding, ended by the next step
+            ++i;   // tied or sliding, ended by the next step
         }
         else if (p.samplesLeft < numSamples)
         {

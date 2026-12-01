@@ -11,10 +11,10 @@
 #include "state/SampleLoader.h"
 #include "state/StateFormat.h"
 #include "state/FourierState.h"
-#include "dsp/Chop.h"   // ChopSettings::Depths (v1.13.0)
+#include "dsp/Chop.h"   // ChopSettings::Depths
 
 /**
-    The saved session (v1.11.1: moved out of NeonSynthProcessor): writing and reading the
+    The saved session (moved out of NeonSynthProcessor): writing and reading the
     state the host stores (the layout is in StateFormat.h), and the sample, which a session
     carries in its Sample child and which can also be loaded from a file or reset to the
     built-in pad at any time.
@@ -57,7 +57,7 @@ public:
         cannot be read is ignored and leaves the current state as it was. */
     void load (const void* data, int sizeInBytes);
 
-    /** Counts the sessions and presets loaded (v1.11.0): the pattern row clears its undo
+    /** Counts the sessions and presets loaded: the pattern row clears its undo
         history when it changes, so UNDO never writes an old sound's pattern onto a new one. */
     int getLoadCount() const noexcept                { return loads.load (std::memory_order_acquire); }
 
@@ -96,7 +96,7 @@ private:
     juce::AudioProcessorValueTreeState& apvts;
     StepSequencer& sequencer;
     std::atomic<ChopSettings::Depths>& chopDepths;
-    FourierState& fourier;   // v1.12.0: CUSTOM's harmonics and the drawn cycle
+    FourierState& fourier;   // CUSTOM's harmonics and the drawn cycle
 
     std::atomic<int> loads { 0 };   // see getLoadCount()
 

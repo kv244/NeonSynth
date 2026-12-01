@@ -8,7 +8,7 @@
 #include "gui/NeonStyle.h"
 
 /*
-    The CRT frame (v1.10.0): everything the editor paints under its controls. The warm
+    The CRT frame: everything the editor paints under its controls. The warm
     grey bezel around the window, the green-black tube glass inside it, the panels as thin
     glowing phosphor lines, their "> TITLE" headings in VT323, the static labels in IBM
     Plex Mono, the NEON_SYNTH name and the GAIN fader's groove and dB marks.

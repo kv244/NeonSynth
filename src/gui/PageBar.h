@@ -6,7 +6,7 @@
 #include <JuceHeader.h>
 
 /**
-    The page tabs in the header (v1.14.0): [PLAY] [FEEDBACK], drawn like the other header
+    The page tabs in the header: [PLAY] [FEEDBACK], drawn like the other header
     buttons, the chosen one lit like SCANLINES when it is on. The editor owns the pages and the
     state; the bar only reports a click (onChoose) and shows what it is told (setShown).
 

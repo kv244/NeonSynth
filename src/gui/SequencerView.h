@@ -23,13 +23,13 @@
       - click                     toggle the step on / off
       - drag up / down            change the note, one semitone per 6 px (with the scale lock
                                   on, one note of the scale per 6 px, so it lands in the scale)
-      - drag the velocity bar     change the velocity, 1 per px (v1.11.0: velocity is the accent)
+      - drag the velocity bar     change the velocity, 1 per px (velocity is the accent)
       - shift-drag or right-drag  change the velocity from anywhere in the cell
       - mouse wheel               note +/- 1 semitone or scale note (with shift: velocity +/- 4)
       - click TIE / SLD           v1.11.0: the two markers on the cell's bottom edge toggle the
                                   step's tie and slide
 
-    v1.11.0: steps beyond the pattern's LENGTH are drawn dim (they keep their notes and come
+    Steps beyond the pattern's LENGTH are drawn dim (they keep their notes and come
     back when the pattern is made longer), and while ENTER waits for notes the step the next
     note goes to is outlined. The pattern row (PatternRow.h, .cpp) hooks in through onBeforeEdit
     (for undo) and onStepClicked (for ENTER).
@@ -45,17 +45,17 @@ class StepGrid : public juce::Component,
 public:
     explicit StepGrid (NeonSynthProcessor& p);
 
-    /** v1.11.0: called once before each edit the grid makes, while the pattern is still as it was (undo). */
+    /** Called once before each edit the grid makes, while the pattern is still as it was (undo). */
     std::function<void()> onBeforeEdit;
 
-    /** v1.11.0: a click on a step's body; return true to take it (ENTER picks its first step) instead of toggling. */
+    /** A click on a step's body; return true to take it (ENTER picks its first step) instead of toggling. */
     std::function<bool (int step)> onStepClicked;
 
-    /** v1.11.0: the step ENTER writes next, outlined; -1 for none. */
+    /** The step ENTER writes next, outlined; -1 for none. */
     void setEntryCursor (int step);
 
-    /** v1.11.0: the pattern's length, as the grid shows it (steps beyond it are dim). */
-    /** KEY and SCALE as the parameters hold them (v1.11.0); the pattern row's tools and ENTER
+    /** The pattern's length, as the grid shows it (steps beyond it are dim). */
+    /** KEY and SCALE as the parameters hold them; the pattern row's tools and ENTER
         read them here too, so the grid and the row always agree. */
     int key() const noexcept   { return keyValue != nullptr ? juce::jlimit (0, 11, juce::roundToInt (keyValue->load())) : 0; }
 
@@ -88,7 +88,7 @@ private:
     static inline const juce::Colour headBlock { 0xffffc15e };
     static inline const juce::Colour headText  { 0xff1a0f00 };
 
-    // v1.11.0: the bottom of each cell, from the bottom up: the TIE / SLD markers, then the velocity bar.
+    // The bottom of each cell, from the bottom up: the TIE / SLD markers, then the velocity bar.
     static constexpr float markerHeight = 12.0f;
     static constexpr float barTop       = 26.0f;   // the velocity bar's zone: from here to the markers
 
@@ -108,7 +108,7 @@ private:
     void write (int index, const StepSequencer::Step& s);
 
     NeonSynthProcessor& processor;
-    std::atomic<float>* lengthValue = nullptr;   // v1.11.0: the pattern row's parameters
+    std::atomic<float>* lengthValue = nullptr;   // the pattern row's parameters
     std::atomic<float>* keyValue    = nullptr;
     std::atomic<float>* scaleValue  = nullptr;
     std::array<StepSequencer::Step, StepSequencer::numSteps> steps {};

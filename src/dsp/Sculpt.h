@@ -11,7 +11,7 @@
 /**
     @file Sculpt.h
 
-    The two stages after CHOP for the Oscillator and Random sources (v1.6.0):
+    The two stages after CHOP for the Oscillator and Random sources:
     Noise, then Fold. Both run per voice, per sample, before the envelope.
 
     Each has a neutral setting that leaves the sound untouched, bit for bit:
@@ -86,7 +86,7 @@ public:
     float process (float x) noexcept   { return processWith<false> (x, 1.0f); }
 
     /**
-        v1.14.0, -> FOLD: process() with the fold's DRIVE multiplied by `driveScale` this sample,
+        -> FOLD: process() with the fold's DRIVE multiplied by `driveScale` this sample,
         the product clamped to the knob's range (1..10). With the fold off it does what process()
         does; driveScale only reaches the fold.
     */

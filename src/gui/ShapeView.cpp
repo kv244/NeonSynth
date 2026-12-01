@@ -22,7 +22,7 @@ ShapeView::ShapeView (NeonSynthProcessor& p, juce::AudioProcessorValueTreeState&
     exampleLevels = example.getLevels();
 
     setTooltip (chopTooltip);
-    refresh();   // v1.12.0: reads CUSTOM's spectrum before the first paint
+    refresh();   // reads CUSTOM's spectrum before the first paint
 }
 
 void ShapeView::setDrawMode (bool on)
@@ -51,7 +51,7 @@ void ShapeView::refresh()
     now.foldMix  = foldMixValue->load() * 0.01f;
     now.depths   = processor.getChopDepths();
     now.levels   = exampleLevels;
-    now.custom    = customValue->load() >= 0.5f;                                   // v1.12.0
+    now.custom    = customValue->load() >= 0.5f;
     now.harmonics = juce::jlimit (1, HarmonicSpectrum::numHarmonics, juce::roundToInt (harmonicsValue->load()));
     now.fourierVersion = processor.getFourierVersion();
     now.drawing   = isDrawing();
@@ -73,7 +73,7 @@ void ShapeView::refresh()
     }
 
     if (now.overtone > 0.0f)
-        choppedAtZeroOvertone = false;   // v1.15.0: the chop is heard now; the hint goes (the change repaints)
+        choppedAtZeroOvertone = false;   // the chop is heard now; the hint goes (the change repaints)
 
     if (! (now == shown))
     {
@@ -104,7 +104,7 @@ void ShapeView::paint (juce::Graphics& g)
 
     // Chopped steps, shaded; step edges as faint lines (only where they are far enough apart to read).
     // Chopped steps also get an amber block along the bottom edge, like a lit step in a row of them.
-    // v1.13.0: a step shaded up to its depth, from the bottom, so the shading draws the depths.
+    // A step shaded up to its depth, from the bottom, so the shading draws the depths.
     for (int s = 0; s < steps; ++s)
         if (const int depth = ChopSettings::depthOf (shown.depths, s % Chop::stepsPerPattern); depth > 0)
         {
@@ -128,7 +128,7 @@ void ShapeView::paint (juce::Graphics& g)
     g.setColour (neon::cyan.withAlpha (0.2f));
     g.drawHorizontalLine ((int) mid, inner.getX(), inner.getRight());
 
-    // v1.12.0: the drawn cycle, faintly behind the wave it plays as (brighter while being drawn).
+    // The drawn cycle, faintly behind the wave it plays as (brighter while being drawn).
     const bool customShown = shown.custom && ! shown.random;
     if (const auto* line = dragging ? &pending : (customShown && drawing.has_value() ? &*drawing : nullptr))
     {
@@ -156,7 +156,7 @@ void ShapeView::paint (juce::Graphics& g)
     }
     neon::strokeGlow (g, wave, neon::cyan, 1.5f);
 
-    // v1.12.0: while DRAW is on, say what drawing does (or what it needs); v1.15.0: on Random, that
+    // While DRAW is on, say what drawing does (or what it needs); on Random, that
     // DRAW does nothing there, and after a chop at OVERTONE 0, why nothing changed.
     // On a dark plate, so it reads over the wave where the two cross.
     if (const auto* text = this->caption())
@@ -183,7 +183,7 @@ const char* ShapeView::caption() const noexcept
 
 void ShapeView::mouseDown (const juce::MouseEvent& e)
 {
-    if (isDrawing())   // v1.12.0
+    if (isDrawing())
     {
         if (e.getNumberOfClicks() > 1)
             return;   // the second press of a double-click: mouseDoubleClick clears the drawing
@@ -200,7 +200,7 @@ void ShapeView::mouseDown (const juce::MouseEvent& e)
         return;
     paintChopped = ((processor.getChopPattern() >> step) & 1u) == 0;   // the click flips this step
     if (shown.overtone <= 0.0f && ! std::exchange (choppedAtZeroOvertone, true))
-        repaint();   // v1.15.0: say why the shape did not change
+        repaint();   // say why the shape did not change
     lastStep = step;
     downAt = e.position;
     drawingDepths = false;
@@ -210,7 +210,7 @@ void ShapeView::mouseDown (const juce::MouseEvent& e)
 
 void ShapeView::mouseDrag (const juce::MouseEvent& e)
 {
-    if (dragging)   // v1.12.0: draw from the last point to this one, filling the points in between
+    if (dragging)   // draw from the last point to this one, filling the points in between
     {
         const auto to = pointAt (e.position);
         const int span = std::abs (to.index - lastPoint.index);
@@ -226,7 +226,7 @@ void ShapeView::mouseDrag (const juce::MouseEvent& e)
         return;
     }
 
-    // v1.13.0: once the pointer has moved, the press draws depths. Each step the pointer
+    // Once the pointer has moved, the press draws depths. Each step the pointer
     // passes takes its height; the step pressed first takes it too, undoing the click's toggle.
     if (! drawingDepths)
     {
@@ -266,7 +266,7 @@ void ShapeView::mouseDoubleClick (const juce::MouseEvent&)
 {
     if (! isDrawing())
     {
-        processor.setChopDepths (ChopSettings::defaultDepths);   // v1.13.0: back to every second step
+        processor.setChopDepths (ChopSettings::defaultDepths);   // back to every second step
         refresh();
         return;
     }
@@ -299,7 +299,7 @@ float ShapeView::valueAt (float phase) const noexcept
     float x;
     if (shown.random)
         x = shown.levels[(size_t) juce::jmin ((int) (phase * (float) RandomStepOscillator::numSteps), RandomStepOscillator::numSteps - 1)];
-    else if (shown.custom)   // v1.12.0: CUSTOM's wave, between its precomputed points
+    else if (shown.custom)   // CUSTOM's wave, between its precomputed points
     {
         const float position = phase * (float) customWavePoints;
         const int i = juce::jlimit (0, customWavePoints - 1, (int) position);

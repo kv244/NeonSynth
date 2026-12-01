@@ -6,7 +6,7 @@
 #include <JuceHeader.h>
 
 /**
-    The host parameters (v1.11.1: moved out of NeonSynthProcessor). createParameterLayout()
+    The host parameters (moved out of NeonSynthProcessor). createParameterLayout()
     defines them, in the order they have always had: hosts and saved sessions find a parameter
     by its ID, and automation by its index, so a new one is only ever appended (tests/
     parameter-layout.txt and ParameterLayoutTests hold the list). The fields are typed pointers
@@ -77,7 +77,7 @@ struct Parameters
     juce::AudioParameterFloat*  vibrato       = nullptr;
     juce::AudioParameterInt*    voiceCount    = nullptr;
 
-    // v1.11.0: playing (hold, glide, legato) and the sequencer's pattern length and scale lock.
+    // Playing (hold, glide, legato) and the sequencer's pattern length and scale lock.
     juce::AudioParameterBool*   hold          = nullptr;
     juce::AudioParameterFloat*  glide         = nullptr;
     juce::AudioParameterBool*   legato        = nullptr;
@@ -90,13 +90,13 @@ struct Parameters
     juce::AudioParameterBool*   custom        = nullptr;
     juce::AudioParameterInt*    harmonics     = nullptr;
 
-    // v1.13.0: the ring modulator and FM (RingFm.h), on the SOURCE panel's RING tab.
+    // The ring modulator and FM (RingFm.h), on the SOURCE panel's RING tab.
     juce::AudioParameterFloat*  ringRatio     = nullptr;
     juce::AudioParameterFloat*  ringHz        = nullptr;
     juce::AudioParameterBool*   ringTrack     = nullptr;
     juce::AudioParameterFloat*  ringMix       = nullptr;
     juce::AudioParameterFloat*  fmIndex       = nullptr;
-    // v1.13.0: the Volterra CHARACTER stage on the summed voices (dsp/Volterra.h).
+    // The Volterra CHARACTER stage on the summed voices (dsp/Volterra.h).
     juce::AudioParameterChoice* characterType = nullptr;
     juce::AudioParameterFloat*  characterMix  = nullptr;
     // v1.14.0 "Feedback": the per-voice feedback routes (dsp/Feedback.h), on the FEEDBACK page.

@@ -7,7 +7,7 @@
 #include "dsp/Wavetable.h"                // HarmonicSpectrum::numHarmonics, the range of Harmonics
 #include "dsp/RingFm.h"                   // RingFmSettings: the ranges of the ring modulator and FM
 #include "dsp/Volterra.h"                 // VolterraCharacters::names, the Character choices
-#include "dsp/Chorus.h"                   // v1.15.0: the chorus, echo and pitch envelope ranges
+#include "dsp/Chorus.h"                   // the chorus, echo and pitch envelope ranges
 #include "dsp/Echo.h"
 #include "dsp/PitchEnvelope.h"
 #include <cstdio>
@@ -18,7 +18,7 @@ namespace
     constexpr float ringRatioCentre = 2.0f;   // RATIO at the knob's centre (see createParameterLayout())
     constexpr float fmIndexCentre   = 3.0f;   // INDEX at the knob's centre
 
-    /** v1.15.0: a logarithmic range (every octave the same knob travel), snapped to step. */
+    /** A logarithmic range (every octave the same knob travel), snapped to step. */
     juce::NormalisableRange<float> logarithmicRange (float start, float end, float step)
     {
         juce::NormalisableRange<float> range (start, end,
@@ -71,7 +71,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout Parameters::createParameterL
     layout.add (std::make_unique<AudioParameterFloat> (ParameterID { "sustain", 1 }, "Sustain", 0.0f, 1.0f, 0.7f));
     layout.add (std::make_unique<AudioParameterFloat> (ParameterID { "release", 1 }, "Release", timeRange (10.0f), 0.30f));
 
-    // v1.13.0: "Output Gain", with "dB" as the parameter's label (it was "Output Gain (dB)", the only
+    // "Output Gain", with "dB" as the parameter's label (it was "Output Gain (dB)", the only
     // name carrying its unit). Sessions and host automation use the ID, so they are unaffected, and
     // pedalboard joins name and label, so Python scripts still read it as output_gain_db.
     layout.add (std::make_unique<AudioParameterFloat> (ParameterID { "gain", 1 }, "Output Gain",
@@ -94,7 +94,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout Parameters::createParameterL
     layout.add (std::make_unique<AudioParameterChoice> (ParameterID { "seqMode", 1 }, "Sequencer Mode",
                                                          StringArray { "Layer", "Replace", "Transpose" }, 0));        // order matches SequencerMode
 
-    // Sound source (v1.5.0). A separate parameter rather than more Waveform choices: adding
+    // Sound source. A separate parameter rather than more Waveform choices: adding
     // items to Waveform would move its existing choices' normalised values and break
     // automation recorded with v1.4. New parameters go at the end so old sessions map cleanly.
     layout.add (std::make_unique<AudioParameterChoice> (ParameterID { "source", 1 }, "Source",
@@ -124,7 +124,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout Parameters::createParameterL
     layout.add (std::make_unique<AudioParameterFloat> (ParameterID { "grJitter", 1 }, "Grain Pitch Jitter",
                                                         NormalisableRange<float> (0.0f, 100.0f, 0.1f), 0.0f));          // cents
 
-    // Waveform sculpting (v1.6.0), for the Oscillator and Random sources. Each default leaves the
+    // Waveform sculpting, for the Oscillator and Random sources. Each default leaves the
     // sound as it was, so sessions saved before v1.6.0 render the same.
     layout.add (std::make_unique<AudioParameterFloat> (ParameterID { "chopOvertone", 1 }, "Chop Overtone",
                                                         NormalisableRange<float> (0.0f, 200.0f, 0.1f), 0.0f));          // %: chopped steps x (1 - Overtone/100)
@@ -136,8 +136,8 @@ juce::AudioProcessorValueTreeState::ParameterLayout Parameters::createParameterL
     layout.add (std::make_unique<AudioParameterFloat> (ParameterID { "foldMix", 1 }, "Fold Mix",
                                                         NormalisableRange<float> (0.0f, 100.0f, 0.1f), 0.0f));          // %: 0 skips the fold
 
-    // Filter character (v1.8.0). The defaults (Low-pass, resonance 0, drive 0) are the filter of
-    // v1.7.1, so sessions saved before v1.8.0 render the same.
+    // Filter character. The defaults (Low-pass, resonance 0, drive 0) are the filter of
+    // So sessions saved before v1.8.0 render the same.
     layout.add (std::make_unique<AudioParameterChoice> (ParameterID { "filterMode", 1 }, "Filter Mode",
                                                          StringArray { "Low-pass", "High-pass", "Band-pass", "Notch" }, 0));
     layout.add (std::make_unique<AudioParameterFloat>  (ParameterID { "filterRes", 1 }, "Filter Resonance",
@@ -145,7 +145,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout Parameters::createParameterL
     layout.add (std::make_unique<AudioParameterFloat>  (ParameterID { "filterDrive", 1 }, "Filter Drive",
                                                          NormalisableRange<float> (0.0f, 100.0f, 0.1f), 0.0f));         // %: 0 keeps the filter linear
 
-    // Filter envelope and velocity (v1.8.0): octaves added to the cutoff. Both amounts default
+    // Filter envelope and velocity: octaves added to the cutoff. Both amounts default
     // to 0, where the cutoff is the knob's alone; the envelope's times then change nothing.
     layout.add (std::make_unique<AudioParameterFloat>  (ParameterID { "filterEnvAmt", 1 }, "Filter Env Amount",
                                                          NormalisableRange<float> (-5.0f, 5.0f, 0.01f), 0.0f));        // octaves at the envelope's peak
@@ -156,7 +156,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout Parameters::createParameterL
     layout.add (std::make_unique<AudioParameterFloat>  (ParameterID { "filterVel", 1 }, "Filter Velocity",
                                                          NormalisableRange<float> (0.0f, 4.0f, 0.01f), 0.0f));         // octaves at full velocity
 
-    // LFO (v1.9.0): one for the whole synth (Lfo.h, Modulation.h). Its three depths default to 0,
+    // LFO: one for the whole synth (Lfo.h, Modulation.h). Its three depths default to 0,
     // where it changes nothing, so sessions saved before v1.9.0 render the same.
     NormalisableRange<float> lfoRateRange (0.02f, 20.0f, 0.001f);
     lfoRateRange.setSkewForCentre (1.0f);
@@ -173,17 +173,17 @@ juce::AudioProcessorValueTreeState::ParameterLayout Parameters::createParameterL
     layout.add (std::make_unique<AudioParameterFloat>  (ParameterID { "lfoAmp", 1 }, "LFO Amp",
                                                          NormalisableRange<float> (0.0f, 100.0f, 0.1f), 0.0f));        // %: tremolo depth, only dips
 
-    // Pitch bend and mod wheel (v1.9.0). They act only on incoming MIDI pitch bend and CC 1,
+    // Pitch bend and mod wheel. They act only on incoming MIDI pitch bend and CC 1,
     // so sessions without those messages render the same.
     layout.add (std::make_unique<AudioParameterInt>    (ParameterID { "bendRange", 1 }, "Pitch Bend Range", 0, 24, 2));   // semitones each way
     layout.add (std::make_unique<AudioParameterFloat>  (ParameterID { "vibrato", 1 }, "Vibrato Depth",
                                                          NormalisableRange<float> (0.0f, 100.0f, 0.1f), 30.0f));      // cents at the wheel's top
 
-    // Voices (v1.9.0): how many of the 16 voices may play, 1 = mono. Set by clicking the VOICES
+    // Voices: how many of the 16 voices may play, 1 = mono. Set by clicking the VOICES
     // lights. The default, 16, is the full pool, so sessions saved before v1.9.0 play the same.
     layout.add (std::make_unique<AudioParameterInt>    (ParameterID { "voiceCount", 1 }, "Voices", 1, NeonSynthProcessor::numVoices, NeonSynthProcessor::numVoices));
 
-    // v1.11.0: playing (hold, glide, legato) and the sequencer's pattern length and scale lock.
+    // Playing (hold, glide, legato) and the sequencer's pattern length and scale lock.
     // Every default leaves sessions saved before v1.11.0 sounding exactly as they did.
     layout.add (std::make_unique<AudioParameterBool>   (ParameterID { "hold", 1 }, "Hold", false));          // keyboard notes held after release
     layout.add (std::make_unique<AudioParameterFloat>  (ParameterID { "glide", 1 }, "Glide",                 // ms to slide to a new note; 0 = off
@@ -205,7 +205,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout Parameters::createParameterL
     layout.add (std::make_unique<AudioParameterInt>    (ParameterID { "harmonics", 1 }, "Harmonics", 1,
                                                          HarmonicSpectrum::numHarmonics, HarmonicSpectrum::numHarmonics));   // how many of the 32 play
 
-    // v1.13.0: the ring modulator and FM (RingFm.h). MIX 0 and INDEX 0 skip both stages, so
+    // The ring modulator and FM (RingFm.h). MIX 0 and INDEX 0 skip both stages, so
     // sessions saved before v1.13.0 render exactly as they did; RATIO, HZ and TRACK then change nothing.
     // RATIO: half the knob from 0.5x to 2x (sub-octave to an octave up, where the bells and the
     // classic FM ratios are), the other half on to 8x.
@@ -227,7 +227,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout Parameters::createParameterL
     layout.add (std::make_unique<AudioParameterFloat> (ParameterID { "ringMix", 1 }, "Ring Mix",
                                                         NormalisableRange<float> (0.0f, 100.0f, 0.1f), 0.0f));                                       // %: 0 skips the ring
     layout.add (std::make_unique<AudioParameterFloat> (ParameterID { "fmIndex", 1 }, "FM Index", fmIndexRange, 0.0f));                               // radians: 0 skips FM
-    // v1.13.0: CHARACTER, the Volterra stage on the summed voices (dsp/Volterra.h). Its six kernel
+    // CHARACTER, the Volterra stage on the summed voices (dsp/Volterra.h). Its six kernel
     // sets in VolterraFilter's order, complete as shipped (roadmap rule 3). MIX 0 skips the
     // stage, so older sessions render the same and report no latency.
     StringArray characterNames;

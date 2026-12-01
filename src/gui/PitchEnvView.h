@@ -7,7 +7,7 @@
 #include "gui/NeonStyle.h"
 
 /**
-    The ENVELOPE panel's PITCH tab picture (v1.15.0, the mock-up Julian approved on 30 Nov 2026):
+    The ENVELOPE panel's PITCH tab picture (the mock-up Julian approved on 30 Nov 2026):
     the pitch envelope's drop, offset(t) = AMOUNT x exp (-t ln 1000 / DECAY), from AMOUNT at the
     note's start back to 0 (the middle line) at DECAY, where it is 60 dB down.
 

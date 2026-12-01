@@ -15,7 +15,7 @@ class VoiceLeds : public juce::Component,
                   public juce::SettableTooltipClient
 {
 public:
-    /** Called with 1..16 when light N is clicked: the owner sets the Voices parameter (v1.9.0). */
+    /** Called with 1..16 when light N is clicked: the owner sets the Voices parameter. */
     std::function<void (int)> onLightClicked;
 
     VoiceLeds()
@@ -82,7 +82,7 @@ public:
 
             if (level > litThreshold && notes[i] >= 0)
             {
-                // v1.13.0: a lit voice is a pill holding its note's name, dark on the phosphor.
+                // A lit voice is a pill holding its note's name, dark on the phosphor.
                 const auto pill = juce::Rectangle<float> (step - 1.0f, bounds.getHeight() - 1.0f).withCentre (c);
                 g.setColour (neon::crt::phosphorGlow.withAlpha (0.40f * level));
                 g.fillRoundedRectangle (pill.expanded (1.5f), 5.0f);

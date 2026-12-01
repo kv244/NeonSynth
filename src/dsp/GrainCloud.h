@@ -62,7 +62,7 @@
     1 / sqrt(max(1, overlap)) so thin and dense clouds sound about equally
     loud. The output soft clipper still catches peaks.
 
-    Pitch modulation (v1.9.0). setPitchRatio() multiplies the pitch (bend,
+    Pitch modulation. setPitchRatio() multiplies the pitch (bend,
     vibrato, LFO). A grain starting then takes the note's ratio times it, on
     the copy that suits that pitch; grains already sounding follow it too,
     their step scaled by the ratio's change since they started, once per
@@ -72,7 +72,7 @@
     every step is exactly what it was before v1.9.0.
 
     A grain bent up so far that it would read past the end of its copy ends
-    there (v1.11.1): it stops before the first sample whose read position
+    there: it stops before the first sample whose read position
     reaches the end. Until v1.11.0 its step shrank to fit the rest of each render() call
     instead (frozen at 0 once it got there), which made the result depend on
     the block size. A grain that stays inside its copy is unchanged: without
@@ -89,7 +89,7 @@
     Holds a reference on the sample from begin() to end(). Audio thread only:
     no allocation, no locks.
 
-    Non-finite inputs (v1.11.1). begin(), setPitchRatio() and setSettings()
+    Non-finite inputs. begin(), setPitchRatio() and setSettings()
     ignore a NaN or infinite value (begin() refuses a non-finite sample rate;
     a non-finite pitch ratio or setting keeps the value it replaces). Only a
     bug could send one, but a NaN in a grain's step or window would silence
@@ -111,7 +111,7 @@ public:
     static constexpr double maxSizeSecondsDouble = 0.5;
 
     /**
-        Size and Density glide to a new value over 20 ms (v1.12.0, fix 7c), like the other knobs:
+        Size and Density glide to a new value over 20 ms (fix 7c), like the other knobs:
         before, a turned or automated knob stepped the level (the overlap gain) once per block.
     */
     static constexpr double sizeDensityGlideSeconds = 0.02;
@@ -182,7 +182,7 @@ public:
     bool isSounding() const noexcept   { return sample != nullptr && (spawning || numActive > 0); }
 
     /**
-        The pitch multiplier for the next render() calls (v1.9.0): new grains
+        The pitch multiplier for the next render() calls: new grains
         start at it, sounding ones follow it. 1 = the note's own pitch.
     */
     void setPitchRatio (float ratio) noexcept
@@ -256,7 +256,7 @@ public:
         // halfway, and the atomic is read once rather than once per grain and segment.
         const SimdPath path = activeSimdPath();
 
-        // v1.12.0 (7c): while Size or Density glides, onsets, grain lengths and the gain follow
+        // While Size or Density glides, onsets, grain lengths and the gain follow
         // the glide; otherwise they use the settings exactly as before.
         const bool gliding = sizeGlide.isSmoothing() || densityGlide.isSmoothing();
         const float gainStart = gliding ? overlapGain (sizeGlide.getCurrentValue(), densityGlide.getCurrentValue()) : 1.0f;
@@ -399,7 +399,7 @@ public:
         instruction or with scalar loads (the same values, so the same audio). Which
         is faster depends on the CPU (gather is slow on some AMD and older Intel
         cores); NEONSYNTH_GRAINS_AVX2_GATHER picks the one automatic uses, and the
-        render benchmark's --grains mode times both (v1.11.1).
+        render benchmark's --grains mode times both.
     */
     enum class SimdPath { automatic, scalar, sse2, avx2, avx2Loads };
 
@@ -458,7 +458,7 @@ private:
     {
         const juce::uint64 step = stepNow (g);
 
-        // Bent up past the end of its copy (v1.11.1): render the samples whose position is
+        // Bent up past the end of its copy: render the samples whose position is
         // still inside it, then end. Which sample that is depends only on the grain's own
         // positions, never on where the block boundaries fall.
         int n = juce::jmin (count, g.remaining);
@@ -673,7 +673,7 @@ private:
             grainIncrement = ratio / (double) (1 << grainLevel);
         }
 
-        // v1.12.0 (7b): the copy is chosen for the grain's pitch including Jitter. Before, a grain
+        // The copy is chosen for the grain's pitch including Jitter. Before, a grain
         // jittered up read the copy chosen for the note alone, so its top octave could alias. Only
         // a grain whose jitter moves it to another copy changes; the others are computed as before.
         double increment = grainIncrement * jitter;

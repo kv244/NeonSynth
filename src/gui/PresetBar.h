@@ -9,7 +9,7 @@
 #include "gui/CrtTheme.h"
 
 /**
-    The preset bar in the header (v1.11.0): [<] NAME  CATEGORY [>] [SAVE].
+    The preset bar in the header: [<] NAME  CATEGORY [>] [SAVE].
 
     Clicking the name opens the menu: the factory bank by category, then the user's presets
     (Documents/NeonSynth/Presets), loading a preset file from anywhere, and showing the folder.
