@@ -305,6 +305,10 @@ target_sources(NeonSynth
         src/dsp/Wavetable.h
         src/dsp/RingFm.h
         src/dsp/Volterra.h
+        src/dsp/CycleAnalysis.h
+        src/dsp/PitchEnvelope.h
+        src/dsp/Chorus.h
+        src/dsp/Echo.h
         # src/sequencer
         src/sequencer/StepSequencer.h
         src/sequencer/StepSequencer.cpp
@@ -317,6 +321,7 @@ target_sources(NeonSynth
         src/state/FactoryPresets.h
         src/state/SessionState.h
         src/state/FourierState.h
+        src/state/StateFormat.h
         src/state/SessionState.cpp
         # src/gui
         src/gui/NeonSynthEditor.h
@@ -356,9 +361,13 @@ target_sources(NeonSynth
         src/gui/PlayPage.cpp
         src/gui/FeedbackPage.h
         src/gui/FeedbackPage.cpp
+        src/gui/LoopView.h
         src/gui/LoopView.cpp
+        src/gui/FxPage.h
         src/gui/FxPage.cpp
+        src/gui/FxViews.h
         src/gui/FxViews.cpp
+        src/gui/PitchEnvView.h
         src/gui/PitchEnvView.cpp
         # src/plugin
         src/plugin/NeonSynthProcessor.h
@@ -367,6 +376,7 @@ target_sources(NeonSynth
         src/plugin/Parameters.cpp
         src/plugin/MidiRouter.h
         src/plugin/MidiRouter.cpp
+        src/plugin/PlayingSynthesiser.h
         src/plugin/VoiceAllocator.h
         src/plugin/NeonSynthVoice.h
         src/plugin/NeonSynthVoice.cpp
