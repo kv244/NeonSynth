@@ -27,6 +27,19 @@ follow the version link to get them.
 | [v1.0.1](https://github.com/kv244/NeonSynth/releases/tag/v1.0.1) | 21 Jun 2026 | Licence file, CI and README badges |
 | [v1.0.0](https://github.com/kv244/NeonSynth/releases/tag/v1.0.0) | 2 Jun 2026 | First release: four waveforms, a low-pass filter, 8 voices |
 
+## Unreleased
+
+Changes merged into master since v1.15.0, to be folded into the next release's row. No change to
+controls or sound.
+
+- Source comments no longer carry release-history version tags such as "(v1.13.0)"; version
+  references that explain compatibility or behaviour stay ([#65](https://github.com/kv244/NeonSynth/pull/65)).
+- Docs and comments brought up to v1.15.0: 46 factory presets, 26 engine `.cpp` files, and the
+  manual's program-number ranges per release ([#64](https://github.com/kv244/NeonSynth/pull/64)).
+- For builders: the ten headers missing from the plugin's CMake source list (Chorus, CycleAnalysis,
+  Echo, PitchEnvelope, StateFormat, FxPage, FxViews, LoopView, PitchEnvView, PlayingSynthesiser)
+  are listed, so IDEs show them ([#63](https://github.com/kv244/NeonSynth/pull/63)).
+
 Releases up to and including v1.3.0 were published under the MIT license; from v1.4.0 NeonSynth is
 licensed under the AGPLv3 (see [LICENSE](LICENSE)). Before v1.4.0 the plugin was called BasicSynth;
 [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md#upgrading-from-basicsynth) explains the rename.
