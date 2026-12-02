@@ -32,20 +32,20 @@ follow the version link to get them.
 Changes merged into master since v1.15.0, to be folded into the next release's row. No change to
 controls or sound.
 
-- Source comments no longer carry release-history version tags such as "(v1.13.0)"; version
+- *1 Dec 2026:* Source comments no longer carry release-history version tags such as "(v1.13.0)"; version
   references that explain compatibility or behaviour stay ([#65](https://github.com/kv244/NeonSynth/pull/65)).
-- Docs and comments brought up to v1.15.0: 46 factory presets, 26 engine `.cpp` files, and the
+- *1 Dec 2026:* Docs and comments brought up to v1.15.0: 46 factory presets, 26 engine `.cpp` files, and the
   manual's program-number ranges per release ([#64](https://github.com/kv244/NeonSynth/pull/64)).
-- For builders: the ten headers missing from the plugin's CMake source list (Chorus, CycleAnalysis,
+- *1 Dec 2026:* For builders: the ten headers missing from the plugin's CMake source list (Chorus, CycleAnalysis,
   Echo, PitchEnvelope, StateFormat, FxPage, FxViews, LoopView, PitchEnvView, PlayingSynthesiser)
   are listed, so IDEs show them ([#63](https://github.com/kv244/NeonSynth/pull/63)).
 
 ## Recommendations from a reviewer
 
-From a code review of master after v1.15.0 (2 Dec 2026). Nothing here is a confirmed bug seen in use;
+From a code review of master after v1.15.0, added 2 Dec 2026. Nothing here is a confirmed bug seen in use;
 each item names the code it is based on. Highest priority first.
 
-1. **Cap what an untrusted audio header can make the loader allocate** (medium).
+1. *2 Dec 2026:* **Cap what an untrusted audio header can make the loader allocate** (medium).
    `SampleLoader::fromReader` sizes its buffer from the reader's header (channels x
    min(length, 60 s x sample rate)) before decoding, with no limit on the sample rate or channel
    count. A FLAC embedded in a session (at most 10 MiB) can claim 8 channels at FLAC's highest
@@ -53,36 +53,36 @@ each item names the code it is based on. Highest priority first.
    `(int)` cast of the sample count can overflow when 60 s x the sample rate passes `INT_MAX`.
    Suggest rejecting rates outside about 8-384 kHz and more than 8 channels before allocating,
    and adding both cases to StateFuzzTests.
-2. **Stop a stale background sample load from replacing a newer sample** (low-medium).
+2. *2 Dec 2026:* **Stop a stale background sample load from replacing a newer sample** (low-medium).
    In `SessionState::loadSampleFileAsync` the job compares its generation and then calls
    `publishSample()`, and the two steps are not atomic. If `loadSampleFile()`, `useDefaultSample()`
    or `restoreSample()` runs on the message thread between them, the older file is published over
    the newer choice; this can happen when a session or preset is loaded while a dropped file is
    still decoding. Suggest repeating the generation check inside the lock that publishing takes,
    and adding a RouterTests-style test that races the two.
-3. **Keep the router's MIDI buffer from growing on the audio thread** (low).
+3. *2 Dec 2026:* **Keep the router's MIDI buffer from growing on the audio thread** (low).
    `MidiRouter` reserves 8192 bytes for `playMidi` and passes every incoming non-SysEx event
    through. Dense input can pass that limit, for example per-sample pitch bend or CC automation,
    or MPE in a 4096-sample block, and `juce::MidiBuffer` then allocates inside `processBlock`.
    Suggest sizing the reserve from `samplesPerBlock` or dropping events once it is full, plus a
    RealtimeSafetyTests case with a block full of CC messages.
-4. **Bound the reported tail** (medium, carried over from the earlier analysis).
+4. *2 Dec 2026:* **Bound the reported tail** (medium, carried over from the earlier analysis of 1 Dec 2026).
    `getTailLengthSeconds()` adds `Echo::tailSeconds()`, which can reach `Echo::maxTailSeconds`
    (819 s) at high FEEDBACK. Hosts that honour the tail can then render minutes of near-silence
    offline. Suggest capping the reported value (30-60 s) or ending the tail once the output is
    silent.
-5. **Add macOS to CI** (medium, carried over). The workflows build only Linux and Windows,
+5. *2 Dec 2026:* **Add macOS to CI** (medium, carried over). The workflows build only Linux and Windows,
    and no AU or CLAP format is built.
-6. **Run pluginval's GUI tests in CI under xvfb** (low-medium, carried over). They are skipped
+6. *2 Dec 2026:* **Run pluginval's GUI tests in CI under xvfb** (low-medium, carried over). They are skipped
    today, so editor open, close and resize bugs inside a host would not be caught.
-7. **Test mono output level with the stereo effects** (low, carried over). On a mono bus
+7. *2 Dec 2026:* **Test mono output level with the stereo effects** (low, carried over). On a mono bus
    `renderOutputStage` averages the chorus and ping-pong echo channels, so wide settings may
    thin out or cancel. No test measures this.
-8. **Tell the user before reading a sample from a session's absolute path** (low, carried over).
+8. *2 Dec 2026:* **Tell the user before reading a sample from a session's absolute path** (low, carried over).
    `restoreSample()` reads any absolute `path` a session names when there is no embedded copy.
    Only the audio decoders read the file and the size limits apply, but a session from someone
    else still makes the plugin open a file on the user's disk.
-9. **Remove the two remaining release tags** (trivial). `// v1.12.0 "Fourier"` is still in
+9. *2 Dec 2026:* **Remove the two remaining release tags** (trivial). `// v1.12.0 "Fourier"` is still in
    `NeonSynthProcessor.cpp` (the `params.naive` line and the section header above
    `setHarmonicSpectrum`); #65's cleanup missed them because of the quoted release name.
 
