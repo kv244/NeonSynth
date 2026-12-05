@@ -14,6 +14,12 @@
       const open = nav.classList.toggle("open");
       menuBtn.setAttribute("aria-expanded", String(open));
     });
+    nav.querySelectorAll("a").forEach((link) => {
+      link.addEventListener("click", () => {
+        nav.classList.remove("open");
+        menuBtn.setAttribute("aria-expanded", "false");
+      });
+    });
   }
 
   const players = Array.from(document.querySelectorAll("audio"));
