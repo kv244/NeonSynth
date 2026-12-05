@@ -3,7 +3,9 @@ name: Release
 # Publishes a release only when a version tag is pushed:
 #
 #   1. Bump the version in CMakeLists.txt (both places) and installer.nsi, update the
-#      user manual ("Applies to", edition) and redraw its cover
+#      user manual ("Applies to", edition, and the testing paragraph under "About this manual",
+#      which names the release its compare test, preset test and pluginval run were for) and
+#      redraw its cover
 #      (python docs/figures/cover.py --date "<release date>"), and merge to master.
 #   2. git tag vX.Y.Z && git push origin vX.Y.Z
 #
