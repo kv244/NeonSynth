@@ -12,6 +12,9 @@ by **Razvan Julian Petrescu** / **AudioDSP**.
 NeonSynth is a learning synthesizer for musicians and coders: every control shows what it does to the sound,
 and the **[user manual](docs/NeonSynth-User-Manual.md)** teaches it by ear and maps it to the C++ source.
 
+**[Project site](https://kv244.github.io/NeonSynth/)**: the download, sound demos (including a tour of the
+46 factory presets), the manual, the two theory books and synth news, on one page.
+
 ![NeonSynth v1.15.0 on its FX page: a sawtooth line from the step sequencer through the chorus (RATE 0.8 Hz, DEPTH 50%, MIX 40%) and a dotted-eighth ping-pong echo (FEEDBACK 45%, MIX 30%), its repeats drawn as they fade; the scope above shows the chorused, echoed sound, and the reverb's box waits, dimmed, for v1.15.1](docs/images/captures/ui-readme.png)
 
 **[If you want to hear it in action](https://github.com/kv244/NeonSynth/releases/download/demo/neonsynth-demo.wav)**: a 42-second piece (WAV, 8 MB) in which every
