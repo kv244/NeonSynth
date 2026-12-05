@@ -25,6 +25,95 @@
     });
   });
 
+  const newsGrid = document.getElementById("news-grid");
+  if (newsGrid) {
+    const accents = ["cyan", "magenta", "amber"];
+    const fallback = [
+      ["CDM", "https://cdm.link/"],
+      ["Synth Anatomy", "https://synthanatomy.com/"],
+      ["Mixmag", "https://mixmag.net/"],
+    ];
+    const safeUrl = (u) => typeof u === "string" && /^https?:\/\//.test(u);
+    const showFallback = () => {
+      newsGrid.textContent = "";
+      const p = document.createElement("p");
+      p.className = "muted";
+      p.append("Headlines are unavailable right now. Read the sources directly: ");
+      fallback.forEach(([name, url], i) => {
+        const a = document.createElement("a");
+        a.href = url;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.textContent = name;
+        p.append(a);
+        if (i < fallback.length - 1) p.append(", ");
+      });
+      newsGrid.append(p);
+    };
+
+    fetch("./news.json", { cache: "no-cache" })
+      .then((res) => {
+        if (!res.ok) throw new Error("news.json " + res.status);
+        return res.json();
+      })
+      .then((data) => {
+        const sources = (data.sources || []).filter((s) => s.items && s.items.length);
+        if (!sources.length) {
+          showFallback();
+          return;
+        }
+        newsGrid.textContent = "";
+        sources.forEach((src, idx) => {
+          const card = document.createElement("article");
+          card.className = "card news-card news-" + accents[idx % accents.length];
+          const tag = document.createElement("span");
+          tag.className = "tag";
+          tag.textContent = "// " + src.name.toUpperCase();
+          const h3 = document.createElement("h3");
+          if (safeUrl(src.home)) {
+            const home = document.createElement("a");
+            home.href = src.home;
+            home.target = "_blank";
+            home.rel = "noopener noreferrer";
+            home.textContent = src.name;
+            h3.append(home);
+          } else {
+            h3.textContent = src.name;
+          }
+          const ul = document.createElement("ul");
+          ul.className = "news-list";
+          src.items.forEach((item) => {
+            if (!safeUrl(item.url)) return;
+            const li = document.createElement("li");
+            const a = document.createElement("a");
+            a.href = item.url;
+            a.target = "_blank";
+            a.rel = "noopener noreferrer";
+            a.textContent = item.title;
+            li.append(a);
+            if (item.published) {
+              const d = new Date(item.published);
+              if (!isNaN(d)) {
+                const when = document.createElement("span");
+                when.className = "news-date";
+                when.textContent = d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+                li.append(when);
+              }
+            }
+            ul.append(li);
+          });
+          card.append(tag, h3, ul);
+          newsGrid.append(card);
+        });
+        const updated = document.getElementById("news-updated");
+        if (updated && data.generated) {
+          const g = new Date(data.generated);
+          if (!isNaN(g)) updated.textContent = "LIVE FEED // refreshed " + g.toLocaleString() + " // articles belong to their publishers";
+        }
+      })
+      .catch(showFallback);
+  }
+
   const form = document.getElementById("signup-form");
   const status = document.getElementById("form-status");
   if (form && status) {

@@ -6,7 +6,10 @@ on:
     paths:
       - 'site/**'
       - 'docs/images/*.png'
+      - 'scripts/fetch_news.py'
       - '.github/workflows/pages.yml'
+  schedule:
+    - cron: '17 */6 * * *'
   workflow_dispatch:
 
 permissions:
@@ -32,6 +35,9 @@ jobs:
           mkdir -p _site/assets/images
           cp -r site/. _site/
           cp docs/images/*.png _site/assets/images/
+
+      - name: Fetch latest news headlines
+        run: python3 scripts/fetch_news.py _site/news.json
 
       - uses: actions/configure-pages@v5
 
