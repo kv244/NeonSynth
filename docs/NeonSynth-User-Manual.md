@@ -123,7 +123,7 @@ Earlier versions: [CHANGELOG](https://github.com/kv244/NeonSynth/blob/master/CHA
 
 ### Install the Windows release
 
-Download `NeonSynth-1.11.1-Windows-Setup.exe` from the [v1.11.1 release page](https://github.com/kv244/NeonSynth/releases/tag/v1.11.1). The installer provides the VST3 instrument and an optional standalone application (see [Installation](../README.md#installation) in the README).
+Download `NeonSynth-1.15.0-Windows-Setup.exe` from the [v1.15.0 release page](https://github.com/kv244/NeonSynth/releases/tag/v1.15.0). The installer provides the VST3 instrument and an optional standalone application (see [Installation](../README.md#installation) in the README).
 
 | Component | Default location |
 |---|---|
