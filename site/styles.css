@@ -227,3 +227,11 @@ audio { width: 100%; margin-top: auto; }
   }
   .nav-links.open { display: flex; }
 }
+
+/* v1.15 preset list under the presets tour */
+.preset-list { margin-top: 1rem; }
+.preset-list summary { cursor: pointer; font-family: var(--mono); font-size: 0.88rem; color: var(--cyan); }
+.preset-list summary:hover { text-shadow: 0 0 8px rgba(56, 232, 255, 0.35); }
+.preset-list[open] summary { margin-bottom: 0.75rem; }
+.preset-list strong { color: var(--text); }
+.preset-new { font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.08em; color: var(--amber); }
