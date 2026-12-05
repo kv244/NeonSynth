@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NeonSynth v1.15 — The Synthesizer That Shows Its Work</title>
+  <meta name="description" content="Free, open-source C++20/JUCE 9 virtual synthesizer with live oscilloscope, spectrum analyzer, readable DSP source, and free textbooks.">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>NEONSYNTH</span>
+        <span class="badge badge-green">v1.15</span>
+      </a>
+
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Toggle navigation">
+        Menu
+      </button>
+
+      <nav id="primary-nav" class="nav-links" aria-label="Primary">
+        <a href="#download">Download</a>
+        <a href="#teaser">Teaser</a>
+        <a href="#sounds">Sounds</a>
+        <a href="#learn">Learn</a>
+        <a href="#source">Source</a>
+        <a href="#ios">iOS</a>
+        <button id="scanlines-btn" class="btn-scanlines" type="button" aria-pressed="false">[SCANLINES]</button>
+        <a href="https://github.com/kv244/NeonSynth/releases/tag/v1.15.0" class="btn btn-cyan btn-sm">Download Free</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero container">
+      <div class="hero-copy">
+        <p class="eyebrow">OPEN-SOURCE EDUCATIONAL SYNTHESIZER</p>
+        <h1>The synthesizer that shows its work.</h1>
+        <p class="lead">
+          A playable C++20/JUCE 9 instrument paired with a live oscilloscope, spectrum analyzer,
+          harmonics view, and free DSP textbooks. Hear a waveform, see what changes, and read the exact math behind it.
+        </p>
+        <div class="hero-actions">
+          <a href="https://github.com/kv244/NeonSynth/releases/tag/v1.15.0" class="btn btn-cyan">Download Free (Windows v1.15.0)</a>
+          <a href="#sounds" class="btn btn-outline">Hear Demos</a>
+        </div>
+        <p class="meta-line">VST3 &amp; Standalone &middot; AGPL-3.0-only &middot; No account required</p>
+      </div>
+
+      <figure class="hero-frame">
+        <img src="./assets/images/fig17-fx-page.png" alt="NeonSynth v1.15.0 interface showing the CRT phosphor layout and FX page" loading="eager">
+        <figcaption>NeonSynth v1.15.0 &ldquo;Space&rdquo; — FX page with Chorus, Echo, and Pitch Envelope.</figcaption>
+      </figure>
+    </section>
+
+    <section id="teaser" class="section container">
+      <div class="section-head">
+        <h2>Visual Teaser</h2>
+        <p>Neon grid, glowing waveform harmonics, and synthwave energy.</p>
+      </div>
+      <div class="video-container">
+        <video controls playsinline preload="metadata" poster="./assets/images/social-preview.png">
+          <source src="./assets/video/authenticated_video_ba6f96ff260765910b706af6e389dad69b5ef0955ab6daff1d7a11f5d34c6e15.mp4" type="video/mp4">
+          Your browser does not support the video tag.
+        </video>
+      </div>
+    </section>
+
+    <section id="sounds" class="section container">
+      <div class="section-head">
+        <h2>Hear &amp; See</h2>
+        <p>Four core DSP demonstrations. Clips load only when you press play.</p>
+      </div>
+
+      <div class="grid-4">
+        <article class="card">
+          <span class="tag tag-magenta">FOURIER</span>
+          <h3>Aliasing Made Visible</h3>
+          <p>Toggle NAIVE mode to hear band-limiting turn off while folded harmonics light up in red.</p>
+          <img class="plot" src="./assets/images/fig12-aliasing.png" alt="Spectrum plot showing folded aliasing harmonics" loading="lazy">
+          <audio controls preload="none" aria-label="Aliasing Made Visible audio demo">
+            <source src="./assets/audio/aliasing.mp3" type="audio/mpeg">
+          </audio>
+        </article>
+
+        <article class="card">
+          <span class="tag tag-magenta">SIDEBANDS</span>
+          <h3>Bessel FM Sidebands</h3>
+          <p>Phase modulation and ring modulation whose sideband levels follow Bessel functions.</p>
+          <img class="plot" src="./assets/images/fig14-ring-tab.png" alt="NeonSynth Ring and FM controls" loading="lazy">
+          <audio controls preload="none" aria-label="Bessel FM Sidebands audio demo">
+            <source src="./assets/audio/bessel-fm.mp3" type="audio/mpeg">
+          </audio>
+        </article>
+
+        <article class="card">
+          <span class="tag tag-magenta">FEEDBACK</span>
+          <h3>Self-Playing Feedback</h3>
+          <p>Each voice feeds its filtered output back into pitch, wavefolder drive, or a tuned comb delay.</p>
+          <img class="plot" src="./assets/images/fig16-feedback-page.png" alt="NeonSynth v1.14 Feedback page" loading="lazy">
+          <audio controls preload="none" aria-label="Self-Playing Feedback audio demo">
+            <source src="./assets/audio/feedback.mp3" type="audio/mpeg">
+          </audio>
+        </article>
+
+        <article class="card">
+          <span class="tag tag-magenta">SPACE v1.15</span>
+          <h3>Space &amp; Motion</h3>
+          <p>Stereo chorus, synced ping-pong echo, and a pitch envelope for kicks, toms, and pads.</p>
+          <img class="plot" src="./assets/images/fig17-fx-page.png" alt="NeonSynth v1.15 FX page" loading="lazy">
+          <audio controls preload="none" aria-label="Space and Motion audio demo">
+            <source src="./assets/audio/space-fx.mp3" type="audio/mpeg">
+          </audio>
+        </article>
+      </div>
+    </section>
+
+    <section id="source" class="section container">
+      <div class="section-head">
+        <h2>Two Ways to Explore</h2>
+        <p>Built as a single instrument for musicians and a transparent lab for DSP learners.</p>
+      </div>
+
+      <div class="grid-2">
+        <article class="card card-cyan">
+          <span class="tag tag-cyan">FOR MUSICIANS</span>
+          <h3>Playable Out of the Box</h3>
+          <ul class="clean-list">
+            <li>4 engines: Oscillator, Sample, Granular, and Random</li>
+            <li>46 factory presets covering basses, bells, pads, and drums</li>
+            <li>16-step sequencer with key/scale lock, ties, slides, and undo</li>
+            <li>Volterra CHARACTER saturation, Chorus, and synced Ping-Pong Echo</li>
+          </ul>
+          <a href="https://github.com/kv244/NeonSynth/releases/tag/v1.15.0" class="btn btn-outline">Get v1.15.0 Installer</a>
+        </article>
+
+        <article class="card card-green">
+          <span class="tag tag-green">FOR LEARNERS &amp; CODERS</span>
+          <h3>Inspectable C++20 / JUCE 9</h3>
+          <ul class="clean-list">
+            <li>Clean voice architecture linking UI controls straight to DSP code</li>
+            <li>32-harmonic CUSTOM &amp; DRAW builder plus NAIVE aliasing lab</li>
+            <li>38/38 CTest suites and bit-identical cross-version render checks</li>
+            <li>Open issues and templates ready for DAW compatibility reports</li>
+          </ul>
+          <div class="inline-actions">
+            <a href="https://github.com/kv244/NeonSynth" class="btn btn-outline">Browse Source</a>
+            <a href="https://github.com/kv244/NeonSynth/issues" class="btn btn-outline">Report a Test</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="learn" class="section container">
+      <div class="section-head">
+        <h2>Read the Books</h2>
+        <p>Free online in Markdown and PDF. Formatted Kindle editions are planned for a small fee.</p>
+      </div>
+
+      <div class="grid-3">
+        <article class="card card-amber">
+          <span class="tag tag-amber">EDITION 6.0</span>
+          <h3>NeonSynth User Manual</h3>
+          <p>Guided listening exercises, control reference, and sound-design recipes verified against rendered audio.</p>
+          <div class="inline-actions">
+            <a href="https://github.com/kv244/NeonSynth/blob/master/docs/NeonSynth-User-Manual.md" class="btn btn-outline btn-sm">Read Free</a>
+            <a href="https://github.com/kv244/NeonSynth/releases/download/v1.15.0/NeonSynth-User-Manual-1.15.0.pdf" class="btn btn-outline btn-sm">PDF</a>
+          </div>
+        </article>
+
+        <article class="card card-amber">
+          <span class="tag tag-amber">DSP TEXTBOOK</span>
+          <h3>The DSP Behind NeonSynth</h3>
+          <p>Band-limited oscillators, zero-delay filters, granular synthesis, feedback loops, and effects explained.</p>
+          <div class="inline-actions">
+            <a href="https://github.com/kv244/NeonSynth/blob/master/docs/theory/DSP-Behind-NeonSynth.md" class="btn btn-outline btn-sm">Read Free</a>
+            <button type="button" class="btn btn-disabled btn-sm" disabled>Kindle — Coming Soon</button>
+          </div>
+        </article>
+
+        <article class="card card-amber">
+          <span class="tag tag-amber">REFERENCE</span>
+          <h3>Mathematical Compendium</h3>
+          <p>Derivations, Bessel sideband identities, Volterra kernels, and equations behind every stage.</p>
+          <div class="inline-actions">
+            <a href="https://github.com/kv244/NeonSynth/releases/download/v1.15.0/Mathematical-Compendium-v1.15.0.pdf" class="btn btn-outline btn-sm">PDF</a>
+            <button type="button" class="btn btn-disabled btn-sm" disabled>Kindle — Coming Soon</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="download" class="section container">
+      <div class="section-head">
+        <h2>Platforms &amp; Downloads</h2>
+        <p>Free desktop builds on GitHub Releases. No registration or license key needed.</p>
+      </div>
+
+      <div class="matrix">
+        <div class="matrix-row">
+          <div>
+            <strong>Windows 10 / 11 (64-bit)</strong>
+            <span class="muted">VST3 &amp; Standalone installer (tested in Ableton Live &amp; Renoise)</span>
+          </div>
+          <a href="https://github.com/kv244/NeonSynth/releases/download/v1.15.0/NeonSynth-1.15.0-Windows-Setup.exe" class="btn btn-cyan btn-sm">Download v1.15.0</a>
+        </div>
+        <div class="matrix-row">
+          <div>
+            <strong>macOS (Universal)</strong>
+            <span class="muted">VST3 &amp; Standalone</span>
+          </div>
+          <span class="badge badge-muted">Planned</span>
+        </div>
+        <div class="matrix-row">
+          <div>
+            <strong>Linux (x86_64)</strong>
+            <span class="muted">VST3 &amp; Standalone (source builds today via CMake)</span>
+          </div>
+          <span class="badge badge-muted">Planned</span>
+        </div>
+        <div class="matrix-row">
+          <div>
+            <strong>iPhone / iOS</strong>
+            <span class="muted">Mobile edition on the roadmap</span>
+          </div>
+          <a href="#ios" class="badge badge-green">Join Waitlist</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="ios" class="section container">
+      <div class="signup-box">
+        <div>
+          <span class="tag tag-green">UPDATES &amp; WAITLIST</span>
+          <h2>Stay in the loop</h2>
+          <p>Get notified about new desktop builds, Kindle book editions, beta testing calls, and the iPhone version.</p>
+        </div>
+
+        <form id="signup-form" class="signup-form" action="YOUR_FORM_ENDPOINT" method="POST">
+          <label class="sr-only" for="email">Email address</label>
+          <div class="form-row">
+            <input id="email" name="email" type="email" required placeholder="you@example.com" autocomplete="email">
+            <button type="submit" class="btn btn-cyan">Join List</button>
+          </div>
+
+          <div class="checkbox-row">
+            <label><input type="checkbox" name="topics" value="desktop" checked> Desktop releases &amp; presets</label>
+            <label><input type="checkbox" name="topics" value="ios" checked> iPhone / iOS waitlist</label>
+            <label><input type="checkbox" name="topics" value="beta"> Beta testing calls</label>
+          </div>
+          <p id="form-status" class="form-status" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>NeonSynth by Razvan Julian Petrescu / AudioDSP &middot; Licensed under AGPL-3.0-only</p>
+      <nav aria-label="Footer">
+        <a href="https://github.com/kv244/NeonSynth">GitHub</a>
+        <a href="https://github.com/kv244/NeonSynth/releases/tag/v1.15.0">v1.15.0 Release</a>
+        <a href="https://github.com/kv244/NeonSynth/blob/master/CHANGELOG.md">Changelog</a>
+        <a href="https://github.com/kv244/NeonSynth/issues">Issues</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="./app.js"></script>
+</body>
+</html>
