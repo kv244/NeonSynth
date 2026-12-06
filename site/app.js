@@ -42,16 +42,6 @@
 
   const menuBtn = document.querySelector(".menu-toggle");
   const nav = document.getElementById("primary-nav");
-
-  if (nav && lang !== "id" && !nav.querySelector('a[hreflang="id"]')) {
-    const idLink = document.createElement("a");
-    idLink.href = lang === "en" ? "./id/" : "../id/";
-    idLink.hreflang = "id";
-    idLink.lang = "id";
-    idLink.textContent = "ID";
-    nav.insertBefore(idLink, nav.querySelector(".btn-scanlines"));
-  }
-
   if (menuBtn && nav) {
     menuBtn.addEventListener("click", () => {
       const open = nav.classList.toggle("open");

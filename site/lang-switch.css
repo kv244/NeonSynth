@@ -1,0 +1,12 @@
+/* Top-of-page language switch: EN | RO | ID */
+.lang-bar { margin: var(--bezel-width) var(--bezel-width) 0; padding-top: 0.35rem; }
+.lang-bar + .site-header { margin-top: 0; }
+.lang-switch { display: flex; justify-content: flex-end; align-items: center; gap: 0.5rem; font-family: var(--mono); font-size: 0.78rem; letter-spacing: 0.08em; }
+.lang-switch a { color: var(--muted); padding: 0.25rem 0.15rem; }
+.lang-switch a:hover { color: var(--phosphor); text-decoration: none; text-shadow: 0 0 8px var(--phosphor-glow); }
+.lang-switch [aria-current="true"] { color: var(--phosphor-glow); text-shadow: 0 0 6px var(--phosphor-glow); padding: 0.25rem 0.15rem; }
+.lang-switch .sep { color: var(--border); }
+@media (max-width: 840px) {
+  .lang-switch { font-size: 0.85rem; gap: 0.6rem; }
+  .lang-switch a, .lang-switch [aria-current="true"] { padding: 0.4rem 0.3rem; }
+}

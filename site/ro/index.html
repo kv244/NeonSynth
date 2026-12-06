@@ -48,8 +48,19 @@
 
   <link rel="preload" href="../assets/fonts/VT323-Regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../lang-switch.css">
 </head>
 <body class="scanlines-on">
+  <div class="lang-bar">
+    <nav class="container lang-switch" aria-label="Limba">
+      <a href="../" hreflang="en" lang="en">EN</a>
+      <span class="sep" aria-hidden="true">|</span>
+      <span aria-current="true" lang="ro">RO</span>
+      <span class="sep" aria-hidden="true">|</span>
+      <a href="../id/" hreflang="id" lang="id">ID</a>
+    </nav>
+  </div>
+
   <header class="site-header">
     <div class="container header-inner">
       <a href="#top" class="brand">
@@ -70,8 +81,6 @@
         <a href="#source">Cod sursă</a>
         <a href="#ios">iOS</a>
         <a href="#news">Noutăți</a>
-        <a href="../" hreflang="en" lang="en">EN</a>
-        <a href="../id/" hreflang="id" lang="id">ID</a>
         <button id="scanlines-btn" class="btn-scanlines" type="button" aria-pressed="true">[SCANLINES]</button>
         <a href="https://github.com/kv244/NeonSynth/releases/tag/v1.15.0" class="btn btn-cyan btn-sm">Descarcă gratuit</a>
       </nav>
