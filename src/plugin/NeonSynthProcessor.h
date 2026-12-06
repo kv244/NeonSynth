@@ -57,12 +57,13 @@ public:
     // the echo is on, its repeats after that (decision D8; the chorus adds only milliseconds):
     // until they are under -120 dBFS for the current FEEDBACK and TIME, at the slowest tempo with
     // SYNC on (Echo::tailSeconds(); up to Echo::maxTailSeconds, more than D8's 10 s at long
-    // FEEDBACK settings, see Echo.h).
+    // FEEDBACK settings, see Echo.h). From v1.16.1 it is what the loop holds now: the tail ends
+    // when the echo is silent, and the bound is reported only before any audio has been processed.
     double getTailLengthSeconds() const override
     {
         return (double) parameters.release->get() + NeonSynthVoice::hardStopFadeSeconds
              + (parameters.fbDelay->get() != 0.0f ? FeedbackStage::maxTailSeconds : 0.0)
-             + (parameters.echoMix->get() > 0.0f ? Echo::tailSeconds (echoSettings()) : 0.0)
+             + (parameters.echoMix->get() > 0.0f ? Echo::tailSeconds (echoSettings(), echo.getEnvelopeLevel()) : 0.0)
              + (parameters.reverbMix->get() > 0.0f ? FdnReverb::tailSeconds (reverbSettings()) : 0.0);
     }
 

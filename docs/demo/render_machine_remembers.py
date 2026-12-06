@@ -275,6 +275,20 @@ def setup_message(text):
     print('  ' + text, flush=True)
 
 
+def embedded_flac(path):
+    """The WAV as 24-bit FLAC, in JUCE's base64 form (size prefix and a dot), ready for a <Sample> element."""
+    import pedalboard.io
+    import tempfile
+    with tempfile.TemporaryDirectory() as folder:
+        flac_path = Path(folder) / 'sample.flac'
+        with pedalboard.io.AudioFile(str(path)) as source:
+            audio = source.read(source.frames)
+            rate, channels = source.samplerate, source.num_channels
+        with pedalboard.io.AudioFile(str(flac_path), 'w', rate, channels, bit_depth=24) as target:
+            target.write(audio)
+        return b64encode(flac_path.read_bytes())
+
+
 def load_sample(plugin, path):
     setup_message('Reading plugin state...')
     outer, tail = xml_unwrap(plugin.raw_state)
@@ -283,7 +297,9 @@ def load_sample(plugin, path):
         raise ValueError('IComponent missing')
     setup_message('Decoding component state...')
     inner, private = xml_unwrap(b64decode(match[1]))
-    element = '<Sample name=' + quoteattr(path.name) + ' path=' + quoteattr(str(path.resolve())) + '/>'
+    # The sample is embedded as 24-bit FLAC, the state's supported form: a path alone is not read
+    # by the plugin since v1.16.1 (it would show as missing).
+    element = '<Sample name=' + quoteattr(path.name) + ' flac=' + quoteattr(embedded_flac(path)) + '/>'
     inner, count = re.subn(r'<Sample\b[^>]*/>', lambda _: element, inner, count=1)
     if count != 1:
         raise ValueError('Sample state element missing; incompatible plugin')

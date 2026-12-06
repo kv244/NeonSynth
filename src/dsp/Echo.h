@@ -6,6 +6,7 @@
 #include <juce_audio_basics/juce_audio_basics.h>
 #include <algorithm>
 #include <array>
+#include <atomic>
 #include <cmath>
 #include <vector>
 
@@ -63,8 +64,11 @@
     ln (silenceLevel / clipCeiling) / ln (FEEDBACK) further repeats: tailSeconds() gives that
     time for the settings (with SYNC on, at minBpm, the slowest tempo, so it holds at any).
     At FEEDBACK 95% that is 270 repeats (273 with the first and tailMarginRepeats), 102 s at
-    375 ms and 819 s at 3 s: maxTailSeconds is the longest, and the host is told tailSeconds()
-    for the current settings (NeonSynthProcessor::getTailLengthSeconds()).
+    375 ms and 819 s at 3 s: maxTailSeconds is the longest. The host is told the tail for what
+    the loop holds now (NeonSynthProcessor::getTailLengthSeconds()): the envelope of the loop's
+    content (its largest level over the last delay, falling by FEEDBACK per delay) gives the tail
+    that ends on silence, so a quiet or finished echo reports none. Before any audio has been
+    processed (after reset()) the bound above is reported.
 
     MIX 0 skips the stage: the processor does not call process() while isActive() is false.
     Turning MIX to 0 fades the wet signal out over smoothingSeconds; isActive() stays true
@@ -130,6 +134,28 @@ public:
     /** The tempo the host may give is held to this range. */
     static constexpr double maxBpm = 999.0;
 
+    /**
+        The tail for what the loop holds: `level` is the envelope of the repeats (getEnvelopeLevel()).
+        A negative level (nothing processed yet) gives the bound of tailSeconds (s).
+    */
+    static double tailSeconds (const EchoSettings& s, float level) noexcept
+    {
+        if (level < 0.0f)
+            return tailSeconds (s);
+        if (level <= silenceLevel)
+            return 0.0;
+        const double seconds = delaySeconds (s, minBpm);
+        const double feedback = juce::jlimit (0.0, (double) maxFeedback, (double) s.feedback);
+        const double from = juce::jmin ((double) clipCeiling, (double) level);
+        double repeats = 1.0 + tailMarginRepeats;
+        if (feedback > silenceLevel)
+            repeats += std::ceil (std::log (silenceLevel / from) / std::log (feedback));
+        return repeats * seconds;
+    }
+
+    /** The loudest content of the loop (the input and its repeats), falling by FEEDBACK per delay, after the last process(); -1 after reset(). */
+    float getEnvelopeLevel() const noexcept   { return envelopeLevel.load (std::memory_order_relaxed); }
+
     /** The echo's time in seconds for these settings at this tempo (bpm held to minBpm..maxBpm). */
     static double delaySeconds (const EchoSettings& s, double bpm) noexcept
     {
@@ -183,6 +209,8 @@ public:
             side = {};
         writeIndex = 0;
         written = 0;
+        envelope = 0.0f;
+        envelopeLevel.store (-1.0f, std::memory_order_relaxed);
         fresh = true;
     }
 
@@ -215,6 +243,10 @@ public:
         auto& sideL = sides[0];
         auto& sideR = sides[1];
 
+        // The envelope falls by one repeat's FEEDBACK per delay (per sample: feedback^(1/delay)).
+        const float envelopeDecay = feedbackGain.getTargetValue() > 0.0f
+            ? (float) std::pow ((double) feedbackGain.getTargetValue(), 1.0 / juce::jmax (1.0, currentDelay)) : 0.0f;
+
         for (int n = 0; n < numSamples; ++n)
         {
             if (toneHz.isSmoothing())
@@ -240,6 +272,7 @@ public:
             const float straight = 1.0f - pingPong;
             lineL[writeIndex] = straight * (inL + feedback * wetL) + pingPong * (mono + feedback * wetR);
             lineR[writeIndex] = straight * (inR + feedback * wetR) + pingPong * (feedback * wetL);
+            envelope = juce::jmax (juce::jmax (std::abs (lineL[writeIndex]), std::abs (lineR[writeIndex])), envelope * envelopeDecay);
             if (++writeIndex == length)
                 writeIndex = 0;
 
@@ -247,6 +280,7 @@ public:
             right[n] = inR + mix * wetR;
         }
         written = juce::jmin (written + numSamples, length);
+        envelopeLevel.store (envelope, std::memory_order_relaxed);
 
         if (settings.mix <= 0.0f && mixGain.getCurrentValue() <= 0.0f)
             fresh = true;   // faded out: the stage is skipped from here, and the lines are cleared when it comes back
@@ -268,6 +302,7 @@ private:
         for (auto& side : sides)
             side = {};
         written = 0;
+        envelope = 0.0f;
         currentDelay = targetDelay;
         mixGain.setCurrentAndTargetValue (mixGain.getTargetValue());
         feedbackGain.setCurrentAndTargetValue (feedbackGain.getTargetValue());
@@ -330,6 +365,8 @@ private:
     std::array<Side, 2> sides;
     int writeIndex = 0, written = 0;
     bool fresh = true;
+    float envelope = 0.0f;                        // the loudest content of the loop, falling by FEEDBACK per delay (audio thread)
+    std::atomic<float> envelopeLevel { -1.0f };   // the envelope after the last process(), for the host's tail (message thread reads)
 
     double maxDelay = maxDelaySeconds * 44100.0;
     double targetDelay = minDelaySamples, currentDelay = minDelaySamples;

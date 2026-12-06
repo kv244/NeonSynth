@@ -138,42 +138,54 @@ void SessionState::loadDefaultPattern (StepSequencer& target) noexcept
 //==============================================================================
 // Sample
 
-void SessionState::publishSample (std::unique_ptr<SampleData> sample, const SampleData::Origin* missing, bool changedSinceSaved)
+int SessionState::newSampleRequest()
 {
-    {
-        const juce::ScopedLock sl (sampleInfoLock);
-        missingSample      = missing != nullptr ? *missing : SampleData::Origin{};
-        missingSampleHash  = {};
-        sampleProblem      = missing != nullptr ? "sample missing: " + missing->name
-                           : changedSinceSaved  ? juce::String ("sample changed")
-                                                : juce::String();
-        embeddedSampleText = {};   // belongs to the sample being replaced (restoreSample() sets it again for an embedded one)
-    }
+    const juce::ScopedLock sl (sampleInfoLock);
+    return ++sampleLoadGeneration;
+}
+
+void SessionState::publishSample (std::unique_ptr<SampleData> sample, const SampleData::Origin* missing,
+                                  const juce::String& missingHash, EmbeddedSampleText embedded)
+{
+    // One critical section for the status and the sample: nobody sees the new sample's status with
+    // the old sample, and a superseded load (loadSampleFileAsync) can't publish in between.
+    const juce::ScopedLock sl (sampleInfoLock);
+    missingSample      = missing != nullptr ? *missing : SampleData::Origin{};
+    missingSampleHash  = missing != nullptr ? missingHash : juce::String();
+    sampleProblem      = missing != nullptr ? "sample missing: " + missing->name : juce::String();
+    embeddedSampleText = std::move (embedded);
     sampleSlot.publish (std::move (sample));
 }
 
 void SessionState::loadSampleFileAsync (const juce::File& file)
 {
-    const int generation = ++sampleLoadGeneration;
-    backgroundLoadGeneration = generation;
+    int generation = 0;
+    {
+        const juce::ScopedLock sl (sampleInfoLock);
+        generation = ++sampleLoadGeneration;
+        backgroundLoadGeneration = generation;
+    }
 
     sampleLoader.addJob ([this, file, generation]
     {
         auto result = SampleLoader::loadFile (file);
 
-        if (generation != sampleLoadGeneration.load())
-            return;   // overtaken by a newer request, which owns the status now
-
-        if (result.sample != nullptr)
-            publishSample (std::move (result.sample));
-        else
         {
+            // A stale load (a newer request took a later generation) drops its result here, under the
+            // same lock that the newer request takes to bump the generation, so it can't replace that
+            // request's sample whatever the timing.
             const juce::ScopedLock sl (sampleInfoLock);
-            sampleProblem = file.getFileName() + ": " + result.error;
-        }
+            if (generation != sampleLoadGeneration.load())
+                return;   // overtaken: the newer request owns the sample and the status now
 
-        int expected = generation;
-        backgroundLoadGeneration.compare_exchange_strong (expected, 0);   // done, unless a newer load has started
+            if (result.sample != nullptr)
+                publishSample (std::move (result.sample));
+            else
+                sampleProblem = file.getFileName() + ": " + result.error;
+
+            int expected = generation;
+            backgroundLoadGeneration.compare_exchange_strong (expected, 0);   // done, unless a newer load has started
+        }
 
         // Hosts expect to be told about state changes on the message thread, and this is the
         // loader's thread: post it there. The AsyncUpdater is a member, so a notification still
@@ -184,7 +196,7 @@ void SessionState::loadSampleFileAsync (const juce::File& file)
 
 bool SessionState::loadSampleFile (const juce::File& file, juce::String& error)
 {
-    ++sampleLoadGeneration;   // supersedes any background load still running
+    const int generation = newSampleRequest();   // supersedes any background load still running
     auto result = SampleLoader::loadFile (file);
 
     if (result.sample == nullptr)
@@ -193,12 +205,19 @@ bool SessionState::loadSampleFile (const juce::File& file, juce::String& error)
         return false;
     }
 
+    const juce::ScopedLock sl (sampleInfoLock);
+    if (generation != sampleLoadGeneration.load())
+    {
+        error = "a newer sample request replaced this one";
+        return false;
+    }
     publishSample (std::move (result.sample));
     return true;
 }
 
 void SessionState::useDefaultSample()
 {
+    const juce::ScopedLock sl (sampleInfoLock);
     ++sampleLoadGeneration;
     publishSample (SampleLoader::makeDefaultSample());
 }
@@ -259,10 +278,11 @@ void SessionState::save (juce::MemoryBlock& destData)
     fourier.writeTo (state);   // Harmonics and Drawing, only when not a new session's
 
     juce::ValueTree sampleTree (sampleId);
+    // Lock order: sampleInfoLock, then the slot's lock inside withCurrent. publishSample takes them in
+    // the same order; taking them the other way round here was a lock-order inversion (TSan).
+    const juce::ScopedLock infoLock (sampleInfoLock);
     sampleSlot.withCurrent ([&] (const SampleData* sample)
     {
-        const juce::ScopedLock sl (sampleInfoLock);
-
         if (missingSample.path.isNotEmpty())
         {
             // The session's sample couldn't be found: keep pointing at it, so saving doesn't lose it.
@@ -408,7 +428,7 @@ void SessionState::load (const void* data, int sizeInBytes)
 
 void SessionState::restoreSample (const juce::ValueTree& sampleTree)
 {
-    ++sampleLoadGeneration;   // a background load started before this state arrived must not win
+    newSampleRequest();   // a background load started before this state arrived must not win
 
     // No Sample child (states before v1.5.0) or the default: the built-in pad.
     if (! sampleTree.isValid() || (bool) sampleTree.getProperty (sampleDefaultId, false))
@@ -469,30 +489,16 @@ void SessionState::restoreSample (const juce::ValueTree& sampleTree)
             {
                 // Keep the session's text for saving, so it isn't encoded again.
                 EmbeddedSampleText text { encoded, result.sample->getHash(), result.sample->getSampleRate() };
-                publishSample (std::move (result.sample));
-                const juce::ScopedLock sl (sampleInfoLock);
-                embeddedSampleText = std::move (text);
+                publishSample (std::move (result.sample), nullptr, {}, std::move (text));
                 return;
             }
         }
     }
 
-    // 2. The file, where it was saved from (only a full path: a relative one means nothing here,
-    // and juce::File asserts on it).
-    if (origin.path.isNotEmpty() && juce::File::isAbsolutePath (origin.path))
-    {
-        if (auto result = SampleLoader::loadFile (juce::File (origin.path)); result.sample != nullptr)
-        {
-            // A different file may be there now (edited, or replaced). Load it anyway, since the
-            // user may have changed it on purpose, but say so rather than change the sound silently.
-            const bool changed = hash.isNotEmpty() && result.sample->getHash() != hash;
-            publishSample (std::move (result.sample), nullptr, changed);
-            return;
-        }
-    }
+    // 2. The file it was saved from is never opened. A path in a session is text someone else may
+    // have written, so a sample that is only stored by path shows as missing (the pad plays, and the
+    // path is kept for saving). A session that should play it embeds it (step 1).
 
     // 3. Neither: play the built-in pad, but remember the sample so saving keeps the reference.
-    publishSample (SampleLoader::makeDefaultSample(), &origin);
-    const juce::ScopedLock sl (sampleInfoLock);
-    missingSampleHash = hash;
+    publishSample (SampleLoader::makeDefaultSample(), &origin, hash);
 }

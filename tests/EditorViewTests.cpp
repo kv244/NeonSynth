@@ -15,6 +15,20 @@
 
 using namespace editortest;
 
+namespace
+{
+    /** Pumps messages until the background sample load has finished. A 20 s file takes well over a
+        second to load, and far longer under ThreadSanitizer: wait for the status, not for a number of
+        polls (v1.16.1). */
+    template <typename Processor>
+    void waitWhileLoading (Processor& processor)
+    {
+        const auto deadline = juce::Time::getMillisecondCounterHiRes() + 60000.0;
+        while (processor.getSampleStatus().loading && juce::Time::getMillisecondCounterHiRes() < deadline)
+            pump (50);
+    }
+}
+
 int main()
 {
     EditorFixture fixture;
@@ -572,8 +586,7 @@ int main()
         // A background load overtaken by PAD must not leave the status on "loading...".
         processor.loadSampleFileAsync (wav);
         processor.useDefaultSample();
-        for (int i = 0; i < 100 && processor.getSampleStatus().loading; ++i)
-            pump (50);
+        waitWhileLoading (processor);
         check (! processor.getSampleStatus().loading, "a load overtaken by PAD does not leave the status on loading...");
         check (processor.getSampleStatus().name == "Default pad", "and the built-in pad is what plays");
 
@@ -582,8 +595,7 @@ int main()
         processor.loadSampleFileAsync (wav);
         processor.loadSampleFileAsync (wav);
         check (processor.getSampleStatus().loading, "while a file loads in the background the status says so");
-        for (int i = 0; i < 100 && processor.getSampleStatus().loading; ++i)
-            pump (50);
+        waitWhileLoading (processor);
         check (! processor.getSampleStatus().loading && processor.getSampleStatus().name == wav.getFileName(),
                "two loads in a row end with the file loaded and the status clear");
         pump (100);

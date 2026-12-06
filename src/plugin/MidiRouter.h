@@ -60,8 +60,15 @@ public:
     MidiRouter (StepSequencer& sequencerToPlay, PlayingSynthesiser& synthToPlay) noexcept
         : sequencer (sequencerToPlay), synth (synthToPlay) {}
 
-    /** Call from prepareToPlay(), after the sequencer's own prepare(). */
-    void prepare();
+    /** Call from prepareToPlay() (message thread), after the sequencer's own prepare(). The MIDI
+        reservation for playing is made here, sized for blocks of up to `maximumBlockSize` samples. */
+    void prepare (int maximumBlockSize = 512);
+
+    /** Bytes reserved for the playing MIDI by the last prepare() (for tests). */
+    size_t getPlayMidiCapacity() const noexcept                 { return playMidiCapacity; }
+
+    /** The most bytes one block has needed for playing MIDI so far (for tests). */
+    size_t getPlayMidiHighWater() const noexcept                { return playMidiHighWater.load (std::memory_order_relaxed); }
 
     /**
         Builds the MIDI the synth will play this block: keyboard input filtered
@@ -98,6 +105,8 @@ private:
     void releaseHeldNotes (SequencerMode mode) noexcept;
 
     juce::MidiBuffer playMidi;                 // keyboard + sequencer events for the synth; capacity reserved in prepare()
+    size_t playMidiCapacity = 0;               // the reservation made by prepare() (message thread)
+    std::atomic<size_t> playMidiHighWater { 0 };   // the most bytes a block has needed (audio thread writes)
     // The internal clock: the beat at the last tempo change or restart, the samples
     // since then and the tempo in force, so the position is one multiplication, not a running sum.
     double       internalBeatOrigin = 0.0;

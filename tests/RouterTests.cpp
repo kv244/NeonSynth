@@ -339,6 +339,30 @@ namespace
                    "SYNC off: the internal clock plays, whatever the host does");
         }
     }
+    //==========================================================================
+    void reservationTests()
+    {
+        std::printf ("\nPlaying MIDI's reservation (v1.16.1)\n");
+        char what[256];
+        Rig rig;
+        const auto reserved = rig.router.getPlayMidiCapacity();
+        std::snprintf (what, sizeof (what), "prepare() reserves the base 8192 bytes plus 16 per sample of a 512-sample block (%zu)", reserved);
+        check (reserved >= 8192 + 16 * 512, what);
+
+        // A crowded block: 2000 note-ons (3 bytes each, about 22 kB with their overhead), more than the reservation.
+        juce::MidiBuffer crowded;
+        for (int i = 0; i < 2000; ++i)
+            crowded.addEvent (juce::MidiMessage::noteOn (keyboard, 36 + i % 48, (juce::uint8) 100), i % 512);
+        rig.block (512, crowded);
+        check (rig.count (isNoteOn, keyboard) == 2000, "a crowded block is passed on in full, none dropped");
+        check (rig.router.getPlayMidiHighWater() > reserved, "the block's need is recorded");
+
+        // The next prepare() (message thread) reserves for that need, with headroom.
+        rig.router.prepare (512);
+        std::snprintf (what, sizeof (what), "the next prepare() reserves at least the recorded need (%zu >= %zu)",
+                       rig.router.getPlayMidiCapacity(), rig.router.getPlayMidiHighWater());
+        check (rig.router.getPlayMidiCapacity() >= rig.router.getPlayMidiHighWater() && rig.router.getPlayMidiCapacity() > reserved, what);
+    }
 }
 
 int main()
@@ -346,6 +370,7 @@ int main()
     holdTests();
     enterTests();
     clockTests();
+    reservationTests();
 
     std::printf ("\n%s (%d failure%s)\n", failures == 0 ? "ALL PASSED" : "FAILED", failures, failures == 1 ? "" : "s");
     return failures == 0 ? 0 : 1;

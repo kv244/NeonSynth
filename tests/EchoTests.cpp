@@ -350,6 +350,44 @@ namespace
         check (std::abs (Echo::tailSeconds (settingsWith (false, 0, 350.0f, 0.0f, 6000.0f, false, 1.0f)) - 0.35 * (1 + Echo::tailMarginRepeats)) < 1.0e-9, what);
         std::printf ("    (the -120 dBFS tail is under 10 s at FEEDBACK 95%% only for echoes up to %.1f ms)\n",
                      1000.0 * 10.0 / (Echo::tailSeconds (settingsWith (false, 0, 1000.0f, 0.95f, 6000.0f, false, 1.0f))));
+
+        // v1.16.1: the tail ends on silence. What the loop holds sets it, so a quiet or finished echo
+        // reports less than the bound, and nothing processed yet reports the bound.
+        std::printf ("\nTail ends on silence\n");
+        {
+            const auto s = settingsWith (false, 0, 3000.0f, 0.95f, 20000.0f, true, 1.0f);   // 3 s, FEEDBACK 95%: the longest tail
+            const double bound = Echo::tailSeconds (s);
+            Echo echo;
+            echo.prepare (48000.0);
+            echo.setSettings (s, 120.0);
+            check (std::abs (Echo::tailSeconds (s, -1.0f) - bound) < 1.0e-9 && echo.getEnvelopeLevel() < 0.0f,
+                   "before any audio, the tail is the bound (the envelope is unknown)");
+
+            auto quiet = silence (48000);
+            run (echo, quiet);
+            check (echo.getEnvelopeLevel() == 0.0f && Echo::tailSeconds (s, echo.getEnvelopeLevel()) == 0.0,
+                   "an echo that has heard nothing reports no tail");
+
+            // A short full-scale burst: the envelope is the level of its repeats, and the tail it gives is
+            // the repeats above -120 dBFS from there, so it is at most the bound and shorter than the
+            // bound once the repeats have fallen.
+            auto burst = silence ((size_t) (0.1 * 48000.0));
+            for (size_t i = 0; i < burst.left.size(); ++i)
+                burst.left[i] = burst.right[i] = (float) std::sin (twoPi * 100.0 * (double) i / 48000.0);
+            run (echo, burst);
+            const float fresh = echo.getEnvelopeLevel();
+            check (fresh > Echo::silenceLevel && Echo::tailSeconds (s, fresh) <= bound + 1.0e-9,
+                   "after a burst, the tail is at most the bound");
+
+            auto long_silence = silence ((size_t) (400.0 * 48000.0));   // 400 s: the repeats fall far under -120 dBFS
+            run (echo, long_silence);
+            check (echo.getEnvelopeLevel() < fresh * 0.5f && Echo::tailSeconds (s, echo.getEnvelopeLevel()) < bound,
+                   "as the repeats die away, the tail shrinks (it ends on silence)");
+
+            echo.reset();
+            check (echo.getEnvelopeLevel() < 0.0f && std::abs (Echo::tailSeconds (s, echo.getEnvelopeLevel()) - bound) < 1.0e-9,
+                   "reset() goes back to the bound until audio is processed again");
+        }
     }
 
     //==========================================================================
@@ -640,6 +678,77 @@ namespace
         check (finite && peak > 0.0f && peak <= 1.0f && repeats > 1.0e-4f && repeats < early, what);
         p->releaseResources();
     }
+
+    /** v1.16.1: the mono bus keeps the level. The same note, width 0 and every effect off, rendered on
+        a stereo output and on a mono one: the mono sample is the mean of the two effect sides, which
+        are the same signal, so the mono output's level is the stereo output's (within 0.1 dB, and
+        sample for sample to rounding). */
+    void monoLevelTests()
+    {
+        std::printf ("\nThe mono bus's level\n");
+        char what[256];
+        constexpr double rate = 48000.0;
+        constexpr int hostBlock = 1200;
+        constexpr int blocks = 20;   // 0.5 s
+
+        const auto render = [&] (bool mono)
+        {
+            std::unique_ptr<juce::AudioProcessor> p (createPluginFilter());
+            std::vector<float> out;
+            if (p == nullptr)
+                return out;
+            auto layout = p->getBusesLayout();
+            layout.outputBuses.getReference (0) = mono ? juce::AudioChannelSet::mono() : juce::AudioChannelSet::stereo();
+            p->setBusesLayout (layout);
+            setParameter (*p, "width", 0.0f);
+            setParameter (*p, "chorusMix", 0.0f);
+            setParameter (*p, "echoMix", 0.0f);
+            setParameter (*p, "reverbMix", 0.0f);
+            setParameter (*p, "attack", 0.001f);
+            setParameter (*p, "sustain", 1.0f);
+            p->setRateAndBufferSizeDetails (rate, hostBlock);
+            p->prepareToPlay (rate, hostBlock);
+
+            juce::AudioBuffer<float> buffer (mono ? 1 : 2, hostBlock);
+            juce::MidiBuffer midi;
+            for (int b = 0; b < blocks; ++b)
+            {
+                midi.clear();
+                if (b == 0)
+                    midi.addEvent (juce::MidiMessage::noteOn (1, 60, (juce::uint8) 100), 0);
+                buffer.clear();
+                p->processBlock (buffer, midi);
+                out.insert (out.end(), buffer.getReadPointer (0), buffer.getReadPointer (0) + hostBlock);
+            }
+            p->releaseResources();
+            return out;
+        };
+
+        const auto stereo = render (false);
+        const auto mono = render (true);
+        if (stereo.size() != mono.size() || stereo.empty())
+        {
+            check (false, "both renders ran");
+            return;
+        }
+
+        const auto rms = [] (const std::vector<float>& x)
+        {
+            double sum = 0.0;
+            const size_t from = (size_t) (0.1 * rate), to = (size_t) (0.45 * rate);
+            for (size_t i = from; i < to; ++i)
+                sum += (double) x[i] * x[i];
+            return std::sqrt (sum / (double) (to - from));
+        };
+        float largest = 0.0f;
+        for (size_t i = 0; i < stereo.size(); ++i)
+            largest = std::max (largest, std::abs (stereo[i] - mono[i]));
+        const double stereoRms = rms (stereo), monoRms = rms (mono);
+        const double gap = 20.0 * std::log10 (monoRms / stereoRms);
+        std::snprintf (what, sizeof (what), "the mono bus's level is the stereo output's: RMS %.1f dBFS against %.1f dBFS (%+.3f dB); largest difference %.1e",
+                       20.0 * std::log10 (monoRms), 20.0 * std::log10 (stereoRms), gap, (double) largest);
+        check (stereoRms > 1.0e-3 && std::abs (gap) < 0.1 && largest < 1.0e-5f, what);
+    }
 }
 
 int main()
@@ -655,6 +764,7 @@ int main()
     resetAndRangeTests();
     processorTests();
     monoBusTests();
+    monoLevelTests();
 
     std::printf ("\n%s (%d failure%s)\n", failures == 0 ? "ALL PASSED" : "SOME TESTS FAILED", failures, failures == 1 ? "" : "s");
     return failures == 0 ? 0 : 1;

@@ -80,6 +80,32 @@ namespace
     }
 }
 
+/** A reader that only declares a header (channels, rate, length) and counts the reads it is asked for. */
+struct HeaderOnlyReader : juce::AudioFormatReader
+{
+    HeaderOnlyReader (unsigned int channels, double hz, juce::int64 length, int& reads)
+        : juce::AudioFormatReader (nullptr, "header-only test reader"), readCount (reads)
+    {
+        numChannels = channels;
+        sampleRate = hz;
+        lengthInSamples = length;
+        bitsPerSample = 24;
+        usesFloatingPointData = false;
+    }
+
+    bool readSamples (int* const* destChannels, int numDestChannels, int startOffset, juce::int64, int numSamples) override
+    {
+        ++readCount;
+        for (int ch = 0; ch < numDestChannels; ++ch)
+            if (destChannels[ch] != nullptr)
+                for (int i = 0; i < numSamples; ++i)
+                    destChannels[ch][startOffset + i] = 1 << 20;
+        return true;
+    }
+
+    int& readCount;
+};
+
 int main()
 {
     std::printf ("Preparation\n");
@@ -320,6 +346,26 @@ int main()
         std::snprintf (what, sizeof (what), "2000 swaps during %ld audio blocks: the audio thread only ever read valid samples", blocks.load());
         check (! sawBadData.load(), what);
         check (slot.getNumRetired() == 0, "every replaced sample is freed in the end");
+    }
+
+    std::printf ("\nHeader limits (refused before anything is allocated)\n");
+    {
+        int reads = 0;
+        auto refused = [&] (unsigned int channels, double hz)
+        {
+            auto result = SampleLoader::fromReader (std::make_unique<HeaderOnlyReader> (channels, hz, 4800, reads),
+                                                    { "test", {}, false });
+            return result.sample == nullptr && result.error.isNotEmpty() && reads == 0;
+        };
+        check (refused ((unsigned int) SampleLoader::maxChannels + 1, rate), "more channels than maxChannels is refused, with no read");
+        check (refused (65535, rate), "a 65535-channel header is refused, with no read");
+        check (refused (2, SampleLoader::maxSampleRate * 2.0), "a sample rate above maxSampleRate is refused, with no read");
+        check (refused (2, 1.0e9), "a sample rate of a gigahertz is refused, with no read");
+        check (refused (1, 0.0) && refused (1, std::nan ("")), "a zero or NaN sample rate is refused, with no read");
+
+        auto ok = SampleLoader::fromReader (std::make_unique<HeaderOnlyReader> ((unsigned int) SampleLoader::maxChannels, rate, 4800, reads),
+                                            { "test", {}, false });
+        check (ok.sample != nullptr && reads == 1, "a file at the limit (maxChannels, 48 kHz) is still read");
     }
 
     std::printf ("\n%s (%d failure%s)\n", failures == 0 ? "ALL PASSED" : "FAILED", failures, failures == 1 ? "" : "s");

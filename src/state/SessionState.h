@@ -35,7 +35,7 @@ public:
     struct SampleStatus
     {
         juce::String name;       ///< file name, or "Default pad"
-        juce::String problem;    ///< why the last load failed, "sample missing: <name>" or "sample changed"; empty when fine
+        juce::String problem;    ///< why the last load failed, "sample missing: <name>"; empty when fine
         bool loading = false;    ///< a background load is in progress
         double seconds = 0.0;
         double sampleRate = 0.0; ///< the file's own sample rate (playback converts to the host's)
@@ -102,10 +102,9 @@ private:
 
     // Sample. sampleSlot must outlive sampleLoader (whose jobs publish into it), so it is declared first.
     SampleSlot sampleSlot;
-    void publishSample (std::unique_ptr<SampleData> sample, const SampleData::Origin* missing = nullptr, bool changedSinceSaved = false);
     void restoreSample (const juce::ValueTree& sampleTree);   // load()
 
-    mutable juce::CriticalSection sampleInfoLock;   // guards the fields below; never taken by the audio thread
+    mutable juce::CriticalSection sampleInfoLock;   // guards the fields below and the sample hand-off; never taken by the audio thread
     SampleData::Origin missingSample;          // a session's sample that couldn't be found (kept so saving doesn't lose it)
     juce::String missingSampleHash;
     juce::String sampleProblem;
@@ -116,7 +115,7 @@ private:
     struct EmbeddedSampleText
     {
         juce::String text, hash;
-        double sampleRate = 0.0;
+        double sampleRate;   // value-initialised to 0 (no member initialiser, so it can default an argument below)
 
         bool isFor (const SampleData& sample) const noexcept
         {
@@ -127,12 +126,21 @@ private:
     EmbeddedSampleText embeddedSampleText;
     std::atomic<int> numEmbeddedSampleEncodes { 0 };
 
+    /** Swaps in `sample` and its status as one step, under sampleInfoLock: `missing` names a
+        session's sample that could not be found (the pad plays meanwhile), and `embedded` is the
+        text it was loaded from. Message thread (or any thread except the audio thread). */
+    void publishSample (std::unique_ptr<SampleData> sample, const SampleData::Origin* missing = nullptr,
+                        const juce::String& missingHash = {}, EmbeddedSampleText embedded = {});
+
     // Every request to change the sample (a load, PAD, a session) takes the next generation,
     // and only the newest may publish. backgroundLoadGeneration is the generation of the
     // background load still running, or 0: the status shows "loading..." only while that load
     // is also the newest request, so one that was overtaken can't leave the status stuck.
+    // Both are changed under sampleInfoLock, together with the publish they decide, so a stale
+    // load can't check, be overtaken, and then publish.
     std::atomic<int> sampleLoadGeneration { 0 };
     std::atomic<int> backgroundLoadGeneration { 0 };
+    int newSampleRequest();   // takes the next generation (under sampleInfoLock)
     /** Tells the host the session changed (a sample loaded in the background), on the message
         thread: the loader's thread posts it here instead of calling updateHostDisplay itself. */
     struct HostNotifier : juce::AsyncUpdater
