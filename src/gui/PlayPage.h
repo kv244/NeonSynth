@@ -127,6 +127,12 @@ private:
     juce::TextButton pitchEnvButton { "PITCH" };
     std::atomic<float>* pitchEnvAmountValue = nullptr;
     std::atomic<float>* pitchEnvDecayValue = nullptr;
+    // v1.16.1: VEL -> AMP on the AMP tab (fifth in the row), VEL -> PITCH AMOUNT on the PITCH tab (third).
+    juce::Slider     ampVelKnob, pitchVelKnob;
+    juce::Label      ampVelReadout, pitchVelReadout;
+    std::unique_ptr<SliderAttachment> ampVelAttachment, pitchVelAttachment;
+    std::atomic<float>* ampVelValue = nullptr;
+    std::atomic<float>* pitchVelValue = nullptr;
     int envTab = 0;   // which envelope the panel shows (see setEnvTab)
     /** The panel's colour for a tab: AMP amber, FILTER magenta, PITCH cyan. */
     static juce::Colour envColour (int tab) noexcept   { return tab == 1 ? neon::magenta : tab == 2 ? neon::cyan : neon::amber; }

@@ -37,10 +37,11 @@ namespace
         { "ampEnvButton", { 578, 363, 52, 22 } }, { "filterEnvButton", { 630, 363, 60, 22 } },   // v1.15.0: 52 px left, for PITCH
         { "pitchEnvButton", { 690, 363, 52, 22 } },
         { "adsrView", { 444, 392, 298, 116 } }, { "filterAdsrView", { 444, 392, 298, 116 } },
-        { "attack", { 444, 516, 70, 52 } }, { "decay", { 519, 516, 70, 52 } },
-        { "sustain", { 594, 516, 70, 52 } }, { "release", { 669, 516, 70, 52 } },
-        { "filterAttack", { 444, 516, 70, 52 } }, { "filterDecay", { 519, 516, 70, 52 } },
-        { "filterSustain", { 594, 516, 70, 52 } }, { "filterRelease", { 669, 516, 70, 52 } },
+        // v1.16.1: the envelope row is five columns, 60 px apart (56 wide), for VEL on the AMP tab.
+        { "attack", { 444, 516, 56, 52 } }, { "decay", { 504, 516, 56, 52 } },
+        { "sustain", { 564, 516, 56, 52 } }, { "release", { 624, 516, 56, 52 } }, { "ampVel", { 684, 516, 56, 52 } },
+        { "filterAttack", { 444, 516, 56, 52 } }, { "filterDecay", { 504, 516, 56, 52 } },
+        { "filterSustain", { 564, 516, 56, 52 } }, { "filterRelease", { 624, 516, 56, 52 } },
         { "filterEnabled", { 872, 362, 64, 26 } }, { "cutoff", { 786, 412, 150, 26 } },
         { "filterMode", { 786, 444, 150, 24 } },
         { "filterRes", { 786, 474, 70, 42 } }, { "filterDrive", { 866, 474, 70, 42 } },
@@ -156,7 +157,7 @@ int main()
         for (const auto& placed : playBounds)
             if (auto* c = find (ed, placed.id); c == nullptr || boundsIn (ed, *c) != placed.bounds)
                 moved.add (juce::String (placed.id) + (c == nullptr ? juce::String (" missing") : " at " + boundsIn (ed, *c).toString()));
-        check (moved.isEmpty(), "ENVELOPE, FILTER and MODULATION's " + juce::String ((int) std::size (playBounds)) + " controls at their v1.13 bounds"
+        check (moved.isEmpty(), "ENVELOPE, FILTER and MODULATION's " + juce::String ((int) std::size (playBounds)) + " controls at their bounds (v1.16.1)"
                                     + (moved.isEmpty() ? juce::String() : " (" + moved.joinIntoString (", ") + ")"));
 
         juce::StringArray outside;

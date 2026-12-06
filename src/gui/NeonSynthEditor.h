@@ -196,6 +196,7 @@ private:
     std::atomic<float>* chopCombValue = nullptr;
     std::atomic<float>* noiseValue = nullptr;
     std::atomic<float>* foldDriveValue = nullptr;
+    std::atomic<float>* foldVelValue = nullptr;   // v1.16.1: VEL -> FOLD DRIVE
     std::atomic<float>* foldMixValue = nullptr;
     std::atomic<float>* filterResValue = nullptr;
     std::atomic<float>* filterModeValue = nullptr;
@@ -242,17 +243,17 @@ private:
     juce::Label      grPosReadout, grScanReadout, grSizeReadout, grDensityReadout, grSprayReadout, grJitterReadout;
     std::array<std::unique_ptr<SliderAttachment>, 6> grainKnobAttachments;
     ShapeView        shapeView;
-    juce::Slider     chopOvertoneKnob, chopCombKnob, noiseKnob, foldDriveKnob, foldMixKnob;
-    juce::Label      chopOvertoneReadout, chopCombReadout, noiseReadout, foldDriveReadout, foldMixReadout;
-    std::array<std::unique_ptr<SliderAttachment>, 5> shapeKnobAttachments;
+    juce::Slider     chopOvertoneKnob, chopCombKnob, noiseKnob, foldDriveKnob, foldMixKnob, foldVelKnob;
+    juce::Label      chopOvertoneReadout, chopCombReadout, noiseReadout, foldDriveReadout, foldMixReadout, foldVelReadout;
+    std::array<std::unique_ptr<SliderAttachment>, 6> shapeKnobAttachments;
     StripMode stripMode = StripMode::shape;   // what the sample strip shows (follows Source)
 
     // The ring modulator and FM, on the RING tab of the SOURCE panel's title row.
     juce::TextButton sourceTabButton { "SHAPE" }, ringTabButton { "RING" };   // the first is named after the strip
-    juce::Slider     ringRatioKnob, ringHzKnob, ringMixKnob, fmIndexKnob;
+    juce::Slider     ringRatioKnob, ringHzKnob, ringMixKnob, fmIndexKnob, fmVelKnob;
     juce::TextButton ringTrackButton { "TRACK" };
-    juce::Label      ringRatioReadout, ringHzReadout, ringTrackReadout, ringMixReadout, fmIndexReadout;
-    std::array<std::unique_ptr<SliderAttachment>, 4> ringKnobAttachments;
+    juce::Label      ringRatioReadout, ringHzReadout, ringTrackReadout, ringMixReadout, fmIndexReadout, fmVelReadout;
+    std::array<std::unique_ptr<SliderAttachment>, 5> ringKnobAttachments;
     std::unique_ptr<ButtonAttachment> ringTrackAttachment;
     std::unique_ptr<juce::ParameterAttachment> ringTrackListener;
     std::atomic<float>* ringRatioValue = nullptr;
@@ -260,6 +261,7 @@ private:
     std::atomic<float>* ringTrackValue = nullptr;
     std::atomic<float>* ringMixValue = nullptr;
     std::atomic<float>* fmIndexValue = nullptr;
+    std::atomic<float>* fmVelValue = nullptr;     // v1.16.1: VEL -> FM INDEX
     int sourceTab = 0;   // see setSourceTab()
     bool fmIndexUsable = true;   // the source plays through the oscillators (Oscillator, Random): FM reaches it
     bool ringTrackOn = true;     // TRACK, as its listener last reported it

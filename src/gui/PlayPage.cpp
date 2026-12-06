@@ -96,6 +96,26 @@ PlayPage::PlayPage (NeonSynthProcessor& p, juce::AudioProcessorValueTreeState& s
         addChildComponent (pitchEnvKnobs[i].first);
         pitchEnvKnobAttachments[i] = std::make_unique<SliderAttachment> (apvts, pitchEnvKnobs[i].second, *pitchEnvKnobs[i].first);
     }
+    // v1.16.1: VEL -> AMP (the AMP tab's fifth knob) and VEL -> PITCH AMOUNT (the PITCH tab's third).
+    ampVelValue   = apvts.getRawParameterValue ("ampVel");
+    pitchVelValue = apvts.getRawParameterValue ("pitchVel");
+    setUpKnob (ampVelKnob, neon::amber);
+    addChildComponent (ampVelKnob);
+    ampVelAttachment = std::make_unique<SliderAttachment> (apvts, "ampVel", ampVelKnob);
+    ampVelKnob.setDoubleClickReturnValue (true, 100.0);
+    ampVelKnob.setTooltip ("VEL: how far a note's velocity moves its loudness. 100% is velocity as it always was; "
+                           "0% makes every note equally loud");
+    setUpKnob (pitchVelKnob, neon::cyan);
+    addChildComponent (pitchVelKnob);
+    pitchVelAttachment = std::make_unique<SliderAttachment> (apvts, "pitchVel", pitchVelKnob);
+    pitchVelKnob.setDoubleClickReturnValue (true, 0.0);
+    pitchVelKnob.setTooltip ("VEL: how many semitones a note's velocity adds to the PITCH AMOUNT, at full velocity. "
+                             "Harder notes start higher; 0 is off");
+    for (auto* label : { &ampVelReadout, &pitchVelReadout })
+        setUpReadout (*label, neon::amber, juce::Justification::centred);
+    pitchVelReadout.setColour (juce::Label::textColourId, neon::cyan);
+    ampVelReadout.setVisible (false);   // setEnvTab() shows each with its tab
+
     pitchAmountKnob.setDoubleClickReturnValue (true, 0.0);
     pitchAmountKnob.setTooltip ("Pitch AMOUNT: how far above (+) or below (-) its pitch each note starts, up to 48 semitones; "
                                 "it falls back over DECAY. 0 is off. A kick or a tom: +24 to +36 with a short DECAY");
@@ -272,6 +292,7 @@ PlayPage::PlayPage (NeonSynthProcessor& p, juce::AudioProcessorValueTreeState& s
         { &ampEnvButton, "ampEnvButton" }, { &filterEnvButton, "filterEnvButton" },
         { &pitchEnvButton, "pitchEnvButton" }, { &pitchEnvView, "pitchEnvView" },
         { &pitchAmountKnob, "pitchEnvAmount" }, { &pitchDecayKnob, "pitchEnvDecay" },
+        { &ampVelKnob, "ampVel" }, { &pitchVelKnob, "pitchVel" },
         { &glideKnob, "glide" }, { &legatoButton, "legato" } };
     for (const auto& [component, id] : ids)
         component->setComponentID (id);
@@ -279,7 +300,7 @@ PlayPage::PlayPage (NeonSynthProcessor& p, juce::AudioProcessorValueTreeState& s
     // Every readout is 12 px or more at 100%.
     for (auto* label : { &attackReadout, &decayReadout, &sustainReadout, &releaseReadout,
                          &filterAttackReadout, &filterDecayReadout, &filterSustainReadout, &filterReleaseReadout,
-                         &pitchAmountReadout, &pitchDecayReadout,
+                         &pitchAmountReadout, &pitchDecayReadout, &ampVelReadout, &pitchVelReadout,
                          &cutoffReadout, &filterResReadout, &filterDriveReadout, &filterEnvAmtReadout, &filterVelReadout,
                          &lfoRateReadout, &lfoPitchReadout, &lfoCutoffReadout, &lfoAmpReadout, &bendRangeReadout, &vibratoReadout, &glideReadout })
         label->setFont (neon::font (12.0f));
@@ -329,18 +350,24 @@ void PlayPage::layoutPage()
     place (adsrView, { 444, 392, 298, 116 });
     place (filterAdsrView, { 444, 392, 298, 116 });
     place (pitchEnvView, { 444, 392, 298, 116 });
-    place (pitchAmountKnob, { 444, 516, 70, 52 });
-    place (pitchDecayKnob, { 519, 516, 70, 52 });
-    place (pitchAmountReadout, { 444, 588, 70, 14 });
-    place (pitchDecayReadout, { 519, 588, 70, 14 });
+    // The envelope row is five columns, 60 px apart (56 wide): the four envelope knobs, and on
+    // the AMP tab the fifth, VEL. PITCH's three: AMOUNT, DECAY, then VEL.
+    place (pitchAmountKnob, { 444, 516, 56, 52 });
+    place (pitchDecayKnob, { 504, 516, 56, 52 });
+    place (pitchVelKnob, { 564, 516, 56, 52 });
+    place (pitchAmountReadout, { 444, 588, 56, 14 });
+    place (pitchDecayReadout, { 504, 588, 56, 14 });
+    place (pitchVelReadout, { 564, 588, 56, 14 });
+    place (ampVelKnob, { 684, 516, 56, 52 });
+    place (ampVelReadout, { 684, 588, 56, 14 });
     juce::Slider* knobs[] = { &attackKnob, &decayKnob, &sustainKnob, &releaseKnob };
     juce::Label*  reads[] = { &attackReadout, &decayReadout, &sustainReadout, &releaseReadout };
     juce::Slider* filterKnobs[] = { &filterAttackKnob, &filterDecayKnob, &filterSustainKnob, &filterReleaseKnob };
     juce::Label*  filterReads[] = { &filterAttackReadout, &filterDecayReadout, &filterSustainReadout, &filterReleaseReadout };
     for (int i = 0; i < 4; ++i)
     {
-        place (*knobs[i], { 444 + 75 * i, 516, 70, 52 });
-        place (*reads[i], { 444 + 75 * i, 588, 70, 14 });
+        place (*knobs[i], { 444 + 60 * i, 516, 56, 52 });
+        place (*reads[i], { 444 + 60 * i, 588, 56, 14 });
         filterKnobs[i]->setBounds (knobs[i]->getBounds());
         filterReads[i]->setBounds (reads[i]->getBounds());
     }
@@ -412,12 +439,13 @@ void PlayPage::paintLabels (juce::Graphics& g)
     title ("ENVELOPE", envColour (envTab), 444, 366, 130);   // in the tab's colour, like its panel (130 wide: the tabs start at 578)
     if (envTab == 2)
     {
-        label ("AMOUNT", neon::cyan, 444, 572, 70, 14, juce::Justification::centred);
-        label ("DECAY", neon::cyan, 519, 572, 70, 14, juce::Justification::centred);
+        label ("AMOUNT", neon::cyan, 444, 572, 56, 14, juce::Justification::centred);
+        label ("DECAY", neon::cyan, 504, 572, 56, 14, juce::Justification::centred);
+        label ("VEL", neon::cyan, 564, 572, 56, 14, juce::Justification::centred);
         int y = 528;
-        for (const auto* line : { "each note starts AMOUNT", "away and falls back to", "its pitch over DECAY" })
+        for (const auto* line : { "starts AMOUNT away,", "falls over DECAY,", "VEL adds to it" })
         {
-            frame::drawHint (g, line, juce::Rectangle<int> (598, y, 150, 14).toFloat());
+            frame::drawHint (g, line, juce::Rectangle<int> (626, y, 116, 14).toFloat());
             y += 16;
         }
     }
@@ -425,7 +453,9 @@ void PlayPage::paintLabels (juce::Graphics& g)
     {
         const char* names[] = { "ATTACK", "DECAY", "SUSTAIN", "RELEASE" };
         for (int i = 0; i < 4; ++i)
-            label (names[i], envColour (envTab), 444 + 75 * i, 572, 70, 14, juce::Justification::centred);
+            label (names[i], envColour (envTab), 444 + 60 * i, 572, 56, 14, juce::Justification::centred);
+        if (envTab == 0)
+            label ("VEL", neon::amber, 684, 572, 56, 14, juce::Justification::centred);
     }
 
     // Filter
@@ -529,7 +559,8 @@ void PlayPage::setEnvTab (int tab)
     for (juce::Component* c : { static_cast<juce::Component*> (&adsrView), static_cast<juce::Component*> (&attackKnob), static_cast<juce::Component*> (&decayKnob),
                                 static_cast<juce::Component*> (&sustainKnob), static_cast<juce::Component*> (&releaseKnob),
                                 static_cast<juce::Component*> (&attackReadout), static_cast<juce::Component*> (&decayReadout),
-                                static_cast<juce::Component*> (&sustainReadout), static_cast<juce::Component*> (&releaseReadout) })
+                                static_cast<juce::Component*> (&sustainReadout), static_cast<juce::Component*> (&releaseReadout),
+                                static_cast<juce::Component*> (&ampVelKnob), static_cast<juce::Component*> (&ampVelReadout) })
         c->setVisible (amp);
     for (juce::Component* c : { static_cast<juce::Component*> (&filterAdsrView), static_cast<juce::Component*> (&filterAttackKnob), static_cast<juce::Component*> (&filterDecayKnob),
                                 static_cast<juce::Component*> (&filterSustainKnob), static_cast<juce::Component*> (&filterReleaseKnob),
@@ -538,7 +569,8 @@ void PlayPage::setEnvTab (int tab)
         c->setVisible (filter);
     for (juce::Component* c : { static_cast<juce::Component*> (&pitchEnvView), static_cast<juce::Component*> (&pitchAmountKnob),
                                 static_cast<juce::Component*> (&pitchDecayKnob), static_cast<juce::Component*> (&pitchAmountReadout),
-                                static_cast<juce::Component*> (&pitchDecayReadout) })
+                                static_cast<juce::Component*> (&pitchDecayReadout),
+                                static_cast<juce::Component*> (&pitchVelKnob), static_cast<juce::Component*> (&pitchVelReadout) })
         c->setVisible (pitch);
     ampEnvButton.setToggleState (amp, juce::dontSendNotification);
     filterEnvButton.setToggleState (filter, juce::dontSendNotification);
@@ -573,6 +605,9 @@ void PlayPage::updateReadouts()
     const float pitchSt = (float) juce::roundToInt (pitchEnvAmountValue->load() * 10.0f) / 10.0f;
     set (pitchAmountReadout, (pitchSt > 0.0f ? "+" : "") + juce::String (pitchSt, std::abs (pitchSt - std::round (pitchSt)) < 0.05f ? 0 : 1) + " st");
     set (pitchDecayReadout, neon::formatTime (pitchEnvDecayValue->load() * 0.001f));
+    set (ampVelReadout, juce::String (juce::roundToInt (ampVelValue->load())) + "%");
+    const float pitchVelSt = (float) juce::roundToInt (pitchVelValue->load() * 10.0f) / 10.0f;
+    set (pitchVelReadout, (pitchVelSt > 0.0f ? "+" : "") + juce::String (pitchVelSt, 1) + " st");
 
     // Modulation. Signed values are rounded first, so a hair either side of 0 reads "0.00", not "-0.00".
     const auto signedText = [] (float v, const char* unit)

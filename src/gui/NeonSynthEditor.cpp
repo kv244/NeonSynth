@@ -55,6 +55,7 @@ NeonSynthEditor::NeonSynthEditor (NeonSynthProcessor& p)
     chopCombValue     = apvts.getRawParameterValue ("chopComb");
     noiseValue        = apvts.getRawParameterValue ("noiseLevel");
     foldDriveValue    = apvts.getRawParameterValue ("foldDrive");
+    foldVelValue      = apvts.getRawParameterValue ("foldVel");
     foldMixValue      = apvts.getRawParameterValue ("foldMix");
     filterResValue    = apvts.getRawParameterValue ("filterRes");
     filterModeValue   = apvts.getRawParameterValue ("filterMode");
@@ -69,6 +70,7 @@ NeonSynthEditor::NeonSynthEditor (NeonSynthProcessor& p)
     ringTrackValue = apvts.getRawParameterValue ("ringTrack");
     ringMixValue   = apvts.getRawParameterValue ("ringMix");
     fmIndexValue   = apvts.getRawParameterValue ("fmIndex");
+    fmVelValue     = apvts.getRawParameterValue ("fmVel");
 
     // ── Oscillator ───────────────────────────────────────────────────────
     content.addAndMakeVisible (waveformCombo);
@@ -160,7 +162,7 @@ NeonSynthEditor::NeonSynthEditor (NeonSynthProcessor& p)
     // Waveform sculpting: the knob row while Oscillator or Random plays.
     const std::pair<juce::Slider*, const char*> shapeKnobs[] = {
         { &chopOvertoneKnob, "chopOvertone" }, { &chopCombKnob, "chopComb" }, { &noiseKnob, "noiseLevel" },
-        { &foldDriveKnob, "foldDrive" }, { &foldMixKnob, "foldMix" } };
+        { &foldDriveKnob, "foldDrive" }, { &foldMixKnob, "foldMix" }, { &foldVelKnob, "foldVel" } };
     for (size_t i = 0; i < std::size (shapeKnobs); ++i)
     {
         auto* knob = shapeKnobs[i].first;
@@ -177,7 +179,10 @@ NeonSynthEditor::NeonSynthEditor (NeonSynthProcessor& p)
     noiseKnob.setTooltip ("Noise: crossfades the wave towards white noise, keeping the level steady");
     foldDriveKnob.setTooltip ("Drive: how hard the wavefolder folds the wave back on itself");
     foldMixKnob.setTooltip ("Fold: how much of the folded wave to hear. 0% switches the folder off");
-    for (auto* label : { &chopOvertoneReadout, &chopCombReadout, &noiseReadout, &foldDriveReadout, &foldMixReadout })
+    foldVelKnob.setTooltip ("VEL: how many steps of drive a note's velocity adds at full velocity (harder notes fold more). "
+                            "Negative: harder notes fold less. 0 is off");
+    foldVelKnob.setDoubleClickReturnValue (true, 0.0);
+    for (auto* label : { &chopOvertoneReadout, &chopCombReadout, &noiseReadout, &foldDriveReadout, &foldMixReadout, &foldVelReadout })
         setUpReadout (*label, neon::cyan, juce::Justification::centred);
 
     for (auto* label : { &smpRootReadout, &smpStartReadout, &smpLoopStartReadout, &smpLoopEndReadout, &smpXfadeReadout,
@@ -186,7 +191,8 @@ NeonSynthEditor::NeonSynthEditor (NeonSynthProcessor& p)
 
     // The ring modulator and FM, the knob row's RING tab (every source has it, D3).
     const std::pair<juce::Slider*, const char*> ringKnobs[] = {
-        { &ringRatioKnob, "ringRatio" }, { &ringHzKnob, "ringHz" }, { &ringMixKnob, "ringMix" }, { &fmIndexKnob, "fmIndex" } };
+        { &ringRatioKnob, "ringRatio" }, { &ringHzKnob, "ringHz" }, { &ringMixKnob, "ringMix" }, { &fmIndexKnob, "fmIndex" },
+        { &fmVelKnob, "fmVel" } };
     for (size_t i = 0; i < std::size (ringKnobs); ++i)
     {
         auto* knob = ringKnobs[i].first;
@@ -214,8 +220,11 @@ NeonSynthEditor::NeonSynthEditor (NeonSynthProcessor& p)
                                 "so the sound keeps its character up and down the keyboard. Off: it stays at HZ");
     content.addChildComponent (ringTrackButton);
     ringTrackAttachment = std::make_unique<ButtonAttachment> (apvts, "ringTrack", ringTrackButton);
-    for (auto* label : { &ringRatioReadout, &ringHzReadout, &ringTrackReadout, &ringMixReadout, &fmIndexReadout })
+    for (auto* label : { &ringRatioReadout, &ringHzReadout, &ringTrackReadout, &ringMixReadout, &fmIndexReadout, &fmVelReadout })
         setUpReadout (*label, neon::cyan, juce::Justification::centred);
+    fmVelKnob.setDoubleClickReturnValue (true, 0.0);
+    fmVelKnob.setTooltip ("VEL: how many radians of FM INDEX a note's velocity adds at full velocity: harder notes get brighter. "
+                          "Negative: harder notes get duller. 0 is off. Works where INDEX does (Oscillator and Random)");
 
     // SHAPE (named after what the strip shows) / RING: which knob row the panel shows, as AMP / FILTER do for the envelope.
     for (auto* button : { &sourceTabButton, &ringTabButton })
@@ -503,7 +512,7 @@ NeonSynthEditor::NeonSynthEditor (NeonSynthProcessor& p)
         { &grPosKnob, "grPos" }, { &grScanKnob, "grScan" }, { &grSizeKnob, "grSize" },
         { &grDensityKnob, "grDensity" }, { &grSprayKnob, "grSpray" }, { &grJitterKnob, "grJitter" },
         { &chopOvertoneKnob, "chopOvertone" }, { &chopCombKnob, "chopComb" }, { &noiseKnob, "noiseLevel" },
-        { &foldDriveKnob, "foldDrive" }, { &foldMixKnob, "foldMix" },
+        { &foldDriveKnob, "foldDrive" }, { &foldMixKnob, "foldMix" }, { &foldVelKnob, "foldVel" },
         { &gainSlider, "gain" }, { &widthSlider, "width" }, { &meter, "meter" },
         { &characterCombo, "characterType" }, { &characterMixSlider, "characterMix" },
         { &seqOnButton, "seqOn" }, { &seqSyncButton, "seqSync" }, { &seqTempoSlider, "seqTempo" },
@@ -519,7 +528,7 @@ NeonSynthEditor::NeonSynthEditor (NeonSynthProcessor& p)
         { &scanlinesButton, "scanlinesButton" }, { &scanlines, "scanlines" },
         { &presetBar, "presetBar" }, { &holdButton, "hold" },
         { &ringRatioKnob, "ringRatio" }, { &ringHzKnob, "ringHz" }, { &ringTrackButton, "ringTrack" },
-        { &ringMixKnob, "ringMix" }, { &fmIndexKnob, "fmIndex" },
+        { &ringMixKnob, "ringMix" }, { &fmIndexKnob, "fmIndex" }, { &fmVelKnob, "fmVel" },
         { &sourceTabButton, "sourceTabButton" }, { &ringTabButton, "ringTabButton" } };
     // (the pattern row gives its six controls their IDs, seqLength ... seqUndo, itself;
     // Each page its own controls', and the PageBar its tabs'.)
@@ -602,7 +611,7 @@ std::vector<NeonSynthEditor::KnobSlot> NeonSynthEditor::knobRowFor (StripMode mo
     if (mode == StripMode::shape)
         return { { &chopOvertoneKnob, &chopOvertoneReadout, "OVERTONE" }, { &chopCombKnob, &chopCombReadout, "COMB" },
                  { &noiseKnob, &noiseReadout, "NOISE" }, { &foldDriveKnob, &foldDriveReadout, "DRIVE" },
-                 { &foldMixKnob, &foldMixReadout, "FOLD" } };
+                 { &foldMixKnob, &foldMixReadout, "FOLD" }, { &foldVelKnob, &foldVelReadout, "VEL" } };
 
     if (mode == StripMode::granular)
         return { { &smpRootKnob, &smpRootReadout, "ROOT" }, { &grPosKnob, &grPosReadout, "POS" },
@@ -619,7 +628,7 @@ std::vector<NeonSynthEditor::KnobSlot> NeonSynthEditor::ringRow()
 {
     return { { &ringRatioKnob, &ringRatioReadout, "RATIO" }, { &ringHzKnob, &ringHzReadout, "HZ" },
              { &ringTrackButton, &ringTrackReadout, "TRACK" }, { &ringMixKnob, &ringMixReadout, "MIX" },
-             { &fmIndexKnob, &fmIndexReadout, "INDEX" } };
+             { &fmIndexKnob, &fmIndexReadout, "INDEX" }, { &fmVelKnob, &fmVelReadout, "VEL" } };
 }
 
 std::vector<NeonSynthEditor::KnobSlot> NeonSynthEditor::allKnobSlots()
@@ -653,7 +662,7 @@ void NeonSynthEditor::layoutKnobRow()
     {
         const auto span = rowKnobSpan ((int) i, (int) row.size());
         if (row[i].knob == &ringTrackButton)   // a lit switch where a knob would be, level with the knobs' middle
-            row[i].knob->setBounds (juce::Rectangle<int> (64, 22).withCentre ({ span.getStart() + span.getLength() / 2, 541 }));
+            row[i].knob->setBounds (juce::Rectangle<int> (juce::jmin (64, span.getLength() - 6), 22).withCentre ({ span.getStart() + span.getLength() / 2, 541 }));
         else
             row[i].knob->setBounds (span.getStart(), 516, span.getLength(), 52);
         row[i].readout->setBounds (span.getStart(), 588, span.getLength(), 14);
@@ -740,8 +749,8 @@ void NeonSynthEditor::layout()
                          &seqTempoReadout, &seqSwingReadout, &seqGateReadout, &sampleNameLabel, &sampleStatusLabel,
                          &smpRootReadout, &smpStartReadout, &smpLoopStartReadout, &smpLoopEndReadout, &smpXfadeReadout,
                          &grPosReadout, &grScanReadout, &grSizeReadout, &grDensityReadout, &grSprayReadout, &grJitterReadout,
-                         &chopOvertoneReadout, &chopCombReadout, &noiseReadout, &foldDriveReadout, &foldMixReadout,
-                         &ringRatioReadout, &ringHzReadout, &ringTrackReadout, &ringMixReadout, &fmIndexReadout })
+                         &chopOvertoneReadout, &chopCombReadout, &noiseReadout, &foldDriveReadout, &foldMixReadout, &foldVelReadout,
+                         &ringRatioReadout, &ringHzReadout, &ringTrackReadout, &ringMixReadout, &fmIndexReadout, &fmVelReadout })
         label->setFont (neon::font (12.0f));
     voiceCountReadout.setFont (neon::font (12.0f, true));   // it names the lights, as the panel labels do
 }
@@ -964,6 +973,8 @@ void NeonSynthEditor::updateRingControls()
     ringHzReadout.setAlpha (hzAlpha);
     fmIndexKnob.setAlpha (indexAlpha);
     fmIndexReadout.setAlpha (indexAlpha);
+    fmVelKnob.setAlpha (indexAlpha);   // VEL -> FM INDEX is unused where INDEX is
+    fmVelReadout.setAlpha (indexAlpha);
     fmIndexKnob.setTooltip (fmIndexUsable
         ? "Index: FM depth, how far the carrier swings the oscillator's phase (in radians). Higher values add more and "
           "brighter sidebands, from a gentle shimmer to bells and growls. 0 switches FM off"
@@ -1022,6 +1033,8 @@ void NeonSynthEditor::updateReadouts()
     set (noiseReadout,        juce::String (juce::roundToInt (noiseValue->load())) + "%");
     set (foldDriveReadout,    juce::String (foldDriveValue->load(), 1));
     set (foldMixReadout,      juce::String (juce::roundToInt (foldMixValue->load())) + "%");
+    const float foldVelNow = foldVelValue->load();
+    set (foldVelReadout,      (foldVelNow > 0.0f ? "+" : "") + juce::String (foldVelNow, 1));
 
     set (ringRatioReadout, juce::String (ringRatioValue->load(), 2) + "x");
     set (ringHzReadout,    neon::formatHz (ringHzValue->load()));
@@ -1029,6 +1042,8 @@ void NeonSynthEditor::updateReadouts()
     set (ringMixReadout,   juce::String (juce::roundToInt (ringMixValue->load())) + "%");
     const float fmIndexNow = fmIndexValue->load();
     set (fmIndexReadout,   juce::String (fmIndexNow, fmIndexNow < 1.0f ? 2 : 1));
+    const float fmVelNow = fmVelValue->load();
+    set (fmVelReadout,     (fmVelNow > 0.0f ? "+" : "") + juce::String (fmVelNow, fmVelNow < 1.0f && fmVelNow > -1.0f ? 2 : 1));
 
     const auto status = synthProcessor.getSampleStatus();
     // Re-fitted only when the text or the label's size changes (it measures glyphs).

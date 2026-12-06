@@ -34,7 +34,7 @@ public:
     static inline const juce::Rectangle<int> loopArea { 444, 394, LoopView::designWidth, LoopView::designHeight };
     static constexpr int dividerX = 986;                    // the dotted line between the picture and the knobs
     static constexpr int knobColumns[] = { 1020, 1160 };    // each knob's left edge (70 wide)
-    static constexpr int knobRows[] = { 400, 504 };         // each knob's top (42 high); name +42, readout +56
+    static constexpr int knobRows[] = { 386, 462, 538 };    // each knob's top (42 high); name +42, readout +56
 
     void layoutPage() override;
     void paintPanels (juce::Graphics& g) override;
@@ -61,13 +61,15 @@ private:
     std::atomic<float>* foldValue = nullptr;
     std::atomic<float>* delayValue = nullptr;
     std::atomic<float>* tuneValue = nullptr;
+    std::atomic<float>* velValue = nullptr;
     std::atomic<float>* sourceValue = nullptr;
 
     LoopView loopView;
     juce::Slider pitchKnob, foldKnob, delayKnob;
     TuneKnob tuneKnob;
-    juce::Label pitchReadout, foldReadout, delayReadout, tuneReadout;
-    std::array<std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment>, 4> attachments;
+    juce::Slider velKnob;   // v1.16.1: VEL -> FEEDBACK, scales the three routes by velocity
+    juce::Label pitchReadout, foldReadout, delayReadout, tuneReadout, velReadout;
+    std::array<std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment>, 5> attachments;
     bool pitchAndFoldUsable = true;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (FeedbackPage)
