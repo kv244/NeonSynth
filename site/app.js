@@ -1,5 +1,6 @@
 (() => {
-  const lang = document.documentElement.lang === "ro" ? "ro" : "en";
+  const htmlLang = document.documentElement.lang;
+  const lang = htmlLang === "ro" || htmlLang === "id" ? htmlLang : "en";
   const STR = {
     en: {
       unavailable: "Headlines are unavailable right now. Read the sources directly: ",
@@ -19,8 +20,17 @@
       fail: "Momentan nu am putut trimite formularul. Încearcă din nou mai târziu.",
       network: "Eroare de rețea la trimitere. Încearcă din nou.",
     },
+    id: {
+      unavailable: "Berita tidak tersedia saat ini. Baca langsung dari sumbernya: ",
+      updated: (when) => "FEED LANGSUNG // diperbarui " + when + " // artikel milik penerbitnya",
+      noEndpoint: "Endpoint formulir belum dikonfigurasi (atur action di site/id/index.html).",
+      submitting: "Mengirim...",
+      ok: "Berhasil mendaftar. Terima kasih telah bergabung dengan daftar NeonSynth.",
+      fail: "Tidak dapat mengirim saat ini. Coba lagi nanti.",
+      network: "Kesalahan jaringan saat mengirim. Coba lagi.",
+    },
   }[lang];
-  const dateLocale = lang === "ro" ? "ro-RO" : undefined;
+  const dateLocale = { en: undefined, ro: "ro-RO", id: "id-ID" }[lang];
 
   const scanBtn = document.getElementById("scanlines-btn");
   if (scanBtn) {
@@ -32,6 +42,16 @@
 
   const menuBtn = document.querySelector(".menu-toggle");
   const nav = document.getElementById("primary-nav");
+
+  if (nav && lang !== "id" && !nav.querySelector('a[hreflang="id"]')) {
+    const idLink = document.createElement("a");
+    idLink.href = lang === "en" ? "./id/" : "../id/";
+    idLink.hreflang = "id";
+    idLink.lang = "id";
+    idLink.textContent = "ID";
+    nav.insertBefore(idLink, nav.querySelector(".btn-scanlines"));
+  }
+
   if (menuBtn && nav) {
     menuBtn.addEventListener("click", () => {
       const open = nav.classList.toggle("open");

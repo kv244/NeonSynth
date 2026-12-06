@@ -6,6 +6,7 @@
     <lastmod>2026-12-06</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://kv244.github.io/NeonSynth/"/>
     <xhtml:link rel="alternate" hreflang="ro" href="https://kv244.github.io/NeonSynth/ro/"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://kv244.github.io/NeonSynth/id/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kv244.github.io/NeonSynth/"/>
   </url>
   <url>
@@ -13,6 +14,15 @@
     <lastmod>2026-12-06</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://kv244.github.io/NeonSynth/"/>
     <xhtml:link rel="alternate" hreflang="ro" href="https://kv244.github.io/NeonSynth/ro/"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://kv244.github.io/NeonSynth/id/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kv244.github.io/NeonSynth/"/>
+  </url>
+  <url>
+    <loc>https://kv244.github.io/NeonSynth/id/</loc>
+    <lastmod>2026-12-06</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kv244.github.io/NeonSynth/"/>
+    <xhtml:link rel="alternate" hreflang="ro" href="https://kv244.github.io/NeonSynth/ro/"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://kv244.github.io/NeonSynth/id/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kv244.github.io/NeonSynth/"/>
   </url>
 </urlset>
