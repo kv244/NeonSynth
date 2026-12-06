@@ -135,6 +135,11 @@ void NeonSynthProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::M
     params.feedback = { parameters.fbPitch->get() * 0.01f, parameters.fbFold->get() * 0.01f,     // % to -1..1
                         parameters.fbDelay->get() * 0.01f, parameters.fbTune->get() };
     params.pitchEnv = { parameters.pitchEnvAmount->get(), parameters.pitchEnvDecay->get() * 0.001f };   // ms to seconds
+    params.ampVelSensitivity = parameters.ampVel->get() * 0.01f;   // v1.16.1: % to 0..1
+    params.fmVelIndex        = parameters.fmVel->get();
+    params.foldVelDrive      = parameters.foldVel->get();
+    params.pitchVelSemitones = parameters.pitchVel->get();
+    params.feedbackVel       = parameters.feedbackVel->get() * 0.01f;   // % to -1..1
 
     // Modulation: the LFO, pitch bend and the mod wheel, worked out once for all voices.
     // Bend and wheel are read from the incoming MIDI, with their sample positions, so they reach

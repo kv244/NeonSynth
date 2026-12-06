@@ -83,3 +83,11 @@
 82 echoMix v1 "Echo Mix" float 0 to 100 step 0.1 skew 1 default 0
 83 pitchEnvAmount v1 "Pitch Env Amount" float -48 to 48 step 0.01 skew 1 default 0
 84 pitchEnvDecay v1 "Pitch Env Decay" float 1 to 5000 step 0.1 skew 1 default 100
+85 reverbSize v1 "Reverb Size" float 0 to 100 step 0.1 skew 1 default 50
+86 reverbDamping v1 "Reverb Damping" float 0 to 100 step 0.1 skew 1 default 40
+87 reverbMix v1 "Reverb Mix" float 0 to 100 step 0.1 skew 1 default 0
+88 ampVel v1 "Amp Velocity" float 0 to 100 step 0.1 skew 1 default 100
+89 fmVel v1 "FM Velocity" float -10 to 10 step 0.01 skew 1 default 0
+90 foldVel v1 "Fold Velocity" float -9 to 9 step 0.01 skew 1 default 0
+91 pitchVel v1 "Pitch Velocity" float -48 to 48 step 0.01 skew 1 default 0
+92 feedbackVel v1 "Feedback Velocity" float -100 to 100 step 0.1 skew 1 default 0

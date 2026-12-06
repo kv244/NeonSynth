@@ -294,6 +294,57 @@ int main()
     }
 
     //==========================================================================
+    std::printf ("\nVelocity knobs (v1.16.1): each beside its destination, on its own tab, page or strip\n");
+    {
+        auto* ampVel = find (ed, "ampVel");
+        auto* pitchVel = find (ed, "pitchVel");
+        auto* feedbackVel = find (ed, "feedbackVel");
+        check (ampVel != nullptr && pitchVel != nullptr && feedbackVel != nullptr, "the amp, pitch and feedback VEL controls exist");
+        if (ampVel != nullptr && pitchVel != nullptr && feedbackVel != nullptr)
+        {
+            showEnvTab (ed, 0);
+            pump();
+            check (showing (*ampVel, ed) && ! showing (*pitchVel, ed), "VEL (amp) shows on the AMP tab, not VEL (pitch)");
+            showEnvTab (ed, 1);
+            pump();
+            check (! showing (*ampVel, ed) && ! showing (*pitchVel, ed), "VEL (amp) is hidden on the FILTER tab");
+            showEnvTab (ed, 2);
+            pump();
+            check (! showing (*ampVel, ed) && showing (*pitchVel, ed), "VEL (pitch) shows on the PITCH tab, not VEL (amp)");
+            showEnvTab (ed, 0);
+            pump();
+
+            showPage (ed, 1);
+            pump();
+            check (showing (*feedbackVel, ed), "VEL (feedback) shows on the FEEDBACK page");
+            showPage (ed, 0);
+            pump();
+            check (! showing (*feedbackVel, ed), "VEL (feedback) is hidden on PLAY");
+        }
+
+        // FM VEL is lit exactly where INDEX is (Oscillator and Random), and says so on the same terms.
+        showSourceTab (ed, 1);
+        if (auto* fmVel = find (ed, "fmVel"); fmVel != nullptr)
+        {
+            bool matches = true;
+            for (int source = 0; source < 4; ++source)
+            {
+                set (processor, "source", (float) source);
+                pump();
+                const bool reaches = source == 0 || source == 3;
+                matches = matches && ((fmVel->getAlpha() == 1.0f) == reaches);
+            }
+            check (matches, "FM VEL is lit on Oscillator and Random, dimmed on Sample and Granular, like INDEX");
+        }
+        else
+        {
+            check (false, "a component with ID fmVel");
+        }
+        showSourceTab (ed, 0);
+        set (processor, "source", 0.0f);
+    }
+
+    //==========================================================================
     std::printf ("\nCombo boxes and buttons write their parameter and follow it\n");
     set (processor, "source", 0.0f);
     for (const auto* id : { "waveform", "source", "smpLoop", "seqRate", "seqMode", "lfoShape", "lfoDivision", "characterType" })

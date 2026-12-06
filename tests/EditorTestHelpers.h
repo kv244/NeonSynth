@@ -168,15 +168,17 @@ namespace editortest
         { "noiseLevel",   { true,  false, false, true  } },
         { "foldDrive",    { true,  false, false, true  } },
         { "foldMix",      { true,  false, false, true  } },
+        { "foldVel",      { true,  false, false, true  } },   // v1.16.1: VEL -> FOLD DRIVE, beside DRIVE on the strip
         { "ringRatio",    { false, false, false, false } },   // v1.13.0: on the RING tab (see ringControls)
         { "ringHz",       { false, false, false, false } },
         { "ringTrack",    { false, false, false, false } },
         { "ringMix",      { false, false, false, false } },
         { "fmIndex",      { false, false, false, false } },
+        { "fmVel",        { false, false, false, false } },   // v1.16.1: on the RING tab, beside INDEX
     };
 
     // v1.13.0: what the SOURCE panel's RING tab shows, whatever the source.
-    constexpr const char* ringControls[] = { "ringRatio", "ringHz", "ringTrack", "ringMix", "fmIndex" };
+    constexpr const char* ringControls[] = { "ringRatio", "ringHz", "ringTrack", "ringMix", "fmIndex", "fmVel" };
 
     inline bool isRingControl (const juce::String& id)
     {
@@ -301,13 +303,13 @@ namespace editortest
         chorus, the echo and the reverb (v1.15.1) on FX (v1.15.0); the pitch envelope is on PLAY, on its PITCH tab. */
     inline int pageOf (const juce::String& id)
     {
-        return id.startsWith ("fb") ? 1 : id.startsWith ("chorus") || id.startsWith ("echo") || id.startsWith ("reverb") ? 2 : 0;
+        return id.startsWith ("fb") || id == "feedbackVel" ? 1 : id.startsWith ("chorus") || id.startsWith ("echo") || id.startsWith ("reverb") ? 2 : 0;
     }
 
     /** The envelope tab a parameter's control is on: 1 FILTER, 2 PITCH (v1.15.0), else 0 AMP. */
     inline int envTabOf (const juce::String& id)
     {
-        return id.startsWith ("pitchEnv") ? 2 : isFilterEnvControl (id) ? 1 : 0;
+        return id.startsWith ("pitchEnv") || id == "pitchVel" ? 2 : isFilterEnvControl (id) ? 1 : 0;
     }
 
     /** Holds one note (or lets it go), rendering a few blocks so the voices report it. */

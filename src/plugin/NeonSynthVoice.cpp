@@ -107,9 +107,17 @@ void NeonSynthVoice::setParameters (const Params& p) noexcept
     oscillator.setChop (p.chop);
     randomOscillator.setNaive (p.naive);
     randomOscillator.setChop (p.chop);
-    sculpt.set (p.sculpt);
-    ringFm.set (p.ringFm);
-    feedbackStage.set (p.feedback);
+    // The knobs; applyVelocity() sets the stages from them and the current note's velocity.
+    sculptBase = p.sculpt;
+    ringFmBase = p.ringFm;
+    feedbackBase = p.feedback;
+    pitchEnvBase = p.pitchEnv;
+    ampVelSensitivity = p.ampVelSensitivity;
+    fmVelIndex = p.fmVelIndex;
+    foldVelDrive = p.foldVelDrive;
+    pitchVelSemitones = p.pitchVelSemitones;
+    feedbackVel = p.feedbackVel;
+    applyVelocity();
     cutoff.setTargetValue (clampCutoff (p.cutoffHz));
     filterMix.setTargetValue (p.filterOn ? 1.0f : 0.0f);
     resonance.setTargetValue (juce::jlimit (0.0f, 1.0f, p.filterResonance));
@@ -127,7 +135,42 @@ void NeonSynthVoice::setParameters (const Params& p) noexcept
     sampleSettings = p.sampleSettings;
     cloud.setSettings (p.grainSettings);
     glideSeconds = juce::jmax (0.0f, p.glideSeconds);   // latched by each note that glides
-    pitchEnvSettings = p.pitchEnv;                      // latched by each note that starts
+}
+
+void NeonSynthVoice::applyVelocity() noexcept
+{
+    // Each destination's velocity term is skipped at 0, so with every amount at 0 the knobs
+    // pass through untouched and the sound is v1.15's, bit for bit.
+    const float v = noteVelocity;
+
+    RingFmSettings ring = ringFmBase;
+    if (fmVelIndex != 0.0f)
+        ring.index = juce::jlimit (0.0f, RingFmSettings::maxIndex, ring.index + fmVelIndex * v);
+    ringFm.set (ring);
+
+    SculptSettings sculptNow = sculptBase;
+    if (foldVelDrive != 0.0f)
+        sculptNow.foldDrive = juce::jlimit (SculptSettings::minFoldDrive, SculptSettings::maxFoldDrive,
+                                            sculptNow.foldDrive + foldVelDrive * v);
+    sculpt.set (sculptNow);
+
+    // The three routes scale by 1 + FEEDBACK x velocity, never below 0: a route at 0 stays off.
+    FeedbackSettings fb = feedbackBase;
+    if (feedbackVel != 0.0f)
+    {
+        const float scale = juce::jmax (0.0f, 1.0f + feedbackVel * v);
+        fb.pitch = juce::jlimit (-FeedbackSettings::maxAmount, FeedbackSettings::maxAmount, fb.pitch * scale);
+        fb.fold  = juce::jlimit (-FeedbackSettings::maxAmount, FeedbackSettings::maxAmount, fb.fold * scale);
+        fb.delay = juce::jlimit (-FeedbackSettings::maxDelayAmount, FeedbackSettings::maxDelayAmount, fb.delay * scale);
+    }
+    feedbackStage.set (fb);
+
+    // Latched by the next note (pitchEnvelope.start() in startNote()).
+    pitchEnvSettings = pitchEnvBase;
+    if (pitchVelSemitones != 0.0f)
+        pitchEnvSettings.amountSemitones = juce::jlimit (-PitchEnvelopeSettings::maxAmountSemitones,
+                                                         PitchEnvelopeSettings::maxAmountSemitones,
+                                                         pitchEnvBase.amountSemitones + pitchVelSemitones * v);
 }
 
 void NeonSynthVoice::startNote (int midiNote, float velocity, juce::SynthesiserSound*, int)
@@ -164,6 +207,11 @@ void NeonSynthVoice::startNote (int midiNote, float velocity, juce::SynthesiserS
     hasGlidePitch = true;
     beginGlide (glideFrom, 0.0f);
 
+    // The note's velocity comes first: applyVelocity() sets the FM, fold, feedback and pitch
+    // envelope amounts from it, and the pitch envelope below latches them.
+    noteVelocity = juce::jlimit (0.0f, 1.0f, velocity);
+    applyVelocity();
+
     // The pitch envelope starts again from AMOUNT (a legato step, above, keeps it
     // running). At AMOUNT 0 it doesn't start, and one still running from the last note ends.
     pitchEnvelope.start (pitchEnvSettings);
@@ -182,12 +230,13 @@ void NeonSynthVoice::startNote (int midiNote, float velocity, juce::SynthesiserS
     // cutoff or filter-toggle change made while it was idle would sweep
     // audibly over the first 10-20 ms of the note.
     notePan = juce::jlimit (-1.0f, 1.0f, (float) (midiNote - panCentreNote) / panSpreadSemitones);
-    const float newLevel = velocity * voiceGain;
+    // VEL -> AMP (v1.16.1): at sensitivity 1 this is the velocity itself, so v1.15's loudness;
+    // at 0 every note is equally loud.
+    const float newLevel = ((1.0f - ampVelSensitivity) + ampVelSensitivity * velocity) * voiceGain;
 
     // The filter envelope attacks from its current level, like the amp envelope. Both it and
     // the velocity enter modulatedCutoffHz(): a silent voice sets its coefficients from them
     // below, at once; a sounding one picks them up at the next 16-sample update.
-    noteVelocity = juce::jlimit (0.0f, 1.0f, velocity);
     filterEnvelope.noteOn();
 
     // Notes don't inherit each other's loop. A sounding loop fades out over 2 ms and
