@@ -99,13 +99,14 @@ public:
     /** The fast Walsh-Hadamard transform of eight values, scaled to be orthogonal (1/sqrt(8)). */
     static void hadamard (std::array<float, lines>& x) noexcept
     {
-        for (int h = 1; h < lines; h *= 2)
-            for (int i = 0; i < lines; i += 2 * h)
-                for (int j = i; j < i + h; ++j)
+        constexpr size_t n = (size_t) lines;
+        for (size_t h = 1; h < n; h *= 2)
+            for (size_t i = 0; i < n; i += 2 * h)
+                for (size_t j = i; j < i + h; ++j)
                 {
-                    const float a = x[(size_t) j], b = x[(size_t) (j + h)];
-                    x[(size_t) j] = a + b;
-                    x[(size_t) (j + h)] = a - b;
+                    const float a = x[j], b = x[j + h];
+                    x[j] = a + b;
+                    x[j + h] = a - b;
                 }
 
         const float scale = 1.0f / std::sqrt ((float) lines);
