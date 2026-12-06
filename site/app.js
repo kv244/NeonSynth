@@ -1,4 +1,27 @@
 (() => {
+  const lang = document.documentElement.lang === "ro" ? "ro" : "en";
+  const STR = {
+    en: {
+      unavailable: "Headlines are unavailable right now. Read the sources directly: ",
+      updated: (when) => "LIVE FEED // refreshed " + when + " // articles belong to their publishers",
+      noEndpoint: "Form endpoint not configured yet (set action in site/index.html).",
+      submitting: "Submitting...",
+      ok: "Subscribed. Thank you for joining the NeonSynth list.",
+      fail: "Could not submit right now. Please try again later.",
+      network: "Network error while submitting. Please try again.",
+    },
+    ro: {
+      unavailable: "Titlurile nu sunt disponibile momentan. Citește sursele direct: ",
+      updated: (when) => "FLUX LIVE // actualizat " + when + " // articolele aparțin editorilor lor",
+      noEndpoint: "Endpoint-ul formularului nu este configurat încă (setează action în site/ro/index.html).",
+      submitting: "Se trimite...",
+      ok: "Te-ai înscris. Mulțumim că te-ai alăturat listei NeonSynth.",
+      fail: "Momentan nu am putut trimite formularul. Încearcă din nou mai târziu.",
+      network: "Eroare de rețea la trimitere. Încearcă din nou.",
+    },
+  }[lang];
+  const dateLocale = lang === "ro" ? "ro-RO" : undefined;
+
   const scanBtn = document.getElementById("scanlines-btn");
   if (scanBtn) {
     scanBtn.addEventListener("click", () => {
@@ -44,7 +67,7 @@
       newsGrid.textContent = "";
       const p = document.createElement("p");
       p.className = "muted";
-      p.append("Headlines are unavailable right now. Read the sources directly: ");
+      p.append(STR.unavailable);
       fallback.forEach(([name, url], i) => {
         const a = document.createElement("a");
         a.href = url;
@@ -57,7 +80,7 @@
       newsGrid.append(p);
     };
 
-    fetch("./news.json", { cache: "no-cache" })
+    fetch(newsGrid.dataset.src || "./news.json", { cache: "no-cache" })
       .then((res) => {
         if (!res.ok) throw new Error("news.json " + res.status);
         return res.json();
@@ -102,7 +125,7 @@
               if (!isNaN(d)) {
                 const when = document.createElement("span");
                 when.className = "news-date";
-                when.textContent = d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+                when.textContent = d.toLocaleDateString(dateLocale, { month: "short", day: "numeric" });
                 li.append(when);
               }
             }
@@ -114,7 +137,7 @@
         const updated = document.getElementById("news-updated");
         if (updated && data.generated) {
           const g = new Date(data.generated);
-          if (!isNaN(g)) updated.textContent = "LIVE FEED // refreshed " + g.toLocaleString() + " // articles belong to their publishers";
+          if (!isNaN(g)) updated.textContent = STR.updated(g.toLocaleString(dateLocale));
         }
       })
       .catch(showFallback);
@@ -127,10 +150,10 @@
       e.preventDefault();
       const action = form.getAttribute("action") || "";
       if (!action || action === "YOUR_FORM_ENDPOINT") {
-        status.textContent = "Form endpoint not configured yet (set action in site/index.html).";
+        status.textContent = STR.noEndpoint;
         return;
       }
-      status.textContent = "Submitting...";
+      status.textContent = STR.submitting;
       try {
         const res = await fetch(action, {
           method: "POST",
@@ -139,12 +162,12 @@
         });
         if (res.ok) {
           form.reset();
-          status.textContent = "Subscribed. Thank you for joining the NeonSynth list.";
+          status.textContent = STR.ok;
         } else {
-          status.textContent = "Could not submit right now. Please try again later.";
+          status.textContent = STR.fail;
         }
       } catch {
-        status.textContent = "Network error while submitting. Please try again.";
+        status.textContent = STR.network;
       }
     });
   }

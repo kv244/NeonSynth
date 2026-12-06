@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://kv244.github.io/NeonSynth/sitemap.xml
