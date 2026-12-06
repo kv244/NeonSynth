@@ -350,6 +350,44 @@ namespace
         check (std::abs (Echo::tailSeconds (settingsWith (false, 0, 350.0f, 0.0f, 6000.0f, false, 1.0f)) - 0.35 * (1 + Echo::tailMarginRepeats)) < 1.0e-9, what);
         std::printf ("    (the -120 dBFS tail is under 10 s at FEEDBACK 95%% only for echoes up to %.1f ms)\n",
                      1000.0 * 10.0 / (Echo::tailSeconds (settingsWith (false, 0, 1000.0f, 0.95f, 6000.0f, false, 1.0f))));
+
+        // v1.16.1: the tail ends on silence. What the loop holds sets it, so a quiet or finished echo
+        // reports less than the bound, and nothing processed yet reports the bound.
+        std::printf ("\nTail ends on silence\n");
+        {
+            const auto s = settingsWith (false, 0, 3000.0f, 0.95f, 20000.0f, true, 1.0f);   // 3 s, FEEDBACK 95%: the longest tail
+            const double bound = Echo::tailSeconds (s);
+            Echo echo;
+            echo.prepare (48000.0);
+            echo.setSettings (s, 120.0);
+            check (std::abs (Echo::tailSeconds (s, -1.0f) - bound) < 1.0e-9 && echo.getEnvelopeLevel() < 0.0f,
+                   "before any audio, the tail is the bound (the envelope is unknown)");
+
+            auto quiet = silence (48000);
+            run (echo, quiet);
+            check (echo.getEnvelopeLevel() == 0.0f && Echo::tailSeconds (s, echo.getEnvelopeLevel()) == 0.0,
+                   "an echo that has heard nothing reports no tail");
+
+            // A short full-scale burst: the envelope is the level of its repeats, and the tail it gives is
+            // the repeats above -120 dBFS from there, so it is at most the bound and shorter than the
+            // bound once the repeats have fallen.
+            auto burst = silence ((size_t) (0.1 * 48000.0));
+            for (size_t i = 0; i < burst.left.size(); ++i)
+                burst.left[i] = burst.right[i] = (float) std::sin (twoPi * 100.0 * (double) i / 48000.0);
+            run (echo, burst);
+            const float fresh = echo.getEnvelopeLevel();
+            check (fresh > Echo::silenceLevel && Echo::tailSeconds (s, fresh) <= bound + 1.0e-9,
+                   "after a burst, the tail is at most the bound");
+
+            auto long_silence = silence ((size_t) (400.0 * 48000.0));   // 400 s: the repeats fall far under -120 dBFS
+            run (echo, long_silence);
+            check (echo.getEnvelopeLevel() < fresh * 0.5f && Echo::tailSeconds (s, echo.getEnvelopeLevel()) < bound,
+                   "as the repeats die away, the tail shrinks (it ends on silence)");
+
+            echo.reset();
+            check (echo.getEnvelopeLevel() < 0.0f && std::abs (Echo::tailSeconds (s, echo.getEnvelopeLevel()) - bound) < 1.0e-9,
+                   "reset() goes back to the bound until audio is processed again");
+        }
     }
 
     //==========================================================================
