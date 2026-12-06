@@ -9,7 +9,7 @@ on:
       - 'scripts/fetch_news.py'
       - '.github/workflows/pages.yml'
   schedule:
-    - cron: '17 */6 * * *'
+    - cron: '17 3 * * *'   # daily (was every six hours)
   workflow_dispatch:
 
 permissions:
