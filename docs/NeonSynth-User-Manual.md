@@ -9,8 +9,8 @@ NeonSynth is a learning synthesizer: a place to hear what a waveform sounds like
 For musicians, begin with one note and one waveform, without stacked oscillator layers obscuring what you are hearing. For coders, follow the same sound into the C++ implementation, from waveform generation through envelope, filter, and output; the interface and the code become two views of the same instrument ([voice architecture](https://github.com/kv244/NeonSynth/blob/v1.15.0/src/plugin/NeonSynthVoice.h)).
 
 **Instrument:** NeonSynth by Razvan Julian Petrescu / AudioDSP  
-**Edition:** 6.0, updated 30 November 2026 (v1.15.0 "Space": the chorus and the echo on a new FX page, and a pitch envelope, in a new chapter and the envelope section; edition 5.0 covered v1.14.0 "Feedback", 4.0 v1.13.0 "Sidebands and memory", 3.0 v1.12.0 "Fourier", 2.0 v1.11.0 "Playing")<br>
-**Applies to:** NeonSynth v1.15.0, source tag `v1.15.0`  
+**Edition:** 7.0, updated 6 December 2026 (v1.15.1 "Space: reverb": a reverb on the FX page and three presets; edition 6.0 covered v1.15.0 "Space": the chorus and the echo on a new FX page, and a pitch envelope, in a new chapter and the envelope section; edition 5.0 covered v1.14.0 "Feedback", 4.0 v1.13.0 "Sidebands and memory", 3.0 v1.12.0 "Fourier", 2.0 v1.11.0 "Playing")<br>
+**Applies to:** NeonSynth v1.15.1, source tag `v1.15.1`  
 **Formats:** VST3 instrument and standalone application; a Windows installer is supplied for this release ([v1.15.0 release](https://github.com/kv244/NeonSynth/releases/tag/v1.15.0)).
 
 ### About this manual
@@ -24,6 +24,12 @@ The sound-design settings are starting points to set by hand; most of them are a
 ## What's new in this version
 
 Each release adds its entry at the top of this section; the full history, fixes and internal changes included, is in the [CHANGELOG](https://github.com/kv244/NeonSynth/blob/master/CHANGELOG.md).
+
+### v1.15.1 "Space: reverb"
+
+- **A reverb,** the third effect, on the FX page after ECHO: **SIZE** sets the room, from 0.4 s to 6 s for the sound to fall 60 dB, **DAMPING** how much sooner the highs die than the lows, and **MIX** how loud the room is. At MIX 0 it costs nothing. See [REVERB: SIZE, DAMPING, MIX](#reverb-size-damping-mix).
+- **Three new factory presets** (programs 46 to 48): Hall Pad, Damped Room Keys and Swell Echo Wash.
+- **Everything else sounds as it did:** with every MIX at 0, sessions and presets from v1.15.0 render identically.
 
 ### v1.15.0 "Space"
 
@@ -563,9 +569,9 @@ Figure 16. The FEEDBACK page with three routes working (v1.14.0 at 150%). *Actua
 
 ## Space: chorus and echo
 
-Everything so far happens inside a voice. Since v1.15.0 the sound of all the voices together can pass through two effects, and both are made of the same simple thing: a **delay**, the sound played back a moment later. A delay of a few milliseconds that keeps moving, added to the sound, makes it thicker and wider: a **chorus**. A delay of a tenth of a second or more, fed back into itself, makes the sound repeat: an **echo**. A third effect, the **reverb**, is a great many short delays mixed together; it arrives in v1.15.1.
+Everything so far happens inside a voice. Since v1.15.0 the sound of all the voices together can pass through two effects, and both are made of the same simple thing: a **delay**, the sound played back a moment later. A delay of a few milliseconds that keeps moving, added to the sound, makes it thicker and wider: a **chorus**. A delay of a tenth of a second or more, fed back into itself, makes the sound repeat: an **echo**. A third effect, the **reverb**, is a great many short delays mixed together, so the sound fills a room; it is added in v1.15.1 (see [REVERB](#reverb-size-damping-mix)).
 
-The effects are on the **FX** page (the **[FX]** tab in the header, or **Ctrl+3**; see [Pages: PLAY, FEEDBACK and FX](#pages-play-feedback-and-fx)), in the order they work: CHORUS, then ECHO, then REVERB. They act after CHARACTER and the LFO's tremolo and before **GAIN** and the output's soft clipper, so GAIN still sets the final level and the output still never passes −1 dBFS. Each has a **MIX** knob, the right-most in its box, and a light that is on while its MIX is above 0. At MIX 0 an effect is off and costs nothing; with both at 0 NeonSynth sounds exactly as it did before v1.15.0.
+The effects are on the **FX** page (the **[FX]** tab in the header, or **Ctrl+3**; see [Pages: PLAY, FEEDBACK and FX](#pages-play-feedback-and-fx)), in the order they work: CHORUS, then ECHO, then REVERB. They act after CHARACTER and the LFO's tremolo and before **GAIN** and the output's soft clipper, so GAIN still sets the final level and the output still never passes −1 dBFS. Each has a **MIX** knob, the right-most in its box, and a light that is on while its MIX is above 0. At MIX 0 an effect is off and costs nothing; with all three at 0 NeonSynth sounds exactly as it did before v1.15.0.
 
 ![The FX page: three boxes from left to right joined by arrows. CHORUS, its light on, shows two wavy lines, one solid and one dashed, and the knobs RATE 0.80 Hz, DEPTH 50% and MIX 40%. ECHO, its light on, shows a strip of bars that shrink from left to right, alternately up and down, the SYNC and PING-PONG switches lit, a menu reading 1/8. in place of the TIME knob, and FEEDBACK 45%, TONE 6.0 kHz and MIX 30%; under it the hint reads repeats every 1/8. (375 ms), L and R in turn. REVERB is dimmed, marked in v1.15.1.](images/fig17-fx-page.png)
 
@@ -600,6 +606,18 @@ The echo plays the sound back after a fixed time, then feeds each repeat back in
 The readout under TIME shows the time in milliseconds even with SYNC on, and the hint under the knobs says it in words ("repeats every 1/8. (375 ms), L and R in turn"). When the time changes, from the knob or from the tempo, the repeats glide to the new time over about a twentieth of a second instead of jumping, so they bend in pitch for a moment, as a tape echo does when its heads move. A soft limiter inside the loop keeps the repeats below full scale whatever you set, and every setting dies away: even at 95% each repeat is at least 0.45 dB quieter than the one before.
 
 That can take a long time. At 95% the repeats need about 270 trips to fall below −120 dBFS, which at a dotted eighth at 120 BPM (375 ms) is about 100 seconds. NeonSynth tells the DAW how long its sound may go on after the last note (its *tail*), and with the echo on that tail follows FEEDBACK and the time, up to about 14 minutes at 95% and a 3-second echo; a DAW exporting a project waits for it, so the end of an export is not cut off. Lower FEEDBACK, or set MIX to 0, if an export runs on longer than you want.
+
+### REVERB: SIZE, DAMPING, MIX
+
+The reverb makes the sound fill a room. The sound comes back again and again, from many short reflections that each arrive a little quieter, and the highs die sooner than the lows, as they do in a real room. It is the last of the effects, after ECHO and before GAIN.
+
+| Control | What it does | Range | Initial value |
+|---|---|---|---|
+| SIZE | How big the room is. It sets the decay time, the time for the room to fall 60 dB, from 0.4 s at 0% to 6 s at 100% (on a logarithmic scale), and it scales the length of the reflections, so a larger room also rings longer. | 0–100% | 50% |
+| DAMPING | How much sooner the highs die. At 0% the highs and lows die at nearly the same rate (the highs are let through up to 18 kHz); at 100% the highs are cut back to 1.5 kHz and die much sooner than the lows. | 0–100% | 40% |
+| MIX | From the dry sound alone (0, off) to the room alone (100%). At 100% the room sits about 6 dB under the dry sound. | 0–100% | 0 |
+
+The picture under the knobs sketches the decay over three seconds: the lows fall as a solid line over one decay time, and the highs as a dashed line that falls several times sooner, the more DAMPING is up. It is a sketch of the behavior, not an exact curve. SIZE and DAMPING glide to new values over about a twentieth of a second, so turning them does not click, and the reflections move with SIZE rather than jumping. With MIX at 0 the reverb is skipped and the sound is exactly what it was in v1.15.0.
 
 ### What the scope and the meters show
 
@@ -1081,8 +1099,11 @@ On a fresh instance, choosing program 0 (Glass Bell) from a DAW's program list d
 | 43 | Dub Chord | Keys | A short filtered chord stab into a synced dotted-1/8 ping-pong echo that darkens each repeat; play chords on the off-beat (v1.15.0). |
 | 44 | Chorused Strings | Pad | Slow sawtooth strings widened by the chorus, after the string machines of the 1970s; hold chords (v1.15.0). |
 | 45 | Pitch-Drop Tom | Percussion | A sine and a little noise falling an octave in 180 ms, with a short echo: a tuned electronic tom; play C2 to C3 (v1.15.0). |
+| 46 | Hall Pad | Pad | Slow pad chords in a large hall: SIZE 80%, DAMPING 30%, MIX 40%; play C3 to E4 and hold. |
+| 47 | Damped Room Keys | Keys | Short keys in a small room with the highs damped: SIZE 25%, DAMPING 70%, MIX 30%; play C4. |
+| 48 | Swell Echo Wash | FX | A long wash that swells into a large room: SIZE 90%, DAMPING 50%, MIX 35%; play C3 and hold (v1.15.1). |
 
-The numbers are the DAW's program numbers. Presets 16 to 23 are new in v1.12.0, 24 to 35 in v1.13.0, 36 to 40 in v1.14.0 and 41 to 45 in v1.15.0; each release adds its presets after the others, so the earlier ones keep their numbers.
+The numbers are the DAW's program numbers. Presets 16 to 23 are new in v1.12.0, 24 to 35 in v1.13.0, 36 to 40 in v1.14.0 and 41 to 45 in v1.15.0 and 46 to 48 in v1.15.1; each release adds its presets after the others, so the earlier ones keep their numbers.
 
 ## Saving, automation, and MIDI
 

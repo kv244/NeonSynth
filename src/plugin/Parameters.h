@@ -119,6 +119,11 @@ struct Parameters
     juce::AudioParameterFloat*  pitchEnvAmount = nullptr;  // semitones, -48..48: 0 skips it
     juce::AudioParameterFloat*  pitchEnvDecay  = nullptr;  // ms, 1..5000
 
+    // v1.15.1: the reverb on the FX page (dsp/Reverb.h), last in the effects chain.
+    juce::AudioParameterFloat*  reverbSize     = nullptr;  // %, 0..100: the room's length and decay
+    juce::AudioParameterFloat*  reverbDamping  = nullptr;  // %, 0..100: how much sooner the highs die
+    juce::AudioParameterFloat*  reverbMix      = nullptr;  // %, 0..100: 0 skips the reverb
+
 private:
     /** The parameter with this ID as its own type; stops the program if there is none (see the .cpp). */
     template <typename ParamType>

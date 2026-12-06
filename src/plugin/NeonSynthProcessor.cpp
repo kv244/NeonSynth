@@ -55,6 +55,7 @@ void NeonSynthProcessor::reset()
     character.reset();    // CHARACTER's memory and filters start from silence
     chorus.reset();       // the effects' delay lines are cleared (decision D8)
     echo.reset();
+    reverb.reset();
 }
 
 void NeonSynthProcessor::releaseResources()
@@ -79,6 +80,7 @@ void NeonSynthProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
 
     chorus.prepare (sampleRate);   // every delay line is allocated here, never while playing
     echo.prepare (sampleRate);
+    reverb.prepare (sampleRate);
     effectsScratch.setSize (2, effectsScratchSamples);
 
     midiLogger.setSampleRate (sampleRate);
@@ -194,7 +196,13 @@ void NeonSynthProcessor::updateEffects (double bpm) noexcept
 {
     chorus.setSettings ({ parameters.chorusRate->get(), parameters.chorusDepth->get() * 0.01f, parameters.chorusMix->get() * 0.01f });
     echo.setSettings (echoSettings(), bpm);
+    reverb.setSettings (reverbSettings());
     lastBlockBpm.store (bpm, std::memory_order_relaxed);
+}
+
+ReverbSettings NeonSynthProcessor::reverbSettings() const noexcept
+{
+    return { parameters.reverbSize->get() * 0.01f, parameters.reverbDamping->get() * 0.01f, parameters.reverbMix->get() * 0.01f };
 }
 
 EchoSettings NeonSynthProcessor::echoSettings() const noexcept
@@ -220,6 +228,8 @@ void NeonSynthProcessor::renderOutputStage (juce::AudioBuffer<float>& buffer, in
             chorus.process (left, right, n);
         if (echo.isActive())
             echo.process (left, right, n);
+        if (reverb.isActive())
+            reverb.process (left, right, n);
     };
 
     if (buffer.getNumChannels() >= 2)
