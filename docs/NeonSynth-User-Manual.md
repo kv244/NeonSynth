@@ -1098,6 +1098,8 @@ The factory presets are also the DAW's program list, so a host's program menu ca
 
 On a fresh instance, choosing program 0 (Glass Bell) from a DAW's program list does nothing until another program has been chosen: the VST3 plugin wrapper ignores a change to the program it takes to be current already. Use the preset bar instead, or choose another program first.
 
+Each release adds its new factory presets after the others, so a preset's program number never changes. A VST3 host that stores the program choice on its own, as a position in the list (an automation lane on the Program parameter, say), rather than in the project's saved plugin state, can land on a different preset after an update that added presets, because the same position now falls further along a longer list. Projects keep NeonSynth's whole state and open as they were; if a host's program automation picks the wrong preset after an update, choose the preset again and re-record that automation.
+
 ### The factory bank
 
 | # | Name | Category | What it is |

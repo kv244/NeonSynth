@@ -73,6 +73,10 @@ void StepKeys::release (int step)
 {
     heldMask &= ~(1u << step);
     const int note = heldNote[(size_t) step];
-    if (noteUsers[(size_t) note] > 0 && --noteUsers[(size_t) note] == 0)
+    auto& users = noteUsers[(size_t) note];
+    if (users == 0)
+        return;
+    --users;
+    if (users == 0)
         processor.playStepKey (note, 0);   // the last key on this note is up
 }
