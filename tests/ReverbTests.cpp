@@ -241,7 +241,9 @@ namespace
             r.prepare (sr);
             std::mt19937 rng (5);
             std::uniform_real_distribution<float> dist (-1.0f, 1.0f);
-            const auto n = (size_t) (2.5 * sr);
+            // Ten seconds: the input stops at 1 s, and at SIZE 100% (T60 6 s) the level
+            // needs about 6 s to fall 60 dB, so the last half second must come well after that.
+            const auto n = (size_t) (10.0 * sr);
             std::vector<float> left (n, 0.0f), right (n, 0.0f);
             for (size_t i = 0; i < (size_t) sr; ++i)
             {
