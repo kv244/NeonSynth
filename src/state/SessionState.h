@@ -35,7 +35,7 @@ public:
     struct SampleStatus
     {
         juce::String name;       ///< file name, or "Default pad"
-        juce::String problem;    ///< why the last load failed, "sample missing: <name>" or "sample changed"; empty when fine
+        juce::String problem;    ///< why the last load failed, "sample missing: <name>"; empty when fine
         bool loading = false;    ///< a background load is in progress
         double seconds = 0.0;
         double sampleRate = 0.0; ///< the file's own sample rate (playback converts to the host's)
@@ -130,8 +130,7 @@ private:
         session's sample that could not be found (the pad plays meanwhile), and `embedded` is the
         text it was loaded from. Message thread (or any thread except the audio thread). */
     void publishSample (std::unique_ptr<SampleData> sample, const SampleData::Origin* missing = nullptr,
-                        const juce::String& missingHash = {}, EmbeddedSampleText embedded = {},
-                        bool changedSinceSaved = false);
+                        const juce::String& missingHash = {}, EmbeddedSampleText embedded = {});
 
     // Every request to change the sample (a load, PAD, a session) takes the next generation,
     // and only the newest may publish. backgroundLoadGeneration is the generation of the

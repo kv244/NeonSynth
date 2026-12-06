@@ -505,12 +505,32 @@ def write_test_wav(path: str, seconds: float = 0.5, hz: float = 330.0, rate: int
         w.writeframes(data.tobytes())
 
 
+def embedded_sample_element(wav: str, name: str) -> str:
+    """A <Sample> element holding the WAV as 24-bit FLAC in the state (the form a session embeds
+    its sample in). A file is never opened from a path in a state (v1.16.1), so a test that needs
+    a sample that plays embeds it this way."""
+    import pedalboard.io
+    import tempfile
+    from xml.sax.saxutils import quoteattr
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
+        flac = os.path.join(folder, "sample.flac")
+        with pedalboard.io.AudioFile(wav) as source:
+            audio = source.read(source.frames)
+            rate, channels = source.samplerate, source.num_channels
+        with pedalboard.io.AudioFile(flac, "w", rate, channels, bit_depth=24) as target:
+            target.write(audio)
+        with open(flac, "rb") as handle:
+            data = handle.read()
+    return f'<Sample name={quoteattr(name)} flac={quoteattr(juce_base64_encode(data))}/>'
+
+
 def test_sample_state(plugin):
     """The sample is saved in the state: embedded as FLAC, by path, or as the built-in pad.
 
-    A file referenced by path loads and gets embedded; a second instance then
-    restores it from the embedded copy even after the file is gone. A sample
-    that can't be found keeps its reference (so saving doesn't lose it), and a
+    A state that stores only a path does not open that file (v1.16.1): the sample shows as
+    missing, the pad plays, and saving keeps the reference. A state with the sample embedded
+    loads it, and a second instance restores it from the embedded copy even after the file is
+    gone. A sample that can't be found keeps its reference (so saving doesn't lose it), and a
     v1.4 state without a <Sample> element loads the built-in pad."""
     import tempfile
     from xml.sax.saxutils import quoteattr
@@ -523,7 +543,12 @@ def test_sample_state(plugin):
 
         load_state_xml(plugin, with_sample_element(original, f'<Sample name="neon-test.wav" path={quoteattr(wav)}/>'))
         by_path = sample_attributes(state_xml(plugin))
-        assert by_path.get("name") == "neon-test.wav" and "default" not in by_path, f"file by path did not load: {by_path}"
+        assert by_path.get("name") == "neon-test.wav" and by_path.get("path") == wav and "flac" not in by_path \
+            and "hash" not in by_path, f"a path alone should show the sample missing, not load it: {by_path}"
+
+        load_state_xml(plugin, with_sample_element(original, embedded_sample_element(wav, "neon-test.wav")))
+        by_path = sample_attributes(state_xml(plugin))
+        assert by_path.get("name") == "neon-test.wav" and "default" not in by_path, f"embedded sample did not load: {by_path}"
         assert re.fullmatch(r"[0-9a-f]{16}", by_path.get("hash", "")), f"no content hash: {by_path}"
         assert len(by_path.get("flac", "")) > 1000, "the loaded sample was not embedded as FLAC"
         saved = state_xml(plugin)
@@ -566,7 +591,7 @@ def peak_frequency(audio: np.ndarray) -> float:
 def test_sample_pitch(plugin):
     """Source = Sample plays the loaded file pitched across the keyboard; One-shot stops at the end.
 
-    A 1 s C4 sine (261.63 Hz) is loaded through the state; with Root at C4,
+    A 1 s C4 sine (261.63 Hz) is embedded in the state (a path alone is not read); with Root at C4,
     C3, C4 and C5 must sound at 130.8, 261.6 and 523.3 Hz (within 0.5%)."""
     import tempfile
     from xml.sax.saxutils import quoteattr
@@ -576,7 +601,7 @@ def test_sample_pitch(plugin):
         with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
             wav = os.path.join(folder, "c4.wav")
             write_test_wav(wav, seconds=1.0, hz=261.6256)
-            load_state_xml(plugin, with_sample_element(original, f'<Sample name="c4.wav" path={quoteattr(wav)}/>'))
+            load_state_xml(plugin, with_sample_element(original, embedded_sample_element(wav, "c4.wav")))
 
         set_params(plugin, filter_on=False)
         plugin.parameters["source"].raw_value = 1 / 3                   # Oscillator / Sample / Granular / Random

@@ -145,16 +145,14 @@ int SessionState::newSampleRequest()
 }
 
 void SessionState::publishSample (std::unique_ptr<SampleData> sample, const SampleData::Origin* missing,
-                                  const juce::String& missingHash, EmbeddedSampleText embedded, bool changedSinceSaved)
+                                  const juce::String& missingHash, EmbeddedSampleText embedded)
 {
     // One critical section for the status and the sample: nobody sees the new sample's status with
     // the old sample, and a superseded load (loadSampleFileAsync) can't publish in between.
     const juce::ScopedLock sl (sampleInfoLock);
     missingSample      = missing != nullptr ? *missing : SampleData::Origin{};
     missingSampleHash  = missing != nullptr ? missingHash : juce::String();
-    sampleProblem      = missing != nullptr ? "sample missing: " + missing->name
-                       : changedSinceSaved  ? juce::String ("sample changed")
-                                            : juce::String();
+    sampleProblem      = missing != nullptr ? "sample missing: " + missing->name : juce::String();
     embeddedSampleText = std::move (embedded);
     sampleSlot.publish (std::move (sample));
 }
@@ -497,20 +495,9 @@ void SessionState::restoreSample (const juce::ValueTree& sampleTree)
         }
     }
 
-    // 2. The file, where it was saved from (only a full path: a relative one means nothing here,
-    // and juce::File asserts on it). Read as in every release since v1.5: the sample plays and
-    // the session keeps its hash, so a state that names a file that is still there loads it.
-    // A different file may be there now (edited, or replaced). Load it anyway, since the user may
-    // have changed it on purpose, but say so rather than change the sound silently.
-    if (origin.path.isNotEmpty() && juce::File::isAbsolutePath (origin.path))
-    {
-        if (auto result = SampleLoader::loadFile (juce::File (origin.path)); result.sample != nullptr)
-        {
-            const bool changed = hash.isNotEmpty() && result.sample->getHash() != hash;
-            publishSample (std::move (result.sample), nullptr, {}, {}, changed);
-            return;
-        }
-    }
+    // 2. The file it was saved from is never opened. A path in a session is text someone else may
+    // have written, so a sample that is only stored by path shows as missing (the pad plays, and the
+    // path is kept for saving). A session that should play it embeds it (step 1).
 
     // 3. Neither: play the built-in pad, but remember the sample so saving keeps the reference.
     publishSample (SampleLoader::makeDefaultSample(), &origin, hash);

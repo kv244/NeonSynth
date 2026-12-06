@@ -13,8 +13,8 @@
       - the text is encoded at most once per sample: re-saving a loaded session encodes
         nothing, and saving a file-loaded sample twice encodes it once.
 
-    Sample saved by path (too large to embed): the file at the path is loaded, and if it is
-    not the audio that was saved (its hash differs) the status says "sample changed".
+    Sample saved by path (too large to embed): the file at the path is never opened (v1.16.1), so
+    the sample shows as missing, the pad plays, and saving keeps the reference.
 
     Build with CMake:  cmake -B build -DJUCE_DIR=... -DNEONSYNTH_BUILD_TESTS=ON
                        cmake --build build --target SessionStateTests
@@ -291,29 +291,31 @@ int main (int argc, char* argv[])
     std::printf ("Sample saved by path\n");
     const auto byPath = withoutEmbeddedCopy (original);
     {
+        // v1.16.1: the file at a saved path is not read (the session's text is untrusted), so it is
+        // reported missing even though the file is there, and the pad plays.
         NeonSynthProcessor p;
         load (p, byPath);
-        check (currentHash (p) == originalHash, "an unchanged file at the saved path loads the saved sample");
-        check (! p.getSampleStatus().problem.contains ("changed"), "and the status does not say changed");
-        check (p.getSampleStatus().problem.isEmpty(), "(no problem at all)");
+        check (currentHash (p) != originalHash && p.getSampleStatus().problem == "sample missing: noise.wav",
+               "a session saved with only a path reports its sample missing: the file there is not read");
+        check (p.getSampleStatus().name == "Default pad", "the pad plays meanwhile");
+        check (p.getSampleStatus().path.isEmpty(), "and the status shows no file");
     }
 
     writeWav (wavFile, 20.0, 2);   // the user edits the file
-    juce::String changedHash;
     {
         NeonSynthProcessor p;
         load (p, byPath);
-        changedHash = currentHash (p);
-        check (changedHash.isNotEmpty() && changedHash != originalHash, "a changed file at the saved path is still loaded");
-        check (p.getSampleStatus().problem == "sample changed", "and the status says \"sample changed\"");
-        check (p.getSampleStatus().name == "noise.wav", "beside the file's name");
+        check (p.getSampleStatus().problem == "sample missing: noise.wav", "an edited file at the saved path is not read either");
 
-        load (p, byPath);   // a host sending the same state again
-        check (p.getSampleStatus().problem == "sample changed", "sending the same state again still says changed");
+        const auto saved = save (p);   // the reference is kept: saving writes the same path
+        auto xml = juce::AudioProcessor::getXmlFromBinary (saved.getData(), (int) saved.getSize());
+        check (xml != nullptr && xml->getChildByName ("Sample") != nullptr
+                   && xml->getChildByName ("Sample")->getStringAttribute ("path") == wavFile.getFullPathName(),
+               "saving keeps the path of the missing sample");
 
         juce::String error;
         p.loadSampleFile (wavFile, error);
-        check (p.getSampleStatus().problem.isEmpty(), "loading a file clears it");
+        check (p.getSampleStatus().problem.isEmpty() && p.getSampleStatus().name == "noise.wav", "loading the file by hand clears it");
     }
     {
         // The embedded copy wins over the file: the changed file doesn't matter then.
@@ -321,6 +323,27 @@ int main (int argc, char* argv[])
         load (p, original);
         check (currentHash (p) == originalHash && p.getSampleStatus().problem.isEmpty(),
                "a session with the sample embedded ignores the changed file");
+    }
+
+    {
+        // v1.16.1: a background load that a newer request overtook must not replace that request's
+        // sample. The load is queued, then a synchronous load supersedes it; a third request (for a
+        // file that does not exist) runs after the stale one on the loader's single thread, so once
+        // it has finished the stale job has run too.
+        NeonSynthProcessor p;
+        juce::String error;
+        const auto stale = dir.getChildFile ("stale.wav");
+        writeWav (stale, 1.0, 3);
+        writeWav (wavFile, 1.0, 4);
+        p.loadSampleFileAsync (stale);                       // queued: the loader thread may run it at any time
+        check (p.loadSampleFile (wavFile, error), "a newer synchronous load succeeds");
+        p.loadSampleFileAsync (dir.getChildFile ("missing.wav"));
+        const auto deadline = juce::Time::getMillisecondCounterHiRes() + 10000.0;
+        while (p.getSampleStatus().loading && juce::Time::getMillisecondCounterHiRes() < deadline)
+            juce::Thread::sleep (1);
+        check (! p.getSampleStatus().loading, "the loader has finished");
+        check (p.getSampleStatus().name == "noise.wav", "a stale background load cannot replace the newer sample");
+        check (p.getSampleStatus().problem == "missing.wav: file not found", "the status is the newest request's");
     }
 
     {
