@@ -266,7 +266,7 @@ namespace
             // A left-only impulse must reach the right side too.
             FdnReverb r;
             r.prepare (rate);
-            std::vector<float> l (rate, 0.0f), rr (rate, 0.0f);
+            std::vector<float> l ((size_t) rate, 0.0f), rr ((size_t) rate, 0.0f);
             l[0] = 1.0f;
             run (r, { 0.5f, 0.4f, 1.0f }, l, rr);
             check (levelDb (rr, (size_t) (0.05 * rate), (size_t) (0.5 * rate)) > -80.0, "a left impulse reaches the right side");
@@ -365,11 +365,11 @@ namespace
         {
             FdnReverb r;
             r.prepare (rate);
-            std::vector<float> left (rate, 0.0f), right (rate, 0.0f);
+            std::vector<float> left ((size_t) rate, 0.0f), right ((size_t) rate, 0.0f);
             left[0] = right[0] = 1.0f;
             run (r, { 0.5f, 0.4f, 1.0f }, left, right);
             r.reset();
-            std::vector<float> zl (rate, 0.0f), zr (rate, 0.0f);
+            std::vector<float> zl ((size_t) rate, 0.0f), zr ((size_t) rate, 0.0f);
             run (r, { 0.5f, 0.4f, 1.0f }, zl, zr);
             float peak = 0.0f;
             for (size_t i = 0; i < zl.size(); ++i)
