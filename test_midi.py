@@ -594,7 +594,6 @@ def test_sample_pitch(plugin):
     A 1 s C4 sine (261.63 Hz) is embedded in the state (a path alone is not read); with Root at C4,
     C3, C4 and C5 must sound at 130.8, 261.6 and 523.3 Hz (within 0.5%)."""
     import tempfile
-    from xml.sax.saxutils import quoteattr
     original = state_xml(plugin)
     saved = {name: p.raw_value for name, p in plugin.parameters.items()}
     try:
