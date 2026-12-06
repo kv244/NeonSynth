@@ -678,6 +678,77 @@ namespace
         check (finite && peak > 0.0f && peak <= 1.0f && repeats > 1.0e-4f && repeats < early, what);
         p->releaseResources();
     }
+
+    /** v1.16.1: the mono bus keeps the level. The same note, width 0 and every effect off, rendered on
+        a stereo output and on a mono one: the mono sample is the mean of the two effect sides, which
+        are the same signal, so the mono output's level is the stereo output's (within 0.1 dB, and
+        sample for sample to rounding). */
+    void monoLevelTests()
+    {
+        std::printf ("\nThe mono bus's level\n");
+        char what[256];
+        constexpr double rate = 48000.0;
+        constexpr int hostBlock = 1200;
+        constexpr int blocks = 20;   // 0.5 s
+
+        const auto render = [&] (bool mono)
+        {
+            std::unique_ptr<juce::AudioProcessor> p (createPluginFilter());
+            std::vector<float> out;
+            if (p == nullptr)
+                return out;
+            auto layout = p->getBusesLayout();
+            layout.outputBuses.getReference (0) = mono ? juce::AudioChannelSet::mono() : juce::AudioChannelSet::stereo();
+            p->setBusesLayout (layout);
+            setParameter (*p, "width", 0.0f);
+            setParameter (*p, "chorusMix", 0.0f);
+            setParameter (*p, "echoMix", 0.0f);
+            setParameter (*p, "reverbMix", 0.0f);
+            setParameter (*p, "attack", 0.001f);
+            setParameter (*p, "sustain", 1.0f);
+            p->setRateAndBufferSizeDetails (rate, hostBlock);
+            p->prepareToPlay (rate, hostBlock);
+
+            juce::AudioBuffer<float> buffer (mono ? 1 : 2, hostBlock);
+            juce::MidiBuffer midi;
+            for (int b = 0; b < blocks; ++b)
+            {
+                midi.clear();
+                if (b == 0)
+                    midi.addEvent (juce::MidiMessage::noteOn (1, 60, (juce::uint8) 100), 0);
+                buffer.clear();
+                p->processBlock (buffer, midi);
+                out.insert (out.end(), buffer.getReadPointer (0), buffer.getReadPointer (0) + hostBlock);
+            }
+            p->releaseResources();
+            return out;
+        };
+
+        const auto stereo = render (false);
+        const auto mono = render (true);
+        if (stereo.size() != mono.size() || stereo.empty())
+        {
+            check (false, "both renders ran");
+            return;
+        }
+
+        const auto rms = [] (const std::vector<float>& x)
+        {
+            double sum = 0.0;
+            const size_t from = (size_t) (0.1 * rate), to = (size_t) (0.45 * rate);
+            for (size_t i = from; i < to; ++i)
+                sum += (double) x[i] * x[i];
+            return std::sqrt (sum / (double) (to - from));
+        };
+        float largest = 0.0f;
+        for (size_t i = 0; i < stereo.size(); ++i)
+            largest = std::max (largest, std::abs (stereo[i] - mono[i]));
+        const double stereoRms = rms (stereo), monoRms = rms (mono);
+        const double gap = 20.0 * std::log10 (monoRms / stereoRms);
+        std::snprintf (what, sizeof (what), "the mono bus's level is the stereo output's: RMS %.1f dBFS against %.1f dBFS (%+.3f dB); largest difference %.1e",
+                       20.0 * std::log10 (monoRms), 20.0 * std::log10 (stereoRms), gap, (double) largest);
+        check (stereoRms > 1.0e-3 && std::abs (gap) < 0.1 && largest < 1.0e-5f, what);
+    }
 }
 
 int main()
@@ -693,6 +764,7 @@ int main()
     resetAndRangeTests();
     processorTests();
     monoBusTests();
+    monoLevelTests();
 
     std::printf ("\n%s (%d failure%s)\n", failures == 0 ? "ALL PASSED" : "SOME TESTS FAILED", failures, failures == 1 ? "" : "s");
     return failures == 0 ? 0 : 1;
