@@ -124,6 +124,13 @@ struct Parameters
     juce::AudioParameterFloat*  reverbDamping  = nullptr;  // %, 0..100: how much sooner the highs die
     juce::AudioParameterFloat*  reverbMix      = nullptr;  // %, 0..100: 0 skips the reverb
 
+    // v1.16.1 "Velocity": how a note's velocity moves the sound (NeonSynthVoice::applyVelocity).
+    juce::AudioParameterFloat*  ampVel         = nullptr;  // %, 0..100: VEL -> AMP; 100 = v1.15's loudness
+    juce::AudioParameterFloat*  fmVel          = nullptr;  // radians at full velocity, -10..10: VEL -> FM INDEX
+    juce::AudioParameterFloat*  foldVel        = nullptr;  // -9..9: VEL -> FOLD DRIVE
+    juce::AudioParameterFloat*  pitchVel       = nullptr;  // semitones at full velocity, -48..48: VEL -> PITCH AMOUNT
+    juce::AudioParameterFloat*  feedbackVel    = nullptr;  // %, -100..100: VEL -> FEEDBACK, all three routes
+
 private:
     /** The parameter with this ID as its own type; stops the program if there is none (see the .cpp). */
     template <typename ParamType>

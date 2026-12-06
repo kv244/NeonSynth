@@ -148,11 +148,22 @@ PARAMETER_TERMS = {
     "echoMix":       [r"\bECHO\b.*\bMIX\b"],
     "pitchEnvAmount":[r"\bPITCH\b.*\bAMOUNT\b"],   # v1.15.0, the ENVELOPE panel's PITCH tab
     "pitchEnvDecay": [r"\bPITCH\b.*\bDECAY\b"],
+    # v1.15.1, the FX page's REVERB box
+    "reverbSize":    [r"\bREVERB\b.*\bSIZE\b"],
+    "reverbDamping": [r"\bREVERB\b.*\bDAMPING\b"],
+    "reverbMix":     [r"\bREVERB\b.*\bMIX\b"],
+    # v1.16.1 "Velocity": each VEL knob beside its destination
+    "ampVel":        [r"\bVEL\b.*\bAMP\b"],
+    "fmVel":         [r"\bVEL\b.*\bINDEX\b"],
+    "foldVel":       [r"\bVEL\b.*\bDRIVE\b"],
+    "pitchVel":      [r"\bVEL\b.*\bAMOUNT\b"],
+    "feedbackVel":   [r"\bVEL\b.*\bFEEDBACK\b"],
 }
 
 # Parameters appended before the manual and the help page describe them (while a release is in
 # progress): reported, but they do not fail the check. Empty at every release.
-PENDING_DOCS = set()
+PENDING_DOCS = {"ampVel", "fmVel", "foldVel", "pitchVel", "feedbackVel",   # v1.16.1: the manual and help page are not updated in this PR
+                "reverbSize", "reverbDamping", "reverbMix"}   # v1.15.1 REVERB: the help page has no text for them yet
 
 # ---------------------------------------------------------------------------------------------
 # 4. Tuning constants that must be defined once. "name": a C++ name that may be defined (const

@@ -132,6 +132,15 @@ public:
         // delay (Feedback.h). All three at 0 skip the stage: the voice then runs v1.13's code.
         FeedbackSettings feedback;
         PitchEnvelopeSettings pitchEnv;   // AMOUNT 0 skips it
+
+        // v1.16.1 "Velocity": how much each note's velocity moves the sound. The sensitivity
+        // scales the loudness, the others add their amount at full velocity to the knob's value
+        // (applyVelocity()). Each 0 (1 for the sensitivity: v1.15's loudness) leaves v1.15's code.
+        float ampVelSensitivity = 1.0f;   // 0..1: 0 makes every note equally loud
+        float fmVelIndex = 0.0f;          // radians at full velocity, -10..10: FM INDEX
+        float foldVelDrive = 0.0f;        // -9..9: FOLD DRIVE
+        float pitchVelSemitones = 0.0f;   // -48..48: PITCH AMOUNT
+        float feedbackVel = 0.0f;         // -1..1: scales the three feedback routes by 1 + this x velocity
     };
 
     /** What the editor's visualisers need to know about this voice. */
@@ -811,6 +820,16 @@ private:
     PitchEnvelope pitchEnvelope;
     PitchEnvelopeSettings pitchEnvSettings;         // this block's AMOUNT and DECAY, read by the next note
     int   keyboardGlideFrom = -1;                   // see setKeyboardGlideFrom()
+
+    // v1.16.1 velocity. The knobs as set by setParameters(); applyVelocity() adds the note's
+    // velocity to them and sets the stages (so a note's own velocity is in them from its start).
+    float ampVelSensitivity = 1.0f;
+    float fmVelIndex = 0.0f, foldVelDrive = 0.0f, pitchVelSemitones = 0.0f, feedbackVel = 0.0f;
+    RingFmSettings ringFmBase;
+    SculptSettings sculptBase;
+    FeedbackSettings feedbackBase;
+    PitchEnvelopeSettings pitchEnvBase;
+    void applyVelocity() noexcept;   // at the knobs' values, and at the current note's velocity
 
     // Telemetry for the GUI (written here on the audio thread, copied out by the processor).
     float       frequencyHz = 0.0f, lastEnvelope = 0.0f;

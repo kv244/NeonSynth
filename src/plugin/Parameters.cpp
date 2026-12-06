@@ -282,6 +282,19 @@ juce::AudioProcessorValueTreeState::ParameterLayout Parameters::createParameterL
     layout.add (std::make_unique<AudioParameterFloat> (ParameterID { "reverbSize", 1 }, "Reverb Size", percent(), 50.0f));      // %: the room and its decay
     layout.add (std::make_unique<AudioParameterFloat> (ParameterID { "reverbDamping", 1 }, "Reverb Damping", percent(), 40.0f)); // %: the highs' low-pass
     layout.add (std::make_unique<AudioParameterFloat> (ParameterID { "reverbMix", 1 }, "Reverb Mix", percent(), 0.0f));         // %: 0 skips the reverb
+    // v1.16.1 "Velocity": a note's velocity on the amp, the FM index, the fold drive, the pitch
+    // envelope's amount and the feedback routes. AMP starts at 100% (v1.15's response); the rest
+    // at 0, which skips each destination, so older sessions render the same.
+    layout.add (std::make_unique<AudioParameterFloat> (ParameterID { "ampVel", 1 }, "Amp Velocity", percent(), 100.0f));          // %: 0 = every note equally loud
+    layout.add (std::make_unique<AudioParameterFloat> (ParameterID { "fmVel", 1 }, "FM Velocity",
+                                                        NormalisableRange<float> (-RingFmSettings::maxIndex, RingFmSettings::maxIndex, 0.01f), 0.0f));   // radians at full velocity
+    layout.add (std::make_unique<AudioParameterFloat> (ParameterID { "foldVel", 1 }, "Fold Velocity",
+                                                        NormalisableRange<float> (-9.0f, 9.0f, 0.01f), 0.0f));   // drive steps at full velocity
+    layout.add (std::make_unique<AudioParameterFloat> (ParameterID { "pitchVel", 1 }, "Pitch Velocity",
+                                                        NormalisableRange<float> (-PitchEnvelopeSettings::maxAmountSemitones,
+                                                                                  PitchEnvelopeSettings::maxAmountSemitones, 0.01f), 0.0f));   // semitones at full velocity
+    layout.add (std::make_unique<AudioParameterFloat> (ParameterID { "feedbackVel", 1 }, "Feedback Velocity",
+                                                        NormalisableRange<float> (-100.0f, 100.0f, 0.1f), 0.0f));   // %: each route x (1 + this x velocity)
     return layout;
 }
 
@@ -375,4 +388,9 @@ Parameters::Parameters (juce::AudioProcessorValueTreeState& state)
     reverbSize     = getTypedParameter<juce::AudioParameterFloat> (state, "reverbSize");
     reverbDamping  = getTypedParameter<juce::AudioParameterFloat> (state, "reverbDamping");
     reverbMix      = getTypedParameter<juce::AudioParameterFloat> (state, "reverbMix");
+    ampVel         = getTypedParameter<juce::AudioParameterFloat> (state, "ampVel");
+    fmVel          = getTypedParameter<juce::AudioParameterFloat> (state, "fmVel");
+    foldVel        = getTypedParameter<juce::AudioParameterFloat> (state, "foldVel");
+    pitchVel       = getTypedParameter<juce::AudioParameterFloat> (state, "pitchVel");
+    feedbackVel    = getTypedParameter<juce::AudioParameterFloat> (state, "feedbackVel");
 }
