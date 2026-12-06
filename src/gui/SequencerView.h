@@ -53,7 +53,7 @@ public:
     std::function<bool (int step)> onStepClicked;
 
     /** The steps whose step keys are held (bit n for step n), drawn lit like the playing step. */
-    void setHeldSteps (juce::uint32 steps);
+    void setHeldSteps (juce::uint32 held);
 
     /** The step ENTER writes next, outlined; -1 for none. */
     void setEntryCursor (int step);

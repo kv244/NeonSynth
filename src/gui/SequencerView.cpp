@@ -21,9 +21,9 @@ void StepGrid::setEntryCursor (int step)
     if (step != entryCursor) { entryCursor = step; repaint(); }
 }
 
-void StepGrid::setHeldSteps (juce::uint32 steps)
+void StepGrid::setHeldSteps (juce::uint32 held)
 {
-    if (steps != heldSteps) { heldSteps = steps; repaint(); }
+    if (held != heldSteps) { heldSteps = held; repaint(); }
 }
 
 StepSequencer::Scale StepGrid::scale() const noexcept
