@@ -145,14 +145,16 @@ int SessionState::newSampleRequest()
 }
 
 void SessionState::publishSample (std::unique_ptr<SampleData> sample, const SampleData::Origin* missing,
-                                  const juce::String& missingHash, EmbeddedSampleText embedded)
+                                  const juce::String& missingHash, EmbeddedSampleText embedded, bool changedSinceSaved)
 {
     // One critical section for the status and the sample: nobody sees the new sample's status with
     // the old sample, and a superseded load (loadSampleFileAsync) can't publish in between.
     const juce::ScopedLock sl (sampleInfoLock);
     missingSample      = missing != nullptr ? *missing : SampleData::Origin{};
     missingSampleHash  = missing != nullptr ? missingHash : juce::String();
-    sampleProblem      = missing != nullptr ? "sample missing: " + missing->name : juce::String();
+    sampleProblem      = missing != nullptr ? "sample missing: " + missing->name
+                       : changedSinceSaved  ? juce::String ("sample changed")
+                                            : juce::String();
     embeddedSampleText = std::move (embedded);
     sampleSlot.publish (std::move (sample));
 }
@@ -278,10 +280,11 @@ void SessionState::save (juce::MemoryBlock& destData)
     fourier.writeTo (state);   // Harmonics and Drawing, only when not a new session's
 
     juce::ValueTree sampleTree (sampleId);
+    // Lock order: sampleInfoLock, then the slot's lock inside withCurrent. publishSample takes them in
+    // the same order; taking them the other way round here was a lock-order inversion (TSan).
+    const juce::ScopedLock infoLock (sampleInfoLock);
     sampleSlot.withCurrent ([&] (const SampleData* sample)
     {
-        const juce::ScopedLock sl (sampleInfoLock);
-
         if (missingSample.path.isNotEmpty())
         {
             // The session's sample couldn't be found: keep pointing at it, so saving doesn't lose it.
@@ -494,10 +497,20 @@ void SessionState::restoreSample (const juce::ValueTree& sampleTree)
         }
     }
 
-    // 2. The file it was saved from is not read. A path in a session is text someone else may have
-    // written, and nothing here can ask the user first (PresetBar's dialogs are the editor's), so the
-    // sample is reported missing, as if the file had gone, and the path is kept for saving. The user
-    // can load the file again from the sample's own file chooser.
+    // 2. The file, where it was saved from (only a full path: a relative one means nothing here,
+    // and juce::File asserts on it). Read as in every release since v1.5: the sample plays and
+    // the session keeps its hash, so a state that names a file that is still there loads it.
+    // A different file may be there now (edited, or replaced). Load it anyway, since the user may
+    // have changed it on purpose, but say so rather than change the sound silently.
+    if (origin.path.isNotEmpty() && juce::File::isAbsolutePath (origin.path))
+    {
+        if (auto result = SampleLoader::loadFile (juce::File (origin.path)); result.sample != nullptr)
+        {
+            const bool changed = hash.isNotEmpty() && result.sample->getHash() != hash;
+            publishSample (std::move (result.sample), nullptr, {}, {}, changed);
+            return;
+        }
+    }
 
     // 3. Neither: play the built-in pad, but remember the sample so saving keeps the reference.
     publishSample (SampleLoader::makeDefaultSample(), &origin, hash);
