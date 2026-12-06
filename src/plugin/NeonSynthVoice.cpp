@@ -195,7 +195,7 @@ void NeonSynthVoice::startNote (int midiNote, float velocity, juce::SynthesiserS
     // A keyboard note glides from the last keyboard note played: from where this voice's pitch
     // is now if it played that note (so a glide still moving carries on smoothly), otherwise
     // from that note. The first keyboard note has nothing to glide from.
-    const bool sequencerNote = isPlayingChannel (StepSequencer::midiChannel);
+    const bool sequencerNote = isPlayingChannel (StepSequencer::midiChannel) || isPlayingChannel (StepSequencer::stepKeyChannel);   // a step key is a step
     float glideFrom = 0.0f;
     if (glideSeconds > 0.0f && ! sequencerNote && keyboardGlideFrom >= 0)
     {

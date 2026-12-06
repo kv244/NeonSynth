@@ -38,7 +38,7 @@ public:
 
     /** The step keys (the computer keyboard auditioning the pattern's steps) play on this channel,
         so a held step key is never cut off by a keyboard or sequencer note of the same pitch. */
-    static constexpr int stepKeyChannel = 2;
+    static constexpr int stepKeyChannel = StepSequencer::stepKeyChannel;
     static_assert (stepKeyChannel != keyboardChannel && stepKeyChannel != StepSequencer::midiChannel);
 
     /** Notes are transposed relative to this key in Transpose mode (C4). */

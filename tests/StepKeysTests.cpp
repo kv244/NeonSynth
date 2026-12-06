@@ -15,6 +15,8 @@
       - Ctrl, Alt and Cmd keys are shortcuts, never step keys.
       - Two keys on steps with the same note: the note ends when the last of them is up.
       - Closing the editor releases a key still held.
+      - At MONO with LEGATO, a MIDI key and a step key held together and let go in either order
+        leave nothing sounding (a step key stays out of the keyboard's legato stack).
 
     Part of the offscreen editor tests (see EditorTests.cpp); on Linux it needs an X display.
 */
@@ -120,6 +122,50 @@ int main()
     fixture.editor.reset();   // closing the window with the key held
     render (processor, 0.05);
     check (! sounding (processor, 48), "closing the editor releases a key still held");
+
+    // MONO + LEGATO: a MIDI key (C4) and a step key (step 2, A4) held together, let go in each order.
+    const auto setParam = [&processor] (const char* id, float value)
+    {
+        auto* param = processor.getAPVTS().getParameter (id);
+        param->setValueNotifyingHost (param->convertTo0to1 (value));
+    };
+    setParam ("voiceCount", 1.0f);
+    setParam ("legato", 1.0f);
+    setParam ("sustain", 1.0f);
+    const auto midiBlock = [&processor] (const juce::MidiMessage& m)
+    {
+        juce::AudioBuffer<float> buffer (2, 512);
+        juce::MidiBuffer midi;
+        midi.addEvent (m, 0);
+        processor.processBlock (buffer, midi);
+    };
+    const auto anySounding = [&processor]
+    {
+        for (const auto& v : processor.getVoiceViews())
+            if (v.active.load() && v.secondsSinceOff.load() < 0.0f)
+                return true;
+        return false;
+    };
+    for (const bool stepKeyFirst : { true, false })
+    {
+        midiBlock (juce::MidiMessage::noteOn (1, 60, (juce::uint8) 100));
+        processor.playStepKey (69, 100);
+        render (processor, 0.05);
+        if (stepKeyFirst)
+        {
+            processor.playStepKey (69, 0);
+            render (processor, 0.05);
+            midiBlock (juce::MidiMessage::noteOff (1, 60));
+        }
+        else
+        {
+            midiBlock (juce::MidiMessage::noteOff (1, 60));
+            processor.playStepKey (69, 0);
+        }
+        render (processor, 0.05);
+        check (! anySounding(), stepKeyFirst ? "MONO + LEGATO: step key up, then the MIDI key: nothing left sounding"
+                                                       : "MONO + LEGATO: MIDI key up, then the step key: nothing left sounding");
+    }
 
     return finish();
 }
