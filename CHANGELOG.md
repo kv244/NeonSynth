@@ -32,6 +32,9 @@ follow the version link to get them.
 Changes merged into master since v1.15.0, to be folded into the next release's row. No change to
 controls or sound.
 
+- The v1.15.1 reverb (in the v1.15.1 PR, not yet merged): a feedback delay network with SIZE
+  (decay 0.4 to 6 s), DAMPING (the highs die sooner) and MIX (0 skips it, so the sound is
+  unchanged), with three new presets. It changes the sound only when MIX is above 0.
 - Source comments no longer carry release-history version tags such as "(v1.13.0)"; version
   references that explain compatibility or behaviour stay ([#65](https://github.com/kv244/NeonSynth/pull/65)).
 - Docs and comments brought up to v1.15.0: 46 factory presets, 26 engine `.cpp` files, and the
