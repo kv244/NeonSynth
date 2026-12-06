@@ -126,7 +126,7 @@ void NeonSynthProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::M
     params.chop = { chopDepths.load (std::memory_order_relaxed), parameters.chopComb->get(), parameters.chopOvertone->get() * 0.01f };
     params.sculpt = { parameters.noiseLevel->get() * 0.01f, parameters.foldDrive->get(), parameters.foldMix->get() * 0.01f };
     params.glideSeconds = parameters.glide->get() * 0.001f;   // GLIDE, ms to seconds
-    params.naive      = parameters.naive->get();               // v1.12.0 "Fourier"
+    params.naive      = parameters.naive->get();
     params.custom     = parameters.custom->get();
     params.harmonics  = parameters.harmonics->get();
     params.wavetables = &fourier.acquireForAudio();            // lock-free; the newest finished tables
@@ -414,7 +414,7 @@ void NeonSynthProcessor::setChopDepth (int step, int depth) noexcept
 }
 
 //==============================================================================
-// v1.12.0 "Fourier"
+// Fourier: the harmonics, the drawn cycle and the spectrum
 
 void NeonSynthProcessor::setHarmonicSpectrum (const HarmonicSpectrum& spectrum)
 {
