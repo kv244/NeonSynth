@@ -14,6 +14,9 @@
       - ENTER: while armed, keyboard note-ons (also in Replace mode, where they are not played)
         are queued with their velocities, in order; note-offs are not; a full queue drops
         notes instead of growing; disarmed, nothing is queued.
+      - Step keys: a queued step note plays at the next block's first sample on the step keys'
+        channel, in every sequencer mode and with HOLD on, its release likewise; ENTER does not
+        queue it, Transpose does not steer by it; a full queue refuses instead of growing.
       - The internal clock: steps land on their exact samples (at 120 BPM and 1/16, every 6000
         samples at 48 kHz) whatever the block size, from one sample up; a tempo change carries
         on from the beat reached; switching the sequencer on restarts it at beat 0; with a host
@@ -365,10 +368,68 @@ namespace
     }
 }
 
+namespace
+{
+    void stepKeyTests()
+    {
+        std::printf ("Step keys\n");
+        constexpr int pad = MidiRouter::stepKeyChannel;
+
+        {
+            Rig rig;
+            check (rig.router.pushStepKey (62, 90), "a step key is queued");
+            rig.block (256);
+            check (rig.sent.size() == 1 && rig.sent[0].sample == 0 && rig.sent[0].message.isNoteOn()
+                       && rig.sent[0].message.getChannel() == pad && rig.sent[0].message.getNoteNumber() == 62
+                       && rig.sent[0].message.getVelocity() == 90,
+                   "it plays at the next block's first sample, on its own channel, with its velocity");
+            rig.block (256);
+            check (rig.sent.size() == 1, "once only");
+            rig.router.pushStepKey (62, 0);
+            rig.block (256);
+            check (rig.sent.size() == 2 && rig.sent[1].sample == 512 && rig.sent[1].message.isNoteOff()
+                       && rig.sent[1].message.getChannel() == pad && rig.sent[1].message.getNoteNumber() == 62,
+                   "velocity 0 releases it, at the next block's first sample");
+        }
+
+        for (const auto mode : { MidiRouter::SequencerMode::replace, MidiRouter::SequencerMode::transpose })
+        {
+            Rig rig;
+            rig.controls.sequencerOn = true;
+            rig.controls.sequencerMode = mode;
+            rig.controls.hold = true;
+            rig.router.setNoteEntryArmed (true);
+            rig.router.pushStepKey (70, 100);
+            rig.block (256);
+            rig.router.pushStepKey (70, 0);
+            rig.block (256);
+            check (rig.count (isNoteOn, pad) == 1 && rig.count (isNoteOff, pad) == 1,
+                   mode == MidiRouter::SequencerMode::replace ? "Replace mode with HOLD on: the step key plays and is released"
+                                                              : "Transpose mode with HOLD on: the step key plays and is released");
+            check (rig.count (isNoteOn, sequenced) == 0 || mode != MidiRouter::SequencerMode::transpose,
+                   "Transpose: a step key does not steer the pattern");
+            int note = 0, velocity = 0;
+            check (! rig.router.popEnteredNote (note, velocity), "ENTER does not take a step key");
+        }
+
+        {
+            Rig rig;   // the queue is bounded: with no blocks running it fills, then refuses
+            int accepted = 0;
+            for (int i = 0; i < 1000; ++i)
+                accepted += rig.router.pushStepKey (60, 100) ? 1 : 0;
+            check (accepted > 0 && accepted < 1000, "a full queue refuses instead of growing");
+            rig.block (256);
+            check (rig.count (isNoteOn, pad) == accepted, "everything accepted is played, in one block");
+            check (rig.router.pushStepKey (60, 0), "and the queue takes keys again");
+        }
+    }
+}
+
 int main()
 {
     holdTests();
     enterTests();
+    stepKeyTests();
     clockTests();
     reservationTests();
 

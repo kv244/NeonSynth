@@ -23,6 +23,7 @@ NeonSynthEditor::NeonSynthEditor (NeonSynthProcessor& p)
       sampleView (p, p.getAPVTS()), shapeView (p, p.getAPVTS()), stepGrid (p)
 {
     addAndMakeVisible (content);
+    setWantsKeyboardFocus (true);   // the step keys; a click anywhere in the window gives it the keyboard
     content.setLookAndFeel (&crtLook);   // every control inherits the CRT look
     content.setOpaque (true);            // the backdrop covers it, so nothing behind it is ever drawn
     content.onPaint = [this] (juce::Graphics& g)
@@ -586,7 +587,37 @@ bool NeonSynthEditor::keyPressed (const juce::KeyPress& key)
                 setPage (page);
                 return true;
             }
+    if (stepKeys.keyPressed (key))   // Q-I, A-K: a step's note while held
+    {
+        stepGrid.setHeldSteps (stepKeys.getHeldSteps());
+        return true;
+    }
     return AudioProcessorEditor::keyPressed (key);
+}
+
+bool NeonSynthEditor::keyStateChanged (bool isKeyDown)
+{
+    if (stepKeys.keyStateChanged())
+    {
+        stepGrid.setHeldSteps (stepKeys.getHeldSteps());
+        return true;
+    }
+    return AudioProcessorEditor::keyStateChanged (isKeyDown);
+}
+
+void NeonSynthEditor::updateStepKeys()
+{
+    // In the Standalone the window is NeonSynth's alone, so the editor takes the keyboard
+    // whenever nothing else has it; in a DAW it has it only after a click in the window.
+    if (synthProcessor.wrapperType == juce::AudioProcessor::wrapperType_Standalone && isShowing()
+        && juce::Process::isForegroundProcess() && juce::Component::getCurrentlyFocusedComponent() == nullptr)
+        grabKeyboardFocus();
+
+    // A key let go of while the window did not have the keyboard sends it no event.
+    if (stepKeys.getHeldSteps() != 0 && ! hasKeyboardFocus (true))
+        stepKeys.releaseAll();
+    stepKeys.keyStateChanged();
+    stepGrid.setHeldSteps (stepKeys.getHeldSteps());
 }
 
 void NeonSynthEditor::paint (juce::Graphics& g)
@@ -1094,6 +1125,7 @@ void NeonSynthEditor::timerCallback()
 
     pages[(size_t) shownPage]->refresh();   // the page shown (PLAY: the envelopes, the LFO, the wheels, the cutoff band)
     stepGrid.refresh();   // pattern + playhead
+    updateStepKeys();     // held step keys
     sampleView.refresh(); // sample, markers, playheads
     shapeView.refresh();  // the sculpted cycle, CHOP's steps
     harmonicsView.refresh();

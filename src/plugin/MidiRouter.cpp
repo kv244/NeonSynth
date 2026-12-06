@@ -83,6 +83,35 @@ bool MidiRouter::popEnteredNote (int& note, int& velocity) noexcept
     return true;
 }
 
+bool MidiRouter::pushStepKey (int note, int velocity) noexcept
+{
+    const auto scope = stepKeysFifo.write (1);
+    if (scope.blockSize1 == 0)
+        return false;
+    stepKeyEvents[(size_t) scope.startIndex1] = (juce::uint16) ((juce::jlimit (0, StepSequencer::maxMidiValue, velocity) << enteredVelocityShift)
+                                                                | juce::jlimit (0, StepSequencer::maxMidiValue, note));
+    return true;
+}
+
+void MidiRouter::playStepKeys() noexcept
+{
+    // Everything the editor queued since the last block, at its first sample, in order.
+    const auto scope = stepKeysFifo.read (stepKeysFifo.getNumReady());
+    const auto play = [this] (int start, int count)
+    {
+        for (int i = start; i < start + count; ++i)
+        {
+            const auto packed   = stepKeyEvents[(size_t) i];
+            const int  note     = packed & 0x7f;
+            const int  velocity = (packed >> enteredVelocityShift) & 0x7f;
+            playMidi.addEvent (velocity > 0 ? juce::MidiMessage::noteOn (stepKeyChannel, note, (juce::uint8) velocity)
+                                            : juce::MidiMessage::noteOff (stepKeyChannel, note), 0);
+        }
+    };
+    play (scope.startIndex1, scope.blockSize1);
+    play (scope.startIndex2, scope.blockSize2);
+}
+
 const juce::MidiBuffer& MidiRouter::buildPlayMidi (const juce::MidiBuffer& input, int numSamples,
                                                    const Controls& controls, juce::AudioPlayHead* playHead) noexcept
 {
@@ -93,6 +122,10 @@ const juce::MidiBuffer& MidiRouter::buildPlayMidi (const juce::MidiBuffer& input
 
     if (mode != SequencerMode::transpose)
         numHeldKeys = 0;   // forget keys held under another mode
+
+    // 0. Step keys from the editor: they play in every mode, and HOLD and ENTER never see them.
+    //    With none queued (always, unless the window has the keyboard) nothing is added.
+    playStepKeys();
 
     // HOLD: like a sustain pedal for the keyboard. While it is on, keyboard
     // note-offs are kept back (below); switching it off sends them all, at the block's first

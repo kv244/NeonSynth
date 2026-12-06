@@ -29,7 +29,8 @@
       - click TIE / SLD           v1.11.0: the two markers on the cell's bottom edge toggle the
                                   step's tie and slide
 
-    Steps beyond the pattern's LENGTH are drawn dim (they keep their notes and come
+    A step whose step key is held (StepKeys.h) is drawn like the playing step, so the grid shows
+    which note the computer keyboard is sounding. Steps beyond the pattern's LENGTH are drawn dim (they keep their notes and come
     back when the pattern is made longer), and while ENTER waits for notes the step the next
     note goes to is outlined. The pattern row (PatternRow.h, .cpp) hooks in through onBeforeEdit
     (for undo) and onStepClicked (for ENTER).
@@ -50,6 +51,9 @@ public:
 
     /** A click on a step's body; return true to take it (ENTER picks its first step) instead of toggling. */
     std::function<bool (int step)> onStepClicked;
+
+    /** The steps whose step keys are held (bit n for step n), drawn lit like the playing step. */
+    void setHeldSteps (juce::uint32 steps);
 
     /** The step ENTER writes next, outlined; -1 for none. */
     void setEntryCursor (int step);
@@ -115,6 +119,7 @@ private:
     int   playhead = -1;
     int   shownLength = StepSequencer::numSteps;
     int   entryCursor = -1;
+    juce::uint32 heldSteps = 0;   // the step keys held (StepKeys.h)
     Zone  dragZone = Zone::body;
     bool  editNoted = false;   // onBeforeEdit has been called for this gesture
 

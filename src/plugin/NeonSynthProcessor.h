@@ -178,6 +178,9 @@ public:
     void setNoteEntryArmed (bool armed) noexcept     { router.setNoteEntryArmed (armed); }
     bool popEnteredNote (int& note, int& velocity) noexcept   { return router.popEnteredNote (note, velocity); }
 
+    /** Step keys: queue a step's note to play (velocity 1-127) or release (0) at the next block. Message thread. */
+    bool playStepKey (int note, int velocity) noexcept   { return router.pushStepKey (note, velocity); }
+
     /** Step that most recently started, or -1 while the sequencer is stopped. Any thread. */
     int getSequencerPlayhead() const noexcept   { return sequencer.getCurrentStep(); }
 

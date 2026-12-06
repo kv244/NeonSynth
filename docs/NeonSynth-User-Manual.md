@@ -10,7 +10,7 @@ For musicians, begin with one note and one waveform, without stacked oscillator 
 
 **Instrument:** NeonSynth by Razvan Julian Petrescu / AudioDSP  
 **Edition:** 7.0, updated 6 December 2026 (v1.15.1 "Space: reverb": a reverb on the FX page and three presets; edition 6.0 covered v1.15.0 "Space": the chorus and the echo on a new FX page, and a pitch envelope, in a new chapter and the envelope section; edition 5.0 covered v1.14.0 "Feedback", 4.0 v1.13.0 "Sidebands and memory", 3.0 v1.12.0 "Fourier", 2.0 v1.11.0 "Playing")<br>
-**Applies to:** NeonSynth v1.15.1, source tag `v1.15.1`  
+**Applies to:** NeonSynth v1.16.1, source tag `v1.16.1`  
 **Formats:** VST3 instrument and standalone application; a Windows installer is supplied for this release ([v1.15.0 release](https://github.com/kv244/NeonSynth/releases/tag/v1.15.0)).
 
 ### About this manual
@@ -24,6 +24,12 @@ The sound-design settings are starting points to set by hand; most of them are a
 ## What's new in this version
 
 Each release adds its entry at the top of this section; the full history, fixes and internal changes included, is in the [CHANGELOG](https://github.com/kv244/NeonSynth/blob/master/CHANGELOG.md).
+
+### v1.16.1 "Playing: velocity and step keys"
+
+- **Velocity response:** how hard you strike a key can now change more than the loudness. **VEL → AMP** sets how much velocity changes the level (100%, the default, as before; 0, every note equally loud), and four VEL knobs, each beside its destination, let harder notes raise the FM INDEX, the fold's DRIVE, the pitch envelope's AMOUNT and the FEEDBACK routes (or lower them, below 0). At their defaults nothing changes.
+- **Step keys:** the computer keyboard plays the sequencer's steps. **Q W E R T Y U I** play steps 1 to 8 and **A S D F G H J K** steps 9 to 16, each its step's note for as long as you hold the key, so you can try a pattern's notes by hand before you run it. See [Try the steps on the computer keyboard: step keys](#try-the-steps-on-the-computer-keyboard-step-keys).
+- **Everything else sounds as it did:** with VEL → AMP at 100% and the other VEL knobs at 0, sessions and presets from v1.15.1 render identically.
 
 ### v1.15.1 "Space: reverb"
 
@@ -161,7 +167,7 @@ For a ready-made sound instead, click **>** in the preset bar at the top of the 
 
 In standalone mode, enable the controller in **Options → Audio/MIDI Settings**, leave **RUN** off, and play the keyboard. In a DAW, load NeonSynth on an instrument/MIDI track, route the controller to that track, and enable the host's monitoring or record-arm function as required by the host. This has been tested with an Ableton Minilab 3 controller.
 
-The main editor does not provide an on-screen piano keyboard. If you have no hardware controller, use the sequencer or route a virtual MIDI keyboard into the instrument.
+The main editor does not provide an on-screen piano keyboard. If you have no hardware controller, play the sequencer's steps from the computer keyboard (see [step keys](#try-the-steps-on-the-computer-keyboard-step-keys)), run the sequencer, or route a virtual MIDI keyboard into the instrument.
 
 ### Use NeonSynth in a DAW
 
@@ -955,6 +961,25 @@ The 13 choices of SCALE are Off (shown as **Scale off**, every note allowed), Ma
 
 Entry stops at the last step of LENGTH or when you click ENTER off. A step's tie and slide marks stay as they were. While ENTER is on, a click on a step chooses where entry starts instead of switching the step on or off.
 
+### Try the steps on the computer keyboard: step keys
+
+The computer keyboard plays the pattern's steps, laid out like the grid's two halves:
+
+| Keys | Steps |
+|---|---|
+| Q W E R T Y U I | 1 to 8, the grid's left half |
+| A S D F G H J K | 9 to 16, the grid's right half |
+
+A key plays its step's note, at the step's velocity, for as long as you hold it, like a pad, and the step lights up in the grid as the playing step does. It plays whether or not the sequencer is running, in every mode (Layer, Replace and Transpose), and also for a step that is switched off: an off step keeps its note, so you can try it before you switch it on. The note is the one the step had when you pressed the key; changing the step while you hold it changes the next press, not the sounding note. HOLD and ENTER do not take step keys: they are for the MIDI keyboard.
+
+Step keys work only while NeonSynth's window has the keyboard. In the Standalone it has it whenever it is the active window. In a DAW, click anywhere in the plugin window first; most DAWs keep letter keys for themselves otherwise (Ableton Live's computer MIDI keyboard uses A to K, for one), and while the plugin window has the keyboard those keys play steps instead. Keys held with **Ctrl**, **Alt** or **Cmd** are left alone, so Ctrl+Z and the page shortcuts work as before, and while a text field has the keyboard (a preset name, say) the letters go into it.
+
+A short workflow:
+
+1. Set the steps' notes, by dragging, with the wheel, with ENTER, or by choosing a KEY and SCALE.
+2. Play them on the keys: try the sound on each note, hold two or three at once to hear them together, and change any step that sounds wrong.
+3. Switch on the steps you want and press **RUN**.
+
 ### Pattern tools and UNDO
 
 **TOOLS** opens a menu of changes to the whole pattern. Each acts on the steps inside LENGTH and leaves the others alone.
@@ -1289,7 +1314,7 @@ You do not need to understand the whole application before investigating one par
 | `src/plugin/PlayingSynthesiser.h` | LEGATO and the sequencer's slides: moving a sounding voice to a new note. | Play overlapping keys at MONO with LEGATO on and off. |
 | `src/plugin/VoiceAllocator.h` | The VOICES limit and which voice a new note takes when all are busy. | Set VOICES to 4 and play a fifth note while the pedal is down. |
 | `src/plugin/Parameters.cpp` | Every parameter's range and default, in `createParameterLayout()`. | Match a displayed control to its stored value. |
-| `src/plugin/MidiRouter.cpp` | MIDI routing: the keyboard channel, the sequencer modes, HOLD, the ENTER queue and the internal clock. | Switch HOLD and the sequencer mode while a pattern runs. |
+| `src/plugin/MidiRouter.cpp` | MIDI routing: the keyboard channel, the sequencer modes, HOLD, the ENTER queue, the step keys' queue and the internal clock. | Switch HOLD and the sequencer mode while a pattern runs. |
 | `src/plugin/NeonSynthProcessor.cpp` | One audio block: modulation, the voices, output gain and the soft clipper. | Push GAIN up on a chord and watch the meters stop short of 0 dB. |
 | `src/state/SessionState.cpp` | Saving and restoring a session, the embedded sample and CHOP's pattern. | Save a session with a loaded sample, delete the file and reopen it. |
 | `src/state/SampleData.h` / `src/state/SampleLoader.h` | File preparation, mono conversion, normalisation, and embedded audio. | Compare an imported recording with its prepared sample. |
@@ -1297,6 +1322,7 @@ You do not need to understand the whole application before investigating one par
 | `src/dsp/GrainCloud.h` | Grain scheduling, windows, scan positions, and SIMD paths. | Connect SIZE, DENS, and SCAN to individual fragments. |
 | `src/sequencer/StepSequencer.h` and `.cpp` / `src/gui/SequencerView.cpp` | Timing engine, ties and slides, the scale lock, the pattern tools and undo, versus the editable grid. | See how a visual step becomes a timed note event. |
 | `src/gui/PatternRow.cpp` | The pattern row: LENGTH, KEY, SCALE, TOOLS, ENTER and UNDO wired to the grid. | Follow an ENTER run from a played key to a written step. |
+| `src/gui/StepKeys.cpp` | The step keys: computer keys to steps, held notes, releases. | Hold Q and W on two steps with the same note and let go of one. |
 | `src/state/PresetManager.cpp` / `src/state/FactoryPresets.h` / `src/gui/PresetBar.cpp` | Preset files, the factory bank written as data, and the preset bar. | Change a factory preset's value by ear and rebuild. |
 | `src/gui/ScopeView.h` / `src/gui/NeonSynthEditor.cpp` | Display processing and control attachments. | Understand how sound and parameter state reach the screen. |
 | `tests/` | Focused engine tests and the render benchmark. | Read the expected behaviour before changing its implementation. |

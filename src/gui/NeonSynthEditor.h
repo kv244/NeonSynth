@@ -15,6 +15,7 @@
 #include "gui/CrtFrame.h"
 #include "gui/SequencerView.h"
 #include "gui/PatternRow.h"
+#include "gui/StepKeys.h"
 #include "gui/HelpOverlay.h"
 #include "gui/SampleView.h"
 #include "gui/ShapeView.h"
@@ -72,6 +73,12 @@ public:
         first and then up through its parents to here, so this catches it even when the host
         left focus on a knob or menu rather than on the overlay. */
     bool keyPressed (const juce::KeyPress& key) override;
+
+    /** Step keys (StepKeys.h): a key that comes up ends its step's note. */
+    bool keyStateChanged (bool isKeyDown) override;
+
+    /** The computer keyboard's step keys, for EditorTests. */
+    StepKeys& getStepKeys() noexcept   { return stepKeys; }
 
     void paint (juce::Graphics& g) override;
 
@@ -280,6 +287,8 @@ private:
     std::unique_ptr<ComboBoxAttachment> seqRateAttachment, seqModeAttachment;
     // The pattern row (after stepGrid, which it hooks into)
     PatternRow         patternRow { synthProcessor, stepGrid };
+    StepKeys           stepKeys { synthProcessor };   // Q-I and A-K play steps 1-16 while held
+    void updateStepKeys();   // timer: releases keys that went up unseen, lights the held steps
 
     // The header's preset bar (PresetBar.h) and HOLD
     PresetBar        presetBar { synthProcessor.getPresetManager() };

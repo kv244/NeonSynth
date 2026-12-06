@@ -13,12 +13,13 @@
     Builds the MIDI the synth plays each block (moved out of NeonSynthProcessor):
     the keyboard's input, moved to its own channel and filtered by the sequencer mode, HOLD's
     kept-back note-offs, and the step sequencer's events, clocked by the host's transport or by
-    the internal clock. It also keeps ENTER's queue of keyboard notes for the editor.
+    the internal clock. It also keeps ENTER's queue of keyboard notes for the editor, and the
+    step keys' queue the other way, from the editor's computer keyboard to the synth.
 
     The processor reads its parameters into Controls once per block and hands them over, so
     the router can be driven on its own (RouterTests) with no processor, host or APVTS.
-    Everything here runs on the audio thread except setNoteEntryArmed(), popEnteredNote() and
-    the two getters for display, which are lock-free.
+    Everything here runs on the audio thread except setNoteEntryArmed(), popEnteredNote(),
+    pushStepKey() and the two getters for display, which are lock-free.
 */
 class MidiRouter
 {
@@ -34,6 +35,11 @@ public:
     /** Keyboard input is played on this channel; the sequencer has StepSequencer::midiChannel (16). */
     static constexpr int keyboardChannel = 1;
     static_assert (keyboardChannel != StepSequencer::midiChannel);
+
+    /** The step keys (the computer keyboard auditioning the pattern's steps) play on this channel,
+        so a held step key is never cut off by a keyboard or sequencer note of the same pitch. */
+    static constexpr int stepKeyChannel = 2;
+    static_assert (stepKeyChannel != keyboardChannel && stepKeyChannel != StepSequencer::midiChannel);
 
     /** Notes are transposed relative to this key in Transpose mode (C4). */
     static constexpr int transposeReferenceNote = 60;
@@ -86,6 +92,15 @@ public:
     void setNoteEntryArmed (bool armed) noexcept     { noteEntryArmed.store (armed, std::memory_order_relaxed); }
     bool popEnteredNote (int& note, int& velocity) noexcept;
 
+    /**
+        Step keys: the editor queues a step's note as a key goes down (velocity 1-127) and again
+        as it comes up (velocity 0). The next block plays them at its first sample on
+        stepKeyChannel, in every sequencer mode, running or not, and past HOLD and ENTER: a step
+        key is a pad, not a keyboard key. Message thread only (one writer); lock-free. Returns
+        false, and queues nothing, when the queue is full.
+    */
+    bool pushStepKey (int note, int velocity) noexcept;
+
     /** Tempo the sequencer followed in the last block (host or internal), for display. */
     float getSequencerTempo() const noexcept    { return sequencerTempo.load (std::memory_order_relaxed); }
 
@@ -128,6 +143,12 @@ private:
     juce::AbstractFifo enteredNotesFifo { enteredNotesCapacity };
     std::array<juce::uint16, (size_t) enteredNotesCapacity> enteredNotes {};
     void pushEnteredNote (int note, int velocity) noexcept;
+
+    // The step keys' queue (editor to audio), packed like ENTER's; velocity 0 is a release.
+    static constexpr int stepKeysCapacity = 256;   // a key down and up is two entries; far more than a block can gather
+    juce::AbstractFifo stepKeysFifo { stepKeysCapacity };
+    std::array<juce::uint16, (size_t) stepKeysCapacity> stepKeyEvents {};
+    void playStepKeys() noexcept;
     std::atomic<float> sequencerTempo { defaultTempo };
     std::atomic<bool>  sequencerFollowsHost { false };
 

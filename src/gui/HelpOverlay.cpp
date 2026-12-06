@@ -226,7 +226,7 @@ void HelpOverlay::buildColumns()
         "INDEX swings the Oscillator's or Random's phase with it (FM). MIX 0 and INDEX 0 switch both off; the SPECTRUM marks the carrier." } }, neon::cyan);
 
     addSection (1, { "PLAYING NOTES", {
-        "MIDI keyboard in the Standalone: tick it under MIDI inputs in Options > Audio/MIDI Settings. No keyboard? Press RUN, or use a virtual keyboard such as VMPK with loopMIDI.",
+        "MIDI keyboard in the Standalone: tick it under MIDI inputs in Options > Audio/MIDI Settings. No keyboard? Keys Q-I and A-K play steps 1-16 while held, RUN plays the pattern, or use VMPK with loopMIDI.",
         "No sound? Check the output device and its channels there. Laptop speakers barely play below 200 Hz: play higher, or use headphones." } }, neon::cyan);
 
     addSection (1, { "PRESETS AND SAVING", {
