@@ -68,11 +68,24 @@ namespace SampleLoader
             sample.setEmbeddedFlac (std::move (flac));
     }
 
+    /** Most channels a file may have: the buffer is channels x length, read before anything is allocated. */
+    constexpr int maxChannels = 8;
+
+    /** Sample rates a file may have (Hz): a header outside this is refused before anything is allocated. */
+    constexpr double minSampleRate = 1000.0;
+    constexpr double maxSampleRate = 192000.0;
+
     /** Decodes everything a reader offers (up to SampleData::maxSeconds). */
     inline Result fromReader (std::unique_ptr<juce::AudioFormatReader> reader, SampleData::Origin origin, bool normalise = true)
     {
         if (reader == nullptr)
             return { nullptr, "not an audio file NeonSynth can read (WAV, AIFF or FLAC)" };
+
+        // Checked against the header first: the buffer below is channels x length floats.
+        if ((int) reader->numChannels > maxChannels)
+            return { nullptr, "the file has more than " + juce::String (maxChannels) + " channels" };
+        if (! (reader->sampleRate >= minSampleRate && reader->sampleRate <= maxSampleRate))
+            return { nullptr, "the file's sample rate is outside the range NeonSynth reads" };
 
         const auto maxSamples = (juce::int64) (SampleData::maxSeconds * reader->sampleRate) + 1;   // +1: lets create() notice truncation
         const auto numSamples = (int) juce::jmin (reader->lengthInSamples, maxSamples);
