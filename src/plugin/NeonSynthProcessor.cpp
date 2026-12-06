@@ -87,7 +87,7 @@ void NeonSynthProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
     modulation.prepare (sampleRate, samplesPerBlock);
 
     sequencer.prepare (sampleRate);
-    router.prepare();
+    router.prepare (samplesPerBlock);
 
     session.getSampleSlot().setAudioRunning (true);
 }

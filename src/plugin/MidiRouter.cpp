@@ -10,13 +10,23 @@ namespace
     // An entered note is packed into 16 bits: the note in the low byte, the velocity in the next.
     constexpr int enteredVelocityShift = 8;
 
-    // Bytes reserved for one block's playing MIDI: far more than a block of keyboard + sequencer events needs.
-    constexpr size_t playMidiCapacityBytes = 8192;
+    // Bytes reserved for one block's playing MIDI: far more than a block of keyboard + sequencer events
+    // needs, and a further 16 bytes per sample of the largest block the host may send.
+    constexpr size_t playMidiBaseBytes     = 8192;
+    constexpr size_t playMidiBytesPerSample = 16;
+
+    // Roughly what one event costs in a juce::MidiBuffer, beyond its bytes (its position and size).
+    constexpr size_t playMidiEventOverhead = 8;
 }
 
-void MidiRouter::prepare()
+void MidiRouter::prepare (int maximumBlockSize)
 {
-    playMidi.ensureSize (playMidiCapacityBytes);
+    // Message thread (prepareToPlay), so the reservation can allocate. A block that needed more
+    // than the last one's reservation doubles it here, so the audio thread stops allocating after
+    // the next prepare. A block that overruns the reservation still allocates in addEvent.
+    const auto wanted = playMidiBaseBytes + playMidiBytesPerSample * (size_t) juce::jmax (0, maximumBlockSize);
+    playMidiCapacity = juce::jmax (wanted, 2 * playMidiHighWater.load (std::memory_order_relaxed));
+    playMidi.ensureSize (playMidiCapacity);
     restartInternalClock();
     numHeldKeys    = 0;
 }
@@ -213,5 +223,13 @@ const juce::MidiBuffer& MidiRouter::buildPlayMidi (const juce::MidiBuffer& input
     }
 
     sequencer.process (playMidi, numSamples, transport, settings);
+
+    // Record how much this block needed, for the next prepare() to reserve (no allocation here).
+    size_t used = 0;
+    for (const auto event : playMidi)
+        used += (size_t) event.numBytes + playMidiEventOverhead;
+    if (used > playMidiHighWater.load (std::memory_order_relaxed))
+        playMidiHighWater.store (used, std::memory_order_relaxed);
+
     return playMidi;
 }
