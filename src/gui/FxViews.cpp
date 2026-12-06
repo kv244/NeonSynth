@@ -6,6 +6,7 @@
 #include "gui/NeonStyle.h"
 #include "gui/CrtFrame.h"
 #include "dsp/Chorus.h"
+#include "dsp/Reverb.h"
 
 void FxView::paintFrame (juce::Graphics& g, juce::Colour colour) const
 {
@@ -140,28 +141,54 @@ void EchoView::paint (juce::Graphics& g)
 //==============================================================================
 ReverbView::ReverbView()
 {
-    setTooltip ("The reverb's decay (in v1.15.1): how fast the room dies away, lows solid, highs dashed. "
+    setTooltip ("The reverb's decay: how fast the room dies away, lows solid, highs dashed. "
                 "SIZE sets the decay time, DAMPING shortens the highs");
+}
+
+void ReverbView::update (float newSize, float newDamping)
+{
+    // Rounded to what the picture can show, so a gliding knob repaints only when it moves a pixel.
+    const float s = std::round (newSize * 100.0f) / 100.0f, d = std::round (newDamping * 100.0f) / 100.0f;
+    if (s != size || d != damping)
+    {
+        size = s;
+        damping = d;
+        repaint();
+    }
 }
 
 void ReverbView::paint (juce::Graphics& g)
 {
     paintFrame (g, neon::violet);
     const auto area = plotArea();
-    // The decay in dB is a straight line: lows at SIZE 50% fall to the floor at 60% of the width,
-    // highs at DAMPING 40% sooner. A sketch of v1.15.1's defaults; no parameter moves it yet.
-    const auto line = [&] (float end)
+    const float top = area.getY() + 2.0f, bottom = area.getBottom() - 2.0f;
+
+    // The decay in dB against time: 60 dB falls in T60 (FdnReverb::decaySeconds), so the level
+    // is a straight line down the plot's height over T60. The highs are drawn sooner, by the
+    // sketch's own rule, 1 + 4 x DAMPING times shorter.
+    const double t60 = FdnReverb::decaySeconds (size);
+    const double highT60 = t60 / (1.0 + 4.0 * (double) damping);
+    const auto line = [&] (double seconds)
     {
         juce::Path p;
-        p.startNewSubPath (area.getX(), area.getY() + 2.0f);
-        p.lineTo (area.getX() + area.getWidth() * end, area.getBottom() - 2.0f);
-        p.lineTo (area.getRight(), area.getBottom() - 2.0f);
+        const float x0 = area.getX(), w = area.getWidth();
+        const double at = juce::jmin (seconds, (double) shownSeconds);
+        p.startNewSubPath (x0, top);
+        if (seconds >= shownSeconds)
+        {
+            p.lineTo (area.getRight(), top + (bottom - top) * (float) (shownSeconds / seconds));   // not yet at the floor
+        }
+        else
+        {
+            p.lineTo (x0 + w * (float) (at / shownSeconds), bottom);                               // reaches the floor at T
+            p.lineTo (area.getRight(), bottom);
+        }
         return p;
     };
-    neon::strokeGlow (g, line (0.6f), neon::violet, 1.3f);
+    neon::strokeGlow (g, line (t60), neon::violet, 1.3f);
     juce::Path dashed;
     const float dashes[] = { 4.0f, 4.0f };
-    juce::PathStrokeType (1.2f).createDashedStroke (dashed, line (0.6f * (1.0f - 0.4f * 0.6f)), dashes, 2);
+    juce::PathStrokeType (1.2f).createDashedStroke (dashed, line (highT60), dashes, 2);
     g.setColour (neon::violet.withAlpha (0.8f));
     g.fillPath (dashed);
 }

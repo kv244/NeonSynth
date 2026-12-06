@@ -33,6 +33,9 @@ FxPage::FxPage (NeonSynthProcessor& processor, juce::AudioProcessorValueTreeStat
     echoToneValue     = apvts.getRawParameterValue ("echoTone");
     echoPingPongValue = apvts.getRawParameterValue ("echoPingPong");
     echoMixValue      = apvts.getRawParameterValue ("echoMix");
+    reverbSizeValue    = apvts.getRawParameterValue ("reverbSize");
+    reverbDampingValue = apvts.getRawParameterValue ("reverbDamping");
+    reverbMixValue     = apvts.getRawParameterValue ("reverbMix");
 
     for (juce::Component* view : { static_cast<juce::Component*> (&chorusView), static_cast<juce::Component*> (&echoView),
                                    static_cast<juce::Component*> (&reverbView) })
@@ -56,24 +59,12 @@ FxPage::FxPage (NeonSynthProcessor& processor, juce::AudioProcessorValueTreeStat
     echoToneKnob.setTooltip ("ECHO TONE: a low-pass in the loop, 500 Hz to 20 kHz. Each repeat passes it once more, so lower is darker, like tape");
     echoMixKnob.setTooltip ("ECHO MIX: how loud the repeats are over the dry sound, which stays as it is. 0 is off");
 
-    // The reverb's knobs: shown and dimmed until v1.15.1, at its planned defaults; they do nothing.
-    for (auto [knob, value, hint] : { std::tuple { &reverbSizeKnob, 50.0, "REVERB SIZE (v1.15.1): the room's size and how long it rings" },
-                                      std::tuple { &reverbDampingKnob, 40.0, "REVERB DAMPING (v1.15.1): how much sooner the highs die away" },
-                                      std::tuple { &reverbMixKnob, 0.0, "REVERB MIX (v1.15.1): how much of the room you hear" } })
-    {
-        knob->setSliderStyle (juce::Slider::Rotary);
-        knob->setTextBoxStyle (juce::Slider::NoTextBox, false, 0, 0);
-        knob->setRange (0.0, 100.0);
-        knob->setValue (value, juce::dontSendNotification);
-        knob->setColour (juce::Slider::rotarySliderFillColourId,    neon::violet);
-        knob->setColour (juce::Slider::rotarySliderOutlineColourId, neon::violet.withAlpha (0.3f));
-        knob->setColour (juce::Slider::thumbColourId,               neon::violet);
-        knob->setEnabled (false);
-        knob->setAlpha (reverbAlpha);
-        knob->setTooltip (hint);
-        addAndMakeVisible (knob);
-    }
-    reverbView.setAlpha (reverbAlpha);
+    setUpKnob (reverbSizeKnob, "reverbSize");
+    setUpKnob (reverbDampingKnob, "reverbDamping");
+    setUpKnob (reverbMixKnob, "reverbMix");
+    reverbSizeKnob.setTooltip ("REVERB SIZE: the room's length and how long it rings, from a small room (0.4 s) to a hall (6 s)");
+    reverbDampingKnob.setTooltip ("REVERB DAMPING: how much sooner the highs die away, from none (0) to a room of soft furnishings (100%)");
+    reverbMixKnob.setTooltip ("REVERB MIX: how much of the room you hear over the dry sound, which stays as it is. 0 is off");
 
     echoDivisionCombo.addItemList (apvts.getParameter ("echoDivision")->getAllValueStrings(), 1);
     echoDivisionCombo.setComponentID ("echoDivision");
@@ -93,11 +84,6 @@ FxPage::FxPage (NeonSynthProcessor& processor, juce::AudioProcessorValueTreeStat
     for (auto* label : { &chorusRateReadout, &chorusDepthReadout, &chorusMixReadout, &echoTimeReadout, &echoFeedbackReadout,
                          &echoToneReadout, &echoMixReadout, &reverbSizeReadout, &reverbDampingReadout, &reverbMixReadout })
         setUpReadout (*label);
-    for (auto* label : { &reverbSizeReadout, &reverbDampingReadout, &reverbMixReadout })
-        label->setAlpha (reverbAlpha);
-    reverbSizeReadout.setText ("50%", juce::dontSendNotification);
-    reverbDampingReadout.setText ("40%", juce::dontSendNotification);
-    reverbMixReadout.setText ("0%", juce::dontSendNotification);
 
     echoHint.setColour (juce::Label::textColourId, neon::violet.withAlpha (0.7f));
     echoHint.setFont (neon::font (12.0f));
@@ -183,11 +169,10 @@ void FxPage::paintPanels (juce::Graphics& g)
 
     for (auto box : { chorusBox, echoBox, reverbBox })
     {
-        const float alpha = box == reverbBox ? reverbAlpha : 1.0f;
         const auto r = box.toFloat().reduced (0.5f);
-        g.setColour (neon::violet.withAlpha (0.05f * alpha));
+        g.setColour (neon::violet.withAlpha (0.05f));
         g.fillRect (r.withHeight (23.0f));                             // the header band
-        g.setColour (neon::violet.withAlpha (0.35f * alpha));
+        g.setColour (neon::violet.withAlpha (0.35f));
         g.drawRoundedRectangle (r, 3.0f, 1.0f);
     }
 
@@ -213,15 +198,13 @@ void FxPage::paintLabels (juce::Graphics& g)
     frame::drawHint (g, "on the summed voices, before GAIN",
                      juce::Rectangle<int> (panel.getRight() - 336, panel.getY() + 10, 320, 18).toFloat(), juce::Justification::centredRight);
 
-    const auto dim = neon::violet.withMultipliedAlpha (reverbAlpha);
     const auto name = [&g] (const char* text, juce::Rectangle<int> box, juce::Colour colour)
     {
         frame::drawLabel (g, text, juce::Rectangle<int> (box.getX() + 26, 397, 120, 14).toFloat(), colour);
     };
     name ("CHORUS", chorusBox, neon::violet);
     name ("ECHO", echoBox, neon::violet);
-    name ("REVERB", reverbBox, dim);
-    frame::drawHint (g, "in v1.15.1", juce::Rectangle<int> (reverbBox.getRight() - 110, 397, 100, 14).toFloat(), juce::Justification::centredRight);
+    name ("REVERB", reverbBox, neon::violet);
 
     const auto knobNames = [&g] (std::initializer_list<const char*> names, const int* xs, int width, juce::Colour colour)
     {
@@ -234,7 +217,7 @@ void FxPage::paintLabels (juce::Graphics& g)
     };
     knobNames ({ "RATE", "DEPTH", "MIX" }, chorusKnobX, 70, neon::violet);
     knobNames ({ "TIME", "FEEDBACK", "TONE", "MIX" }, echoKnobX, 74, neon::violet);
-    knobNames ({ "SIZE", "DAMPING", "MIX" }, reverbKnobX, 70, dim);
+    knobNames ({ "SIZE", "DAMPING", "MIX" }, reverbKnobX, 70, neon::violet);
 
     frame::drawHint (g, "a short delay, swung by RATE", juce::Rectangle<int> (chorusBox.getX() + 10, hintTop, chorusBox.getWidth() - 20, 14).toFloat());
     frame::drawHint (g, "decay: lows solid, highs dashed", juce::Rectangle<int> (reverbBox.getX() + 10, hintTop, reverbBox.getWidth() - 20, 14).toFloat());
@@ -242,7 +225,7 @@ void FxPage::paintLabels (juce::Graphics& g)
 
 void FxPage::paint (juce::Graphics& g)
 {
-    // The lights: lit while the stage runs (its MIX above 0). The reverb's stays dark until v1.15.1.
+    // The lights: lit while the stage runs (its MIX above 0).
     const auto light = [&g] (juce::Rectangle<int> box, bool lit)
     {
         const auto c = lightCentre (box) - area.getPosition().toFloat();
@@ -252,13 +235,13 @@ void FxPage::paint (juce::Graphics& g)
         }
         else
         {
-            g.setColour (neon::violet.withAlpha (box == reverbBox ? 0.25f : 0.4f));
+            g.setColour (neon::violet.withAlpha (0.4f));
             g.drawEllipse (juce::Rectangle<float> (8.0f, 8.0f).withCentre (c), 1.0f);
         }
     };
     light (chorusBox, chorusLit);
     light (echoBox, echoLit);
-    light (reverbBox, false);
+    light (reverbBox, reverbLit);
 }
 
 void FxPage::showSync (bool sync)
@@ -271,16 +254,18 @@ void FxPage::showSync (bool sync)
 
 void FxPage::refresh()
 {
-    const bool chorusOn = chorusMixValue->load() > 0.0f, echoOn = echoMixValue->load() > 0.0f;
-    if (chorusOn != chorusLit || echoOn != echoLit)
+    const bool chorusOn = chorusMixValue->load() > 0.0f, echoOn = echoMixValue->load() > 0.0f, reverbOn = reverbMixValue->load() > 0.0f;
+    if (chorusOn != chorusLit || echoOn != echoLit || reverbOn != reverbLit)
     {
         chorusLit = chorusOn;
         echoLit = echoOn;
+        reverbLit = reverbOn;
         repaint();
     }
     chorusView.update (chorusRateValue->load(), chorusDepthValue->load() * 0.01f, chorusMixValue->load() * 0.01f);
     echoView.update (synthProcessor.getEchoDelayMs(), echoFeedbackValue->load() * 0.01f, echoToneValue->load(),
                      echoPingPongValue->load() >= 0.5f, echoMixValue->load() * 0.01f);
+    reverbView.update (reverbSizeValue->load() * 0.01f, reverbDampingValue->load() * 0.01f);
     updateReadouts();
 }
 
@@ -299,6 +284,9 @@ void FxPage::updateReadouts()
     set (echoFeedbackReadout, percent (echoFeedbackValue->load()));
     set (echoToneReadout, hertz (echoToneValue->load()));
     set (echoMixReadout, percent (echoMixValue->load()));
+    set (reverbSizeReadout, percent (reverbSizeValue->load()));
+    set (reverbDampingReadout, percent (reverbDampingValue->load()));
+    set (reverbMixReadout, percent (reverbMixValue->load()));
 
     const bool sync = echoSyncValue->load() >= 0.5f, pingPong = echoPingPongValue->load() >= 0.5f;
     const auto when = sync ? apvts.getParameter ("echoDivision")->getCurrentValueAsText() + " (" + milliseconds (delayMs) + ")"

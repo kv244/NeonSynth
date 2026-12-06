@@ -15,7 +15,7 @@
       CHORUS  its picture; RATE, DEPTH, MIX
       ECHO    its repeats strip, SYNC and PING-PONG; TIME (a division menu while SYNC is on),
               FEEDBACK, TONE, MIX
-      REVERB  its decay picture; SIZE, DAMPING, MIX: dimmed, with "in v1.15.1" (it ships then)
+      REVERB  its decay picture; SIZE, DAMPING, MIX (v1.15.1)
 
     Each box has a light in its header, lit while its MIX is above 0 (the stage is running),
     and MIX is always its right-most knob. Every knob has its name and readout under it, and
@@ -40,7 +40,6 @@ public:
     static constexpr int chorusKnobX[] = { 452, 522, 592 };          // 70 wide
     static constexpr int echoKnobX[]   = { 696, 772, 848, 924 };     // 74 wide
     static constexpr int reverbKnobX[] = { 1032, 1102, 1172 };       // 70 wide
-    static constexpr float reverbAlpha = 0.45f;  // the reverb's box until v1.15.1
 
     /** Where a box's light is (its centre), in design coordinates. */
     static juce::Point<float> lightCentre (juce::Rectangle<int> box) noexcept
@@ -73,6 +72,9 @@ private:
     std::atomic<float>* echoToneValue = nullptr;
     std::atomic<float>* echoPingPongValue = nullptr;
     std::atomic<float>* echoMixValue = nullptr;
+    std::atomic<float>* reverbSizeValue = nullptr;
+    std::atomic<float>* reverbDampingValue = nullptr;
+    std::atomic<float>* reverbMixValue = nullptr;
 
     ChorusView chorusView;
     EchoView echoView;
@@ -80,7 +82,7 @@ private:
 
     juce::Slider chorusRateKnob, chorusDepthKnob, chorusMixKnob;
     juce::Slider echoTimeKnob, echoFeedbackKnob, echoToneKnob, echoMixKnob;
-    juce::Slider reverbSizeKnob, reverbDampingKnob, reverbMixKnob;   // shown, not yet working (v1.15.1)
+    juce::Slider reverbSizeKnob, reverbDampingKnob, reverbMixKnob;
     juce::ComboBox echoDivisionCombo;
     juce::TextButton echoSyncButton { "SYNC" }, echoPingPongButton { "PING-PONG" };
     juce::Label chorusRateReadout, chorusDepthReadout, chorusMixReadout;
@@ -92,7 +94,7 @@ private:
     std::vector<std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment>> buttonAttachments;
     std::unique_ptr<juce::AudioProcessorValueTreeState::ComboBoxAttachment> divisionAttachment;
 
-    bool chorusLit = false, echoLit = false;
+    bool chorusLit = false, echoLit = false, reverbLit = false;
     int syncShown = -1;
     std::unique_ptr<juce::ParameterAttachment> syncListener;   // TIME or the menu, as SYNC changes; last: destroyed first
 

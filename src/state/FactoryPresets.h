@@ -359,6 +359,28 @@ namespace FactoryPresets
                 { "attack", 0.001f }, { "decay", 0.5f }, { "sustain", 0.0f }, { "release", 0.3f },
                 { "cutoff", 8000.0f }, { "echoSync", 1.0f }, { "echoDivision", 5.0f }, { "echoFeedback", 20.0f },
                 { "echoTone", 3000.0f }, { "echoMix", 15.0f }, { "width", 0.2f }, { "gain", -3.0f } } },
+
+            // v1.15.1 "Space": the reverb. Names may change after Julian's listening pass.
+            { "Hall Pad", "Pad", "Slow sawtooth strings in a long hall: SIZE 80% gives a tail of several seconds, DAMPING 30% keeps the highs bright; hold chords",
+              { { "waveform", 3.0f }, { "attack", 0.6f }, { "decay", 1.0f }, { "sustain", 0.9f }, { "release", 2.5f },
+                { "cutoff", 3000.0f }, { "filterRes", 8.0f },
+                { "chorusRate", 0.4f }, { "chorusDepth", 40.0f }, { "chorusMix", 30.0f },
+                { "reverbSize", 80.0f }, { "reverbDamping", 30.0f }, { "reverbMix", 40.0f },
+                { "width", 0.8f }, { "gain", -12.0f } } },
+
+            { "Damped Room Keys", "Keys", "A short pluck in a small room: SIZE 25% and DAMPING 70% make the reverb dark and quick, so the note stays clear; play single notes",
+              { { "waveform", 2.0f }, { "attack", 0.001f }, { "decay", 0.35f }, { "sustain", 0.2f }, { "release", 0.3f },
+                { "cutoff", 4200.0f }, { "filterRes", 12.0f },
+                { "reverbSize", 25.0f }, { "reverbDamping", 70.0f }, { "reverbMix", 30.0f },
+                { "width", 0.4f }, { "gain", -8.0f } } },
+
+            { "Swell Echo Wash", "FX", "A slow swell through a dotted-1/8 echo into the reverb: a wash that rises, hangs in the room and fades; hold a note, then let go",
+              { { "waveform", 3.0f }, { "attack", 1.2f }, { "decay", 0.5f }, { "sustain", 0.7f }, { "release", 3.0f },
+                { "cutoff", 2200.0f }, { "filterRes", 18.0f },
+                { "echoSync", 1.0f }, { "echoDivision", 4.0f }, { "echoFeedback", 40.0f }, { "echoTone", 2500.0f },
+                { "echoPingPong", 1.0f }, { "echoMix", 25.0f },
+                { "reverbSize", 90.0f }, { "reverbDamping", 50.0f }, { "reverbMix", 35.0f },
+                { "width", 0.9f }, { "gain", -12.0f } } },
         };
         return presets;
     }

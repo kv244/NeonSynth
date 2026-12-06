@@ -239,6 +239,8 @@ namespace
             { "Fold Scream", { 60 } }, { "Breathing Drone", { 48, 55, 60 } },
             { "Analog Kick", { 24 } }, { "Laser Zap", { 72 } }, { "Dub Chord", { 60, 64, 67 } },              // v1.15.0
             { "Chorused Strings", { 48, 55, 60, 64 } }, { "Pitch-Drop Tom", { 43 } },
+            // v1.15.1: the reverb's presets, played as their descriptions say (chords, a single note, a held note)
+            { "Hall Pad", { 48, 55, 60, 64 } }, { "Damped Room Keys", { 60 } }, { "Swell Echo Wash", { 48 } },
         };
         const auto found = notes.find (name);
         return found != notes.end() ? found->second : std::vector<int> {};

@@ -309,6 +309,7 @@ target_sources(NeonSynth
         src/dsp/PitchEnvelope.h
         src/dsp/Chorus.h
         src/dsp/Echo.h
+        src/dsp/Reverb.h
         # src/sequencer
         src/sequencer/StepSequencer.h
         src/sequencer/StepSequencer.cpp
@@ -543,9 +544,10 @@ if(NEONSYNTH_BUILD_TESTS)
     #   ChorusTests           v1.15.0: the chorus (dsp/Chorus.h): MIX 0 = v1.14, delay, level, width, clicks, every rate
     #   EchoTests             v1.15.0: the echo (dsp/Echo.h): MIX 0 skips it, timing, ping-pong, decay, tail, clicks, reset
     #   PitchEnvelopeTests    v1.15.0: the pitch envelope (dsp/PitchEnvelope.h): its curve, pitch on every source, legato, clicks
+    #   ReverbTests           v1.15.1: the reverb (dsp/Reverb.h): MIX 0 skips it, decay (T60), damping, tail, stability, stereo, clicks, reset
     set(NEONSYNTH_ENGINE_TESTS RealtimeSafetyTests ParameterLayoutTests SessionStateTests StateFuzzTests EditorTests PitchTests MidiModulationTests
         PlayingTests PresetTests VoiceStealingTests SweepTests RouterTests FourierTests FourierDspTests RingFmTests VolterraTests
-        ScreenshotTests PageTests EditorViewTests EditorLookTests HarmonicsViewTests FeedbackTests ChorusTests EchoTests PitchEnvelopeTests)
+        ScreenshotTests PageTests EditorViewTests EditorLookTests HarmonicsViewTests FeedbackTests ChorusTests EchoTests PitchEnvelopeTests ReverbTests)
     if(NEONSYNTH_TSAN)
         # RealtimeSafetyTests replaces operator new to catch allocations, and so does TSan's
         # runtime: the two cannot be linked together. The other jobs run it.

@@ -298,10 +298,10 @@ namespace editortest
     }
 
     /** The page a parameter's control is on (v1.14.0): the feedback routes are on FEEDBACK, the
-        chorus and the echo on FX (v1.15.0); the pitch envelope is on PLAY, on its PITCH tab. */
+        chorus, the echo and the reverb (v1.15.1) on FX (v1.15.0); the pitch envelope is on PLAY, on its PITCH tab. */
     inline int pageOf (const juce::String& id)
     {
-        return id.startsWith ("fb") ? 1 : id.startsWith ("chorus") || id.startsWith ("echo") ? 2 : 0;
+        return id.startsWith ("fb") ? 1 : id.startsWith ("chorus") || id.startsWith ("echo") || id.startsWith ("reverb") ? 2 : 0;
     }
 
     /** The envelope tab a parameter's control is on: 1 FILTER, 2 PITCH (v1.15.0), else 0 AMP. */

@@ -46,7 +46,7 @@ class PresetManager : public juce::ChangeBroadcaster,
 {
 public:
     static constexpr const char* fileExtension = ".neonpreset";
-    static constexpr int numFactoryPresets = 46;   // 16 in v1.11; v1.12.0 appended 8, v1.13.0, v1.14.0 and v1.15.0 more
+    static constexpr int numFactoryPresets = 49;   // 16 in v1.11; v1.12.0 appended 8, v1.13.0, v1.14.0, v1.15.0 more, v1.15.1 three with the reverb
 
     /** Largest preset file read: a session with the largest embedded sample is about 14 MB. */
     static constexpr juce::int64 maxFileBytes = juce::int64 { 32 } * 1024 * 1024;

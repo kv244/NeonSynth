@@ -278,6 +278,10 @@ juce::AudioProcessorValueTreeState::ParameterLayout Parameters::createParameterL
     layout.add (std::make_unique<AudioParameterFloat> (ParameterID { "pitchEnvDecay", 1 }, "Pitch Env Decay",
                                                         logarithmicRange (PitchEnvelopeSettings::minDecaySeconds * 1000.0f,
                                                                           PitchEnvelopeSettings::maxDecaySeconds * 1000.0f, 0.1f), 100.0f));   // ms
+    // v1.15.1 "Space": the reverb, last in the effects chain. MIX 0 skips it, so default sessions are unchanged.
+    layout.add (std::make_unique<AudioParameterFloat> (ParameterID { "reverbSize", 1 }, "Reverb Size", percent(), 50.0f));      // %: the room and its decay
+    layout.add (std::make_unique<AudioParameterFloat> (ParameterID { "reverbDamping", 1 }, "Reverb Damping", percent(), 40.0f)); // %: the highs' low-pass
+    layout.add (std::make_unique<AudioParameterFloat> (ParameterID { "reverbMix", 1 }, "Reverb Mix", percent(), 0.0f));         // %: 0 skips the reverb
     return layout;
 }
 
@@ -368,4 +372,7 @@ Parameters::Parameters (juce::AudioProcessorValueTreeState& state)
     echoMix       = getTypedParameter<juce::AudioParameterFloat> (state, "echoMix");
     pitchEnvAmount = getTypedParameter<juce::AudioParameterFloat> (state, "pitchEnvAmount");
     pitchEnvDecay  = getTypedParameter<juce::AudioParameterFloat> (state, "pitchEnvDecay");
+    reverbSize     = getTypedParameter<juce::AudioParameterFloat> (state, "reverbSize");
+    reverbDamping  = getTypedParameter<juce::AudioParameterFloat> (state, "reverbDamping");
+    reverbMix      = getTypedParameter<juce::AudioParameterFloat> (state, "reverbMix");
 }

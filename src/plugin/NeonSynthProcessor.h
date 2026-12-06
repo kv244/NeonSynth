@@ -13,6 +13,7 @@
 #include "dsp/Volterra.h"
 #include "dsp/Chorus.h"
 #include "dsp/Echo.h"
+#include "dsp/Reverb.h"
 #include "sequencer/StepSequencer.h"
 #include "state/SessionState.h"
 #include "state/PresetManager.h"
@@ -61,7 +62,8 @@ public:
     {
         return (double) parameters.release->get() + NeonSynthVoice::hardStopFadeSeconds
              + (parameters.fbDelay->get() != 0.0f ? FeedbackStage::maxTailSeconds : 0.0)
-             + (parameters.echoMix->get() > 0.0f ? Echo::tailSeconds (echoSettings()) : 0.0);
+             + (parameters.echoMix->get() > 0.0f ? Echo::tailSeconds (echoSettings()) : 0.0)
+             + (parameters.reverbMix->get() > 0.0f ? FdnReverb::tailSeconds (reverbSettings()) : 0.0);
     }
 
     // v1.11.0, region C (presets): the 46 factory presets are the host's program list. The current
@@ -324,10 +326,12 @@ private:
         tremolo and before GAIN; each skipped while its MIX is 0. */
     Chorus chorus;
     Echo echo;
+    FdnReverb reverb;   // v1.15.1: the last of the three, after the echo
     void updateEffects (double bpm) noexcept;
     EchoSettings echoSettings() const noexcept;   // the echo's parameters, as Echo takes them
+    ReverbSettings reverbSettings() const noexcept;   // the reverb's parameters, as FdnReverb takes them
     std::atomic<double> lastBlockBpm { 0.0 };     // the tempo of the last block (0: none yet), see getEchoDelayMs()
-    bool effectsActive() const noexcept   { return chorus.isActive() || echo.isActive(); }
+    bool effectsActive() const noexcept   { return chorus.isActive() || echo.isActive() || reverb.isActive(); }
 
     /** The end of the chain: the effects (when on), GAIN and the soft clipper. A mono bus runs it
         on a stereo copy and is given the sum (decision D9), in chunks of effectsScratch's size. */

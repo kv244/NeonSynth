@@ -16,8 +16,9 @@
     EchoView:   the repeats, as they fade: the dry sound at the left edge, then one bar per
                 repeat on a 48 dB scale, each FEEDBACK times the last and a little darker for
                 TONE; left repeats point up, right ones down, alternating with PING-PONG.
-    ReverbView: a decay curve in dB (lows solid, highs dashed, shorter for DAMPING); in v1.15.0
-                it is drawn dimmed, as the reverb arrives in v1.15.1.
+    ReverbView: the decay in dB over three seconds: the lows solid, falling 60 dB in T60 (SIZE:
+                0.4 s to 6 s), the highs dashed and drawn sooner for DAMPING. The highs' rule is a
+                sketch, (1 + 4 x DAMPING) shorter, not the filter's exact response.
 */
 class FxView : public juce::Component,
                public juce::SettableTooltipClient
@@ -70,5 +71,12 @@ class ReverbView : public FxView
 {
 public:
     ReverbView();
+    /** size, damping: REVERB SIZE and DAMPING, 0..1. */
+    void update (float size, float damping);
     void paint (juce::Graphics& g) override;
+
+    static constexpr float shownSeconds = 3.0f;
+
+private:
+    float size = 0.5f, damping = 0.4f;
 };
