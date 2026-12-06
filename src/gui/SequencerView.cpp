@@ -21,6 +21,11 @@ void StepGrid::setEntryCursor (int step)
     if (step != entryCursor) { entryCursor = step; repaint(); }
 }
 
+void StepGrid::setHeldSteps (juce::uint32 held)
+{
+    if (held != heldSteps) { heldSteps = held; repaint(); }
+}
+
 StepSequencer::Scale StepGrid::scale() const noexcept
 {
     return scaleValue != nullptr ? (StepSequencer::Scale) juce::jlimit (0, StepSequencer::numScales - 1, juce::roundToInt (scaleValue->load()))
@@ -148,7 +153,7 @@ void StepGrid::paintCell (juce::Graphics& g, int i) const
 {
     const auto  cell    = cellBounds (i);
     const auto& s       = steps[(size_t) i];
-    const bool  playing = i == playhead;
+    const bool  playing = i == playhead || (heldSteps & (1u << i)) != 0;   // a held step key lights its step too
     const float level   = (float) s.velocity / 127.0f;
 
     // Cell: square, a 1 px line in amber with a faint halo when on. The playing

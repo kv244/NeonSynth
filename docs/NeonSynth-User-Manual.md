@@ -10,7 +10,7 @@ For musicians, begin with one note and one waveform, without stacked oscillator 
 
 **Instrument:** NeonSynth by Razvan Julian Petrescu / AudioDSP  
 **Edition:** 7.0, updated 6 December 2026 (v1.15.1 "Space: reverb": a reverb on the FX page and three presets; edition 6.0 covered v1.15.0 "Space": the chorus and the echo on a new FX page, and a pitch envelope, in a new chapter and the envelope section; edition 5.0 covered v1.14.0 "Feedback", 4.0 v1.13.0 "Sidebands and memory", 3.0 v1.12.0 "Fourier", 2.0 v1.11.0 "Playing")<br>
-**Applies to:** NeonSynth v1.15.1, source tag `v1.15.1`  
+**Applies to:** NeonSynth v1.16.1, source tag `v1.16.1`  
 **Formats:** VST3 instrument and standalone application; a Windows installer is supplied for this release ([v1.15.0 release](https://github.com/kv244/NeonSynth/releases/tag/v1.15.0)).
 
 ### About this manual
@@ -24,6 +24,13 @@ The sound-design settings are starting points to set by hand; most of them are a
 ## What's new in this version
 
 Each release adds its entry at the top of this section; the full history, fixes and internal changes included, is in the [CHANGELOG](https://github.com/kv244/NeonSynth/blob/master/CHANGELOG.md).
+
+### v1.16.1 "Playing: velocity and step keys"
+
+- **Velocity response:** how hard you strike a key can now change more than the loudness. The **VEL** knob beside AMP sets how much velocity changes the level (100%, the default, as before; 0, every note equally loud), and four more VEL knobs, each beside its destination, let harder notes raise the FM INDEX, the fold's DRIVE, the pitch envelope's AMOUNT and the FEEDBACK routes (or lower them, below 0). At their defaults nothing changes. See [Velocity: how hard you play](#velocity-how-hard-you-play).
+- **Step keys:** the computer keyboard plays the sequencer's steps. **Q W E R T Y U I** play steps 1 to 8 and **A S D F G H J K** steps 9 to 16, each its step's note for as long as you hold the key, so you can try a pattern's notes by hand before you run it. See [Try the steps on the computer keyboard: step keys](#try-the-steps-on-the-computer-keyboard-step-keys).
+- **Two new factory presets** (programs 49 and 50): Touch FM Keys and Accent Fold Bass.
+- **Everything else sounds as it did:** with the AMP VEL at 100% and the other VEL knobs at 0, sessions and presets from v1.15.1 render identically.
 
 ### v1.15.1 "Space: reverb"
 
@@ -161,7 +168,7 @@ For a ready-made sound instead, click **>** in the preset bar at the top of the 
 
 In standalone mode, enable the controller in **Options → Audio/MIDI Settings**, leave **RUN** off, and play the keyboard. In a DAW, load NeonSynth on an instrument/MIDI track, route the controller to that track, and enable the host's monitoring or record-arm function as required by the host. This has been tested with an Ableton Minilab 3 controller.
 
-The main editor does not provide an on-screen piano keyboard. If you have no hardware controller, use the sequencer or route a virtual MIDI keyboard into the instrument.
+The main editor does not provide an on-screen piano keyboard. If you have no hardware controller, play the sequencer's steps from the computer keyboard (see [step keys](#try-the-steps-on-the-computer-keyboard-step-keys)), run the sequencer, or route a virtual MIDI keyboard into the instrument.
 
 ### Use NeonSynth in a DAW
 
@@ -802,6 +809,29 @@ With more than one voice LEGATO does nothing: there would be no telling which vo
 4. Switch LEGATO on and play the same two notes overlapping: hold C3, press G3, then let go of G3. The pitch slides up and back with a single attack, like a slurred phrase. Set GLIDE to 0 and repeat: the pitch now jumps, still without a new attack.
 5. Switch LEGATO off, set the voice limit back to 16 and GLIDE to 0, and press **HOLD**. Play a chord and let go: it keeps sounding. Switch HOLD off to release it.
 
+### Velocity: how hard you play
+
+Since v1.16.1 a note's velocity, how hard its key was struck (or, for the sequencer, its step's velocity bar), can change more than its loudness. Five **VEL** knobs each sit beside the control they act on, as the filter's VEL already did (v1.8.0). Their defaults are where velocity did what it did before v1.16.1, so older sessions and presets sound the same.
+
+| Control | Where | What a full-velocity note does | Range | Initial value |
+|---|---|---|---|---|
+| VEL beside AMP | ENVELOPE panel, AMP tab | How far velocity moves the note's loudness. 100% is velocity as it always was (a note at half velocity is half as loud); 0% makes every note equally loud, as on an organ. | 0–100% | 100% |
+| VEL beside INDEX | SOURCE panel, RING tab | Adds this many radians to the FM INDEX: harder notes get brighter. Below 0, harder notes get duller. Oscillator and Random only, like INDEX. | −10 to +10 | 0 (off) |
+| VEL beside DRIVE | SOURCE panel, SHAPE strip (the fold) | Adds this many steps to the fold's DRIVE: harder notes fold more, and grow grittier. Below 0, they fold less. It is heard only while FOLD is above 0. | −9 to +9 | 0 (off) |
+| VEL beside AMOUNT | ENVELOPE panel, PITCH tab | Adds this many semitones to the pitch envelope's AMOUNT: harder notes start further away and drop further. | −48 to +48 | 0 (off) |
+| VEL beside FEEDBACK | FEEDBACK page, after → PITCH, → FOLD, → DELAY and TUNE | Scales the three feedback routes (→ PITCH, → FOLD, → DELAY) by 1 + VEL × velocity: at +100% a full-velocity note feeds back twice as hard, at −100% it switches them off. A route at 0 stays off. | −100% to +100% | 0 (off) |
+
+In each case a note at half velocity gets half the amount. The results stay inside each destination's own range: an INDEX cannot go below 0 or above 10, and a route is never scaled below 0. The amp and the pitch envelope take the velocity once, when the note starts; the FM, fold and feedback amounts follow their knobs while the note sounds, still scaled by that note's velocity.
+
+Keyboard notes and the sequencer's notes are treated alike: a step's velocity bar is its velocity, so a pattern's accents can now make its loud steps brighter or grittier as well as louder. The step keys play a step at its velocity too.
+
+### Listening exercise: notes that answer how hard you play
+
+1. Choose Oscillator and Sine, open the RING tab, and set INDEX to 1 and RATIO to 1. Set the VEL beside INDEX to +6. Play softly, then hard: the soft notes stay almost pure, the hard ones bark. Set it to −6 and play again: now soft notes are the bright ones.
+2. Set the VEL beside AMP to 0%. Every note is now equally loud, but the hard ones are still brighter: velocity has become a tone control alone.
+3. Return the VEL beside AMP to 100% and the FM VEL to 0. On the PITCH tab set AMOUNT to 0 and its VEL to +24, DECAY 80 ms: soft notes start almost on pitch, hard ones fall from up to two octaves above, like a struck drum.
+4. Run the sequencer and drag a few steps' velocity bars up and down: the accents now move the pitch drop as well as the level.
+
 ## Sample playback
 
 ![The SOURCE panel with Sample and with Granular selected. Panel a, Source Sample: numbered outlines on the LOAD, PAD and loop menu, the waveform, and the ROOT, START, L.START, L.END and XFADE knobs. Panel b, Source Granular: the same for the waveform with its POS line and SPRAY band, and the ROOT, POS, SCAN, SIZE, DENS, SPRAY and JITTER knobs.](images/fig06-sample-granular-ui.png)
@@ -955,6 +985,25 @@ The 13 choices of SCALE are Off (shown as **Scale off**, every note allowed), Ma
 
 Entry stops at the last step of LENGTH or when you click ENTER off. A step's tie and slide marks stay as they were. While ENTER is on, a click on a step chooses where entry starts instead of switching the step on or off.
 
+### Try the steps on the computer keyboard: step keys
+
+The computer keyboard plays the pattern's steps, laid out like the grid's two halves:
+
+| Keys | Steps |
+|---|---|
+| Q W E R T Y U I | 1 to 8, the grid's left half |
+| A S D F G H J K | 9 to 16, the grid's right half |
+
+A key plays its step's note, at the step's velocity, for as long as you hold it, like a pad, and the step lights up in the grid as the playing step does. It plays whether or not the sequencer is running, in every mode (Layer, Replace and Transpose), and also for a step that is switched off: an off step keeps its note, so you can try it before you switch it on. The note is the one the step had when you pressed the key; changing the step while you hold it changes the next press, not the sounding note. HOLD and ENTER do not take step keys: they are for the MIDI keyboard.
+
+Step keys work only while NeonSynth's window has the keyboard. In the Standalone it has it whenever it is the active window. In a DAW, click anywhere in the plugin window first; most DAWs keep letter keys for themselves otherwise (Ableton Live's computer MIDI keyboard uses A to K, for one), and while the plugin window has the keyboard those keys play steps instead. Keys held with **Ctrl**, **Alt** or **Cmd** are left alone, so Ctrl+Z and the page shortcuts work as before, and while a text field has the keyboard (a preset name, say) the letters go into it.
+
+A short workflow:
+
+1. Set the steps' notes, by dragging, with the wheel, with ENTER, or by choosing a KEY and SCALE.
+2. Play them on the keys: try the sound on each note, hold two or three at once to hear them together, and change any step that sounds wrong.
+3. Switch on the steps you want and press **RUN**.
+
 ### Pattern tools and UNDO
 
 **TOOLS** opens a menu of changes to the whole pattern. Each acts on the steps inside LENGTH and leaves the others alone.
@@ -1049,6 +1098,8 @@ The factory presets are also the DAW's program list, so a host's program menu ca
 
 On a fresh instance, choosing program 0 (Glass Bell) from a DAW's program list does nothing until another program has been chosen: the VST3 plugin wrapper ignores a change to the program it takes to be current already. Use the preset bar instead, or choose another program first.
 
+Each release adds its new factory presets after the others, so a preset's program number never changes. A VST3 host that stores the program choice on its own, as a position in the list (an automation lane on the Program parameter, say), rather than in the project's saved plugin state, can land on a different preset after an update that added presets, because the same position now falls further along a longer list. Projects keep NeonSynth's whole state and open as they were; if a host's program automation picks the wrong preset after an update, choose the preset again and re-record that automation.
+
 ### The factory bank
 
 | # | Name | Category | What it is |
@@ -1102,8 +1153,10 @@ On a fresh instance, choosing program 0 (Glass Bell) from a DAW's program list d
 | 46 | Hall Pad | Pad | Slow pad chords in a large hall: SIZE 80%, DAMPING 30%, MIX 40%; play C3 to E4 and hold. |
 | 47 | Damped Room Keys | Keys | Short keys in a small room with the highs damped: SIZE 25%, DAMPING 70%, MIX 30%; play C4. |
 | 48 | Swell Echo Wash | FX | A long wash that swells into a large room: SIZE 90%, DAMPING 50%, MIX 35%; play C3 and hold (v1.15.1). |
+| 49 | Touch FM Keys | Keys | An FM electric piano that answers your touch: VEL on INDEX +5 and the filter's VEL +1.5 octaves, so soft notes stay round and hard ones bark; play C3 to C5 at different strengths (v1.16.1). |
+| 50 | Accent Fold Bass | Sequence | A folded triangle bassline with every step equally loud (AMP's VEL 0%): the accented steps fold harder and drop from 7 semitones above, so velocity becomes a tone control (v1.16.1). |
 
-The numbers are the DAW's program numbers. Presets 16 to 23 are new in v1.12.0, 24 to 35 in v1.13.0, 36 to 40 in v1.14.0 and 41 to 45 in v1.15.0 and 46 to 48 in v1.15.1; each release adds its presets after the others, so the earlier ones keep their numbers.
+The numbers are the DAW's program numbers. Presets 16 to 23 are new in v1.12.0, 24 to 35 in v1.13.0, 36 to 40 in v1.14.0 and 41 to 45 in v1.15.0, 46 to 48 in v1.15.1 and 49 and 50 in v1.16.1; each release adds its presets after the others, so the earlier ones keep their numbers.
 
 ## Saving, automation, and MIDI
 
@@ -1289,7 +1342,7 @@ You do not need to understand the whole application before investigating one par
 | `src/plugin/PlayingSynthesiser.h` | LEGATO and the sequencer's slides: moving a sounding voice to a new note. | Play overlapping keys at MONO with LEGATO on and off. |
 | `src/plugin/VoiceAllocator.h` | The VOICES limit and which voice a new note takes when all are busy. | Set VOICES to 4 and play a fifth note while the pedal is down. |
 | `src/plugin/Parameters.cpp` | Every parameter's range and default, in `createParameterLayout()`. | Match a displayed control to its stored value. |
-| `src/plugin/MidiRouter.cpp` | MIDI routing: the keyboard channel, the sequencer modes, HOLD, the ENTER queue and the internal clock. | Switch HOLD and the sequencer mode while a pattern runs. |
+| `src/plugin/MidiRouter.cpp` | MIDI routing: the keyboard channel, the sequencer modes, HOLD, the ENTER queue, the step keys' queue and the internal clock. | Switch HOLD and the sequencer mode while a pattern runs. |
 | `src/plugin/NeonSynthProcessor.cpp` | One audio block: modulation, the voices, output gain and the soft clipper. | Push GAIN up on a chord and watch the meters stop short of 0 dB. |
 | `src/state/SessionState.cpp` | Saving and restoring a session, the embedded sample and CHOP's pattern. | Save a session with a loaded sample, delete the file and reopen it. |
 | `src/state/SampleData.h` / `src/state/SampleLoader.h` | File preparation, mono conversion, normalisation, and embedded audio. | Compare an imported recording with its prepared sample. |
@@ -1297,6 +1350,7 @@ You do not need to understand the whole application before investigating one par
 | `src/dsp/GrainCloud.h` | Grain scheduling, windows, scan positions, and SIMD paths. | Connect SIZE, DENS, and SCAN to individual fragments. |
 | `src/sequencer/StepSequencer.h` and `.cpp` / `src/gui/SequencerView.cpp` | Timing engine, ties and slides, the scale lock, the pattern tools and undo, versus the editable grid. | See how a visual step becomes a timed note event. |
 | `src/gui/PatternRow.cpp` | The pattern row: LENGTH, KEY, SCALE, TOOLS, ENTER and UNDO wired to the grid. | Follow an ENTER run from a played key to a written step. |
+| `src/gui/StepKeys.cpp` | The step keys: computer keys to steps, held notes, releases. | Hold Q and W on two steps with the same note and let go of one. |
 | `src/state/PresetManager.cpp` / `src/state/FactoryPresets.h` / `src/gui/PresetBar.cpp` | Preset files, the factory bank written as data, and the preset bar. | Change a factory preset's value by ear and rebuild. |
 | `src/gui/ScopeView.h` / `src/gui/NeonSynthEditor.cpp` | Display processing and control attachments. | Understand how sound and parameter state reach the screen. |
 | `tests/` | Focused engine tests and the render benchmark. | Read the expected behaviour before changing its implementation. |

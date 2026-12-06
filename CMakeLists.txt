@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)   # JUCE 9.0.0 needs 3.22
-project(NeonSynth VERSION 1.15.1 LANGUAGES C CXX)
+project(NeonSynth VERSION 1.16.1 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -228,7 +228,7 @@ if(NEONSYNTH_SPLIT_DWARF AND CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_CXX_CO
 endif()
 
 juce_add_plugin(NeonSynth
-    VERSION                     1.15.1
+    VERSION                     1.16.1
     COMPANY_NAME                "AudioDSP"
     COMPANY_WEBSITE             "https://github.com/kv244/NeonSynth"   # until a company site is decided (A12)
     BUNDLE_ID                   "com.audiodsp.neonsynth"
@@ -272,6 +272,7 @@ set(neonsynth_cpp_sources
     src/gui/SequencerView.cpp
     src/gui/AdsrView.cpp
     src/gui/PatternRow.cpp
+    src/gui/StepKeys.cpp
     src/gui/PresetBar.cpp
     src/gui/HelpOverlay.cpp
     src/gui/SampleView.cpp
@@ -351,6 +352,8 @@ target_sources(NeonSynth
         src/gui/SequencerView.cpp
         src/gui/PatternRow.h
         src/gui/PatternRow.cpp
+        src/gui/StepKeys.h
+        src/gui/StepKeys.cpp
         src/gui/HelpOverlay.h
         src/gui/HelpOverlay.cpp
         src/gui/PresetBar.h
@@ -533,7 +536,7 @@ if(NEONSYNTH_BUILD_TESTS)
     #                         every view painting at every size, what is kept with the state
     #   HarmonicsViewTests    v1.14.0, split from EditorTests: HARMONICS, the aliasing marks, DRAW
     #   PitchTests, MidiModulationTests, PlayingTests, PresetTests, VoiceStealingTests, SweepTests
-    #   RouterTests           the MIDI router alone (HOLD, the ENTER queue, the internal clock)
+    #   RouterTests           the MIDI router alone (HOLD, the ENTER queue, the step keys' queue, the internal clock)
     #   RingFmTests           v1.13.0: the ring modulator and FM, alone and through the processor
     #   VolterraTests         v1.13.0: CHARACTER (dsp/Volterra.h): its sum, harmonics, aliasing, latency, MIX 0 = v1.12
     #   PageTests             v1.14.0: the page tabs, Ctrl+1 / Ctrl+2, the page kept with the session, PLAY's
@@ -546,10 +549,11 @@ if(NEONSYNTH_BUILD_TESTS)
     #   PitchEnvelopeTests    v1.15.0: the pitch envelope (dsp/PitchEnvelope.h): its curve, pitch on every source, legato, clicks
     #   ReverbTests           v1.15.1: the reverb (dsp/Reverb.h): MIX 0 skips it, decay (T60), damping, tail, stability, stereo, clicks, reset
     #   VelocityTests         v1.16.1: VEL -> AMP, and velocity's FM, fold, pitch and feedback routes (applyVelocity): 0 = v1.15, extremes finite
+    #   StepKeysTests         v1.16.1: the computer keyboard's step keys through the editor and the synth (an X display on Linux)
     set(NEONSYNTH_ENGINE_TESTS RealtimeSafetyTests ParameterLayoutTests SessionStateTests StateFuzzTests EditorTests PitchTests MidiModulationTests
         PlayingTests PresetTests VoiceStealingTests SweepTests RouterTests FourierTests FourierDspTests RingFmTests VolterraTests
         ScreenshotTests PageTests EditorViewTests EditorLookTests HarmonicsViewTests FeedbackTests ChorusTests EchoTests PitchEnvelopeTests ReverbTests
-        VelocityTests)
+        VelocityTests StepKeysTests)
     if(NEONSYNTH_TSAN)
         # RealtimeSafetyTests replaces operator new to catch allocations, and so does TSan's
         # runtime: the two cannot be linked together. The other jobs run it.

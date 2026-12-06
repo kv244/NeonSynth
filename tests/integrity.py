@@ -162,8 +162,7 @@ PARAMETER_TERMS = {
 
 # Parameters appended before the manual and the help page describe them (while a release is in
 # progress): reported, but they do not fail the check. Empty at every release.
-PENDING_DOCS = {"ampVel", "fmVel", "foldVel", "pitchVel", "feedbackVel",   # v1.16.1: the manual and help page are not updated in this PR
-                "reverbSize", "reverbDamping", "reverbMix"}   # v1.15.1 REVERB: the help page has no text for them yet
+PENDING_DOCS = {"reverbSize", "reverbDamping", "reverbMix"}   # v1.15.1 REVERB: the help page has no text for them yet
 
 # ---------------------------------------------------------------------------------------------
 # 4. Tuning constants that must be defined once. "name": a C++ name that may be defined (const

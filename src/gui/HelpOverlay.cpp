@@ -162,7 +162,7 @@ void HelpOverlay::buildColumns()
     // Left column: the step sequencer.
     addSection (0, { "STEP SEQUENCER", {
         "RUN starts and stops the pattern.",
-        "SYNC follows your DAW's tempo and transport: press play in the DAW to hear it. In the Standalone, or with SYNC off, TEMPO sets the speed.",
+        "SYNC follows the DAW's tempo and play. Standalone or SYNC off: TEMPO sets the speed.",
         "Rate is the step length: 1/16 = four steps per beat, T = triplets.",
         "SWING delays every second step. GATE sets how long each note lasts." } }, neon::amber);
 
@@ -196,7 +196,8 @@ void HelpOverlay::buildColumns()
         "PITCH, CUTOFF and AMP set how far it moves the pitch (semitones), the filter (octaves; the green band under CUTOFF) and the level (tremolo). At 0 it does nothing.",
         "Pitch bend and mod wheel work from any MIDI keyboard or controller. BEND: the range in semitones each way. VIBRATO: the wheel's vibrato depth at the top, in cents.",
         "GLIDE: how long a note takes to slide from the last one. LEGATO (at MONO): a key played over a held one glides there without a new attack.",
-        "HOLD (in the header) keeps your keys sounding after you let go, until you switch it off." } }, neon::green);
+        "HOLD (in the header) keeps your keys sounding after you let go, until you switch it off.",
+        "VEL beside AMP, INDEX, DRIVE, AMOUNT, FEEDBACK: harder notes move each further." } }, neon::green);
 
     // Right column: the synth and getting sound out.
     addSection (1, { "SOUND", {
@@ -226,7 +227,7 @@ void HelpOverlay::buildColumns()
         "INDEX swings the Oscillator's or Random's phase with it (FM). MIX 0 and INDEX 0 switch both off; the SPECTRUM marks the carrier." } }, neon::cyan);
 
     addSection (1, { "PLAYING NOTES", {
-        "MIDI keyboard in the Standalone: tick it under MIDI inputs in Options > Audio/MIDI Settings. No keyboard? Press RUN, or use a virtual keyboard such as VMPK with loopMIDI.",
+        "MIDI keyboard in the Standalone: tick it under MIDI inputs in Options > Audio/MIDI Settings. No keyboard? Keys Q-I and A-K play steps 1-16 while held, RUN plays the pattern, or use VMPK with loopMIDI.",
         "No sound? Check the output device and its channels there. Laptop speakers barely play below 200 Hz: play higher, or use headphones." } }, neon::cyan);
 
     addSection (1, { "PRESETS AND SAVING", {

@@ -133,6 +133,10 @@ class StepSequencer
 public:
     static constexpr int numSteps    = 16;
     static constexpr int midiChannel = 16;
+
+    /** The step keys (the computer keyboard playing steps, gui/StepKeys.h) play on this channel: like the
+        sequencer's own notes they never glide and never join the keyboard's LEGATO (PlayingSynthesiser). */
+    static constexpr int stepKeyChannel = 2;
     static constexpr int slideController = 68;   ///< CC 68, the Legato Footswitch: marks a slide (see the contract above)
 
     /** Transport drift up to this much (either way) is not treated as a jump. */

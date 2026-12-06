@@ -241,6 +241,8 @@ namespace
             { "Chorused Strings", { 48, 55, 60, 64 } }, { "Pitch-Drop Tom", { 43 } },
             // v1.15.1: the reverb's presets, played as their descriptions say (chords, a single note, a held note)
             { "Hall Pad", { 48, 55, 60, 64 } }, { "Damped Room Keys", { 60 } }, { "Swell Echo Wash", { 48 } },
+            // v1.16.1: the velocity presets (Accent Fold Bass is a sequence, played with no notes)
+            { "Touch FM Keys", { 48, 60, 72 } },
         };
         const auto found = notes.find (name);
         return found != notes.end() ? found->second : std::vector<int> {};

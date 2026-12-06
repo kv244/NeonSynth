@@ -33,6 +33,10 @@
     retriggering as they did before v1.11.0, and with no CC 68 they do. A slide that finds no
     held note (it was released, or stolen) starts normally.
 
+    STEP KEYS (on StepSequencer::stepKeyChannel) take neither: they are pads, outside the
+    keyboard's key stack, so a mix of step keys and keyboard keys at MONO with LEGATO never moves
+    a keyboard note onto the step keys' channel, where its note-off would not find it.
+
     Both work through juce::Synthesiser::startVoice() on the sounding voice, after
     NeonSynthVoice::prepareLegatoStep(), so the voice's note number, channel and age are the
     synth's own bookkeeping: later note-offs, the sustain pedal and voice stealing see the
@@ -53,7 +57,12 @@ public:
     {
         const juce::ScopedLock sl (lock);
 
-        if (midiChannel == StepSequencer::midiChannel)
+        if (midiChannel == StepSequencer::stepKeyChannel)
+        {
+            // A step key is a pad: no GLIDE, no LEGATO, and it stays out of the keyboard's key stack,
+            // so a keyboard note released under it is never moved onto the step key's channel.
+        }
+        else if (midiChannel == StepSequencer::midiChannel)
         {
             if (slideDown)
             {
@@ -102,7 +111,7 @@ public:
             return;
         }
 
-        if (midiChannel != StepSequencer::midiChannel)
+        if (midiChannel != StepSequencer::midiChannel && midiChannel != StepSequencer::stepKeyChannel)
         {
             removeKey (midiNoteNumber);
 

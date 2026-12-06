@@ -8,7 +8,7 @@
 #include <vector>
 
 /**
-    The factory bank (v1.11.0): 46 presets compiled into the plugin (PresetManager::numFactoryPresets), which are also the host's
+    The factory bank (v1.11.0): 51 presets compiled into the plugin (PresetManager::numFactoryPresets), which are also the host's
     program list (NeonSynthProcessor::getProgramName and friends).
 
     Each preset is written as data, in each parameter's own units (Hz, seconds, %, a choice's
@@ -381,6 +381,22 @@ namespace FactoryPresets
                 { "echoPingPong", 1.0f }, { "echoMix", 25.0f },
                 { "reverbSize", 90.0f }, { "reverbDamping", 50.0f }, { "reverbMix", 35.0f },
                 { "width", 0.9f }, { "gain", -12.0f } } },
+            // v1.16.1 "Playing": velocity response. Names may change after Julian's listening pass.
+            { "Touch FM Keys", "Keys", "An FM electric piano that answers your touch: soft notes stay round, hard ones bark (VEL on INDEX +5, on the filter +1.5 octaves); play C3 to C5 at different strengths",
+              { { "waveform", 0.0f }, { "ringRatio", 1.0f }, { "fmIndex", 0.6f }, { "fmVel", 5.0f },
+                { "attack", 0.002f }, { "decay", 1.4f }, { "sustain", 0.25f }, { "release", 0.5f },
+                { "filterEnabled", 1.0f }, { "cutoff", 1800.0f }, { "filterRes", 8.0f }, { "filterVel", 1.5f },
+                { "chorusRate", 0.6f }, { "chorusDepth", 30.0f }, { "chorusMix", 25.0f },
+                { "width", 0.4f }, { "gain", -10.0f } } },
+
+            { "Accent Fold Bass", "Sequence", "A bassline whose accents fold harder and drop in pitch, while every step is equally loud (AMP VEL 0%): velocity as a tone control",
+              { { "waveform", 2.0f }, { "foldMix", 100.0f }, { "foldDrive", 1.5f }, { "foldVel", 5.0f },
+                { "pitchVel", 7.0f }, { "pitchEnvDecay", 60.0f }, { "ampVel", 0.0f },
+                { "attack", 0.003f }, { "decay", 0.2f }, { "sustain", 0.4f }, { "release", 0.1f },
+                { "filterEnabled", 1.0f }, { "cutoff", 2400.0f }, { "filterRes", 15.0f }, { "width", 0.0f }, { "gain", -6.0f },
+                { "seqOn", 1.0f }, { "seqRate", 1.0f }, { "seqGate", 0.45f } },
+              "C2:127 C2:40 C3:60 C2:40 D#2:127 D#2:40 G2:60 A#2:90 "
+              "C2:127 C2:40 C3:60 C2:40 F2:127 F2:40 G2:60 D#2:90" },
         };
         return presets;
     }
