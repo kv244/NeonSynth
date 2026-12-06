@@ -27,9 +27,10 @@ Each release adds its entry at the top of this section; the full history, fixes 
 
 ### v1.16.1 "Playing: velocity and step keys"
 
-- **Velocity response:** how hard you strike a key can now change more than the loudness. **VEL → AMP** sets how much velocity changes the level (100%, the default, as before; 0, every note equally loud), and four VEL knobs, each beside its destination, let harder notes raise the FM INDEX, the fold's DRIVE, the pitch envelope's AMOUNT and the FEEDBACK routes (or lower them, below 0). At their defaults nothing changes.
+- **Velocity response:** how hard you strike a key can now change more than the loudness. The **VEL** knob beside AMP sets how much velocity changes the level (100%, the default, as before; 0, every note equally loud), and four more VEL knobs, each beside its destination, let harder notes raise the FM INDEX, the fold's DRIVE, the pitch envelope's AMOUNT and the FEEDBACK routes (or lower them, below 0). At their defaults nothing changes. See [Velocity: how hard you play](#velocity-how-hard-you-play).
 - **Step keys:** the computer keyboard plays the sequencer's steps. **Q W E R T Y U I** play steps 1 to 8 and **A S D F G H J K** steps 9 to 16, each its step's note for as long as you hold the key, so you can try a pattern's notes by hand before you run it. See [Try the steps on the computer keyboard: step keys](#try-the-steps-on-the-computer-keyboard-step-keys).
-- **Everything else sounds as it did:** with VEL → AMP at 100% and the other VEL knobs at 0, sessions and presets from v1.15.1 render identically.
+- **Two new factory presets** (programs 49 and 50): Touch FM Keys and Accent Fold Bass.
+- **Everything else sounds as it did:** with the AMP VEL at 100% and the other VEL knobs at 0, sessions and presets from v1.15.1 render identically.
 
 ### v1.15.1 "Space: reverb"
 
@@ -808,6 +809,29 @@ With more than one voice LEGATO does nothing: there would be no telling which vo
 4. Switch LEGATO on and play the same two notes overlapping: hold C3, press G3, then let go of G3. The pitch slides up and back with a single attack, like a slurred phrase. Set GLIDE to 0 and repeat: the pitch now jumps, still without a new attack.
 5. Switch LEGATO off, set the voice limit back to 16 and GLIDE to 0, and press **HOLD**. Play a chord and let go: it keeps sounding. Switch HOLD off to release it.
 
+### Velocity: how hard you play
+
+Since v1.16.1 a note's velocity, how hard its key was struck (or, for the sequencer, its step's velocity bar), can change more than its loudness. Five **VEL** knobs each sit beside the control they act on, as the filter's VEL already did (v1.8.0). Their defaults are where velocity did what it did before v1.16.1, so older sessions and presets sound the same.
+
+| Control | Where | What a full-velocity note does | Range | Initial value |
+|---|---|---|---|---|
+| VEL beside AMP | ENVELOPE panel, AMP tab | How far velocity moves the note's loudness. 100% is velocity as it always was (a note at half velocity is half as loud); 0% makes every note equally loud, as on an organ. | 0–100% | 100% |
+| VEL beside INDEX | SOURCE panel, RING tab | Adds this many radians to the FM INDEX: harder notes get brighter. Below 0, harder notes get duller. Oscillator and Random only, like INDEX. | −10 to +10 | 0 (off) |
+| VEL beside DRIVE | SOURCE panel, SHAPE strip (the fold) | Adds this many steps to the fold's DRIVE: harder notes fold more, and grow grittier. Below 0, they fold less. It is heard only while FOLD is above 0. | −9 to +9 | 0 (off) |
+| VEL beside AMOUNT | ENVELOPE panel, PITCH tab | Adds this many semitones to the pitch envelope's AMOUNT: harder notes start further away and drop further. | −48 to +48 | 0 (off) |
+| VEL beside FEEDBACK | FEEDBACK page, after → PITCH, → FOLD, → DELAY and TUNE | Scales the three feedback routes (→ PITCH, → FOLD, → DELAY) by 1 + VEL × velocity: at +100% a full-velocity note feeds back twice as hard, at −100% it switches them off. A route at 0 stays off. | −100% to +100% | 0 (off) |
+
+In each case a note at half velocity gets half the amount. The results stay inside each destination's own range: an INDEX cannot go below 0 or above 10, and a route is never scaled below 0. The amp and the pitch envelope take the velocity once, when the note starts; the FM, fold and feedback amounts follow their knobs while the note sounds, still scaled by that note's velocity.
+
+Keyboard notes and the sequencer's notes are treated alike: a step's velocity bar is its velocity, so a pattern's accents can now make its loud steps brighter or grittier as well as louder. The step keys play a step at its velocity too.
+
+### Listening exercise: notes that answer how hard you play
+
+1. Choose Oscillator and Sine, open the RING tab, and set INDEX to 1 and RATIO to 1. Set the VEL beside INDEX to +6. Play softly, then hard: the soft notes stay almost pure, the hard ones bark. Set it to −6 and play again: now soft notes are the bright ones.
+2. Set the VEL beside AMP to 0%. Every note is now equally loud, but the hard ones are still brighter: velocity has become a tone control alone.
+3. Return the VEL beside AMP to 100% and the FM VEL to 0. On the PITCH tab set AMOUNT to 0 and its VEL to +24, DECAY 80 ms: soft notes start almost on pitch, hard ones fall from up to two octaves above, like a struck drum.
+4. Run the sequencer and drag a few steps' velocity bars up and down: the accents now move the pitch drop as well as the level.
+
 ## Sample playback
 
 ![The SOURCE panel with Sample and with Granular selected. Panel a, Source Sample: numbered outlines on the LOAD, PAD and loop menu, the waveform, and the ROOT, START, L.START, L.END and XFADE knobs. Panel b, Source Granular: the same for the waveform with its POS line and SPRAY band, and the ROOT, POS, SCAN, SIZE, DENS, SPRAY and JITTER knobs.](images/fig06-sample-granular-ui.png)
@@ -1127,8 +1151,10 @@ On a fresh instance, choosing program 0 (Glass Bell) from a DAW's program list d
 | 46 | Hall Pad | Pad | Slow pad chords in a large hall: SIZE 80%, DAMPING 30%, MIX 40%; play C3 to E4 and hold. |
 | 47 | Damped Room Keys | Keys | Short keys in a small room with the highs damped: SIZE 25%, DAMPING 70%, MIX 30%; play C4. |
 | 48 | Swell Echo Wash | FX | A long wash that swells into a large room: SIZE 90%, DAMPING 50%, MIX 35%; play C3 and hold (v1.15.1). |
+| 49 | Touch FM Keys | Keys | An FM electric piano that answers your touch: VEL on INDEX +5 and the filter's VEL +1.5 octaves, so soft notes stay round and hard ones bark; play C3 to C5 at different strengths (v1.16.1). |
+| 50 | Accent Fold Bass | Sequence | A folded triangle bassline with every step equally loud (AMP's VEL 0%): the accented steps fold harder and drop from 7 semitones above, so velocity becomes a tone control (v1.16.1). |
 
-The numbers are the DAW's program numbers. Presets 16 to 23 are new in v1.12.0, 24 to 35 in v1.13.0, 36 to 40 in v1.14.0 and 41 to 45 in v1.15.0 and 46 to 48 in v1.15.1; each release adds its presets after the others, so the earlier ones keep their numbers.
+The numbers are the DAW's program numbers. Presets 16 to 23 are new in v1.12.0, 24 to 35 in v1.13.0, 36 to 40 in v1.14.0 and 41 to 45 in v1.15.0, 46 to 48 in v1.15.1 and 49 and 50 in v1.16.1; each release adds its presets after the others, so the earlier ones keep their numbers.
 
 ## Saving, automation, and MIDI
 
