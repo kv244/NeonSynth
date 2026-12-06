@@ -10,6 +10,7 @@
       ok: "Subscribed. Thank you for joining the NeonSynth list.",
       fail: "Could not submit right now. Please try again later.",
       network: "Network error while submitting. Please try again.",
+      visitors: "Visitors",
     },
     ro: {
       unavailable: "Titlurile nu sunt disponibile momentan. Citește sursele direct: ",
@@ -19,6 +20,7 @@
       ok: "Te-ai înscris. Mulțumim că te-ai alăturat listei NeonSynth.",
       fail: "Momentan nu am putut trimite formularul. Încearcă din nou mai târziu.",
       network: "Eroare de rețea la trimitere. Încearcă din nou.",
+      visitors: "Vizitatori",
     },
     id: {
       unavailable: "Berita tidak tersedia saat ini. Baca langsung dari sumbernya: ",
@@ -28,6 +30,7 @@
       ok: "Berhasil mendaftar. Terima kasih telah bergabung dengan daftar NeonSynth.",
       fail: "Tidak dapat mengirim saat ini. Coba lagi nanti.",
       network: "Kesalahan jaringan saat mengirim. Coba lagi.",
+      visitors: "Pengunjung",
     },
   }[lang];
   const dateLocale = { en: undefined, ro: "ro-RO", id: "id-ID" }[lang];
@@ -180,5 +183,47 @@
         status.textContent = STR.network;
       }
     });
+  }
+
+  // Visitor counter (Abacus, abacus.jasoncameron.dev). One shared count for all
+  // languages. A browser adds 1 at most once every 24 hours; other loads only read.
+  const footer = document.querySelector(".site-footer");
+  if (footer) {
+    const COUNTER = "https://abacus.jasoncameron.dev";
+    const NS = "kv244.github.io-neonsynth";
+    const KEY = "visits";
+    const DAY = 24 * 60 * 60 * 1000;
+    const box = document.createElement("p");
+    box.className = "visitor-counter";
+    box.hidden = true;
+    const label = document.createElement("span");
+    label.textContent = STR.visitors;
+    const num = document.createElement("span");
+    num.className = "vc-num";
+    box.append(label, num);
+    footer.append(box);
+
+    let shouldCount = true;
+    try {
+      const last = Number(localStorage.getItem("neonsynth-visit") || 0);
+      shouldCount = !last || Date.now() - last > DAY;
+    } catch {
+      shouldCount = true;
+    }
+
+    fetch(COUNTER + (shouldCount ? "/hit/" : "/get/") + NS + "/" + KEY, { cache: "no-store" })
+      .then((res) => {
+        if (!res.ok) throw new Error("counter " + res.status);
+        return res.json();
+      })
+      .then((data) => {
+        if (typeof data.value !== "number") throw new Error("bad counter");
+        num.textContent = data.value.toLocaleString(dateLocale);
+        box.hidden = false;
+        if (shouldCount) {
+          try { localStorage.setItem("neonsynth-visit", String(Date.now())); } catch {}
+        }
+      })
+      .catch(() => { box.hidden = true; });
   }
 })();
