@@ -200,16 +200,32 @@ void GrainView::mouseDown (const juce::MouseEvent& e)
 {
     if (auto* param = apvts.getParameter ("grPos"))
     {
+        // With a cloud playing the head is POS plus the scan's offset (held by FREEZE): keep that
+        // offset for the gesture, so the head, not POS, goes where the mouse is. No cloud: the head is POS.
+        dragOffset = 0.0f;
+        if (shown.headLive)
+        {
+            dragOffset = shown.head - juce::jlimit (0.0f, 1.0f, shown.position);
+            dragOffset -= std::floor (dragOffset);
+        }
         dragging = true;
         param->beginChangeGesture();
-        param->setValueNotifyingHost (fractionAt ((float) e.x));
+        param->setValueNotifyingHost (positionAt ((float) e.x));
     }
 }
 
 void GrainView::mouseDrag (const juce::MouseEvent& e)
 {
     if (auto* param = apvts.getParameter ("grPos"); param != nullptr && dragging)
-        param->setValueNotifyingHost (fractionAt ((float) e.x));
+        param->setValueNotifyingHost (positionAt ((float) e.x));
+}
+
+float GrainView::positionAt (float x) const noexcept
+{
+    float p = fractionAt (x) - dragOffset;   // POS that puts the head (POS + offset, wrapped) at x
+    if (p < 0.0f)
+        p += 1.0f;
+    return juce::jlimit (0.0f, 1.0f, p);
 }
 
 void GrainView::mouseUp (const juce::MouseEvent&)

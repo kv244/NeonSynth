@@ -15,7 +15,8 @@
       - HEAD and the head's tag for FREEZE ("50% held", HELD), SCAN SYNC ("50%  < 1/4") and neither;
       - SOURCE's SCAN readout with SCAN SYNC ("< 1/4", "1 bar >"), dimmed while FREEZE holds,
         and every synced text within a 7-knob slot (52 units);
-      - a drag on the view moves POS in one gesture;
+      - a drag on the view moves POS in one gesture; with a cloud whose head is off POS (FREEZE after
+        SCAN) it moves the head to the mouse, not POS;
       - on another source the controls are dimmed, still live, and say they act on Granular.
 
     Build: cmake --build build --target GrainPageTests. On Linux it needs an X display (xvfb-run).
@@ -143,6 +144,25 @@ int main()
             pump();
             check (std::abs (valueOf (fixture.processor, "grPos") - 0.75f) < 0.02f && fixture.gestures.oneGesture (indexOf (fixture.processor, "grPos")),
                    "a drag on the view moves POS, in one gesture");
+            set (fixture.processor, "grPos", 0.5f);
+
+            // A cloud whose head is 0.3 past POS (a held scan offset): the head follows the mouse.
+            grainview::Snapshot live;
+            live.granular = true;
+            live.freeze = true;
+            live.position = 0.5f;
+            live.head = 0.8f;
+            live.headLive = true;
+            view->refresh (live);
+            fixture.mouse.down (*view, { (float) view->getWidth() * 0.25f, (float) view->getHeight() * 0.5f });
+            const float atDown = valueOf (fixture.processor, "grPos");
+            fixture.mouse.drag (*view, { (float) view->getWidth() * 0.75f, (float) view->getHeight() * 0.5f });
+            const float atDrag = valueOf (fixture.processor, "grPos");
+            fixture.mouse.up (*view, { (float) view->getWidth() * 0.75f, (float) view->getHeight() * 0.5f }, true);
+            pump();
+            check (std::abs (atDown - 0.95f) < 0.02f && std::abs (atDrag - 0.45f) < 0.02f,
+                   "with the head held 0.3 past POS a drag puts the head under the mouse (POS " + juce::String (atDown, 2) + " at 25%, "
+                       + juce::String (atDrag, 2) + " at 75%)");
             set (fixture.processor, "grPos", 0.5f);
         }
 

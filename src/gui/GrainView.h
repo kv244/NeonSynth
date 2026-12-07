@@ -16,7 +16,8 @@
     window-shaped cap; the scan head as a magenta line, tagged "HELD" while FREEZE holds it or,
     with SCAN SYNC, with the note length and direction ("< 1/4"), and a short ghost trail while it
     moves. A caption names what it draws from (SIZE, its spread, SPRAY). Drag anywhere to move
-    POSITION (as SampleView does).
+    POSITION (as SampleView does); with a cloud playing, POSITION moves so that the head (POSITION
+    plus the scan's offset, which FREEZE holds) lands under the mouse.
 
     GrainField: the stereo field under it, L to R. A band PAN SPREAD wide around the voice's own
     pan (its pitch times WIDTH, D4), a triangle at that pan, and each grain a dot at its own
@@ -75,6 +76,7 @@ private:
     juce::Rectangle<float> inner() const noexcept   { return getLocalBounds().toFloat().reduced (4.0f, 3.0f); }
     float xFor (float fraction) const noexcept;
     float fractionAt (float x) const noexcept;
+    float positionAt (float x) const noexcept;   // the POS a drag at x sets (dragOffset)
 
     NeonSynthProcessor& processor;
     juce::AudioProcessorValueTreeState& apvts;
@@ -85,6 +87,7 @@ private:
     std::array<float, trailLength> trail {};   // the head's last places, newest first (-1 = none)
     neon::crt::CachedPainter waveform;
     bool dragging = false;
+    float dragOffset = 0.0f;   // the head's offset from POS (0..1) when the drag began; 0 with no cloud
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (GrainView)
 };
