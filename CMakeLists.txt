@@ -601,6 +601,7 @@ if(NEONSYNTH_BUILD_TESTS)
     endforeach()
     # Unit tests whose class has a .cpp of its own (v1.13.0) compile it in, still without the engine.
     target_sources(StepSequencerTests PRIVATE src/sequencer/StepSequencer.cpp tests/StepProbabilityTests.cpp)   # v1.16.5: probability, its own file
+    target_sources(EditorTests PRIVATE tests/EditorMovementTests.cpp)   # v1.16.5: step probability and LFO FEEDBACK, its own file
     target_sources(MidiLoggerTests PRIVATE src/plugin/MidiLogger.cpp)
 
     # One precompiled header for all the test programs, built by this small target with the
