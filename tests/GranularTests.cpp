@@ -663,6 +663,47 @@ int main()
         std::snprintf (what, sizeof (what), "SCAN SYNC with a host: the head restarts at POSITION on the bar line (offset %.4f just before, %.6f just after)", beforeBar, afterBar);
         check (beforeBar > 0.7 && afterBar < 2.0 / (0.5 * rate), what);
         g.end();
+
+        // After a change of time signature the restarts follow the host's bar lines, as the LFO's
+        // bars do: 4/4 for two bars, then 3/4 from beat 8, so the bars start at 8, 11, 14, 17 and 20
+        // (counted from beat 0 they would fall on 9, 12, 15 and 18).
+        {
+            GrainMovement::BarRestarts restarts;
+            const double perSample = 120.0 / 60.0 / rate;
+            double song = 8.3;
+            int restartCount = 0;
+            double worstBeats = 0.0;
+            for (int b = 0; b < 1200; ++b)
+            {
+                GrainCloud::Clock c;
+                c.hostPlaying = true;
+                c.ppq = song;
+                c.bpm = 120.0;
+                c.beatsPerBar = 3.0;
+                c.hasBarStart = true;
+                c.barStartPpq = 8.0 + 3.0 * std::floor ((song - 8.0) / 3.0);
+                bool now = false;
+                const int at = restarts.next (c, 1.0f, 0, rate, 256, now);   // 1.0 -> 1/4: a restart every bar
+                const auto record = [&] (double where)
+                {
+                    ++restartCount;
+                    const double fromBar = where - 8.0 - 3.0 * std::round ((where - 8.0) / 3.0);
+                    worstBeats = std::max (worstBeats, std::abs (fromBar));
+                };
+                if (now)
+                    record (song);
+                if (at > 0)
+                {
+                    record (song + (double) at * perSample);
+                    restarts.passed();
+                }
+                song += 256 * perSample;
+            }
+            std::snprintf (what, sizeof (what), "SCAN SYNC after 4/4 then 3/4: the head restarts on the host's bar lines (%d restarts, worst %.6f beats off)",
+                           restartCount, worstBeats);
+            check (restartCount == 4 && worstBeats <= perSample, what);
+        }
+
         check (GrainMovement::syncDivision (0.01f) == Lfo::Division::bars4 && GrainMovement::syncDivision (-2.0f) == Lfo::Division::sixteenthTriplet
                  && GrainMovement::syncDivision (1.0f) == Lfo::Division::quarter,
                "SCAN's size picks the divisions from 4 bars (just off 0) to 1/16T (the ends), 1/4 at +-1");

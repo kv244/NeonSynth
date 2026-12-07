@@ -722,7 +722,7 @@ whatever the places p<sub>j</sub> are, P<sub>j</sub> being grain j's own power. 
 Δoffset = ± 1 / (T F_s)    sample lengths per output sample (+ for positive SCAN)
 ```
 
-and with a host playing the offset returns to 0 at the start of each cycle of max(bar, D) beats, counted from beat 0 as the LFO counts. The crossing time is exact at any tempo, which is a consequence of working in musical time and not of any measurement.
+and with a host playing the offset returns to 0 at the start of each cycle of max(bar, D) beats, counted as the LFO counts its bar divisions: from beat 0, or, after a change of time signature, from the host's last bar line (Chapter 11). B is the LFO's tempo too: the host's whenever it reports one, playing or stopped, else the sequencer's TEMPO. The crossing time is exact at any tempo, which is a consequence of working in musical time and not of any measurement.
 
 Pigments, Iridium, and Quantum offer granular relatives. Outside synthesis, windowing also supports radar sidelobe suppression, but windowed measurement is not granular synthesis.
 

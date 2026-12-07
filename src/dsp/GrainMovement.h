@@ -58,19 +58,16 @@ namespace GrainMovement
         return beats * 60.0 / juce::jmax (1.0, bpm);
     }
 
-    /** The musical time the cloud follows with SCAN SYNC on, set once per block. */
-    struct Clock
-    {
-        bool   hostPlaying = false;   // a host transport runs: the head restarts on its bar lines
-        double ppq = 0.0;             // song position at the block's first sample, in beats
-        double bpm = 120.0;           // the host's tempo, else the Sequencer Tempo
-        double beatsPerBar = Lfo::commonTimeBeatsPerBar;
-    };
+    /** The musical time the cloud follows with SCAN SYNC on, set once per block: the LFO's own
+        transport (NeonSynthProcessor::lfoTransport()), so the head keeps the LFO's tempo (the host's
+        when it reports one, playing or not, else the Sequencer Tempo) and its bar lines. */
+    using Clock = Lfo::Transport;
 
     /**
         SCAN SYNC with a host playing: where the head restarts. Restarts fall on each bar line,
-        or for the 2- and 4-bar divisions every cycle, counted from the song's beat 0 (as the
-        LFO counts them). Free-running (no host playing) it never restarts.
+        or for the 2- and 4-bar divisions every cycle, counted as the LFO counts its bar divisions
+        (Lfo::songPositionInCycles): from beat 0, or after a change of time signature from the
+        host's last bar line. Free-running (no host playing) it never restarts.
     */
     struct BarRestarts
     {
@@ -93,7 +90,9 @@ namespace GrainMovement
             const double bar = sensibleBar ? clock.beatsPerBar : Lfo::commonTimeBeatsPerBar;
             const double cycleBeats = juce::jmax (bar, Lfo::divisionBeats (syncDivision (scan), bar));
             const double beatsPerSample = juce::jmax (1.0, clock.bpm) / 60.0 / hostRate;
-            const double cycles = (clock.ppq + (double) blockSample * beatsPerSample) / cycleBeats;
+            Clock position = clock;   // at this call's first sample
+            position.ppq += (double) blockSample * beatsPerSample;
+            const double cycles = Lfo::songPositionInCycles (position, cycleBeats, bar, true);
             const auto here = (juce::int64) std::floor (cycles + tolerance);
 
             if (index == none || here < index || here > index + 1)

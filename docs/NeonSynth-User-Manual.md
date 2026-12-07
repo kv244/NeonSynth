@@ -1151,7 +1151,7 @@ At 0 each knob does nothing at all, not even draw a random number, so the grains
 
 **FREEZE** holds the head where it is. New grains keep coming, from that place, so the cloud goes on sounding like one moment of the recording, spread by SPRAY. It is not the same as SCAN at 0, because FREEZE keeps the SCAN knob's value: switch FREEZE off and the head carries on from where it stopped, at the speed SCAN is set to. **POS still moves the head while it is frozen**, so you can scrub: drag the head on the GRAIN page or turn POS and the cloud follows. While FREEZE is on, SCAN's readout is dimmed to show that it is set but held.
 
-**SCAN SYNC** turns SCAN from a speed into a note length. The size of the SCAN knob chooses one of nine divisions, the same nine the LFO has, as the time the head takes to cross the whole sample at the host's tempo (at the sequencer's TEMPO when no host is playing); its sign is the direction. The knob's range is cut into nine equal bands, with the slowest at the centre and the fastest at the ends, so turning it away from 0 in either direction always makes the head faster:
+**SCAN SYNC** turns SCAN from a speed into a note length. The size of the SCAN knob chooses one of nine divisions, the same nine the LFO has, as the time the head takes to cross the whole sample at the tempo, chosen as the synced LFO's is: the DAW's tempo whenever it reports one, with the transport playing or stopped, otherwise (in the Standalone) the sequencer's TEMPO; its sign is the direction. The knob's range is cut into nine equal bands, with the slowest at the centre and the fastest at the ends, so turning it away from 0 in either direction always makes the head faster:
 
 | SCAN, away from 0 (×) | Time to cross the sample | Shown as |
 |---|---|---|
@@ -1167,7 +1167,7 @@ At 0 each knob does nothing at all, not even draw a random number, so the grains
 
 1/8T comes before 1/16 because an eighth-note triplet (a third of a beat) is longer than a sixteenth (a quarter of a beat), so the head's speed rises all the way along the knob. Exactly 0 holds the head, as it did, and the SCAN readout says "frozen". Otherwise the readout in the SOURCE panel shows the division and the direction: **1 bar >** goes forward, **< 1/4** goes backward.
 
-While the host plays, the head returns to the start of its path (the place POS gives) on each bar line, or, for the 2-bar and 4-bar divisions, every 2 or 4 bars counted from the start of the song, so a cloud swept in 1 bar is always in the same place on the downbeat. Without a host, or with the transport stopped, there are no bar lines to follow: the head moves at the same speed and never restarts.
+While the host plays, the head returns to the start of its path (the place POS gives) on each bar line, or, for the 2-bar and 4-bar divisions, every 2 or 4 bars counted from the start of the song, so a cloud swept in 1 bar is always in the same place on the downbeat. If the time signature changes during the song, the bars count from the DAW's last bar line, as the LFO's do. Without a host, or with the transport stopped, there are no bar lines to follow: the head moves at the same speed and never restarts.
 
 ### Chance: a step that plays sometimes
 
@@ -1493,7 +1493,7 @@ Hold a chord for several seconds: with FREEZE on the head stays on one vowel of 
 - **FX:** ECHO with SYNC on at 1/8, FEEDBACK 30%, MIX 15%.
 - **Output:** WIDTH 60%.
 
-Start the host's transport and hold a chord for a few bars: the head crosses the pad once in two bars and goes back to the start on the bar line, so the cloud's swell repeats with the music. Try SCAN +0.7× (the readout says "1/2 >"), a faster sweep, and −0.33× to run it backwards. Without a host playing the sweep runs at the sequencer's TEMPO and does not restart on a bar line.
+Start the host's transport and hold a chord for a few bars: the head crosses the pad once in two bars and goes back to the start on the bar line, so the cloud's swell repeats with the music. Try SCAN +0.7× (the readout says "1/2 >"), a faster sweep, and −0.33× to run it backwards. With the transport stopped the sweep runs at the DAW's tempo (in the Standalone at the sequencer's TEMPO) and does not restart on a bar line.
 
 ### Generative bells
 
@@ -1562,7 +1562,7 @@ Work through the signal path rather than changing several settings at once. In s
 - **CHORD plays a single note:** CHORD is Off, or the sequencer is running in Replace or Transpose mode, where the keys do not play notes; the sequencer's own notes and the step keys never play chords. With fewer voices than the chord has notes, the top ones are dropped (the header line says so).
 - **A learnt knob does nothing, or a control moves by itself:** the knob's first message after learning only starts it, so move it again. A control mapped by mistake: right-click it and choose FORGET.
 - **SIZE SPREAD, PAN SPREAD, FREEZE or SCAN SYNC does nothing:** the GRAIN page's controls act on the Granular source only (they are dimmed on the others); with Granular chosen, SIZE SPREAD and PAN SPREAD at 0 change nothing. Spreads apply to new grains, so hold a note a moment to hear a change.
-- **The head does not restart on the bar line with SCAN SYNC:** no host is playing. With the host's transport stopped, and in the Standalone, the head sweeps at the sequencer's TEMPO and never restarts.
+- **The head does not restart on the bar line with SCAN SYNC:** no host is playing. With the host's transport stopped the head sweeps at the DAW's tempo, in the Standalone at the sequencer's TEMPO, and never restarts.
 - **A step does not always play:** its chance is below 100%, which the part-filled cell shows. Alt-drag it up to 100% (or hold Ctrl or Cmd and drag, if your window manager takes Alt-drag). A step at 0% never plays.
 - **LFO FEEDBACK does nothing:** the three routes are at 0, which keeps them off whatever the LFO does, or the LFO knob on the FEEDBACK page is at 0.
 - **Only one note plays at a time:** The voice limit is set to MONO; click a higher voice light.

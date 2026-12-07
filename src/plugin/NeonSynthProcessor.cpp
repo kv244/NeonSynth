@@ -166,7 +166,7 @@ void NeonSynthProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::M
     modulation.handleMidi (midiMessages, numSamples);
     const auto transport = lfoTransport();
     const auto modulationBlock = modulation.render (numSamples, transport);
-    params.grainClock = { transport.hostPlaying, transport.ppq, transport.bpm, transport.beatsPerBar };   // SCAN SYNC
+    params.grainClock = transport;   // SCAN SYNC: the LFO's tempo and bar lines
 
     // Every voice shares the same settings and modulation.
     for (auto* v : voices)
