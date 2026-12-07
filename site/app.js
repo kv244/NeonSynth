@@ -11,6 +11,7 @@
       fail: "Could not submit right now. Please try again later.",
       network: "Network error while submitting. Please try again.",
       visitors: "Visitors",
+      consent: "We use your email only to send the NeonSynth updates you tick above (desktop releases, iOS waitlist, beta calls). Reply to any message to unsubscribe. The form is processed by Web3Forms, which passes your address on to us.",
     },
     ro: {
       unavailable: "Titlurile nu sunt disponibile momentan. Citește sursele direct: ",
@@ -21,6 +22,7 @@
       fail: "Momentan nu am putut trimite formularul. Încearcă din nou mai târziu.",
       network: "Eroare de rețea la trimitere. Încearcă din nou.",
       visitors: "Vizitatori",
+      consent: "Folosim adresa ta de e-mail doar pentru a-ți trimite noutățile NeonSynth bifate mai sus (lansări desktop, lista de așteptare iOS, apeluri pentru beta testare). Te poți dezabona oricând răspunzând la orice mesaj. Formularul este procesat de Web3Forms, care ne trimite adresa ta.",
     },
     id: {
       unavailable: "Berita tidak tersedia saat ini. Baca langsung dari sumbernya: ",
@@ -31,6 +33,7 @@
       fail: "Tidak dapat mengirim saat ini. Coba lagi nanti.",
       network: "Kesalahan jaringan saat mengirim. Coba lagi.",
       visitors: "Pengunjung",
+      consent: "Kami hanya memakai alamat email Anda untuk mengirim kabar NeonSynth yang Anda centang di atas (rilis desktop, daftar tunggu iOS, ajakan uji beta). Anda dapat berhenti berlangganan kapan saja dengan membalas pesan apa pun. Formulir ini diproses oleh Web3Forms, yang meneruskan alamat Anda kepada kami.",
     },
   }[lang];
   const dateLocale = { en: undefined, ro: "ro-RO", id: "id-ID" }[lang];
@@ -174,6 +177,12 @@
     trap.setAttribute("aria-hidden", "true");
     trap.style.display = "none";
     form.append(trap);
+
+    // What the address is used for, how to leave, and who handles the form.
+    const consent = document.createElement("p");
+    consent.className = "muted form-consent";
+    consent.textContent = STR.consent;
+    status.before(consent);
 
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
