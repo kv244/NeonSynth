@@ -331,13 +331,14 @@ private:
 
     // The pages and their tabs. Adding a page: its class, a slot here and a tab below.
     static constexpr int numPages = 4;
+    static constexpr int grainPageIndex = 3;   // GRAIN, Ctrl+4: its tab dims while the source is not Granular
     std::array<std::unique_ptr<Page>, numPages> pages;
     std::array<bool, numPages> pageLaidOut {};
     int shownPage = 0;
     PageBar pageBar { { "PLAY", "The play page: ENVELOPE, FILTER and MODULATION", 50 },
                       { "FEEDBACK", "The feedback page: the voice feeds its own filtered output back", 78 },
                       { "FX", "The effects page: chorus, echo (and reverb in v1.15.1) on the summed voices", 42 },
-                      { "GRAIN", "Show the grain cloud: its size and pan spread, FREEZE and SCAN SYNC (Ctrl+4)", 58 } };
+                      { "GRAIN", "Show the grain cloud: its size and pan spread, FREEZE and SCAN SYNC", 58 } };
 
     std::unique_ptr<juce::ParameterAttachment> sourceListener;   // last: destroyed first
 

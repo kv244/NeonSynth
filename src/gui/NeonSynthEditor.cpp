@@ -13,6 +13,7 @@ namespace
 {
     // How a control that does nothing at the moment is drawn: dimmed, still readable.
     constexpr float unusedAlpha   = 0.45f;   // a source's controls while another source plays
+    static_assert (PageBar::dimmedAlpha == unusedAlpha, "a dimmed page tab looks like a dimmed control");
 
     // The window opens at this scale on a screen too small for it at 100%.
     constexpr float smallScreenScale = 0.75f;
@@ -271,6 +272,7 @@ NeonSynthEditor::NeonSynthEditor (NeonSynthProcessor& p)
             waveformCombo.setAlpha (source == Source::oscillator ? 1.0f : unusedAlpha);
             smpLoopCombo.setAlpha (mode == StripMode::sample ? 1.0f : unusedAlpha);
             sampleNameLabel.setAlpha (mode == StripMode::shape ? unusedAlpha : 1.0f);
+            pageBar.setDimmed (grainPageIndex, source != Source::granular, "the page acts on the Granular source only");
             sampleView.setVisible (mode != StripMode::shape);
             shapeView.setVisible (mode == StripMode::shape);
             // CUSTOM, NAIVE and DRAW take the sample name's row while the strip shows the shape.
@@ -494,7 +496,7 @@ NeonSynthEditor::NeonSynthEditor (NeonSynthProcessor& p)
     pages[0] = std::make_unique<PlayPage> (synthProcessor, apvts);
     pages[1] = std::make_unique<FeedbackPage> (synthProcessor, apvts);
     pages[2] = std::make_unique<FxPage> (synthProcessor, apvts);
-    pages[3] = std::make_unique<GrainPage> (synthProcessor, apvts);
+    pages[grainPageIndex] = std::make_unique<GrainPage> (synthProcessor, apvts);
     for (auto& page : pages)
     {
         content.addChildComponent (*page);

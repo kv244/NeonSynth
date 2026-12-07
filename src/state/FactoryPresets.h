@@ -8,7 +8,7 @@
 #include <vector>
 
 /**
-    The factory bank (v1.11.0): 65 presets compiled into the plugin (PresetManager::numFactoryPresets), which are also the host's
+    The factory bank (v1.11.0): 100 presets compiled into the plugin (PresetManager::numFactoryPresets), which are also the host's
     program list (NeonSynthProcessor::getProgramName and friends).
 
     Each preset is written as data, in each parameter's own units (Hz, seconds, %, a choice's
@@ -51,6 +51,12 @@ namespace FactoryPresets
         // Choice indices: waveform 0 Sine, 1 Square, 2 Triangle, 3 Sawtooth; source 0 Oscillator,
         // 1 Sample, 2 Granular, 3 Random; filterMode 0 Low-pass, 1 High-pass, 2 Band-pass, 3 Notch;
         // seqRate 0 1/8, 1 1/16; lfoShape 0 Sine, 1 Triangle, 2 Square, 3 Saw, 4 Random;
+        // seqRate 2 1/32, 3 1/8T, 4 1/16T; seqMode 0 Layer, 1 Replace, 2 Transpose; seqScale 3 Phrygian, 4 Lydian,
+        // 5 Mixolydian, 6 Natural minor, 7 Locrian, 11 Blues, 12 Whole tone; seqKey 4 E, 5 F, 7 G, 11 B;
+        // smpLoop 0 One-shot, 2 Loop until release; filterMode 3 Notch; characterType 1 Tape Slap, 3 Metallic Klang,
+        // 4 Sub Octave, 5 Bitecrusher; echoDivision 0 1/2, 1 1/4., 2 1/4, 3 1/4T, 6 1/8T, 7 1/16.; chord 2 Major,
+        // 4 Dim, 5 Aug, 6 Sus2, 8 7, 11 Min7b5, 12 Dim7;
+        // lfoDivision 0 4 bars, 1 2 bars, 2 1 bar, 3 1/2, 4 1/4, 5 1/8, 6 1/16, 7 1/8T, 8 1/16T;
         // smpLoop 1 Loop; seqKey 9 A; seqScale 10 Minor pentatonic.
         static const std::vector<Preset> presets
         {
@@ -519,6 +525,248 @@ namespace FactoryPresets
                 { "attack", 1.5f }, { "decay", 0.5f }, { "sustain", 0.9f }, { "release", 3.0f },
                 { "cutoff", 4500.0f }, { "reverbSize", 75.0f }, { "reverbDamping", 40.0f }, { "reverbMix", 35.0f },
                 { "width", 0.9f }, { "gain", -3.0f } } },
+
+            // ── v1.17.0 factory library: the LFO's shapes and divisions, and the PITCH envelope's other
+            // uses (rising, slow, a click). One modulator on one destination each, so the preset
+            // teaches what that shape does. Names may change after Julian's listening pass.
+            { "Square Octave Flip", "Lead", "A Square LFO on PITCH (+-12 semitones), synced to 1/4: the note jumps an octave below and an octave above every eighth note, so the key you hold is never heard; hold one key",
+              { { "waveform", 3.0f }, { "attack", 0.005f }, { "decay", 0.3f }, { "sustain", 0.8f }, { "release", 0.2f },
+                { "cutoff", 2500.0f }, { "filterRes", 20.0f },
+                { "lfoShape", 2.0f }, { "lfoSync", 1.0f }, { "lfoDivision", 4.0f }, { "lfoPitch", 12.0f },
+                { "width", 0.3f }, { "gain", -5.0f } } },
+
+            { "Square Trance Gate", "Pad", "A Square LFO on AMP at 100%, synced to 1/8: a held chord chopped on and off in sixteenths, the trance gate; hold chords",
+              { { "waveform", 3.0f }, { "attack", 0.3f }, { "decay", 0.5f }, { "sustain", 0.9f }, { "release", 1.0f },
+                { "cutoff", 3000.0f }, { "filterRes", 15.0f },
+                { "lfoShape", 2.0f }, { "lfoSync", 1.0f }, { "lfoDivision", 5.0f }, { "lfoAmp", 100.0f },
+                { "chorusMix", 30.0f }, { "width", 0.8f }, { "gain", -13.0f } } },
+
+            { "Saw Ramp Wah", "Keys", "A Saw LFO on a resonant CUTOFF (+-2 octaves), synced to 1/8T: the filter rises through each triplet eighth, then snaps shut; hold chords",
+              { { "waveform", 3.0f }, { "attack", 0.005f }, { "decay", 0.4f }, { "sustain", 0.8f }, { "release", 0.3f },
+                { "cutoff", 700.0f }, { "filterRes", 55.0f },
+                { "lfoShape", 3.0f }, { "lfoSync", 1.0f }, { "lfoDivision", 7.0f }, { "lfoCutoff", 2.0f },
+                { "width", 0.4f }, { "gain", -13.0f } } },
+
+            { "Backwards Swell", "Pad", "A Saw LFO on AMP at 100%, synced to 1/2: every half bar fades in from silence and cuts off, like tape played backwards; hold chords",
+              { { "waveform", 3.0f }, { "attack", 0.01f }, { "decay", 0.5f }, { "sustain", 1.0f }, { "release", 0.8f },
+                { "cutoff", 2200.0f }, { "filterRes", 10.0f },
+                { "lfoShape", 3.0f }, { "lfoSync", 1.0f }, { "lfoDivision", 3.0f }, { "lfoAmp", 100.0f },
+                { "chorusMix", 35.0f }, { "width", 0.7f }, { "gain", -12.0f } } },
+
+            { "Sample-and-Hold Burble", "Bass", "A Random LFO on a resonant CUTOFF (+-2.5 octaves), synced to 1/16: a new filter setting on every sixteenth, the classic sample-and-hold burble; hold low notes",
+              { { "waveform", 3.0f }, { "attack", 0.005f }, { "decay", 0.2f }, { "sustain", 0.9f }, { "release", 0.15f },
+                { "cutoff", 900.0f }, { "filterRes", 70.0f }, { "filterDrive", 20.0f },
+                { "lfoShape", 4.0f }, { "lfoSync", 1.0f }, { "lfoDivision", 6.0f }, { "lfoCutoff", 2.5f },
+                { "width", 0.0f }, { "gain", -10.0f } } },
+
+            { "Computer Bleeps", "FX", "A Random LFO on PITCH (+-12 semitones), synced to 1/16T, on a square: a new pitch, in no scale, every triplet sixteenth, the film computer thinking; hold one key",
+              { { "waveform", 1.0f }, { "attack", 0.002f }, { "decay", 0.1f }, { "sustain", 1.0f }, { "release", 0.1f },
+                { "cutoff", 5000.0f },
+                { "lfoShape", 4.0f }, { "lfoSync", 1.0f }, { "lfoDivision", 8.0f }, { "lfoPitch", 12.0f },
+                { "width", 0.3f }, { "gain", -6.0f } } },
+
+            { "Saw Siren", "FX", "A Saw LFO on PITCH (+-12 semitones), synced to 1 bar: the note climbs two octaves through each bar and drops back, a rising siren; hold one key",
+              { { "waveform", 1.0f }, { "attack", 0.01f }, { "decay", 0.1f }, { "sustain", 1.0f }, { "release", 0.3f },
+                { "cutoff", 3000.0f },
+                { "lfoShape", 3.0f }, { "lfoSync", 1.0f }, { "lfoDivision", 2.0f }, { "lfoPitch", 12.0f },
+                { "width", 0.3f }, { "gain", -5.0f } } },
+
+            { "Random Drift Pad", "Pad", "A Random LFO on CUTOFF (+-1.5 octaves), synced to 2 bars: the pad holds one brightness, then jumps to a new one every two bars, sample and hold slowed down; hold chords",
+              { { "waveform", 3.0f }, { "attack", 1.0f }, { "decay", 0.8f }, { "sustain", 0.9f }, { "release", 2.0f },
+                { "cutoff", 1200.0f }, { "filterRes", 10.0f },
+                { "lfoShape", 4.0f }, { "lfoSync", 1.0f }, { "lfoDivision", 1.0f }, { "lfoCutoff", 1.5f },
+                { "chorusMix", 35.0f }, { "reverbMix", 25.0f }, { "width", 0.8f }, { "gain", -13.0f } } },
+
+            { "Four-Bar Tide", "Pad", "A Sine LFO on CUTOFF (+-2 octaves), synced to 4 bars: the pad opens and closes once every four bars, in time with the phrase; hold chords",
+              { { "waveform", 3.0f }, { "attack", 1.2f }, { "decay", 0.8f }, { "sustain", 0.9f }, { "release", 2.5f },
+                { "cutoff", 900.0f }, { "filterRes", 15.0f },
+                { "lfoShape", 0.0f }, { "lfoSync", 1.0f }, { "lfoDivision", 0.0f }, { "lfoCutoff", 2.0f },
+                { "chorusMix", 40.0f }, { "reverbMix", 25.0f }, { "width", 0.9f }, { "gain", -14.0f } } },
+
+            { "Rising Chirp", "FX", "PITCH AMOUNT -24: each note starts two octaves below and rises into its pitch in 80 ms, a chirp, Laser Zap backwards; play short notes from C5 up",
+              { { "waveform", 1.0f }, { "pitchEnvAmount", -24.0f }, { "pitchEnvDecay", 80.0f },
+                { "attack", 0.001f }, { "decay", 0.15f }, { "sustain", 0.0f }, { "release", 0.1f },
+                { "cutoff", 6000.0f }, { "width", 0.2f }, { "gain", -6.0f } } },
+
+            { "Swoop-Up Lead", "Lead", "PITCH AMOUNT -12 with a 600 ms DECAY: every note scoops up an octave into its pitch, as a singer or a slide guitar might; play slow melodies",
+              { { "waveform", 3.0f }, { "pitchEnvAmount", -12.0f }, { "pitchEnvDecay", 600.0f },
+                { "attack", 0.01f }, { "decay", 0.4f }, { "sustain", 0.8f }, { "release", 0.3f },
+                { "cutoff", 3000.0f }, { "filterRes", 20.0f }, { "width", 0.3f }, { "gain", -6.0f } } },
+
+            { "Pitch-Click Pluck", "Keys", "PITCH AMOUNT +24 with an 8 ms DECAY: the drop is too short to hear as a sweep and becomes the click of a pluck's attack; set AMOUNT to 0 to hear the click go",
+              { { "waveform", 3.0f }, { "pitchEnvAmount", 24.0f }, { "pitchEnvDecay", 8.0f },
+                { "attack", 0.001f }, { "decay", 0.35f }, { "sustain", 0.0f }, { "release", 0.3f },
+                { "cutoff", 2500.0f }, { "filterEnvAmt", 2.0f }, { "filterAttack", 0.001f }, { "filterDecay", 0.2f },
+                { "filterSustain", 0.0f }, { "width", 0.3f }, { "gain", -10.0f } } },
+
+            // ── v1.17.0 factory library: the sequencer's rates, SWING, its own TEMPO, the Replace and
+            // Transpose modes, HOLD, and the scales no preset used. Each pattern is written in its
+            // scale (a preset's SCALE does not refill the steps). Names may change after Julian's
+            // listening pass.
+            { "Swung Blues Bass", "Sequence", "E blues on a round sawtooth bass, 1/16 with SWING 60%: every second step is late, so the line shuffles; turn SWING to 0 to hear it straighten",
+              { { "waveform", 3.0f }, { "attack", 0.003f }, { "decay", 0.2f }, { "sustain", 0.4f }, { "release", 0.1f },
+                { "cutoff", 900.0f }, { "filterRes", 25.0f }, { "filterEnvAmt", 1.5f }, { "filterDecay", 0.15f }, { "filterSustain", 0.0f },
+                { "seqOn", 1.0f }, { "seqRate", 1.0f }, { "seqGate", 0.5f }, { "seqSwing", 0.6f },
+                { "seqKey", 4.0f }, { "seqScale", 11.0f }, { "width", 0.0f }, { "gain", -8.0f } },
+              "E2:120 E2:70 G2:90 -G2:60 A2:100 A#2:80 B2:110 -B2:60 "
+              "D3:100 B2:80 A2:90 G2:70 E2:120 -E2:60 D2:90 E2:80" },
+
+            { "Phrygian Triplets", "Sequence", "E Phrygian in 1/8T: three plucks to a beat, and the flat second (F over E) that gives the mode its Spanish colour",
+              { { "waveform", 2.0f }, { "foldMix", 30.0f }, { "foldDrive", 2.0f },
+                { "attack", 0.002f }, { "decay", 0.35f }, { "sustain", 0.0f }, { "release", 0.25f },
+                { "cutoff", 4000.0f },
+                { "seqOn", 1.0f }, { "seqRate", 3.0f }, { "seqGate", 0.6f },
+                { "seqKey", 4.0f }, { "seqScale", 3.0f }, { "reverbMix", 15.0f }, { "width", 0.4f }, { "gain", -6.0f } },
+              "E3:120 F3:90 E3:80 G3:100 F3:80 E3:70 A3:110 G3:90 "
+              "F3:80 E3:120 D3:80 C3:70 D3:100 E3:90 F3:80 E3:70" },
+
+            { "Lydian Rolls", "Sequence", "F Lydian in 1/32: a fast, glassy roll whose raised fourth (B over F) floats; 1/32 is twice as fast as 1/16",
+              { { "waveform", 0.0f }, { "ringRatio", 2.0f }, { "ringMix", 20.0f },
+                { "attack", 0.001f }, { "decay", 0.25f }, { "sustain", 0.0f }, { "release", 0.3f },
+                { "cutoff", 7000.0f },
+                { "seqOn", 1.0f }, { "seqRate", 2.0f }, { "seqGate", 0.5f },
+                { "seqKey", 5.0f }, { "seqScale", 4.0f }, { "reverbMix", 25.0f }, { "width", 0.7f }, { "gain", -8.0f } },
+              "F4:110 A4:70 C5:90 E5:70 B4:100 C5:70 A4:90 G4:70 "
+              "F4:110 A4:70 C5:90 E5:70 G5:100 E5:70 B4:90 A4:70" },
+
+            { "Mixolydian Shuffle", "Sequence", "G Mixolydian in 1/16T: six notes to a beat on an organ-like square, with the flat seventh (F over G) of rock and blues",
+              { { "waveform", 1.0f }, { "attack", 0.002f }, { "decay", 0.2f }, { "sustain", 0.5f }, { "release", 0.1f },
+                { "cutoff", 2500.0f }, { "filterRes", 10.0f },
+                { "seqOn", 1.0f }, { "seqRate", 4.0f }, { "seqGate", 0.6f },
+                { "seqKey", 7.0f }, { "seqScale", 5.0f }, { "width", 0.4f }, { "gain", -10.0f } },
+              "G3:120 B3:80 D4:90 F4:100 D4:80 B3:70 G3:120 A3:80 "
+              "C4:90 E4:100 C4:80 A3:70 F3:110 A3:80 C4:90 D4:100" },
+
+            { "Locrian Clock", "Sequence", "B Locrian on its own clock: SYNC off and TEMPO 76, so it keeps its slow tempo whatever the DAW's; Transpose mode, so hold C4 to start it; the flat fifth (F over B) never settles",
+              { { "waveform", 3.0f }, { "attack", 0.003f }, { "decay", 0.3f }, { "sustain", 0.3f }, { "release", 0.2f },
+                { "cutoff", 700.0f }, { "filterRes", 35.0f }, { "filterEnvAmt", 2.0f }, { "filterDecay", 0.25f }, { "filterSustain", 0.0f },
+                { "seqOn", 1.0f }, { "seqSync", 0.0f }, { "seqTempo", 76.0f }, { "seqRate", 1.0f }, { "seqGate", 0.5f }, { "seqMode", 2.0f },
+                { "seqKey", 11.0f }, { "seqScale", 7.0f }, { "width", 0.2f }, { "gain", -8.0f } },
+              "B2:120 -B2:60 C3:90 B2:80 F3:110 -F3:60 E3:80 D3:70 "
+              "B2:120 -B2:60 C3:90 D3:80 F3:110 E3:80 C3:70 -C3:60" },
+
+            { "Whole-Tone Dream", "Sequence", "C whole tone in Replace mode: six notes a whole step apart, no home note, a dream sequence; while it runs the keyboard plays nothing",
+              { { "waveform", 2.0f }, { "attack", 0.005f }, { "decay", 0.8f }, { "sustain", 0.2f }, { "release", 0.8f },
+                { "cutoff", 5000.0f },
+                { "seqOn", 1.0f }, { "seqRate", 0.0f }, { "seqGate", 0.7f }, { "seqMode", 1.0f },
+                { "seqKey", 0.0f }, { "seqScale", 12.0f }, { "chorusMix", 30.0f }, { "reverbMix", 30.0f },
+                { "width", 0.8f }, { "gain", -8.0f } },
+              "C4:100 E4:70 G#4:90 E4:70 D4:100 F#4:70 A#4:90 F#4:70 "
+              "C5:100 G#4:70 E4:90 C4:70 A#3:100 D4:70 F#4:90 D4:70" },
+
+            { "Latched Transpose", "Sequence", "Transpose mode with HOLD: tap a key once and an A natural minor riff keeps playing from it (C4 as written, D4 a step up) until you tap another",
+              { { "waveform", 3.0f }, { "attack", 0.003f }, { "decay", 0.2f }, { "sustain", 0.4f }, { "release", 0.12f },
+                { "cutoff", 1200.0f }, { "filterRes", 30.0f }, { "filterEnvAmt", 2.0f }, { "filterDecay", 0.18f }, { "filterSustain", 0.0f },
+                { "seqOn", 1.0f }, { "seqRate", 1.0f }, { "seqGate", 0.45f }, { "seqMode", 2.0f }, { "hold", 1.0f },
+                { "seqKey", 9.0f }, { "seqScale", 6.0f }, { "width", 0.2f }, { "gain", -8.0f } },
+              "A2:120 -A2:60 A3:90 A2:80 C3:100 -C3:60 E3:90 A2:80 "
+              "G2:110 -G2:60 G3:90 G2:80 F2:100 -F2:60 E3:90 E2:80" },
+
+            // ── v1.17.0 factory library: the sample's ROOT, START and loop modes, the Notch filter, the
+            // CHARACTER types, the echo's free TIME, ping-pong off and its divisions, FEEDBACK VEL and
+            // the CHORD types no preset used. Names may change after Julian's listening pass.
+            { "Pad One-Shot", "Keys", "The built-in pad read once (One-shot) from START 30% to its end, ROOT C3: C3 plays the recording at its own pitch, higher keys read it faster and end sooner",
+              { { "source", 1.0f }, { "smpRoot", 48.0f }, { "smpLoop", 0.0f }, { "smpStart", 0.3f },
+                { "attack", 0.005f }, { "decay", 1.0f }, { "sustain", 1.0f }, { "release", 0.5f },
+                { "cutoff", 6000.0f }, { "width", 0.6f }, { "gain", -8.0f } } },
+
+            { "Pad Release Tail", "Pad", "Loop until release: the pad loops its middle half while you hold the key, then reads on to the recording's end as the 3 s release fades; hold chords, then let go",
+              { { "source", 1.0f }, { "smpRoot", 60.0f }, { "smpLoop", 2.0f }, { "smpStart", 0.0f },
+                { "smpLoopStart", 0.25f }, { "smpLoopEnd", 0.75f }, { "smpXfade", 20.0f },
+                { "attack", 0.5f }, { "decay", 0.5f }, { "sustain", 0.85f }, { "release", 3.0f },
+                { "cutoff", 4000.0f }, { "width", 0.7f }, { "gain", -8.0f } } },
+
+            { "Notch Sweep", "Pad", "A sawtooth through the Notch filter, its notch swept by a slow Triangle LFO: a hole moving up and down through the harmonics, like a phaser; hold chords",
+              { { "waveform", 3.0f }, { "attack", 0.6f }, { "decay", 0.5f }, { "sustain", 0.9f }, { "release", 1.5f },
+                { "filterMode", 3.0f }, { "cutoff", 1000.0f }, { "filterRes", 40.0f },
+                { "lfoShape", 1.0f }, { "lfoRate", 0.15f }, { "lfoCutoff", 2.0f },
+                { "width", 0.7f }, { "gain", -11.0f } } },
+
+            { "Tape Slap Keys", "Keys", "CHARACTER Tape Slap and a slapback echo on its own clock (SYNC off, TIME 110 ms, one repeat, PING-PONG off): dull, soft keys with a 1950s echo",
+              { { "waveform", 2.0f }, { "foldMix", 20.0f }, { "foldDrive", 2.0f },
+                { "attack", 0.002f }, { "decay", 0.6f }, { "sustain", 0.3f }, { "release", 0.3f },
+                { "cutoff", 5000.0f }, { "characterType", 1.0f }, { "characterMix", 100.0f },
+                { "echoSync", 0.0f }, { "echoTime", 110.0f }, { "echoFeedback", 10.0f }, { "echoPingPong", 0.0f },
+                { "echoMix", 35.0f }, { "width", 0.3f }, { "gain", -8.0f } } },
+
+            { "Klang Brass", "Lead", "CHARACTER Metallic Klang at 100% on a soft square: the strongest odd harmonics, so loud notes turn hard and brassy while soft ones stay round",
+              { { "waveform", 1.0f }, { "attack", 0.04f }, { "decay", 0.4f }, { "sustain", 0.8f }, { "release", 0.3f },
+                { "cutoff", 1800.0f }, { "filterEnvAmt", 1.0f }, { "filterAttack", 0.05f }, { "filterDecay", 0.4f },
+                { "characterType", 3.0f }, { "characterMix", 100.0f }, { "width", 0.3f }, { "gain", -10.0f } } },
+
+            { "Sub Octave Saturator", "Bass", "CHARACTER Sub Octave at 100% on a sine bass: despite its name it adds no octave below, but odd harmonics that thicken the sine as you play harder",
+              { { "waveform", 0.0f }, { "attack", 0.005f }, { "decay", 0.3f }, { "sustain", 0.8f }, { "release", 0.2f },
+                { "cutoff", 2000.0f }, { "characterType", 4.0f }, { "characterMix", 100.0f },
+                { "width", 0.0f }, { "gain", -4.0f } } },
+
+            { "Bitecrushed Lead", "Lead", "CHARACTER Bitecrusher at 80% on a sawtooth lead: clean when you play softly, bright and biting when you play hard",
+              { { "waveform", 3.0f }, { "attack", 0.005f }, { "decay", 0.3f }, { "sustain", 0.7f }, { "release", 0.2f },
+                { "cutoff", 4000.0f }, { "filterRes", 15.0f },
+                { "characterType", 5.0f }, { "characterMix", 80.0f }, { "width", 0.3f }, { "gain", -6.0f } } },
+
+            { "Velocity Growl", "Bass", "FEEDBACK VEL +100%: the -> PITCH and -> FOLD routes feed back up to twice as hard on hard notes, so a soft note is round and a hard one growls",
+              { { "waveform", 3.0f }, { "fbPitch", 25.0f }, { "fbFold", 35.0f }, { "foldMix", 50.0f }, { "foldDrive", 2.5f },
+                { "feedbackVel", 100.0f },
+                { "attack", 0.004f }, { "decay", 0.3f }, { "sustain", 0.6f }, { "release", 0.15f },
+                { "cutoff", 2000.0f }, { "width", 0.0f }, { "gain", -3.0f } } },
+
+            { "Major Triad Brass", "Keys", "CHORD Major: one key plays a major triad (root, major third, fifth) on brassy sawtooths, with an echo synced to 1/4; play short notes",
+              { { "waveform", 3.0f }, { "chord", 2.0f },
+                { "attack", 0.03f }, { "decay", 0.4f }, { "sustain", 0.6f }, { "release", 0.25f },
+                { "cutoff", 1500.0f }, { "filterEnvAmt", 1.5f }, { "filterAttack", 0.04f }, { "filterDecay", 0.3f },
+                { "echoDivision", 2.0f }, { "echoFeedback", 30.0f }, { "echoMix", 20.0f },
+                { "width", 0.5f }, { "gain", -14.0f } } },
+
+            { "Diminished Tension", "Keys", "CHORD Dim: a minor third and a flat fifth, the tense chord of a film's suspense, with an echo in 1/4 triplets; play slow chords",
+              { { "waveform", 3.0f }, { "chord", 4.0f },
+                { "attack", 0.01f }, { "decay", 0.8f }, { "sustain", 0.3f }, { "release", 0.6f },
+                { "cutoff", 1200.0f }, { "filterRes", 20.0f },
+                { "echoDivision", 3.0f }, { "echoFeedback", 35.0f }, { "echoMix", 25.0f },
+                { "width", 0.5f }, { "gain", -14.0f } } },
+
+            { "Augmented Dream", "Pad", "CHORD Aug: two major thirds stacked, a sharp fifth that floats with no home, with a long echo synced to 1/2 and a reverb; hold single keys",
+              { { "waveform", 2.0f }, { "chord", 5.0f },
+                { "attack", 0.8f }, { "decay", 1.0f }, { "sustain", 0.8f }, { "release", 2.0f },
+                { "cutoff", 3500.0f }, { "chorusMix", 30.0f },
+                { "echoDivision", 0.0f }, { "echoFeedback", 40.0f }, { "echoMix", 25.0f }, { "reverbMix", 25.0f },
+                { "width", 0.8f }, { "gain", -12.0f } } },
+
+            { "Sus2 Pluck", "Keys", "CHORD Sus2: the root, the second and the fifth, an open chord with no third, plucked through an echo synced to a dotted 1/16",
+              { { "waveform", 3.0f }, { "chord", 6.0f },
+                { "attack", 0.001f }, { "decay", 0.3f }, { "sustain", 0.0f }, { "release", 0.25f },
+                { "cutoff", 1200.0f }, { "filterRes", 25.0f }, { "filterEnvAmt", 2.5f }, { "filterAttack", 0.001f },
+                { "filterDecay", 0.2f }, { "filterSustain", 0.0f },
+                { "echoDivision", 7.0f }, { "echoFeedback", 45.0f }, { "echoMix", 30.0f },
+                { "width", 0.6f }, { "gain", -14.0f } } },
+
+            { "Dominant Seventh Keys", "Keys", "CHORD 7: a major triad with a flat seventh, the chord that wants to move on (the blues' chord), on FM keys with an echo synced to a dotted 1/4",
+              { { "waveform", 0.0f }, { "fmIndex", 1.5f }, { "chord", 8.0f },
+                { "attack", 0.002f }, { "decay", 1.2f }, { "sustain", 0.2f }, { "release", 0.5f },
+                { "cutoff", 3000.0f }, { "echoDivision", 1.0f }, { "echoFeedback", 30.0f }, { "echoMix", 20.0f },
+                { "width", 0.5f }, { "gain", -12.0f } } },
+
+            { "Half-Diminished Pad", "Pad", "CHORD Min7b5: a diminished triad with a minor seventh, the jazz ii of a minor key, as a soft pad with an echo in 1/8 triplets; hold single keys",
+              { { "waveform", 3.0f }, { "chord", 11.0f },
+                { "attack", 0.7f }, { "decay", 0.8f }, { "sustain", 0.8f }, { "release", 1.8f },
+                { "cutoff", 1400.0f }, { "chorusMix", 35.0f },
+                { "echoDivision", 6.0f }, { "echoFeedback", 35.0f }, { "echoMix", 20.0f },
+                { "width", 0.8f }, { "gain", -12.0f } } },
+
+            { "Silent Film Dim7", "Keys", "CHORD Dim7: four notes a minor third apart, the villain's chord of silent films, with a fast Triangle tremolo (LFO AMP 50% at 7 Hz); strike single keys",
+              { { "waveform", 2.0f }, { "chord", 12.0f },
+                { "attack", 0.002f }, { "decay", 1.5f }, { "sustain", 0.4f }, { "release", 0.6f },
+                { "cutoff", 4000.0f }, { "lfoShape", 1.0f }, { "lfoRate", 7.0f }, { "lfoAmp", 50.0f },
+                { "width", 0.4f }, { "gain", -12.0f } } },
+
+            // v1.17.0: CHORD STEPS, the manual's "Sequenced chord progression" recipe: four steps
+            // play I vi IV V as Diatonic triads, and F slides into G voice by voice.
+            { "Sequenced Chord Progression", "Sequence", "CHORD Diatonic with STEPS lit: four steps play C, Am, F and G in C major, and F slides into G voice by voice; press RUN, then try SCALE Dorian",
+              { { "waveform", 3.0f }, { "attack", 0.01f }, { "decay", 0.4f }, { "sustain", 0.6f }, { "release", 0.3f },
+                { "cutoff", 1800.0f }, { "filterRes", 20.0f }, { "glide", 120.0f }, { "chorusMix", 30.0f },
+                { "chord", 1.0f }, { "chordSteps", 1.0f }, { "seqKey", 0.0f }, { "seqScale", 1.0f },
+                { "seqOn", 1.0f }, { "seqRate", 0.0f }, { "seqTempo", 90.0f }, { "seqGate", 0.9f }, { "seqLength", 4.0f },
+                { "width", 0.6f }, { "gain", -6.0f } },
+              "C3:100 A2:100 F2:100/ G2:100 -C3 -C3 -C3 -C3 -C3 -C3 -C3 -C3 -C3 -C3 -C3 -C3" },
         };
         return presets;
     }

@@ -270,6 +270,19 @@ namespace
             // v1.17.0: one key each for the CHORD presets (Harmonic Minor Pulse is a sequence, played with no notes)
             { "One-Finger Strings", { 48 } }, { "Rave Minor Stab", { 57 } }, { "Major Key Progression", { 53 } },
             { "Pressure Chord Swell", { 52 } }, { "Grain Chord Cloud", { 48 } },
+            // v1.17.0: the LFO shapes and the PITCH envelope: held keys and chords, short high notes for the chirp
+            { "Square Octave Flip", { 60 } }, { "Square Trance Gate", { 48, 55, 60, 64 } }, { "Saw Ramp Wah", { 48, 55, 60 } },
+            { "Backwards Swell", { 48, 55, 60, 64 } }, { "Sample-and-Hold Burble", { 36 } }, { "Computer Bleeps", { 72 } },
+            { "Saw Siren", { 60 } }, { "Random Drift Pad", { 48, 55, 60, 64 } }, { "Four-Bar Tide", { 48, 55, 60, 64 } },
+            { "Rising Chirp", { 84 } }, { "Swoop-Up Lead", { 60 } }, { "Pitch-Click Pluck", { 60, 64, 67 } },
+            // v1.17.0: the sequencer presets play alone, but Transpose waits for a key (C4: the pattern as written)
+            { "Locrian Clock", { 60 } }, { "Latched Transpose", { 60 } },
+            // v1.17.0: the sample, CHARACTER, echo and chord presets (one key each for the chords)
+            { "Pad One-Shot", { 48, 55, 60 } }, { "Pad Release Tail", { 48, 55, 60 } }, { "Notch Sweep", { 48, 55, 60 } },
+            { "Tape Slap Keys", { 60, 64, 67 } }, { "Klang Brass", { 55, 60 } }, { "Sub Octave Saturator", { 36 } },
+            { "Bitecrushed Lead", { 60 } }, { "Velocity Growl", { 36 } }, { "Major Triad Brass", { 60 } },
+            { "Diminished Tension", { 57 } }, { "Augmented Dream", { 48 } }, { "Sus2 Pluck", { 62 } },
+            { "Dominant Seventh Keys", { 55 } }, { "Half-Diminished Pad", { 50 } }, { "Silent Film Dim7", { 57 } },
         };
         const auto found = notes.find (name);
         return found != notes.end() ? found->second : std::vector<int> {};
@@ -394,7 +407,7 @@ namespace
 
             const bool sequenced = plainValue (p, "seqOn") > 0.5f;
             const double attack = plainValue (p, "attack"), release = plainValue (p, "release");
-            const auto result = renderPreset (p, sequenced ? std::vector<int> {} : notesFor (preset.name), sequenced,
+            const auto result = renderPreset (p, notesFor (preset.name), sequenced,   // sequenced: none, but Transpose's key
                                               sequenced ? 4.0 : juce::jmax (2.0, attack + 2.0),
                                               juce::jmax (release + 4.0, p.getTailLengthSeconds()));   // v1.15.0: an echo's repeats
             const auto db = [] (float v) { return v > 0.0f ? juce::Decibels::gainToDecibels (v) : -200.0f; };
@@ -571,7 +584,7 @@ namespace
         check (notYet && host.programChanges == 1 && host.stateChanges >= 1,
                "the host hears of it afterwards, on the message thread (program and state changed)");
         p.setCurrentProgram (-1);
-        p.setCurrentProgram (99);
+        p.setCurrentProgram (PresetManager::numFactoryPresets);
         check (p.getCurrentProgram() == 9, "an out-of-range program number is ignored");
 
         // The session remembers the program, so a restored project reports the same one.
