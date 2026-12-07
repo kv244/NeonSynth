@@ -649,7 +649,7 @@ The plugin's sources are grouped by job under `src/` (v1.11.0); includes name th
 | `log_to_midi.py` | Converts a captured `midi.log` into a Standard MIDI File |
 | `docs/NeonSynth-User-Manual.md` | The user manual |
 | `docs/DEVELOPMENT.md` | This file |
-| `docs/demo/` | The demo piece and the script that renders it from the VST3; three longer compositions and their renderers |
+| `docs/demo/` | The demo piece and the script that renders it from the VST3; three longer compositions and their renderers; `analyze.py` (level, stereo and spectrum report for a WAV), `testvst3.py` (lists the VST3's parameters) and `kosmische_suite.py` (writes a 5-track MIDI piece and renders it) |
 | `docs/build_manual.py` | Checks the manual against the release (version, cover, links) and prints it to PDF |
 | `docs/figures/` | Scripts that draw the manual's figures and cover, with a README on remaking them |
 | `docs/images/` | The manual's figures and cover (SVG and PNG), and the raw application captures |
