@@ -3,8 +3,20 @@ name: Build
 on:
   push:
     branches: [master, main, 'v[0-9]+']   # v17, not v17-p3: a PR's own branch is tested by pull_request alone
+    paths:   # docs-only and site-only changes skip the C++ jobs (Integrity, Manual, Lint, Pages still run)
+      - '**'
+      - '!docs/**'
+      - '!site/**'
+      - '!**.md'
+      - 'docs/demo/**'   # run_demos.py runs these against the built VST3
   pull_request:
     branches: [master, main, 'v[0-9]*']
+    paths:   # docs-only and site-only changes skip the C++ jobs (Integrity, Manual, Lint, Pages still run)
+      - '**'
+      - '!docs/**'
+      - '!site/**'
+      - '!**.md'
+      - 'docs/demo/**'   # run_demos.py runs these against the built VST3
 
 permissions:
   contents: read
