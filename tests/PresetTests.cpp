@@ -275,6 +275,8 @@ namespace
             { "Backwards Swell", { 48, 55, 60, 64 } }, { "Sample-and-Hold Burble", { 36 } }, { "Computer Bleeps", { 72 } },
             { "Saw Siren", { 60 } }, { "Random Drift Pad", { 48, 55, 60, 64 } }, { "Four-Bar Tide", { 48, 55, 60, 64 } },
             { "Rising Chirp", { 84 } }, { "Swoop-Up Lead", { 60 } }, { "Pitch-Click Pluck", { 60, 64, 67 } },
+            // v1.17.0: the sequencer presets play alone, but Transpose waits for a key (C4: the pattern as written)
+            { "Locrian Clock", { 60 } }, { "Latched Transpose", { 60 } },
         };
         const auto found = notes.find (name);
         return found != notes.end() ? found->second : std::vector<int> {};
@@ -399,7 +401,7 @@ namespace
 
             const bool sequenced = plainValue (p, "seqOn") > 0.5f;
             const double attack = plainValue (p, "attack"), release = plainValue (p, "release");
-            const auto result = renderPreset (p, sequenced ? std::vector<int> {} : notesFor (preset.name), sequenced,
+            const auto result = renderPreset (p, notesFor (preset.name), sequenced,   // sequenced: none, but Transpose's key
                                               sequenced ? 4.0 : juce::jmax (2.0, attack + 2.0),
                                               juce::jmax (release + 4.0, p.getTailLengthSeconds()));   // v1.15.0: an echo's repeats
             const auto db = [] (float v) { return v > 0.0f ? juce::Decibels::gainToDecibels (v) : -200.0f; };

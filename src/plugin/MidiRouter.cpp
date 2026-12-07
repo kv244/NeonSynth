@@ -138,8 +138,18 @@ void MidiRouter::trackHeldKey (int note, bool isDown) noexcept
         }
     }
 
-    if (isDown && numHeldKeys < (int) heldKeys.size())
-        heldKeys[(size_t) numHeldKeys++] = note;
+    if (! isDown)
+        return;
+
+    // Full (16 keys down, or latched by HOLD, which never lets one go): the oldest is forgotten,
+    // so the newest key always steers the pattern, as PlayingSynthesiser does for mono legato.
+    if (numHeldKeys == (int) heldKeys.size())
+    {
+        for (int j = 1; j < numHeldKeys; ++j)
+            heldKeys[(size_t) (j - 1)] = heldKeys[(size_t) j];
+        --numHeldKeys;
+    }
+    heldKeys[(size_t) numHeldKeys++] = note;
 }
 
 void MidiRouter::releaseHeldNotes (SequencerMode mode) noexcept

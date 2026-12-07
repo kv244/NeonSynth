@@ -53,7 +53,7 @@ class PresetManager : public juce::ChangeBroadcaster,
 {
 public:
     static constexpr const char* fileExtension = ".neonpreset";
-    static constexpr int numFactoryPresets = 77;   // 16 in v1.11; v1.12.0 appended 8, v1.13.0, v1.14.0, v1.15.0 more, v1.15.1 three with the reverb, v1.16.1 two with velocity, v1.16.2 three with aftertouch and CHORD, v1.16.5 five for Movement, v1.17.0 six with CHORD and twelve for the LFO shapes and the PITCH envelope
+    static constexpr int numFactoryPresets = 84;   // 16 in v1.11; v1.12.0 appended 8, v1.13.0, v1.14.0, v1.15.0 more, v1.15.1 three with the reverb, v1.16.1 two with velocity, v1.16.2 three with aftertouch and CHORD, v1.16.5 five for Movement, v1.17.0 six with CHORD and twelve for the LFO shapes and the PITCH envelope, seven for the sequencer
 
     /** Largest preset file read: a session with the largest embedded sample is about 14 MB. */
     static constexpr juce::int64 maxFileBytes = juce::int64 { 32 } * 1024 * 1024;
