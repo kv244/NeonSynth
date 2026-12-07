@@ -259,9 +259,9 @@ Only after those differences become familiar should you add chords, sequencing, 
 
 ## Finding your way around
 
-![The NeonSynth window with fourteen numbered regions: 1 source and waveform menus, 2 the strip with the CUSTOM, NAIVE and DRAW switches above it and its knobs, 3 the display with its SCOPE, SPECTRUM and HARMONICS tabs, 4 envelope graph and knobs with the AMP and FILTER tabs, 5 filter, 6 output with the width slider, gain fader and meters, 7 modulation, 8 voice lights, 9 the help button, 10 the step sequencer, 11 the preset bar, 12 HOLD, 13 GLIDE and LEGATO, 14 the sequencer's pattern row.](images/fig01-interface.png)
+![The NeonSynth window with fifteen numbered regions: 1 source and waveform menus, 2 the strip with the CUSTOM, NAIVE and DRAW switches above it and its knobs, 3 the display with its SCOPE, SPECTRUM and HARMONICS tabs, 4 envelope graph and knobs with the AMP, FILTER and PITCH tabs, 5 filter, 6 output with the width slider, CHARACTER, gain fader and meters, 7 modulation with its LFO and TOUCH tabs, 8 voice lights, 9 the help button, 10 the step sequencer, 11 the preset bar, 12 HOLD, 13 GLIDE and LEGATO, 14 the sequencer's pattern row with the CHORD menu, 15 the page tabs PLAY, FEEDBACK, FX and GRAIN.](images/fig01-interface.png)
 
-Figure 1. The main window (v1.12.0 at 150%, Source set to Oscillator, Sawtooth, with the sequencer running, and LFO CUTOFF at +1.5 octaves at 2 Hz, so the green band under CUTOFF and the dot in the LFO view show). *Actual application capture; the numbered outlines and the key below the picture were added.* Regions 1–14 are explained in the key, and the window is described panel by panel in the table below. Regions 11 to 14 are new in v1.11.0: 11, the preset bar in the header; 12, HOLD beside it; 13, the GLIDE knob and the LEGATO switch in the second row of the MODULATION panel; 14, the pattern row across the top of the step grid (LENGTH, KEY, SCALE, TOOLS, ENTER, UNDO).
+Figure 1. The main window (v1.16.5 at 150%, the PLAY page, Source set to Oscillator, Sawtooth, with the sequencer running, and LFO CUTOFF at +1.5 octaves at 2 Hz, so the green band under CUTOFF and the dot in the LFO view show). *Actual application capture; the numbered outlines and the key below the picture were added.* Regions 1–15 are explained in the key, and the window is described panel by panel in the table below. The header holds the name with the version under it, the preset bar (11), HOLD (12), SCANLINES, the four page tabs (15), the voice lights (8) and the help button (9).
 
 The window looks like an old computer monitor: glowing phosphor text and traces on a dark green screen, behind a grey bezel, with faint scanlines across it. It has six panels, each outlined in its own colour. SOURCE, on the left, is where the sound starts: what plays, and how it is shaped before the envelope. The middle column shows the sound (scope or spectrum) above the envelope and filter. On the right, OUTPUT sets and measures the level, and MODULATION below it makes the sound move. SEQUENCER runs along the bottom. Above them all, the header holds the preset bar, HOLD, SCANLINES, the page tabs (v1.14.0; FX since v1.15.0; GRAIN since v1.16.5), the voice lights and the help button. Colours carry the same meaning everywhere: cyan for the source and output, amber for the envelope and sequencer, magenta for the filter and the granular controls, and green for modulation.
 
@@ -333,9 +333,9 @@ The engine is selected at note-on, so changing **Source** does not immediately c
 
 With **Source** set to **Oscillator** or **Random**, three stages can reshape the wave before it reaches the envelope: **CHOP** cuts or flips parts of every cycle, **NOISE** blends in white noise, and **FOLD** folds the wave back on itself. All three start neutral, so they change nothing until you turn them up. They do not apply to Sample or Granular.
 
-![The SOURCE panel with a sawtooth: in the SHAPE strip every second step is shaded amber and cut to the centre line at OVERTONE 100%, the wave between them is folded at FOLD 100%, and the five sculpting knobs are below.](images/fig03-shape-strip.png)
+![The SOURCE panel with a sawtooth: in the SHAPE strip every second step is shaded amber and cut to the centre line at OVERTONE 100%, the wave between them is folded at FOLD 100%, and the five sculpting knobs and VEL are below.](images/fig03-shape-strip.png)
 
-Figure 3. The SOURCE panel with the SHAPE strip: a sawtooth, OVERTONE 100% and FOLD 100% (v1.12.0 at 150%; the CUSTOM, NAIVE and DRAW switches above the strip are new in v1.12.0). *Actual application capture.* The shaded steps are chopped, so the wave is cut to the centre line there; the folded curve between them is the sawtooth after FOLD. Every second step is chopped, which is the pattern a new instance starts with.
+Figure 3. The SOURCE panel with the SHAPE strip: a sawtooth, OVERTONE 100% and FOLD 100% (v1.16.5 at 150%; the CUSTOM, NAIVE and DRAW switches above the strip came in v1.12.0, the SHAPE and RING tabs in v1.13.0, the VEL knob beside DRIVE in v1.16.1). *Actual application capture.* The shaded steps are chopped, so the wave is cut to the centre line there; the folded curve between them is the sawtooth after FOLD. Every second step is chopped, which is the pattern a new instance starts with.
 
 ### The SHAPE strip
 
@@ -508,9 +508,9 @@ Everything so far makes **harmonic** sounds: partials at whole multiples of the 
 
 All three start off: at RING MIX 0%, INDEX 0 and CHARACTER MIX 0% a session sounds exactly as it did before v1.13.0. The controls are described in [The RING tab](#the-ring-tab-ratio-hz-track-mix-and-index) and [CHARACTER and MIX](#character-and-mix); this chapter is about what they do to the sound.
 
-![The SOURCE panel with the RING tab chosen: the SHAPE strip shows a sine, and the knob row under it holds RATIO at 1.00x, HZ at 440 Hz dimmed, a lit TRACK switch, MIX at 0% and INDEX at 0.00.](images/fig14-ring-tab.png)
+![The SOURCE panel with the RING tab chosen: the SHAPE strip shows a sine, and the knob row under it holds RATIO at 1.00x, HZ at 440 Hz dimmed, a lit TRACK switch, MIX at 0%, INDEX at 0.00 and its VEL at 0.00.](images/fig14-ring-tab.png)
 
-Figure 14. The SOURCE panel with the RING tab chosen (v1.13.0 at 150%). *Actual application capture.* HZ is dimmed because TRACK is on: the carrier follows the note at RATIO times its pitch.
+Figure 14. The SOURCE panel with the RING tab chosen (v1.16.5 at 150%; the VEL knob beside INDEX came in v1.16.1). *Actual application capture.* HZ is dimmed because TRACK is on: the carrier follows the note at RATIO times its pitch.
 
 ### Ring modulation: every partial splits in two
 
@@ -591,9 +591,9 @@ Every sound so far runs one way: the source makes a wave, and the stages after i
 
 The three routes are on the **FEEDBACK** page (the **[FEEDBACK]** tab in the header, or Ctrl+2; see [Pages: PLAY, FEEDBACK and FX](#pages-play-feedback-fx-and-grain)). → PITCH and → FOLD run from −100% to +100% and → DELAY from −98% to +98%; at 0 each is off: with all three at 0 the voice is exactly as it was before v1.14.0.
 
-![The FEEDBACK page: on the left a picture of the voice's chain, OSC, CHOP, NOISE, FOLD, AMP, a plus sign, DRIVE, FILTER, a dot marked tap, and PAN, with three lit lines running back from the tap: one above to OSC labelled PITCH -30%, one above to FOLD labelled FOLD +80%, and one below through a box reading 1.50 x period into the plus sign, labelled DELAY +40%. On the right four knobs: PITCH at -30%, FOLD at +80%, DELAY at +40% and TUNE at 1.50.](images/fig16-feedback-page.png)
+![The FEEDBACK page: on the left a picture of the voice's chain, OSC, CHOP, NOISE, FOLD, AMP, a plus sign, DRIVE, FILTER, a dot marked tap, and PAN, with three lit lines running back from the tap: one above to OSC labelled PITCH -30%, one above to FOLD labelled FOLD +80%, and one below through a box reading 1.50 x period into the plus sign, labelled DELAY +40%. On the right six knobs: PITCH at -30%, FOLD at +80%, DELAY at +40%, TUNE at 1.50, VEL at 0% and LFO at 0%.](images/fig16-feedback-page.png)
 
-Figure 16. The FEEDBACK page with three routes working (v1.14.0 at 150%). *Actual application capture.* Each line from the tap lights up as its amount grows; a route at 0 is drawn dashed.
+Figure 16. The FEEDBACK page with three routes working (v1.16.5 at 150%; VEL came in v1.16.1, LFO FEEDBACK in v1.16.5, both at 0 here). *Actual application capture.* Each line from the tap lights up as its amount grows; a route at 0 is drawn dashed.
 
 ### → PITCH: the voice swings its own phase
 
@@ -633,9 +633,9 @@ Everything so far happens inside a voice. Since v1.15.0 the sound of all the voi
 
 The effects are on the **FX** page (the **[FX]** tab in the header, or **Ctrl+3**; see [Pages: PLAY, FEEDBACK and FX](#pages-play-feedback-fx-and-grain)), in the order they work: CHORUS, then ECHO, then REVERB. They act after CHARACTER and the LFO's tremolo and before **GAIN** and the output's soft clipper, so GAIN still sets the final level and the output still never passes −1 dBFS. Each has a **MIX** knob, the right-most in its box, and a light that is on while its MIX is above 0. At MIX 0 an effect is off and costs nothing; with all three at 0 NeonSynth sounds exactly as it did before v1.15.0.
 
-![The FX page: three boxes from left to right joined by arrows. CHORUS, its light on, shows two wavy lines, one solid and one dashed, and the knobs RATE 0.80 Hz, DEPTH 50% and MIX 40%. ECHO, its light on, shows a strip of bars that shrink from left to right, alternately up and down, the SYNC and PING-PONG switches lit, a menu reading 1/8. in place of the TIME knob, and FEEDBACK 45%, TONE 6.0 kHz and MIX 30%; under it the hint reads repeats every 1/8. (375 ms), L and R in turn. REVERB is dimmed, marked in v1.15.1.](images/fig17-fx-page.png)
+![The FX page: three boxes from left to right joined by arrows. CHORUS, its light on, shows two wavy lines, one solid and one dashed, and the knobs RATE 0.80 Hz, DEPTH 50% and MIX 40%. ECHO, its light on, shows a strip of bars that shrink from left to right, alternately up and down, the SYNC and PING-PONG switches lit, a menu reading 1/8. in place of the TIME knob, and FEEDBACK 45%, TONE 6.0 kHz and MIX 30%; under it the hint reads repeats every 1/8. (375 ms), L and R in turn. REVERB, its light on, shows its decay as a solid line for the lows and a dashed one for the highs, and SIZE 60%, DAMPING 40% and MIX 25%.](images/fig17-fx-page.png)
 
-Figure 17. The FX page with the chorus and the echo working (v1.15.0 at 150%). *Actual application capture.* The echo's strip draws its repeats as they fade, on a 48 dB scale: left repeats upward, right ones downward.
+Figure 17. The FX page with the chorus, the echo and the reverb working (v1.16.5 at 150%). *Actual application capture.* The echo's strip draws its repeats as they fade, on a 48 dB scale: left repeats upward, right ones downward.
 
 ### CHORUS: RATE, DEPTH, MIX
 
@@ -1028,7 +1028,7 @@ The grid supports MIDI notes 0–127 and enabled-step velocities 1–127. Each s
 
 ![The 16-step grid and the pattern row above it, with numbered pointers to an enabled step, a disabled step, a note name, a velocity bar, the playhead, a set TIE marker, a set SLD marker, a faded step beyond LENGTH and the pattern row, and a list of the mouse and wheel gestures.](images/fig08-sequencer.png)
 
-Figure 8. The step grid (v1.11.0 at 150%, sequencer running). *Actual application capture; the numbered pointers and the gesture key were added.* Pointers 1–5 show an enabled step, a disabled step, a note name, a velocity bar and the playhead; 6, a step with its TIE set, and the line it draws into the gap; 7, a step with its SLD set; 8, a step beyond LENGTH, drawn faded; 9, the pattern row (LENGTH, KEY, SCALE, TOOLS, ENTER, UNDO). The gestures are those in the table above, as coded in the step view: one semitone (or scale note) for every 6 pixels of vertical drag, velocity changes of one for each pixel of a drag on the velocity bar, a Shift-drag or a right-drag, and steps of four for Shift with the wheel.
+Figure 8. The step grid (v1.16.5 at 150%, sequencer running). *Actual application capture; the numbered pointers and the gesture key were added.* Pointers 1–5 show an enabled step, a disabled step, a note name, a velocity bar and the playhead; 6, a step with its TIE set, and the line it draws into the gap; 7, a step with its SLD set; 8, a step beyond LENGTH, drawn faded; 9, the pattern row (LENGTH, KEY, SCALE, TOOLS, ENTER, UNDO, and CHORD at its right). The gestures are those in the table above, as coded in the step view: one semitone (or scale note) for every 6 pixels of vertical drag, velocity changes of one for each pixel of a drag on the velocity bar, a Shift-drag or a right-drag, and steps of four for Shift with the wheel; the chance gestures of v1.16.5 are in the key as well.
 
 To create a new pattern, first switch unwanted steps off, drag the remaining steps to their pitches, and adjust their velocities for accents. A step that is off keeps its note, so switching it on again brings it back.
 
@@ -1162,6 +1162,10 @@ The **[GRAIN]** tab is the fourth in the header, and **Ctrl+4** shows it (see [P
 - **HEAD**, under the switches, says where the head is as a percentage of the sample, and adds "held" with FREEZE on, or the note length and direction with SCAN SYNC on.
 
 The view shows up to eight grains of each voice, as the display in the SOURCE panel does; it is a guide to what the cloud is doing, not a count of every grain.
+
+![The GRAIN page: the built-in pad's waveform with the head as a magenta line and the SPRAY band around it, the grains as light columns near the head, and the caption SIZE 80 ms ±60%, SPRAY 10%; below it the stereo strip from L to R with four grains as dots and the voice's own place as a triangle inside a wide PAN SPREAD band; on the right the SIZE SPREAD knob at ±60% and PAN SPREAD at 70%, the FREEZE and SCAN SYNC switches with their explanations, and HEAD at 54%.](images/fig21-grain-page.png)
+
+Figure 21. The GRAIN page (v1.16.5 at 150%) with the Granular source on the built-in pad, SCAN +0.50x, SIZE SPREAD 60% and PAN SPREAD 70%, the sequencer running. *Actual application capture,* cropped to the page's panel, no callouts.
 
 ### SIZE SPREAD and PAN SPREAD: no two grains alike
 
@@ -1910,6 +1914,7 @@ Keys held with Ctrl, Alt or Cmd do not play steps, and while a text field has th
 | HARMONICS view | Drag a bar, or across several; double-click a bar | Sets their levels; sets that bar to 0. |
 | ENVELOPE graph (AMP, FILTER) | Drag a point; double-click a point | Changes the time or level; resets it. |
 | ENVELOPE graph (PITCH) | Drag the square point up or down, the round one left or right; double-click | AMOUNT; DECAY; resets the point. |
+| GRAIN page view | Drag | Moves the head to the pointer (POS follows). |
 | FEEDBACK page, TUNE | Drag or wheel; with Shift | Snaps to whole and half ratios (the wheel in bigger steps); any ratio, in fine steps. |
 | Voice lights | Click a light | Sets how many voices can play. |
 | The window | Drop an audio file anywhere on it | Loads it as the sample. |
