@@ -375,7 +375,7 @@ bool PresetManager::loadText (const void* text, size_t numBytes, const juce::Str
         if (const auto id = apvts.state.getPropertyName (i); isViewProperty (id))
             view.set (id, apvts.state.getProperty (id));
 
-    // The scale lock now, to keep if the preset brings no scale of its own (keptScaleLock()).
+    // The scale lock now, to keep if the preset brings no scale of its own (keepScaleLock()).
     const auto scaleLock = currentScaleLock();
 
     stateReplaced = false;
@@ -400,12 +400,12 @@ bool PresetManager::loadText (const void* text, size_t numBytes, const juce::Str
 
 PresetManager::ScaleLock PresetManager::currentScaleLock() const
 {
-    ScaleLock lock;
+    ScaleLock now;
     if (auto* key = dynamic_cast<juce::AudioParameterChoice*> (apvts.getParameter (seqKeyId)))
-        lock.key = key->getIndex();
+        now.key = key->getIndex();
     if (auto* scale = dynamic_cast<juce::AudioParameterChoice*> (apvts.getParameter (seqScaleId)))
-        lock.scale = scale->getIndex();
-    return lock;
+        now.scale = scale->getIndex();
+    return now;
 }
 
 void PresetManager::keepScaleLock (const ScaleLock& before)
