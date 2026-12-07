@@ -500,7 +500,7 @@ Ring modulation acts after the oscillator's band-limiting, so a product above ha
 **INDEX** sends the same carrier to the oscillator's phase instead: the wave is read up to INDEX radians ahead of and behind where it would be, at the carrier's rate. This is phase modulation, the form Yamaha's FM synthesizers use, and for a sine carrier it gives the same spectrum as frequency modulation. Each harmonic grows sidebands at ± 1, 2, 3 … times the carrier's frequency, with levels set by the Bessel functions of INDEX:
 
 ```equation
-sin(ωt + I sin(ω_c t)) = Σ_{n=−∞..∞} J_n(I) sin((ω + n ω_c) t)
+sin(ωt + I sin(ω_c t)) = Σ_{n=−∞}^{∞} J_n(I) sin((ω + n ω_c) t)
 ```
 
 The higher INDEX, the more sidebands carry energy, about INDEX + 1 on each side. At INDEX 2.4 the original frequency disappears altogether (J<sub>0</sub>(2.4) ≈ 0), and at INDEX 5 the strongest sidebands are three and four steps out. NeonSynth's sidebands match the Bessel functions exactly (measured to within 0.001 dB at INDEX 1, 2.4 and 5), which makes the RING tab a good place to see the formula above on the SPECTRUM.
@@ -514,7 +514,7 @@ FM works on the Oscillator and Random sources, CUSTOM included. The band-limitin
 FOLD and the filter's DRIVE are **memoryless**: each output sample depends only on the input sample at that moment, so they treat every frequency alike. CHARACTER is a **Volterra** stage: each output sample is a weighted sum over the last 64 input samples, of the input itself, of x·|x| and of x³:
 
 ```equation
-y[n] = Σ_{i=0..63} h1[i] x[n−i] + Σ h2[i] x[n−i] |x[n−i]| + Σ h3[i] x[n−i]³
+y[n] = Σ_{i=0}^{63} h1[i] x[n−i] + Σ h2[i] x[n−i] |x[n−i]| + Σ h3[i] x[n−i]³
 ```
 
 The first sum alone is a filter; the other two add harmonics; and because all three remember, the colour depends on the frequency as well as the level. Both x·|x| and x³ are odd functions, so CHARACTER adds **odd** harmonics (the 3rd, 5th, 7th …), never even ones. Its harmonics grow faster than the note: the x·|x| part rises 12 dB for every 6 dB more input, the x³ part 18 dB. So a soft note passes nearly clean and a loud chord grows gritty, the way a real circuit behaves.
