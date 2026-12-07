@@ -31,3 +31,31 @@ private:
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (ChordBox)
 };
+
+/**
+    CHORD STEPS (v1.17.0): the latching STEPS button right of the CHORD menu. Lit, the sequencer's
+    steps and the step keys play chords too; unlit (the default) CHORD stays on the keyboard, as
+    in v1.16.2. Amber and latching like RUN and SYNC. Message thread only.
+*/
+class ChordStepsButton : public juce::TextButton
+{
+public:
+    explicit ChordStepsButton (juce::AudioProcessorValueTreeState& apvts) : juce::TextButton ("STEPS")
+    {
+        setClickingTogglesState (true);
+        setColour (juce::TextButton::buttonColourId,   juce::Colours::transparentBlack);
+        setColour (juce::TextButton::buttonOnColourId, neon::amber.withAlpha (0.30f));
+        setColour (juce::TextButton::textColourOffId,  neon::amber.withAlpha (0.55f));
+        setColour (juce::TextButton::textColourOnId,   neon::amber);
+        setColour (juce::ComboBox::outlineColourId,    neon::amber.withAlpha (0.6f));
+        setTooltip ("CHORD STEPS: lit, the sequencer's steps and the step keys (Q-I, A-K) play the chord too, "
+                    "each note as a root. Unlit, only the keyboard plays chords");
+        setComponentID ("chordSteps");   // a control carries its parameter's ID (EditorTests, MIDI learn)
+        attachment = std::make_unique<juce::AudioProcessorValueTreeState::ButtonAttachment> (apvts, "chordSteps", *this);
+    }
+
+private:
+    std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> attachment;
+
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (ChordStepsButton)
+};

@@ -16,11 +16,21 @@
       - VOICES below the chord's size drops the top notes, and the display says how many play.
       - HOLD holds the chord until a new key, and HOLD off ends it.
       - Off: the router passes the key through as before; in Replace mode keys make no chord.
+      - CHORD STEPS (v1.17.0): off, the pattern and the step keys play single notes, as before;
+        on, each step and each step key plays the chord on its note, on its own channel, and
+        lets go of all of it. Two neighbouring chords that share notes at GATE 100% keep the
+        shared notes; a slide ends with exactly the new chord sounding, three voices not six;
+        switching CHORD STEPS off, or stopping the sequencer, leaves nothing sounding; Diatonic
+        follows KEY and SCALE on the steps; the header shows a step chord and clears on stop.
 
     Build with CMake:  cmake --build build --target ChordTests; run it, it exits non-zero on failure.
 */
 #include "plugin/MidiRouter.h"
+#include "plugin/NeonSynthProcessor.h"
 #include <cstdio>
+#include <map>
+#include <memory>
+#include <set>
 #include <vector>
 
 namespace
@@ -75,6 +85,123 @@ namespace
             return out;
         }
     };
+
+    /** CHORD STEPS: a router driving its sequencer, keeping what the synth would hold, per
+        channel and pitch, as juce::Synthesiser does (a note-on on a ringing note restarts it). */
+    struct StepRig : Rig
+    {
+        std::map<int, std::set<int>> held;   // channel -> pitches sounding
+        std::vector<juce::MidiMessage> all;  // every event since the last clear
+
+        StepRig()
+        {
+            controls.chord = Chord::Type::major;
+            controls.chordSteps = true;
+            controls.sequencerOn = true;
+            controls.sync = false;
+            controls.gate = 0.5f;
+        }
+
+        void step (int index, int note, bool slide = false)
+        {
+            StepSequencer::Step s;
+            s.on = true;
+            s.note = note;
+            s.slide = slide;
+            sequencer.setStep (index, s);
+        }
+
+        /** Plays `samples` in blocks of 64, returns the events. */
+        void run (int samples)
+        {
+            all.clear();
+            for (int done = 0; done < samples; done += 64)
+            {
+                block();
+                for (const auto& m : sent)
+                {
+                    all.push_back (m);
+                    if (m.isNoteOn())
+                        held[m.getChannel()].insert (m.getNoteNumber());
+                    else if (m.isNoteOff())
+                        held[m.getChannel()].erase (m.getNoteNumber());
+                }
+            }
+        }
+
+        std::vector<int> ons (int channel) const
+        {
+            std::vector<int> out;
+            for (const auto& m : all)
+                if (m.isNoteOn() && m.getChannel() == channel)
+                    out.push_back (m.getNoteNumber());
+            return out;
+        }
+
+        bool silent() const
+        {
+            for (const auto& [channel, pitches] : held)
+                if (! pitches.empty())
+                    return false;
+            return true;
+        }
+    };
+
+    constexpr int stepSamples = 6000;   // a 1/16 at 120 BPM and 48 kHz
+
+    void setParameter (juce::AudioProcessor& p, const juce::String& id, float value)
+    {
+        for (auto* param : p.getParameters())
+            if (auto* r = dynamic_cast<juce::RangedAudioParameter*> (param); r != nullptr && r->getParameterID() == id)
+                r->setValueNotifyingHost (r->convertTo0to1 (value));
+    }
+
+    /** Each voice's note, by voice (-1 = silent). */
+    std::vector<int> voiceNotes (const NeonSynthProcessor& p)
+    {
+        std::vector<int> notes;
+        for (const auto& view : p.getVoiceViews())
+            notes.push_back (view.note.load());
+        return notes;
+    }
+
+    /** A processor playing Diatonic C major chords on its steps (sync off), blocks of `block`. */
+    std::unique_ptr<NeonSynthProcessor> stepChordProcessor (const std::vector<StepSequencer::Step>& steps, int block,
+                                                           float rateIndex = 1.0f, float tempo = 120.0f)
+    {
+        auto p = std::make_unique<NeonSynthProcessor>();
+        setParameter (*p, "chord", 1.0f);
+        setParameter (*p, "chordSteps", 1.0f);
+        setParameter (*p, "seqSync", 0.0f);
+        setParameter (*p, "seqRate", rateIndex);
+        setParameter (*p, "seqTempo", tempo);
+        setParameter (*p, "seqGate", 0.9f);
+        setParameter (*p, "seqOn", 1.0f);
+        for (int i = 0; i < StepSequencer::numSteps; ++i)
+            p->setSequencerStep (i, i < (int) steps.size() ? steps[(size_t) i] : StepSequencer::Step {});
+        p->setRateAndBufferSizeDetails (rate, block);
+        p->prepareToPlay (rate, block);
+        return p;
+    }
+
+    StepSequencer::Step stepOn (int note, bool slide = false)
+    {
+        StepSequencer::Step s;
+        s.on = true;
+        s.note = note;
+        s.slide = slide;
+        return s;
+    }
+
+    /** The notes the voice lights show. */
+    std::multiset<int> heldVoices (const NeonSynthProcessor& p)
+    {
+        std::multiset<int> notes;
+        for (const auto& view : p.getVoiceViews())
+            if (const int note = view.note.load(); note >= 0)
+                notes.insert (note);
+        return notes;
+    }
 
     bool same (const Chord::Notes& n, const std::vector<int>& expected)
     {
@@ -161,6 +288,175 @@ int main()
         r.controls.sequencerMode = MidiRouter::SequencerMode::replace;
         r.key (60, true);
         check (r.notes (true).empty(), "Replace mode: keys make no chord");
+    }
+
+    // ── CHORD STEPS (v1.17.0) ───────────────────────────────────────────────
+    constexpr int seq = StepSequencer::midiChannel;
+    constexpr int pads = StepSequencer::stepKeyChannel;
+    {
+        StepRig r;
+        r.controls.chordSteps = false;
+        r.step (0, 60);
+        r.run (stepSamples);
+        check (r.ons (seq) == std::vector<int> { 60 }, "STEPS off: a step plays its note alone, as before");
+    }
+    {
+        StepRig r;
+        r.step (0, 60);
+        r.run (stepSamples);
+        check (r.ons (seq) == std::vector<int> { 60, 64, 67 }, "STEPS on: a step plays the chord on its note, on channel 16");
+        const auto shown = r.router.getChordShown();
+        check (shown.type == T::major && shown.notes.note[0] == 60, "the header shows the step's chord");
+        check (r.silent(), "the gate ends the whole chord");
+        r.controls.sequencerOn = false;
+        r.run (64);
+        check (r.router.getChordShown().type == T::off, "stopping the sequencer clears the header");
+    }
+    {
+        StepRig r;
+        r.controls.chord = T::diatonic;
+        r.controls.gate = 1.0f;
+        r.step (0, 60);
+        r.step (1, 57);
+        r.run (stepSamples + stepSamples / 2);
+        check (r.held[seq] == std::set<int> { 57, 60, 64 }, "GATE 100%: C to Am keeps the shared C and E sounding");
+        r.controls.chordSteps = false;
+        r.run (2 * stepSamples);
+        check (r.silent(), "STEPS switched off mid-chord: every note still ends");
+    }
+    {
+        StepRig r;
+        r.controls.gate = 1.0f;   // step 1's note-off comes after step 2's note-on
+        r.step (0, 60);
+        r.step (1, 62);
+        r.run (stepSamples / 2);
+        r.controls.chordSteps = false;   // while step 1's chord sounds
+        r.run (stepSamples);
+        check (r.ons (seq) == std::vector<int> { 62 } && r.held[seq] == std::set<int> { 62 },
+               "STEPS off while a chord sounds: the chord ends, the next step plays its note alone");
+    }
+    {
+        StepRig r;
+        r.controls.chord = T::diatonic;
+        r.controls.key = 2;
+        r.controls.scale = StepSequencer::Scale::dorian;
+        r.step (0, 62);
+        r.step (1, 67);
+        r.run (2 * stepSamples);
+        check (r.ons (seq) == std::vector<int> { 62, 65, 69, 67, 71, 74 }, "Diatonic in D Dorian on the steps: Dm, then G");
+    }
+    {
+        StepRig r;
+        r.controls.gate = 1.0f;
+        r.step (0, 60);
+        r.step (1, 60);
+        r.run (stepSamples + stepSamples / 2);
+        check (r.held[seq] == std::set<int> { 60, 64, 67 }, "the same root twice at GATE 100%: the chord sounds again");
+        r.controls.sequencerOn = false;
+        r.run (64);
+        check (r.silent(), "stopping the sequencer leaves nothing sounding");
+    }
+    {
+        StepRig r;
+        r.controls.sequencerOn = false;
+        r.router.pushStepKey (60, 100);
+        r.run (64);
+        check (r.ons (pads) == std::vector<int> { 60, 64, 67 }, "a step key plays the chord, on its own channel");
+        r.router.pushStepKey (64, 100);
+        r.run (64);
+        check (r.held[pads] == std::set<int> { 60, 64, 67, 68, 71 }, "a second step key adds its own chord (pads), sharing E");
+        r.router.pushStepKey (60, 0);
+        r.run (64);
+        check (r.held[pads] == std::set<int> { 64, 68, 71 }, "letting go of the first keeps the second whole");
+        r.router.pushStepKey (64, 0);
+        r.run (64);
+        check (r.silent(), "letting go of both ends everything");
+    }
+    {
+        // Two step keys on one pitch (StepKeys sends one note-off, when the last of them is up).
+        StepRig r;
+        r.controls.sequencerOn = false;
+        r.router.pushStepKey (60, 100);
+        r.router.pushStepKey (60, 100);
+        r.run (64);
+        r.router.pushStepKey (60, 0);
+        r.run (64);
+        check (r.silent(), "two step keys on one root: the one note-off ends the chord");
+    }
+    {
+        StepRig r;
+        r.controls.chordSteps = false;
+        r.controls.sequencerOn = false;
+        r.router.pushStepKey (60, 100);
+        r.run (64);
+        check (r.ons (pads) == std::vector<int> { 60 }, "STEPS off: a step key plays its note alone, as before");
+    }
+    {
+        // Through the processor, with real voices: a slide moves each voice of the chord.
+        auto p = std::make_unique<NeonSynthProcessor>();
+        setParameter (*p, "chord", 1.0f);   // Diatonic, C major (SCALE Off)
+        setParameter (*p, "chordSteps", 1.0f);
+        setParameter (*p, "seqSync", 0.0f);
+        setParameter (*p, "seqOn", 1.0f);
+        StepSequencer::Step c;   c.on = true; c.note = 60; c.slide = true;
+        StepSequencer::Step am;  am.on = true; am.note = 57;
+        StepSequencer::Step off;
+        p->setSequencerStep (0, c);
+        p->setSequencerStep (1, am);
+        for (int i = 2; i < StepSequencer::numSteps; ++i)
+            p->setSequencerStep (i, off);
+        p->setRateAndBufferSizeDetails (rate, 64);
+        p->prepareToPlay (rate, 64);
+        juce::AudioBuffer<float> buffer (2, 64);
+        juce::MidiBuffer midi;
+        const auto play = [&] (int samples) { for (int done = 0; done < samples; done += 64) p->processBlock (buffer, midi); };
+        play (stepSamples / 4);
+        check (heldVoices (*p) == std::multiset<int> { 60, 64, 67 }, "processor: step 1 plays C E G");
+        play (stepSamples);
+        check (heldVoices (*p) == std::multiset<int> { 57, 60, 64 }, "processor: the slide to Am holds A C E on three voices, not six");
+    }
+    {
+        // A rising slide whose targets are the old chord's own notes: C E G to E G# B (with the
+        // scale off, E's Diatonic triad in C major is Em, so this uses Major).
+        auto p = stepChordProcessor ({ stepOn (60, true), stepOn (64) }, 64);
+        setParameter (*p, "chord", 2.0f);   // Major
+        juce::AudioBuffer<float> buffer (2, 64);
+        juce::MidiBuffer midi;
+        const auto play = [&] (int samples) { for (int done = 0; done < samples; done += 64) p->processBlock (buffer, midi); };
+        play (stepSamples / 4);
+        const auto before = voiceNotes (*p);
+        play (stepSamples);
+        const auto after = voiceNotes (*p);
+        std::multiset<std::pair<int, int>> moves;
+        for (size_t v = 0; v < before.size(); ++v)
+            if (before[v] >= 0 || after[v] >= 0)
+                moves.insert ({ before[v], after[v] });
+        check (moves == std::multiset<std::pair<int, int>> { { 60, 64 }, { 64, 68 }, { 67, 71 } },
+               "processor: a rising slide moves C to E, E to G#, G to B, each voice once");
+    }
+    {
+        // Two slides in one 4096-sample block (1/32 at 240 BPM: 1500 samples a step): C to D to G.
+        auto p = stepChordProcessor ({ stepOn (60, true), stepOn (62, true), stepOn (55) }, 4096, 2.0f, 240.0f);
+        setParameter (*p, "chord", 2.0f);   // Major
+        juce::AudioBuffer<float> buffer (2, 4096);
+        juce::MidiBuffer midi;
+        p->processBlock (buffer, midi);
+        check (heldVoices (*p) == std::multiset<int> { 55, 59, 62 },
+               "processor: two slides in one block end on G B D, three voices and no stray attack");
+    }
+    {
+        // STEPS switched on while a single note is sliding: its voice moves to the chord's first
+        // note, and the others start; nothing piles onto one voice.
+        auto p = stepChordProcessor ({ stepOn (60, true), stepOn (62) }, 64);
+        setParameter (*p, "chord", 2.0f);   // Major
+        setParameter (*p, "chordSteps", 0.0f);
+        juce::AudioBuffer<float> buffer (2, 64);
+        juce::MidiBuffer midi;
+        const auto play = [&] (int samples) { for (int done = 0; done < samples; done += 64) p->processBlock (buffer, midi); };
+        play (stepSamples / 4);
+        setParameter (*p, "chordSteps", 1.0f);
+        play (stepSamples);
+        check (heldVoices (*p) == std::multiset<int> { 62, 66, 69 }, "processor: STEPS on mid-slide: D F# A all sound");
     }
 
     std::printf (failures == 0 ? "\nALL PASSED (0 failures)\n" : "\nFAILED (%d failures)\n", failures);

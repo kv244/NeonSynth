@@ -420,6 +420,7 @@ MidiRouter::Controls NeonSynthProcessor::routerControls() const noexcept
     controls.key           = parameters.seqKey->getIndex();
     controls.scale         = (StepSequencer::Scale) parameters.seqScale->getIndex();
     controls.voiceLimit    = parameters.voiceCount->get();
+    controls.chordSteps    = parameters.chordSteps->get();
     return controls;
 }
 

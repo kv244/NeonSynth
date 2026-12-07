@@ -8,7 +8,7 @@
 #include <vector>
 
 /**
-    The factory bank (v1.11.0): 99 presets compiled into the plugin (PresetManager::numFactoryPresets), which are also the host's
+    The factory bank (v1.11.0): 100 presets compiled into the plugin (PresetManager::numFactoryPresets), which are also the host's
     program list (NeonSynthProcessor::getProgramName and friends).
 
     Each preset is written as data, in each parameter's own units (Hz, seconds, %, a choice's
@@ -757,6 +757,16 @@ namespace FactoryPresets
                 { "attack", 0.002f }, { "decay", 1.5f }, { "sustain", 0.4f }, { "release", 0.6f },
                 { "cutoff", 4000.0f }, { "lfoShape", 1.0f }, { "lfoRate", 7.0f }, { "lfoAmp", 50.0f },
                 { "width", 0.4f }, { "gain", -12.0f } } },
+
+            // v1.17.0: CHORD STEPS, the manual's "Sequenced chord progression" recipe: four steps
+            // play I vi IV V as Diatonic triads, and F slides into G voice by voice.
+            { "Sequenced Chord Progression", "Sequence", "CHORD Diatonic with STEPS lit: four steps play C, Am, F and G in C major, and F slides into G voice by voice; it starts on load, then try SCALE Dorian",
+              { { "waveform", 3.0f }, { "attack", 0.01f }, { "decay", 0.4f }, { "sustain", 0.6f }, { "release", 0.3f },
+                { "cutoff", 1800.0f }, { "filterRes", 20.0f }, { "glide", 120.0f }, { "chorusMix", 30.0f },
+                { "chord", 1.0f }, { "chordSteps", 1.0f }, { "seqKey", 0.0f }, { "seqScale", 1.0f },
+                { "seqOn", 1.0f }, { "seqRate", 0.0f }, { "seqTempo", 90.0f }, { "seqGate", 0.9f }, { "seqLength", 4.0f },
+                { "width", 0.6f }, { "gain", -6.0f } },
+              "C3:100 A2:100 F2:100/ G2:100 -C3 -C3 -C3 -C3 -C3 -C3 -C3 -C3 -C3 -C3 -C3 -C3" },
         };
         return presets;
     }

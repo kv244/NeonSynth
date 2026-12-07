@@ -27,6 +27,7 @@ void MidiRouter::prepare (int maximumBlockSize)
     const auto wanted = playMidiBaseBytes + playMidiBytesPerSample * (size_t) juce::jmax (0, maximumBlockSize);
     playMidiCapacity = juce::jmax (wanted, 2 * playMidiHighWater.load (std::memory_order_relaxed));
     playMidi.ensureSize (playMidiCapacity);
+    sequencerMidi.ensureSize (playMidiBaseBytes);   // CHORD STEPS: the sequencer's own events, a few per block
     restartInternalClock();
     numHeldKeys    = 0;
     chordKeysDown.fill (false);
@@ -34,6 +35,10 @@ void MidiRouter::prepare (int maximumBlockSize)
     chordSounding = {};
     lastChord = {};
     pressureOwner.fill (-1);
+    sequencerChords.reset();
+    stepKeyChords.reset();
+    shownBy = ShownBy::keyboard;
+    shownRoot = -1;
     chordShown.store (0, std::memory_order_relaxed);
 }
 
@@ -78,6 +83,8 @@ void MidiRouter::chordKeyDown (int root, juce::uint8 velocity, int position, con
     for (int i = 0; i < chordSounding.count; ++i)
         pressureOwner[(size_t) chordSounding.note[(size_t) i]] = root;
     publishChord (controls.chord, notes, played);
+    shownBy = ShownBy::keyboard;
+    shownRoot = root;
 }
 
 void MidiRouter::releasePressureOwnership (int key) noexcept
@@ -94,7 +101,76 @@ void MidiRouter::chordKeyUp (int key, int position) noexcept
         return;   // an older key: its chord was replaced when the newer one went down
     releaseChord (position);
     chordRoot = -1;
-    chordShown.store (0, std::memory_order_relaxed);
+    if (shownBy == ShownBy::keyboard)   // a step chord started since has the header now
+        chordShown.store (0, std::memory_order_relaxed);
+}
+
+bool MidiRouter::playStepChordEvent (StepChords& chords, int channel, bool isNoteOn, int root, juce::uint8 velocity,
+                                     int position, const Controls& controls, bool slide) noexcept
+{
+    root &= 0x7f;
+    const bool chording = controls.chordSteps && controls.chord != Chord::Type::off;
+
+    if (! isNoteOn)
+    {
+        if (chords.byRoot[(size_t) root].count == 0)
+            return false;   // a note started before CHORD STEPS: its own note-off
+        releaseStepChord (chords, channel, root, position);
+        if (&chords == &stepKeyChords && shownBy == ShownBy::stepKey && shownRoot == root)
+            chordShown.store (0, std::memory_order_relaxed);
+        return true;
+    }
+
+    if (! chording)
+        return false;
+
+    // The same root again while its chord sounds (two step keys on one pitch; the sequencer lets
+    // go of a pitch before it plays it again): the old chord ends here and the new one starts.
+    // StepKeys sends one note-off for a pitch, when its last key comes up, and that ends it.
+    if (chords.byRoot[(size_t) root].count > 0)
+        releaseStepChord (chords, channel, root, position);
+
+    const auto notes = Chord::build (controls.chord, root, controls.key, controls.scale);
+    const int played = juce::jmin (notes.count, juce::jmax (1, controls.voiceLimit));   // the top notes drop, as on the keyboard
+
+    // SLIDE: each note of the new chord moves the voice of its counterpart in the chord it slides
+    // from (the top one when that chord had fewer notes), as a single step moves its one voice.
+    const auto* from = slide && chords.lastRoot >= 0 ? &chords.byRoot[(size_t) chords.lastRoot] : nullptr;
+
+    auto& sounding = chords.byRoot[(size_t) root];
+    for (int i = 0; i < played; ++i)
+    {
+        const int note = notes.note[(size_t) i];
+        if (from != nullptr && from->count > 0)   // the voice this note moves, named just before it (see PlayingSynthesiser)
+            playMidi.addEvent (juce::MidiMessage::controllerEvent (channel, StepSequencer::slideSourceController,
+                                                                   from->note[(size_t) juce::jmin (i, from->count - 1)]), position);
+        if (chords.holders[(size_t) note] < 255)
+            ++chords.holders[(size_t) note];
+        playMidi.addEvent (juce::MidiMessage::noteOn (channel, note, velocity), position);
+        sounding.note[(size_t) sounding.count++] = note;
+    }
+    ++chords.busy;
+    chords.lastRoot = root;
+
+    publishChord (controls.chord, notes, played);
+    shownBy = &chords == &stepKeyChords ? ShownBy::stepKey : ShownBy::sequencer;
+    shownRoot = root;
+    return true;
+}
+
+void MidiRouter::releaseStepChord (StepChords& chords, int channel, int root, int position) noexcept
+{
+    auto& sounding = chords.byRoot[(size_t) root];
+    for (int i = 0; i < sounding.count; ++i)
+    {
+        const int note = sounding.note[(size_t) i];
+        auto& holders = chords.holders[(size_t) note];
+        holders = (juce::uint8) juce::jmax (0, holders - 1);
+        if (holders == 0)
+            playMidi.addEvent (juce::MidiMessage::noteOff (channel, note), position);
+    }
+    sounding = {};
+    --chords.busy;
 }
 
 // ChordShown packed in 64 bits: bytes 0-3 the notes, byte 4 their count, byte 5 how many
@@ -196,17 +272,21 @@ bool MidiRouter::pushStepKey (int note, int velocity) noexcept
     return true;
 }
 
-void MidiRouter::playStepKeys() noexcept
+void MidiRouter::playStepKeys (const Controls& controls) noexcept
 {
     // Everything the editor queued since the last block, at its first sample, in order.
     const auto scope = stepKeysFifo.read (stepKeysFifo.getNumReady());
-    const auto play = [this] (int start, int count)
+    const auto play = [this, &controls] (int start, int count)
     {
         for (int i = start; i < start + count; ++i)
         {
             const auto packed   = stepKeyEvents[(size_t) i];
             const int  note     = packed & 0x7f;
             const int  velocity = (packed >> enteredVelocityShift) & 0x7f;
+            // CHORD STEPS: a step key plays its step's chord (each key its own, as pads do).
+            if ((controls.chordSteps || stepKeyChords.busy > 0)
+                && playStepChordEvent (stepKeyChords, stepKeyChannel, velocity > 0, note, (juce::uint8) velocity, 0, controls, false))
+                continue;
             playMidi.addEvent (velocity > 0 ? juce::MidiMessage::noteOn (stepKeyChannel, note, (juce::uint8) velocity)
                                             : juce::MidiMessage::noteOff (stepKeyChannel, note), 0);
         }
@@ -229,7 +309,7 @@ const juce::MidiBuffer& MidiRouter::buildPlayMidi (const juce::MidiBuffer& input
 
     // 0. Step keys from the editor: they play in every mode, and HOLD and ENTER never see them.
     //    With none queued (always, unless the window has the keyboard) nothing is added.
-    playStepKeys();
+    playStepKeys (controls);
 
     // HOLD: like a sustain pedal for the keyboard. While it is on, keyboard
     // note-offs are kept back (below); switching it off sends them all, at the block's first
@@ -402,7 +482,22 @@ const juce::MidiBuffer& MidiRouter::buildPlayMidi (const juce::MidiBuffer& input
         settings.transpose = numHeldKeys > 0 ? heldKeys[(size_t) (numHeldKeys - 1)] - transposeReferenceNote : 0;
     }
 
-    sequencer.process (playMidi, numSamples, transport, settings);
+    // CHORD STEPS: the sequencer plays into a buffer of its own and each of its notes becomes a
+    // chord on the way to the synth. Off with nothing sounding (the default), it plays straight
+    // into playMidi, as before.
+    if ((controls.chordSteps && controls.chord != Chord::Type::off) || sequencerChords.busy > 0)
+        playSequencerChords (numSamples, transport, settings, controls);
+    else
+        sequencer.process (playMidi, numSamples, transport, settings);
+
+    // A sequencer chord stays on the header until the next one, so the name does not blink with
+    // the gate, and goes when the sequencer stops or CHORD STEPS no longer applies.
+    if (shownBy == ShownBy::sequencer && shownRoot >= 0
+        && (! sequencerOn || ! controls.chordSteps || controls.chord == Chord::Type::off))
+    {
+        chordShown.store (0, std::memory_order_relaxed);
+        shownRoot = -1;
+    }
 
     // Record how much this block needed, for the next prepare() to reserve (no allocation here).
     size_t used = 0;
@@ -412,4 +507,31 @@ const juce::MidiBuffer& MidiRouter::buildPlayMidi (const juce::MidiBuffer& input
         playMidiHighWater.store (used, std::memory_order_relaxed);
 
     return playMidi;
+}
+
+void MidiRouter::playSequencerChords (int numSamples, const StepSequencer::Transport& transport,
+                                      const StepSequencer::Settings& settings, const Controls& controls) noexcept
+{
+    sequencerMidi.clear();
+    sequencer.process (sequencerMidi, numSamples, transport, settings);
+
+    // A slide arrives as CC 68 = 127, the new note-on, the old note-off, CC 68 = 0, on one sample
+    // (see PlayingSynthesiser): the note-on between the marks slides from the last chord.
+    bool slide = false;
+    for (const auto event : sequencerMidi)
+    {
+        const auto* data = event.data;
+        const int status = event.numBytes == 3 ? (data[0] & 0xf0) : 0;
+        if (status == 0xb0 && data[1] == StepSequencer::slideController)
+            slide = data[2] >= 64;
+
+        const bool isNoteOn  = status == 0x90 && data[2] > 0;
+        const bool isNoteOff = status == 0x80 || (status == 0x90 && data[2] == 0);
+        if ((isNoteOn || isNoteOff)
+            && playStepChordEvent (sequencerChords, (data[0] & 0x0f) + 1, isNoteOn, data[1], data[2],
+                                   event.samplePosition, controls, slide))
+            continue;
+
+        playMidi.addEvent (data, event.numBytes, event.samplePosition);
+    }
 }

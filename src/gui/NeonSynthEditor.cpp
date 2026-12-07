@@ -411,6 +411,7 @@ NeonSynthEditor::NeonSynthEditor (NeonSynthProcessor& p)
     // The pattern row (LENGTH, KEY, SCALE, TOOLS, ENTER, UNDO), one component; see PatternRow.h.
     content.addAndMakeVisible (patternRow);
     content.addAndMakeVisible (chordBox);       // v1.16.2: CHORD, right of the pattern row
+    content.addAndMakeVisible (chordStepsButton);   // v1.17.0: STEPS, right of CHORD
     content.addAndMakeVisible (chordReadout);
 
     content.addAndMakeVisible (stepGrid);
@@ -776,7 +777,8 @@ void NeonSynthEditor::layout()
     // The pattern row, then the grid, 30 px shorter than before.
     patternRow.setBounds (150, 690, 604, 24);   // LENGTH 150, KEY 262, SCALE 326, TOOLS 502, ENTER 594, UNDO 682
     stepGrid.setBounds (32, 722, 1216, 112);
-    chordBox.setBounds (1092, 690, 156, 24);
+    chordBox.setBounds (1092, 690, 100, 24);
+    chordStepsButton.setBounds (1196, 690, 52, 24);
     chordReadout.setBounds (828, 58, 420, 13);   // under the lights, above the header's rule
 
     if (auto& page = pages[(size_t) shownPage]; page != nullptr)

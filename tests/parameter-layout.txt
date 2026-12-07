@@ -100,3 +100,4 @@
 99 grFreeze v1 "Grain Freeze" bool default off
 100 grScanSync v1 "Grain Scan Sync" bool default off
 101 lfoFeedback v1 "LFO Feedback" float -100 to 100 step 0.1 skew 1 default 0
+102 chordSteps v1 "Chord Steps" bool default off

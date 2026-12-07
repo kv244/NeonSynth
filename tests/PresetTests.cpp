@@ -584,7 +584,7 @@ namespace
         check (notYet && host.programChanges == 1 && host.stateChanges >= 1,
                "the host hears of it afterwards, on the message thread (program and state changed)");
         p.setCurrentProgram (-1);
-        p.setCurrentProgram (99);
+        p.setCurrentProgram (PresetManager::numFactoryPresets);
         check (p.getCurrentProgram() == 9, "an out-of-range program number is ignored");
 
         // The session remembers the program, so a restored project reports the same one.

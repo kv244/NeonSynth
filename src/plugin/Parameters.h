@@ -141,6 +141,7 @@ struct Parameters
     juce::AudioParameterBool*   grFreeze       = nullptr;  // holds the scan head; POSITION still scrubs
     juce::AudioParameterBool*   grScanSync     = nullptr;  // SCAN's size picks a division, its sign the direction
     juce::AudioParameterFloat*  lfoFeedback    = nullptr;  // %, -100..100: LFO -> FEEDBACK, all three routes
+    juce::AudioParameterBool*   chordSteps     = nullptr;  // v1.17.0: CHORD also on the sequencer's steps and the step keys
 
 private:
     /** The parameter with this ID as its own type; stops the program if there is none (see the .cpp). */

@@ -22,6 +22,20 @@ ChordReadout::ChordReadout (NeonSynthProcessor& p, const VoiceLeds& lights)
     keyParameter    = dynamic_cast<juce::AudioParameterChoice*> (apvts.getParameter ("seqKey"));
     scaleParameter  = dynamic_cast<juce::AudioParameterChoice*> (apvts.getParameter ("seqScale"));
     voiceCountValue = apvts.getRawParameterValue ("voiceCount");
+    chordParameter   = dynamic_cast<juce::AudioParameterChoice*> (apvts.getParameter ("chord"));
+    modeParameter    = dynamic_cast<juce::AudioParameterChoice*> (apvts.getParameter ("seqMode"));
+    chordStepsValue  = apvts.getRawParameterValue ("chordSteps");
+    sequencerOnValue = apvts.getRawParameterValue ("seqOn");
+}
+
+juce::String ChordReadout::hintText() const
+{
+    if (chordParameter == nullptr || modeParameter == nullptr || chordStepsValue == nullptr || sequencerOnValue == nullptr
+        || chordParameter->getIndex() == 0 || chordStepsValue->load() > 0.5f || sequencerOnValue->load() < 0.5f)
+        return {};
+    if (modeParameter->getIndex() == 0)   // Layer: the keys play chords, the pattern single notes
+        return "CHORD: keys only. Light STEPS for chords on the pattern";
+    return "CHORD: " + modeParameter->getCurrentChoiceName() + " takes the keys. Light STEPS for chords on the pattern";
 }
 
 juce::String ChordReadout::chordName (const MidiRouter::ChordShown& chord) const
@@ -64,8 +78,11 @@ void ChordReadout::refresh (const juce::String& learnStatus)
         }
     }
 
-    if (newName != name || newNotes != notes || newDropped != dropped || learnStatus != status)
+    const auto newHint = newName.isEmpty() ? hintText() : juce::String();
+
+    if (newName != name || newNotes != notes || newDropped != dropped || learnStatus != status || newHint != hint)
     {
+        hint = newHint;
         name = newName;
         notes = newNotes;
         dropped = newDropped;
@@ -89,7 +106,11 @@ void ChordReadout::paint (juce::Graphics& g)
         return;
     }
     if (name.isEmpty())
+    {
+        if (hint.isNotEmpty())
+            neon::crt::drawGlowText (g, hint, area, neon::crt::phosphor.withAlpha (0.55f), regular, juce::Justification::centredLeft, 0.15f);
         return;
+    }
 
     const auto bold = neon::font (12.0f, true);
     neon::crt::drawGlowText (g, name, area, litPhosphor, bold, juce::Justification::centredLeft, 0.25f);
