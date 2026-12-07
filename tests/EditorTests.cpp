@@ -34,7 +34,11 @@
         the green LFO band under CUTOFF appears only while LFO CUTOFF is not 0; GAIN is a
         vertical fader beside the meter that a double-click returns to 0 dB;
       - every view paints at 75%, 100% and 150% for every source, with and without
-        the help page, while notes play.
+        the help page, while notes play;
+      - v1.16.2: MODULATION's TOUCH tab (aftertouch) in the LFO's places, kept with the session;
+        CHORD's menu and the chord under the lights (dropped notes, Diatonic's key); MIDI learn:
+        a right-click on a control opens the learn menu and moves nothing, the step grid and the
+        help page keep their clicks, LEARN / Esc / a CC / the MiniLab map / FORGET.
 
     Controls are found by component ID only (a parameter's control carries the
     parameter's ID), so the tests don't depend on the layout and carry over to a
@@ -51,11 +55,13 @@
     On Linux it needs an X display (in CI: xvfb-run).
 */
 #include "EditorTestHelpers.h"
+#include "DesktopWindowSupport.h"   // v1.16.2: the MIDI learn menu opens a real window
 
 using namespace editortest;
 
 int main()
 {
+    desktoptest::ignoreXErrorsLikeAJuceApplication();
     EditorFixture fixture;
     if (! fixture.open())
         return 1;
@@ -137,11 +143,14 @@ int main()
 
         // Both envelope tabs and both source tabs: the filter envelope's knobs sit where the amp
         // envelope's do, and RING's where the source's knobs do.
-        for (int tab = 0; tab < 4; ++tab)
+        // v1.16.2: and both MODULATION tabs: TOUCH's controls sit where the LFO's do.
+        for (int tab = 0; tab < 8; ++tab)
         {
             showEnvTab (ed, tab % 2);
-            showSourceTab (ed, tab / 2);
-            const auto where = juce::String (sourceNames[source]) + (tab % 2 == 0 ? ", AMP tab" : ", FILTER tab") + (tab / 2 == 0 ? "" : ", RING tab");
+            showSourceTab (ed, (tab / 2) % 2);
+            showModTab (ed, tab / 4);
+            const auto where = juce::String (sourceNames[source]) + (tab % 2 == 0 ? ", AMP tab" : ", FILTER tab") + ((tab / 2) % 2 == 0 ? "" : ", RING tab")
+                             + (tab / 4 == 0 ? "" : ", TOUCH tab");
 
             // Overlaps among the shown, named controls (the help page covers everything on purpose).
             juce::Array<juce::Component*> shown;
@@ -173,6 +182,7 @@ int main()
         }
         showEnvTab (ed, 0);
         showSourceTab (ed, 0);
+        showModTab (ed, 0);
     }
 
     //==========================================================================
@@ -269,6 +279,7 @@ int main()
             showEnvTab (ed, envTabOf (ranged->getParameterID()));
             showSourceTab (ed, isRingControl (ranged->getParameterID()) ? 1 : 0);   // v1.13.0
             showPage (ed, pageOf (ranged->getParameterID()));                      // v1.14.0
+            showModTab (ed, modTabOf (ranged->getParameterID()));                  // v1.16.2
             set (processor, "echoSync", ranged->getParameterID() == "echoTime" ? 0.0f : 1.0f);   // v1.15.0: TIME shows with SYNC off
             pump();
             if (auto* views = dynamic_cast<juce::Button*> (find (ed, ranged->getParameterID() == "harmonics" ? "harmonicsButton" : "scopeButton")))
@@ -290,6 +301,7 @@ int main()
         showEnvTab (ed, 0);
         showSourceTab (ed, 0);
         showPage (ed, 0);
+        showModTab (ed, 0);
         set (processor, "echoSync", 1.0f);
     }
 
@@ -347,7 +359,7 @@ int main()
     //==========================================================================
     std::printf ("\nCombo boxes and buttons write their parameter and follow it\n");
     set (processor, "source", 0.0f);
-    for (const auto* id : { "waveform", "source", "smpLoop", "seqRate", "seqMode", "lfoShape", "lfoDivision", "characterType" })
+    for (const auto* id : { "waveform", "source", "smpLoop", "seqRate", "seqMode", "lfoShape", "lfoDivision", "characterType", "chord" })
     {
         auto* combo = dynamic_cast<juce::ComboBox*> (find (ed, id));
         if (combo == nullptr) { check (false, juce::String (id) + " is a combo box"); continue; }
@@ -432,7 +444,14 @@ int main()
         };
         const auto outWrong = inside (outputControls, std::size (outputControls), outputPanel);
         check (outWrong.isEmpty(), "GAIN, WIDTH, CHARACTER, its MIX and the meter lie inside OUTPUT" + (outWrong.isEmpty() ? juce::String() : " (not: " + outWrong.joinIntoString (", ") + ")"));
-        const auto modWrong = inside (modControls, std::size (modControls), modPanel);
+        // v1.16.2: the LFO / TOUCH tabs sit in the title row, 7 below the panel's top, as the envelope's tabs do.
+        constexpr const char* modTitleRow[] = { "lfoTabButton", "touchTabButton" };
+        const auto tabsWrong = inside (modTitleRow, std::size (modTitleRow), modPanel.withTrimmedTop (-1));
+        check (tabsWrong.isEmpty(), "the LFO / TOUCH tabs lie inside MODULATION's title row" + (tabsWrong.isEmpty() ? juce::String() : " (not: " + tabsWrong.joinIntoString (", ") + ")"));
+        juce::StringArray modWrong;
+        for (const auto& id : inside (modControls, std::size (modControls), modPanel))
+            if (! id.endsWith ("TabButton"))
+                modWrong.add (id);
         check (modWrong.isEmpty(), "every MODULATION control lies inside its panel" + (modWrong.isEmpty() ? juce::String() : " (not: " + modWrong.joinIntoString (", ") + ")"));
         // v1.13.0: the approved layout shortens the meter and the fader (y 240..340) to make room for CHARACTER and MIX.
         if (auto* meter = find (ed, "meter"))
@@ -466,16 +485,21 @@ int main()
             check (rate != nullptr && division != nullptr && showing (*rate, ed) == ! sync && showing (*division, ed) == sync,
                    where + (sync ? ": the note length is shown instead of the rate" : ": the rate in Hz is shown, not the note length"));
 
-            juce::StringArray overlaps;
-            for (size_t i = 0; i < std::size (modControls); ++i)
-                for (size_t j = i + 1; j < std::size (modControls); ++j)
-                {
-                    auto* a = find (ed, modControls[i]);
-                    auto* b = find (ed, modControls[j]);
-                    if (a != nullptr && b != nullptr && showing (*a, ed) && showing (*b, ed) && boundsIn (ed, *a).intersects (boundsIn (ed, *b)))
-                        overlaps.add (juce::String (modControls[i]) + "/" + modControls[j]);
-                }
-            check (overlaps.isEmpty(), where + ": no two MODULATION controls overlap" + (overlaps.isEmpty() ? juce::String() : " (" + overlaps.joinIntoString (", ") + ")"));
+            for (int modTab = 1; modTab >= 0; --modTab)   // v1.16.2: on TOUCH too (SYNC must not bring the rate back there)
+            {
+                showModTab (ed, modTab);
+                juce::StringArray overlaps;
+                for (size_t i = 0; i < std::size (modControls); ++i)
+                    for (size_t j = i + 1; j < std::size (modControls); ++j)
+                    {
+                        auto* a = find (ed, modControls[i]);
+                        auto* b = find (ed, modControls[j]);
+                        if (a != nullptr && b != nullptr && showing (*a, ed) && showing (*b, ed) && boundsIn (ed, *a).intersects (boundsIn (ed, *b)))
+                            overlaps.add (juce::String (modControls[i]) + "/" + modControls[j]);
+                    }
+                check (overlaps.isEmpty(), where + (modTab == 1 ? ", TOUCH tab" : ", LFO tab") + ": no two MODULATION controls overlap"
+                                               + (overlaps.isEmpty() ? juce::String() : " (" + overlaps.joinIntoString (", ") + ")"));
+            }
 
             if (sync)
             {
@@ -517,6 +541,170 @@ int main()
         for (const auto* id : { "lfoPitch", "lfoAmp", "lfoShape" })
             set (processor, id, parameter (processor, id)->convertFrom0to1 (parameter (processor, id)->getDefaultValue()));
     }
+
+    //==========================================================================
+    std::printf ("\nMODULATION's TOUCH tab (v1.16.2): aftertouch, kept with the session\n");
+    {
+        showModTab (ed, 1);
+        check ((int) processor.getAPVTS().state.getProperty ("modTab", -1) == 1, "TOUCH is kept in the session (modTab 1)");
+        for (const bool sync : { true, false })   // SYNC must not bring the rate or the note length back over PRESSURE
+        {
+            set (processor, "lfoSync", sync ? 1.0f : 0.0f);
+            auto* rate = find (ed, "lfoRate");
+            auto* division = find (ed, "lfoDivision");
+            check (rate != nullptr && division != nullptr && ! showing (*rate, ed) && ! showing (*division, ed),
+                   juce::String ("TOUCH tab, SYNC ") + (sync ? "on" : "off") + ": neither the rate nor the note length shows");
+        }
+        juce::AudioBuffer<float> buffer (2, 512);
+        juce::MidiBuffer midi;
+        midi.addEvent (juce::MidiMessage::channelPressureChange (1, 127), 0);
+        processor.processBlock (buffer, midi);
+        pump (100);
+        check (labelShows (ed, "100%"), "full channel pressure reads 100% beside the PRESSURE bar");
+        set (processor, "atCutoff", 1.5f);
+        set (processor, "atVibrato", 25.0f);
+        pump (100);
+        check (labelShows (ed, "+1.50 oct") && labelShows (ed, "25 ct"), "AT CUTOFF reads +1.50 oct, AT VIBRATO 25 ct");
+        if (auto* knob = dynamic_cast<juce::Slider*> (find (ed, "atCutoff")))
+            check (knob->isDoubleClickReturnEnabled() && knob->getDoubleClickReturnValue() == 0.0, "a double-click returns AT CUTOFF to 0");
+        midi.clear();
+        midi.addEvent (juce::MidiMessage::channelPressureChange (1, 0), 0);
+        processor.processBlock (buffer, midi);
+        set (processor, "atCutoff", 0.0f);
+        set (processor, "atVibrato", 0.0f);
+        showModTab (ed, 0);
+        check ((int) processor.getAPVTS().state.getProperty ("modTab", -1) == 0, "LFO is kept in the session (modTab 0)");
+    }
+
+    //==========================================================================
+    std::printf ("\nCHORD (v1.16.2): the menu, and the chord under the voice lights\n");
+    if (auto* readout = findType<ChordReadout> (ed); readout != nullptr)
+    {
+        const auto chordAfter = [&] (int note, const juce::String& expected)
+        {
+            playNote (processor, note, true);
+            for (int tries = 0; tries < 50 && readout->getText() != expected; ++tries)
+                pump (20);   // the readout follows on the editor's timer
+            check (readout->getText() == expected, "shows \"" + expected + "\" (" + readout->getText() + ")");
+            playNote (processor, note, false);
+        };
+        set (processor, "chord", 2.0f);   // Major
+        chordAfter (60, "C: C4 E4 G4");
+        set (processor, "chord", 9.0f);   // Maj7, with two voices
+        set (processor, "voiceCount", 2.0f);
+        chordAfter (60, "Cmaj7: C4 E4 (G4 B4 dropped: VOICES 2)");
+        set (processor, "voiceCount", 16.0f);
+        set (processor, "chord", 1.0f);   // Diatonic in C Major: D gives D minor
+        set (processor, "seqScale", 1.0f);
+        chordAfter (62, "Dm (Diatonic, C Major): D4 F4 A4");
+        set (processor, "seqScale", 0.0f);
+        set (processor, "chord", 0.0f);
+        bool cleared = false;
+        for (int tries = 0; tries < 100 && ! cleared; ++tries)
+        {
+            juce::AudioBuffer<float> silence (2, 512);
+            juce::MidiBuffer none;
+            processor.processBlock (silence, none);   // the voices' releases run on, so the lights can fade
+            pump (20);
+            cleared = readout->getText().isEmpty();
+        }
+        check (cleared, "with the keys let go the line clears once the lights have faded");
+    }
+    else check (false, "the chord readout found");
+
+    //==========================================================================
+    std::printf ("\nMIDI learn (v1.16.2): the right-click menu, the arm, the tags\n");
+    if (auto* overlay = findType<MidiLearnOverlay> (ed); overlay != nullptr)
+    {
+        auto& learn = processor.getMidiLearn();
+        auto* drive = find (ed, "filterDrive");
+        auto* cutoff = find (ed, "cutoff");
+        auto* grid = find (ed, "stepGrid");
+        auto& content = *overlay->getParentComponent();   // the design grid (the offscreen editor itself is not visible)
+        const auto under = [&ed, &content] (juce::Component& c, juce::ModifierKeys mods)
+        {
+            juce::ModifierKeys::currentModifiers = mods;   // as the peer sets them before hit-testing a press
+            auto* hit = content.getComponentAt (content.getLocalPoint (&ed, boundsIn (ed, c).getCentre()));
+            juce::ModifierKeys::currentModifiers = {};
+            return hit;
+        };
+        const juce::ModifierKeys right (juce::ModifierKeys::rightButtonModifier);
+        if (drive != nullptr && cutoff != nullptr && grid != nullptr)
+        {
+            check (under (*drive, right) == overlay && under (*cutoff, right) == overlay,
+                   "a right-click on DRIVE or on the CUTOFF bar goes to the learn menu, not the control");
+            check (under (*drive, juce::ModifierKeys (juce::ModifierKeys::leftButtonModifier)) == drive,
+                   "a left click on DRIVE still reaches the knob");
+            check (under (*grid, right) != overlay, "a right-click on the step grid still reaches it (its right-drag edits velocity)");
+
+            const float before = valueOf (processor, "filterDrive"), cutoffBefore = valueOf (processor, "cutoff");
+            const auto centre = (boundsIn (ed, *drive).getCentre() - overlay->getPosition()).toFloat();
+            auto& desktop = juce::Desktop::getInstance();
+            const int windowsBefore = desktop.getNumComponents();
+            drive->grabKeyboardFocus();   // an open menu closes itself while no window of the program has the focus
+            mouse.down (*overlay, centre, right);
+            const bool opened = desktop.getNumComponents() > windowsBefore;
+            mouse.up (*overlay, centre, false);
+            pump();
+            juce::PopupMenu::dismissAllActiveMenus();
+            pump();
+            check (opened, "the right-click opened a menu");
+            check (valueOf (processor, "filterDrive") == before && valueOf (processor, "cutoff") == cutoffBefore,
+                   "and moved nothing");
+
+            const int index = indexOf (processor, "filterDrive");
+            juce::StringArray items;
+            const auto menu = overlay->menuFor (index);
+            for (juce::PopupMenu::MenuItemIterator it (menu); it.next();)
+                items.add (it.getItem().isSeparator ? juce::String ("--") : it.getItem().text + (it.getItem().isEnabled ? "" : " (off)"));
+            check (items.joinIntoString ("|") == "FILTER DRIVE: no controller (off)|LEARN|FORGET (off)|--|Load MiniLab 3 map|Forget all (0) (off)",
+                   "the menu: the name and its CC, LEARN, FORGET, the MiniLab map, Forget all (" + items.joinIntoString ("|") + ")");
+
+            overlay->perform (MidiLearnOverlay::learnItem, index);
+            pump (100);   // the header follows on the editor's timer
+            auto* readout = findType<ChordReadout> (ed);
+            check (learn.getArmed() == index && readout != nullptr
+                       && readout->getText() == "LEARN FILTER DRIVE: move a knob or fader on your controller (Esc cancels)",
+                   "LEARN arms DRIVE, and the header says so");
+            check (ed.keyPressed (juce::KeyPress (juce::KeyPress::escapeKey)) && learn.getArmed() < 0, "Esc cancels the arm");
+
+            overlay->perform (MidiLearnOverlay::learnItem, index);
+            juce::AudioBuffer<float> buffer (2, 512);
+            juce::MidiBuffer midi;
+            midi.addEvent (juce::MidiMessage::controllerEvent (1, 18, 64), 0);
+            processor.processBlock (buffer, midi);
+            pump (100);
+            check (learn.getController (index) == 18 && learn.getArmed() < 0 && readout != nullptr && readout->getText().isEmpty(),
+                   "the first CC (18) is learnt, and the header line clears");
+            const auto learntMenu = overlay->menuFor (index);
+            juce::PopupMenu::MenuItemIterator first (learntMenu);
+            check (first.next() && first.getItem().text == "FILTER DRIVE: CC 18", "the menu's first line names CC 18");
+            check (MidiLearnOverlay::tagArea (*drive, boundsIn (ed, *drive), 18) == juce::Rectangle<int> (893, 507, 15, 9),
+                   "DRIVE's tag sits in the mouth of its ring (893, 507, 15 x 9)");
+            check (MidiLearnOverlay::tagArea (*cutoff, boundsIn (ed, *cutoff), 100) == juce::Rectangle<int> (917, 412, 19, 9),
+                   "a bar's tag sits in its top-right corner, 19 wide for CC 100 and up");
+
+            overlay->perform (MidiLearnOverlay::miniLabItem, index);
+            check (learn.getController (indexOf (processor, "cutoff")) == 74 && learn.getController (index) == 77,
+                   "Load MiniLab 3 map: CUTOFF on CC 74, DRIVE on CC 77");
+            overlay->perform (MidiLearnOverlay::forgetItem, index);
+            check (learn.getController (index) < 0, "FORGET removes DRIVE's CC");
+            overlay->perform (MidiLearnOverlay::forgetAllItem, index);
+            check (learn.getController (indexOf (processor, "cutoff")) < 0, "Forget all removes every CC");
+
+            // The help page sits above the overlay: any click there, right-clicks included, closes it.
+            if (auto* help = dynamic_cast<juce::Button*> (find (ed, "helpButton")))
+            {
+                help->triggerClick();
+                pump();
+                check (under (*drive, right) == find (ed, "helpOverlay"), "with the help page open a right-click reaches the help page");
+                help->triggerClick();
+                pump();
+            }
+        }
+        else check (false, "DRIVE, CUTOFF and the step grid found");
+    }
+    else check (false, "the MIDI learn overlay found");
 
     return finish();
 }

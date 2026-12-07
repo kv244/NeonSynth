@@ -8,7 +8,7 @@
 #include <vector>
 
 /**
-    The factory bank (v1.11.0): 51 presets compiled into the plugin (PresetManager::numFactoryPresets), which are also the host's
+    The factory bank (v1.11.0): 54 presets compiled into the plugin (PresetManager::numFactoryPresets), which are also the host's
     program list (NeonSynthProcessor::getProgramName and friends).
 
     Each preset is written as data, in each parameter's own units (Hz, seconds, %, a choice's
@@ -250,7 +250,8 @@ namespace FactoryPresets
                 { "cutoff", 600.0f }, { "filterRes", 15.0f }, { "filterEnvAmt", 2.2f }, { "filterAttack", 1.8f },
                 { "filterDecay", 2.5f }, { "filterSustain", 0.6f }, { "filterRelease", 2.5f }, { "filterVel", 0.6f },
                 { "lfoRate", 5.0f }, { "lfoPitch", 0.12f }, { "width", 0.8f }, { "gain", -12.0f },
-                { "chorusRate", 0.4f }, { "chorusDepth", 50.0f }, { "chorusMix", 45.0f } } },   // an ensemble chorus
+                { "chorusRate", 0.4f }, { "chorusDepth", 50.0f }, { "chorusMix", 45.0f },   // an ensemble chorus
+                { "atCutoff", 1.5f }, { "atVibrato", 25.0f } } },   // v1.16.2: press a held chord to open it and add vibrato
 
             // ── v1.13.0: the ring modulator, FM, CHARACTER and drawn CHOP depths ─────
             { "Ring Clang", "Percussion", "Ring modulation at RATIO 1.41 on a short noisy square: struck metal, a different clang on every note",
@@ -397,6 +398,28 @@ namespace FactoryPresets
                 { "seqOn", 1.0f }, { "seqRate", 1.0f }, { "seqGate", 0.45f } },
               "C2:127 C2:40 C3:60 C2:40 D#2:127 D#2:40 G2:60 A#2:90 "
               "C2:127 C2:40 C3:60 C2:40 F2:127 F2:40 G2:60 D#2:90" },
+            // v1.16.2 "Hands": aftertouch and CHORD. Names may change after Julian's listening pass.
+            { "Pressure Swell", "Pad", "Quiet until you press: aftertouch swells each note up, opens the filter two octaves and adds vibrato, as on a CS-80 (AT AMP 75%); for a keyboard with aftertouch",
+              { { "waveform", 3.0f }, { "attack", 0.08f }, { "decay", 0.5f }, { "sustain", 1.0f }, { "release", 1.2f },
+                { "filterEnabled", 1.0f }, { "cutoff", 500.0f }, { "filterRes", 20.0f },
+                { "atAmp", 75.0f }, { "atCutoff", 2.0f }, { "atVibrato", 35.0f },
+                { "chorusRate", 0.5f }, { "chorusDepth", 45.0f }, { "chorusMix", 35.0f },
+                { "width", 0.7f }, { "gain", -10.0f } } },
+
+            { "Minor Seventh Stabs", "Keys", "One key plays a minor seventh chord (CHORD Min7): short square stabs with an echo, for house and dub chords from single fingers",
+              { { "waveform", 1.0f }, { "chord", 10.0f },
+                { "attack", 0.002f }, { "decay", 0.25f }, { "sustain", 0.0f }, { "release", 0.15f },
+                { "filterEnabled", 1.0f }, { "cutoff", 1400.0f }, { "filterRes", 25.0f }, { "filterEnvAmt", 1.5f },
+                { "filterDecay", 0.2f }, { "filterSustain", 0.0f },
+                { "echoSync", 1.0f }, { "echoDivision", 4.0f }, { "echoFeedback", 35.0f }, { "echoMix", 25.0f },
+                { "width", 0.5f }, { "gain", -14.0f } } },
+
+            { "Dorian Organ Chords", "Keys", "CHORD Diatonic in D Dorian: every white key plays its own triad of the mode (D gives Dm, G gives G, C gives C); hear how one scale's chords change colour",
+              { { "waveform", 2.0f }, { "chord", 1.0f }, { "seqKey", 2.0f }, { "seqScale", 2.0f },
+                { "attack", 0.01f }, { "decay", 0.3f }, { "sustain", 0.9f }, { "release", 0.2f },
+                { "lfoRate", 6.0f }, { "lfoAmp", 15.0f },
+                { "chorusRate", 1.2f }, { "chorusDepth", 60.0f }, { "chorusMix", 40.0f },
+                { "width", 0.6f }, { "gain", -8.0f } } },
         };
         return presets;
     }

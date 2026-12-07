@@ -193,11 +193,10 @@ void HelpOverlay::buildColumns()
 
     addSection (0, { "MOVEMENT (MODULATION panel)", {
         "LFO: a slow wave (Sine, Triangle, Square, Saw, or Random: a new level each cycle). RATE sets its speed in Hz; with SYNC it is a note length that follows the tempo.",
-        "PITCH, CUTOFF and AMP set how far it moves the pitch (semitones), the filter (octaves; the green band under CUTOFF) and the level (tremolo). At 0 it does nothing.",
+        "PITCH, CUTOFF and AMP set how far it moves the pitch (semitones), the filter (octaves) and the level (tremolo). At 0 it does nothing.",
         "Pitch bend and mod wheel work from any MIDI keyboard or controller. BEND: the range in semitones each way. VIBRATO: the wheel's vibrato depth at the top, in cents.",
-        "GLIDE: how long a note takes to slide from the last one. LEGATO (at MONO): a key played over a held one glides there without a new attack.",
-        "HOLD (in the header) keeps your keys sounding after you let go, until you switch it off.",
-        "VEL beside AMP, INDEX, DRIVE, AMOUNT, FEEDBACK: harder notes move each further." } }, neon::green);
+        "GLIDE: how long a note slides from the last one. LEGATO (at MONO): a key over a held one glides, with no new attack. HOLD (header) keeps keys sounding after you let go.",
+        "VEL (AMP, INDEX, DRIVE, AMOUNT, FEEDBACK): harder notes move each further. TOUCH: AT CUTOFF, AMP, VIBRATO." } }, neon::green);
 
     // Right column: the synth and getting sound out.
     addSection (1, { "SOUND", {
@@ -228,7 +227,8 @@ void HelpOverlay::buildColumns()
 
     addSection (1, { "PLAYING NOTES", {
         "MIDI keyboard in the Standalone: tick it under MIDI inputs in Options > Audio/MIDI Settings. No keyboard? Keys Q-I and A-K play steps 1-16 while held, RUN plays the pattern, or use VMPK with loopMIDI.",
-        "No sound? Check the output device and its channels there. Laptop speakers barely play below 200 Hz: play higher, or use headphones." } }, neon::cyan);
+        "CHORD: one key plays a chord. Right-click a control to LEARN a MIDI knob.",
+        "No sound? Check the output device there; laptop speakers barely play below 200 Hz." } }, neon::cyan);
 
     addSection (1, { "PRESETS AND SAVING", {
         "The preset bar: < and > step through the presets; click the name for the menu; SAVE keeps your sound in Documents/NeonSynth/Presets.",

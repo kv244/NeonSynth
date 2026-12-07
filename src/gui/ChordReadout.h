@@ -1,0 +1,46 @@
+// NeonSynth - Copyright (C) 2026 Razvan Julian Petrescu
+// SPDX-License-Identifier: AGPL-3.0-only
+// Licensed under the GNU Affero General Public License v3; see LICENSE.
+
+#pragma once
+#include <JuceHeader.h>
+#include "plugin/NeonSynthProcessor.h"
+#include "gui/VoiceLights.h"
+
+/**
+    The header's line under the voice lights (v1.16.2, layout-spec.md sections 2 and 3): the
+    chord CHORD plays ("Cmaj7: C3 E3 G3 B3", the notes VOICES dropped in amber), or, while a
+    control waits for a MIDI controller, MIDI learn's status in its place.
+
+    The chord comes from the processor's lock-free snapshot (MidiRouter::ChordShown). When the
+    keys are let go it stays as long as the voice lights still glow, so the name fades out with
+    the notes rather than blinking off. It takes no clicks: the lights' tooltip and clicks are
+    above it. Message thread only.
+*/
+class ChordReadout : public juce::Component
+{
+public:
+    ChordReadout (NeonSynthProcessor& processor, const VoiceLeds& lights);
+
+    /** The 30 Hz tick. `learnStatus` (MidiLearnOverlay::tick) replaces the chord while not empty. */
+    void refresh (const juce::String& learnStatus);
+
+    void paint (juce::Graphics& g) override;
+
+    /** What the line shows now, as plain text (for the tests). */
+    juce::String getText() const   { return status.isNotEmpty() ? status : name + notes + dropped; }
+
+private:
+    juce::String chordName (const MidiRouter::ChordShown& chord) const;
+
+    NeonSynthProcessor& synthProcessor;
+    const VoiceLeds& voiceLights;
+    juce::AudioParameterChoice* keyParameter = nullptr;
+    juce::AudioParameterChoice* scaleParameter = nullptr;
+    std::atomic<float>* voiceCountValue = nullptr;
+
+    juce::String name, notes, dropped;   // "Cmaj7:", " C3 E3 G3", " (B3 dropped: VOICES 3)"
+    juce::String status;                 // MIDI learn's, while armed
+
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (ChordReadout)
+};

@@ -233,7 +233,24 @@ namespace editortest
     const juce::Rectangle<int> modPanel    (964, 360, 300, 270);
     constexpr const char* outputControls[] = { "gain", "width", "meter", "characterType", "characterMix" };   // CHARACTER, v1.13.0
     constexpr const char* modControls[] = { "lfoShape", "lfoSync", "lfoRate", "lfoDivision", "lfoPitch", "lfoCutoff", "lfoAmp",
-                                            "bendRange", "vibrato", "lfoView", "bendBar", "wheelBar" };
+                                            "bendRange", "vibrato", "lfoView", "bendBar", "wheelBar",
+                                            // v1.16.2: the LFO / TOUCH tabs and the TOUCH tab's aftertouch controls
+                                            "lfoTabButton", "touchTabButton", "pressureBar", "atView", "atCutoff", "atAmp", "atVibrato" };
+
+    /** Clicks LFO (0) or TOUCH (1) in the MODULATION panel (v1.16.2). */
+    inline void showModTab (juce::Component& ed, int tab)
+    {
+        if (auto* button = dynamic_cast<juce::Button*> (find (ed, tab == 0 ? "lfoTabButton" : "touchTabButton")))
+            if (! button->getToggleState())
+                button->triggerClick();
+        pump();
+    }
+
+    /** The MODULATION tab a parameter's control is on: 1 TOUCH for the aftertouch routes, else 0 LFO. */
+    inline int modTabOf (const juce::String& id)
+    {
+        return id.startsWith ("at") && id != "attack" ? 1 : 0;
+    }
 
 
     /** True if some label in the editor shows exactly this text. */
@@ -342,6 +359,9 @@ namespace editortest
             processor.setRateAndBufferSizeDetails (48000.0, 512);
             processor.prepareToPlay (48000.0, 512);
             processor.addListener (&gestures);
+            // v1.16.2: no MIDI learn mapping from (or written to) the user's Documents folder.
+            processor.getMidiLearn().setDefaultFile ({});
+            processor.getMidiLearn().forgetAll();
             editor.reset (processor.createEditorAndMakeActive());
             if (editor == nullptr)
             {

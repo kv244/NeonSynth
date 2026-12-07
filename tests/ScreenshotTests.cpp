@@ -4,7 +4,8 @@
 
 /*
     Screenshot comparison (v1.14.0): the editor rendered to an image and compared with the
-    reference PNGs in tests/screenshots, one per page (play.png, feedback.png, and fx.png since v1.15.0).
+    reference PNGs in tests/screenshots, one per page (play.png, feedback.png, and fx.png since v1.15.0;
+    touch.png, MODULATION's TOUCH tab, since v1.16.2).
 
     The editor is never put on the desktop: it is rendered with createComponentSnapshot at
     100% (1280 x 860), in a fixed state: a new processor's defaults, the chosen page, the
@@ -22,10 +23,14 @@
 
     A layout change updates the references in the same commit:
         ScreenshotTests --write          (writes every page's reference into tests/screenshots)
+    v1.16.2: ScreenshotTests --figures DIR renders the v1.16.2 features at 200% into DIR (the
+    LFO and TOUCH tabs with some pressure, a chord under the lights, MIDI learn's tags, an armed
+    control and its menu), for review; it compares nothing.
     On Linux it needs an X display, as EditorTests does (in CI: xvfb-run).
 */
 #include "plugin/NeonSynthProcessor.h"
 #include "gui/NeonSynthEditor.h"
+#include "DesktopWindowSupport.h"   // --figures opens the MIDI learn menu, a real window
 #include <cstdio>
 
 namespace
@@ -37,10 +42,11 @@ namespace
     // ... and a page fails when more than this share of its pixels differ (0.05%: about 550 pixels).
     constexpr double maxDifferingShare = 0.0005;
 
-    struct Page { const char* name; int index; int envelopeTab = 0; };
+    struct Page { const char* name; int index; int envelopeTab = 0; int modTab = 0; };
     // The page shown, as kept in the session ("page", see NeonSynthEditor). v1.15.0: FX, and PLAY
     // with the ENVELOPE panel's PITCH tab (at AMOUNT +24, DECAY 80 ms, so the curve shows).
-    constexpr Page pages[] = { { "play", 0 }, { "feedback", 1 }, { "fx", 2 }, { "pitch", 0, 2 } };
+    // v1.16.2: PLAY with MODULATION's TOUCH tab.
+    constexpr Page pages[] = { { "play", 0 }, { "feedback", 1 }, { "fx", 2 }, { "pitch", 0, 2 }, { "touch", 0, 0, 1 } };
 
     juce::File referenceDir() { return juce::File (NEONSYNTH_TESTS_DIR).getChildFile ("screenshots"); }
 
@@ -66,6 +72,9 @@ namespace
         processor.prepareToPlay (48000.0, 512);
         processor.getAPVTS().state.setProperty ("page", page.index, nullptr);
         processor.getAPVTS().state.setProperty ("envelopeTab", page.envelopeTab, nullptr);
+        processor.getAPVTS().state.setProperty ("modTab", page.modTab, nullptr);
+        processor.getMidiLearn().setDefaultFile ({});   // v1.16.2: no MIDI learn tags from the user's last mapping
+        processor.getMidiLearn().forgetAll();
         if (page.envelopeTab == 2)
             for (auto [id, value] : { std::pair { "pitchEnvAmount", 24.0f }, std::pair { "pitchEnvDecay", 80.0f } })
                 if (auto* p = processor.getAPVTS().getParameter (id))
@@ -82,6 +91,165 @@ namespace
         editor.reset();
         processor.releaseResources();
         return image;
+    }
+
+    /** --figures: the v1.16.2 GUI in use, at 200%, as PNGs in `dir`. False if one could not be written. */
+    bool writeFigures (const juce::File& dir)
+    {
+        desktoptest::ignoreXErrorsLikeAJuceApplication();
+        NeonSynthProcessor processor;
+        processor.setRateAndBufferSizeDetails (48000.0, 512);
+        processor.prepareToPlay (48000.0, 512);
+        processor.getMidiLearn().setDefaultFile ({});
+        processor.getMidiLearn().forgetAll();
+        auto& apvts = processor.getAPVTS();
+        const auto set = [&apvts] (const char* id, float value)
+        {
+            if (auto* p = apvts.getParameter (id))
+                p->setValueNotifyingHost (p->convertTo0to1 (value));
+        };
+        const auto play = [&processor] (const juce::MidiMessage& message)
+        {
+            juce::AudioBuffer<float> buffer (2, 512);
+            juce::MidiBuffer midi;
+            midi.addEvent (message, 0);
+            processor.processBlock (buffer, midi);
+        };
+
+        std::unique_ptr<juce::AudioProcessorEditor> editor (processor.createEditorAndMakeActive());
+        if (editor == nullptr)
+            return false;
+        editor->setSize (baseWidth, baseHeight);
+        pump (300);
+        bool ok = true;
+        const auto shot = [&] (juce::Rectangle<int> area, const char* name)
+        {
+            const auto image = editor->createComponentSnapshot (area, true, 2.0f);
+            const bool written = writePng (image, dir.getChildFile (juce::String (name) + ".png"));
+            std::printf ("  %s  %s.png (%d x %d)\n", written ? "WROTE" : "FAIL ", name, image.getWidth(), image.getHeight());
+            ok = ok && written;
+        };
+        const juce::Rectangle<int> window (0, 0, baseWidth, baseHeight), modPanel (956, 352, 316, 286), header (620, 14, 644, 64);
+
+        // 1. The LFO tab (the default), the whole window.
+        shot (window, "01-lfo-tab-window");
+        shot (modPanel, "02-lfo-tab-modulation");
+
+        // 2. TOUCH, a key held and pressed harder, then eased off to 62%: two seconds of pressure.
+        apvts.state.setProperty ("modTab", 1, nullptr);
+        std::function<juce::Component* (juce::Component&, const juce::String&)> find = [&find] (juce::Component& root, const juce::String& id) -> juce::Component*
+        {
+            for (auto* child : root.getChildren())
+            {
+                if (child->getComponentID() == id)
+                    return child;
+                if (auto* found = find (*child, id))
+                    return found;
+            }
+            return nullptr;
+        };
+        if (auto* touch = dynamic_cast<juce::Button*> (find (*editor, "touchTabButton")))
+            touch->triggerClick();
+        set ("atCutoff", 1.5f);
+        set ("atVibrato", 30.0f);
+        play (juce::MidiMessage::noteOn (1, 60, (juce::uint8) 100));
+        for (int frame = 0; frame < 60; ++frame)
+        {
+            const float t = (float) frame / 59.0f;
+            const float pressure = t < 0.3f ? t / 0.3f : t < 0.55f ? 1.0f - 0.5f * std::sin ((t - 0.3f) * 25.0f) * 0.3f : 0.62f;
+            play (juce::MidiMessage::channelPressureChange (1, juce::roundToInt (juce::jlimit (0.0f, 1.0f, pressure) * 127.0f)));
+            pump (34);
+        }
+        shot (modPanel, "03-touch-tab-modulation");
+        shot (window, "04-touch-tab-window");
+        play (juce::MidiMessage::channelPressureChange (1, 0));
+        play (juce::MidiMessage::noteOff (1, 60));
+        for (int block = 0; block < 200; ++block)
+            play (juce::MidiMessage::channelPressureChange (1, 0));   // the release ends
+        if (auto* lfo = dynamic_cast<juce::Button*> (find (*editor, "lfoTabButton")))
+            lfo->triggerClick();
+        set ("atCutoff", 0.0f);
+        set ("atVibrato", 0.0f);
+        pump (300);
+
+        // 3. CHORD: Maj7 with VOICES 3 (B3 drops), then Diatonic in C Major.
+        set ("chord", 9.0f);
+        set ("voiceCount", 3.0f);
+        play (juce::MidiMessage::noteOn (1, 48, (juce::uint8) 100));
+        pump (300);
+        shot (header, "05-chord-header-voices3");
+        shot (juce::Rectangle<int> (16, 642, 1248, 80), "06-chord-menu-row");
+        play (juce::MidiMessage::noteOff (1, 48));
+        for (int block = 0; block < 200; ++block)
+            play (juce::MidiMessage::channelPressureChange (1, 0));   // the release ends, so only D's chord lights
+        pump (600);
+        set ("voiceCount", 16.0f);
+        set ("chord", 1.0f);
+        set ("seqScale", 1.0f);
+        play (juce::MidiMessage::noteOn (1, 50, (juce::uint8) 100));
+        pump (300);
+        shot (header, "07-chord-header-diatonic");
+        play (juce::MidiMessage::noteOff (1, 50));
+        for (int block = 0; block < 200; ++block)
+            play (juce::MidiMessage::channelPressureChange (1, 0));
+        set ("chord", 0.0f);
+        set ("seqScale", 0.0f);
+        pump (600);
+
+        // 4. MIDI learn: the MiniLab 3 map's tags, DRIVE armed (the outline, the "?" and the header line).
+        MidiLearnOverlay* overlay = nullptr;
+        for (auto* child : editor->getChildComponent (0)->getChildren())   // the overlay is a child of the content
+            if (auto* o = dynamic_cast<MidiLearnOverlay*> (child))
+                overlay = o;
+        auto* drive = find (*editor, "filterDrive");
+        if (overlay == nullptr || drive == nullptr)
+            return false;
+        const int driveIndex = processor.getAPVTS().getParameter ("filterDrive")->getParameterIndex();
+        overlay->perform (MidiLearnOverlay::miniLabItem, driveIndex);
+        overlay->perform (MidiLearnOverlay::forgetItem, driveIndex);
+        pump (200);
+        shot (window, "08-learn-minilab-tags-window");
+        shot (juce::Rectangle<int> (420, 348, 540, 290), "09-learn-tags-envelope-filter");
+        overlay->perform (MidiLearnOverlay::learnItem, driveIndex);
+        pump (100);
+        shot (juce::Rectangle<int> (770, 356, 182, 274), "10-learn-armed-drive");
+        shot (header, "11-learn-armed-header");
+        overlay->cancelArm();
+        pump (100);
+
+        // 5. The right-click menu on DRIVE, as its own window.
+        auto& desktop = juce::Desktop::getInstance();
+        const int windowsBefore = desktop.getNumComponents();
+        drive->grabKeyboardFocus();
+        juce::ModifierKeys::currentModifiers = juce::ModifierKeys (juce::ModifierKeys::rightButtonModifier);
+        const auto at = (editor->getLocalArea (drive, drive->getLocalBounds()).getCentre() - overlay->getPosition()).toFloat();
+        const juce::MouseEvent down (desktop.getMainMouseSource(), at, juce::ModifierKeys (juce::ModifierKeys::rightButtonModifier),
+                                     juce::MouseInputSource::defaultPressure, 0.0f, 0.0f, 0.0f, 0.0f, overlay, overlay,
+                                     juce::Time::getCurrentTime(), at, juce::Time::getCurrentTime(), 1, false);
+        overlay->mouseDown (down);
+        juce::ModifierKeys::currentModifiers = {};
+        // At once: with no window manager the menu window never gets the focus, and an open menu
+        // closes itself on the next timer tick while no window of the program has it.
+        if (desktop.getNumComponents() > windowsBefore)
+        {
+            auto* menu = desktop.getComponent (desktop.getNumComponents() - 1);
+            const auto image = menu->createComponentSnapshot (menu->getLocalBounds(), true, 2.0f);
+            ok = writePng (image, dir.getChildFile ("12-learn-menu.png")) && ok;
+            std::printf ("  WROTE  12-learn-menu.png (%d x %d)\n", image.getWidth(), image.getHeight());
+        }
+        else
+        {
+            std::printf ("  FAIL   the menu did not open\n");
+            ok = false;
+        }
+        juce::PopupMenu::dismissAllActiveMenus();
+        pump (100);
+
+        processor.getMidiLearn().forgetAll();
+        processor.editorBeingDeleted (editor.get());
+        editor.reset();
+        processor.releaseResources();
+        return ok;
     }
 
     struct Comparison
@@ -140,9 +308,11 @@ int main (int argc, char** argv)
             write = true;
         else if (arg == "--out" && i + 1 < argc)
             outDir = juce::File::getCurrentWorkingDirectory().getChildFile (argv[++i]);
+        else if (arg == "--figures" && i + 1 < argc)
+            return writeFigures (juce::File::getCurrentWorkingDirectory().getChildFile (argv[++i])) ? 0 : 1;
         else
         {
-            std::printf ("usage: ScreenshotTests [--write] [--out DIR]\n");
+            std::printf ("usage: ScreenshotTests [--write] [--out DIR] [--figures DIR]\n");
             return 2;
         }
     }

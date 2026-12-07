@@ -9,6 +9,7 @@
 #include "gui/AdsrView.h"
 #include "gui/PitchEnvView.h"
 #include "gui/LfoView.h"
+#include "gui/TouchControls.h"
 
 /**
     The PLAY page: the ENVELOPE, FILTER and MODULATION panels, as they were in the
@@ -23,7 +24,8 @@
     its picture, the PITCH / CUTOFF / AMP depths), then BEND, VIBRATO, GLIDE, LEGATO and the two
     controller bars.
 
-    The envelope tab is view state kept with the session ("envelopeTab"), as before.
+    The envelope tab is view state kept with the session ("envelopeTab"), as before; so is
+    MODULATION's (v1.16.2, "modTab"): LFO, or TOUCH with the aftertouch routes (TouchControls).
 */
 class PlayPage : public Page
 {
@@ -51,6 +53,7 @@ private:
     using ComboBoxAttachment = juce::AudioProcessorValueTreeState::ComboBoxAttachment;
 
     static inline const juce::Identifier envTabPropertyId { "envelopeTab" };   // 0 = AMP, 1 = FILTER, 2 = PITCH
+    static inline const juce::Identifier modTabPropertyId { "modTab" };        // 0 = LFO, 1 = TOUCH (v1.16.2)
 
     // Top of the filter panel's two knob rows; each knob's label sits 42 px below its top, the readout 56 px.
     static constexpr int filterKnobRow1 = 474, filterKnobRow2 = 550;
@@ -78,6 +81,8 @@ private:
 
     /** 0: the amp envelope's view and knobs, 1: the filter envelope's, 2: the pitch envelope's, in the same places. */
     void setEnvTab (int tab);
+    /** 0: the LFO's controls, 1: aftertouch's (TOUCH), in the same places. Message thread. */
+    void setModTab (int tab);
     void updateFilterState (bool on);
 
     void setUpLinearSlider (juce::Slider& slider, juce::Colour colour);
@@ -167,6 +172,10 @@ private:
     juce::TextButton legatoButton { "LEGATO" };
     std::unique_ptr<SliderAttachment> glideAttachment;
     std::unique_ptr<ButtonAttachment> legatoAttachment;
+
+    // v1.16.2: the TOUCH tab (aftertouch) and which of LFO / TOUCH is shown.
+    TouchControls touch { *this, apvts };
+    int modTab = 0;
 
     std::unique_ptr<juce::ParameterAttachment> lfoSyncListener;
     std::unique_ptr<juce::ParameterAttachment> filterEnabledListener;   // last: destroyed first

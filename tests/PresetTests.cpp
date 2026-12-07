@@ -243,6 +243,8 @@ namespace
             { "Hall Pad", { 48, 55, 60, 64 } }, { "Damped Room Keys", { 60 } }, { "Swell Echo Wash", { 48 } },
             // v1.16.1: the velocity presets (Accent Fold Bass is a sequence, played with no notes)
             { "Touch FM Keys", { 48, 60, 72 } },
+            // v1.16.2: one key each for the CHORD presets (the chord is theirs), a chord for the aftertouch pad
+            { "Pressure Swell", { 48, 55, 60 } }, { "Minor Seventh Stabs", { 57 } }, { "Dorian Organ Chords", { 50 } },
         };
         const auto found = notes.find (name);
         return found != notes.end() ? found->second : std::vector<int> {};

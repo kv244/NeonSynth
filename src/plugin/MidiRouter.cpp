@@ -29,6 +29,88 @@ void MidiRouter::prepare (int maximumBlockSize)
     playMidi.ensureSize (playMidiCapacity);
     restartInternalClock();
     numHeldKeys    = 0;
+    chordKeysDown.fill (false);
+    chordRoot = -1;
+    chordSounding = {};
+    lastChord = {};
+    chordShown.store (0, std::memory_order_relaxed);
+}
+
+void MidiRouter::keyboardNoteOff (int note, int position) noexcept
+{
+    if (chordKeysDown[(size_t) note])
+        chordKeyUp (note, position);
+    else
+        playMidi.addEvent (juce::MidiMessage::noteOff (keyboardChannel, note), position);
+}
+
+void MidiRouter::releaseChord (int position) noexcept
+{
+    for (int i = 0; i < chordSounding.count; ++i)
+        playMidi.addEvent (juce::MidiMessage::noteOff (keyboardChannel, chordSounding.note[(size_t) i]), position);
+    if (chordSounding.count > 0)
+        lastChord = chordSounding;
+    chordSounding = {};
+}
+
+void MidiRouter::chordKeyDown (int root, juce::uint8 velocity, int position, const Controls& controls) noexcept
+{
+    chordKeysDown[(size_t) root] = true;
+    releaseChord (position);   // newest key wins
+
+    const auto notes = Chord::build (controls.chord, root, controls.key, controls.scale);
+    const int played = juce::jmin (notes.count, juce::jmax (1, controls.voiceLimit));   // the top notes drop
+
+    for (int i = 0; i < played; ++i)
+    {
+        const int note = notes.note[(size_t) i];
+        // GLIDE: each note slides from its counterpart in the last chord (the top one when that
+        // chord had fewer notes). The first chord glides from the last key, as any note does.
+        if (lastChord.count > 0)
+            synth.setGlideFromForNote (note, lastChord.note[(size_t) juce::jmin (i, lastChord.count - 1)]);
+        playMidi.addEvent (juce::MidiMessage::noteOn (keyboardChannel, note, velocity), position);
+        chordSounding.note[(size_t) chordSounding.count++] = note;
+    }
+
+    chordRoot = root;
+    publishChord (controls.chord, notes, played);
+}
+
+void MidiRouter::chordKeyUp (int key, int position) noexcept
+{
+    chordKeysDown[(size_t) key] = false;
+    if (key != chordRoot)
+        return;   // an older key: its chord was replaced when the newer one went down
+    releaseChord (position);
+    chordRoot = -1;
+    chordShown.store (0, std::memory_order_relaxed);
+}
+
+// ChordShown packed in 64 bits: bytes 0-3 the notes, byte 4 their count, byte 5 how many
+// play, byte 6 the type (0 = Off: nothing sounding).
+void MidiRouter::publishChord (Chord::Type type, const Chord::Notes& notes, int played) noexcept
+{
+    juce::uint64 packed = 0;
+    for (int i = 0; i < notes.count; ++i)
+        packed |= (juce::uint64) (notes.note[(size_t) i] & 0xff) << (8 * i);
+    packed |= (juce::uint64) notes.count << 32;
+    packed |= (juce::uint64) played << 40;
+    packed |= (juce::uint64) type << 48;
+    chordShown.store (packed, std::memory_order_relaxed);
+}
+
+MidiRouter::ChordShown MidiRouter::getChordShown() const noexcept
+{
+    const auto packed = chordShown.load (std::memory_order_relaxed);
+    ChordShown shown;
+    shown.type = (Chord::Type) ((packed >> 48) & 0xff);
+    if (shown.type == Chord::Type::off)
+        return {};
+    shown.notes.count = juce::jlimit (0, Chord::maxNotes, (int) ((packed >> 32) & 0xff));
+    for (int i = 0; i < shown.notes.count; ++i)
+        shown.notes.note[(size_t) i] = (int) ((packed >> (8 * i)) & 0xff);
+    shown.played = juce::jlimit (0, shown.notes.count, (int) ((packed >> 40) & 0xff));
+    return shown;
 }
 
 void MidiRouter::trackHeldKey (int note, bool isDown) noexcept
@@ -59,7 +141,7 @@ void MidiRouter::releaseHeldNotes (SequencerMode mode) noexcept
             continue;
         notesHeldByHold[(size_t) note] = false;
         synth.forgetKey (note);   // its key is up: the note-off below must not step a LEGATO voice back to it
-        playMidi.addEvent (juce::MidiMessage::noteOff (keyboardChannel, note), 0);
+        keyboardNoteOff (note, 0);   // a CHORD root's ends its chord
         if (mode == SequencerMode::transpose)
             trackHeldKey (note, false);
     }
@@ -182,6 +264,19 @@ const juce::MidiBuffer& MidiRouter::buildPlayMidi (const juce::MidiBuffer& input
 
         if (noteOn && noteEntryArmed.load (std::memory_order_relaxed))
             pushEnteredNote (bytes[1], bytes[2]);
+
+        // CHORD: a key pressed while it was on ends its chord when it comes up; a new key
+        // that reaches the synth plays a chord instead of its note.
+        if (noteOff && chordKeysDown[(size_t) (bytes[1] & 0x7f)])
+        {
+            chordKeyUp (bytes[1] & 0x7f, event.samplePosition);
+            continue;
+        }
+        if (noteOn && mode == SequencerMode::layer && controls.chord != Chord::Type::off)
+        {
+            chordKeyDown (bytes[1] & 0x7f, bytes[2], event.samplePosition, controls);
+            continue;
+        }
 
         if (! noteOn || mode == SequencerMode::layer)
         {

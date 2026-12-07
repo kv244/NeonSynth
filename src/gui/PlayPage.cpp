@@ -270,8 +270,8 @@ PlayPage::PlayPage (NeonSynthProcessor& p, juce::AudioProcessorValueTreeState& s
         [this] (float value)
         {
             const bool sync = value >= 0.5f;
-            lfoRateSlider.setVisible (! sync);
-            lfoDivisionCombo.setVisible (sync);
+            lfoRateSlider.setVisible (modTab == 0 && ! sync);   // never on the TOUCH tab, over PRESSURE
+            lfoDivisionCombo.setVisible (modTab == 0 && sync);
         });
     lfoSyncListener->sendInitialUpdate();
 
@@ -307,6 +307,8 @@ PlayPage::PlayPage (NeonSynthProcessor& p, juce::AudioProcessorValueTreeState& s
 
     // The chosen envelope tab is GUI state, saved with the plugin's state but not automatable.
     setEnvTab ((int) apvts.state.getProperty (envTabPropertyId, 0));
+    touch.onTabChosen = [this] (int tab) { setModTab (tab); };
+    setModTab ((int) apvts.state.getProperty (modTabPropertyId, 0));
     updateReadouts();
 }
 
@@ -413,6 +415,7 @@ void PlayPage::layoutPage()
     place (legatoButton, { 1156, m + modKnobRow2, 92, 22 });
     place (bendBar, { 1156, m + modKnobRow2 + 30, 92, 10 });
     place (wheelBar, { 1156, m + modKnobRow2 + 56, 92, 10 });
+    touch.layout (area.getPosition());   // the LFO / TOUCH tabs, and TOUCH's controls in the LFO's places
 }
 
 void PlayPage::paintPanels (juce::Graphics& g)
@@ -469,11 +472,15 @@ void PlayPage::paintLabels (juce::Graphics& g)
     // Modulation
     const int m = modPanel.getY();
     title ("MODULATION", neon::green, 980, m + 10, 268);
-    label ("LFO",  neon::green, 980, m + 39, 40, 18);
-    label ("RATE", neon::green, 980, m + 69, 40, 16);
-    const char* depthNames[] = { "PITCH", "CUTOFF", "AMP" };
-    for (int i = 0; i < 3; ++i)
-        label (depthNames[i], neon::green, 1068 + 60 * i, m + modKnobRow1 + 42, 60, 14, juce::Justification::centred);
+    if (modTab == 0)
+    {
+        label ("LFO",  neon::green, 980, m + 39, 40, 18);
+        label ("RATE", neon::green, 980, m + 69, 40, 16);
+        const char* depthNames[] = { "PITCH", "CUTOFF", "AMP" };
+        for (int i = 0; i < 3; ++i)
+            label (depthNames[i], neon::green, 1068 + 60 * i, m + modKnobRow1 + 42, 60, 14, juce::Justification::centred);
+    }
+    touch.paintLabels (g, m);   // TOUCH's hint and names in their place
     label ("BEND",    neon::green, 980,  m + modKnobRow2 + 42, 56, 14, juce::Justification::centred);
     label ("VIBRATO", neon::green, 1036, m + modKnobRow2 + 42, 56, 14, juce::Justification::centred);
     label ("GLIDE",   neon::green, 1092, m + modKnobRow2 + 42, 56, 14, juce::Justification::centred);
@@ -531,6 +538,7 @@ void PlayPage::refresh()
                     modulation.getLfoPhase(), modulation.getLfoValue(), lfoActive);
     bendBar.update (modulation.getBendPosition());
     wheelBar.update (modulation.getWheelPosition());
+    touch.refresh (modulation.getPressurePosition());
     if (const auto band = cutoffBandNow(); band != cutoffBand)
     {
         cutoffBand = band;
@@ -578,6 +586,25 @@ void PlayPage::setEnvTab (int tab)
     apvts.state.setProperty (envTabPropertyId, tab, nullptr);
     if (std::exchange (envTab, tab) != tab)
         backdropChanged (envelopePanel.expanded (4));   // the knob names and the panel's glow change colour
+}
+
+void PlayPage::setModTab (int tab)
+{
+    tab = juce::jlimit (0, 1, tab);
+    const bool lfo = tab == 0, sync = apvts.getRawParameterValue ("lfoSync")->load() >= 0.5f;
+    for (juce::Component* c : { static_cast<juce::Component*> (&lfoShapeCombo), static_cast<juce::Component*> (&lfoSyncButton),
+                                static_cast<juce::Component*> (&lfoRateReadout), static_cast<juce::Component*> (&lfoView),
+                                static_cast<juce::Component*> (&lfoPitchKnob), static_cast<juce::Component*> (&lfoCutoffKnob),
+                                static_cast<juce::Component*> (&lfoAmpKnob), static_cast<juce::Component*> (&lfoPitchReadout),
+                                static_cast<juce::Component*> (&lfoCutoffReadout), static_cast<juce::Component*> (&lfoAmpReadout) })
+        c->setVisible (lfo);
+    lfoRateSlider.setVisible (lfo && ! sync);
+    lfoDivisionCombo.setVisible (lfo && sync);
+    apvts.state.setProperty (modTabPropertyId, tab, nullptr);
+    const bool changed = std::exchange (modTab, tab) != tab;
+    touch.showTab (tab);
+    if (changed)
+        backdropChanged (modPanel.expanded (4));   // the painted names are the tab's
 }
 
 void PlayPage::updateReadouts()

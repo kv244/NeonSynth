@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)   # JUCE 9.0.0 needs 3.22
-project(NeonSynth VERSION 1.16.1 LANGUAGES C CXX)
+project(NeonSynth VERSION 1.16.2 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -228,7 +228,7 @@ if(NEONSYNTH_SPLIT_DWARF AND CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_CXX_CO
 endif()
 
 juce_add_plugin(NeonSynth
-    VERSION                     1.16.1
+    VERSION                     1.16.2
     COMPANY_NAME                "AudioDSP"
     COMPANY_WEBSITE             "https://github.com/kv244/NeonSynth"   # until a company site is decided (A12)
     BUNDLE_ID                   "com.audiodsp.neonsynth"
@@ -283,9 +283,13 @@ set(neonsynth_cpp_sources
     src/gui/FxPage.cpp
     src/gui/FxViews.cpp
     src/gui/PitchEnvView.cpp
+    src/gui/TouchControls.cpp
+    src/gui/ChordReadout.cpp
+    src/gui/MidiLearnOverlay.cpp
     src/plugin/NeonSynthProcessor.cpp
     src/plugin/Parameters.cpp
     src/plugin/MidiRouter.cpp
+    src/plugin/MidiLearn.cpp
     src/plugin/NeonSynthVoice.cpp
     src/plugin/MidiLogger.cpp)
 
@@ -373,6 +377,13 @@ target_sources(NeonSynth
         src/gui/FxViews.cpp
         src/gui/PitchEnvView.h
         src/gui/PitchEnvView.cpp
+        src/gui/TouchControls.h
+        src/gui/TouchControls.cpp
+        src/gui/ChordBox.h
+        src/gui/ChordReadout.h
+        src/gui/ChordReadout.cpp
+        src/gui/MidiLearnOverlay.h
+        src/gui/MidiLearnOverlay.cpp
         # src/plugin
         src/plugin/NeonSynthProcessor.h
         src/plugin/NeonSynthProcessor.cpp
@@ -380,6 +391,9 @@ target_sources(NeonSynth
         src/plugin/Parameters.cpp
         src/plugin/MidiRouter.h
         src/plugin/MidiRouter.cpp
+        src/plugin/MidiLearn.h
+        src/plugin/MidiLearn.cpp
+        src/plugin/Chord.h
         src/plugin/PlayingSynthesiser.h
         src/plugin/VoiceAllocator.h
         src/plugin/NeonSynthVoice.h
@@ -550,10 +564,13 @@ if(NEONSYNTH_BUILD_TESTS)
     #   ReverbTests           v1.15.1: the reverb (dsp/Reverb.h): MIX 0 skips it, decay (T60), damping, tail, stability, stereo, clicks, reset
     #   VelocityTests         v1.16.1: VEL -> AMP, and velocity's FM, fold, pitch and feedback routes (applyVelocity): 0 = v1.15, extremes finite
     #   StepKeysTests         v1.16.1: the computer keyboard's step keys through the editor and the synth (an X display on Linux)
+    #   AftertouchTests       v1.16.2: AT -> CUTOFF, AMP, VIBRATO through the processor: 0 = v1.16.1, the swell, poly AT per key
+    #   ChordTests            v1.16.2: CHORD's types and Diatonic (plugin/Chord.h), and the router's chord path
+    #   MidiLearnTests        v1.16.2: learning, absolute and relative controllers, the state, the MiniLab 3 map
     set(NEONSYNTH_ENGINE_TESTS RealtimeSafetyTests ParameterLayoutTests SessionStateTests StateFuzzTests EditorTests PitchTests MidiModulationTests
         PlayingTests PresetTests VoiceStealingTests SweepTests RouterTests FourierTests FourierDspTests RingFmTests VolterraTests
         ScreenshotTests PageTests EditorViewTests EditorLookTests HarmonicsViewTests FeedbackTests ChorusTests EchoTests PitchEnvelopeTests ReverbTests
-        VelocityTests StepKeysTests)
+        VelocityTests StepKeysTests AftertouchTests ChordTests MidiLearnTests)
     if(NEONSYNTH_TSAN)
         # RealtimeSafetyTests replaces operator new to catch allocations, and so does TSan's
         # runtime: the two cannot be linked together. The other jobs run it.

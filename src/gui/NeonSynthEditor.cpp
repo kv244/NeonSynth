@@ -405,6 +405,8 @@ NeonSynthEditor::NeonSynthEditor (NeonSynthProcessor& p)
 
     // The pattern row (LENGTH, KEY, SCALE, TOOLS, ENTER, UNDO), one component; see PatternRow.h.
     content.addAndMakeVisible (patternRow);
+    content.addAndMakeVisible (chordBox);       // v1.16.2: CHORD, right of the pattern row
+    content.addAndMakeVisible (chordReadout);
 
     content.addAndMakeVisible (stepGrid);
 
@@ -500,6 +502,7 @@ NeonSynthEditor::NeonSynthEditor (NeonSynthProcessor& p)
     pageBar.onChoose = [this] (int page) { setPage (page); };
     content.addAndMakeVisible (pageBar);
 
+    content.addAndMakeVisible (midiLearnOverlay);   // over the controls (right-clicks only), under the help page
     content.addChildComponent (helpOverlay);   // above every control
     content.addChildComponent (scanlines);     // added last, over everything; clicks pass through it
 
@@ -576,7 +579,7 @@ void NeonSynthEditor::resized()
 
 bool NeonSynthEditor::keyPressed (const juce::KeyPress& key)
 {
-    if (key == juce::KeyPress::escapeKey && helpOverlay.dismiss())
+    if (key == juce::KeyPress::escapeKey && (helpOverlay.dismiss() || midiLearnOverlay.cancelArm()))
         return true;
     if (patternRow.handleUndoKey (key)) return true;   // Ctrl+Z, pattern undo
     // Ctrl+1, Ctrl+2 show PLAY, FEEDBACK; Ctrl+3 FX (Ctrl+4 is kept for v1.16's GRAIN).
@@ -767,12 +770,15 @@ void NeonSynthEditor::layout()
     // The pattern row, then the grid, 30 px shorter than before.
     patternRow.setBounds (150, 690, 604, 24);   // LENGTH 150, KEY 262, SCALE 326, TOOLS 502, ENTER 594, UNDO 682
     stepGrid.setBounds (32, 722, 1216, 112);
+    chordBox.setBounds (1092, 690, 156, 24);
+    chordReadout.setBounds (828, 58, 420, 13);   // under the lights, above the header's rule
 
     if (auto& page = pages[(size_t) shownPage]; page != nullptr)
         page->layoutPage();   // only the page shown (a page is laid out when it is shown)
 
     helpOverlay.setBounds (0, 0, baseWidth, baseHeight);
     scanlines.setBounds (0, 0, baseWidth, baseHeight);
+    midiLearnOverlay.setBounds (0, 0, baseWidth, baseHeight);
     backdrop.invalidate();   // the fader's dB marks follow the fader
 
     // Every readout is 12 px or more at 100%.
@@ -856,6 +862,7 @@ void NeonSynthEditor::paintContent (juce::Graphics& g)
     label ("TEMPO", neon::amber, 544, 656, 56, 20);
     label ("SWING", neon::amber, 830, 656, 52, 20);
     label ("GATE",  neon::amber, 1056, 656, 42, 20);
+    label ("CHORD", neon::amber, 1036, 692, 52, 20);
 
     pages[(size_t) shownPage]->paintLabels (g);
 }
@@ -1122,6 +1129,7 @@ void NeonSynthEditor::timerCallback()
 
     voiceLeds.update (voices);
     voiceLeds.setLimit (voiceCount());
+    chordReadout.refresh (midiLearnOverlay.tick());   // MIDI learn's status, while armed, replaces the chord
 
     pages[(size_t) shownPage]->refresh();   // the page shown (PLAY: the envelopes, the LFO, the wheels, the cutoff band)
     stepGrid.refresh();   // pattern + playhead

@@ -16,7 +16,8 @@
       - the header: [<] box [>] [SAVE] [HOLD] [SCANLINES] [PLAY] [FEEDBACK] "16 V" lights [?],
         in that order, none overlapping, inside the header band and the window, and every
         button's text at its full size (not shrunk to fit), at 75%, 100% and 150%;
-      - on each page, no two shown controls overlap.
+      - on each page, no two shown controls overlap;
+      - v1.16.2: MODULATION's [LFO] and [TOUCH] tabs show their text at full size.
 
     Build: cmake --build build --target PageTests. On Linux it needs an X display (xvfb-run).
 */
@@ -312,6 +313,18 @@ int main()
                                          + (shrunk.isEmpty() ? juce::String() : " (" + shrunk.joinIntoString ("; ") + ")"));
     }
     ed.setSize (baseWidth, baseHeight);
+
+    //==========================================================================
+    std::printf ("\nMODULATION's LFO / TOUCH tabs (v1.16.2): their text fits, in the title row\n");
+    for (const auto* id : { "lfoTabButton", "touchTabButton" })
+    {
+        auto* b = dynamic_cast<juce::TextButton*> (find (ed, id));
+        if (b == nullptr) { check (false, juce::String ("a tab button ") + id); continue; }
+        const auto font = b->getLookAndFeel().getTextButtonFont (*b, b->getHeight());
+        const float needed = juce::GlyphArrangement::getStringWidth (font, "[" + b->getButtonText() + "]");
+        check (needed <= (float) b->getWidth() - 4.0f && boundsIn (ed, *b).getY() == 367,
+               "[" + b->getButtonText() + "] needs " + juce::String (needed, 1) + " of " + juce::String (b->getWidth() - 4) + ", at y 367");
+    }
 
     //==========================================================================
     std::printf ("\nThe help page (with its PAGES section) still fits\n");

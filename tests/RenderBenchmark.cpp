@@ -474,6 +474,22 @@ int main (int argc, char* argv[])
         setParameter (p, "seqTempo", 240.0f);
     }));
 
+    // v1.16.2: aftertouch on all three routes, the pressure moving every block (each voice glides),
+    // and CHORD Maj7 played by four keys in turn (newest key wins, so one chord of four voices sounds).
+    report ("touch 16", render ([sixteen] (juce::MidiBuffer& midi, juce::int64 blockStart)
+                                {
+                                    sixteen (midi, blockStart);
+                                    const double phase = (double) blockStart / benchSampleRate / 2.0;
+                                    midi.addEvent (juce::MidiMessage::channelPressureChange (1, (int) (63.5 + 63.5 * std::sin (juce::MathConstants<double>::twoPi * phase))), 0);
+                                },
+                                [] (juce::AudioProcessor& p)
+                                {
+                                    setParameter (p, "atCutoff", 2.0f);
+                                    setParameter (p, "atAmp", 50.0f);
+                                    setParameter (p, "atVibrato", 30.0f);
+                                }));
+    report ("chord maj7", render (held ({ 48, 55, 62, 69 }, 127), [] (juce::AudioProcessor& p) { setParameter (p, "chord", 9.0f); }));
+
     if (! nonFiniteScenarios.isEmpty())
     {
         std::printf ("\nFAILED: non-finite output in %s\n", nonFiniteScenarios.joinIntoString (", ").toRawUTF8());

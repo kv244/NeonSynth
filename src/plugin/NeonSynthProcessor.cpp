@@ -15,6 +15,7 @@ NeonSynthProcessor::NeonSynthProcessor()
     }
 
     synth.addSound (new NeonSynthSound());
+    midiLearn.setDefaultFile (MidiLearn::defaultFileLocation());   // a new instance starts from the last mapping made
 
     // By default juce::Synthesiser handles any MIDI event that falls within 32
     // samples of its last render point immediately, so a note could start up to
@@ -100,6 +101,7 @@ void NeonSynthProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::M
     // The plugin has no input bus: the buffer arrives with no incoming audio.
     buffer.clear();
     midiLogger.push (midiMessages, samplesProcessed);   // lock-free; formatting/I/O happen elsewhere
+    midiLearn.process (midiMessages);   // learnt knobs move their parameters before they are read below
     blockSample = session.getSampleSlot().beginBlock();   // the voices' sample for this block (Sample and Granular sources)
 
     NeonSynthVoice::Params params;
@@ -140,6 +142,8 @@ void NeonSynthProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::M
     params.foldVelDrive      = parameters.foldVel->get();
     params.pitchVelSemitones = parameters.pitchVel->get();
     params.feedbackVel       = parameters.feedbackVel->get() * 0.01f;   // % to -1..1
+    params.aftertouch = { parameters.atCutoff->get(), parameters.atAmp->get() * 0.01f,   // v1.16.2: % to 0..1
+                          parameters.atVibrato->get() };
 
     // Modulation: the LFO, pitch bend and the mod wheel, worked out once for all voices.
     // Bend and wheel are read from the incoming MIDI, with their sample positions, so they reach
@@ -152,6 +156,7 @@ void NeonSynthProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::M
     modSettings.lfoAmp             = parameters.lfoAmp->get() * 0.01f;
     modSettings.bendRangeSemitones = parameters.bendRange->get();
     modSettings.vibratoCents       = parameters.vibrato->get();
+    modSettings.touchVibrato       = parameters.atVibrato->get() != 0.0f;   // the voices need the vibrato's sine
     modulation.setSettings (modSettings);
     synth.setVoiceLimit (parameters.voiceCount->get());   // new notes use only the first N voices
     synth.setMonoLegato (parameters.legato->get() && parameters.voiceCount->get() == 1);   // LEGATO is MONO only
@@ -402,6 +407,10 @@ MidiRouter::Controls NeonSynthProcessor::routerControls() const noexcept
     controls.gate          = parameters.seqGate->get();
     controls.length        = parameters.seqLength->get();
     controls.sampleRate    = getSampleRate();
+    controls.chord         = (Chord::Type) parameters.chord->getIndex();
+    controls.key           = parameters.seqKey->getIndex();
+    controls.scale         = (StepSequencer::Scale) parameters.seqScale->getIndex();
+    controls.voiceLimit    = parameters.voiceCount->get();
     return controls;
 }
 
