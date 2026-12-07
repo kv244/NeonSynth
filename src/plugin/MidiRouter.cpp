@@ -130,13 +130,14 @@ bool MidiRouter::playStepChordEvent (StepChords& chords, int channel, bool isNot
     if (! chording)
         return false;
 
-    // The same root again while its chord sounds (a gate of 100%, or a step key pressed twice):
-    // the old chord ends here and the new one starts, and the old root's note-off, still to come,
-    // is dropped.
+    // The same root again while its chord sounds: the old chord ends here and the new one starts.
+    // On the sequencer (a gate of 100%) the old root's note-off is still to come, and is dropped;
+    // the step keys send one note-off for a pitch, when its last key comes up (StepKeys), so
+    // there the next note-off ends the new chord.
     if (chords.byRoot[(size_t) root].count > 0)
     {
         releaseStepChord (chords, channel, root, position);
-        if (chords.strayOffs[(size_t) root] < 255)
+        if (&chords == &sequencerChords && chords.strayOffs[(size_t) root] < 255)
         {
             ++chords.strayOffs[(size_t) root];
             ++chords.busy;
@@ -154,8 +155,9 @@ bool MidiRouter::playStepChordEvent (StepChords& chords, int channel, bool isNot
     for (int i = 0; i < played; ++i)
     {
         const int note = notes.note[(size_t) i];
-        if (from != nullptr && from->count > 0)
-            synth.setSlideFromForNote (note, from->note[(size_t) juce::jmin (i, from->count - 1)]);
+        if (from != nullptr && from->count > 0)   // the voice this note moves, named just before it (see PlayingSynthesiser)
+            playMidi.addEvent (juce::MidiMessage::controllerEvent (channel, StepSequencer::slideSourceController,
+                                                                   from->note[(size_t) juce::jmin (i, from->count - 1)]), position);
         if (chords.holders[(size_t) note] < 255)
             ++chords.holders[(size_t) note];
         playMidi.addEvent (juce::MidiMessage::noteOn (channel, note, velocity), position);
@@ -176,7 +178,11 @@ void MidiRouter::releaseStepChord (StepChords& chords, int channel, int root, in
     for (int i = 0; i < sounding.count; ++i)
     {
         const int note = sounding.note[(size_t) i];
-        if (chords.holders[(size_t) note] > 0 && --chords.holders[(size_t) note] == 0)
+        auto& holders = chords.holders[(size_t) note];
+        if (holders == 0)
+            continue;
+        --holders;
+        if (holders == 0)
             playMidi.addEvent (juce::MidiMessage::noteOff (channel, note), position);
     }
     sounding = {};

@@ -152,6 +152,9 @@ public:
         sequencer's own notes they never glide and never join the keyboard's LEGATO (PlayingSynthesiser). */
     static constexpr int stepKeyChannel = 2;
     static constexpr int slideController = 68;   ///< CC 68, the Legato Footswitch: marks a slide (see the contract above)
+    /** CHORD STEPS (v1.17.0): inside a slide, CC 102 (undefined in MIDI) names the pitch whose voice
+        the next note-on moves. Only MidiRouter sends it, on channel 16; the synth keeps it to itself. */
+    static constexpr int slideSourceController = 102;
 
     /** Transport drift up to this much (either way) is not treated as a jump. */
     static constexpr double jumpToleranceSeconds = 0.002;

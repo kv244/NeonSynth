@@ -4,6 +4,7 @@
 
 #pragma once
 #include <JuceHeader.h>
+#include <algorithm>
 #include <array>
 #include <utility>
 #include "plugin/NeonSynthVoice.h"
@@ -72,10 +73,11 @@ public:
         {
             if (slideDown)
             {
-                // CHORD STEPS: a chord note slides from its own counterpart (setSlideFromForNote()); a
-                // note with none takes the most recent held voice, as a single step always has.
-                const int from = std::exchange (slideFrom[(size_t) (midiNoteNumber & 0x7f)], -1);
-                if (auto* voice = findHeldVoice (midiChannel, from))
+                // CHORD STEPS: a chord note slides from the voice its slide-source CC named; a note
+                // with none takes the most recent held voice, as a single step always has. A voice
+                // moves once per slide, so a chord's notes never pile onto one voice.
+                const int from = std::exchange (slideSource, -1);
+                if (auto* voice = findHeldVoice (midiChannel, from, true))
                 {
                     // A slide to the pitch already held: the old note-off that follows must not end it.
                     // (The sequencer turns a same-pitch slide into a tie and sends no note-on, so
@@ -83,8 +85,13 @@ public:
                     if (voice->getCurrentlyPlayingNote() == midiNoteNumber)
                         swallowNoteOff = midiNoteNumber;
                     legatoStep (*voice, midiChannel, midiNoteNumber, velocity);
+                    markSlid (voice);
                     return;
                 }
+                // Nothing left to move: the note starts, and this slide leaves its voice alone too.
+                juce::Synthesiser::noteOn (midiChannel, midiNoteNumber, velocity);
+                markSlid (findHeldVoice (midiChannel, midiNoteNumber));
+                return;
             }
         }
         else
@@ -152,6 +159,8 @@ public:
         {
             slideDown = false;
             swallowNoteOff = -1;
+            slideSource = -1;
+            numSlid = 0;
         }
         juce::Synthesiser::allNotesOff (midiChannel, allowTailOff);
     }
@@ -194,10 +203,18 @@ public:
             const juce::ScopedLock sl (lock);
             channelPressure[(size_t) juce::jlimit (0, 16, midiChannel)] = 0.0f;
         }
+        if (midiChannel == StepSequencer::midiChannel && controllerNumber == StepSequencer::slideSourceController)
+        {
+            const juce::ScopedLock sl (lock);
+            slideSource = juce::jlimit (0, 127, controllerValue);   // for the next note-on only; the voices never see it
+            return;
+        }
         if (midiChannel == StepSequencer::midiChannel && controllerNumber == StepSequencer::slideController)
         {
             const juce::ScopedLock sl (lock);
             slideDown = controllerValue >= switchOnValue;
+            numSlid = 0;        // each slide starts with every voice free to move
+            slideSource = -1;
             if (! slideDown)
                 swallowNoteOff = -1;   // a slide's MIDI ends with CC 68 = 0: nothing is left to swallow
         }
@@ -226,15 +243,6 @@ public:
         chordGlideFrom[(size_t) (note & 0x7f)] = from;
     }
 
-    /** CHORD STEPS (v1.17.0, audio thread, from the router before this block's MIDI is played):
-        the next sequencer note-on for `note` that is a slide moves the held voice playing `from`
-        rather than the most recent held voice; with no such voice it starts as a new note. */
-    void setSlideFromForNote (int note, int from) noexcept
-    {
-        const juce::ScopedLock sl (lock);
-        slideFrom[(size_t) (note & 0x7f)] = from;
-    }
-
     /** Processor reset: the next keyboard note has nothing to glide from (audio thread). */
     void forgetLastKeyboardNote() noexcept
     {
@@ -250,8 +258,9 @@ protected:
 private:
     bool chordPressure = false;   // CHORD on: see handleAftertouch()
     /** The most recently started voice holding a note on this channel with its key down
-        (any note if `note` is -1), among the first getVoiceLimit() voices. */
-    juce::SynthesiserVoice* findHeldVoice (int midiChannel, int note) const noexcept
+        (any note if `note` is -1), among the first getVoiceLimit() voices; with `skipSlid`, not
+        one this slide has already moved. */
+    juce::SynthesiserVoice* findHeldVoice (int midiChannel, int note, bool skipSlid = false) const noexcept
     {
         juce::SynthesiserVoice* found = nullptr;
         const int limit = juce::jlimit (1, juce::jmax (1, voices.size()), getVoiceLimit());
@@ -262,10 +271,19 @@ private:
                 continue;
             if (note >= 0 && voice->getCurrentlyPlayingNote() != note)
                 continue;
+            if (skipSlid && std::find (slidVoices.begin(), slidVoices.begin() + (std::ptrdiff_t) numSlid, voice)
+                                != slidVoices.begin() + (std::ptrdiff_t) numSlid)
+                continue;
             if (found == nullptr || found->wasStartedBefore (*voice))
                 found = voice;
         }
         return found;
+    }
+
+    void markSlid (juce::SynthesiserVoice* voice) noexcept
+    {
+        if (voice != nullptr && numSlid < slidVoices.size())
+            slidVoices[numSlid++] = voice;
     }
 
     /** Moves a sounding voice to a new note without restarting it (see NeonSynthVoice::prepareLegatoStep()). */
@@ -311,7 +329,9 @@ private:
     int numKeysDown = 0;
     int lastKeyboardNote = -1;   // the keyboard note played last, for GLIDE (-1 = none yet)
     std::array<int, 128> chordGlideFrom = makeNoGlides();   // CHORD: a note's glide source, -1 = the last key
-    std::array<int, 128> slideFrom = makeNoGlides();        // CHORD STEPS: a sliding note's source voice, -1 = the most recent
+    int slideSource = -1;                                   // CHORD STEPS: the pitch the next slide note moves, -1 = the most recent
+    std::array<juce::SynthesiserVoice*, 16> slidVoices {};  // the voices this slide has moved (each moves once)
+    size_t numSlid = 0;
     std::array<float, 17> channelPressure {};               // the last channel pressure per channel (1-16), 0..1
     static std::array<int, 128> makeNoGlides() noexcept     { std::array<int, 128> a {}; a.fill (-1); return a; }
     bool slideDown = false;            // CC 68 is down on channel 16: a note-on now is a slide
