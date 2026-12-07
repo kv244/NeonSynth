@@ -55,13 +55,15 @@ def report(path, start=None, end=None):
     if x.shape[0] == 1:
         # Mono file: treat it as a stereo file with identical channels, so the stereo maths below works.
         x = np.vstack([x[0], x[0]])
-    L, R = x[0], x[1]    # channels beyond the first two are ignored
+    n_channels = x.shape[0]
+    x = x[:2]            # channels beyond the first two are ignored by every measurement below
+    L, R = x[0], x[1]
     mono = 0.5 * (L + R)
     n = mono.size
     # The Welch spectrum below uses 8192-sample windows, so shorter audio cannot be analysed.
     if n < 8192:
         raise SystemExit("Section too short: need at least 8192 samples (about 0.2 s).")
-    print(f"file: {path}\nrate: {sr:.0f} Hz   length: {n / sr:.1f} s   channels: {x.shape[0]}")
+    print(f"file: {path}\nrate: {sr:.0f} Hz   length: {n / sr:.1f} s   channels: {n_channels}")
     # --- Level ---
     peak = np.max(np.abs(x))
     # Inter-sample ("true") peak estimate: upsample 4x and take the largest value. It can exceed the
