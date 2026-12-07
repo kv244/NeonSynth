@@ -155,7 +155,7 @@ def equations_to_html(md):
     """Each ```equation block becomes one inline-HTML line (also works inside list items)."""
     def block(m):
         indent = m.group(1)
-        lines = [l[len(indent):] if l.startswith(indent) else l.lstrip() for l in m.group(2).split("\n")]
+        lines = [ln[len(indent):] if ln.startswith(indent) else ln.lstrip() for ln in m.group(2).split("\n")]
         return f'{indent}<span class="eq">{equation_html(chr(10).join(lines))}</span>'
     return EQUATION.sub(block, md)
 
