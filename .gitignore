@@ -8,6 +8,10 @@ __pycache__/
 docs/*.pdf
 # The demo piece lives on the 'demo' release, one copy (see docs/DEVELOPMENT.md)
 docs/demo/*.wav
+# Written by docs/demo/kosmische_suite.py when run from the repo root
+*.mid
+stem_*.wav
+NeonSynth-Kosmische-Suite.wav
 build-san/
 build-move/
 build-*/
