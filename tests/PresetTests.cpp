@@ -623,7 +623,7 @@ namespace
         auto& presets = p.getPresetManager();
         presets.setUserFolder (dir.getChildFile ("scale/Presets"));
         const auto keyScale = [&p] { return std::make_pair (juce::roundToInt (plainValue (p, "seqKey")), juce::roundToInt (plainValue (p, "seqScale"))); };
-        const auto patternOf = [] (NeonSynthProcessor& q)
+        const auto patternOf = [] (const NeonSynthProcessor& q)
         {
             juce::String text;
             for (int i = 0; i < StepSequencer::numSteps; ++i)
