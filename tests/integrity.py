@@ -163,11 +163,18 @@ PARAMETER_TERMS = {
     "atAmp":         [r"\bAT\b.*\bAMP\b"],
     "atVibrato":     [r"\bAT\b.*\bVIBRATO\b"],
     "chord":         [r"\bCHORD\b"],
+    # v1.16.5 "Movement": the GRAIN page and the FEEDBACK page's LFO knob
+    "grSizeSpread":  [r"\bSIZE SPREAD\b"],
+    "grPanSpread":   [r"\bPAN SPREAD\b"],
+    "grFreeze":      [r"\bFREEZE\b"],
+    "grScanSync":    [r"\bSCAN SYNC\b"],
+    "lfoFeedback":   [r"\bLFO FEEDBACK\b"],
 }
 
 # Parameters appended before the manual and the help page describe them (while a release is in
 # progress): reported, but they do not fail the check. Empty at every release.
-PENDING_DOCS = {"reverbSize", "reverbDamping", "reverbMix"}   # v1.15.1 REVERB: the help page has no text for them yet
+PENDING_DOCS = {"reverbSize", "reverbDamping", "reverbMix",   # v1.15.1 REVERB: the help page has no text for them yet
+                "grSizeSpread", "grPanSpread", "grFreeze", "grScanSync", "lfoFeedback"}   # v1.16.5, until the docs land
 
 # ---------------------------------------------------------------------------------------------
 # 4. Tuning constants that must be defined once. "name": a C++ name that may be defined (const
