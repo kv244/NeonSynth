@@ -9,13 +9,33 @@ NeonSynth is a learning synthesizer: a place to hear what a waveform sounds like
 For musicians, begin with one note and one waveform, without stacked oscillator layers obscuring what you are hearing. For coders, follow the same sound into the C++ implementation, from waveform generation through envelope, filter, and output; the interface and the code become two views of the same instrument ([voice architecture](https://github.com/kv244/NeonSynth/blob/v1.15.0/src/plugin/NeonSynthVoice.h)).
 
 **Instrument:** NeonSynth by Razvan Julian Petrescu / AudioDSP  
-**Edition:** 7.1, updated 7 December 2026 (v1.16.5 "Movement": sound that changes by itself, in the grain cloud, the sequencer and the feedback loop; v1.16.2 "Hands": aftertouch, CHORD and MIDI learn; v1.15.1 "Space: reverb": a reverb on the FX page and three presets; edition 6.0 covered v1.15.0 "Space": the chorus and the echo on a new FX page, and a pitch envelope, in a new chapter and the envelope section; edition 5.0 covered v1.14.0 "Feedback", 4.0 v1.13.0 "Sidebands and memory", 3.0 v1.12.0 "Fourier", 2.0 v1.11.0 "Playing")<br>
+**Edition:** 7.2 for NeonSynth v1.16.5, updated 7 December 2026 (earlier editions are listed under [Editions](#editions))<br>
 **Applies to:** NeonSynth v1.16.5, source tag `v1.16.5`  
-**Formats:** VST3 instrument and standalone application; a Windows installer is supplied for this release ([v1.15.0 release](https://github.com/kv244/NeonSynth/releases/tag/v1.15.0)).
+**Formats:** VST3 instrument and standalone application; a Windows installer is supplied with each release ([latest release](https://github.com/kv244/NeonSynth/releases/latest)).
 
 ### About this manual
 
-The instructions were checked against the v1.13.0 source code, and the chapters added for v1.14.0 and v1.15.0 (the feedback loop, the FX page and the PITCH tab) against the code of those releases. The project's manual check also confirms, for every build, that the manual names the version it ships with and that every link, image and section reference in it resolves. Every recipe in the sound-design chapter was rendered through the plugin, to confirm that it sounds, releases cleanly to silence and stays clear of the output soft clipper: the first six through v1.6.0, the wind recipe through v1.9.0. Each later release, up to v1.16.5, starts its new controls at neutral settings, and the project's compare test renders a fixed set of sessions through the previous release and the new one and requires them to be identical sample for sample. For v1.16.2 that is the fixed set of sessions against v1.16.1, plus the factory bank: Swelling Brass Pad gained aftertouch routes but renders the same without aftertouch, and the three new presets must render the same twice. Three further test programs cover the new features: aftertouch, CHORD and MIDI learn. For v1.16.5 the compare test requires the same of the new controls at their defaults: with SIZE SPREAD, PAN SPREAD and LFO FEEDBACK at 0, FREEZE and SCAN SYNC off and every step at 100%, the fixed set of sessions and the 54 earlier factory presets render as v1.16.2 does, sample for sample, and the five new presets must render the same twice. The grain controls, the GRAIN page, the step chance (each step's play rate over 10,000 cycles) and LFO FEEDBACK have tests of their own. The 59 factory presets of v1.16.5 are checked by the project's preset test: each one loads, renders below −6 dBFS, under the output soft clipper, and ends in silence. The release workflow runs pluginval at strictness 10 on the v1.16.5 VST3 before it publishes. This is not a certification of compatibility with every audio device or DAW.
+Each chapter was checked against the source code of a release, and is checked again when a later release changes what it describes. The table gives the release each chapter was last checked against.
+
+| Last checked against | Chapters |
+|---|---|
+| v1.16.5 | [Getting started](#getting-started), [Finding your way around](#finding-your-way-around), [Feedback](#feedback-a-sound-that-plays-itself) (LFO FEEDBACK), [Movement: sounds that change by themselves](#movement-sounds-that-change-by-themselves), [Presets](#presets), [Sound-design starting points](#sound-design-starting-points), [Technical reference](#technical-reference) |
+| v1.16.2 | [Movement: LFO, pitch bend and mod wheel](#movement-lfo-pitch-bend-and-mod-wheel) (aftertouch), [Step sequencer](#step-sequencer) (CHORD; the step keys since v1.16.1), [Saving, automation, and MIDI](#saving-automation-and-midi) (MIDI learn) |
+| v1.16.1 | [Playing: HOLD, GLIDE and LEGATO](#playing-hold-glide-and-legato) (velocity) |
+| v1.15.1 | [Space: chorus and echo](#space-chorus-and-echo) (the reverb; the chorus and echo since v1.15.0) |
+| v1.15.0 | [Shaping a sound](#shaping-a-sound) (the PITCH tab) |
+| v1.14.0 | [Feedback: a sound that plays itself](#feedback-a-sound-that-plays-itself), apart from LFO FEEDBACK |
+| v1.13.0 | [Learning by listening](#learning-by-listening), [Choosing a sound source](#choosing-a-sound-source), [Sculpting a waveform](#sculpting-a-waveform), [Fourier: hearing the harmonics](#fourier-hearing-the-harmonics), [Sidebands and memory](#sidebands-and-memory), [Sample playback](#sample-playback), [Granular synthesis](#granular-synthesis), [Output and visual feedback](#output-and-visual-feedback), [Troubleshooting](#troubleshooting), [Learning through the source code](#learning-through-the-source-code) |
+
+What the project's checks confirm on every build:
+
+- **The manual itself:** the manual check confirms that the manual names the version it ships with and that every link, image and section reference in it resolves; the integrity check confirms that every parameter is named in the manual, and that the factory bank table lists exactly the presets in the code.
+- **Old sounds stay the same:** each release starts its new controls at neutral settings, and the compare test renders a fixed set of sessions and the factory bank through the previous release and the new one and requires them to be identical sample for sample. For v1.16.5: with SIZE SPREAD, PAN SPREAD and LFO FEEDBACK at 0, FREEZE and SCAN SYNC off and every step at 100%, the sessions and the 54 earlier factory presets render as v1.16.2 does, and the five new presets must render the same twice. New features have test programs of their own (for v1.16.5: the grain controls, the GRAIN page, the step chance, measured over 10,000 cycles, and LFO FEEDBACK; for v1.16.2: aftertouch, CHORD and MIDI learn).
+- **The factory bank:** each of the 59 factory presets loads, renders below −6 dBFS, under the output soft clipper, and ends in silence.
+- **The recipes:** every recipe in the sound-design chapter was rendered through the plugin to confirm that it sounds, releases cleanly to silence and stays clear of the soft clipper: the first six through v1.6.0, the wind recipe through v1.9.0, and the later ones through the release that added them.
+- **The plugin:** the release workflow runs pluginval at strictness 10 on the VST3 before it publishes.
+
+This is not a certification of compatibility with every audio device or DAW.
 
 Each figure is labelled by how it was made: **Actual application capture** (a screenshot of the running instrument, with numbered callouts added), **Plot derived from rendered audio** (measured from sound the plugin produced, with the settings stated), or **Explanatory schematic** (a drawing that explains an idea and is not a measurement). How to regenerate them is in [figures/README.md](figures/README.md).
 
@@ -156,7 +176,7 @@ Earlier versions: [CHANGELOG](https://github.com/kv244/NeonSynth/blob/master/CHA
 
 ### Install the Windows release
 
-Download `NeonSynth-1.15.0-Windows-Setup.exe` from the [v1.15.0 release page](https://github.com/kv244/NeonSynth/releases/tag/v1.15.0). The installer provides the VST3 instrument and an optional standalone application (see [Installation](../README.md#installation) in the README).
+Download `NeonSynth-x.y.z-Windows-Setup.exe` (x.y.z is the version, 1.16.5 for this manual) from the [latest release page](https://github.com/kv244/NeonSynth/releases/latest); older releases stay on the [releases page](https://github.com/kv244/NeonSynth/releases). The installer provides the VST3 instrument and an optional standalone application (see [Installation](../README.md#installation) in the README).
 
 | Component | Default location |
 |---|---|
@@ -1741,6 +1761,21 @@ Use the repository's build instructions for platform dependencies and optional t
 Record the application version, operating system, standalone/DAW context, audio sample rate and buffer size, selected source, RUN/SYNC/mode settings, and a short sequence of actions that reproduces the issue. For sample problems, include the file format, length, channel count, displayed status message, and whether it fails on first load or after reopening a saved session.
 
 Keep a copy of the project and source sample before experimenting with a workaround. A small reproducible example is more useful than a screenshot of unexplained silence.
+
+### Editions
+
+This is edition 7.2, for v1.16.5. Each edition follows the release it names; the full history of changes is in the [CHANGELOG](https://github.com/kv244/NeonSynth/blob/master/CHANGELOG.md).
+
+| Edition | Release | What it added |
+|---|---|---|
+| 7.2 | v1.16.5 | A parameter reference, a signal-flow overview, a shortcuts table, an accessibility note, a fuller contents list, new captures of the window and the GRAIN page |
+| 7.1 | v1.16.5 "Movement" | The GRAIN page, step chance and LFO FEEDBACK |
+| 7.0 | v1.15.1 to v1.16.2 | The reverb (v1.15.1); velocity and the step keys (v1.16.1); aftertouch, CHORD and MIDI learn (v1.16.2) |
+| 6.0 | v1.15.0 "Space" | The chorus and the echo on the FX page, and the pitch envelope |
+| 5.0 | v1.14.0 "Feedback" | The feedback loop and the FEEDBACK page |
+| 4.0 | v1.13.0 "Sidebands and memory" | RING, FM and CHARACTER |
+| 3.0 | v1.12.0 "Fourier" | CUSTOM, NAIVE, DRAW and the HARMONICS view |
+| 2.0 | v1.11.0 "Playing" | Presets, HOLD, GLIDE, LEGATO and the pattern row |
 
 <p class="fineprint"><strong>Licence.</strong> Copyright © 2026 Razvan Julian Petrescu. NeonSynth is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License, version 3 only (SPDX: AGPL-3.0-only), as published by the Free Software Foundation (<a href="https://github.com/kv244/NeonSynth/blob/v1.11.1/LICENSE">LICENSE</a>). This manual is part of the NeonSynth source repository and is distributed under the same licence. If you distribute NeonSynth or a program built from it, the licence requires you to make its complete corresponding source available under the same terms; the repository at the release's tag is that source for the official releases. NeonSynth is built on <a href="https://juce.com">JUCE</a>, used under JUCE's AGPLv3 option. The two fonts compiled into the plugin, VT323 and IBM Plex Mono, are under the SIL Open Font License 1.1; their licences are installed next to the plugin. Releases up to and including v1.3.0 were published under the MIT license; from v1.4.0 the project is licensed under the AGPLv3.</p>
 
