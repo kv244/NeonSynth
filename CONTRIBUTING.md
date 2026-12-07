@@ -71,7 +71,7 @@ request which thread new code runs on.
 | Every feature is visible in the GUI: every parameter has a control, each source shows its own controls with nothing overlapping, and every view paints at 75%, 100% and 150%. | `EditorTests` |
 | The user manual describes every change, and its cover, "Applies to" and the testing paragraph under "About this manual" name the release. | `docs/build_manual.py --check` in CI (`manual.yml`, and again at release); redraw the cover with `python docs/figures/cover.py --date "<release date>"` |
 | The manual's "What's new in this version" section opens with an entry for the release (`### vX.Y.Z`): what a player notices, new, changed or fixed, with links to the chapters; the CHANGELOG keeps the full history. | `tests/integrity.py` (the integrity job) fails until the newest entry names the CMake version |
-| The plugin passes pluginval at strictness 10. | `test.yml` on every pull request, and `release.yml` before a release |
+| The plugin passes pluginval at strictness 10. | `test.yml` on every pull request that changes more than docs, and `release.yml` before a release |
 
 A release also bumps the version in `CMakeLists.txt` (both places) and `installer.nsi`, and adds a row
 to [CHANGELOG.md](CHANGELOG.md). The steps are at the top of `.github/workflows/release.yml`.
@@ -85,7 +85,10 @@ licence section says. It goes through the same process as any other contribution
 2. CI must be green: the build on GCC (Ubuntu) and MSVC (Windows) with warnings as errors, all unit
    tests including `RealtimeSafetyTests`, `ParameterLayoutTests` and `EditorTests`, the Python suite,
    the bit-identical comparison with the reference release, pluginval at strictness 10, and the
-   manual check.
+   manual check. A pull request that changes only `docs/` (except `docs/demo/`), `site/` or
+   Markdown files skips the build and test workflows (`build.yml`, `test.yml`), since nothing it
+   touches reaches the plugin; the integrity, manual and lint checks still run on it, and the
+   release builds and runs pluginval again before anything is published.
 3. Before a release the maintainer installs the build, plays it and listens to it.
 
 Contributions written with any AI tool are welcome on the same terms. Say so in the pull request, and
