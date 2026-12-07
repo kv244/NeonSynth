@@ -536,13 +536,13 @@ int main()
                     else
                     {
                         const auto lr = GrainMovement::panGains (voicePan);   // the voice's own pan of the mono cloud
-                        const double l = mid[(size_t) i] * lr.left, r = mid[(size_t) i] * lr.right;
+                        const double l = (double) mid[(size_t) i] * (double) lr.left, r = (double) mid[(size_t) i] * (double) lr.right;
                         sum += 0.5 * (l * l + r * r);
                     }
                 }
             }
             g.end();
-            return 10.0 * std::log10 (sum);
+            return 10.0 * std::log10 (std::max (sum, 1.0e-30));
         };
         double worst = 0.0;
         for (const float voicePan : { 0.0f, 0.5f })

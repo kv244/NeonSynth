@@ -17,7 +17,6 @@ void movementEditorTests (EditorFixture& fixture)
 {
     auto& processor = fixture.processor;
     auto& ed = *fixture.editor;
-    auto& mouse = fixture.mouse;
 
     //==========================================================================
     std::printf ("\nStep probability (v1.16.5): Alt-drag or Ctrl-drag sets a step's chance\n");
@@ -41,11 +40,11 @@ void movementEditorTests (EditorFixture& fixture)
             const auto gesture = [&] (int step, float dy, juce::ModifierKeys mods)
             {
                 const auto at = centreOf (step);
-                mouse.down (*grid, at, mods);
-                mouse.drag (*grid, at.translated (0.0f, dy * 0.5f), mods);
-                mouse.drag (*grid, at.translated (0.0f, dy), mods);
+                fixture.mouse.down (*grid, at, mods);
+                fixture.mouse.drag (*grid, at.translated (0.0f, dy * 0.5f), mods);
+                fixture.mouse.drag (*grid, at.translated (0.0f, dy), mods);
                 const int tag = grid->getChanceTagStep();
-                grid->mouseUp (mouse.event (*grid, at.translated (0.0f, dy), mods, true));
+                grid->mouseUp (fixture.mouse.event (*grid, at.translated (0.0f, dy), mods, true));
                 return tag;
             };
 
@@ -67,17 +66,17 @@ void movementEditorTests (EditorFixture& fixture)
             s = processor.getSequencerStep (7);
             check (s.velocity == 112 && s.chance == 100, "right-drag is still the velocity, and leaves the chance");
 
-            mouse.down (*grid, centreOf (9), alt);
-            grid->mouseUp (mouse.event (*grid, centreOf (9), alt, false));
+            fixture.mouse.down (*grid, centreOf (9), alt);
+            grid->mouseUp (fixture.mouse.event (*grid, centreOf (9), alt, false));
             check (processor.getSequencerStep (9) == known, "Alt + click without a drag does nothing (no toggle)");
-            mouse.click (*grid, centreOf (9));
+            fixture.mouse.click (*grid, centreOf (9));
             check (! processor.getSequencerStep (9).on, "a plain click still toggles the step");
             processor.setSequencerStep (9, known);
 
             juce::MouseWheelDetails notch {};
             notch.deltaY = -0.25f;
-            grid->mouseWheelMove (mouse.event (*grid, centreOf (11), alt, false), notch);
-            grid->mouseWheelMove (mouse.event (*grid, centreOf (11), alt, false), notch);
+            grid->mouseWheelMove (fixture.mouse.event (*grid, centreOf (11), alt, false), notch);
+            grid->mouseWheelMove (fixture.mouse.event (*grid, centreOf (11), alt, false), notch);
             check (processor.getSequencerStep (11).chance == 90 && processor.getSequencerStep (11).note == 62, "Alt + wheel: the chance -5 a notch");
 
             // UNDO takes back one gesture at a time.

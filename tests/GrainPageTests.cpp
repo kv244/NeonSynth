@@ -32,16 +32,13 @@ int main()
     EditorFixture fixture;
     if (! fixture.open())
         return 1;
-    auto& processor = fixture.processor;
     auto& ed = *fixture.editor;
-    auto& gestures = fixture.gestures;
-    auto& mouse = fixture.mouse;
 
     //==========================================================================
     std::printf ("\nThe GRAIN page (v1.16.5): its controls, readouts, the head and the dimming\n");
     if (auto* grain = findType<GrainPage> (ed))
     {
-        set (processor, "source", 2.0f);
+        set (fixture.processor, "source", 2.0f);
         showPage (ed, 3);
         pump (100);
         juce::StringArray notShown;
@@ -55,11 +52,11 @@ int main()
         {
             auto* button = dynamic_cast<juce::TextButton*> (find (ed, id));
             if (button == nullptr) { check (false, juce::String (id) + " is a button"); continue; }
-            gestures.clear();
+            fixture.gestures.clear();
             button->triggerClick();
             pump();
-            check (valueOf (processor, id) >= 0.5f && gestures.oneGesture (indexOf (processor, id)), juce::String (id) + ": a click switches it on, in one gesture");
-            set (processor, id, 0.0f);
+            check (valueOf (fixture.processor, id) >= 0.5f && fixture.gestures.oneGesture (indexOf (fixture.processor, id)), juce::String (id) + ": a click switches it on, in one gesture");
+            set (fixture.processor, id, 0.0f);
             check (! button->getToggleState(), juce::String (id) + ": the button follows the parameter");
         }
         for (const auto* id : { "grSizeSpread", "grPanSpread" })
@@ -81,30 +78,30 @@ int main()
             return has (ed);
         };
         const auto plusMinus = juce::String (juce::CharPointer_UTF8 ("\xc2\xb1"));
-        set (processor, "grSizeSpread", 40.0f);
-        set (processor, "grPanSpread", 60.0f);
+        set (fixture.processor, "grSizeSpread", 40.0f);
+        set (fixture.processor, "grPanSpread", 60.0f);
         check (labelText (plusMinus + "40%") && labelText ("60%"), "the readouts: SIZE SPREAD \"+-40%\" (with the plus-minus sign), PAN SPREAD \"60%\"");
-        set (processor, "grSizeSpread", 0.0f);
-        set (processor, "grPanSpread", 0.0f);
+        set (fixture.processor, "grSizeSpread", 0.0f);
+        set (fixture.processor, "grPanSpread", 0.0f);
         check (labelText ("0%"), "and \"0%\" at 0");
         juce::GlyphArrangement glyphs;
         glyphs.addLineOfText (neon::font (12.0f), plusMinus, 0.0f, 0.0f);
         check (glyphs.getNumGlyphs() == 1 && glyphs.getGlyph (0).getGlyphIndex() > 0, "Plex Mono has the plus-minus sign");
 
-        set (processor, "grPos", 0.5f);
-        set (processor, "grFreeze", 1.0f);
+        set (fixture.processor, "grPos", 0.5f);
+        set (fixture.processor, "grFreeze", 1.0f);
         pump (100);
         auto* view = findType<GrainView> (ed);
         check (grain->getHeadText() == "50% held" && view != nullptr && view->getHeadTag() == "HELD", "FREEZE: HEAD reads \"50% held\", the head is tagged HELD");
-        set (processor, "grFreeze", 0.0f);
-        set (processor, "grScanSync", 1.0f);
-        set (processor, "grScan", -1.0f);
+        set (fixture.processor, "grFreeze", 0.0f);
+        set (fixture.processor, "grScanSync", 1.0f);
+        set (fixture.processor, "grScan", -1.0f);
         pump (100);
         check (grain->getHeadText() == "50%  < 1/4" && view != nullptr && view->getHeadTag() == "< 1/4", "SCAN SYNC at SCAN -1: \"50%  < 1/4\", tagged \"< 1/4\"");
         check (labelText ("< 1/4"), "SOURCE's SCAN readout shows the note length and direction");
-        set (processor, "grScan", 0.5f);
+        set (fixture.processor, "grScan", 0.5f);
         check (labelText ("1 bar >"), "and \"1 bar >\" at +0.5");
-        set (processor, "grFreeze", 1.0f);
+        set (fixture.processor, "grFreeze", 1.0f);
         pump (100);
         bool dimmedScan = false;
         std::function<void (juce::Component&)> findScan = [&] (juce::Component& c)
@@ -116,9 +113,9 @@ int main()
         };
         findScan (ed);
         check (dimmedScan, "FREEZE dims SCAN's readout (set, but held)");
-        set (processor, "grFreeze", 0.0f);
-        set (processor, "grScanSync", 0.0f);
-        set (processor, "grScan", 0.0f);
+        set (fixture.processor, "grFreeze", 0.0f);
+        set (fixture.processor, "grScanSync", 0.0f);
+        set (fixture.processor, "grScan", 0.0f);
         pump (100);
         check (grain->getHeadText() == "50%" && view != nullptr && view->getHeadTag().isEmpty(), "both off: \"50%\", no tag");
 
@@ -139,28 +136,28 @@ int main()
         // Dragging on the view moves POS, in one gesture.
         if (view != nullptr)
         {
-            gestures.clear();
-            mouse.down (*view, { view->getWidth() * 0.25f, view->getHeight() * 0.5f });
-            mouse.drag (*view, { view->getWidth() * 0.75f, view->getHeight() * 0.5f });
-            mouse.up (*view, { view->getWidth() * 0.75f, view->getHeight() * 0.5f }, true);
+            fixture.gestures.clear();
+            fixture.mouse.down (*view, { (float) view->getWidth() * 0.25f, (float) view->getHeight() * 0.5f });
+            fixture.mouse.drag (*view, { (float) view->getWidth() * 0.75f, (float) view->getHeight() * 0.5f });
+            fixture.mouse.up (*view, { (float) view->getWidth() * 0.75f, (float) view->getHeight() * 0.5f }, true);
             pump();
-            check (std::abs (valueOf (processor, "grPos") - 0.75f) < 0.02f && gestures.oneGesture (indexOf (processor, "grPos")),
+            check (std::abs (valueOf (fixture.processor, "grPos") - 0.75f) < 0.02f && fixture.gestures.oneGesture (indexOf (fixture.processor, "grPos")),
                    "a drag on the view moves POS, in one gesture");
-            set (processor, "grPos", 0.5f);
+            set (fixture.processor, "grPos", 0.5f);
         }
 
         // Another source: the controls dimmed (still live), their hints say what they act on.
-        set (processor, "source", 0.0f);
+        set (fixture.processor, "source", 0.0f);
         pump (100);
         auto* sizeKnob = dynamic_cast<juce::Slider*> (find (ed, "grSizeSpread"));
         auto* freeze = dynamic_cast<juce::TextButton*> (find (ed, "grFreeze"));
         check (sizeKnob != nullptr && freeze != nullptr && sizeKnob->getAlpha() < 1.0f && freeze->getAlpha() < 1.0f
                    && sizeKnob->getTooltip().contains ("Acts on the Granular source") && sizeKnob->isEnabled(),
                "Oscillator: the GRAIN controls dimmed, still live, their hints say they act on Granular");
-        set (processor, "source", 2.0f);
+        set (fixture.processor, "source", 2.0f);
         pump (100);
         check (sizeKnob != nullptr && sizeKnob->getAlpha() == 1.0f && ! sizeKnob->getTooltip().contains ("Acts on"), "Granular: lit again");
-        set (processor, "source", 0.0f);
+        set (fixture.processor, "source", 0.0f);
         showPage (ed, 0);
     }
     else check (false, "the GRAIN page found");
