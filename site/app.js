@@ -156,24 +156,49 @@
       .catch(showFallback);
   }
 
+  // Signup form: Web3Forms (https://web3forms.com). The access key is public by design.
+  // A form whose action is still YOUR_FORM_ENDPOINT (or empty) posts to Web3Forms; a form with a
+  // real action keeps posting there unchanged.
   const form = document.getElementById("signup-form");
   const status = document.getElementById("form-status");
   if (form && status) {
+    const WEB3FORMS = "https://api.web3forms.com/submit";
+    const ACCESS_KEY = "e584b2ea-fec1-4160-9459-9f8ffb5d9a01";
+
+    // Honeypot: hidden from people, ticked by bots that fill every field; Web3Forms drops those.
+    const trap = document.createElement("input");
+    trap.type = "checkbox";
+    trap.name = "botcheck";
+    trap.tabIndex = -1;
+    trap.autocomplete = "off";
+    trap.setAttribute("aria-hidden", "true");
+    trap.style.display = "none";
+    form.append(trap);
+
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const action = form.getAttribute("action") || "";
-      if (!action || action === "YOUR_FORM_ENDPOINT") {
-        status.textContent = STR.noEndpoint;
-        return;
-      }
+      let action = form.getAttribute("action") || "";
+      if (!action || action === "YOUR_FORM_ENDPOINT") action = WEB3FORMS;
       status.textContent = STR.submitting;
       try {
+        const data = new FormData(form);
+        if (action === WEB3FORMS) {
+          const topics = Array.from(form.querySelectorAll('input[name="topics"]:checked')).map((box) => box.value);
+          data.delete("topics");
+          data.set("topics", topics.join(", ") || "none ticked");
+          data.set("access_key", ACCESS_KEY);
+          data.set("subject", "NeonSynth waitlist signup (" + lang + ")");
+          data.set("from_name", "NeonSynth site");
+          data.set("language", lang);
+        }
         const res = await fetch(action, {
           method: "POST",
-          body: new FormData(form),
+          body: data,
           headers: { Accept: "application/json" },
         });
-        if (res.ok) {
+        let body = {};
+        try { body = await res.json(); } catch {}
+        if (res.ok && body.success !== false) {
           form.reset();
           status.textContent = STR.ok;
         } else {
