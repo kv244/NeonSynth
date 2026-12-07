@@ -19,7 +19,7 @@ Each chapter was checked against the source code of a release, and is checked ag
 
 | Last checked against | Chapters |
 |---|---|
-| v1.16.5 | [Getting started](#getting-started), [Finding your way around](#finding-your-way-around), [Feedback](#feedback-a-sound-that-plays-itself) (LFO FEEDBACK), [Movement: sounds that change by themselves](#movement-sounds-that-change-by-themselves), [Presets](#presets), [Sound-design starting points](#sound-design-starting-points), [Technical reference](#technical-reference) |
+| v1.16.5 | [Getting started](#getting-started), [Finding your way around](#finding-your-way-around), [Feedback](#feedback-a-sound-that-plays-itself) (LFO FEEDBACK), [Movement: sounds that change by themselves](#movement-sounds-that-change-by-themselves), [Presets](#presets), [Sound-design starting points](#sound-design-starting-points), [Technical reference](#technical-reference), including the [parameter reference](#parameter-reference) and [keyboard and mouse shortcuts](#keyboard-and-mouse-shortcuts) |
 | v1.16.2 | [Movement: LFO, pitch bend and mod wheel](#movement-lfo-pitch-bend-and-mod-wheel) (aftertouch), [Step sequencer](#step-sequencer) (CHORD; the step keys since v1.16.1), [Saving, automation, and MIDI](#saving-automation-and-midi) (MIDI learn) |
 | v1.16.1 | [Playing: HOLD, GLIDE and LEGATO](#playing-hold-glide-and-legato) (velocity) |
 | v1.15.1 | [Space: chorus and echo](#space-chorus-and-echo) (the reverb; the chorus and echo since v1.15.0) |
@@ -29,7 +29,7 @@ Each chapter was checked against the source code of a release, and is checked ag
 
 What the project's checks confirm on every build:
 
-- **The manual itself:** the manual check confirms that the manual names the version it ships with and that every link, image and section reference in it resolves; the integrity check confirms that every parameter is named in the manual, and that the factory bank table lists exactly the presets in the code.
+- **The manual itself:** the manual check confirms that the manual names the version it ships with and that every link, image and section reference in it resolves; the integrity check confirms that every parameter is named in the manual and has a row in the [parameter reference](#parameter-reference), and that the factory bank table lists exactly the presets in the code.
 - **Old sounds stay the same:** each release starts its new controls at neutral settings, and the compare test renders a fixed set of sessions and the factory bank through the previous release and the new one and requires them to be identical sample for sample. For v1.16.5: with SIZE SPREAD, PAN SPREAD and LFO FEEDBACK at 0, FREEZE and SCAN SYNC off and every step at 100%, the sessions and the 54 earlier factory presets render as v1.16.2 does, and the five new presets must render the same twice. New features have test programs of their own (for v1.16.5: the grain controls, the GRAIN page, the step chance, measured over 10,000 cycles, and LFO FEEDBACK; for v1.16.2: aftertouch, CHORD and MIDI learn).
 - **The factory bank:** each of the 59 factory presets loads, renders below −6 dBFS, under the output soft clipper, and ends in silence.
 - **The recipes:** every recipe in the sound-design chapter was rendered through the plugin to confirm that it sounds, releases cleanly to silence and stays clear of the soft clipper: the first six through v1.6.0, the wind recipe through v1.9.0, and the later ones through the release that added them.
@@ -149,28 +149,153 @@ Earlier versions: [CHANGELOG](https://github.com/kv244/NeonSynth/blob/master/CHA
 
 - [What's new in this version](#whats-new-in-this-version)
 - [Getting started](#getting-started)
+  - [Install the Windows release](#install-the-windows-release)
+  - [Make your first sound without a MIDI keyboard](#make-your-first-sound-without-a-midi-keyboard)
+  - [Play from a MIDI controller](#play-from-a-midi-controller)
+  - [Use NeonSynth in a DAW](#use-neonsynth-in-a-daw)
 - [Learning by listening](#learning-by-listening)
+  - [One sound source per voice, not one note at a time](#one-sound-source-per-voice-not-one-note-at-a-time)
+  - [Listening exercise: meet the four waveforms](#listening-exercise-meet-the-four-waveforms)
+  - [Listening exercise: hear what a filter removes](#listening-exercise-hear-what-a-filter-removes)
+  - [Listening exercise: separate tone from articulation](#listening-exercise-separate-tone-from-articulation)
 - [Finding your way around](#finding-your-way-around)
+  - [The signal flow at a glance](#the-signal-flow-at-a-glance)
+  - [Pages: PLAY, FEEDBACK, FX and GRAIN](#pages-play-feedback-fx-and-grain)
+  - [Window size](#window-size)
+  - [Accessibility](#accessibility)
+  - [Scanlines](#scanlines)
+  - [Quick help](#quick-help)
 - [Choosing a sound source](#choosing-a-sound-source)
+  - [Oscillator waveforms](#oscillator-waveforms)
+  - [Random is pitched, not a noise generator](#random-is-pitched-not-a-noise-generator)
+  - [When a source change takes effect](#when-a-source-change-takes-effect)
 - [Sculpting a waveform](#sculpting-a-waveform)
+  - [The SHAPE strip](#the-shape-strip)
+  - [CHOP: OVERTONE and COMB](#chop-overtone-and-comb)
+  - [What a click in the strip does, and when you hear it](#what-a-click-in-the-strip-does-and-when-you-hear-it)
+  - [NOISE](#noise)
+  - [FOLD and DRIVE](#fold-and-drive)
+  - [Listening exercise: chop, fold, and add noise](#listening-exercise-chop-fold-and-add-noise)
+  - [Not in this version](#not-in-this-version)
+  - [The RING tab: RATIO, HZ, TRACK, MIX and INDEX](#the-ring-tab-ratio-hz-track-mix-and-index)
 - [Fourier: hearing the harmonics](#fourier-hearing-the-harmonics)
+  - [NAIVE: hear aliasing](#naive-hear-aliasing)
+  - [CUSTOM and the HARMONICS view](#custom-and-the-harmonics-view)
+  - [DRAW: draw one cycle](#draw-draw-one-cycle)
+  - [Listening exercise: build, break and draw a wave](#listening-exercise-build-break-and-draw-a-wave)
 - [Sidebands and memory](#sidebands-and-memory)
+  - [Ring modulation: every partial splits in two](#ring-modulation-every-partial-splits-in-two)
+  - [FM: sidebands by the Bessel functions](#fm-sidebands-by-the-bessel-functions)
+  - [CHARACTER: a stage with memory](#character-a-stage-with-memory)
+  - [Drawn CHOP depths](#drawn-chop-depths)
+  - [Listening exercise: split a harmonic, make a bell, count the sidebands](#listening-exercise-split-a-harmonic-make-a-bell-count-the-sidebands)
 - [Feedback: a sound that plays itself](#feedback-a-sound-that-plays-itself)
+  - [→ PITCH: the voice swings its own phase](#-pitch-the-voice-swings-its-own-phase)
+  - [→ FOLD: a fold that moves with the wave](#-fold-a-fold-that-moves-with-the-wave)
+  - [→ DELAY and TUNE: a comb tuned to the note](#-delay-and-tune-a-comb-tuned-to-the-note)
+  - [LFO FEEDBACK: let the LFO move the routes](#lfo-feedback-let-the-lfo-move-the-routes)
+  - [Listening exercise: find the edge](#listening-exercise-find-the-edge)
 - [Space: chorus and echo](#space-chorus-and-echo)
+  - [CHORUS: RATE, DEPTH, MIX](#chorus-rate-depth-mix)
+  - [ECHO: TIME or SYNC, FEEDBACK, TONE, PING-PONG, MIX](#echo-time-or-sync-feedback-tone-ping-pong-mix)
+  - [REVERB: SIZE, DAMPING, MIX](#reverb-size-damping-mix)
+  - [What the scope and the meters show](#what-the-scope-and-the-meters-show)
+  - [Listening exercise: one delay, four sounds](#listening-exercise-one-delay-four-sounds)
 - [Shaping a sound](#shaping-a-sound)
+  - [Envelope: ATTACK, DECAY, SUSTAIN, RELEASE](#envelope-attack-decay-sustain-release)
+  - [PITCH: a drop at the start of each note](#pitch-a-drop-at-the-start-of-each-note)
+  - [Filter](#filter)
 - [Movement: LFO, pitch bend and mod wheel](#movement-lfo-pitch-bend-and-mod-wheel)
+  - [The LFO](#the-lfo)
+  - [Pitch bend and mod wheel](#pitch-bend-and-mod-wheel)
+  - [Aftertouch: press a held key](#aftertouch-press-a-held-key)
+  - [Voices: from mono to 16](#voices-from-mono-to-16)
+  - [Listening exercise: three kinds of movement](#listening-exercise-three-kinds-of-movement)
 - [Playing: HOLD, GLIDE and LEGATO](#playing-hold-glide-and-legato)
+  - [HOLD](#hold)
+  - [GLIDE](#glide)
+  - [LEGATO](#legato)
+  - [Listening exercise: a mono line that glides](#listening-exercise-a-mono-line-that-glides)
+  - [Velocity: how hard you play](#velocity-how-hard-you-play)
+  - [Listening exercise: notes that answer how hard you play](#listening-exercise-notes-that-answer-how-hard-you-play)
 - [Sample playback](#sample-playback)
+  - [Load a recording](#load-a-recording)
+  - [What happens to an imported file](#what-happens-to-an-imported-file)
+  - [Set the pitch, start, and loop](#set-the-pitch-start-and-loop)
+  - [Choose a loop mode](#choose-a-loop-mode)
 - [Granular synthesis](#granular-synthesis)
+  - [Build a cloud from the sample](#build-a-cloud-from-the-sample)
+  - [Freeze, scan, and scatter](#freeze-scan-and-scatter)
 - [Step sequencer](#step-sequencer)
+  - [Start and synchronise a pattern](#start-and-synchronise-a-pattern)
+  - [Edit the step grid](#edit-the-step-grid)
+  - [Velocity is the accent](#velocity-is-the-accent)
+  - [Pattern length](#pattern-length)
+  - [Ties and slides](#ties-and-slides)
+  - [The scale lock: KEY and SCALE](#the-scale-lock-key-and-scale)
+  - [CHORD: one key plays a chord](#chord-one-key-plays-a-chord)
+  - [Enter notes from the keyboard: ENTER](#enter-notes-from-the-keyboard-enter)
+  - [Try the steps on the computer keyboard: step keys](#try-the-steps-on-the-computer-keyboard-step-keys)
+  - [Pattern tools and UNDO](#pattern-tools-and-undo)
+  - [Listening exercise: a slide line and a pattern against the beat](#listening-exercise-a-slide-line-and-a-pattern-against-the-beat)
+  - [Choose how the keyboard interacts](#choose-how-the-keyboard-interacts)
 - [Movement: sounds that change by themselves](#movement-sounds-that-change-by-themselves)
+  - [The GRAIN page](#the-grain-page)
+  - [SIZE SPREAD and PAN SPREAD: no two grains alike](#size-spread-and-pan-spread-no-two-grains-alike)
+  - [FREEZE and SCAN SYNC: where the head is, and how fast it goes](#freeze-and-scan-sync-where-the-head-is-and-how-fast-it-goes)
+  - [Chance: a step that plays sometimes](#chance-a-step-that-plays-sometimes)
+  - [Why a seed makes a random pattern repeat](#why-a-seed-makes-a-random-pattern-repeat)
+  - [LFO FEEDBACK: the loop that breathes](#lfo-feedback-the-loop-that-breathes)
+  - [Listening exercise: a cloud that opens, holds and follows the beat](#listening-exercise-a-cloud-that-opens-holds-and-follows-the-beat)
 - [Output and visual feedback](#output-and-visual-feedback)
+  - [Gain and stereo width](#gain-and-stereo-width)
+  - [CHARACTER and MIX](#character-and-mix)
+  - [Scope, spectrum, voices, and meters](#scope-spectrum-voices-and-meters)
 - [Presets](#presets)
+  - [The preset bar](#the-preset-bar)
+  - [Save your own](#save-your-own)
+  - [Presets in a DAW](#presets-in-a-daw)
+  - [The factory bank](#the-factory-bank)
 - [Saving, automation, and MIDI](#saving-automation-and-midi)
+  - [Save the sound and pattern](#save-the-sound-and-pattern)
+  - [Keep sample-based sessions portable](#keep-sample-based-sessions-portable)
+  - [Automate controls](#automate-controls)
+  - [MIDI learn: map a knob to a control](#midi-learn-map-a-knob-to-a-control)
+  - [MIDI scope and limitations](#midi-scope-and-limitations)
 - [Sound-design starting points](#sound-design-starting-points)
+  - [Rounded sequencer bass](#rounded-sequencer-bass)
+  - [Slow sampled pad](#slow-sampled-pad)
+  - [Frozen granular texture](#frozen-granular-texture)
+  - [Moving granular atmosphere](#moving-granular-atmosphere)
+  - [Evolving random pluck](#evolving-random-pluck)
+  - [Chopped, folded lead](#chopped-folded-lead)
+  - [Gusting wind](#gusting-wind)
+  - [Frozen choir](#frozen-choir)
+  - [Cloud that follows the bar](#cloud-that-follows-the-bar)
+  - [Generative bells](#generative-bells)
+  - [Broken arpeggio](#broken-arpeggio)
+  - [Breathing feedback](#breathing-feedback)
 - [Troubleshooting](#troubleshooting)
+  - [No sound](#no-sound)
+  - [A control seems to do nothing](#a-control-seems-to-do-nothing)
+  - [Sample sounds different or will not load](#sample-sounds-different-or-will-not-load)
+  - [Notes overlap, cut short, or sound distorted](#notes-overlap-cut-short-or-sound-distorted)
+  - [Crackles or dropouts](#crackles-or-dropouts)
+  - [NeonSynth is missing from the DAW](#neonsynth-is-missing-from-the-daw)
 - [Learning through the source code](#learning-through-the-source-code)
+  - [An instrument you can inspect](#an-instrument-you-can-inspect)
+  - [A guided reading path](#a-guided-reading-path)
+  - [Make a small change, then test it](#make-a-small-change-then-test-it)
+  - [Working with AI coding tools](#working-with-ai-coding-tools)
 - [Technical reference](#technical-reference)
+  - [Signal path](#signal-path)
+  - [Behaviour worth remembering](#behaviour-worth-remembering)
+  - [Parameter reference](#parameter-reference)
+  - [Keyboard and mouse shortcuts](#keyboard-and-mouse-shortcuts)
+  - [Optional MIDI diagnostics](#optional-midi-diagnostics)
+  - [Building from source](#building-from-source)
+  - [Reporting a reproducible problem](#reporting-a-reproducible-problem)
+  - [Editions](#editions)
 
 ## Getting started
 
@@ -293,6 +418,16 @@ Since v1.14.0 the window has pages; v1.15.0 adds the third and v1.16.5 the fourt
 The window is laid out on a 1280 × 860 grid. It opens at full size (100%) when your screen has room for that plus a title bar, and at 75% otherwise. Drag the resize corner at the bottom right to set any size from 75% to 150%. The proportions stay fixed and everything scales together, text included, so nothing moves or hides as the window changes size. The size is not saved with the session: each time the window opens it chooses again.
 
 Labels are at least 12 pixels at 100%, so they stay readable at 75%. On a small laptop screen, 75% is the comfortable size; on a large monitor, 150% makes the step grid and envelope points easier to grab.
+
+### Accessibility
+
+What works without a mouse, what does not yet, and what helps with a small or distant screen:
+
+- **Keyboard:** the pages (Ctrl+1 to Ctrl+4), pattern undo (Ctrl+Z), the step keys (Q to I and A to K) and Esc (help, MIDI learn) work from the keyboard once the window has it; see [Keyboard and mouse shortcuts](#keyboard-and-mouse-shortcuts). Everything else needs a mouse or another pointer: NeonSynth sets no keyboard focus order of its own, and its knobs, sliders, envelope graphs and step grid cannot be operated from the keyboard in this version.
+- **Without the window:** every host parameter can be set and automated from the DAW's own parameter list or generic editor, which hosts usually make keyboard and screen-reader friendly, and MIDI learn maps any of them to a controller; see the [parameter reference](#parameter-reference) for what each one does. The step pattern, the CHOP pattern, the harmonics and the drawn cycle are not host parameters and need the window.
+- **Screen readers:** NeonSynth has not been tested with one, and its controls are not given names for one, so a screen reader cannot be relied on in this version.
+- **Size and reading:** the window scales from 75% to 150% (960 × 645 to 1920 × 1290 pixels), text included; see [Window size](#window-size). Labels are at least 12 pixels at 100%. Values are shown as text next to every knob, not only as a position. **SCANLINES** can be switched off for a plainer screen.
+- **Colour:** each panel has its own colour, but the controls are labelled in words and their values shown as text, so no setting is told by colour alone.
 
 ### Scanlines
 
