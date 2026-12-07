@@ -9,3 +9,4 @@ ignore = ["E501"]   # long lines allowed (pedalboard paths)
 # Julian's compact demo style: several statements on one line.
 "docs/demo/render_phase_transitions.py" = ["E701", "E702"]
 "docs/demo/kosmische_suite.py" = ["E401", "E701", "E702"]
+"docs/demo/everything_at_once.py" = ["E731"]   # one-line lambdas for the automation curves
