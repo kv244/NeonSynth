@@ -170,7 +170,7 @@ private:
     }
     void restartInternalClock() noexcept   { internalBeatOrigin = 0.0; internalSamples = 0; internalTempo = 0.0; }
     bool   wasSequencerOn = false;
-    static constexpr size_t maxHeldKeys = 16;  // keys tracked at once; a 17th is not tracked
+    static constexpr size_t maxHeldKeys = 16;  // keys tracked at once; a 17th forgets the oldest
     std::array<int, maxHeldKeys> heldKeys {};  // Transpose mode: keys currently down, most recent last
     int    numHeldKeys = 0;
 

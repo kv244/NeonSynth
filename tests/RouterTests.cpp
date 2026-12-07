@@ -206,6 +206,23 @@ namespace
             rig.run (24000, 512);
             check (rig.notesFrom (releasedAt, sequenced).empty(), "switching HOLD off lets go of the key: the pattern stops");
         }
+
+        {
+            Rig rig;   // HOLD latches every key tapped, so the list fills: the 17th still steers
+            rig.controls.sequencerOn = true;
+            rig.controls.sequencerMode = MidiRouter::SequencerMode::transpose;
+            rig.controls.hold = true;
+            for (int key = 48; key <= 64; ++key)   // 17 keys, each tapped and released
+                rig.block (512, midi ({ { 0, juce::MidiMessage::noteOn (1, key, (juce::uint8) 100) },
+                                        { 300, juce::MidiMessage::noteOff (1, key) } }));
+            const auto from = rig.now;
+            rig.run (24000, 512);
+            const auto notes = rig.notesFrom (from, sequenced);
+            bool allLast = ! notes.empty();
+            for (auto n : notes)
+                allLast = allLast && n == 48 + (64 - 60);
+            check (allLast, "with HOLD on, the 17th key tapped still transposes the pattern (the oldest is forgotten)");
+        }
     }
 
     //==========================================================================
