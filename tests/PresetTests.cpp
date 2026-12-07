@@ -138,7 +138,7 @@ namespace
 
         std::set<juce::String> names;
         bool categoriesKnown = true, idsKnown = true, valuesInRange = true, patternsValid = true, slidesPlay = true, chopValid = true,
-             harmonicsValid = true, customHasHarmonics = true, depthsValid = true;
+             harmonicsValid = true, customHasHarmonics = true, depthsValid = true, diatonicHasScale = true;
         juce::String problem;
         for (const auto& preset : presets)
         {
@@ -182,6 +182,15 @@ namespace
             for (const auto& [id, value] : preset.values)
                 custom = custom || (juce::String (id) == "custom" && value > 0.5f);
             customHasHarmonics = customHasHarmonics && custom == (preset.harmonics != nullptr);
+            // v1.17.0: a preset without a scale keeps the user's KEY and SCALE, so CHORD Diatonic
+            // (whose chords come from them) must bring its own.
+            bool diatonic = false, hasScale = false;
+            for (const auto& [id, value] : preset.values)
+            {
+                diatonic = diatonic || (juce::String (id) == "chord" && juce::roundToInt (value) == 1);
+                hasScale = hasScale || (juce::String (id) == "seqScale" && juce::roundToInt (value) != 0);
+            }
+            diatonicHasScale = diatonicHasScale && (! diatonic || hasScale);
         }
         if (problem.isNotEmpty())
             std::printf ("        %s\n", problem.toRawUTF8());
@@ -194,6 +203,7 @@ namespace
         check (chopValid, "every CHOP pattern has 16 steps of 0 and 1");
         check (harmonicsValid, "every harmonics list parses (k 1..32 once each, level 0..1, phase 0..2 pi)");
         check (customHasHarmonics, "a preset sets harmonics exactly when it turns CUSTOM on");
+        check (diatonicHasScale, "every CHORD Diatonic preset sets its own SCALE (v1.17.0: a preset without one keeps the user's)");
         check (depthsValid, "every CHOP depth list has 16 numbers from 0 to 15");
         check (PresetManager::parseChopDepths ("0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15").has_value()
                    && ! PresetManager::parseChopDepths ("0 1 2").has_value() && ! PresetManager::parseChopDepths ("0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 16").has_value()
@@ -336,6 +346,7 @@ namespace
         {
             const auto& preset = FactoryPresets::all()[(size_t) index];
             p.reset();
+            setParameter (p, "seqScale", 0.0f);   // v1.17.0: with a scale set, a preset without one would keep it (testScaleKept)
             const bool loaded = presets.loadFactory (index);
             programsRight = programsRight && loaded && p.getCurrentProgram() == index && presets.getCurrentName() == preset.name
                          && presets.getCurrentCategory() == preset.category;
@@ -591,6 +602,89 @@ namespace
                    && restored.getPresetManager().getCurrentName().length() <= 128,
                "a session's preset attributes are checked: program in range, a known category, a short name");
         p.removeListener (&host);
+    }
+
+    //==========================================================================
+    // v1.17.0: a preset with no scale of its own keeps the KEY and SCALE chosen in the window.
+    int factoryIndex (const char* name)
+    {
+        for (int i = 0; i < PresetManager::numFactoryPresets; ++i)
+            if (juce::String (FactoryPresets::all()[(size_t) i].name) == name)
+                return i;
+        return -1;
+    }
+
+    void testScaleKept (const juce::File& dir)
+    {
+        std::printf ("The scale lock across presets\n");
+        NeonSynthProcessor p;
+        p.setRateAndBufferSizeDetails (testRate, blockSize);
+        p.prepareToPlay (testRate, blockSize);
+        auto& presets = p.getPresetManager();
+        presets.setUserFolder (dir.getChildFile ("scale/Presets"));
+        const auto keyScale = [&p] { return std::make_pair (juce::roundToInt (plainValue (p, "seqKey")), juce::roundToInt (plainValue (p, "seqScale"))); };
+        const auto patternOf = [] (NeonSynthProcessor& q)
+        {
+            juce::String text;
+            for (int i = 0; i < StepSequencer::numSteps; ++i)
+            {
+                const auto s = q.getSequencerStep (i);
+                text << (s.on ? 1 : 0) << ":" << s.note << ":" << s.velocity << " ";
+            }
+            return text;
+        };
+
+        const int bells = factoryIndex ("Generative Bells"), dorian = factoryIndex ("Dorian Organ Chords"), plain = 0;
+        check (bells >= 0 && dorian >= 0, "the presets used here exist");
+
+        // D minor pentatonic chosen, then a preset without a scale: kept, and its pattern loads as written.
+        setParameter (p, "seqKey", 2.0f);
+        setParameter (p, "seqScale", 10.0f);
+        NeonSynthProcessor fresh;
+        fresh.getPresetManager().loadFactory (plain);
+        presets.loadFactory (plain);
+        check (keyScale() == std::make_pair (2, 10), "a preset without a scale keeps KEY D and SCALE Minor pentatonic");
+        check (patternOf (p) == patternOf (fresh), "and its pattern loads as written (no step is moved into the scale)");
+
+        // A preset with its own scale sets it; the next preset without one keeps that.
+        presets.loadFactory (dorian);
+        check (keyScale() == std::make_pair (2, 2), "Dorian Organ Chords sets its own KEY and SCALE (D Dorian)");
+        setParameter (p, "seqKey", 7.0f);
+        presets.loadFactory (bells);
+        check (keyScale() == std::make_pair (0, 9), "Generative Bells sets C major pentatonic, its own");
+        presets.loadFactory (plain);
+        check (keyScale() == std::make_pair (0, 9), "the next preset without a scale keeps the last one");
+
+        // With SCALE off there is no lock to keep: the preset's KEY and SCALE load, as before v1.17.0.
+        setParameter (p, "seqScale", 0.0f);
+        setParameter (p, "seqKey", 5.0f);
+        presets.loadFactory (plain);
+        check (keyScale() == std::make_pair (0, 0), "with SCALE off a preset loads exactly as saved");
+
+        // A user preset is the same: its own scale loads, none keeps the user's.
+        setParameter (p, "seqKey", 4.0f);
+        setParameter (p, "seqScale", 1.0f);
+        juce::String error;
+        check (presets.saveFile (presets.userFileFor ("E Major"), "Keys", error), "a preset in E major saves");
+        setParameter (p, "seqScale", 0.0f);
+        check (presets.saveFile (presets.userFileFor ("No Scale"), "Keys", error), "a preset without a scale saves");
+        setParameter (p, "seqKey", 5.0f);
+        setParameter (p, "seqScale", 4.0f);
+        presets.loadFile (presets.userFileFor ("E Major"), error);
+        check (keyScale() == std::make_pair (4, 1), "a user preset with a scale sets its own");
+        setParameter (p, "seqKey", 5.0f);
+        setParameter (p, "seqScale", 4.0f);
+        presets.loadFile (presets.userFileFor ("No Scale"), error);
+        check (keyScale() == std::make_pair (5, 4), "a user preset without one keeps F Lydian");
+
+        // A session restored by the host is not a preset: every parameter as saved.
+        setParameter (p, "seqKey", 0.0f);
+        setParameter (p, "seqScale", 0.0f);
+        const auto session = save (p);
+        setParameter (p, "seqKey", 9.0f);
+        setParameter (p, "seqScale", 6.0f);
+        p.setStateInformation (session.getData(), (int) session.getSize());
+        check (keyScale() == std::make_pair (0, 0), "a restored session gets its own KEY and SCALE back exactly (C, off)");
     }
 
     //==========================================================================
@@ -943,6 +1037,7 @@ int main()
     testFactoryPresetsLoadAndRender();
     testSaveAndLoad (dir);
     testPrograms();
+    testScaleKept (dir);
     testPresetBar (dir);
     testPresetBarWindows (dir);
 
