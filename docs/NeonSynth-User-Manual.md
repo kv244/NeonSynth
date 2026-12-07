@@ -9,13 +9,13 @@ NeonSynth is a learning synthesizer: a place to hear what a waveform sounds like
 For musicians, begin with one note and one waveform, without stacked oscillator layers obscuring what you are hearing. For coders, follow the same sound into the C++ implementation, from waveform generation through envelope, filter, and output; the interface and the code become two views of the same instrument ([voice architecture](https://github.com/kv244/NeonSynth/blob/v1.15.0/src/plugin/NeonSynthVoice.h)).
 
 **Instrument:** NeonSynth by Razvan Julian Petrescu / AudioDSP  
-**Edition:** 7.0, updated 6 December 2026 (v1.15.1 "Space: reverb": a reverb on the FX page and three presets; edition 6.0 covered v1.15.0 "Space": the chorus and the echo on a new FX page, and a pitch envelope, in a new chapter and the envelope section; edition 5.0 covered v1.14.0 "Feedback", 4.0 v1.13.0 "Sidebands and memory", 3.0 v1.12.0 "Fourier", 2.0 v1.11.0 "Playing")<br>
-**Applies to:** NeonSynth v1.16.1, source tag `v1.16.1`  
+**Edition:** 7.0, updated 7 December 2026 (v1.16.2 "Hands": aftertouch, CHORD and MIDI learn; v1.15.1 "Space: reverb": a reverb on the FX page and three presets; edition 6.0 covered v1.15.0 "Space": the chorus and the echo on a new FX page, and a pitch envelope, in a new chapter and the envelope section; edition 5.0 covered v1.14.0 "Feedback", 4.0 v1.13.0 "Sidebands and memory", 3.0 v1.12.0 "Fourier", 2.0 v1.11.0 "Playing")<br>
+**Applies to:** NeonSynth v1.16.2, source tag `v1.16.2`  
 **Formats:** VST3 instrument and standalone application; a Windows installer is supplied for this release ([v1.15.0 release](https://github.com/kv244/NeonSynth/releases/tag/v1.15.0)).
 
 ### About this manual
 
-The instructions were checked against the v1.13.0 source code, and the chapters added for v1.14.0 and v1.15.0 (the feedback loop, the FX page and the PITCH tab) against the code of those releases. The project's manual check also confirms, for every build, that the manual names the version it ships with and that every link, image and section reference in it resolves. Every recipe in the sound-design chapter was rendered through the plugin, to confirm that it sounds, releases cleanly to silence and stays clear of the output soft clipper: the first six through v1.6.0, the wind recipe through v1.9.0. Each later release, up to v1.15.0, starts its new controls at neutral settings, and the project's compare test renders a fixed set of sessions through the previous release and the new one and requires them to be identical sample for sample. For v1.15.0 that is 25 sessions against v1.14.0, plus the factory bank: three presets changed on purpose (an echo on Tubular Bells, a chorus on Orchestra Hit and on Swelling Brass Pad), and the five new ones must render the same twice. The 46 factory presets of v1.15.0 are checked by the project's preset test: each one loads, renders below −6 dBFS, under the output soft clipper, and ends in silence. The v1.15.0 VST3 also passed pluginval at strictness 10. This is not a certification of compatibility with every audio device or DAW.
+The instructions were checked against the v1.13.0 source code, and the chapters added for v1.14.0 and v1.15.0 (the feedback loop, the FX page and the PITCH tab) against the code of those releases. The project's manual check also confirms, for every build, that the manual names the version it ships with and that every link, image and section reference in it resolves. Every recipe in the sound-design chapter was rendered through the plugin, to confirm that it sounds, releases cleanly to silence and stays clear of the output soft clipper: the first six through v1.6.0, the wind recipe through v1.9.0. Each later release, up to v1.16.2, starts its new controls at neutral settings, and the project's compare test renders a fixed set of sessions through the previous release and the new one and requires them to be identical sample for sample. For v1.16.2 that is the fixed set of sessions against v1.16.1, plus the factory bank: Swelling Brass Pad gained aftertouch routes but renders the same without aftertouch, and the three new presets must render the same twice. Three further test programs cover the new features: aftertouch, CHORD and MIDI learn. The 54 factory presets of v1.16.2 are checked by the project's preset test: each one loads, renders below −6 dBFS, under the output soft clipper, and ends in silence. The release workflow runs pluginval at strictness 10 on the v1.16.2 VST3 before it publishes. This is not a certification of compatibility with every audio device or DAW.
 
 Each figure is labelled by how it was made: **Actual application capture** (a screenshot of the running instrument, with numbered callouts added), **Plot derived from rendered audio** (measured from sound the plugin produced, with the settings stated), or **Explanatory schematic** (a drawing that explains an idea and is not a measurement). How to regenerate them is in [figures/README.md](figures/README.md).
 
@@ -24,6 +24,15 @@ The sound-design settings are starting points to set by hand; most of them are a
 ## What's new in this version
 
 Each release adds its entry at the top of this section; the full history, fixes and internal changes included, is in the [CHANGELOG](https://github.com/kv244/NeonSynth/blob/master/CHANGELOG.md).
+
+### v1.16.2 "Hands: aftertouch, CHORD and MIDI learn"
+
+- **Aftertouch:** the MODULATION panel has two tabs now, **LFO** (as before) and **TOUCH**. Pressing a held key harder can open the filter (**AT → CUTOFF**), swell the level (**AT → AMP**) and add vibrato (**AT → VIBRATO**); a **PRES** bar shows the last pressure received. At 0 each route is skipped, so nothing changes until you turn one up. See [Aftertouch: press a held key](#aftertouch-press-a-held-key).
+- **CHORD:** a new menu in the sequencer's pattern row, beside KEY and SCALE. With a chord type chosen, one key plays the whole chord on its root; **Diatonic** plays the triad that belongs to the key in your KEY and SCALE. The header shows what is playing, for example "Cmaj7: C3 E3 G3 B3". See [CHORD: one key plays a chord](#chord-one-key-plays-a-chord).
+- **MIDI learn:** right-click any control, choose **LEARN** and move a knob or fader on your controller; from then on it moves that control. The mapping is saved with the session, and **Load MiniLab 3 map** sets up Arturia's factory controls in one step. See [MIDI learn: map a knob to a control](#midi-learn-map-a-knob-to-a-control).
+- **Three new factory presets** (programs 51 to 53): Pressure Swell, Minor Seventh Stabs and Dorian Organ Chords. **Swelling Brass Pad** (27) gained AT → CUTOFF and AT → VIBRATO, which change nothing without aftertouch.
+- **Not in this version:** CHORD inversions and voicings, sequencer steps as chord roots, and MPE (a pressure of its own for each finger on an MPE controller).
+- **Everything else sounds as it did:** with the three AT knobs at 0 and CHORD Off, sessions and presets from v1.16.1 render identically.
 
 ### v1.16.1 "Playing: velocity and step keys"
 
@@ -232,9 +241,9 @@ The window looks like an old computer monitor: glowing phosphor text and traces 
 | ENVELOPE | Set the shape of each note: drag the points on the graph or turn ATTACK, DECAY, SUSTAIN and RELEASE. The **AMP** tab shapes the level, the **FILTER** tab the filter's own envelope, the **PITCH** tab (v1.15.0) a drop in pitch at the start of each note. |
 | FILTER | Switch the filter in with ON, set its CUTOFF and mode, and the RES, DRIVE, ENV and VEL knobs. |
 | OUTPUT | Set WIDTH, colour the whole sound with CHARACTER and its MIX, raise or lower the volume with the GAIN fader beside the meters, and watch the left and right levels. |
-| MODULATION | Set the LFO (shape, rate, sync) and how far it moves the pitch, cutoff and level; set the pitch-bend range and the mod wheel's vibrato; set **GLIDE** and switch **LEGATO**. |
-| Header | Choose, step through and save presets in the preset bar; latch your keys with **HOLD**; switch between the **PLAY**, **FEEDBACK** and **FX** pages; see which of the 16 voices are sounding, click a light to set how many voices can play, switch the scanlines with **SCANLINES**, and open the quick help with **?**. |
-| SEQUENCER | Start a pattern, edit its steps, and set timing and keyboard interaction. The pattern row above the grid sets the pattern's **LENGTH**, its **KEY** and **SCALE**, and holds **TOOLS**, **ENTER** and **UNDO**. |
+| MODULATION | Set the LFO (shape, rate, sync) and how far it moves the pitch, cutoff and level; set the pitch-bend range and the mod wheel's vibrato; set **GLIDE** and switch **LEGATO**. The **TOUCH** tab (v1.16.2) swaps the LFO for the aftertouch controls. |
+| Header | Choose, step through and save presets in the preset bar; latch your keys with **HOLD**; switch between the **PLAY**, **FEEDBACK** and **FX** pages; see which of the 16 voices are sounding, click a light to set how many voices can play, switch the scanlines with **SCANLINES**, and open the quick help with **?**. While a chord plays, a line under the voice lights names it. |
+| SEQUENCER | Start a pattern, edit its steps, and set timing and keyboard interaction. The pattern row above the grid sets the pattern's **LENGTH**, its **KEY** and **SCALE**, and holds **TOOLS**, **ENTER** and **UNDO**, and the **CHORD** menu (v1.16.2). |
 
 ### Pages: PLAY, FEEDBACK and FX
 
@@ -759,6 +768,29 @@ All four sources follow the pitch. A Sample note bent far upwards switches to on
 
 Earlier versions ignored pitch bend and the mod wheel. A project that contains such messages, recorded with an older version, now responds to them.
 
+### Aftertouch: press a held key
+
+Many keyboards sense how hard you press a key after it is down. That is aftertouch, and it arrives as MIDI in two forms: **channel pressure**, one value for the whole keyboard, and **polyphonic aftertouch**, one value for each key. Since v1.16.2 NeonSynth uses both. Click **TOUCH** in the MODULATION panel's title row (the **LFO** tab, shown at first, is the panel as it was) to see its controls (Figure 18).
+
+![The MODULATION panel with the TOUCH tab chosen: the line "aftertouch: press a held key harder", the PRES bar at 62%, a picture of recent pressure, and three knobs, CUTOFF at +1.50 oct, AMP at 0% and VIBRATO at 30 ct; below them the BEND, VIBRATO and GLIDE knobs, LEGATO and the pitch bend and mod wheel bars.](images/fig18-touch-tab.png)
+
+Figure 18. The MODULATION panel with the TOUCH tab chosen (v1.16.2 at 150%). *Actual application capture.* The PRES bar and the picture show the pressure received: the picture draws the last 2 seconds, and the dot is the pressure now. Here AT → CUTOFF is at +1.5 octaves and the other two routes are at their defaults.
+
+| Control | Meaning | Range | Initial value |
+|---|---|---|---|
+| PRES | The last pressure received, as a bar and a percentage. It is a display, not a control. | 0–100% | 0% |
+| AT → CUTOFF | How far full pressure moves the filter's cutoff, in octaves. Negative values close it. The filter must be ON to hear it. | −5 to +5 octaves | 0 |
+| AT → AMP | A swell: the level becomes 1 − depth × (1 − pressure). At 0% pressure does nothing to the level; at 100% a note with no pressure is silent and full pressure plays it at its own level. | 0–100% | 0% |
+| AT → VIBRATO | How deep the vibrato is at full pressure, at the same 5.5 Hz as the mod wheel's. | 0–100 cents | 0 |
+
+A route set to 0 is skipped. **AT → AMP never makes a note louder than it would be without aftertouch:** it only turns the level down from the note's own, by less and less as you press. That is also why, at 100%, a key that sends no pressure at all is silent; use 50% or 75% to keep such notes audible. The routes add to the mod wheel's vibrato and to the LFO, and they work on all four sources.
+
+**Two kinds of pressure.** Channel pressure reaches every sounding voice on the keyboard's channel. With polyphonic aftertouch each voice follows its own key. When both arrive, a voice uses the larger of the two. Pressure glides over 20 ms, so a keyboard that sends coarse steps doesn't sound stepped. A note that starts while you are already pressing hears the pressure at once, without waiting for the next message.
+
+**Keyboard notes only.** Channel pressure reaches notes from your keyboard (MIDI channel 1 inside the plugin, see [MIDI scope and limitations](#midi-scope-and-limitations)), not the sequencer's notes, which travel on channel 16. If PRES stays still when you press, the messages aren't arriving: check that the keyboard sends aftertouch and the DAW's MIDI routing, as for the wheels.
+
+*Not in this version:* MPE, in which each finger of an MPE controller has a pressure and a bend of its own on a channel of its own; NeonSynth treats an MPE controller as an ordinary keyboard.
+
 ### Voices: from mono to 16
 
 The 16 voice lights at the top of the window also set how many voices can play. Click a light: click the fourth for four voices, the first for one. With one voice NeonSynth is monophonic (the readout beside the lights says MONO; with more, it says 4 V for four, and so on): each new note takes over the voice that is playing, unless **LEGATO** is on (see [Playing: HOLD, GLIDE and LEGATO](#playing-hold-glide-and-legato)). The lights above the limit are drawn as faint dots. Notes already sounding on them finish normally, so lowering the limit never cuts a note off. The limit is the automatable parameter **Voices**; the initial value is 16.
@@ -770,6 +802,7 @@ The 16 voice lights at the top of the window also set how many voices can play. 
 1. Choose Oscillator and Sawtooth, switch the filter ON, and set CUTOFF to about 800 Hz with RES at 40%. Set the LFO to Sine at 0.5 Hz and CUTOFF to +2 octaves, then hold a chord: the sound opens and closes slowly. Raise RATE to 6 Hz for a wobble, then try Square (the tone jumps between dark and bright) and Random (a different brightness on each step).
 2. Return CUTOFF to 0. Set AMP to 60% with Triangle at 5 Hz: that is tremolo. Return AMP to 0 and set PITCH to 0.3 semitones at 6 Hz: the LFO's vibrato. Compare it with the mod wheel's.
 3. Turn SYNC on, choose 1/8, and run the sequencer with CUTOFF at +2 octaves: the sweeps now land on the steps.
+4. With a keyboard that has aftertouch, click the TOUCH tab, switch the filter ON with CUTOFF at 500 Hz, and set AT → CUTOFF to +2 octaves and AT → AMP to 70%. Hold a chord and press harder: the sound swells and opens. Load the preset **Pressure Swell** (Pad) for the same idea with vibrato.
 
 ## Playing: HOLD, GLIDE and LEGATO
 
@@ -925,6 +958,7 @@ The sequencer repeats a pattern of up to 16 steps, with one note, velocity, and 
 | GATE | 5–100% of the nominal step duration; initially 50%. |
 | LENGTH | 1–16 steps: the pattern repeats after this many; initially 16. |
 | KEY / SCALE | The scale lock: a key (C to B) and one of 13 scales, or off; initially C, off. |
+| CHORD | One key plays a chord: Off or one of 12 chord types, Diatonic first (v1.16.2); initially Off. |
 
 When **SYNC** is enabled in a compatible DAW, the sequence follows the host's transport position and stops when the host stops. In standalone operation, or when no usable host timing is available, it uses TEMPO instead; turning SYNC off explicitly selects the internal clock.
 
@@ -976,6 +1010,35 @@ Only a slide makes a sequencer step glide: steps without SLD before them keep th
 The **KEY** and **SCALE** menus in the pattern row lock the notes you set to a scale. With a scale chosen, dragging, the mouse wheel, ENTER and the randomise tool all land on notes of the scale, and a drag moves one scale note per 6 pixels. Choosing a scale or a key in the menus also fills the 16 steps with the scale (v1.13.0): its notes in order, rising from the key's root in octave 3 and on up through the octaves as needed (C major runs from C3 to D5, a pentatonic to D6). Only the notes change; each step keeps whether it plays, its velocity, and its tie and slide. **UNDO** puts the old notes back. A scale set by your DAW's automation, a session or a preset leaves the steps as they are.
 
 The 13 choices of SCALE are Off (shown as **Scale off**, every note allowed), Major, Dorian, Phrygian, Lydian, Mixolydian, Natural minor, Locrian, Harmonic minor, Major pentatonic, Minor pentatonic, Blues and Whole tone.
+
+### CHORD: one key plays a chord
+
+The **CHORD** menu, at the right of the pattern row beside KEY and SCALE, turns every key you press into a chord (Figure 19). It is **Off** at first.
+
+![The header line under the voice lights, "Cmaj7: C3 E3 G3 (B3 dropped: VOICES 3)", with the first three notes lit on the voice lights; below it the sequencer's two rows, with the CHORD menu showing Maj7 at the right of the pattern row.](images/fig19-chord.png)
+
+Figure 19. The header line and the CHORD menu (v1.16.2 at 150%). *Actual application capture.* Maj7 is chosen and the voice limit is 3, so the chord's top note, B3, is dropped; the voice lights show C3, E3 and G3, and the header line says why in amber.
+
+| Choice | Notes |
+|---|---|
+| Off | Keys play single notes, as before. |
+| Diatonic | A triad built on the key you press from the scale chosen in KEY and SCALE (see below). |
+| Major, Minor, Dim, Aug | The triads: root, third and fifth (a diminished triad has a flat fifth, an augmented one a sharp fifth). |
+| Sus2, Sus4 | The root and fifth with the second or the fourth in place of the third. |
+| 7, Maj7, Min7, Min7b5, Dim7 | Four-note chords: dominant seventh, major seventh, minor seventh, half-diminished and diminished seventh. |
+| Add9 | A major triad with the ninth added. |
+
+**How a chord plays.** One key plays the whole chord with the key as its root, at the velocity you struck it. The newest key wins: press a second key while the first is down and the first chord ends and the second begins. When you let go of that key the chord ends; while an older key is still down nothing returns to it. The chord uses the voices as separate notes, so the voice lights show every note, and the header line under them names the chord and lists its notes, for example "Cmaj7: C3 E3 G3 B3".
+
+**Few voices.** If the VOICES limit (the voice lights) is smaller than the chord, the top notes are dropped so the root and the lower notes still play. The header line marks the dropped notes in amber and says so, as in Figure 19.
+
+**Diatonic.** The notes of the triad are taken from the scale in KEY and SCALE: the key you press, then the note two steps of the scale above it, then four steps. In D Dorian that gives Dm on D, G on G and C on C, because the thirds are the scale's own. With SCALE off, the scale is major on the KEY. A key whose note is not in the scale counts its degrees from the next scale note above it.
+
+**With HOLD and GLIDE.** With **HOLD** on, the chord is held until the next key you press, as a single note is. With **GLIDE** above 0, each note of the new chord slides from its counterpart in the last chord, so a chord change moves smoothly rather than jumping.
+
+**Where it works.** CHORD acts on the keyboard only: the sequencer's own notes and the step keys play single notes. It works with the sequencer off and in **Layer** mode, where keyboard notes play alongside the pattern. In **Replace** and **Transpose** mode the keys do not play notes, so there is no chord to hear; see [Choose how the keyboard interacts](#choose-how-the-keyboard-interacts).
+
+*Not in this version:* inversions and voicings (a chord always stands on its root, with its notes in the order listed), and using the sequencer's steps as chord roots.
 
 ### Enter notes from the keyboard: ENTER
 
@@ -1131,7 +1194,7 @@ Each release adds its new factory presets after the others, so a preset's progra
 | 24 | Tubular Bells | Keys | CUSTOM: strike partials 2, 3 and 4 over a weak hum, as a tube's strike note is heard, with fainter high partials; a bright strike that mellows and a long ring with a slow beat. Play from C4 to C6 (v1.13.0). |
 | 25 | Acid Line | Sequence | A 303-style line on a resonant sawtooth: a snappy filter envelope, accented steps (higher velocity) open the filter further, and SLIDE steps glide into the next note. Press play; change the cutoff and resonance while it runs (v1.13.0). |
 | 26 | Orchestra Hit | Keys | CUSTOM: a bright brass-and-strings stab with a noisy bite, after the sampled orchestra hit of 1980s pop. Twenty-four harmonics give the brass, a touch of NOISE the bite, and the filter envelope snaps shut in 300 ms. Play short chords (v1.13.0). |
-| 27 | Swelling Brass Pad | Pad | A sawtooth that swells open: the amp envelope rises over 1.2 s and the filter envelope opens over 1.8 s, with a slow LFO vibrato and a breath of NOISE, after the brassy pads of early-1980s film scores. Hold chords; the mod wheel adds more vibrato (v1.13.0). |
+| 27 | Swelling Brass Pad | Pad | A sawtooth that swells open: the amp envelope rises over 1.2 s and the filter envelope opens over 1.8 s, with a slow LFO vibrato and a breath of NOISE, after the brassy pads of early-1980s film scores. Hold chords; the mod wheel adds more vibrato (v1.13.0). Since v1.16.2 aftertouch also opens the filter (AT → CUTOFF 1.5 octaves) and adds vibrato (AT → VIBRATO 25 cents); without aftertouch it sounds as before. |
 | 28 | Ring Clang | Percussion | RING at RATIO 1.41 and MIX 100% on a short square with NOISE: every harmonic splits into a pair that no longer lines up, so each note clangs like struck metal (v1.13.0). |
 | 29 | Fixed Robot | FX | RING with TRACK off at 70 Hz: the carrier stays put whatever you play, so every note gets the same metallic buzz (v1.13.0). |
 | 30 | FM Electric Piano | Keys | FM at RATIO 1 and INDEX 1.6 on a sine; the filter envelope closes after the strike, standing in for the index envelope an FM piano has. Play chords (v1.13.0). |
@@ -1155,14 +1218,17 @@ Each release adds its new factory presets after the others, so a preset's progra
 | 48 | Swell Echo Wash | FX | A long wash that swells into a large room: SIZE 90%, DAMPING 50%, MIX 35%; play C3 and hold (v1.15.1). |
 | 49 | Touch FM Keys | Keys | An FM electric piano that answers your touch: VEL on INDEX +5 and the filter's VEL +1.5 octaves, so soft notes stay round and hard ones bark; play C3 to C5 at different strengths (v1.16.1). |
 | 50 | Accent Fold Bass | Sequence | A folded triangle bassline with every step equally loud (AMP's VEL 0%): the accented steps fold harder and drop from 7 semitones above, so velocity becomes a tone control (v1.16.1). |
+| 51 | Pressure Swell | Pad | Quiet until you press: aftertouch swells each note up, opens the filter two octaves and adds vibrato, as on a CS-80 (AT → AMP 75%); for a keyboard with aftertouch (v1.16.2). |
+| 52 | Minor Seventh Stabs | Keys | One key plays a minor seventh chord (CHORD Min7): short square stabs with an echo, for house and dub chords from single fingers (v1.16.2). |
+| 53 | Dorian Organ Chords | Keys | CHORD Diatonic in D Dorian: every white key plays its own triad of the mode (D gives Dm, G gives G, C gives C); hear how one scale's chords change colour (v1.16.2). |
 
-The numbers are the DAW's program numbers. Presets 16 to 23 are new in v1.12.0, 24 to 35 in v1.13.0, 36 to 40 in v1.14.0 and 41 to 45 in v1.15.0, 46 to 48 in v1.15.1 and 49 and 50 in v1.16.1; each release adds its presets after the others, so the earlier ones keep their numbers.
+The numbers are the DAW's program numbers. Presets 16 to 23 are new in v1.12.0, 24 to 35 in v1.13.0, 36 to 40 in v1.14.0 and 41 to 45 in v1.15.0, 46 to 48 in v1.15.1, 49 and 50 in v1.16.1 and 51 to 53 in v1.16.2; each release adds its presets after the others, so the earlier ones keep their numbers.
 
 ## Saving, automation, and MIDI
 
 ### Save the sound and pattern
 
-In a DAW, save your project or use the host's plugin-state/preset facilities to retain NeonSynth's settings. Its saved state includes the parameters (the LFO, BEND, VIBRATO, Voices, HOLD, GLIDE, LEGATO, LENGTH, KEY and SCALE among them), the 16-step pattern with its ties and slides, CHOP's pattern, the selected Scope/Spectrum view, the preset it came from, and sample information; individual step values are saved state rather than separate automatable host parameters.
+In a DAW, save your project or use the host's plugin-state/preset facilities to retain NeonSynth's settings. Its saved state includes the parameters (the LFO, BEND, VIBRATO, Voices, HOLD, GLIDE, LEGATO, LENGTH, KEY, SCALE, the AT routes and CHORD among them), the MIDI learn mapping, the 16-step pattern with its ties and slides, CHOP's pattern, the selected Scope/Spectrum view, the preset it came from, and sample information; individual step values are saved state rather than separate automatable host parameters.
 
 To keep a sound for use in other projects, save it as a preset with **SAVE** in the preset bar (see [Presets](#presets)). Verify a saved project by closing and reopening it before relying on it for an important session.
 
@@ -1176,17 +1242,45 @@ For dependable archiving, keep original samples with the DAW project even when e
 
 ### Automate controls
 
-Use the DAW's automation facilities for the exposed parameters, including source, waveform, envelope, the filter's controls and its envelope, the LFO and its three depths, BEND, VIBRATO, Voices, HOLD, GLIDE, LEGATO, output controls, sample settings, granular settings, the five sculpting knobs, and the sequencer's timing/mode controls, LENGTH, KEY and SCALE. The Scope/Spectrum choice, the preset, individual sequencer steps with their ties and slides, and CHOP's steps are not independent automation parameters.
+Use the DAW's automation facilities for the exposed parameters, including source, waveform, envelope, the filter's controls and its envelope, the LFO and its three depths, BEND, VIBRATO, Voices, HOLD, GLIDE, LEGATO, output controls, sample settings, granular settings, the five sculpting knobs, and the sequencer's timing/mode controls, LENGTH, KEY and SCALE, the three AT routes and CHORD. The Scope/Spectrum choice, the preset, individual sequencer steps with their ties and slides, and CHOP's steps are not independent automation parameters.
 
 Automation follows each control's playback semantics: a source or Sample-loop change takes effect at a subsequent note, while granular changes shape newly generated grains. Do not expect every automated change to rewrite audio already sounding.
+
+### MIDI learn: map a knob to a control
+
+Since v1.16.2 you can tell NeonSynth which knob or fader on your controller moves which control, without the DAW. **Right-click any control** (a knob, a slider, a switch or a menu) for a small menu:
+
+| Choice | Result |
+|---|---|
+| LEARN | Arms the control. Move a knob or fader on your controller: the first controller that sends a message is mapped to it. |
+| FORGET | Removes this control's mapping. |
+| Load MiniLab 3 map | Maps the Arturia MiniLab 3's knobs and faders in one step (see below). |
+| Forget all | Removes every mapping. |
+
+A control that has a mapping shows a small **CC** tag with its controller number. An armed control is drawn with a dashed outline and a "?", and the header line says that NeonSynth is waiting for a controller. Press **Esc**, or wait 10 seconds, to cancel.
+
+**Knobs that send absolute or relative values.** Most knobs send a position from 0 to 127 (absolute), and the control follows it. Some encoders turn endlessly and send only how far they were turned (relative), around 64 for "up one" and "down one", or 1 and 127. NeonSynth tells them apart while you learn: the first message after learning moves nothing, and if the next message has the same value, the controller is taken to be relative. Both kinds work. A knob that moves a control as host automation would, so the DAW can record it, and the control follows your hand.
+
+**What is saved.** The mapping is saved with the session: the project in a DAW, the Standalone's own session. Loading a preset keeps it, because a preset is a sound and your controller is not part of the sound. The last mapping you make also becomes the starting mapping of a new instance, kept in the file **Documents/NeonSynth/MIDI learn.txt**, so a new instance responds to your controller at once.
+
+**Never learnt.** Some controllers keep their usual meaning and cannot be mapped: CC 0 and 32 (bank select), CC 1 and 33 (the mod wheel), CC 64 to 69 (the pedals; CC 68 is also how the sequencer marks a slide) and CC 120 to 127 (the channel mode messages, such as Reset All Controllers).
+
+**The MiniLab 3 map.** **Load MiniLab 3 map** assumes the controller sends Arturia's factory controller numbers:
+
+| Control on the MiniLab 3 | CC | Moves |
+|---|---|---|
+| Faders 1 to 4 | 82, 83, 85, 17 | ATTACK, DECAY, SUSTAIN, RELEASE |
+| Knobs 1 to 8 | 74, 71, 76, 77, 93, 18, 19, 16 | CUTOFF, RESONANCE, the filter's ENV, the filter's DRIVE, LFO RATE, LFO → CUTOFF, GLIDE, WIDTH |
+
+If your unit was set up differently in Arturia's MIDI Control Center, use LEARN on each control instead.
 
 ### MIDI scope and limitations
 
 NeonSynth responds to MIDI note pitch and velocity, with up to 16 simultaneous voices (or fewer, set with the voice lights) and voice stealing when that pool is occupied. Incoming keyboard channels are consolidated internally so keyboard notes and sequencer notes do not cut each other off solely because they share a pitch.
 
-It also responds to pitch bend, the modulation wheel (controller 1, with controller 33 for 14-bit wheels) and Reset All Controllers (controller 121), on any channel; see [Pitch bend and mod wheel](#pitch-bend-and-mod-wheel). The sustain pedal (controller 64) holds keyboard notes, as HOLD does. Other controllers are ignored. The sequencer's notes travel inside the plugin on MIDI channel 16, and a slide is marked there with controller 68 (Legato Footswitch): 127, the new note-on, the old note-off, then 0, all at one sample. That is internal to the sequencer; keyboard input is moved to channel 1, so a controller 68 from your keyboard or the DAW does not make slides.
+It also responds to pitch bend, the modulation wheel (controller 1, with controller 33 for 14-bit wheels) and Reset All Controllers (controller 121), on any channel; see [Pitch bend and mod wheel](#pitch-bend-and-mod-wheel). The sustain pedal (controller 64) holds keyboard notes, as HOLD does. Channel pressure and polyphonic aftertouch move the three AT routes (see [Aftertouch: press a held key](#aftertouch-press-a-held-key)). Other controllers are ignored unless you have mapped them with [MIDI learn](#midi-learn-map-a-knob-to-a-control). The sequencer's notes travel inside the plugin on MIDI channel 16, and a slide is marked there with controller 68 (Legato Footswitch): 127, the new note-on, the old note-off, then 0, all at one sample. That is internal to the sequencer; keyboard input is moved to channel 1, so a controller 68 from your keyboard or the DAW does not make slides.
 
-The DAW can also choose a factory preset through its program list (see [Presets in a DAW](#presets-in-a-daw)). There is no dedicated MIDI-learn interface or external MIDI-output function exposed by the instrument; map a controller's knobs in the DAW, through its automation.
+The DAW can also choose a factory preset through its program list (see [Presets in a DAW](#presets-in-a-daw)). NeonSynth has no external MIDI output. To move a control from a controller, use MIDI learn (above), or map the controller's knobs in the DAW, through its automation. MPE is not in this version: an MPE controller is played as an ordinary keyboard.
 
 ## Sound-design starting points
 
@@ -1289,6 +1383,10 @@ Work through the signal path rather than changing several settings at once. In s
 - **SHAPE knobs have no effect:** They act on Oscillator and Random only.
 - **LFO does nothing:** All three depths (PITCH, CUTOFF, AMP) are at 0, which the dimmed LFO view shows; LFO CUTOFF also needs the filter ON.
 - **Pitch bend or mod wheel has no effect:** Watch the bars beside BEND and VIBRATO while you move the wheel. If they stay still, the messages aren't arriving (check the MIDI routing); if they move, check that BEND or VIBRATO is not at 0.
+- **Aftertouch does nothing:** the three AT knobs on the TOUCH tab are at 0, or PRES stays still when you press, so no pressure is arriving (check that the keyboard sends aftertouch, and the MIDI routing). AT → CUTOFF also needs the filter ON, and the sequencer's notes do not follow channel pressure.
+- **A key plays silence with AT → AMP up:** at 100% a note without pressure is silent; lower AT → AMP.
+- **CHORD plays a single note:** CHORD is Off, or the sequencer is running in Replace or Transpose mode, where the keys do not play notes; the sequencer's own notes and the step keys never play chords. With fewer voices than the chord has notes, the top ones are dropped (the header line says so).
+- **A learnt knob does nothing, or a control moves by itself:** the knob's first message after learning only starts it, so move it again. A control mapped by mistake: right-click it and choose FORGET.
 - **Only one note plays at a time:** The voice limit is set to MONO; click a higher voice light.
 - **A step that should glide doesn't:** A sequencer step glides only when the step before it has **SLD** set, and only as long as GLIDE is above 0; at GLIDE 0 a slide changes pitch without a new attack but does not glide. Steps without SLD before them never glide, whatever GLIDE is.
 - **LEGATO does nothing:** LEGATO acts only with the voice limit at 1 (MONO); click the first voice light. Overlap the keys: press the new key before letting go of the old one.
@@ -1418,6 +1516,9 @@ voice sum → CHARACTER (Volterra, 3× oversampled; MIX) → tremolo → chorus 
 | Filter cutoff, resonance, drive, gain, and panning | Smoothed to reduce abrupt changes. |
 | Filter mode | Crossfaded over 10 ms. |
 | LFO | One for the whole instrument, free-running; shape changes crossfade over 10 ms, depths glide over 20 ms, and jumps are smoothed over 2 ms. Bar divisions follow the host's time signature. |
+| Aftertouch | Channel pressure and each key's polyphonic pressure are read at their exact sample; a voice uses the larger, glided over 20 ms. AT → AMP is 1 − depth × (1 − pressure), never above 1. Each route at 0 is skipped (v1.16.2). |
+| CHORD | A key's note-on becomes the chord's note-ons at the same sample; the newest key wins and its note-off ends the chord. Keyboard notes only (v1.16.2). |
+| MIDI learn | A learnt controller moves its control as host automation would, at the block it arrives in (v1.16.2). |
 | Pitch bend and mod wheel | Read from the incoming MIDI at their exact sample, for every sounding voice; the bend glides over 5 ms, the wheel over 20 ms. |
 | Voices limit | New notes use only the first N voices; voices above the limit finish their notes. Below 16, a full pool steals the oldest voice on the same note, else the oldest released, else the oldest. |
 | GLIDE | Even in pitch (octaves), the same time for any interval; latched by each note that glides. A voice's first note does not glide. |

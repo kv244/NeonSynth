@@ -158,6 +158,11 @@ PARAMETER_TERMS = {
     "foldVel":       [r"\bVEL\b.*\bDRIVE\b"],
     "pitchVel":      [r"\bVEL\b.*\bAMOUNT\b"],
     "feedbackVel":   [r"\bVEL\b.*\bFEEDBACK\b"],
+    # v1.16.2: the MODULATION panel's TOUCH tab and the SEQUENCER panel's CHORD box
+    "atCutoff":      [r"\bAT\b.*\bCUTOFF\b"],
+    "atAmp":         [r"\bAT\b.*\bAMP\b"],
+    "atVibrato":     [r"\bAT\b.*\bVIBRATO\b"],
+    "chord":         [r"\bCHORD\b"],
 }
 
 # Parameters appended before the manual and the help page describe them (while a release is in
