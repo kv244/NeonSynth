@@ -119,11 +119,11 @@
                   boxrule=0pt, leftrule=3.5pt, arc=0pt, outer arc=0pt,
                   left=10pt, right=8pt, top=3pt, bottom=7pt, toptitle=5pt, bottomtitle=2pt,
                   titlerule=0pt, fonttitle=\sffamily\bfseries\small, title={Scope \& Edition Notes}]
-This compendium presents the core mathematical formulations underlying twelve groups of digital signal processing
+This compendium presents the core mathematical formulations underlying thirteen groups of digital signal processing
 techniques in \textbf{NeonSynth v\NSVersion} (released \NSDate), listed below: from band-limited edges, resonant
 filtering and ADAA drive, through granular and sample playback, modulation (v1.9.0), glide and clock arithmetic (v1.11.0)
 and Fourier wavetables (v1.12.0), ring modulation, FM and CHARACTER (v1.13.0) and feedback (v1.14.0), to the echo, the chorus
-and the pitch envelope (v1.15.0). All equations, boundary conditions, and numerical thresholds are aligned with the v\NSVersion{}
+and the pitch envelope (v1.15.0). The v1.16.5 patch adds Section~13, on the play count of a step's chance. All equations, boundary conditions, and numerical thresholds are aligned with the v\NSVersion{}
 implementation (\code{src/dsp}, \code{src/state}, \code{src/plugin}). The eighth edition added Section~12; this ninth edition follows v1.16.1, whose velocity routes and step keys add no new mathematics (each route adds to or scales an existing amount in proportion to the velocity).
 \end{tcolorbox}
 
@@ -135,7 +135,7 @@ implementation (\code{src/dsp}, \code{src/state}, \code{src/plugin}). The eighth
 
 \noindent
 \begingroup
-% Tighter rules so all twelve sections fit on the title page.
+% Tighter rules so all thirteen sections fit on the title page.
 \setlength{\aboverulesep}{0.1ex}\setlength{\belowrulesep}{0.2ex}\renewcommand{\arraystretch}{0.94}
 \begin{tabular*}{\textwidth}{@{}p{0.45in}@{}p{5.85in}@{\extracolsep{\fill}}r@{}}
 \contentsrow{1}{Band-Limited Edge Correction (BLEP \& BLAMP)}
@@ -162,6 +162,8 @@ implementation (\code{src/dsp}, \code{src/state}, \code{src/plugin}). The eighth
   {The tanh bound, the period-2 mode and the two-tap mean, comb poles of both signs, decay, tuning}{sec:fb}
 \contentsrow{12}{Space: the Echo, the Chorus and the Pitch Envelope}
   {The echo as a long comb, decay per repeat, the $-120$\,dB tail, Doppler $1 - d'(t)$, the drop's error}{sec:space}
+\contentsrow{13}{Chance: the Play Count of a Step}
+  {Binomial mean $np$ and spread $\sqrt{np(1-p)}$, the rate's $1/\sqrt{n}$, why 10,000 cycles and 1.5 points}{sec:chance}
 \end{tabular*}
 \endgroup
 
@@ -1038,6 +1040,54 @@ at $t = \mathrm{DECAY}\,\ln(\lvert A\rvert/10^{-4})/\ln 1000$, and restarts with
 \begin{callout}{Defaults Leave the Arithmetic Untouched}
 With CHORUS MIX and ECHO MIX at 0 neither stage is called and the output stage is v1.14's; with AMOUNT at 0 the envelope never starts and the
 voice runs v1.14's code. Moving the other controls at those settings renders bit for bit as the defaults.
+\end{callout}
+
+% ================================================================ 13
+\newpage
+\section{Chance: the Play Count of a Step}\label{sec:chance}
+
+Version 1.16.5 (\code{StepSequencer.h}) gives each sequencer step a chance $c \in \{0, 1, \dots, 100\}$ per cent that it plays when it comes round.
+A step that is on and below 100 takes one draw $d$ from a xorshift64 generator, reduced to $\{0, \dots, 99\}$ from its top 32 bits, and plays when $d < c$; a
+step at 100, or off, takes none. With $p = c/100$ and the draws treated as independent and uniform, each cycle is a Bernoulli trial with success
+probability $p$. (The reduction of $2^{32}$ values to 100 leaves a bias below $10^{-7}$, which is negligible here.)
+
+\subsection{The Mean and the Spread of the Count}
+
+Over $n$ cycles the number of plays $N$ has the binomial distribution
+\begin{equation}\label{eq:binom}
+  P(N = k) = \binom{n}{k}\,p^{k}\,(1-p)^{n-k}, \qquad \mathrm{E}[N] = np, \qquad \operatorname{Var}[N] = np(1-p),
+\end{equation}
+because $N$ is the sum of $n$ independent indicators, each with mean $p$ and variance $p(1-p)$, and means and variances of independent terms add.
+The play rate $N/n$ therefore has mean $p$ and standard deviation
+\begin{equation}\label{eq:rate}
+  \sigma_n(p) = \sqrt{\frac{p(1-p)}{n}} \;\le\; \frac{1}{2\sqrt{n}}, \qquad \text{with equality at } p = \tfrac12 .
+\end{equation}
+The rate is unbiased, and its spread falls only as $1/\sqrt{n}$: a hundred times the cycles for ten times the precision. At $p = 0$ and $p = 1$ the
+variance is zero, and the count is exactly $0$ or $n$, which the test checks with equality. For a step at 50\% over one minute of 1/16 steps at 120\,BPM,
+$n \approx 30$ cycles of 16 steps, the rate is $0.5 \pm 0.09$ (one standard deviation): 15 plays, give or take 2.7.
+
+\subsection{Why 10,000 Cycles and a Bound of 1.5 Points}
+
+For large $n$ the count is nearly normal (De~Moivre--Laplace), so the chance that a step's rate lies more than $\delta$ from $p$ is
+\begin{equation}\label{eq:tail}
+  P\bigl(\lvert N/n - p\rvert > \delta\bigr) \approx \operatorname{erfc}\!\left(\frac{\delta}{\sigma_n(p)\sqrt{2}}\right)
+\end{equation}
+The test (\code{StepProbabilityTests.cpp}) plays $n = 10{,}000$ cycles of a pattern whose 16 steps carry the chances
+$0, 5, 10, 20, 25, 33, 40, 50, 60, 66, 75, 80, 90, 95, 99, 100$ per cent, and requires each rate to be within $\delta = 1.5$ points $= 0.015$ of its chance.
+At $n = 10{,}000$ the worst spread is $\sigma = 0.005$, at $p = \tfrac12$, so the bound is $3\sigma$ there: eq.~\eqref{eq:tail} gives $0.27\%$ for that step;
+for the others it is further out ($3.06\sigma$ at 40 and 60\%, $3.46\sigma$ at 25 and 75\%, $5\sigma$ at 10 and 90\%, $6.9\sigma$ at 5 and 95\%). Added over the
+fourteen steps that are neither 0 nor 100, the chance that a correct generator would fail one of them is about $1.1\%$. The generator is seeded
+(see the DSP book, \S17.8), so the test is not a lottery run afresh each time: it gives the same result on every run, and the figure says
+how likely a correct generator is to have passed by luck rather than by merit. The largest difference measured is $0.70$ points.
+
+The choice balances two things. A smaller $n$ widens the spread: at $n = 1000$ the worst $\sigma$ is $1.6$ points, so the bound would be under one standard deviation
+and the test would fail a correct generator about a third of the time. A larger $n$ lengthens the test for little: $n = 100{,}000$ gives $\sigma = 0.16$ points, and the 1.5-point
+bound would be $9\sigma$, much more than is needed. And the bound still has teeth: a generator that played a step at 50\% three points too often would sit at $6\sigma$ from $p$, and fail with probability above $99.8\%$, while one that was a single point out would pass about $84\%$ of the time. The test finds a bias of a few points, not of a fraction of one.
+
+\begin{callout}{Chance Needs No Memory of the Last Cycle}
+The draws are independent, so a step at 90\% has missed twice running $1\%$ of the times it comes round, and a step at 50\% plays seven in a row about $0.8\%$ of the
+time. Streaks are part of chance, not a fault in the generator. Steps at 100, and off, take no draw, so changing one step's chance to 100 shifts the stream:
+every later step meets different numbers.
 \end{callout}
 
 \end{document}
