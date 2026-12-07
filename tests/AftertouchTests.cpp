@@ -226,6 +226,21 @@ int main()
         check (a > 0.0f && std::abs (s2 - a) < 0.01f * a, "CHORD: pressure on a new chord leaves the last chord's releasing note of the same pitch alone");
     }
     {
+        // CHORD Off: a key released and pressed again with pressure swells both voices, the new one
+        // and the old one in its release, as juce::Synthesiser always did (sessions unchanged).
+        const Configure longRelease = [] (NeonSynthProcessor& p) { setParameter (p, "atAmp", 100.0f); setParameter (p, "release", 5.0f); };
+        juce::MidiBuffer twice, once;
+        twice.addEvent (juce::MidiMessage::noteOn (1, 60, (juce::uint8) 100), 0);
+        twice.addEvent (juce::MidiMessage::noteOff (1, 60), 10);
+        for (auto* m : { &twice, &once })
+        {
+            m->addEvent (juce::MidiMessage::noteOn (1, 60, (juce::uint8) 100), 20);
+            m->addEvent (juce::MidiMessage::aftertouchChange (1, 60, 127), 21);
+        }
+        check (tailPeak (render (longRelease, twice)) > 1.05f * tailPeak (render (longRelease, once)),
+               "CHORD Off: pressure on a repeated key still reaches its releasing voice too");
+    }
+    {
         const Configure dark = [] (NeonSynthProcessor& p)
         {
             setParameter (p, "waveform", 3.0f);   // sawtooth

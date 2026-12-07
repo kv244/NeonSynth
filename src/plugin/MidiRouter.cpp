@@ -209,6 +209,7 @@ const juce::MidiBuffer& MidiRouter::buildPlayMidi (const juce::MidiBuffer& input
                                                    const Controls& controls, juce::AudioPlayHead* playHead) noexcept
 {
     playMidi.clear();
+    synth.setChordPressure (controls.chord != Chord::Type::off);
 
     const bool sequencerOn = controls.sequencerOn;
     const auto mode = sequencerOn ? controls.sequencerMode : SequencerMode::layer;
