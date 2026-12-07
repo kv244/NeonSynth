@@ -35,11 +35,12 @@ PresetBar::~PresetBar()
 
 void PresetBar::resized()
 {
-    // 272 x 32 in the header (308 before): < (30), the name (130), > (30), SAVE (70), 4 px between.
+    // 242 x 32 in the header (272 before v1.16.5, 308 before v1.15): < (30), the name (120), > (30),
+    // SAVE (50), 4 px between: the GRAIN tab's room (Julian chose this over a 104-wide name).
     auto r = getLocalBounds();
     prevButton.setBounds (r.removeFromLeft (30));
     r.removeFromLeft (4);
-    saveButton.setBounds (r.removeFromRight (70));
+    saveButton.setBounds (r.removeFromRight (50));
     r.removeFromRight (4);
     nextButton.setBounds (r.removeFromRight (30));
     r.removeFromRight (4);

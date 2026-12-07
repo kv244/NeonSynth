@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)   # JUCE 9.0.0 needs 3.22
-project(NeonSynth VERSION 1.16.2 LANGUAGES C CXX)
+project(NeonSynth VERSION 1.16.5 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -228,7 +228,7 @@ if(NEONSYNTH_SPLIT_DWARF AND CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_CXX_CO
 endif()
 
 juce_add_plugin(NeonSynth
-    VERSION                     1.16.2
+    VERSION                     1.16.5
     COMPANY_NAME                "AudioDSP"
     COMPANY_WEBSITE             "https://github.com/kv244/NeonSynth"   # until a company site is decided (A12)
     BUNDLE_ID                   "com.audiodsp.neonsynth"
@@ -270,6 +270,7 @@ set(neonsynth_cpp_sources
     src/gui/HarmonicsView.cpp
     src/gui/ShapeView.cpp
     src/gui/SequencerView.cpp
+    src/gui/StepChance.cpp
     src/gui/AdsrView.cpp
     src/gui/PatternRow.cpp
     src/gui/StepKeys.cpp
@@ -279,9 +280,12 @@ set(neonsynth_cpp_sources
     src/gui/PageBar.cpp
     src/gui/PlayPage.cpp
     src/gui/FeedbackPage.cpp
+    src/gui/FeedbackLfoTag.cpp
     src/gui/LoopView.cpp
     src/gui/FxPage.cpp
     src/gui/FxViews.cpp
+    src/gui/GrainPage.cpp
+    src/gui/GrainView.cpp
     src/gui/PitchEnvView.cpp
     src/gui/TouchControls.cpp
     src/gui/ChordReadout.cpp
@@ -301,6 +305,8 @@ target_sources(NeonSynth
         src/dsp/Chop.h
         src/dsp/SampleReader.h
         src/dsp/GrainCloud.h
+        src/dsp/GrainMovement.h
+        src/dsp/StereoCloud.h
         src/dsp/CytomicSvf.h
         src/dsp/VoiceEnvelope.h
         src/dsp/Lfo.h
@@ -354,6 +360,8 @@ target_sources(NeonSynth
         src/gui/LfoView.h
         src/gui/SequencerView.h
         src/gui/SequencerView.cpp
+        src/gui/StepChance.h
+        src/gui/StepChance.cpp
         src/gui/PatternRow.h
         src/gui/PatternRow.cpp
         src/gui/StepKeys.h
@@ -369,12 +377,18 @@ target_sources(NeonSynth
         src/gui/PlayPage.cpp
         src/gui/FeedbackPage.h
         src/gui/FeedbackPage.cpp
+        src/gui/FeedbackLfoTag.h
+        src/gui/FeedbackLfoTag.cpp
         src/gui/LoopView.h
         src/gui/LoopView.cpp
         src/gui/FxPage.h
         src/gui/FxPage.cpp
         src/gui/FxViews.h
         src/gui/FxViews.cpp
+        src/gui/GrainPage.h
+        src/gui/GrainPage.cpp
+        src/gui/GrainView.h
+        src/gui/GrainView.cpp
         src/gui/PitchEnvView.h
         src/gui/PitchEnvView.cpp
         src/gui/TouchControls.h
@@ -567,10 +581,12 @@ if(NEONSYNTH_BUILD_TESTS)
     #   AftertouchTests       v1.16.2: AT -> CUTOFF, AMP, VIBRATO through the processor: 0 = v1.16.1, the swell, poly AT per key
     #   ChordTests            v1.16.2: CHORD's types and Diatonic (plugin/Chord.h), and the router's chord path
     #   MidiLearnTests        v1.16.2: learning, absolute and relative controllers, the state, the MiniLab 3 map
+    #   GrainMovementTests    v1.16.5: SIZE / PAN SPREAD, FREEZE, the stereo cloud and its telemetry through the processor
+    #   GrainPageTests        v1.16.5: the GRAIN page's controls, readouts and head (an X display on Linux)
     set(NEONSYNTH_ENGINE_TESTS RealtimeSafetyTests ParameterLayoutTests SessionStateTests StateFuzzTests EditorTests PitchTests MidiModulationTests
         PlayingTests PresetTests VoiceStealingTests SweepTests RouterTests FourierTests FourierDspTests RingFmTests VolterraTests
         ScreenshotTests PageTests EditorViewTests EditorLookTests HarmonicsViewTests FeedbackTests ChorusTests EchoTests PitchEnvelopeTests ReverbTests
-        VelocityTests StepKeysTests AftertouchTests ChordTests MidiLearnTests)
+        VelocityTests StepKeysTests AftertouchTests ChordTests MidiLearnTests GrainMovementTests GrainPageTests)
     if(NEONSYNTH_TSAN)
         # RealtimeSafetyTests replaces operator new to catch allocations, and so does TSan's
         # runtime: the two cannot be linked together. The other jobs run it.
@@ -594,7 +610,8 @@ if(NEONSYNTH_BUILD_TESTS)
         target_link_libraries(${test} PRIVATE neonsynth_test_juce)
     endforeach()
     # Unit tests whose class has a .cpp of its own (v1.13.0) compile it in, still without the engine.
-    target_sources(StepSequencerTests PRIVATE src/sequencer/StepSequencer.cpp)
+    target_sources(StepSequencerTests PRIVATE src/sequencer/StepSequencer.cpp tests/StepProbabilityTests.cpp)   # v1.16.5: probability, its own file
+    target_sources(EditorTests PRIVATE tests/EditorMovementTests.cpp)   # v1.16.5: step probability and LFO FEEDBACK, its own file
     target_sources(MidiLoggerTests PRIVATE src/plugin/MidiLogger.cpp)
 
     # One precompiled header for all the test programs, built by this small target with the

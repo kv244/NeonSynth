@@ -261,6 +261,14 @@ int main()
             setParameter (processor, "waveform", (float) ((b / 200) % 4));   // Sine, Square, Triangle, Sawtooth
         if (b % 300 == 0)
             setParameter (processor, "source", (float) ((b / 300) % 4));     // Oscillator, Sample, Granular, Random
+        if (b % 160 == 0)   // v1.16.5: the stereo cloud switching on, SIZE SPREAD, FREEZE and SCAN SYNC
+        {
+            setParameter (processor, "grPanSpread", (float) ((b / 160) % 3) * 50.0f);
+            setParameter (processor, "grSizeSpread", (float) ((b / 160) % 4) * 33.0f);
+            setParameter (processor, "grFreeze", (float) ((b / 320) % 2));
+            setParameter (processor, "grScanSync", (float) ((b / 480) % 2));
+            setParameter (processor, "grScan", (float) ((b / 160) % 5) - 2.0f);
+        }
         if (b % 450 == 0)
             setParameter (processor, "smpLoop", (float) ((b / 450) % 3));    // One-shot, Loop, Loop until release
         if (b % 70 == 0)

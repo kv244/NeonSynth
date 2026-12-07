@@ -13,7 +13,7 @@ NeonSynth is a learning synthesizer for musicians and coders: every control show
 and the **[user manual](docs/NeonSynth-User-Manual.md)** teaches it by ear and maps it to the C++ source.
 
 **[Project site](https://kv244.github.io/NeonSynth/)**: the download, sound demos (including a tour of the
-54 factory presets), the manual, the two theory books and synth news, on one page.
+59 factory presets), the manual, the two theory books and synth news, on one page.
 
 ![NeonSynth v1.15.0 on its FX page: a sawtooth line from the step sequencer through the chorus (RATE 0.8 Hz, DEPTH 50%, MIX 40%) and a dotted-eighth ping-pong echo (FEEDBACK 45%, MIX 30%), its repeats drawn as they fade; the scope above shows the chorused, echoed sound, and the reverb's box waits, dimmed, for v1.15.1](docs/images/captures/ui-readme.png)
 
@@ -52,13 +52,16 @@ and a final pitch bend. [`docs/demo/make_demo.py`](docs/demo/make_demo.py) rende
 - **Movement**: one LFO (sine, triangle, square, saw, random; free or synced to the tempo, with bars that
   follow the DAW's time signature) on pitch, cutoff and level; pitch bend with a range of up to 24 semitones;
   and a mod-wheel vibrato, all from MIDI.
+- **Grains and chance**: a GRAIN page (Ctrl+4) where each grain gets its own size and its own pan (SIZE SPREAD,
+  PAN SPREAD), FREEZE holds the scan head while POSITION still scrubs it, and SCAN SYNC crosses the sample in an
+  LFO division at the host tempo; each sequencer step has a chance to play (Alt + drag); and LFO FEEDBACK breathes the feedback routes.
 - **Playing**: HOLD keeps your keys sounding (and latches the key in Transpose mode), GLIDE slides each voice
   to its next note in every source, and LEGATO joins overlapping keys in mono without a new attack.
 - **16-step sequencer**: sample-accurate, synced to the DAW or its own tempo, with swing, gate and three
   keyboard modes; a LENGTH of 1 to 16 steps, TIE and SLD (303-style slides) on every step, velocity as the
   accent, a KEY and SCALE lock with 13 scales (choosing one fills the steps with it), ENTER to fill steps from your keyboard, pattern TOOLS
   (shift, octave, reverse, randomise in the scale, clear) and 32 levels of UNDO.
-- **Presets**: a preset bar with 54 factory presets in seven categories (also the DAW's program list), and
+- **Presets**: a preset bar with 59 factory presets in seven categories (also the DAW's program list), and
   SAVE for your own, as `.neonpreset` files you can send to someone.
 - **You see what you hear**: oscilloscope, spectrum with the filter curve (and NAIVE's folded harmonics in red), the harmonics as bars, envelope with a dot per voice,
   the LFO's shape and position, the bend and mod-wheel positions, voice lights showing each voice's note and a stereo meter, a hint on every control, in a window that scales from 75% to 150%. It looks like an old

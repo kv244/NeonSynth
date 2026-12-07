@@ -8,12 +8,12 @@
       - PLAY is shown by default; its ENVELOPE, FILTER and MODULATION controls sit at exactly
         their v1.13 bounds; SOURCE, the scope, OUTPUT, the header and the SEQUENCER are on
         every page;
-      - the tabs switch the page by a click and by Ctrl+1 / Ctrl+2 (Ctrl+3 and Ctrl+4 do
-        nothing yet), with a hint on each; the FEEDBACK panel (its colour, neon::hot) is shown
+      - the tabs switch the page by a click and by Ctrl+1 .. Ctrl+4 (FX v1.15.0, GRAIN v1.16.5),
+        with a hint on each; the FEEDBACK panel (its colour, neon::hot) is shown
         only on FEEDBACK, and its content area lies inside it, under the title;
       - the page shown is kept with the session ("page"), restored by a new editor, PLAY when
         the session has none;
-      - the header: [<] box [>] [SAVE] [HOLD] [SCANLINES] [PLAY] [FEEDBACK] "16 V" lights [?],
+      - the header: [<] box [>] [SAVE] [HOLD] [SCANLINES] [PLAY] [FEEDBACK] [FX] [GRAIN] "16 V" lights [?],
         in that order, none overlapping, inside the header band and the window, and every
         button's text at its full size (not shrunk to fit), at 75%, 100% and 150%;
       - on each page, no two shown controls overlap;
@@ -57,11 +57,11 @@ namespace
     // On every page: SOURCE, the scope, OUTPUT, the header and the SEQUENCER.
     constexpr const char* everyPage[] = { "source", "waveform", "shapeView", "scopeButton", "scopeView", "gain", "width",
                                           "characterType", "meter", "presetBar", "hold", "scanlinesButton", "voiceCount",
-                                          "helpButton", "playPageTab", "feedbackPageTab", "fxPageTab", "seqOn", "stepGrid" };
+                                          "helpButton", "playPageTab", "feedbackPageTab", "fxPageTab", "grainPageTab", "seqOn", "stepGrid" };
 
     // The header, left to right.
     constexpr const char* headerOrder[] = { "presetBar", "hold", "scanlinesButton", "playPageTab", "feedbackPageTab", "fxPageTab",
-                                            "voiceCountReadout", "voiceCount", "helpButton" };
+                                            "grainPageTab", "voiceCountReadout", "voiceCount", "helpButton" };
     const juce::Rectangle<int> headerBand (16, 14, 1248, 56);   // drawHeaderRule's band
 
     juce::Label* labelShowing (juce::Component& root, const juce::String& text)
@@ -115,6 +115,12 @@ namespace
     bool fxShown (juce::Component& ed)   // v1.15.0
     {
         auto* page = findType<FxPage> (ed);
+        return page != nullptr && showing (*page, ed);
+    }
+
+    bool grainShown (juce::Component& ed)   // v1.16.5
+    {
+        auto* page = findType<GrainPage> (ed);
         return page != nullptr && showing (*page, ed);
     }
 }
@@ -216,9 +222,18 @@ int main()
         check (ctrl ('2') && pageProperty (processor) == 1 && feedbackTab->getToggleState() && feedbackShown (ed), "Ctrl+2 shows FEEDBACK");
         check (ctrl ('3') && pageProperty (processor) == 2 && fxShown (ed) && ! feedbackShown (ed) && allShowing (ed, false),
                "Ctrl+3 shows FX (v1.15.0)");
-        ctrl ('4');
-        check (pageProperty (processor) == 2 && fxShown (ed), "Ctrl+4 does nothing yet (GRAIN comes in v1.16)");
-        check (! ed.keyPressed (juce::KeyPress ('1', juce::ModifierKeys(), 0)) && pageProperty (processor) == 2, "1 without Ctrl does not switch");
+        auto* grainTab = dynamic_cast<juce::Button*> (find (ed, "grainPageTab"));
+        check (ctrl ('4') && pageProperty (processor) == 3 && grainShown (ed) && ! fxShown (ed) && allShowing (ed, false)
+                   && grainTab != nullptr && grainTab->getToggleState(),
+               "Ctrl+4 shows GRAIN (v1.16.5)");
+        juce::StringArray missingOnGrain;
+        for (const auto* id : everyPage)
+            if (auto* c = find (ed, id); c == nullptr || ! showing (*c, ed))
+                missingOnGrain.add (id);
+        check (missingOnGrain.isEmpty(), "SOURCE, the scope, OUTPUT, the header and the SEQUENCER stay on GRAIN"
+                                             + (missingOnGrain.isEmpty() ? juce::String() : " (not shown: " + missingOnGrain.joinIntoString (", ") + ")"));
+        check (grainTab != nullptr && grainTab->getTooltip().contains ("Ctrl+4"), "the GRAIN tab has a hint naming Ctrl+4");
+        check (! ed.keyPressed (juce::KeyPress ('1', juce::ModifierKeys(), 0)) && pageProperty (processor) == 3, "1 without Ctrl does not switch");
 
         playTab->triggerClick();
         pump();
@@ -227,9 +242,11 @@ int main()
 
     //==========================================================================
     std::printf ("\nOn each page, no two shown controls overlap\n");
-    for (int page = 0; page < 3; ++page)
+    constexpr const char* tabIds[] = { "playPageTab", "feedbackPageTab", "fxPageTab", "grainPageTab" };
+    constexpr const char* pageNames[] = { "PLAY", "FEEDBACK", "FX", "GRAIN" };
+    for (int page = 0; page < 4; ++page)
     {
-        if (auto* tab = dynamic_cast<juce::Button*> (find (ed, page == 0 ? "playPageTab" : page == 1 ? "feedbackPageTab" : "fxPageTab")))
+        if (auto* tab = dynamic_cast<juce::Button*> (find (ed, tabIds[page])))
             tab->triggerClick();
         pump();
         const auto shown = shownNamed (ed);
@@ -238,7 +255,7 @@ int main()
             for (int j = i + 1; j < shown.size(); ++j)
                 if (boundsIn (ed, *shown[i]).intersects (boundsIn (ed, *shown[j])))
                     overlaps.add (shown[i]->getComponentID() + "/" + shown[j]->getComponentID());
-        check (overlaps.isEmpty(), juce::String (page == 0 ? "PLAY" : page == 1 ? "FEEDBACK" : "FX") + ": " + juce::String (shown.size()) + " controls, none overlapping"
+        check (overlaps.isEmpty(), juce::String (pageNames[page]) + ": " + juce::String (shown.size()) + " controls, none overlapping"
                                        + (overlaps.isEmpty() ? juce::String() : " (" + overlaps.joinIntoString (", ") + ")"));
     }
     playTab->triggerClick();
@@ -267,7 +284,7 @@ int main()
             previous = r;
             previousId = id;
         }
-        check (problems.isEmpty(), where + ": [<] box [>] [SAVE] [HOLD] [SCANLINES] [PLAY] [FEEDBACK] [FX] 16 V, the lights, [?] in order, "
+        check (problems.isEmpty(), where + ": [<] box [>] [SAVE] [HOLD] [SCANLINES] [PLAY] [FEEDBACK] [FX] [GRAIN] 16 V, the lights, [?] in order, "
                                            "none overlapping, inside the header" + (problems.isEmpty() ? juce::String() : " (" + problems.joinIntoString ("; ") + ")"));
 
         // The preset bar's own four parts (<, the name, >, SAVE), in order inside it.
@@ -364,7 +381,7 @@ int main()
         processor.getAPVTS().state.setProperty ("page", 7, nullptr);
         editor.reset (processor.createEditorAndMakeActive());
         pump();
-        check (editor != nullptr && fxShown (*editor) && pageProperty (processor) == 2, "a page number past the last opens the last page (FX)");
+        check (editor != nullptr && grainShown (*editor) && pageProperty (processor) == 3, "a page number past the last opens the last page (GRAIN)");
     }
 
     processor.editorBeingDeleted (editor.get());

@@ -135,6 +135,12 @@ struct Parameters
     juce::AudioParameterFloat*  atAmp          = nullptr;  // %, 0..100: AT -> AMP, the swell
     juce::AudioParameterFloat*  atVibrato      = nullptr;  // cents at full pressure, 0..100: AT -> VIBRATO
     juce::AudioParameterChoice* chord          = nullptr;  // Chord::Type; Off = one key, one note
+    // v1.16.5 "Movement": the GRAIN page and LFO FEEDBACK.
+    juce::AudioParameterFloat*  grSizeSpread   = nullptr;  // %, 0..100: each grain's size within SIZE +- this share
+    juce::AudioParameterFloat*  grPanSpread    = nullptr;  // %, 0..100: each grain's own constant-power pan
+    juce::AudioParameterBool*   grFreeze       = nullptr;  // holds the scan head; POSITION still scrubs
+    juce::AudioParameterBool*   grScanSync     = nullptr;  // SCAN's size picks a division, its sign the direction
+    juce::AudioParameterFloat*  lfoFeedback    = nullptr;  // %, -100..100: LFO -> FEEDBACK, all three routes
 
 private:
     /** The parameter with this ID as its own type; stops the program if there is none (see the .cpp). */

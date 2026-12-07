@@ -311,16 +311,20 @@ namespace editortest
     /** Shows a page (v1.14.0): 0 = PLAY, 1 = FEEDBACK, 2 = FX (v1.15.0), by clicking its tab. */
     inline void showPage (juce::Component& ed, int page)
     {
-        if (auto* tab = dynamic_cast<juce::Button*> (find (ed, page == 1 ? "feedbackPageTab" : page == 2 ? "fxPageTab" : "playPageTab")))
+        static constexpr const char* tabs[] = { "playPageTab", "feedbackPageTab", "fxPageTab", "grainPageTab" };   // v1.16.5: GRAIN
+        if (auto* tab = dynamic_cast<juce::Button*> (find (ed, tabs[juce::jlimit (0, 3, page)])))
             tab->triggerClick();
         pump();
     }
 
     /** The page a parameter's control is on (v1.14.0): the feedback routes are on FEEDBACK, the
-        chorus, the echo and the reverb (v1.15.1) on FX (v1.15.0); the pitch envelope is on PLAY, on its PITCH tab. */
+        chorus, the echo and the reverb (v1.15.1) on FX (v1.15.0); the pitch envelope is on PLAY, on its PITCH tab;
+        the grain cloud's spreads and switches on GRAIN (v1.16.5). */
     inline int pageOf (const juce::String& id)
     {
-        return id.startsWith ("fb") || id == "feedbackVel" ? 1 : id.startsWith ("chorus") || id.startsWith ("echo") || id.startsWith ("reverb") ? 2 : 0;
+        if (id == "grSizeSpread" || id == "grPanSpread" || id == "grFreeze" || id == "grScanSync")
+            return 3;
+        return id.startsWith ("fb") || id == "feedbackVel" || id == "lfoFeedback" ? 1 : id.startsWith ("chorus") || id.startsWith ("echo") || id.startsWith ("reverb") ? 2 : 0;
     }
 
     /** The envelope tab a parameter's control is on: 1 FILTER, 2 PITCH (v1.15.0), else 0 AMP. */

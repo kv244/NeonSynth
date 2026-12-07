@@ -5,12 +5,14 @@
 #pragma once
 #include "state/SampleData.h"
 #include "dsp/SampleReader.h"
+#include "dsp/GrainMovement.h"
 #include <algorithm>
 #include <array>
 #include <atomic>
 #include <cmath>
 #include <cstdint>
 #include <cstring>
+#include <limits>
 
 // SIMD paths for the grain loop. x86-64 always has SSE2; AVX2 is compiled in too
 // but only used when the CPU reports it (checked once, at run time), so one binary
@@ -89,6 +91,19 @@
     Holds a reference on the sample from begin() to end(). Audio thread only:
     no allocation, no locks.
 
+    v1.16.5 "Movement" (each off by default, and then the cloud is v1.16.2's, bit for bit:
+    a spread at 0 never calls the random generator, so the grain sequence is unchanged).
+      - SIZE SPREAD: each grain's length is Size x (1 +- spread), drawn per grain, held to 5..500 ms.
+      - PAN SPREAD: each grain its own place, the voice's pan +- spread (GrainMovement::panGains).
+        Then the cloud renders two channels, mid and side (render (out, side, n)); the voice runs
+        that stereo path only once PAN SPREAD is above 0 (StereoCloud.h). The draws come after
+        Jitter and Spray, so Spray's draw keeps its place.
+      - FREEZE: the head stops; Position still moves it (it is Position + the scan offset), and
+        letting go resumes the scan from where it stands.
+      - SCAN SYNC: the head crosses the whole sample in one LFO division at the host's tempo
+        (GrainMovement::syncDivision), Scan's sign the direction; with a host playing it
+        restarts at Position on each bar line (on each cycle for the 2- and 4-bar divisions).
+
     Non-finite inputs. begin(), setPitchRatio() and setSettings()
     ignore a NaN or infinite value (begin() refuses a non-finite sample rate;
     a non-finite pitch ratio or setting keeps the value it replaces). Only a
@@ -125,7 +140,13 @@ public:
         float density = 30.0f;       ///< grains per second, 1..200
         float spray = 0.1f;          ///< 0..1
         float jitterCents = 0.0f;    ///< 0..100
+        float sizeSpread = 0.0f;     ///< 0..1: each grain's size within Size x (1 +- this) (v1.16.5)
+        float panSpread = 0.0f;      ///< 0..1: each grain's pan within the voice's +- this (v1.16.5)
+        bool  freeze = false;        ///< the head holds; Position still moves it (v1.16.5)
+        bool  scanSync = false;      ///< Scan picks a division to cross the sample in (v1.16.5)
     };
+
+    using Clock = GrainMovement::Clock;
 
     GrainCloud() = default;
 
@@ -170,6 +191,7 @@ public:
         sizeGlide.setCurrentAndTargetValue (settings.sizeSeconds);
         densityGlide.setCurrentAndTargetValue (settings.density);
         scanOffset = 0.0;
+        restarts = {};   // SCAN SYNC: the first bar line seen starts the count
         samplesToNextGrain = 0;   // the first grain starts at once
         spawning = true;
         return true;
@@ -201,6 +223,40 @@ public:
 
     /** The settings set last: begin() takes them for a new note. */
     const Settings& getSettings() const noexcept   { return settings; }
+
+    /** SCAN SYNC's clock for this block (the voice sets it once per block). */
+    void setClock (const Clock& c) noexcept   { clock = c; }
+
+    /** Where the next render() starts in the processor's block (the clock's ppq is at sample 0). */
+    void setBlockSample (int sampleInBlock) noexcept   { blockSample = juce::jmax (0, sampleInBlock); }
+
+    /** The voice's own pan (-1..1) now: PAN SPREAD's grains spread around it (D4). */
+    void setVoicePan (float p) noexcept   { if (std::isfinite (p)) voicePan = juce::jlimit (-1.0f, 1.0f, p); }
+
+    /** True if the cloud must render two channels: PAN SPREAD is up, or a grain started with it still sounds. */
+    bool needsStereo() const noexcept
+    {
+        if (settings.panSpread > 0.0f)
+            return true;
+        for (int i = 0; i < numActive; ++i)
+            if (grains[(size_t) i].panOffset != 0.0f)
+                return true;
+        return false;
+    }
+
+    /** The scan head (0..1 of the sample): Position plus the scan's offset, wrapped. */
+    float getHeadPosition() const noexcept
+    {
+        double head = (double) juce::jlimit (0.0f, 1.0f, settings.position) + scanOffset;
+        head -= std::floor (head);
+        return (float) head;
+    }
+
+    /** The scan's offset from Position (0..1), for tests. */
+    double getScanOffset() const noexcept   { return scanOffset; }
+
+    /** The generator's state, for tests: spreads at 0 never move it more than v1.16.2 did. */
+    juce::uint32 getRandomState() const noexcept   { return rng; }
 
     /** Ends the note at once: drops every grain and releases the sample. Safe when idle. */
     void end() noexcept
@@ -238,19 +294,51 @@ public:
         return n;
     }
 
+    /** Each sounding grain's place (-1..1, the voice's pan plus its own offset) and length in
+        seconds, in the order getGrainPositions() gives (v1.16.5, for the GRAIN page); returns how many. */
+    int getGrainPansAndSizes (float* pans, float* sizes, int max) const noexcept
+    {
+        if (pans == nullptr || sizes == nullptr)
+            return 0;
+
+        const int n = juce::jmin (max, numActive);
+        for (int i = 0; i < n; ++i)
+        {
+            pans[i]  = juce::jlimit (-1.0f, 1.0f, voicePan + grains[(size_t) i].panOffset);
+            sizes[i] = (float) grains[(size_t) i].lengthSamples / (float) hostRate;
+        }
+        return n;
+    }
+
     /**
         Renders `numSamples` of the cloud into `out` (overwriting it). Grains
         start on their exact sample: the block is split at each onset, and
         between onsets every grain renders its stretch in one tight loop.
     */
-    void render (float* out, int numSamples) noexcept
+    void render (float* out, int numSamples) noexcept   { render (out, nullptr, numSamples); }
+
+    /**
+        With `side`, the stereo cloud (PAN SPREAD): `out` gets the mid, (L + R) / 2, and `side`
+        (L - R) / 2, each grain at its own place with the voice's pan already in it, so the voice
+        does not pan them again. Without it, the mono cloud exactly as before v1.16.5.
+    */
+    void render (float* out, float* side, int numSamples) noexcept
     {
         if (numSamples <= 0)
             return;
 
         std::fill (out, out + numSamples, 0.0f);
+        if (side != nullptr)
+            std::fill (side, side + numSamples, 0.0f);
         if (sample == nullptr)
             return;
+
+        if (side != nullptr)
+            for (int i = 0; i < numActive; ++i)
+                setGrainGains (grains[(size_t) i]);   // the voice's pan may have moved (Width)
+
+        // SCAN SYNC with a host playing: the bar line (if one falls in this call) where the head restarts.
+        int restartAt = settings.scanSync ? nextRestart (numSamples) : -1;
 
         // One path for the whole block: forceSimdPath() from another thread can't switch it
         // halfway, and the atomic is read once rather than once per grain and segment.
@@ -271,22 +359,41 @@ public:
                 samplesToNextGrain = juce::jmax (1, (int) (interval * (minOnsetScale + onsetScaleRange * random01())));
             }
 
-            const int segment = spawning ? juce::jmin (numSamples - pos, samplesToNextGrain) : numSamples - pos;
+            int segment = spawning ? juce::jmin (numSamples - pos, samplesToNextGrain) : numSamples - pos;
+            if (restartAt > pos)
+                segment = juce::jmin (segment, restartAt - pos);
 
             for (int i = 0; i < numActive;)
             {
-                if (renderGrain (grains[(size_t) i], out + pos, segment, path))
+                const bool sounding = side != nullptr ? renderGrain<true>  (grains[(size_t) i], out + pos, side + pos, segment, path)
+                                                      : renderGrain<false> (grains[(size_t) i], out + pos, nullptr, segment, path);
+                if (sounding)
                     ++i;
                 else
                     grains[(size_t) i] = grains[(size_t) --numActive];   // finished: swap in the last one
             }
 
-            // The scan head moves through the file at Scan x its own speed.
-            scanOffset += (double) settings.scan * (double) segment / (sample->getLengthSeconds() * hostRate);
-            scanOffset -= std::floor (scanOffset);
+            if (! settings.freeze && ! settings.scanSync)
+            {
+                // The scan head moves through the file at Scan x its own speed.
+                scanOffset += (double) settings.scan * (double) segment / (sample->getLengthSeconds() * hostRate);
+                scanOffset -= std::floor (scanOffset);
+            }
+            else if (! settings.freeze)
+            {
+                scanOffset += syncStep() * (double) segment;   // SCAN SYNC: one division per crossing
+                scanOffset -= std::floor (scanOffset);
+            }
 
             samplesToNextGrain -= segment;
             pos += segment;
+            if (pos == restartAt)
+            {
+                if (! settings.freeze)
+                    scanOffset = 0.0;   // the bar line: back to Position (a held head stays held)
+                restarts.passed();
+                restartAt = -1;
+            }
             if (gliding)
             {
                 sizeGlide.skip (segment);
@@ -299,6 +406,9 @@ public:
             const float gain = overlapGain (settings.sizeSeconds, settings.density);   // as before v1.12.0, bit for bit
             for (int i = 0; i < numSamples; ++i)
                 out[i] *= gain;
+            if (side != nullptr)
+                for (int i = 0; i < numSamples; ++i)
+                    side[i] *= gain;
         }
         else
         {
@@ -307,6 +417,9 @@ public:
             const float step = (gainEnd - gainStart) / (float) numSamples;
             for (int i = 0; i < numSamples; ++i)
                 out[i] *= gainStart + step * (float) i;
+            if (side != nullptr)
+                for (int i = 0; i < numSamples; ++i)
+                    side[i] *= gainStart + step * (float) i;
         }
     }
 
@@ -355,6 +468,9 @@ private:
         float lengthScale = 1.0f;      // 1 / that copy's length, for display
         float pitch = 1.0f;            // the pitch ratio it started at: step is right at that ratio
         juce::uint64 end = 0;          // its copy's length in 32.32: a raised pitch must not read past it
+        int   lengthSamples = 0;       // its length (Size, or with SIZE SPREAD its own), for display
+        float panOffset = 0.0f;        // PAN SPREAD: its place relative to the voice's (0 without)
+        float gainMid = 1.0f, gainSide = 0.0f;   // the stereo cloud's gains at its place (setGrainGains())
     };
 
     /**
@@ -454,7 +570,8 @@ private:
         (within about 0.065 of sin^2(pi x), smooth, zero slope at both ends): four
         multiplies, no table.
     */
-    bool renderGrain (Grain& g, float* __restrict out, int count, SimdPath path) noexcept
+    template <bool stereo>
+    bool renderGrain (Grain& g, float* __restrict out, float* __restrict side, int count, SimdPath path) noexcept
     {
         const juce::uint64 step = stepNow (g);
 
@@ -479,11 +596,11 @@ private:
         switch (path)
         {
            #if NEONSYNTH_GRAINS_AVX2
-            case SimdPath::avx2:       s = renderGrainAVX2<true>  (g, out, n, step); break;
-            case SimdPath::avx2Loads:  s = renderGrainAVX2<false> (g, out, n, step); break;
+            case SimdPath::avx2:       s = renderGrainAVX2<true,  stereo> (g, out, side, n, step); break;
+            case SimdPath::avx2Loads:  s = renderGrainAVX2<false, stereo> (g, out, side, n, step); break;
            #endif
            #if NEONSYNTH_GRAINS_SSE2
-            case SimdPath::sse2:  s = renderGrainSSE2 (g, out, n, step); break;
+            case SimdPath::sse2:  s = renderGrainSSE2<stereo> (g, out, side, n, step); break;
            #endif
             case SimdPath::automatic:
             case SimdPath::scalar:
@@ -495,7 +612,16 @@ private:
         for (; s < n; ++s)
         {
             const float* d = data + (int) (g.position >> 32);
-            out[s] += cubic (d[-1], d[0], d[1], d[2], fractionOf (g.position)) * windowAt (g.age, g.windowStep);
+            const float y = cubic (d[-1], d[0], d[1], d[2], fractionOf (g.position)) * windowAt (g.age, g.windowStep);
+            if constexpr (stereo)
+            {
+                out[s]  += y * g.gainMid;
+                side[s] += y * g.gainSide;
+            }
+            else
+            {
+                out[s] += y;
+            }
             g.position += step;
             ++g.age;
         }
@@ -520,8 +646,10 @@ private:
 
    #if NEONSYNTH_GRAINS_SSE2
     /** 4 samples per step; returns how many samples it rendered (a multiple of 4). */
-    static int renderGrainSSE2 (Grain& g, float* __restrict out, int n, juce::uint64 step) noexcept
+    template <bool stereo>
+    static int renderGrainSSE2 (Grain& g, float* __restrict out, float* __restrict side, int n, juce::uint64 step) noexcept
     {
+        [[maybe_unused]] const __m128 gainMid = _mm_set1_ps (g.gainMid), gainSide = _mm_set1_ps (g.gainSide);
         const float* __restrict const data = g.data;   // the output never overlaps the sample
         juce::uint64 position = g.position;
 
@@ -559,7 +687,16 @@ private:
 
             const __m128 x = _mm_mul_ps (_mm_cvtepi32_ps (ages), windowStep);
             const __m128 u = _mm_mul_ps (four, _mm_sub_ps (x, _mm_mul_ps (x, x)));
-            _mm_storeu_ps (out + s, _mm_add_ps (_mm_loadu_ps (out + s), _mm_mul_ps (v, _mm_mul_ps (u, u))));
+            const __m128 y = _mm_mul_ps (v, _mm_mul_ps (u, u));
+            if constexpr (stereo)
+            {
+                _mm_storeu_ps (out + s,  _mm_add_ps (_mm_loadu_ps (out + s),  _mm_mul_ps (y, gainMid)));
+                _mm_storeu_ps (side + s, _mm_add_ps (_mm_loadu_ps (side + s), _mm_mul_ps (y, gainSide)));
+            }
+            else
+            {
+                _mm_storeu_ps (out + s, _mm_add_ps (_mm_loadu_ps (out + s), y));
+            }
 
             position = p3 + step;
             ages = _mm_add_epi32 (ages, ageStep);
@@ -578,9 +715,10 @@ private:
         instruction fetches the 8 lanes' values from 8 addresses, instead of 8
         scalar loads and 7 inserts. Without it, those scalar loads (see SimdPath).
     */
-    template <bool gather>
-    NEONSYNTH_TARGET_AVX2 static int renderGrainAVX2 (Grain& g, float* __restrict out, int n, juce::uint64 step) noexcept
+    template <bool gather, bool stereo>
+    NEONSYNTH_TARGET_AVX2 static int renderGrainAVX2 (Grain& g, float* __restrict out, float* __restrict side, int n, juce::uint64 step) noexcept
     {
+        [[maybe_unused]] const __m256 gainMid = _mm256_set1_ps (g.gainMid), gainSide = _mm256_set1_ps (g.gainSide);
         const float* __restrict const data = g.data;
         juce::uint64 position = g.position;
 
@@ -637,7 +775,16 @@ private:
 
             const __m256 x = _mm256_mul_ps (_mm256_cvtepi32_ps (ages), windowStep);
             const __m256 u = _mm256_mul_ps (four, _mm256_sub_ps (x, _mm256_mul_ps (x, x)));
-            _mm256_storeu_ps (out + s, _mm256_add_ps (_mm256_loadu_ps (out + s), _mm256_mul_ps (v, _mm256_mul_ps (u, u))));
+            const __m256 y = _mm256_mul_ps (v, _mm256_mul_ps (u, u));
+            if constexpr (stereo)
+            {
+                _mm256_storeu_ps (out + s,  _mm256_add_ps (_mm256_loadu_ps (out + s),  _mm256_mul_ps (y, gainMid)));
+                _mm256_storeu_ps (side + s, _mm256_add_ps (_mm256_loadu_ps (side + s), _mm256_mul_ps (y, gainSide)));
+            }
+            else
+            {
+                _mm256_storeu_ps (out + s, _mm256_add_ps (_mm256_loadu_ps (out + s), y));
+            }
 
             position = p;
             ages = _mm256_add_epi32 (ages, ageStep);
@@ -659,8 +806,12 @@ private:
         if (numActive >= maxGrains)
             return;   // all busy: skip this onset rather than cut a grain off
 
-        // Jitter first (the random draws keep their order: jitter, then spray).
+        // Jitter first (the random draws keep their order: jitter, then spray; v1.16.5's
+        // SIZE SPREAD and PAN SPREAD draw after them, and only while they are above 0).
         const double jitter = std::pow (2.0, (double) (settings.jitterCents * (2.0f * random01() - 1.0f)) / 1200.0);
+        const float sprayDraw = random01();
+        const float sizeDraw = settings.sizeSpread > 0.0f ? random01() : 0.5f;
+        const float panDraw  = settings.panSpread  > 0.0f ? random01() : 0.5f;
 
         // The copy and rate for this grain: the note's, or under pitch modulation the
         // ones that suit the note's ratio times the current pitch ratio.
@@ -685,7 +836,13 @@ private:
             }
 
         const int length = sample->getLength (grainLevel);
-        const int sizeSamples = juce::jmax (minGrainSamples, (int) (juce::jlimit (minSizeSecondsDouble, maxSizeSecondsDouble, (double) currentSize()) * hostRate));
+        int sizeSamples = juce::jmax (minGrainSamples, (int) (juce::jlimit (minSizeSecondsDouble, maxSizeSecondsDouble, (double) currentSize()) * hostRate));
+        if (settings.sizeSpread > 0.0f)
+        {
+            const double spread = (double) juce::jlimit (0.0f, 1.0f, settings.sizeSpread) * (2.0 * (double) sizeDraw - 1.0);
+            const double own = juce::jlimit (minSizeSecondsDouble, maxSizeSecondsDouble, (double) currentSize()) * (1.0 + spread);
+            sizeSamples = juce::jmax (minGrainSamples, (int) (juce::jlimit (minSizeSecondsDouble, maxSizeSecondsDouble, own) * hostRate));
+        }
 
         const double span = (double) sizeSamples * increment;   // source samples the grain will read
         if (span >= (double) length - interpolationMargin)
@@ -694,7 +851,7 @@ private:
         // Centre of the cloud, then the spray around it; the grain must fit inside the file.
         double centre = (double) juce::jlimit (0.0f, 1.0f, settings.position) + scanOffset;
         centre -= std::floor (centre);
-        const double spread = 0.5 * (double) juce::jlimit (0.0f, 1.0f, settings.spray) * (2.0 * random01() - 1.0);
+        const double spread = 0.5 * (double) juce::jlimit (0.0f, 1.0f, settings.spray) * (2.0 * sprayDraw - 1.0);
         const double lastStart = juce::jmax (0.0, (double) length - (double) sizeSamples * increment - interpolationMargin);
         const double start = juce::jlimit (0.0, lastStart, (centre + spread) * (double) length);
 
@@ -708,9 +865,40 @@ private:
         g.lengthScale = 1.0f / (float) juce::jmax (1, length);
         g.pitch       = pitchRatio;
         g.end         = (juce::uint64) juce::jmax (0, length) << 32;
+        g.lengthSamples = sizeSamples;
+        if (settings.panSpread > 0.0f)
+            g.panOffset = juce::jlimit (0.0f, 1.0f, settings.panSpread) * (2.0f * panDraw - 1.0f);
+        setGrainGains (g);
 
         grains[(size_t) numActive++] = g;
         ++grainsStarted;
+    }
+
+    /** The stereo cloud's gains for a grain at the voice's pan plus its offset (GrainMovement::panGains). */
+    void setGrainGains (Grain& g) const noexcept
+    {
+        const auto gains = GrainMovement::panGains (voicePan + g.panOffset);
+        g.gainMid  = 0.5f * (gains.left + gains.right);
+        g.gainSide = 0.5f * (gains.left - gains.right);
+    }
+
+    /** SCAN SYNC's head speed, in sample lengths per output sample (0 at SCAN 0, which holds it). */
+    double syncStep() const noexcept
+    {
+        if (settings.scan == 0.0f)
+            return 0.0;
+        const double seconds = GrainMovement::crossingSeconds (GrainMovement::syncDivision (settings.scan), clock.bpm, clock.beatsPerBar);
+        return (settings.scan > 0.0f ? 1.0 : -1.0) / (seconds * hostRate);
+    }
+
+    /** SCAN SYNC: the sample of this render() call on which the head restarts (a bar line), or -1. */
+    int nextRestart (int numSamples) noexcept
+    {
+        bool now = false;
+        const int at = restarts.next (clock, settings.scan, blockSample, hostRate, numSamples, now);
+        if (now && ! settings.freeze)
+            scanOffset = 0.0;   // a bar line at this call's first sample
+        return at;
     }
 
     /** The band-limited copy for a playback ratio on the full-rate copy: the first that keeps the step at most SampleReader::maxFullRateIncrement. */
@@ -744,6 +932,10 @@ private:
         r.density     = pick (s.density,     previous.density);
         r.spray       = pick (s.spray,       previous.spray);
         r.jitterCents = pick (s.jitterCents, previous.jitterCents);
+        r.sizeSpread  = pick (s.sizeSpread,  previous.sizeSpread);
+        r.panSpread   = pick (s.panSpread,   previous.panSpread);
+        r.freeze      = s.freeze;
+        r.scanSync    = s.scanSync;
         return r;
     }
 
@@ -769,4 +961,10 @@ private:
     juce::SmoothedValue<float> sizeGlide { 0.08f }, densityGlide { 30.0f };   // v1.12.0 (7c)
     juce::uint32 rng = 1;
     juce::int64 grainsStarted = 0;
+
+    // v1.16.5
+    Clock clock;                      // SCAN SYNC's tempo and song position (setClock())
+    int blockSample = 0;              // where this render() starts in the processor's block
+    float voicePan = 0.0f;            // PAN SPREAD's centre (setVoicePan())
+    GrainMovement::BarRestarts restarts;   // SCAN SYNC's bar lines
 };

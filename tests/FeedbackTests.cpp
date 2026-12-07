@@ -24,6 +24,12 @@
         threshold RingFmTests uses (1.1 x the larger steady setting's largest step);
       - -> PITCH's aliasing at MIDI 96, measured as OscillatorTests measures it, printed against
         v1.13's FM at the same peak deviation.
+    v1.16.5, LFO FEEDBACK (lfoTests()):
+      - the stage scales each route by the LFO's 1 + LFO x depth and clamps it to its range; a route
+        at 0 stays 0 and the stage stays off;
+      - the modulation builds the scale per sample, and none at all at 0;
+      - through the processor: at 0 with a route on, and at +-100% with every route at 0, bit for
+        bit the render without it on every source; with a route on, it moves the sound, finitely.
 
     Build with CMake:  cmake -B build -DJUCE_DIR=... -DNEONSYNTH_BUILD_TESTS=ON
                        cmake --build build --target FeedbackTests
@@ -31,6 +37,7 @@
 */
 #include "plugin/NeonSynthProcessor.h"
 #include "dsp/Feedback.h"
+#include "dsp/Modulation.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -241,6 +248,91 @@ namespace
             const auto quiet = std::all_of (backOff.begin(), backOff.end(), [] (float v) { return v == 0.0f; });
             std::snprintf (what, sizeof (what), "%s: amounts at 0 with TUNE moved render bit for bit as the defaults", sourceNames[source]);
             check (identical (untouched, moved) && quiet, what);
+        }
+    }
+
+    //==========================================================================
+    void lfoTests()   // v1.16.5
+    {
+        std::printf ("\nLFO FEEDBACK (v1.16.5)\n");
+        char what[256];
+        {
+            FeedbackStage stage;
+            stage.prepare (48000.0);
+            FeedbackSettings s;
+            s.pitch = 0.5f;
+            s.fold = -0.6f;
+            s.delay = 0.9f;
+            stage.set (s);
+            stage.snapToSettings();
+            stage.beginSample (1.5f);
+            const bool scaled = juce::approximatelyEqual (stage.getPitchAmount(), 0.75f) && juce::approximatelyEqual (stage.getFoldAmount(), -0.9f)
+                             && stage.getDelayAmount() == FeedbackSettings::maxDelayAmount;
+            stage.beginSample (2.0f);
+            const bool clamped = stage.getPitchAmount() == 1.0f && stage.getFoldAmount() == -1.0f && stage.getDelayAmount() == FeedbackSettings::maxDelayAmount;
+            stage.beginSample (0.0f);
+            const bool off = stage.getPitchAmount() == 0.0f && stage.getFoldAmount() == 0.0f && stage.getDelayAmount() == 0.0f;
+            stage.beginSample (1.0f);
+            const bool unity = stage.getPitchAmount() == 0.5f && stage.getFoldAmount() == -0.6f && juce::approximatelyEqual (stage.getDelayAmount(), 0.9f);
+            check (scaled, "each route is scaled by 1 + LFO x depth (1.5: PITCH 50% -> 75%, FOLD -60% -> -90%)");
+            check (clamped, "... and clamped to its range (x 2: PITCH and FOLD at +-100%, DELAY at 98%)");
+            check (off && unity, "a scale of 0 (the LFO's peak at -100%) turns every route off; 1 leaves them as they are");
+
+            FeedbackStage quiet;
+            quiet.prepare (48000.0);
+            quiet.set ({});
+            quiet.snapToSettings();
+            quiet.beginSample (2.0f);
+            check (! quiet.isActive (true) && quiet.getPitchAmount() == 0.0f && quiet.getDelayAmount() == 0.0f,
+                   "a route at 0 stays 0, and with every route at 0 the stage stays off (skipped)");
+        }
+        {
+            constexpr int n = 512;
+            std::vector<float> lfo ((size_t) n);
+            for (int i = 0; i < n; ++i)
+                lfo[(size_t) i] = std::sin ((float) twoPi * (float) i / (float) n);
+            Modulation modulation;
+            modulation.prepare (48000.0, n);
+            modulation.setLfoValuesForTesting (lfo.data());
+            Modulation::Settings settings;
+            modulation.setSettings (settings);
+            const auto idle = modulation.render (n, {});
+            settings.lfoFeedback = -1.0f;
+            Modulation moving;
+            moving.prepare (48000.0, n);
+            moving.setLfoValuesForTesting (lfo.data());
+            moving.setSettings (settings);   // the first settings after prepare(): no glide in
+            const auto block = moving.render (n, {});
+            bool exact = block.feedbackScale != nullptr;
+            for (int i = 0; exact && i < n; ++i)
+                exact = juce::approximatelyEqual (block.feedbackScale[i], juce::jmax (0.0f, 1.0f - lfo[(size_t) i]));
+            check (idle.feedbackScale == nullptr, "at 0 the modulation builds no scale (the voices take v1.16's path)");
+            check (exact, "at -100% the scale is 1 - LFO per sample: 0 at the LFO's peak, 2 at its trough");
+        }
+        const std::vector<Event> notes { noteOn (0.0, 45), noteOn (0.05, 64), noteOff (0.3, 45), noteOff (0.4, 64) };
+        for (int source = 0; source < 4; ++source)
+        {
+            const Configure base = [source] (NeonSynthProcessor& p)
+            {
+                setParameter (p, "voiceCount", 16.0f);
+                setParameter (p, "source", (float) source);
+                setParameter (p, "waveform", 3.0f);
+                setParameter (p, "foldMix", 50.0f);
+                setParameter (p, "lfoRate", 7.0f);
+            };
+            const auto routesOff = render (base, notes, 0.5);
+            const auto lfoOnRoutesOff = render ([base] (NeonSynthProcessor& p) { base (p); setParameter (p, "lfoFeedback", 100.0f); }, notes, 0.5);
+            const auto lfoDownRoutesOff = render ([base] (NeonSynthProcessor& p) { base (p); setParameter (p, "lfoFeedback", -100.0f); }, notes, 0.5);
+            const Configure withRoutes = [base] (NeonSynthProcessor& p) { base (p); setParameter (p, "fbDelay", 60.0f); setParameter (p, "fbPitch", 40.0f); };
+            const auto routesOn = render (withRoutes, notes, 0.5);
+            const auto lfoAtZero = render ([withRoutes] (NeonSynthProcessor& p) { withRoutes (p); setParameter (p, "lfoFeedback", 0.0f); setParameter (p, "lfoCutoff", 0.0f); }, notes, 0.5);
+            const auto lfoMoving = render ([withRoutes] (NeonSynthProcessor& p) { withRoutes (p); setParameter (p, "lfoFeedback", 100.0f); }, notes, 0.5);
+            const bool finite = std::all_of (lfoMoving.begin(), lfoMoving.end(), [] (float v) { return std::isfinite (v) && std::abs (v) <= 1.0f; });
+            std::snprintf (what, sizeof (what), "%s: LFO FEEDBACK at +-100%% with every route at 0, and at 0 with routes on, render bit for bit as without it",
+                           sourceNames[source]);
+            check (identical (routesOff, lfoOnRoutesOff) && identical (routesOff, lfoDownRoutesOff) && identical (routesOn, lfoAtZero), what);
+            std::snprintf (what, sizeof (what), "%s: at +100%% with DELAY and PITCH on it moves the sound, finite and under the ceiling", sourceNames[source]);
+            check (! identical (routesOn, lfoMoving) && finite, what);
         }
     }
 
@@ -632,6 +724,7 @@ int main (int argc, char** argv)
     const bool quick = argc > 1 && std::strcmp (argv[1], "--quick") == 0;   // skips the 10 s stress renders
     stageTests();
     identityTests();
+    lfoTests();
     if (! quick)
         stressTests();
     levelTests();

@@ -9,13 +9,13 @@ NeonSynth is a learning synthesizer: a place to hear what a waveform sounds like
 For musicians, begin with one note and one waveform, without stacked oscillator layers obscuring what you are hearing. For coders, follow the same sound into the C++ implementation, from waveform generation through envelope, filter, and output; the interface and the code become two views of the same instrument ([voice architecture](https://github.com/kv244/NeonSynth/blob/v1.15.0/src/plugin/NeonSynthVoice.h)).
 
 **Instrument:** NeonSynth by Razvan Julian Petrescu / AudioDSP  
-**Edition:** 7.0, updated 7 December 2026 (v1.16.2 "Hands": aftertouch, CHORD and MIDI learn; v1.15.1 "Space: reverb": a reverb on the FX page and three presets; edition 6.0 covered v1.15.0 "Space": the chorus and the echo on a new FX page, and a pitch envelope, in a new chapter and the envelope section; edition 5.0 covered v1.14.0 "Feedback", 4.0 v1.13.0 "Sidebands and memory", 3.0 v1.12.0 "Fourier", 2.0 v1.11.0 "Playing")<br>
-**Applies to:** NeonSynth v1.16.2, source tag `v1.16.2`  
+**Edition:** 7.1, updated 7 December 2026 (v1.16.5 "Movement": sound that changes by itself, in the grain cloud, the sequencer and the feedback loop; v1.16.2 "Hands": aftertouch, CHORD and MIDI learn; v1.15.1 "Space: reverb": a reverb on the FX page and three presets; edition 6.0 covered v1.15.0 "Space": the chorus and the echo on a new FX page, and a pitch envelope, in a new chapter and the envelope section; edition 5.0 covered v1.14.0 "Feedback", 4.0 v1.13.0 "Sidebands and memory", 3.0 v1.12.0 "Fourier", 2.0 v1.11.0 "Playing")<br>
+**Applies to:** NeonSynth v1.16.5, source tag `v1.16.5`  
 **Formats:** VST3 instrument and standalone application; a Windows installer is supplied for this release ([v1.15.0 release](https://github.com/kv244/NeonSynth/releases/tag/v1.15.0)).
 
 ### About this manual
 
-The instructions were checked against the v1.13.0 source code, and the chapters added for v1.14.0 and v1.15.0 (the feedback loop, the FX page and the PITCH tab) against the code of those releases. The project's manual check also confirms, for every build, that the manual names the version it ships with and that every link, image and section reference in it resolves. Every recipe in the sound-design chapter was rendered through the plugin, to confirm that it sounds, releases cleanly to silence and stays clear of the output soft clipper: the first six through v1.6.0, the wind recipe through v1.9.0. Each later release, up to v1.16.2, starts its new controls at neutral settings, and the project's compare test renders a fixed set of sessions through the previous release and the new one and requires them to be identical sample for sample. For v1.16.2 that is the fixed set of sessions against v1.16.1, plus the factory bank: Swelling Brass Pad gained aftertouch routes but renders the same without aftertouch, and the three new presets must render the same twice. Three further test programs cover the new features: aftertouch, CHORD and MIDI learn. The 54 factory presets of v1.16.2 are checked by the project's preset test: each one loads, renders below −6 dBFS, under the output soft clipper, and ends in silence. The release workflow runs pluginval at strictness 10 on the v1.16.2 VST3 before it publishes. This is not a certification of compatibility with every audio device or DAW.
+The instructions were checked against the v1.13.0 source code, and the chapters added for v1.14.0 and v1.15.0 (the feedback loop, the FX page and the PITCH tab) against the code of those releases. The project's manual check also confirms, for every build, that the manual names the version it ships with and that every link, image and section reference in it resolves. Every recipe in the sound-design chapter was rendered through the plugin, to confirm that it sounds, releases cleanly to silence and stays clear of the output soft clipper: the first six through v1.6.0, the wind recipe through v1.9.0. Each later release, up to v1.16.5, starts its new controls at neutral settings, and the project's compare test renders a fixed set of sessions through the previous release and the new one and requires them to be identical sample for sample. For v1.16.2 that is the fixed set of sessions against v1.16.1, plus the factory bank: Swelling Brass Pad gained aftertouch routes but renders the same without aftertouch, and the three new presets must render the same twice. Three further test programs cover the new features: aftertouch, CHORD and MIDI learn. For v1.16.5 the compare test requires the same of the new controls at their defaults: with SIZE SPREAD, PAN SPREAD and LFO FEEDBACK at 0, FREEZE and SCAN SYNC off and every step at 100%, the fixed set of sessions and the 54 earlier factory presets render as v1.16.2 does, sample for sample, and the five new presets must render the same twice. The grain controls, the GRAIN page, the step chance (each step's play rate over 10,000 cycles) and LFO FEEDBACK have tests of their own. The 59 factory presets of v1.16.5 are checked by the project's preset test: each one loads, renders below −6 dBFS, under the output soft clipper, and ends in silence. The release workflow runs pluginval at strictness 10 on the v1.16.5 VST3 before it publishes. This is not a certification of compatibility with every audio device or DAW.
 
 Each figure is labelled by how it was made: **Actual application capture** (a screenshot of the running instrument, with numbered callouts added), **Plot derived from rendered audio** (measured from sound the plugin produced, with the settings stated), or **Explanatory schematic** (a drawing that explains an idea and is not a measurement). How to regenerate them is in [figures/README.md](figures/README.md).
 
@@ -24,6 +24,16 @@ The sound-design settings are starting points to set by hand; most of them are a
 ## What's new in this version
 
 Each release adds its entry at the top of this section; the full history, fixes and internal changes included, is in the [CHANGELOG](https://github.com/kv244/NeonSynth/blob/master/CHANGELOG.md).
+
+### v1.16.5 "Movement"
+
+- **A GRAIN page,** the fourth tab (**[GRAIN]**, or **Ctrl+4**), for the Granular source: a large view of the sample with the grains in it, a strip that shows where each grain lands between left and right, and four new controls. **SIZE SPREAD** gives each grain its own length and **PAN SPREAD** its own place in the stereo field. **FREEZE** holds the cloud's scan head where it is (POS still moves it). **SCAN SYNC** makes SCAN a note length: the time the head takes to cross the sample, to the tempo. At 0 and off the cloud is as before. See [Movement: sounds that change by themselves](#movement-sounds-that-change-by-themselves).
+- **A chance on every step:** hold **Alt** (or **Ctrl**, **Cmd** on a Mac) and drag a step up or down to set how often it plays, from 0 to 100%. Each time the step comes round the chance is drawn again; the draws start from the transport's position, so a render from the same place repeats. At 100%, the default, a step plays as it always did. See [Chance: a step that plays sometimes](#chance-a-step-that-plays-sometimes).
+- **LFO FEEDBACK:** a knob on the FEEDBACK page, from −100% to +100%, that lets the LFO swell and thin the three feedback routes together. At 0 it does nothing. See [LFO FEEDBACK: the loop that breathes](#lfo-feedback-the-loop-that-breathes).
+- **Five new factory presets** (programs 54 to 58): Frozen Choir, Tempo Cloud, Generative Bells, Broken Arp and Breathing Feedback. New recipes for the same ideas are in [Sound-design starting points](#sound-design-starting-points).
+- **The header** has a fourth tab, so the preset name box is a little narrower than before and the voice lights a little smaller; a long preset name is cut off with dots sooner.
+- **Not in this version:** a chance for the steps of the SHAPE strip's CHOP pattern, PAN SPREAD and SIZE SPREAD for the Sample source, and a way to choose the seed of the chance draws.
+- **Everything else sounds as it did:** with SIZE SPREAD, PAN SPREAD and LFO FEEDBACK at 0, FREEZE and SCAN SYNC off and every step at 100%, sessions and presets from v1.16.2 render identically.
 
 ### v1.16.2 "Hands: aftertouch, CHORD and MIDI learn"
 
@@ -54,7 +64,7 @@ Each release adds its entry at the top of this section; the full history, fixes 
   - **ECHO** repeats the sound: every **TIME** milliseconds, or with **SYNC** every note length of the tempo (1/2 to 1/16, dotted and triplet). **FEEDBACK** sets how many repeats, **TONE** how fast they darken, **PING-PONG** sends them left and right in turn, and **MIX** how loud they are.
   - **REVERB** is on the page, dimmed: it arrives in v1.15.1.
 - **A pitch envelope** on the ENVELOPE panel's new **PITCH** tab: each note starts **AMOUNT** semitones away (up to 48 either way) and falls back to its pitch over **DECAY**. It makes the drop of a kick drum, a tom or a laser. See [PITCH: a drop at the start of each note](#pitch-a-drop-at-the-start-of-each-note).
-- **Pages:** a third tab, **[FX]** (or **Ctrl+3**). See [Pages: PLAY, FEEDBACK and FX](#pages-play-feedback-and-fx).
+- **Pages:** a third tab, **[FX]** (or **Ctrl+3**). See [Pages: PLAY, FEEDBACK and FX](#pages-play-feedback-fx-and-grain).
 - **Five new factory presets** (programs 41 to 45): Analog Kick, Laser Zap, Dub Chord, Chorused Strings and Pitch-Drop Tom. Three earlier presets were changed on purpose, as asked: **Tubular Bells** (24) now has a soft ping-pong echo, and **Orchestra Hit** (26) and **Swelling Brass Pad** (27) a chorus. See [The factory bank](#the-factory-bank).
 - **The SHAPE strip explains itself:** after you chop a step while OVERTONE is 0%, it says to turn OVERTONE up to hear the chop; with the Random source and DRAW on, it says that DRAW does nothing there and that clicks chop. See [What a click in the strip does](#what-a-click-in-the-strip-does-and-when-you-hear-it), with four examples.
 - **Fixed:** on Windows, choosing a KEY or SCALE from its menu could set it without filling the steps with the scale. Choosing from the menu now always fills them, also when you pick the scale already shown (UNDO puts the old notes back).
@@ -67,7 +77,7 @@ Each release adds its entry at the top of this section; the full history, fixes 
   - **→ PITCH** swings the oscillator's phase with the voice's output (self-FM): edge and growl, then roughness.
   - **→ FOLD** pushes the fold's DRIVE up on one half of each wave and down on the other, so the fold changes from cycle to cycle: a growl.
   - **→ DELAY** sends it round a short delay tuned to the note, back into the filter: a comb that rings like a plucked string. **TUNE** sets the delay as a multiple of the note's period.
-- **Pages:** the window has two pages now, **PLAY** and **FEEDBACK**, chosen with the new tabs in the header (or **Ctrl+1** and **Ctrl+2**). FEEDBACK holds the four new knobs and a live picture of the loop; SOURCE, the scope, OUTPUT and the SEQUENCER stay on both. See [Pages: PLAY and FEEDBACK](#pages-play-feedback-and-fx).
+- **Pages:** the window has two pages now, **PLAY** and **FEEDBACK**, chosen with the new tabs in the header (or **Ctrl+1** and **Ctrl+2**). FEEDBACK holds the four new knobs and a live picture of the loop; SOURCE, the scope, OUTPUT and the SEQUENCER stay on both. See [Pages: PLAY and FEEDBACK](#pages-play-feedback-fx-and-grain).
 - **Five new factory presets** (programs 36 to 40): Self-Oscillating Bell, Feedback Growl, Tuned Comb Pluck, Fold Scream and Breathing Drone. See [The factory bank](#the-factory-bank).
 - **Everything else sounds as it did:** with the three feedback amounts at 0, sessions from earlier versions render identically.
 - **For builders:** the editor's tests are split into smaller programs and checked against reference screenshots. See `docs/DEVELOPMENT.md`.
@@ -133,6 +143,7 @@ Earlier versions: [CHANGELOG](https://github.com/kv244/NeonSynth/blob/master/CHA
 - [Sample playback](#sample-playback)
 - [Granular synthesis](#granular-synthesis)
 - [Step sequencer](#step-sequencer)
+- [Movement: sounds that change by themselves](#movement-sounds-that-change-by-themselves)
 - [Output and visual feedback](#output-and-visual-feedback)
 - [Presets](#presets)
 - [Saving, automation, and MIDI](#saving-automation-and-midi)
@@ -232,7 +243,7 @@ Only after those differences become familiar should you add chords, sequencing, 
 
 Figure 1. The main window (v1.12.0 at 150%, Source set to Oscillator, Sawtooth, with the sequencer running, and LFO CUTOFF at +1.5 octaves at 2 Hz, so the green band under CUTOFF and the dot in the LFO view show). *Actual application capture; the numbered outlines and the key below the picture were added.* Regions 1–14 are explained in the key, and the window is described panel by panel in the table below. Regions 11 to 14 are new in v1.11.0: 11, the preset bar in the header; 12, HOLD beside it; 13, the GLIDE knob and the LEGATO switch in the second row of the MODULATION panel; 14, the pattern row across the top of the step grid (LENGTH, KEY, SCALE, TOOLS, ENTER, UNDO).
 
-The window looks like an old computer monitor: glowing phosphor text and traces on a dark green screen, behind a grey bezel, with faint scanlines across it. It has six panels, each outlined in its own colour. SOURCE, on the left, is where the sound starts: what plays, and how it is shaped before the envelope. The middle column shows the sound (scope or spectrum) above the envelope and filter. On the right, OUTPUT sets and measures the level, and MODULATION below it makes the sound move. SEQUENCER runs along the bottom. Above them all, the header holds the preset bar, HOLD, SCANLINES, the page tabs (v1.14.0; FX since v1.15.0), the voice lights and the help button. Colours carry the same meaning everywhere: cyan for the source and output, amber for the envelope and sequencer, magenta for the filter and the granular controls, and green for modulation.
+The window looks like an old computer monitor: glowing phosphor text and traces on a dark green screen, behind a grey bezel, with faint scanlines across it. It has six panels, each outlined in its own colour. SOURCE, on the left, is where the sound starts: what plays, and how it is shaped before the envelope. The middle column shows the sound (scope or spectrum) above the envelope and filter. On the right, OUTPUT sets and measures the level, and MODULATION below it makes the sound move. SEQUENCER runs along the bottom. Above them all, the header holds the preset bar, HOLD, SCANLINES, the page tabs (v1.14.0; FX since v1.15.0; GRAIN since v1.16.5), the voice lights and the help button. Colours carry the same meaning everywhere: cyan for the source and output, amber for the envelope and sequencer, magenta for the filter and the granular controls, and green for modulation.
 
 | Panel | What you do there |
 |---|---|
@@ -242,12 +253,12 @@ The window looks like an old computer monitor: glowing phosphor text and traces 
 | FILTER | Switch the filter in with ON, set its CUTOFF and mode, and the RES, DRIVE, ENV and VEL knobs. |
 | OUTPUT | Set WIDTH, colour the whole sound with CHARACTER and its MIX, raise or lower the volume with the GAIN fader beside the meters, and watch the left and right levels. |
 | MODULATION | Set the LFO (shape, rate, sync) and how far it moves the pitch, cutoff and level; set the pitch-bend range and the mod wheel's vibrato; set **GLIDE** and switch **LEGATO**. The **TOUCH** tab (v1.16.2) swaps the LFO for the aftertouch controls. |
-| Header | Choose, step through and save presets in the preset bar; latch your keys with **HOLD**; switch between the **PLAY**, **FEEDBACK** and **FX** pages; see which of the 16 voices are sounding, click a light to set how many voices can play, switch the scanlines with **SCANLINES**, and open the quick help with **?**. While a chord plays, a line under the voice lights names it. |
+| Header | Choose, step through and save presets in the preset bar; latch your keys with **HOLD**; switch between the **PLAY**, **FEEDBACK**, **FX** and **GRAIN** pages; see which of the 16 voices are sounding, click a light to set how many voices can play, switch the scanlines with **SCANLINES**, and open the quick help with **?**. While a chord plays, a line under the voice lights names it. |
 | SEQUENCER | Start a pattern, edit its steps, and set timing and keyboard interaction. The pattern row above the grid sets the pattern's **LENGTH**, its **KEY** and **SCALE**, and holds **TOOLS**, **ENTER** and **UNDO**, and the **CHORD** menu (v1.16.2). |
 
-### Pages: PLAY, FEEDBACK and FX
+### Pages: PLAY, FEEDBACK, FX and GRAIN
 
-Since v1.14.0 the window has pages; v1.15.0 adds the third. The tabs in the header, **[PLAY]**, **[FEEDBACK]** and **[FX]**, swap the middle row of the window, right of SOURCE, between the scope and OUTPUT above and the SEQUENCER below: **PLAY** shows the ENVELOPE, FILTER and MODULATION panels as before, **FEEDBACK** shows the voice's feedback loop (see [Feedback: a sound that plays itself](#feedback-a-sound-that-plays-itself)), and **FX** the effects on the summed voices (see [Space: chorus and echo](#space-chorus-and-echo)). SOURCE, the scope, OUTPUT, the header and the SEQUENCER are on every page, so you can play the sequencer and watch the spectrum while you turn the feedback or the echo up. **Ctrl+1**, **Ctrl+2** and **Ctrl+3** switch pages from the keyboard. The page shown is saved with the session, like SCANLINES; it is a view setting, so a DAW cannot automate it and it never changes the sound.
+Since v1.14.0 the window has pages; v1.15.0 adds the third and v1.16.5 the fourth. The tabs in the header, **[PLAY]**, **[FEEDBACK]**, **[FX]** and **[GRAIN]**, swap the middle row of the window, right of SOURCE, between the scope and OUTPUT above and the SEQUENCER below: **PLAY** shows the ENVELOPE, FILTER and MODULATION panels as before, **FEEDBACK** shows the voice's feedback loop (see [Feedback: a sound that plays itself](#feedback-a-sound-that-plays-itself)), **FX** the effects on the summed voices (see [Space: chorus and echo](#space-chorus-and-echo)), and **GRAIN** the granular source's spreads, FREEZE and SCAN SYNC, with a view of the grains (see [The GRAIN page](#the-grain-page)). SOURCE, the scope, OUTPUT, the header and the SEQUENCER are on every page, so you can play the sequencer and watch the spectrum while you turn the feedback or the echo up. **Ctrl+1** to **Ctrl+4** switch pages from the keyboard. The page shown is saved with the session, like SCANLINES; it is a view setting, so a DAW cannot automate it and it never changes the sound.
 
 ### Window size
 
@@ -550,7 +561,7 @@ Play A3 with a Sine, the filter off, and the SPECTRUM showing. Choose the RING t
 
 Every sound so far runs one way: the source makes a wave, and the stages after it shape it. Since v1.14.0 each voice can also listen to itself. It takes its own output just after the filter, the **tap**, and sends it back to three places earlier in the voice. A sound that feeds on itself changes from moment to moment by its own rules, so it moves, rings or growls even when you hold one key and touch nothing. This is how analogue synthesists made unstable, living tones, and it is the idea behind a plucked string, which rings because its own vibration keeps returning along it.
 
-The three routes are on the **FEEDBACK** page (the **[FEEDBACK]** tab in the header, or Ctrl+2; see [Pages: PLAY, FEEDBACK and FX](#pages-play-feedback-and-fx)). → PITCH and → FOLD run from −100% to +100% and → DELAY from −98% to +98%; at 0 each is off: with all three at 0 the voice is exactly as it was before v1.14.0.
+The three routes are on the **FEEDBACK** page (the **[FEEDBACK]** tab in the header, or Ctrl+2; see [Pages: PLAY, FEEDBACK and FX](#pages-play-feedback-fx-and-grain)). → PITCH and → FOLD run from −100% to +100% and → DELAY from −98% to +98%; at 0 each is off: with all three at 0 the voice is exactly as it was before v1.14.0.
 
 ![The FEEDBACK page: on the left a picture of the voice's chain, OSC, CHOP, NOISE, FOLD, AMP, a plus sign, DRIVE, FILTER, a dot marked tap, and PAN, with three lit lines running back from the tap: one above to OSC labelled PITCH -30%, one above to FOLD labelled FOLD +80%, and one below through a box reading 1.50 x period into the plus sign, labelled DELAY +40%. On the right four knobs: PITCH at -30%, FOLD at +80%, DELAY at +40% and TUNE at 1.50.](images/fig16-feedback-page.png)
 
@@ -576,18 +587,23 @@ Figure 16. The FEEDBACK page with three routes working (v1.14.0 at 150%). *Actua
 
 → DELAY works on all four sources. It stops at ±98% so that the comb always dies away, but near the limit that takes a while: at 98% each trip round the loop keeps 98% of the sound, so while a key is held the ringing takes about 340 trips to fall 60 dB, about 5 seconds for C2 at TUNE 1 and four times as long at TUNE 4 (a lower CUTOFF shortens it). Once the amp envelope has ended, after RELEASE, the ringing is faded out at 60 dB per second, and the voice ends within about 1.6 seconds. NeonSynth includes that time in the tail it reports to the DAW, so an offline render does not cut it off.
 
+### LFO FEEDBACK: let the LFO move the routes
+
+Since v1.16.5 the **LFO** knob on the FEEDBACK page, beside the VEL knob, lets the MODULATION panel's LFO swell and thin all three routes together: each route's amount is multiplied by 1 + LFO × the knob, so at +100% a route is twice what you set when the LFO is at its peak and nothing when it is at its trough, and a negative setting turns it round. A route you have set to 0 stays off. At 0, the knob's initial value, nothing changes. A short tag on the loop picture shows the amount. See [LFO FEEDBACK: the loop that breathes](#lfo-feedback-the-loop-that-breathes), and the preset **Breathing Feedback** (program 58).
+
 ### Listening exercise: find the edge
 
 1. Load **Tuned Comb Pluck** (program 38) and play a few notes. Lower **CUTOFF** and hear the ringing grow shorter and darker. Set **→ DELAY** to −95%: each note now rings an octave lower and sounds hollow.
 2. Set **TUNE** to 1.5, then 0.5, then 2 while you play. Watch the box under the loop picture follow it.
 3. Load **Feedback Growl** (program 37) and hold a low note. Turn **→ FOLD** slowly from 0 to 100%: the growl grows with it. Then try −60%: the other half of each wave now folds harder, a different growl.
 4. Choose the Oscillator source with a Sine and set **→ PITCH** to 20%, then 50%, then 80% while you hold a note, watching the SPECTRUM. Find the point where the tone stops being steady and starts to rattle: that is the edge of instability. Lower the **CUTOFF** and hear the edge move: the filter decides how much comes back.
+5. Set → PITCH to 30% and → FOLD to 30% on a held note. Set the LFO to Sine at 0.2 Hz, then turn **LFO** (LFO FEEDBACK) up to +80%: the growl swells and clears every five seconds. Turn it to −80% and the breathing runs the other way.
 
 ## Space: chorus and echo
 
 Everything so far happens inside a voice. Since v1.15.0 the sound of all the voices together can pass through two effects, and both are made of the same simple thing: a **delay**, the sound played back a moment later. A delay of a few milliseconds that keeps moving, added to the sound, makes it thicker and wider: a **chorus**. A delay of a tenth of a second or more, fed back into itself, makes the sound repeat: an **echo**. A third effect, the **reverb**, is a great many short delays mixed together, so the sound fills a room; it is added in v1.15.1 (see [REVERB](#reverb-size-damping-mix)).
 
-The effects are on the **FX** page (the **[FX]** tab in the header, or **Ctrl+3**; see [Pages: PLAY, FEEDBACK and FX](#pages-play-feedback-and-fx)), in the order they work: CHORUS, then ECHO, then REVERB. They act after CHARACTER and the LFO's tremolo and before **GAIN** and the output's soft clipper, so GAIN still sets the final level and the output still never passes −1 dBFS. Each has a **MIX** knob, the right-most in its box, and a light that is on while its MIX is above 0. At MIX 0 an effect is off and costs nothing; with all three at 0 NeonSynth sounds exactly as it did before v1.15.0.
+The effects are on the **FX** page (the **[FX]** tab in the header, or **Ctrl+3**; see [Pages: PLAY, FEEDBACK and FX](#pages-play-feedback-fx-and-grain)), in the order they work: CHORUS, then ECHO, then REVERB. They act after CHARACTER and the LFO's tremolo and before **GAIN** and the output's soft clipper, so GAIN still sets the final level and the output still never passes −1 dBFS. Each has a **MIX** knob, the right-most in its box, and a light that is on while its MIX is above 0. At MIX 0 an effect is off and costs nothing; with all three at 0 NeonSynth sounds exactly as it did before v1.15.0.
 
 ![The FX page: three boxes from left to right joined by arrows. CHORUS, its light on, shows two wavy lines, one solid and one dashed, and the knobs RATE 0.80 Hz, DEPTH 50% and MIX 40%. ECHO, its light on, shows a strip of bars that shrink from left to right, alternately up and down, the SYNC and PING-PONG switches lit, a menu reading 1/8. in place of the TIME knob, and FEEDBACK 45%, TONE 6.0 kHz and MIX 30%; under it the hint reads repeats every 1/8. (375 ms), L and R in turn. REVERB is dimmed, marked in v1.15.1.](images/fig17-fx-page.png)
 
@@ -921,7 +937,7 @@ Select **Source → Granular** after loading a recording or restoring **PAD**. T
 |---|---|---|---|
 | ROOT | MIDI 0–127 | 60 (C4) | The sample's pitch reference. |
 | POS | 0–100% | 50% | The source region around which fragments are selected. |
-| SCAN | −2× to +2× | 0×, frozen | Movement of the grain-selection position through the file. |
+| SCAN | −2× to +2× | 0×, frozen | Movement of the grain-selection position through the file. With SCAN SYNC (v1.16.5) its size picks a note length to cross the file in. |
 | SIZE | 5–500 ms | 80 ms | Short fragments versus longer pieces of the recording. |
 | DENS | 1–200 grains/s | 30 grains/s | Sparse events versus overlapping clouds. |
 | SPRAY | 0–100% | 10% | How widely fragment positions scatter around the selection position. |
@@ -940,6 +956,8 @@ Drag the magenta position marker to explore different regions, then add SPRAY to
 Granular mode uses the sample as a whole rather than the Sample engine's loop region; the loop-mode selector is dimmed in this mode. ROOT is shared with Sample playback, but Sample START, loop boundaries, and XFADE are not granular loop controls.
 
 Each voice supports up to 32 simultaneous grains; further grain onsets are skipped while all slots are busy. The display shows up to eight grain positions per voice, so visible ticks are a guide to activity, not a complete grain counter.
+
+Since v1.16.5 the **GRAIN** page ([GRAIN] in the header, or Ctrl+4) adds four controls to the cloud: **SIZE SPREAD** and **PAN SPREAD**, which make each grain different in length and in place; **FREEZE**, which holds the head; and **SCAN SYNC**, which makes SCAN a note length that follows the tempo. The page also draws the sample with the grains on it. All four are off at 0, and the cloud is then exactly as described above. They are described in [Movement: sounds that change by themselves](#movement-sounds-that-change-by-themselves).
 
 ## Step sequencer
 
@@ -975,8 +993,10 @@ For a straightforward 16-step loop in 4/4, begin with **1/16**, zero swing, and 
 | Click **TIE** or **SLD** | Switches the step's tie or slide on or off. |
 | Mouse wheel | Raises or lowers pitch by one semitone (or one scale note) per wheel event. |
 | Shift + mouse wheel | Changes velocity in increments of four. |
+| Alt-drag, or Ctrl-drag (Cmd-drag on a Mac) | Changes the step's chance to play, one point for each pixel, up for more (v1.16.5). |
+| Alt + mouse wheel | Changes the chance in increments of five (v1.16.5). |
 
-The grid supports MIDI notes 0–127 and enabled-step velocities 1–127. Each step shows its note name, bright when the step is on and dim when it is off; the step playing now is a solid amber block with dark text, and the row of small blocks along each cell's bottom shows its velocity. Below the velocity bar, the bottom edge of each cell carries two small markers, **TIE** on the left and **SLD** on the right, lit when set; a set tie also draws a short line into the gap to the next cell, so a tied run reads as one long note. Steps beyond the pattern's LENGTH are drawn faded.
+The grid supports MIDI notes 0–127 and enabled-step velocities 1–127. Each step shows its note name, bright when the step is on and dim when it is off; the step playing now is a solid amber block with dark text, and the row of small blocks along each cell's bottom shows its velocity. Below the velocity bar, the bottom edge of each cell carries two small markers, **TIE** on the left and **SLD** on the right, lit when set; a set tie also draws a short line into the gap to the next cell, so a tied run reads as one long note. Steps beyond the pattern's LENGTH are drawn faded. A step with a chance below 100% is lit only up to that height, with a line at the top (see [Chance: a step that plays sometimes](#chance-a-step-that-plays-sometimes)).
 
 ![The 16-step grid and the pattern row above it, with numbered pointers to an enabled step, a disabled step, a note name, a velocity bar, the playhead, a set TIE marker, a set SLD marker, a faded step beyond LENGTH and the pattern row, and a list of the mouse and wheel gestures.](images/fig08-sequencer.png)
 
@@ -1075,8 +1095,8 @@ A short workflow:
 |---|---|
 | Shift left / Shift right | Every step moves one place; the step pushed off one end comes in at the other. |
 | Octave up / Octave down | Every note moves an octave. If any note would leave the MIDI range, nothing changes. |
-| Reverse | The steps play backwards; each tie and slide stays between the same two notes. |
-| Randomise (in the scale) | A new pattern: about three steps in four on, notes from the key's note in octave 3 up to an octave higher, in the scale if one is on, with varied velocities and no ties or slides. |
+| Reverse | The steps play backwards; each tie and slide stays between the same two notes, and each step keeps its chance. |
+| Randomise (in the scale) | A new pattern: about three steps in four on, notes from the key's note in octave 3 up to an octave higher, in the scale if one is on, with varied velocities and no ties or slides. Each step keeps its chance (v1.16.5). |
 | Clear | Every step off, with no ties or slides. The notes and velocities stay, for when you switch steps on again. |
 
 **UNDO**, or Ctrl+Z (Cmd+Z on a Mac) while the plugin window has the keyboard, steps the pattern back, up to 32 times. Each drag on the grid, each tool and each ENTER run is one step of undo. UNDO is greyed out when there is nothing to undo. Some DAWs keep Ctrl+Z for their own undo; use the UNDO button there.
@@ -1100,6 +1120,100 @@ The pattern's steps are saved state rather than host parameters, so a DAW's own 
 These behaviours apply while RUN is on; with the sequencer off, keyboard note input plays normally. In Transpose mode, hold C4 for the unshifted pattern, C5 for an octave up, or C3 for an octave down, remembering that some hosts use different octave names for the same MIDI note numbers.
 
 If RUN is lit but Transpose mode is silent, hold a key and, with host synchronisation active, start the DAW transport. This mode intentionally waits for keyboard input rather than free-running independently.
+
+## Movement: sounds that change by themselves
+
+Most of NeonSynth's movement so far has come from something you turn: an LFO, the mod wheel, your fingers on the keys. v1.16.5 adds four kinds that go on by themselves once you set them: the grains of a cloud that differ from one another, a cloud that holds still or follows the tempo, a step that plays only some of the time, and a feedback loop that swells and thins with the LFO. None of them adds a new source. Each acts on something you already have, and each is off at its default, so a sound from v1.16.2 is unchanged until you turn one up. Do not confuse this chapter with [Movement: LFO, pitch bend and mod wheel](#movement-lfo-pitch-bend-and-mod-wheel), which is about the controls you move.
+
+### The GRAIN page
+
+The **[GRAIN]** tab is the fourth in the header, and **Ctrl+4** shows it (see [Pages: PLAY, FEEDBACK, FX and GRAIN](#pages-play-feedback-fx-and-grain)). It belongs to the Granular source: with another source chosen its controls are dimmed, still work, and say that they act on Granular. The knobs ROOT, POS, SCAN, SIZE, DENS, SPRAY and JITTER stay in the SOURCE panel on every page; the GRAIN page does not repeat them, so each control is in one place. Instead the page draws what they do:
+
+- **The view** is the sample's waveform with the cloud on it. The magenta line is the head, the place the grains are taken from. The band around it is SPRAY: it spans POS ± SPRAY/2 of the sample, so at 20% it reaches a tenth of the sample either side. Each grain is a column as wide as the grain is long, with a window-shaped cap, coloured by where it was placed: cyan for left, green for the centre, amber for right. Drag on the view to move the head to the mouse: POS follows, and while a cloud plays (the head is POS plus how far SCAN has carried it) POS moves by as much as the head does, so the head does not jump. The caption in the corner gives the SIZE and SPRAY the grains were drawn from.
+- **The strip below it** is the stereo field, L at the left and R at the right. Each grain is a dot at its place. The triangle on the floor is the voice's own place (the pan that WIDTH gives the note, so it moves with the pitch you play), and the band around it shows how far PAN SPREAD lets grains stray.
+- **HEAD**, under the switches, says where the head is as a percentage of the sample, and adds "held" with FREEZE on, or the note length and direction with SCAN SYNC on.
+
+The view shows up to eight grains of each voice, as the display in the SOURCE panel does; it is a guide to what the cloud is doing, not a count of every grain.
+
+### SIZE SPREAD and PAN SPREAD: no two grains alike
+
+In the cloud as it was, every grain was SIZE long and, apart from SPRAY and JITTER, alike. With the two new knobs each grain is drawn separately when it starts.
+
+**SIZE SPREAD** (0 to 100%) gives each grain its own length, anywhere from SIZE × (1 − spread) to SIZE × (1 + spread), held to the cloud's limits of 5 to 500 ms. At 50% and a SIZE of 80 ms the grains run from 40 to 120 ms. A cloud of grains of one length has a slight regularity, because every grain's window rises and falls at the same rate; with a spread the texture loses it and sounds more like a crowd than a machine.
+
+**PAN SPREAD** (0 to 100%) gives each grain its own place between the speakers. The voice has a place of its own, set by WIDTH and the pitch of the note (see [Gain and stereo width](#gain-and-stereo-width)); each grain lands at that place plus or minus a random offset of up to PAN SPREAD times the distance from the centre to an edge, held to the two edges. At 100% a grain can land anywhere from hard left to hard right. The place is turned into two gains by the same constant-power law the voice uses, so the power of a grain is the same wherever it lands: the cloud's total level hardly changes as you turn PAN SPREAD up (the project's tests hold the cloud within 0.5 dB at any PAN SPREAD, and the whole voice within 1.5 dB). What changes is the picture: a mono-sounding cloud opens into a field.
+
+Two things to know. While PAN SPREAD is above 0, any part of the voice that is not the cloud sits in the centre: the → DELAY comb's return, and a Sample note still fading out after a source change. If a voice playing a spread cloud is taken for a note on another source, that note sits in the centre only until the old cloud's last grains end, then glides to its own place over 20 ms. And the stereo cloud costs more than the mono one: it renders two channels, so it is used only while PAN SPREAD is above 0. In the project's benchmark (`RenderBenchmark --granular`), 16 voices of 32 grains each, the worst case, took 4.62% of a core with PAN SPREAD at 0 and 5.16% with PAN SPREAD at 100% and SIZE SPREAD at 50%.
+
+At 0 each knob does nothing at all, not even draw a random number, so the grains of a cloud from v1.16.2 come in exactly the same order with the same sizes and places.
+
+### FREEZE and SCAN SYNC: where the head is, and how fast it goes
+
+**FREEZE** holds the head where it is. New grains keep coming, from that place, so the cloud goes on sounding like one moment of the recording, spread by SPRAY. It is not the same as SCAN at 0, because FREEZE keeps the SCAN knob's value: switch FREEZE off and the head carries on from where it stopped, at the speed SCAN is set to. **POS still moves the head while it is frozen**, so you can scrub: drag the head on the GRAIN page or turn POS and the cloud follows. While FREEZE is on, SCAN's readout is dimmed to show that it is set but held.
+
+**SCAN SYNC** turns SCAN from a speed into a note length. The size of the SCAN knob chooses one of nine divisions, the same nine the LFO has, as the time the head takes to cross the whole sample at the tempo, chosen as the synced LFO's is: the DAW's tempo whenever it reports one, with the transport playing or stopped, otherwise (in the Standalone) the sequencer's TEMPO; its sign is the direction. The knob's range is cut into nine equal bands, with the slowest at the centre and the fastest at the ends, so turning it away from 0 in either direction always makes the head faster:
+
+| SCAN, away from 0 (×) | Time to cross the sample | Shown as |
+|---|---|---|
+| 0 to 0.22 | 4 bars | 4 bars |
+| 0.22 to 0.44 | 2 bars | 2 bars |
+| 0.44 to 0.67 | 1 bar | 1 bar |
+| 0.67 to 0.89 | a half note | 1/2 |
+| 0.89 to 1.11 | a quarter note | 1/4 |
+| 1.11 to 1.33 | an eighth note | 1/8 |
+| 1.33 to 1.56 | an eighth-note triplet | 1/8T |
+| 1.56 to 1.78 | a sixteenth note | 1/16 |
+| 1.78 to 2 | a sixteenth-note triplet | 1/16T |
+
+1/8T comes before 1/16 because an eighth-note triplet (a third of a beat) is longer than a sixteenth (a quarter of a beat), so the head's speed rises all the way along the knob. Exactly 0 holds the head, as it did, and the SCAN readout says "frozen". Otherwise the readout in the SOURCE panel shows the division and the direction: **1 bar >** goes forward, **< 1/4** goes backward.
+
+While the host plays, the head returns to the start of its path (the place POS gives) on each bar line, or, for the 2-bar and 4-bar divisions, every 2 or 4 bars counted from the start of the song, so a cloud swept in 1 bar is always in the same place on the downbeat. If the time signature changes during the song, the bars count from the DAW's last bar line, as the LFO's do. Without a host, or with the transport stopped, there are no bar lines to follow: the head moves at the same speed and never restarts.
+
+### Chance: a step that plays sometimes
+
+Every step of the sequencer has a **chance** to play, from 0 to 100%. A new step has 100%, the step as it always was. At 70% the step plays seven times in ten, decided afresh each time it comes round.
+
+**To set it,** hold **Alt** and drag a step up or down: up for more, one point for each pixel, so one swipe covers the whole range. Alt + the mouse wheel changes it by 5. If your window manager takes Alt-drag to move the window (many Linux ones do), hold **Ctrl** instead (**Cmd** on a Mac); it is the same gesture. A small tag in the cell shows the number while you drag. Alt-click without a drag does nothing: it does not switch the step on or off.
+
+**What you see:** at 100% a step looks as it always did. Below 100% the lit part of the cell fills only from the bottom up to the chance, with a line at its top, so a step at 30% is lit a third of the way up. A step that is switched off and has a chance below 100% shows only the line, faintly; its chance is kept, like its note.
+
+**What you hear:** each time a step that is on and below 100% comes round, one number is drawn and the step plays if it is under the chance. A step that is skipped sends no note at all. Steps at 100%, and steps that are off, do not draw, so a pattern without chances plays exactly as before.
+
+**Ties and slides.** A tie or a slide that runs into a step which its chance skips ends there: the held note stops at the start of that step, as a slide into a step that is off does. (A tie into a step that is merely switched off is different: the note carries on through it, as it did before v1.16.5. A step that is skipped is one that is on but did not play.) A skipped step's own TIE and SLD do nothing that time, because it starts no note to hold. So when a tied-into step drops out, the note before it is cut short rather than ringing on into the gap; the preset Broken Arp is built to let you hear this.
+
+**The chance belongs to the step.** The pattern tools carry it with the step: shift and reverse move it with the note, and randomise and clear leave it where it is. UNDO steps it back like any other edit, and it is saved with the pattern in a session or a preset.
+
+### Why a seed makes a random pattern repeat
+
+A step's chance needs random numbers, and a computer has none to give. It has a **generator**: a rule that takes a number, called its state, and works out the next from it, so that the results look random while they are entirely determined by where it started. NeonSynth uses a very small one, a **xorshift** generator, that makes each new state by shifting the old one and mixing the pieces together with exclusive-or (the book *The DSP Behind NeonSynth* explains it in its chapter on sequencing). From the state it takes a number from 0 to 99, and the step plays if the number is less than its chance.
+
+The state it starts from is the **seed**. Whenever playback starts, or jumps to another place, NeonSynth sets the seed from a fixed constant and the transport's position, counted in samples. Two things follow:
+
+- **A render repeats.** Start the transport from the same place and the generator gives the same numbers in the same order, so the same steps play, whatever the buffer size, the computer or the day. Bounce the same song twice and the two files are identical. That matters when you mix: a take you like can be made again.
+- **The cycles differ.** The generator is not reseeded at the end of a pattern, so the second time round the pattern it is on different numbers, and so is the third. Within one pass the pattern varies from cycle to cycle, as chance should; a different start position, a different pass.
+
+Because a jump reseeds from where it lands, a DAW that loops a region jumps back to the same position at the end of each pass, so each pass plays the same steps as the last, while the pattern inside one pass still varies from cycle to cycle. To hear fresh variations each time, start the transport at a different place.
+
+How near a step comes to its chance, over a long time, is a matter of arithmetic: see the Mathematical Compendium's section on chance (the mean and the spread of a step's play count). One consequence of the draws: a step at 100% takes no number, so the numbers go only to the steps below 100%. Change one step's chance to or from 100% and every later draw meets a different step, so other steps may play differently on the same pass; changing a chance between two values below 100% does not shift the numbers. For the listener the rule is simple: a step at 50% plays about half the time, but a short stretch can run anywhere; a step at 90% will sometimes miss twice in a row.
+
+### LFO FEEDBACK: the loop that breathes
+
+The FEEDBACK page's routes (→ PITCH, → FOLD and → DELAY, see [Feedback: a sound that plays itself](#feedback-a-sound-that-plays-itself)) are set by hand and stay where you put them. The **LFO** knob on that page, **LFO FEEDBACK**, lets the MODULATION panel's LFO move all three together. It runs from −100% to +100% and is 0 at first.
+
+At each moment, each route's amount is multiplied by 1 + LFO × the knob, where LFO is the LFO's value from −1 to +1. At +100% a route is doubled when the LFO is at its peak, and is gone when the LFO is at its trough; at +40% it ranges from 0.6 times to 1.4 times what you set. A negative amount turns this round: the routes thin as the LFO rises. The result is held to each route's own range (100% for → PITCH and → FOLD, 98% for → DELAY), so a route already at its limit can only dip; and a route set to 0 stays at 0 and stays switched off, whatever the knob says.
+
+The LFO is the one on the PLAY page, with its shape, its RATE and its SYNC. Its PITCH, CUTOFF and AMP depths do not matter here: it moves the feedback even with all three at 0. A small tag on the loop picture shows a sine with a dot riding the LFO's present value and the amount, "+40%", and a line down to the routes; it is hidden at 0.
+
+Nothing here changes the tap or the loop; it is an amount that moves. But the sound can move a good deal, because a loop is sensitive to its amounts: a route that growls at 70% can be a clean tone at 20%. Set the routes where you want the sound at its richest, choose a slow Sine or Triangle LFO, and bring LFO FEEDBACK up from 0.
+
+### Listening exercise: a cloud that opens, holds and follows the beat
+
+1. Choose **Granular** with the built-in pad (PAD), and set SIZE to 150 ms and DENS to 40. Click **[GRAIN]** (or press Ctrl+4). Hold a chord and watch the dots in the strip: with PAN SPREAD at 0 they all sit under the triangle. Turn **PAN SPREAD** up to 100% and listen to the cloud open from the centre into the whole field. Turn **SIZE SPREAD** up to 60% and hear the regularity of the grains fade.
+2. Set SCAN to +0.15×, so that the head drifts. Press **FREEZE**: the head stops where it was, and the cloud holds one moment. Drag the head on the view, or turn POS, to move to another vowel of the pad. Switch FREEZE off and the head carries on from there.
+3. Switch **SCAN SYNC** on, then set SCAN to +0.33× (the readout says "2 bars >"). In a DAW with the transport running, hold a chord through a few bars: the head crosses the pad once in two bars and goes back to the start on the beat. Turn SCAN to −0.33×, then to +1.0× ("1/4 >"), and hear the sweep reverse and become a rhythm.
+4. Load **Generative Bells** (program 56) with the sequencer running. Its softer steps have chances of 40 to 70%, drawn as part-filled cells: listen to a line that is different each time round. Alt-drag one step down to 0%, where it never plays, and another up to 100%, where it always does. Stop, start again from the same place, and the same steps play.
+5. Load **Broken Arp** (program 57). Step 3 is tied into step 4, which plays six times in ten: when step 4 is skipped, the note from step 3 ends where step 4 would have begun.
+6. Load **Breathing Feedback** (program 58) and hold a note. Listen to the growl swell and clear at the LFO's pace (RATE 0.2 Hz, five seconds a cycle); turn **LFO** on the FEEDBACK page from +80% to −80%, and the breathing goes the other way round.
 
 ## Output and visual feedback
 
@@ -1221,8 +1335,13 @@ Each release adds its new factory presets after the others, so a preset's progra
 | 51 | Pressure Swell | Pad | Quiet until you press: aftertouch swells each note up, opens the filter two octaves and adds vibrato, as on a CS-80 (AT → AMP 75%); for a keyboard with aftertouch (v1.16.2). |
 | 52 | Minor Seventh Stabs | Keys | One key plays a minor seventh chord (CHORD Min7): short square stabs with an echo, for house and dub chords from single fingers (v1.16.2). |
 | 53 | Dorian Organ Chords | Keys | CHORD Diatonic in D Dorian: every white key plays its own triad of the mode (D gives Dm, G gives G, C gives C); hear how one scale's chords change colour (v1.16.2). |
+| 54 | Frozen Choir | Pad | FREEZE holds the head on one vowel of the pad and PAN SPREAD (85%) scatters its grains across the field, with SIZE SPREAD 50% and a reverb; hold chords and move POS to scrub (v1.16.5). |
+| 55 | Tempo Cloud | FX | SCAN SYNC: the head crosses the whole pad in two bars at the host's tempo and restarts on the bar line, with SIZE SPREAD 30%, PAN SPREAD 50% and a synced echo; hold a chord through a few bars (v1.16.5). |
+| 56 | Generative Bells | Sequence | A major-pentatonic bell line (RING at RATIO 3.5) whose softer steps play by chance, 40 to 70%, through a ping-pong echo: every cycle differs, while a render from the same start repeats (v1.16.5). |
+| 57 | Broken Arp | Sequence | A sawtooth arpeggio with ties and slides, whose off-beat steps drop out by chance; a tie into a skipped step ends there (v1.16.5). |
+| 58 | Breathing Feedback | FX | → PITCH 40% and → FOLD 35% with LFO FEEDBACK +80% from a slow sine: the tone breathes from clean to growling and back; hold a note (v1.16.5). |
 
-The numbers are the DAW's program numbers. Presets 16 to 23 are new in v1.12.0, 24 to 35 in v1.13.0, 36 to 40 in v1.14.0 and 41 to 45 in v1.15.0, 46 to 48 in v1.15.1, 49 and 50 in v1.16.1 and 51 to 53 in v1.16.2; each release adds its presets after the others, so the earlier ones keep their numbers.
+The numbers are the DAW's program numbers. Presets 16 to 23 are new in v1.12.0, 24 to 35 in v1.13.0, 36 to 40 in v1.14.0 and 41 to 45 in v1.15.0, 46 to 48 in v1.15.1, 49 and 50 in v1.16.1, 51 to 53 in v1.16.2 and 54 to 58 in v1.16.5; each release adds its presets after the others, so the earlier ones keep their numbers.
 
 ## Saving, automation, and MIDI
 
@@ -1284,7 +1403,7 @@ The DAW can also choose a factory preset through its program list (see [Presets 
 
 ## Sound-design starting points
 
-These are suggested settings to make by hand, so you can hear what each control adds. The factory presets now include these recipes, some with a v1.11.0 control added (see [The factory bank](#the-factory-bank)): Rounded Bass, Sampled Pad, Frozen Cloud, Drifting Cloud, Random Pluck, Chopped Lead and Wind Sweep. A preset's level and details can differ a little from the recipe here: Rounded Bass adds two slides and GLIDE, Chopped Lead plays mono with LEGATO and GLIDE, and Wind Sweep opens further, with more resonance, than the gusting wind below. Each recipe was rendered with GAIN at 0 dB (the first six through NeonSynth v1.6.0, the wind through v1.9.0): all of them peak between about −20 and −10 dBFS, below the point where the output soft clipper starts to act, so leave GAIN at 0 dB, keep your monitors modest, and adjust each sound to the recording, notes, and mix you are using.
+These are suggested settings to make by hand, so you can hear what each control adds. The factory presets now include these recipes, some with a v1.11.0 control added (see [The factory bank](#the-factory-bank)): Rounded Bass, Sampled Pad, Frozen Cloud, Drifting Cloud, Random Pluck, Chopped Lead and Wind Sweep. A preset's level and details can differ a little from the recipe here: Rounded Bass adds two slides and GLIDE, Chopped Lead plays mono with LEGATO and GLIDE, and Wind Sweep opens further, with more resonance, than the gusting wind below. Each recipe was rendered with GAIN at 0 dB (the first six through NeonSynth v1.6.0, the wind through v1.9.0): all of them peak between about −20 and −10 dBFS, below the point where the output soft clipper starts to act, so leave GAIN at 0 dB, keep your monitors modest, and adjust each sound to the recording, notes, and mix you are using. The five recipes added in v1.16.5, from [Frozen choir](#frozen-choir) to [Breathing feedback](#breathing-feedback), are the settings of the five new factory presets (programs 54 to 58) written out for you to set by hand; it is those presets that the project's preset test renders, below −6 dBFS and ending in silence, and the hand-set versions here were not rendered separately. Each uses a feature that is new in that release.
 
 ### Rounded sequencer bass
 
@@ -1353,6 +1472,61 @@ Play a single-note melody around C4. Click steps open or closed in the SHAPE str
 
 Hold one low note for several seconds: the wind rises into a whistle as the filter envelope opens, then settles while the Random LFO pushes it in gusts. Play harder for a stronger blow. A second held note adds a second gust and about 3 dB, so lower GAIN a little if you play two. Rendered through v1.9.0 with one note held for 8 seconds, it peaks at about −12 dBFS and releases to silence.
 
+### Frozen choir
+
+- **Source:** Granular; PAD.
+- **Cloud:** POS 35%, SCAN +0.15×, SIZE 180 ms, DENS 40/s, SPRAY 12%, JITTER 6 cents.
+- **GRAIN page:** SIZE SPREAD 50%, PAN SPREAD 85%, FREEZE on.
+- **Envelope:** ATTACK 1.2 s, DECAY 500 ms, SUSTAIN 85%, RELEASE 3 s.
+- **Filter:** On; Cutoff approximately 5 kHz.
+- **FX:** REVERB SIZE 70%, MIX 30%.
+- **Output:** WIDTH 80%.
+
+Hold a chord for several seconds: with FREEZE on the head stays on one vowel of the pad, and the grains, no two the same length, are scattered across the stereo field. Turn POS to scrub to another vowel while you hold. Turn PAN SPREAD to 0 and back to hear the choir close into the middle and open again; switch FREEZE off to let the head drift at SCAN's speed.
+
+### Cloud that follows the bar
+
+- **Source:** Granular; PAD.
+- **Cloud:** POS 0%, SCAN +0.33× with SCAN SYNC on (the SCAN readout shows "2 bars >"), SIZE 60 ms, DENS 60/s, SPRAY 5%, JITTER 4 cents.
+- **GRAIN page:** SIZE SPREAD 30%, PAN SPREAD 50%.
+- **Envelope:** ATTACK 300 ms, DECAY 400 ms, SUSTAIN 80%, RELEASE 1.5 s.
+- **FX:** ECHO with SYNC on at 1/8, FEEDBACK 30%, MIX 15%.
+- **Output:** WIDTH 60%.
+
+Start the host's transport and hold a chord for a few bars: the head crosses the pad once in two bars and goes back to the start on the bar line, so the cloud's swell repeats with the music. Try SCAN +0.7× (the readout says "1/2 >"), a faster sweep, and −0.33× to run it backwards. With the transport stopped the sweep runs at the DAW's tempo (in the Standalone at the sequencer's TEMPO) and does not restart on a bar line.
+
+### Generative bells
+
+- **Source:** Oscillator; Sine. **RING:** RATIO 3.5, MIX 15%.
+- **Envelope:** ATTACK 2 ms, DECAY 1.2 s, SUSTAIN 0%, RELEASE 1.5 s.
+- **Filter:** On; Cutoff approximately 6 kHz.
+- **Sequencer:** 1/8, GATE 30%, SCALE Major pentatonic. Steps 1 to 16: C5, E5, G5, off, A5, G5, E5, D5, C5, D5, E5, off, G4, A4, C5, off. Alt-drag the chances of steps 2, 8 and 14 to 50%, of steps 3 and 11 to 70%, of steps 6 and 10 to 40%, and of steps 7 and 15 to 60%; leave the others at 100%. Choose SCALE before you set the notes, because choosing a scale refills the steps.
+- **FX:** ECHO with SYNC on at 1/8 dotted, FEEDBACK 40%, TONE 5 kHz, PING-PONG on, MIX 30%; REVERB MIX 20%.
+- **Output:** WIDTH 70%; GAIN −8 dB.
+
+Press RUN. The steps at 100% are the line's backbone and the others come and go, so the tune is recognisable but is never the same two cycles running. Stop and start from the same place (in a DAW, the same bar) and you hear the same sequence again. Raise the lower chances to 90% for a line that rarely changes, or lower them to 20% for a sparse one.
+
+### Broken arpeggio
+
+- **Source:** Oscillator; Sawtooth.
+- **Envelope:** ATTACK 3 ms, DECAY 200 ms, SUSTAIN 40%, RELEASE 120 ms.
+- **Filter:** On; Cutoff approximately 1.8 kHz, RES 30%, ENV +2 octaves, filter DECAY 250 ms.
+- **Output:** WIDTH 20%. **GLIDE:** 50 ms.
+- **Sequencer:** 1/16, GATE 50%. Steps 1 to 16: A3, C4, E4, E4, A4, G4, E4, C4, F3, A3, C4, C4, E4, D4, C4, A3. TIE on steps 3 and 11, SLD on steps 5 and 13. Alt-drag the chances of steps 2 and 10 to 75%, 4 and 12 to 60%, 6 and 14 to 70%, and 8 and 16 to 50%.
+
+Press RUN. The arpeggio keeps its shape but loses steps at random. Step 3 is tied into step 4: when step 4 is skipped, the held note ends where step 4 would have begun instead of ringing on, so the gap sounds like a gap. Slides into a skipped step end the same way, and a slide into a step that is played still glides at GLIDE time.
+
+### Breathing feedback
+
+- **Source:** Oscillator; Sawtooth. **Shape:** FOLD 40%, DRIVE 2.5.
+- **Envelope:** ATTACK 400 ms, DECAY 500 ms, SUSTAIN 80%, RELEASE 1.2 s.
+- **Filter:** On; Cutoff approximately 3.5 kHz.
+- **Feedback page:** → PITCH 40%, → FOLD 35%, LFO 80% (LFO FEEDBACK).
+- **Modulation:** LFO Sine at 0.2 Hz; PITCH, CUTOFF and AMP depths at 0.
+- **Output:** WIDTH 50%; GAIN −3 dB.
+
+Hold one note for ten seconds or more. The two routes are scaled by 1 + the LFO × 0.8, so each swings between a fifth and 1.8 times the amount you set, once every five seconds, and the tone breathes from nearly clean to rough and back. Set LFO to 0 to hear the fixed tone the routes make on their own, to −80% to run the breathing the other way round, or raise RATE to 4 Hz for a growl that pulses.
+
 ## Troubleshooting
 
 ### No sound
@@ -1387,6 +1561,10 @@ Work through the signal path rather than changing several settings at once. In s
 - **A key plays silence with AT → AMP up:** at 100% a note without pressure is silent; lower AT → AMP.
 - **CHORD plays a single note:** CHORD is Off, or the sequencer is running in Replace or Transpose mode, where the keys do not play notes; the sequencer's own notes and the step keys never play chords. With fewer voices than the chord has notes, the top ones are dropped (the header line says so).
 - **A learnt knob does nothing, or a control moves by itself:** the knob's first message after learning only starts it, so move it again. A control mapped by mistake: right-click it and choose FORGET.
+- **SIZE SPREAD, PAN SPREAD, FREEZE or SCAN SYNC does nothing:** the GRAIN page's controls act on the Granular source only (they are dimmed on the others); with Granular chosen, SIZE SPREAD and PAN SPREAD at 0 change nothing. Spreads apply to new grains, so hold a note a moment to hear a change.
+- **The head does not restart on the bar line with SCAN SYNC:** no host is playing. With the host's transport stopped the head sweeps at the DAW's tempo, in the Standalone at the sequencer's TEMPO, and never restarts.
+- **A step does not always play:** its chance is below 100%, which the part-filled cell shows. Alt-drag it up to 100% (or hold Ctrl or Cmd and drag, if your window manager takes Alt-drag). A step at 0% never plays.
+- **LFO FEEDBACK does nothing:** the three routes are at 0, which keeps them off whatever the LFO does, or the LFO knob on the FEEDBACK page is at 0.
 - **Only one note plays at a time:** The voice limit is set to MONO; click a higher voice light.
 - **A step that should glide doesn't:** A sequencer step glides only when the step before it has **SLD** set, and only as long as GLIDE is above 0; at GLIDE 0 a slide changes pitch without a new attack but does not glide. Steps without SLD before them never glide, whatever GLIDE is.
 - **LEGATO does nothing:** LEGATO acts only with the voice limit at 1 (MONO); click the first voice light. Overlap the keys: press the new key before letting go of the old one.
@@ -1491,7 +1669,7 @@ LFO, pitch bend, mod wheel vibrato → pitch ratio, LFO cutoff, tremolo
 
 Per voice:
 selected source (pitch × glide × pitch ratio × pitch envelope, v1.15.0; the Oscillator plays WAVEFORM or, with CUSTOM, its wavetable; NAIVE drops band-limiting; Oscillator and Random read at a phase offset by FM INDEX) → (Oscillator and Random only: CHOP → noise → fold) → ring modulator (× the carrier at RATIO × pitch or HZ; MIX) → amplitude envelope → + delay return → drive → filter (mode, resonance; cutoff + filter envelope + velocity + LFO)/bypass → tap → pitch-based pan
-Feedback (each 0 = off): tap → PITCH (the oscillator's phase, with FM's) and → FOLD (the fold's drive), Oscillator and Random only; tap → delay of TUNE × the note's period → DELAY → the + after the amplitude envelope, every source
+Feedback (each 0 = off; with LFO FEEDBACK each amount × (1 + LFO × depth), v1.16.5): tap → PITCH (the oscillator's phase, with FM's) and → FOLD (the fold's drive), Oscillator and Random only; tap → delay of TUNE × the note's period → DELAY → the + after the amplitude envelope, every source
 
 Combined output:
 voice sum → CHARACTER (Volterra, 3× oversampled; MIX) → tremolo → chorus (MIX) → echo (MIX) → output gain → soft clipper → mono/stereo output and visualisers
@@ -1519,6 +1697,11 @@ voice sum → CHARACTER (Volterra, 3× oversampled; MIX) → tremolo → chorus 
 | Aftertouch | Channel pressure and each key's polyphonic pressure are read at their exact sample; a voice uses the larger, glided over 20 ms. AT → AMP is 1 − depth × (1 − pressure), never above 1. Each route at 0 is skipped (v1.16.2). |
 | CHORD | A key's note-on becomes the chord's note-ons at the same sample; the newest key wins and its note-off ends the chord. Keyboard notes only (v1.16.2). |
 | MIDI learn | A learnt controller moves its control as host automation would, at the block it arrives in (v1.16.2). |
+| Grain spreads (v1.16.5) | SIZE SPREAD and PAN SPREAD draw a number for each new grain only while above 0; at 0 the random generator is not called, so the grains come exactly as in v1.16.2. Each grain's pan is its offset around the voice's own place through the voice's constant-power law. |
+| Stereo cloud (v1.16.5) | Used only while PAN SPREAD is above 0, and until the cloud's last grains end after it: the cloud is rendered as mid and side, the side through a copy of the voice's gain, ring and filter. The → DELAY comb's return and a fading Sample note stay in the centre. When the cloud ends (also when its voice is taken for a note on another source) the voice's own pan returns over 20 ms. |
+| FREEZE and SCAN SYNC (v1.16.5) | FREEZE stops the head's scan; POS still moves it. With SCAN SYNC the head crosses the whole sample in the chosen division of the host's tempo, and with a host playing restarts on each bar line (every cycle for 2 and 4 bars). |
+| Step chance (v1.16.5) | One draw, from a xorshift generator, each time a step that is on and below 100% comes round; none for a step at 100% or off. The generator is seeded from a fixed constant and the transport's start position in samples whenever playback starts or jumps. A skipped step sends no note and ends a tie or slide into it. |
+| LFO FEEDBACK (v1.16.5) | Each feedback route's amount is multiplied by 1 + LFO × the knob (never below 0) and held to the route's range; a route at 0 stays skipped. At 0 the multiplication is not made. |
 | Pitch bend and mod wheel | Read from the incoming MIDI at their exact sample, for every sounding voice; the bend glides over 5 ms, the wheel over 20 ms. |
 | Voices limit | New notes use only the first N voices; voices above the limit finish their notes. Below 16, a full pool steals the oldest voice on the same note, else the oldest released, else the oldest. |
 | GLIDE | Even in pitch (octaves), the same time for any interval; latched by each note that glides. A voice's first note does not glide. |

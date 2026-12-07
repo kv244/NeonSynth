@@ -46,7 +46,7 @@ class PresetManager : public juce::ChangeBroadcaster,
 {
 public:
     static constexpr const char* fileExtension = ".neonpreset";
-    static constexpr int numFactoryPresets = 54;   // 16 in v1.11; v1.12.0 appended 8, v1.13.0, v1.14.0, v1.15.0 more, v1.15.1 three with the reverb, v1.16.1 two with velocity, v1.16.2 three with aftertouch and CHORD
+    static constexpr int numFactoryPresets = 59;   // 16 in v1.11; v1.12.0 appended 8, v1.13.0, v1.14.0, v1.15.0 more, v1.15.1 three with the reverb, v1.16.1 two with velocity, v1.16.2 three with aftertouch and CHORD, v1.16.5 five for Movement
 
     /** Largest preset file read: a session with the largest embedded sample is about 14 MB. */
     static constexpr juce::int64 maxFileBytes = juce::int64 { 32 } * 1024 * 1024;
@@ -98,10 +98,11 @@ public:
         bool on = false;
         int note = 60, velocity = 100;
         bool tie = false, slide = false;
+        int chance = 100;   ///< v1.16.5: "?62" before the tie / slide mark, 0..100
         bool valid = false;
     };
 
-    /** Parses one step: "-D#3:90~". C4 = 60. */
+    /** Parses one step: "-D#3:90~", or with a chance to play (v1.16.5) "D#3:90?62~". C4 = 60. */
     static PatternStep parseStep (juce::String token);
 
     /**

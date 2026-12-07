@@ -3,6 +3,7 @@
 // Licensed under the GNU Affero General Public License v3; see LICENSE.
 
 #include "gui/SequencerView.h"
+#include "gui/StepChance.h"
 
 StepGrid::StepGrid (NeonSynthProcessor& p)
     : processor (p),
@@ -12,7 +13,7 @@ StepGrid::StepGrid (NeonSynthProcessor& p)
 {
     setTooltip ("Click: step on/off.  Drag up/down: note (in the scale when it is locked).  Drag the velocity bar "
                 "(or shift-drag): velocity, the step's accent.  TIE / SLD: hold into the next step / glide to it.  "
-                "Wheel: note (shift: velocity).");
+                "Wheel: note (shift: velocity).  Alt-drag (or Ctrl-drag): the chance the step plays.");
     refresh();
 }
 
@@ -66,6 +67,8 @@ void StepGrid::mouseDown (const juce::MouseEvent& e)
 {
     dragStep   = stepAt (e.position);
     dragged    = false;
+    chanceDrag = false;
+    chanceClick = StepChance::isChanceGesture (e.mods);
     editNoted  = false;
     if (dragStep < 0) return;
     dragStart  = steps[(size_t) dragStep];
@@ -83,18 +86,30 @@ void StepGrid::mouseDrag (const juce::MouseEvent& e)
     dragged = true;
 
     auto s = dragStart;
-    if (e.mods.isShiftDown() || e.mods.isRightButtonDown() || dragZone != Zone::body)   // or on the velocity bar
+    const bool hadTag = chanceDrag;
+    chanceDrag = StepChance::isChanceGesture (e.mods);   // first, so Alt+Shift is the chance too
+    if (chanceDrag)
+        s.chance = StepChance::dragged (dragStart.chance, dy);
+    else if (e.mods.isShiftDown() || e.mods.isRightButtonDown() || dragZone != Zone::body)   // or on the velocity bar
         s.velocity = juce::jlimit (1, StepSequencer::maxMidiValue, dragStart.velocity + juce::roundToInt (dy));
     else
         s.note = StepSequencer::moveInScale (dragStart.note, key(), scale(), juce::roundToInt (dy / 6.0f));   // snaps
 
     if (! (s == steps[(size_t) dragStep]))
         write (dragStep, s);
+    else if (hadTag != chanceDrag)
+        repaint();   // the tag appears (or goes) with the modifier
 }
 
-void StepGrid::mouseUp (const juce::MouseEvent&)
+void StepGrid::mouseUp (const juce::MouseEvent& e)
 {
-    if (dragStep >= 0 && ! dragged)
+    const bool hadTag = chanceDrag;
+    chanceDrag = false;
+    if (hadTag)
+        repaint();   // the tag goes
+
+    // Alt (or Ctrl) + a click without a drag does nothing: it is the chance gesture, not a toggle.
+    if (dragStep >= 0 && ! dragged && ! chanceClick && ! StepChance::isChanceGesture (e.mods))
     {
         auto s = steps[(size_t) dragStep];
         if (dragZone == Zone::tie)         s.tie   = ! s.tie;
@@ -113,7 +128,9 @@ void StepGrid::mouseWheelMove (const juce::MouseEvent& e, const juce::MouseWheel
 
     const int direction = wheel.deltaY > 0.0f ? 1 : -1;
     auto s = steps[(size_t) index];
-    if (e.mods.isShiftDown()) s.velocity = juce::jlimit (1, StepSequencer::maxMidiValue, s.velocity + wheelVelocityStep * direction);
+    if (StepChance::isChanceGesture (e.mods))
+        s.chance = juce::jlimit (0, StepSequencer::maxChance, s.chance + StepChance::wheelStep * direction);
+    else if (e.mods.isShiftDown()) s.velocity = juce::jlimit (1, StepSequencer::maxMidiValue, s.velocity + wheelVelocityStep * direction);
     else                      s.note     = StepSequencer::moveInScale (s.note, key(), scale(), direction);   // snaps
     editNoted = false;   // each wheel notch is an edit of its own
     if (! (s == steps[(size_t) index]))
@@ -169,8 +186,11 @@ void StepGrid::paintCell (juce::Graphics& g, int i) const
     }
     else if (s.on)
     {
-        g.setColour (litGlow.withAlpha (0.05f + 0.10f * level));
-        g.fillRect (cell);
+        if (s.chance >= StepSequencer::maxChance)   // below 100% the wash fills only up to the chance (below)
+        {
+            g.setColour (litGlow.withAlpha (0.05f + 0.10f * level));
+            g.fillRect (cell);
+        }
         g.setColour (litGlow.withAlpha (0.12f));
         g.drawRect (cell.expanded (1.0f), 1.0f);
         g.setColour (litText.withAlpha (0.75f));
@@ -180,6 +200,16 @@ void StepGrid::paintCell (juce::Graphics& g, int i) const
     {
         g.setColour (neon::amber.withAlpha (0.20f));
         g.drawRect (cell, 1.0f);
+    }
+
+    // v1.16.5: the chance to play (StepChance.h). At 100% nothing is drawn here, and the playing
+    // step ignores it. The wash of an "on" step below 100% was left out above.
+    if (! playing && s.chance < StepSequencer::maxChance)
+    {
+        if (s.on)
+            StepChance::paintOnFill (g, cell, s.chance, litGlow, 0.05f + 0.10f * level, litText);
+        else
+            StepChance::paintOffLine (g, cell, s.chance, litText);
     }
 
     if (i % 4 == 0)   // beat mark
@@ -254,6 +284,9 @@ void StepGrid::paintCell (juce::Graphics& g, int i) const
         g.setColour (litText.withAlpha (0.8f));
         g.fillRect (cell.getRight() - 2.0f, markers.getCentreY() - 1.0f, 5.0f, 2.0f);   // into the 3 px gap
     }
+
+    if (chanceDrag && i == dragStep)   // the number, while the chance gesture is held
+        StepChance::paintTag (g, cell, s.chance);
 }
 
 juce::Rectangle<float> StepGrid::cellBounds (int index) const

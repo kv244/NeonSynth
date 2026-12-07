@@ -42,6 +42,9 @@ void StepSequencer::process (juce::MidiBuffer& midi, int numSamples,
             releaseAll (midi, 0);
         lastFiredBeat = noStepFired;
         carry = Carry::none;
+        // A start or a jump: the probability draws begin again from this position (v1.16.5), so a
+        // render from the same place repeats. Clamped so a far-off position cannot overflow.
+        chanceGenerator.seed ((juce::int64) juce::jlimit (-9.0e18, 9.0e18, std::round (blockStart * samplesPerBeat)));
     }
 
     wasPlaying   = true;
@@ -114,12 +117,16 @@ void StepSequencer::process (juce::MidiBuffer& midi, int numSamples,
         const auto step = getStep (index);
         const int  note = step.note + settings.transpose;
 
+        // Probability (v1.16.5): one draw, and only for a step that is on and below 100%, so a
+        // pattern without probability never touches the generator.
+        const bool skipped = step.on && step.chance < maxChance && ! chanceGenerator.plays (step.chance);
+
         // A tie or slide from the step before decides this step (see the contract
         // above). Without ties and slides `carry` is always none and this is skipped.
-        if (carry != Carry::none && continueCarry (midi, step, note, settings.triggersEnabled, (int) offset, gateSamples))
+        if (carry != Carry::none && continueCarry (midi, step, note, settings.triggersEnabled, (int) offset, gateSamples, skipped))
             continue;
 
-        if (step.on && settings.triggersEnabled && juce::isPositiveAndBelow (note, numMidiNotes))
+        if (step.on && ! skipped && settings.triggersEnabled && juce::isPositiveAndBelow (note, numMidiNotes))
         {
             startNote (midi, note, step.velocity, (int) offset, gateSamples);
             if (step.tie || step.slide)

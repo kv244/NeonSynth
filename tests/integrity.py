@@ -163,6 +163,12 @@ PARAMETER_TERMS = {
     "atAmp":         [r"\bAT\b.*\bAMP\b"],
     "atVibrato":     [r"\bAT\b.*\bVIBRATO\b"],
     "chord":         [r"\bCHORD\b"],
+    # v1.16.5 "Movement": the GRAIN page and the FEEDBACK page's LFO knob
+    "grSizeSpread":  [r"\bSIZE SPREAD\b"],
+    "grPanSpread":   [r"\bPAN SPREAD\b"],
+    "grFreeze":      [r"\bFREEZE\b"],
+    "grScanSync":    [r"\bSCAN SYNC\b"],
+    "lfoFeedback":   [r"\bLFO FEEDBACK\b"],
 }
 
 # Parameters appended before the manual and the help page describe them (while a release is in

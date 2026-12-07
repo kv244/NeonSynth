@@ -54,6 +54,7 @@ FeedbackPage::FeedbackPage (NeonSynthProcessor& processor, juce::AudioProcessorV
     delayValue  = apvts.getRawParameterValue ("fbDelay");
     tuneValue   = apvts.getRawParameterValue ("fbTune");
     velValue    = apvts.getRawParameterValue ("feedbackVel");
+    lfoValue    = apvts.getRawParameterValue ("lfoFeedback");
     sourceValue = apvts.getRawParameterValue ("source");
 
     addAndMakeVisible (loopView);
@@ -61,7 +62,7 @@ FeedbackPage::FeedbackPage (NeonSynthProcessor& processor, juce::AudioProcessorV
 
     const std::pair<juce::Slider*, const char*> knobs[] = {
         { &pitchKnob, "fbPitch" }, { &foldKnob, "fbFold" }, { &delayKnob, "fbDelay" }, { &tuneKnob, "fbTune" },
-        { &velKnob, "feedbackVel" } };
+        { &velKnob, "feedbackVel" }, { &lfoKnob, "lfoFeedback" } };
     for (size_t i = 0; i < std::size (knobs); ++i)
     {
         setUpKnob (*knobs[i].first, knobs[i].second);
@@ -77,8 +78,12 @@ FeedbackPage::FeedbackPage (NeonSynthProcessor& processor, juce::AudioProcessorV
     velKnob.setDoubleClickReturnValue (true, 0.0);
     velKnob.setTooltip ("VEL: how far a note's velocity scales the three routes, from -100% (harder notes turn them off) to "
                         "+100% (harder notes double them). A route at 0 stays off. Each route still comes to its full amount at most");
+    lfoKnob.setDoubleClickReturnValue (true, 0.0);
+    lfoKnob.setTooltip ("LFO: how far the LFO swells and thins the three routes: each is scaled by 1 + LFO x this, from -100% "
+                        "(the LFO at its peak turns them off) to +100% (doubles them). Uses the MODULATION LFO's shape and rate. "
+                        "A route at 0 stays off");
 
-    for (auto* label : { &pitchReadout, &foldReadout, &delayReadout, &tuneReadout, &velReadout })
+    for (auto* label : { &pitchReadout, &foldReadout, &delayReadout, &tuneReadout, &velReadout, &lfoReadout })
     {
         label->setColour (juce::Label::textColourId, neon::hot);
         label->setJustificationType (juce::Justification::centred);
@@ -109,9 +114,9 @@ void FeedbackPage::setUpKnob (juce::Slider& knob, const char* parameterId)
 void FeedbackPage::layoutPage()
 {
     place (loopView, loopArea);
-    juce::Slider* knobs[] = { &pitchKnob, &foldKnob, &delayKnob, &tuneKnob, &velKnob };
-    juce::Label* readouts[] = { &pitchReadout, &foldReadout, &delayReadout, &tuneReadout, &velReadout };
-    for (int i = 0; i < 5; ++i)
+    juce::Slider* knobs[] = { &pitchKnob, &foldKnob, &delayKnob, &tuneKnob, &velKnob, &lfoKnob };
+    juce::Label* readouts[] = { &pitchReadout, &foldReadout, &delayReadout, &tuneReadout, &velReadout, &lfoReadout };
+    for (int i = 0; i < numKnobs; ++i)
     {
         const int x = knobColumns[i % 2], y = knobRows[i / 2];
         place (*knobs[i], { x, y, 70, 42 });
@@ -137,8 +142,8 @@ void FeedbackPage::paintLabels (juce::Graphics& g)
                      juce::Rectangle<int> (panel.getRight() - 336, panel.getY() + 10, 320, 18).toFloat(), juce::Justification::centredRight);
 
     const auto arrow = juce::String (juce::CharPointer_UTF8 ("\xe2\x86\x92 "));   // "->" as an arrow
-    const juce::String names[] = { arrow + "PITCH", arrow + "FOLD", arrow + "DELAY", "TUNE", "VEL" };
-    for (int i = 0; i < 5; ++i)
+    const juce::String names[] = { arrow + "PITCH", arrow + "FOLD", arrow + "DELAY", "TUNE", "VEL", "LFO" };
+    for (int i = 0; i < numKnobs; ++i)
     {
         const bool dimmed = i < 2 && ! pitchAndFoldUsable;
         frame::drawLabel (g, names[i], juce::Rectangle<int> (knobColumns[i % 2] - 10, knobRows[i / 2] + 42, 90, 14).toFloat(),
@@ -154,6 +159,22 @@ void FeedbackPage::refresh()
     updateReadouts();
     loopView.update (pitchValue->load() / 100.0f, foldValue->load() / 100.0f, delayValue->load() / 100.0f,
                      tuneValue->load(), pitchAndFoldUsable);
+
+    // The LFO FEEDBACK tag follows the LFO while it shows; at 0% it is hidden and nothing repaints.
+    const auto& modulation = synthProcessor.getModulation();
+    const int amount = juce::roundToInt (lfoValue->load());
+    const FeedbackLfoTag::State now { amount, amount != 0 ? modulation.getLfoPhase() : 0.0f,
+                                      amount != 0 ? modulation.getLfoValue() : 0.0f };
+    if (now != lfoTag)
+    {
+        lfoTag = now;
+        repaint (FeedbackLfoTag::bounds() - area.getPosition());
+    }
+}
+
+void FeedbackPage::paintOverChildren (juce::Graphics& g)
+{
+    FeedbackLfoTag::paint (g, -area.getPosition(), lfoTag);
 }
 
 void FeedbackPage::updateUsability (bool usable)
@@ -183,4 +204,5 @@ void FeedbackPage::updateReadouts()
     delayReadout.setText (percent (delayValue->load()), juce::dontSendNotification);
     tuneReadout.setText (juce::String (tuneValue->load(), 2) + juce::String (juce::CharPointer_UTF8 (" \xc3\x97")), juce::dontSendNotification);
     velReadout.setText (percent (velValue->load()), juce::dontSendNotification);
+    lfoReadout.setText (percent (lfoValue->load()), juce::dontSendNotification);
 }

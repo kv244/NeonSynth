@@ -203,6 +203,27 @@ public:
         return 0.0f;
     }
 
+    /** Where a playing host's song position is, in cycles of the division (`beats` long).
+        Normally ppq / beats, as before v1.11.0: beat 0 is the first bar line. If the host's
+        last bar line is not on that grid, the time signature changed earlier in the song, and
+        a bar division counts from that bar line instead, so its cycles start on the bar.
+        Public for SCAN SYNC's bar lines (GrainMovement::BarRestarts, v1.16.5). */
+    static double songPositionInCycles (const Transport& transport, double beats, double beatsPerBar, bool barDivision) noexcept
+    {
+        if (! barDivision || ! transport.hasBarStart || ! std::isfinite (transport.barStartPpq))
+            return transport.ppq / beats;
+
+        const double barsBefore = transport.barStartPpq / beatsPerBar;
+        const double wholeBars  = std::round (barsBefore);
+        if (std::abs (barsBefore - wholeBars) < barAlignmentTolerance)
+            return transport.ppq / beats;   // the bars line up with beat 0
+
+        // The host does not say how many bars came before (VST3 has no bar count), so the bars
+        // are counted as if this signature had held from the start; within a stretch of one
+        // signature that count is steady, so 2- and 4-bar cycles keep their place.
+        return (wholeBars + (transport.ppq - transport.barStartPpq) / beatsPerBar) / (beats / beatsPerBar);
+    }
+
 private:
     /** One shape's output through its own slew limiter (one for the shape playing, one for the
         shape fading out, so a crossfade mixes two click-free signals). */
@@ -234,26 +255,6 @@ private:
             v.value += difference > 0.0f ? maxStep : -maxStep;
 
         return v.value;
-    }
-
-    /** Where a playing host's song position is, in cycles of the division (`beats` long).
-        Normally ppq / beats, as before v1.11.0: beat 0 is the first bar line. If the host's
-        last bar line is not on that grid, the time signature changed earlier in the song, and
-        a bar division counts from that bar line instead, so its cycles start on the bar. */
-    static double songPositionInCycles (const Transport& transport, double beats, double beatsPerBar, bool barDivision) noexcept
-    {
-        if (! barDivision || ! transport.hasBarStart || ! std::isfinite (transport.barStartPpq))
-            return transport.ppq / beats;
-
-        const double barsBefore = transport.barStartPpq / beatsPerBar;
-        const double wholeBars  = std::round (barsBefore);
-        if (std::abs (barsBefore - wholeBars) < barAlignmentTolerance)
-            return transport.ppq / beats;   // the bars line up with beat 0
-
-        // The host does not say how many bars came before (VST3 has no bar count), so the bars
-        // are counted as if this signature had held from the start; within a stretch of one
-        // signature that count is steady, so 2- and 4-bar cycles keep their place.
-        return (wholeBars + (transport.ppq - transport.barStartPpq) / beatsPerBar) / (beats / beatsPerBar);
     }
 
     /** Synced to a playing host: take the phase from the song position (in cycles). */

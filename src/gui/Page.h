@@ -9,7 +9,7 @@
     One page of the editor: the controls of the middle row, right of SOURCE, between
     the top row (SOURCE, the scope / SPECTRUM, OUTPUT) and the SEQUENCER. Everything else is on
     every page. PLAY (PlayPage) holds the ENVELOPE, FILTER and MODULATION panels; FEEDBACK
-    (FeedbackPage) the voice's feedback loop; v1.15's FX and v1.16's GRAIN come next.
+    (FeedbackPage) the voice's feedback loop; FX (FxPage, v1.15) the effects; GRAIN (GrainPage, v1.16.5) the grain cloud.
 
     A page is a transparent component covering exactly `area`. It owns its controls, is laid
     out (layoutPage) only while it is shown, and contributes its panels and static labels to

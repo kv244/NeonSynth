@@ -306,6 +306,15 @@ juce::AudioProcessorValueTreeState::ParameterLayout Parameters::createParameterL
     layout.add (std::make_unique<AudioParameterFloat> (ParameterID { "atVibrato", 1 }, "AT Vibrato",
                                                         NormalisableRange<float> (0.0f, AftertouchSettings::maxVibratoCents, 0.1f), 0.0f));   // cents at full pressure
     layout.add (std::make_unique<AudioParameterChoice> (ParameterID { "chord", 1 }, "Chord", Chord::typeNames(), 0));
+    // v1.16.5 "Movement": the grain cloud's spreads, FREEZE and SCAN SYNC (GRAIN page), and the LFO
+    // on the feedback loop (FEEDBACK page). Each default leaves the sound exactly as v1.16.2's:
+    // spreads at 0 never call the random generator, the switches start off, LFO FEEDBACK 0 is skipped.
+    layout.add (std::make_unique<AudioParameterFloat> (ParameterID { "grSizeSpread", 1 }, "Grain Size Spread", percent(), 0.0f));   // %: each grain's size within SIZE +- this share
+    layout.add (std::make_unique<AudioParameterFloat> (ParameterID { "grPanSpread", 1 }, "Grain Pan Spread", percent(), 0.0f));     // %: each grain's own pan around the voice's
+    layout.add (std::make_unique<AudioParameterBool>  (ParameterID { "grFreeze", 1 }, "Grain Freeze", false));                       // hold the scan head; POSITION still scrubs
+    layout.add (std::make_unique<AudioParameterBool>  (ParameterID { "grScanSync", 1 }, "Grain Scan Sync", false));                  // SCAN picks a division to cross the sample
+    layout.add (std::make_unique<AudioParameterFloat> (ParameterID { "lfoFeedback", 1 }, "LFO Feedback",
+                                                        NormalisableRange<float> (-100.0f, 100.0f, 0.1f), 0.0f));   // %: each route x (1 + LFO x this)
     return layout;
 }
 
@@ -408,4 +417,9 @@ Parameters::Parameters (juce::AudioProcessorValueTreeState& state)
     atAmp          = getTypedParameter<juce::AudioParameterFloat> (state, "atAmp");
     atVibrato      = getTypedParameter<juce::AudioParameterFloat> (state, "atVibrato");
     chord          = getTypedParameter<juce::AudioParameterChoice> (state, "chord");
+    grSizeSpread   = getTypedParameter<juce::AudioParameterFloat> (state, "grSizeSpread");
+    grPanSpread    = getTypedParameter<juce::AudioParameterFloat> (state, "grPanSpread");
+    grFreeze       = getTypedParameter<juce::AudioParameterBool>  (state, "grFreeze");
+    grScanSync     = getTypedParameter<juce::AudioParameterBool>  (state, "grScanSync");
+    lfoFeedback    = getTypedParameter<juce::AudioParameterFloat> (state, "lfoFeedback");
 }

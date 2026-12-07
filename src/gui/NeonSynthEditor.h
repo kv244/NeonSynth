@@ -25,6 +25,7 @@
 #include "gui/PlayPage.h"
 #include "gui/FeedbackPage.h"
 #include "gui/FxPage.h"
+#include "gui/GrainPage.h"
 #include "gui/ChordBox.h"
 #include "gui/ChordReadout.h"
 #include "gui/MidiLearnOverlay.h"
@@ -38,15 +39,16 @@
     layout needs no scale arithmetic and a font size means pixels at 100%. The
     window opens at 100% if that fits the screen, otherwise at 75%.
 
-    Header: name, the preset bar, HOLD, SCANLINES, the page tabs (PLAY, FEEDBACK; FX;
-    Ctrl+1, Ctrl+2, Ctrl+3), voice lights (click one to set how many voices can play), help.
+    Header: name, the preset bar, HOLD, SCANLINES, the page tabs (PLAY, FEEDBACK, FX, GRAIN;
+    Ctrl+1 .. Ctrl+4), voice lights (click one to set how many voices can play), help.
     SOURCE panel: source and waveform, the sample controls (load, built-in pad, loop
     mode), the strip (sample waveform with draggable markers, or the sculpted
     cycle) and the knob row under it. A file can also be dropped anywhere.
     Middle: scope / spectrum, and OUTPUT (stereo width, CHARACTER and its MIX, then
     the gain fader beside the stereo meter).
     The page (Page.h): the row under the scope and OUTPUT. PLAY (PlayPage) has the
-    ENVELOPE, FILTER and MODULATION panels; FEEDBACK (FeedbackPage) the feedback loop; FX (FxPage, v1.15.0) the effects.
+    ENVELOPE, FILTER and MODULATION panels; FEEDBACK (FeedbackPage) the feedback loop; FX (FxPage, v1.15.0) the effects;
+    GRAIN (GrainPage, v1.16.5) the grain cloud.
     SEQUENCER panel: run / sync / rate / mode / tempo / swing / gate, then the 16 steps.
 
     The "?" button in the top-right corner opens HelpOverlay, a quick-reference
@@ -198,6 +200,8 @@ private:
     std::atomic<float>* smpXfadeValue = nullptr;
     std::atomic<float>* grPosValue = nullptr;
     std::atomic<float>* grScanValue = nullptr;
+    std::atomic<float>* grScanSyncValue = nullptr;   // v1.16.5: SCAN SYNC and FREEZE change SCAN's readout
+    std::atomic<float>* grFreezeValue = nullptr;
     std::atomic<float>* grSizeValue = nullptr;
     std::atomic<float>* grDensityValue = nullptr;
     std::atomic<float>* grSprayValue = nullptr;
@@ -325,13 +329,14 @@ private:
     neon::crt::ScanlineOverlay scanlines;
 
     // The pages and their tabs. Adding a page: its class, a slot here and a tab below.
-    static constexpr int numPages = 3;
+    static constexpr int numPages = 4;
     std::array<std::unique_ptr<Page>, numPages> pages;
     std::array<bool, numPages> pageLaidOut {};
     int shownPage = 0;
     PageBar pageBar { { "PLAY", "The play page: ENVELOPE, FILTER and MODULATION", 50 },
                       { "FEEDBACK", "The feedback page: the voice feeds its own filtered output back", 78 },
-                      { "FX", "The effects page: chorus, echo (and reverb in v1.15.1) on the summed voices", 42 } };
+                      { "FX", "The effects page: chorus, echo (and reverb in v1.15.1) on the summed voices", 42 },
+                      { "GRAIN", "Show the grain cloud: its size and pan spread, FREEZE and SCAN SYNC (Ctrl+4)", 58 } };
 
     std::unique_ptr<juce::ParameterAttachment> sourceListener;   // last: destroyed first
 
