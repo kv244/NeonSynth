@@ -172,6 +172,22 @@ int main()
         check (render (chordAmp, older) == render (chordAmp, clean), "CHORD: an older key's pressure leaves the new chord alone (bit for bit)");
     }
     {
+        // Pedal down, C4 Sus4 pressed hard, then C5 Sus4: easing C4's pressure to 0 is not a pitch of
+        // the new chord, so it still reaches the pedalled C4 (the sound changes).
+        const Configure chordAmp = [] (NeonSynthProcessor& p) { setParameter (p, "chord", 7.0f); setParameter (p, "atAmp", 100.0f); };
+        juce::MidiBuffer held, eased;
+        for (auto* m : { &held, &eased })
+        {
+            m->addEvent (juce::MidiMessage::controllerEvent (1, 64, 127), 0);
+            m->addEvent (juce::MidiMessage::noteOn (1, 60, (juce::uint8) 100), 0);
+            m->addEvent (juce::MidiMessage::aftertouchChange (1, 60, 127), 1);
+            m->addEvent (juce::MidiMessage::noteOn (1, 72, (juce::uint8) 100), 2);
+            m->addEvent (juce::MidiMessage::aftertouchChange (1, 72, 127), 3);
+        }
+        eased.addEvent (juce::MidiMessage::aftertouchChange (1, 60, 0), 4);
+        check (render (chordAmp, eased) != render (chordAmp, held), "CHORD: an older key off the new chord's pitches still eases its own pedalled note");
+    }
+    {
         const Configure dark = [] (NeonSynthProcessor& p)
         {
             setParameter (p, "waveform", 3.0f);   // sawtooth

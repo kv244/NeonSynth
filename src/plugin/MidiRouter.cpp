@@ -283,9 +283,9 @@ const juce::MidiBuffer& MidiRouter::buildPlayMidi (const juce::MidiBuffer& input
         }
 
         // CHORD (v1.17.0 fix): polyphonic pressure on the key of the last chord presses every note
-        // of that chord, as channel pressure does (the synth sends poly pressure by pitch). Another
-        // key pressed while CHORD was on has no voice of its own, so its pressure goes nowhere
-        // (it would otherwise reach a chord note of the same pitch).
+        // of that chord, as channel pressure does (the synth sends poly pressure by pitch). An older
+        // key pressed while CHORD was on, on a pitch of that chord, would press that chord note,
+        // so its pressure goes nowhere; on any other pitch it reaches its own (pedalled) note.
         if (status == 0xa0 && pressureRoot >= 0)
         {
             const int key = bytes[1] & 0x7f;
@@ -296,11 +296,14 @@ const juce::MidiBuffer& MidiRouter::buildPlayMidi (const juce::MidiBuffer& input
                                        event.samplePosition);
                 continue;
             }
-            if (chordKeysDown[(size_t) key])
+            bool inChord = false;   // an older key on a pitch of this chord would press that note
+            for (int i = 0; i < pressureNotes.count; ++i)
+                inChord = inChord || pressureNotes.note[(size_t) i] == key;
+            if (inChord && chordKeysDown[(size_t) key])
                 continue;
         }
-        if (noteOn)
-            pressureRoot = -1;   // a plain note: its pressure is its own again
+        if (noteOn && mode == SequencerMode::layer)
+            pressureRoot = -1;   // a plain note reaches the synth: its pressure is its own again
 
         if (! noteOn || mode == SequencerMode::layer)
         {
