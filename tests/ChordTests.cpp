@@ -157,7 +157,7 @@ namespace
     }
 
     /** The notes the voice lights show. */
-    std::multiset<int> heldVoices (NeonSynthProcessor& p)
+    std::multiset<int> heldVoices (const NeonSynthProcessor& p)
     {
         std::multiset<int> notes;
         for (const auto& view : p.getVoiceViews())
