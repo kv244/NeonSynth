@@ -8,7 +8,7 @@
 #include <vector>
 
 /**
-    The factory bank (v1.11.0): 84 presets compiled into the plugin (PresetManager::numFactoryPresets), which are also the host's
+    The factory bank (v1.11.0): 99 presets compiled into the plugin (PresetManager::numFactoryPresets), which are also the host's
     program list (NeonSynthProcessor::getProgramName and friends).
 
     Each preset is written as data, in each parameter's own units (Hz, seconds, %, a choice's
@@ -53,6 +53,9 @@ namespace FactoryPresets
         // seqRate 0 1/8, 1 1/16; lfoShape 0 Sine, 1 Triangle, 2 Square, 3 Saw, 4 Random;
         // seqRate 2 1/32, 3 1/8T, 4 1/16T; seqMode 0 Layer, 1 Replace, 2 Transpose; seqScale 3 Phrygian, 4 Lydian,
         // 5 Mixolydian, 6 Natural minor, 7 Locrian, 11 Blues, 12 Whole tone; seqKey 4 E, 5 F, 7 G, 11 B;
+        // smpLoop 0 One-shot, 2 Loop until release; filterMode 3 Notch; characterType 1 Tape Slap, 3 Metallic Klang,
+        // 4 Sub Octave, 5 Bitecrusher; echoDivision 0 1/2, 1 1/4., 2 1/4, 3 1/4T, 6 1/8T, 7 1/16.; chord 2 Major,
+        // 4 Dim, 5 Aug, 6 Sus2, 8 7, 11 Min7b5, 12 Dim7;
         // lfoDivision 0 4 bars, 1 2 bars, 2 1 bar, 3 1/2, 4 1/4, 5 1/8, 6 1/16, 7 1/8T, 8 1/16T;
         // smpLoop 1 Loop; seqKey 9 A; seqScale 10 Minor pentatonic.
         static const std::vector<Preset> presets
@@ -658,6 +661,102 @@ namespace FactoryPresets
                 { "seqKey", 9.0f }, { "seqScale", 6.0f }, { "width", 0.2f }, { "gain", -8.0f } },
               "A2:120 -A2:60 A3:90 A2:80 C3:100 -C3:60 E3:90 A2:80 "
               "G2:110 -G2:60 G3:90 G2:80 F2:100 -F2:60 E3:90 E2:80" },
+
+            // ── v1.17.0 factory library: the sample's ROOT, START and loop modes, the Notch filter, the
+            // CHARACTER types, the echo's free TIME, ping-pong off and its divisions, FEEDBACK VEL and
+            // the CHORD types no preset used. Names may change after Julian's listening pass.
+            { "Pad One-Shot", "Keys", "The built-in pad read once (One-shot) from START 30% to its end, ROOT C3: C3 plays the recording at its own pitch, higher keys read it faster and end sooner",
+              { { "source", 1.0f }, { "smpRoot", 48.0f }, { "smpLoop", 0.0f }, { "smpStart", 0.3f },
+                { "attack", 0.005f }, { "decay", 1.0f }, { "sustain", 1.0f }, { "release", 0.5f },
+                { "cutoff", 6000.0f }, { "width", 0.6f }, { "gain", -8.0f } } },
+
+            { "Pad Release Tail", "Pad", "Loop until release: the pad loops its middle half while you hold the key, then reads on to the recording's end as the 3 s release fades; hold chords, then let go",
+              { { "source", 1.0f }, { "smpRoot", 60.0f }, { "smpLoop", 2.0f }, { "smpStart", 0.0f },
+                { "smpLoopStart", 0.25f }, { "smpLoopEnd", 0.75f }, { "smpXfade", 20.0f },
+                { "attack", 0.5f }, { "decay", 0.5f }, { "sustain", 0.85f }, { "release", 3.0f },
+                { "cutoff", 4000.0f }, { "width", 0.7f }, { "gain", -8.0f } } },
+
+            { "Notch Sweep", "Pad", "A sawtooth through the Notch filter, its notch swept by a slow Triangle LFO: a hole moving up and down through the harmonics, like a phaser; hold chords",
+              { { "waveform", 3.0f }, { "attack", 0.6f }, { "decay", 0.5f }, { "sustain", 0.9f }, { "release", 1.5f },
+                { "filterMode", 3.0f }, { "cutoff", 1000.0f }, { "filterRes", 40.0f },
+                { "lfoShape", 1.0f }, { "lfoRate", 0.15f }, { "lfoCutoff", 2.0f },
+                { "width", 0.7f }, { "gain", -11.0f } } },
+
+            { "Tape Slap Keys", "Keys", "CHARACTER Tape Slap and a slapback echo on its own clock (SYNC off, TIME 110 ms, one repeat, PING-PONG off): dull, soft keys with a 1950s echo",
+              { { "waveform", 2.0f }, { "foldMix", 20.0f }, { "foldDrive", 2.0f },
+                { "attack", 0.002f }, { "decay", 0.6f }, { "sustain", 0.3f }, { "release", 0.3f },
+                { "cutoff", 5000.0f }, { "characterType", 1.0f }, { "characterMix", 100.0f },
+                { "echoSync", 0.0f }, { "echoTime", 110.0f }, { "echoFeedback", 10.0f }, { "echoPingPong", 0.0f },
+                { "echoMix", 35.0f }, { "width", 0.3f }, { "gain", -8.0f } } },
+
+            { "Klang Brass", "Lead", "CHARACTER Metallic Klang at 100% on a soft square: the strongest odd harmonics, so loud notes turn hard and brassy while soft ones stay round",
+              { { "waveform", 1.0f }, { "attack", 0.04f }, { "decay", 0.4f }, { "sustain", 0.8f }, { "release", 0.3f },
+                { "cutoff", 1800.0f }, { "filterEnvAmt", 1.0f }, { "filterAttack", 0.05f }, { "filterDecay", 0.4f },
+                { "characterType", 3.0f }, { "characterMix", 100.0f }, { "width", 0.3f }, { "gain", -10.0f } } },
+
+            { "Sub Octave Saturator", "Bass", "CHARACTER Sub Octave at 100% on a sine bass: despite its name it adds no octave below, but odd harmonics that thicken the sine as you play harder",
+              { { "waveform", 0.0f }, { "attack", 0.005f }, { "decay", 0.3f }, { "sustain", 0.8f }, { "release", 0.2f },
+                { "cutoff", 2000.0f }, { "characterType", 4.0f }, { "characterMix", 100.0f },
+                { "width", 0.0f }, { "gain", -4.0f } } },
+
+            { "Bitecrushed Lead", "Lead", "CHARACTER Bitecrusher at 80% on a sawtooth lead: clean when you play softly, bright and biting when you play hard",
+              { { "waveform", 3.0f }, { "attack", 0.005f }, { "decay", 0.3f }, { "sustain", 0.7f }, { "release", 0.2f },
+                { "cutoff", 4000.0f }, { "filterRes", 15.0f },
+                { "characterType", 5.0f }, { "characterMix", 80.0f }, { "width", 0.3f }, { "gain", -6.0f } } },
+
+            { "Velocity Growl", "Bass", "FEEDBACK VEL +100%: the -> PITCH and -> FOLD routes feed back up to twice as hard on hard notes, so a soft note is round and a hard one growls",
+              { { "waveform", 3.0f }, { "fbPitch", 25.0f }, { "fbFold", 35.0f }, { "foldMix", 50.0f }, { "foldDrive", 2.5f },
+                { "feedbackVel", 100.0f },
+                { "attack", 0.004f }, { "decay", 0.3f }, { "sustain", 0.6f }, { "release", 0.15f },
+                { "cutoff", 2000.0f }, { "width", 0.0f }, { "gain", -3.0f } } },
+
+            { "Major Triad Brass", "Keys", "CHORD Major: one key plays a major triad (root, major third, fifth) on brassy sawtooths, with an echo synced to 1/4; play short notes",
+              { { "waveform", 3.0f }, { "chord", 2.0f },
+                { "attack", 0.03f }, { "decay", 0.4f }, { "sustain", 0.6f }, { "release", 0.25f },
+                { "cutoff", 1500.0f }, { "filterEnvAmt", 1.5f }, { "filterAttack", 0.04f }, { "filterDecay", 0.3f },
+                { "echoDivision", 2.0f }, { "echoFeedback", 30.0f }, { "echoMix", 20.0f },
+                { "width", 0.5f }, { "gain", -14.0f } } },
+
+            { "Diminished Tension", "Keys", "CHORD Dim: a minor third and a flat fifth, the tense chord of a film's suspense, with an echo in 1/4 triplets; play slow chords",
+              { { "waveform", 3.0f }, { "chord", 4.0f },
+                { "attack", 0.01f }, { "decay", 0.8f }, { "sustain", 0.3f }, { "release", 0.6f },
+                { "cutoff", 1200.0f }, { "filterRes", 20.0f },
+                { "echoDivision", 3.0f }, { "echoFeedback", 35.0f }, { "echoMix", 25.0f },
+                { "width", 0.5f }, { "gain", -14.0f } } },
+
+            { "Augmented Dream", "Pad", "CHORD Aug: two major thirds stacked, a sharp fifth that floats with no home, with a long echo synced to 1/2 and a reverb; hold single keys",
+              { { "waveform", 2.0f }, { "chord", 5.0f },
+                { "attack", 0.8f }, { "decay", 1.0f }, { "sustain", 0.8f }, { "release", 2.0f },
+                { "cutoff", 3500.0f }, { "chorusMix", 30.0f },
+                { "echoDivision", 0.0f }, { "echoFeedback", 40.0f }, { "echoMix", 25.0f }, { "reverbMix", 25.0f },
+                { "width", 0.8f }, { "gain", -12.0f } } },
+
+            { "Sus2 Pluck", "Keys", "CHORD Sus2: the root, the second and the fifth, an open chord with no third, plucked through an echo synced to a dotted 1/16",
+              { { "waveform", 3.0f }, { "chord", 6.0f },
+                { "attack", 0.001f }, { "decay", 0.3f }, { "sustain", 0.0f }, { "release", 0.25f },
+                { "cutoff", 1200.0f }, { "filterRes", 25.0f }, { "filterEnvAmt", 2.5f }, { "filterAttack", 0.001f },
+                { "filterDecay", 0.2f }, { "filterSustain", 0.0f },
+                { "echoDivision", 7.0f }, { "echoFeedback", 45.0f }, { "echoMix", 30.0f },
+                { "width", 0.6f }, { "gain", -14.0f } } },
+
+            { "Dominant Seventh Keys", "Keys", "CHORD 7: a major triad with a flat seventh, the chord that wants to move on (the blues' chord), on FM keys with an echo synced to a dotted 1/4",
+              { { "waveform", 0.0f }, { "fmIndex", 1.5f }, { "chord", 8.0f },
+                { "attack", 0.002f }, { "decay", 1.2f }, { "sustain", 0.2f }, { "release", 0.5f },
+                { "cutoff", 3000.0f }, { "echoDivision", 1.0f }, { "echoFeedback", 30.0f }, { "echoMix", 20.0f },
+                { "width", 0.5f }, { "gain", -12.0f } } },
+
+            { "Half-Diminished Pad", "Pad", "CHORD Min7b5: a diminished triad with a minor seventh, the jazz ii of a minor key, as a soft pad with an echo in 1/8 triplets; hold single keys",
+              { { "waveform", 3.0f }, { "chord", 11.0f },
+                { "attack", 0.7f }, { "decay", 0.8f }, { "sustain", 0.8f }, { "release", 1.8f },
+                { "cutoff", 1400.0f }, { "chorusMix", 35.0f },
+                { "echoDivision", 6.0f }, { "echoFeedback", 35.0f }, { "echoMix", 20.0f },
+                { "width", 0.8f }, { "gain", -12.0f } } },
+
+            { "Silent Film Dim7", "Keys", "CHORD Dim7: four notes a minor third apart, the villain's chord of silent films, with a fast Triangle tremolo (LFO AMP 50% at 7 Hz); strike single keys",
+              { { "waveform", 2.0f }, { "chord", 12.0f },
+                { "attack", 0.002f }, { "decay", 1.5f }, { "sustain", 0.4f }, { "release", 0.6f },
+                { "cutoff", 4000.0f }, { "lfoShape", 1.0f }, { "lfoRate", 7.0f }, { "lfoAmp", 50.0f },
+                { "width", 0.4f }, { "gain", -12.0f } } },
         };
         return presets;
     }
