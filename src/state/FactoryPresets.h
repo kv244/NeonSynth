@@ -8,7 +8,7 @@
 #include <vector>
 
 /**
-    The factory bank (v1.11.0): 77 presets compiled into the plugin (PresetManager::numFactoryPresets), which are also the host's
+    The factory bank (v1.11.0): 84 presets compiled into the plugin (PresetManager::numFactoryPresets), which are also the host's
     program list (NeonSynthProcessor::getProgramName and friends).
 
     Each preset is written as data, in each parameter's own units (Hz, seconds, %, a choice's
@@ -51,6 +51,8 @@ namespace FactoryPresets
         // Choice indices: waveform 0 Sine, 1 Square, 2 Triangle, 3 Sawtooth; source 0 Oscillator,
         // 1 Sample, 2 Granular, 3 Random; filterMode 0 Low-pass, 1 High-pass, 2 Band-pass, 3 Notch;
         // seqRate 0 1/8, 1 1/16; lfoShape 0 Sine, 1 Triangle, 2 Square, 3 Saw, 4 Random;
+        // seqRate 2 1/32, 3 1/8T, 4 1/16T; seqMode 0 Layer, 1 Replace, 2 Transpose; seqScale 3 Phrygian, 4 Lydian,
+        // 5 Mixolydian, 6 Natural minor, 7 Locrian, 11 Blues, 12 Whole tone; seqKey 4 E, 5 F, 7 G, 11 B;
         // lfoDivision 0 4 bars, 1 2 bars, 2 1 bar, 3 1/2, 4 1/4, 5 1/8, 6 1/16, 7 1/8T, 8 1/16T;
         // smpLoop 1 Loop; seqKey 9 A; seqScale 10 Minor pentatonic.
         static const std::vector<Preset> presets
@@ -593,6 +595,69 @@ namespace FactoryPresets
                 { "attack", 0.001f }, { "decay", 0.35f }, { "sustain", 0.0f }, { "release", 0.3f },
                 { "cutoff", 2500.0f }, { "filterEnvAmt", 2.0f }, { "filterAttack", 0.001f }, { "filterDecay", 0.2f },
                 { "filterSustain", 0.0f }, { "width", 0.3f }, { "gain", -10.0f } } },
+
+            // ── v1.17.0 factory library: the sequencer's rates, SWING, its own TEMPO, the Replace and
+            // Transpose modes, HOLD, and the scales no preset used. Each pattern is written in its
+            // scale (a preset's SCALE does not refill the steps). Names may change after Julian's
+            // listening pass.
+            { "Swung Blues Bass", "Sequence", "E blues on a round sawtooth bass, 1/16 with SWING 60%: every second step is late, so the line shuffles; turn SWING to 0 to hear it straighten",
+              { { "waveform", 3.0f }, { "attack", 0.003f }, { "decay", 0.2f }, { "sustain", 0.4f }, { "release", 0.1f },
+                { "cutoff", 900.0f }, { "filterRes", 25.0f }, { "filterEnvAmt", 1.5f }, { "filterDecay", 0.15f }, { "filterSustain", 0.0f },
+                { "seqOn", 1.0f }, { "seqRate", 1.0f }, { "seqGate", 0.5f }, { "seqSwing", 0.6f },
+                { "seqKey", 4.0f }, { "seqScale", 11.0f }, { "width", 0.0f }, { "gain", -8.0f } },
+              "E2:120 E2:70 G2:90 -G2:60 A2:100 A#2:80 B2:110 -B2:60 "
+              "D3:100 B2:80 A2:90 G2:70 E2:120 -E2:60 D2:90 E2:80" },
+
+            { "Phrygian Triplets", "Sequence", "E Phrygian in 1/8T: three plucks to a beat, and the flat second (F over E) that gives the mode its Spanish colour",
+              { { "waveform", 2.0f }, { "foldMix", 30.0f }, { "foldDrive", 2.0f },
+                { "attack", 0.002f }, { "decay", 0.35f }, { "sustain", 0.0f }, { "release", 0.25f },
+                { "cutoff", 4000.0f },
+                { "seqOn", 1.0f }, { "seqRate", 3.0f }, { "seqGate", 0.6f },
+                { "seqKey", 4.0f }, { "seqScale", 3.0f }, { "reverbMix", 15.0f }, { "width", 0.4f }, { "gain", -6.0f } },
+              "E3:120 F3:90 E3:80 G3:100 F3:80 E3:70 A3:110 G3:90 "
+              "F3:80 E3:120 D3:80 C3:70 D3:100 E3:90 F3:80 E3:70" },
+
+            { "Lydian Rolls", "Sequence", "F Lydian in 1/32: a fast, glassy roll whose raised fourth (B over F) floats; 1/32 is twice as fast as 1/16",
+              { { "waveform", 0.0f }, { "ringRatio", 2.0f }, { "ringMix", 20.0f },
+                { "attack", 0.001f }, { "decay", 0.25f }, { "sustain", 0.0f }, { "release", 0.3f },
+                { "cutoff", 7000.0f },
+                { "seqOn", 1.0f }, { "seqRate", 2.0f }, { "seqGate", 0.5f },
+                { "seqKey", 5.0f }, { "seqScale", 4.0f }, { "reverbMix", 25.0f }, { "width", 0.7f }, { "gain", -8.0f } },
+              "F4:110 A4:70 C5:90 E5:70 B4:100 C5:70 A4:90 G4:70 "
+              "F4:110 A4:70 C5:90 E5:70 G5:100 E5:70 B4:90 A4:70" },
+
+            { "Mixolydian Shuffle", "Sequence", "G Mixolydian in 1/16T: six notes to a beat on an organ-like square, with the flat seventh (F over G) of rock and blues",
+              { { "waveform", 1.0f }, { "attack", 0.002f }, { "decay", 0.2f }, { "sustain", 0.5f }, { "release", 0.1f },
+                { "cutoff", 2500.0f }, { "filterRes", 10.0f },
+                { "seqOn", 1.0f }, { "seqRate", 4.0f }, { "seqGate", 0.6f },
+                { "seqKey", 7.0f }, { "seqScale", 5.0f }, { "width", 0.4f }, { "gain", -10.0f } },
+              "G3:120 B3:80 D4:90 F4:100 D4:80 B3:70 G3:120 A3:80 "
+              "C4:90 E4:100 C4:80 A3:70 F3:110 A3:80 C4:90 D4:100" },
+
+            { "Locrian Clock", "Sequence", "B Locrian on its own clock: SYNC off and TEMPO 76, so it keeps its slow tempo whatever the DAW's; Transpose mode, so hold C4 to start it; the flat fifth (F over B) never settles",
+              { { "waveform", 3.0f }, { "attack", 0.003f }, { "decay", 0.3f }, { "sustain", 0.3f }, { "release", 0.2f },
+                { "cutoff", 700.0f }, { "filterRes", 35.0f }, { "filterEnvAmt", 2.0f }, { "filterDecay", 0.25f }, { "filterSustain", 0.0f },
+                { "seqOn", 1.0f }, { "seqSync", 0.0f }, { "seqTempo", 76.0f }, { "seqRate", 1.0f }, { "seqGate", 0.5f }, { "seqMode", 2.0f },
+                { "seqKey", 11.0f }, { "seqScale", 7.0f }, { "width", 0.2f }, { "gain", -8.0f } },
+              "B2:120 -B2:60 C3:90 B2:80 F3:110 -F3:60 E3:80 D3:70 "
+              "B2:120 -B2:60 C3:90 D3:80 F3:110 E3:80 C3:70 -C3:60" },
+
+            { "Whole-Tone Dream", "Sequence", "C whole tone in Replace mode: six notes a whole step apart, no home note, a dream sequence; while it runs the keyboard plays nothing",
+              { { "waveform", 2.0f }, { "attack", 0.005f }, { "decay", 0.8f }, { "sustain", 0.2f }, { "release", 0.8f },
+                { "cutoff", 5000.0f },
+                { "seqOn", 1.0f }, { "seqRate", 0.0f }, { "seqGate", 0.7f }, { "seqMode", 1.0f },
+                { "seqKey", 0.0f }, { "seqScale", 12.0f }, { "chorusMix", 30.0f }, { "reverbMix", 30.0f },
+                { "width", 0.8f }, { "gain", -8.0f } },
+              "C4:100 E4:70 G#4:90 E4:70 D4:100 F#4:70 A#4:90 F#4:70 "
+              "C5:100 G#4:70 E4:90 C4:70 A#3:100 D4:70 F#4:90 D4:70" },
+
+            { "Latched Transpose", "Sequence", "Transpose mode with HOLD: tap a key once and an A natural minor riff keeps playing from it (C4 as written, D4 a step up) until you tap another",
+              { { "waveform", 3.0f }, { "attack", 0.003f }, { "decay", 0.2f }, { "sustain", 0.4f }, { "release", 0.12f },
+                { "cutoff", 1200.0f }, { "filterRes", 30.0f }, { "filterEnvAmt", 2.0f }, { "filterDecay", 0.18f }, { "filterSustain", 0.0f },
+                { "seqOn", 1.0f }, { "seqRate", 1.0f }, { "seqGate", 0.45f }, { "seqMode", 2.0f }, { "hold", 1.0f },
+                { "seqKey", 9.0f }, { "seqScale", 6.0f }, { "width", 0.2f }, { "gain", -8.0f } },
+              "A2:120 -A2:60 A3:90 A2:80 C3:100 -C3:60 E3:90 A2:80 "
+              "G2:110 -G2:60 G3:90 G2:80 F2:100 -F2:60 E3:90 E2:80" },
         };
         return presets;
     }

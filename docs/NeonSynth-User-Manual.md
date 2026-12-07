@@ -1525,8 +1525,15 @@ Each release adds its new factory presets after the others, so a preset's progra
 | 74 | Rising Chirp | FX | PITCH AMOUNT −24, DECAY 80 ms: each note starts two octaves below and rises into its pitch, a chirp, Laser Zap backwards; play short notes from C5 up (v1.17.0). |
 | 75 | Swoop-Up Lead | Lead | PITCH AMOUNT −12, DECAY 600 ms: every note scoops up an octave into its pitch, as a singer or a slide guitar might; play slow melodies (v1.17.0). |
 | 76 | Pitch-Click Pluck | Keys | PITCH AMOUNT +24, DECAY 8 ms: the drop is too short to hear as a sweep and becomes the click of a pluck's attack; set AMOUNT to 0 to hear the click go (v1.17.0). |
+| 77 | Swung Blues Bass | Sequence | E blues on a round sawtooth bass: RUN on, Rate 1/16, SWING 60%, KEY E, SCALE Blues. Every second step is late, so the line shuffles; turn SWING to 0 to hear it straighten (v1.17.0). |
+| 78 | Phrygian Triplets | Sequence | E Phrygian on a folded triangle: RUN on, Rate 1/8T, KEY E, SCALE Phrygian. Three plucks to a beat, and the flat second (F over E) that gives the mode its Spanish colour (v1.17.0). |
+| 79 | Lydian Rolls | Sequence | F Lydian on a sine with a little ring modulation: RUN on, Rate 1/32, KEY F, SCALE Lydian. A fast, glassy roll whose raised fourth (B over F) floats; 1/32 is twice as fast as 1/16 (v1.17.0). |
+| 80 | Mixolydian Shuffle | Sequence | G Mixolydian on an organ-like square: RUN on, Rate 1/16T, KEY G, SCALE Mixolydian. Six notes to a beat, with the flat seventh (F over G) of rock and blues (v1.17.0). |
+| 81 | Locrian Clock | Sequence | B Locrian on its own clock: RUN on, SYNC off, TEMPO 76, Mode Transpose, KEY B, SCALE Locrian. Hold C4 to start it; it keeps its slow tempo whatever the DAW's, and the flat fifth (F over B) never settles (v1.17.0). |
+| 82 | Whole-Tone Dream | Sequence | C whole tone in Replace mode: RUN on, Mode Replace, Rate 1/8, KEY C, SCALE Whole tone. Six notes a whole step apart, no home note, a dream sequence; while it runs the keyboard plays nothing (v1.17.0). |
+| 83 | Latched Transpose | Sequence | Mode Transpose with HOLD on, KEY A, SCALE Natural minor: tap a key once and an A natural minor riff keeps playing from it (C4 as written, D4 a step up) until you tap another (v1.17.0). |
 
-The numbers are the DAW's program numbers. Presets 16 to 23 are new in v1.12.0, 24 to 35 in v1.13.0, 36 to 40 in v1.14.0 and 41 to 45 in v1.15.0, 46 to 48 in v1.15.1, 49 and 50 in v1.16.1, 51 to 53 in v1.16.2, 54 to 58 in v1.16.5 and 59 to 76 in v1.17.0; each release adds its presets after the others, so the earlier ones keep their numbers.
+The numbers are the DAW's program numbers. Presets 16 to 23 are new in v1.12.0, 24 to 35 in v1.13.0, 36 to 40 in v1.14.0 and 41 to 45 in v1.15.0, 46 to 48 in v1.15.1, 49 and 50 in v1.16.1, 51 to 53 in v1.16.2, 54 to 58 in v1.16.5 and 59 to 83 in v1.17.0; each release adds its presets after the others, so the earlier ones keep their numbers.
 
 ## Saving, automation, and MIDI
 
@@ -1588,7 +1595,7 @@ The DAW can also choose a factory preset through its program list (see [Presets 
 
 ## Sound-design starting points
 
-These are suggested settings to make by hand, so you can hear what each control adds. The factory presets now include these recipes, some with a v1.11.0 control added (see [The factory bank](#the-factory-bank)): Rounded Bass, Sampled Pad, Frozen Cloud, Drifting Cloud, Random Pluck, Chopped Lead and Wind Sweep. A preset's level and details can differ a little from the recipe here: Rounded Bass adds two slides and GLIDE, Chopped Lead plays mono with LEGATO and GLIDE, and Wind Sweep opens further, with more resonance, than the gusting wind below. Each recipe was rendered with GAIN at 0 dB (the first six through NeonSynth v1.6.0, the wind through v1.9.0): all of them peak between about −20 and −10 dBFS, below the point where the output soft clipper starts to act, so leave GAIN at 0 dB, keep your monitors modest, and adjust each sound to the recording, notes, and mix you are using. The five recipes added in v1.16.5, from [Frozen choir](#frozen-choir) to [Breathing feedback](#breathing-feedback), are the settings of the five new factory presets (programs 54 to 58) written out for you to set by hand; it is those presets that the project's preset test renders, below −6 dBFS and ending in silence, and the hand-set versions here were not rendered separately. Each uses a feature that is new in that release. The three recipes added in v1.17.0, [One finger, many harmonies: CHORD](#one-finger-many-harmonies-chord), [Chords over a pulse](#chords-over-a-pulse) and [A chord you press into](#a-chord-you-press-into), are the settings of the factory presets Major Key Progression (program 61), Harmonic Minor Pulse (62) and Pressure Chord Swell (63), written out for you to set by hand; the hand-set versions here were not rendered separately. The four recipes added in v1.17.0 for the LFO's shapes and the PITCH envelope, [A gate from a square wave](#a-gate-from-a-square-wave), [A filter that ramps and snaps](#a-filter-that-ramps-and-snaps), [Sample and hold](#sample-and-hold) and [A pitch that rises into the note](#a-pitch-that-rises-into-the-note), are the settings of the factory presets Square Trance Gate (program 66), Saw Ramp Wah (67), Sample-and-Hold Burble (69) and Rising Chirp (74), written out for you to set by hand; the hand-set versions here were not rendered separately.
+These are suggested settings to make by hand, so you can hear what each control adds. The factory presets now include these recipes, some with a v1.11.0 control added (see [The factory bank](#the-factory-bank)): Rounded Bass, Sampled Pad, Frozen Cloud, Drifting Cloud, Random Pluck, Chopped Lead and Wind Sweep. A preset's level and details can differ a little from the recipe here: Rounded Bass adds two slides and GLIDE, Chopped Lead plays mono with LEGATO and GLIDE, and Wind Sweep opens further, with more resonance, than the gusting wind below. Each recipe was rendered with GAIN at 0 dB (the first six through NeonSynth v1.6.0, the wind through v1.9.0): all of them peak between about −20 and −10 dBFS, below the point where the output soft clipper starts to act, so leave GAIN at 0 dB, keep your monitors modest, and adjust each sound to the recording, notes, and mix you are using. The five recipes added in v1.16.5, from [Frozen choir](#frozen-choir) to [Breathing feedback](#breathing-feedback), are the settings of the five new factory presets (programs 54 to 58) written out for you to set by hand; it is those presets that the project's preset test renders, below −6 dBFS and ending in silence, and the hand-set versions here were not rendered separately. Each uses a feature that is new in that release. The three recipes added in v1.17.0, [One finger, many harmonies: CHORD](#one-finger-many-harmonies-chord), [Chords over a pulse](#chords-over-a-pulse) and [A chord you press into](#a-chord-you-press-into), are the settings of the factory presets Major Key Progression (program 61), Harmonic Minor Pulse (62) and Pressure Chord Swell (63), written out for you to set by hand; the hand-set versions here were not rendered separately. The four recipes added in v1.17.0 for the LFO's shapes and the PITCH envelope, [A gate from a square wave](#a-gate-from-a-square-wave), [A filter that ramps and snaps](#a-filter-that-ramps-and-snaps), [Sample and hold](#sample-and-hold) and [A pitch that rises into the note](#a-pitch-that-rises-into-the-note), are the settings of the factory presets Square Trance Gate (program 66), Saw Ramp Wah (67), Sample-and-Hold Burble (69) and Rising Chirp (74), written out for you to set by hand; the hand-set versions here were not rendered separately. The three recipes added in v1.17.0 for the sequencer, [A shuffle from SWING](#a-shuffle-from-swing), [A sequence on its own clock](#a-sequence-on-its-own-clock) and [Play the riff from any key](#play-the-riff-from-any-key), are the settings of the factory presets Swung Blues Bass (program 77), Locrian Clock (81) and Latched Transpose (83), written out for you to set by hand; the hand-set versions here were not rendered separately.
 
 ### Rounded sequencer bass
 
@@ -1782,6 +1789,36 @@ Hold a low note. Random holds one value for each LFO cycle and jumps to a new on
 - **Output:** WIDTH 20%; GAIN −6 dB.
 
 Play short notes from C5 up. A negative AMOUNT starts each note below its pitch, here two octaves below, and it rises into the note in 80 ms: a chirp. Set AMOUNT to +24 for the opposite, a note that falls from two octaves above (Laser Zap's direction). Then set the waveform to Sawtooth, SUSTAIN to 80%, AMOUNT to −12 semitones and DECAY to 600 ms, and play slow notes: each scoops up an octave into its pitch, as a singer or a slide guitar might (Swoop-Up Lead). Finally set AMOUNT to +24 with DECAY 8 ms: the drop is too short to hear as a sweep and becomes a click at the start of the note (Pitch-Click Pluck), which goes when you set AMOUNT to 0.
+
+### A shuffle from SWING
+
+- **Source:** Oscillator; Sawtooth.
+- **Envelope:** ATTACK 3 ms, DECAY 200 ms, SUSTAIN 40%, RELEASE 100 ms.
+- **Filter:** On; Cutoff approximately 900 Hz, RES 25%, ENV +1.5 octaves, filter DECAY 150 ms, filter SUSTAIN 0%.
+- **Output:** WIDTH 0%; GAIN −8 dB.
+- **Sequencer:** Layer, 1/16, GATE 50%, SWING 60%, KEY E, SCALE Blues. Steps 1 to 16: E2, E2, G2, off, A2, A#2, B2, off, D3, B2, A2, G2, E2, off, D2, E2. Choose KEY and SCALE first, then set the notes, because choosing a scale refills the steps.
+
+Press RUN. SWING delays every second step, so the sixteenths no longer fall evenly and the line leans into a shuffle. Listen for the flat fifth (A# over E), the blue note, as it passes between A and B. Set SWING to 0%, then 30%, then 60% while the pattern runs: you hear it straight, lazy, then a full shuffle. At 100% each delayed step is half a step late.
+
+### A sequence on its own clock
+
+- **Source:** Oscillator; Sawtooth.
+- **Envelope:** ATTACK 3 ms, DECAY 300 ms, SUSTAIN 30%, RELEASE 200 ms.
+- **Filter:** On; Cutoff approximately 700 Hz, RES 35%, ENV +2 octaves, filter DECAY 250 ms, filter SUSTAIN 0%.
+- **Output:** WIDTH 20%; GAIN −8 dB.
+- **Sequencer:** Transpose, 1/16, GATE 50%, SYNC off, TEMPO 76, KEY B, SCALE Locrian. Steps 1 to 16: B2, off, C3, B2, F3, off, E3, D3, B2, off, C3, D3, F3, E3, C3, off. Choose KEY and SCALE first, then set the notes, because choosing a scale refills the steps.
+
+Press RUN and hold C4: in Transpose mode the pattern plays while a key is held, as written for C4. With SYNC off the sequence uses the internal clock, so it plays at 76 BPM whatever tempo the DAW is set to, and it does not follow the DAW's transport. Listen for the flat fifth (F over B): Locrian has no stable fifth above its home note, so the line never settles. Set the DAW to 120 BPM and start it with a drum loop: the pattern keeps its own slow pulse against the beat, a polytempo. Then turn SYNC on and hear the pattern lock to the DAW instead.
+
+### Play the riff from any key
+
+- **Source:** Oscillator; Sawtooth.
+- **Envelope:** ATTACK 3 ms, DECAY 200 ms, SUSTAIN 40%, RELEASE 120 ms.
+- **Filter:** On; Cutoff approximately 1.2 kHz, RES 30%, ENV +2 octaves, filter DECAY 180 ms, filter SUSTAIN 0%.
+- **Output:** WIDTH 20%; GAIN −8 dB.
+- **Sequencer:** Transpose, 1/16, GATE 45%, KEY A, SCALE Natural minor. HOLD on. Steps 1 to 16: A2, off, A3, A2, C3, off, E3, A2, G2, off, G3, G2, F2, off, E3, E2. Choose KEY and SCALE first, then set the notes, because choosing a scale refills the steps.
+
+Press RUN, then tap C4 once and let go. In Transpose mode the pattern plays at an offset from MIDI note 60, labelled C4, and with HOLD on the key is latched, so the riff keeps playing after you let go, as written, until you tap another key or switch HOLD off. Tap D4 for the riff a step up, then F4 for a fourth up. Switch HOLD off and the riff plays only while a key is held. Some hosts use different octave names for the same MIDI note numbers.
 
 ## Troubleshooting
 
