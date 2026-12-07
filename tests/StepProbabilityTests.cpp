@@ -191,7 +191,7 @@ int runProbabilityTests()
         std::vector<int> cycleMasks;
         for (const auto& e : noteOns (first))
         {
-            const auto cycle = (size_t) (e.sample / (stepSamples * 16));
+            const auto cycle = (size_t) (e.sample / ((juce::int64) stepSamples * 16));
             if (cycleMasks.size() <= cycle) cycleMasks.resize (cycle + 1, 0);
             cycleMasks[cycle] |= 1 << (e.note - 60);
         }
@@ -219,7 +219,7 @@ int runProbabilityTests()
             seq.setStep (1, { true, 62, 100, false, false, 0 });   // never plays
             for (int i = 2; i < StepSequencer::numSteps; ++i)
                 seq.setStep (i, { false, 64, 100 });
-            const auto events = run (seq, stepSamples * 2);
+            const auto events = run (seq, (juce::int64) stepSamples * 2);
             const bool ok = events.size() == 2 && events[0] == Event { 0, 1, 60 } && events[1] == Event { stepSamples, 0, 60 };
             check (ok, slide ? "a slide onto a skipped step: no note-on, no CC 68, the held note ends at the step's start"
                              : "a tie onto a skipped step: the held note ends at the step's start");
@@ -241,7 +241,7 @@ int runProbabilityTests()
             onlyTheTiedNote = onlyTheTiedNote && e.note == 60 && e.kind != 2;
             if (e.kind == 0)
             {
-                const auto inCycle = e.sample % (stepSamples * 16);
+                const auto inCycle = e.sample % ((juce::int64) stepSamples * 16);
                 if (inCycle == stepSamples) ++endedAtSkip;
                 else if (inCycle == stepSamples + gate) ++heldOver;
                 else endsRight = false;

@@ -479,7 +479,15 @@ int main()
         juce::uint64 hash = 0;
         const auto state = tenSeconds (s, hash);
         std::snprintf (what, sizeof (what), "spreads at 0: the generator's state after 10 s is v1.16.2's (0x%08x), and so is the audio", (unsigned) state);
+       #if JUCE_MSVC
+        // The hash was taken from a GCC / Clang build; MSVC rounds the float arithmetic its own
+        // way, so its audio differs bit for bit from those builds (as v1.16.2's did). The Windows
+        // job's compare test checks its audio against v1.16.2 built by the same compiler.
+        juce::ignoreUnused (v1162Hash);
+        check (state == v1162State, what);
+       #else
         check (state == v1162State && hash == v1162Hash, what);
+       #endif
         s.sizeSpread = 0.3f;
         juce::uint64 spreadHash = 0;
         check (tenSeconds (s, spreadHash) != v1162State, "SIZE SPREAD above 0 draws from the generator (the test can see a draw)");
