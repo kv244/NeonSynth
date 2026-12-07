@@ -399,7 +399,7 @@ The window looks like an old computer monitor: glowing phosphor text and traces 
 | OUTPUT | Set WIDTH, colour the whole sound with CHARACTER and its MIX, raise or lower the volume with the GAIN fader beside the meters, and watch the left and right levels. |
 | MODULATION | Set the LFO (shape, rate, sync) and how far it moves the pitch, cutoff and level; set the pitch-bend range and the mod wheel's vibrato; set **GLIDE** and switch **LEGATO**. The **TOUCH** tab (v1.16.2) swaps the LFO for the aftertouch controls. |
 | Header | The name, NeonSynth, with the version you are running in small type under it (the same number as in the installer and the manual, so a question or a screenshot says which release it is). Choose, step through and save presets in the preset bar; latch your keys with **HOLD**; switch between the **PLAY**, **FEEDBACK**, **FX** and **GRAIN** pages; see which of the 16 voices are sounding, click a light to set how many voices can play, switch the scanlines with **SCANLINES**, and open the quick help with **?**. While a chord plays, a line under the voice lights names it. |
-| SEQUENCER | Start a pattern, edit its steps, and set timing and keyboard interaction. The pattern row above the grid sets the pattern's **LENGTH**, its **KEY** and **SCALE**, and holds **TOOLS**, **ENTER** and **UNDO**, and the **CHORD** menu (v1.16.2). |
+| SEQUENCER | Start a pattern, edit its steps, and set timing and keyboard interaction. The pattern row above the grid sets the pattern's **LENGTH**, its **KEY** and **SCALE**, and holds **TOOLS**, **ENTER** and **UNDO**, and the **CHORD** menu (v1.16.2) with **STEPS** beside it, which lets the pattern and the step keys play chords too. |
 
 ### The signal flow at a glance
 
@@ -2052,6 +2052,7 @@ The table is written by `docs/build_parameter_reference.py` from `tests/paramete
 | 99 | GRAIN page: FREEZE | Grain Freeze | `grFreeze` | `grain_freeze` | off / on | off | on/off | Granular |
 | 100 | GRAIN page: SCAN SYNC | Grain Scan Sync | `grScanSync` | `grain_scan_sync` | off / on | off | on/off | Granular |
 | 101 | FEEDBACK page: LFO FEEDBACK | LFO Feedback | `lfoFeedback` | `lfo_feedback` | −100 to 100 | 0 | % | All |
+| 102 | SEQUENCER: STEPS, beside CHORD | Chord Steps | `chordSteps` | `chord_steps` | off / on | off | on/off | All |
 
 <!-- parameter-reference:end -->
 
