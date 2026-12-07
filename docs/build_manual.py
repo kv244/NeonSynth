@@ -19,6 +19,7 @@ Needs: pip install markdown playwright && playwright install chromium
 """
 import argparse
 import datetime
+import html
 import json
 import os
 import pathlib
@@ -115,6 +116,10 @@ th, td { border: 0.4pt solid #777; padding: 1.2mm 2mm; vertical-align: top; text
 th { background: #e6e6e6; }
 code { font-family: 'Liberation Mono', 'DejaVu Sans Mono', monospace; font-size: 9pt; }
 pre { font-size: 9pt; background: #f2f2f2; padding: 2mm; break-inside: avoid; white-space: pre-wrap; }
+.eq { display: block; white-space: pre-wrap; background: #f2f2f2; border-left: 2.5pt solid #333; padding: 2mm 3mm; margin: 2mm 0 3.5mm; line-height: 1.7; break-inside: avoid; }
+sub, sup { font-size: 70%; line-height: 0; }
+.sum { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1.05; margin: 0 0.3mm; }
+.sum .lim { font-size: 70%; }
 hr { border: 0; border-top: 0.4pt solid #888; margin: 5mm 0; }
 .buildinfo { font-size: 8.5pt; color: #444; margin-top: 8mm; }
 .fineprint { font-size: 7.5pt; line-height: 1.35; color: #444; margin-top: 10mm; padding-top: 3mm; border-top: 0.4pt solid #999; text-align: justify; }
@@ -123,6 +128,36 @@ hr { border: 0; border-top: 0.4pt solid #888; margin: 5mm 0; }
 
 
 GITHUB_COVER = re.compile(r"<!-- github-cover.*?<!-- /github-cover -->\s*", re.S)
+
+
+EQUATION = re.compile(r"^([ \t]*)```equation[ \t]*\n(.*?)\n[ \t]*```[ \t]*$", re.S | re.M)
+SCRIPT = re.compile(r"([\^_])(?:\{([^{}]*)\}|([A-Za-z0-9]+))")
+SUM_LIMITS = re.compile(r"Σ<sub>([^<]*)</sub><sup>([^<]*)</sup>")
+MARKDOWN_SPECIAL = {"*": "&#42;", "_": "&#95;", "[": "&#91;", "]": "&#93;", "`": "&#96;", "\\": "&#92;"}
+
+
+def equation_html(text):
+    """Plain-text equation -> HTML: x_{..} / x^{..} become <sub> / <sup>, and Σ_{a}^{b} gets its
+    limits stacked under and over the sign. Same markup as docs/theory/build_book.py."""
+    def script(m):
+        tag = "sup" if m.group(1) == "^" else "sub"
+        inner = m.group(2) if m.group(2) is not None else m.group(3)
+        return f"<{tag}>{SCRIPT.sub(script, inner)}</{tag}>"
+
+    out = SCRIPT.sub(script, html.escape(text, quote=False))
+    out = SUM_LIMITS.sub(lambda m: f'<span class="sum"><span class="lim">{m.group(2)}</span>Σ'
+                                   f'<span class="lim">{m.group(1)}</span></span>', out)
+    out = "".join(MARKDOWN_SPECIAL.get(c, c) for c in out)       # keep Markdown off the result
+    return "<br>".join(line.rstrip() for line in out.split("\n"))
+
+
+def equations_to_html(md):
+    """Each ```equation block becomes one inline-HTML line (also works inside list items)."""
+    def block(m):
+        indent = m.group(1)
+        lines = [ln[len(indent):] if ln.startswith(indent) else ln.lstrip() for ln in m.group(2).split("\n")]
+        return f'{indent}<span class="eq">{equation_html(chr(10).join(lines))}</span>'
+    return EQUATION.sub(block, md)
 
 
 def to_html(md, version, sha):
@@ -134,7 +169,7 @@ def to_html(md, version, sha):
     cover = '<div class="cover"><img src="images/cover.svg" alt="NeonSynth User Manual cover"></div>\n' \
         if (HERE / "images" / "cover.svg").exists() else ""
     body = cover + markdown.markdown(
-        md, extensions=["tables", "fenced_code", "toc", "sane_lists"],
+        equations_to_html(md), extensions=["tables", "fenced_code", "toc", "sane_lists"],
         extension_configs={"toc": {"slugify": github_slug}})
     return (f"<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\">"
             f"<title>NeonSynth User Manual</title><style>{CSS}</style></head><body>{body}</body></html>")
