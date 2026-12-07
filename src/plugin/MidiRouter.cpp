@@ -33,6 +33,7 @@ void MidiRouter::prepare (int maximumBlockSize)
     chordRoot = -1;
     chordSounding = {};
     lastChord = {};
+    pressureOwner.fill (-1);
     chordShown.store (0, std::memory_order_relaxed);
 }
 
@@ -73,7 +74,17 @@ void MidiRouter::chordKeyDown (int root, juce::uint8 velocity, int position, con
     }
 
     chordRoot = root;
+    releasePressureOwnership (root);   // a new chord on the same key replaces the old one's
+    for (int i = 0; i < chordSounding.count; ++i)
+        pressureOwner[(size_t) chordSounding.note[(size_t) i]] = root;
     publishChord (controls.chord, notes, played);
+}
+
+void MidiRouter::releasePressureOwnership (int key) noexcept
+{
+    for (auto& owner : pressureOwner)
+        if (owner == key)
+            owner = -1;
 }
 
 void MidiRouter::chordKeyUp (int key, int position) noexcept
@@ -198,6 +209,7 @@ const juce::MidiBuffer& MidiRouter::buildPlayMidi (const juce::MidiBuffer& input
                                                    const Controls& controls, juce::AudioPlayHead* playHead) noexcept
 {
     playMidi.clear();
+    synth.setChordPressure (controls.chord != Chord::Type::off);
 
     const bool sequencerOn = controls.sequencerOn;
     const auto mode = sequencerOn ? controls.sequencerMode : SequencerMode::layer;
@@ -276,6 +288,36 @@ const juce::MidiBuffer& MidiRouter::buildPlayMidi (const juce::MidiBuffer& input
         {
             chordKeyDown (bytes[1] & 0x7f, bytes[2], event.samplePosition, controls);
             continue;
+        }
+
+        // CHORD (v1.17.0 fix): polyphonic pressure on a chord's key presses every note of that chord
+        // still following it, as channel pressure does (the synth sends poly pressure by pitch). A
+        // key whose own pitch now belongs to another key's chord has no voice of its own: its
+        // pressure goes nowhere. Otherwise (CHORD never used) the message passes as it always has.
+        if (status == 0xa0)
+        {
+            const int key = bytes[1] & 0x7f;
+            bool isChordKey = false;
+            for (int pitch = 0; pitch < (int) pressureOwner.size(); ++pitch)
+                isChordKey = isChordKey || (pitch != key && pressureOwner[(size_t) pitch] == key);
+            if (isChordKey)
+            {
+                for (int pitch = 0; pitch < (int) pressureOwner.size(); ++pitch)
+                    if (pressureOwner[(size_t) pitch] == key)
+                        playMidi.addEvent (juce::MidiMessage::aftertouchChange (keyboardChannel, pitch, bytes[2] & 0x7f), event.samplePosition);
+                continue;
+            }
+            if (pressureOwner[(size_t) key] >= 0 && pressureOwner[(size_t) key] != key)
+                continue;
+        }
+        if (noteOn)
+        {
+            // A plain press of this key: its pressure is its own again. Replace and Transpose keep
+            // the note from the synth, so the key then follows nothing.
+            const int key = bytes[1] & 0x7f;
+            releasePressureOwnership (key);
+            if (mode == SequencerMode::layer)
+                pressureOwner[(size_t) key] = key;
         }
 
         if (! noteOn || mode == SequencerMode::layer)

@@ -1340,8 +1340,14 @@ Each release adds its new factory presets after the others, so a preset's progra
 | 56 | Generative Bells | Sequence | A major-pentatonic bell line (RING at RATIO 3.5) whose softer steps play by chance, 40 to 70%, through a ping-pong echo: every cycle differs, while a render from the same start repeats (v1.16.5). |
 | 57 | Broken Arp | Sequence | A sawtooth arpeggio with ties and slides, whose off-beat steps drop out by chance; a tie into a skipped step ends there (v1.16.5). |
 | 58 | Breathing Feedback | FX | → PITCH 40% and → FOLD 35% with LFO FEEDBACK +80% from a slow sine: the tone breathes from clean to growling and back; hold a note (v1.16.5). |
+| 59 | One-Finger Strings | Pad | CHORD Maj7: one key plays a whole major-seventh string pad that slowly opens and closes (LFO on the cutoff); hold single keys from C3 to C4 (v1.17.0). |
+| 60 | Rave Minor Stab | Keys | CHORD Minor on a sawtooth with a snapping filter envelope and a room: the early-1990s rave stab from one finger; play short notes from C3 to C4 (v1.17.0). |
+| 61 | Major Key Progression | Keys | CHORD Diatonic in C major on FM keys: C, F, G and A play I, IV, V and vi, so one finger at a time plays a pop progression; every white key gives its own triad (v1.17.0). |
+| 62 | Harmonic Minor Pulse | Sequence | Layer mode: a 1/16 bass pulse in A harmonic minor while your keys add Diatonic chords over it; E gives E major (the scale's raised G#), the chord that pulls back to Am. Play A, D, E and F from A3 up (v1.17.0). |
+| 63 | Pressure Chord Swell | Pad | CHORD Sus4 with aftertouch: one key plays an open, unresolved chord that swells and brightens as you press (AT AMP 60%, AT CUTOFF 2.5 octaves); for a keyboard with aftertouch (v1.17.0). |
+| 64 | Grain Chord Cloud | Pad | CHORD Add9 on the grain cloud: each of the chord's four notes is its own slowly scanning cloud, and PAN SPREAD scatters them across the stereo field; hold one key (v1.17.0). |
 
-The numbers are the DAW's program numbers. Presets 16 to 23 are new in v1.12.0, 24 to 35 in v1.13.0, 36 to 40 in v1.14.0 and 41 to 45 in v1.15.0, 46 to 48 in v1.15.1, 49 and 50 in v1.16.1, 51 to 53 in v1.16.2 and 54 to 58 in v1.16.5; each release adds its presets after the others, so the earlier ones keep their numbers.
+The numbers are the DAW's program numbers. Presets 16 to 23 are new in v1.12.0, 24 to 35 in v1.13.0, 36 to 40 in v1.14.0 and 41 to 45 in v1.15.0, 46 to 48 in v1.15.1, 49 and 50 in v1.16.1, 51 to 53 in v1.16.2, 54 to 58 in v1.16.5 and 59 to 64 in v1.17.0; each release adds its presets after the others, so the earlier ones keep their numbers.
 
 ## Saving, automation, and MIDI
 
@@ -1403,7 +1409,7 @@ The DAW can also choose a factory preset through its program list (see [Presets 
 
 ## Sound-design starting points
 
-These are suggested settings to make by hand, so you can hear what each control adds. The factory presets now include these recipes, some with a v1.11.0 control added (see [The factory bank](#the-factory-bank)): Rounded Bass, Sampled Pad, Frozen Cloud, Drifting Cloud, Random Pluck, Chopped Lead and Wind Sweep. A preset's level and details can differ a little from the recipe here: Rounded Bass adds two slides and GLIDE, Chopped Lead plays mono with LEGATO and GLIDE, and Wind Sweep opens further, with more resonance, than the gusting wind below. Each recipe was rendered with GAIN at 0 dB (the first six through NeonSynth v1.6.0, the wind through v1.9.0): all of them peak between about −20 and −10 dBFS, below the point where the output soft clipper starts to act, so leave GAIN at 0 dB, keep your monitors modest, and adjust each sound to the recording, notes, and mix you are using. The five recipes added in v1.16.5, from [Frozen choir](#frozen-choir) to [Breathing feedback](#breathing-feedback), are the settings of the five new factory presets (programs 54 to 58) written out for you to set by hand; it is those presets that the project's preset test renders, below −6 dBFS and ending in silence, and the hand-set versions here were not rendered separately. Each uses a feature that is new in that release.
+These are suggested settings to make by hand, so you can hear what each control adds. The factory presets now include these recipes, some with a v1.11.0 control added (see [The factory bank](#the-factory-bank)): Rounded Bass, Sampled Pad, Frozen Cloud, Drifting Cloud, Random Pluck, Chopped Lead and Wind Sweep. A preset's level and details can differ a little from the recipe here: Rounded Bass adds two slides and GLIDE, Chopped Lead plays mono with LEGATO and GLIDE, and Wind Sweep opens further, with more resonance, than the gusting wind below. Each recipe was rendered with GAIN at 0 dB (the first six through NeonSynth v1.6.0, the wind through v1.9.0): all of them peak between about −20 and −10 dBFS, below the point where the output soft clipper starts to act, so leave GAIN at 0 dB, keep your monitors modest, and adjust each sound to the recording, notes, and mix you are using. The five recipes added in v1.16.5, from [Frozen choir](#frozen-choir) to [Breathing feedback](#breathing-feedback), are the settings of the five new factory presets (programs 54 to 58) written out for you to set by hand; it is those presets that the project's preset test renders, below −6 dBFS and ending in silence, and the hand-set versions here were not rendered separately. Each uses a feature that is new in that release. The three recipes added in v1.17.0, [One finger, many harmonies: CHORD](#one-finger-many-harmonies-chord), [Chords over a pulse](#chords-over-a-pulse) and [A chord you press into](#a-chord-you-press-into), are the settings of the factory presets Major Key Progression (program 61), Harmonic Minor Pulse (62) and Pressure Chord Swell (63), written out for you to set by hand; the hand-set versions here were not rendered separately.
 
 ### Rounded sequencer bass
 
@@ -1526,6 +1532,36 @@ Press RUN. The arpeggio keeps its shape but loses steps at random. Step 3 is tie
 - **Output:** WIDTH 50%; GAIN −3 dB.
 
 Hold one note for ten seconds or more. The two routes are scaled by 1 + the LFO × 0.8, so each swings between a fifth and 1.8 times the amount you set, once every five seconds, and the tone breathes from nearly clean to rough and back. Set LFO to 0 to hear the fixed tone the routes make on their own, to −80% to run the breathing the other way round, or raise RATE to 4 Hz for a growl that pulses.
+
+### One finger, many harmonies: CHORD
+
+- **Source:** the factory preset Major Key Progression (program 61), or any keys sound with the sequencer off.
+- **Sequencer:** CHORD Diatonic; KEY C; SCALE Major. The preset already sets these.
+
+Play C, A, F and G one at a time with one finger. You hear I, vi, IV and V (C, Am, F and G), each key sounding its own triad. Then set SCALE to Dorian and play the same four keys: the same fingers now give Cm, Adim, F and Gm, so one scale change recolours the whole progression. Then set CHORD to Major and play the keys again, then to Min7: each key plays a chord of that type on its own root, and the chords move in parallel, which is the sound of a chord button on an organ. CHORD works from the keyboard only, in **Layer** mode or with the sequencer off, and if two keys are down the newest one wins.
+
+The demo script in `docs/demo/chord_demo.py` renders exactly this comparison: `python docs/demo/chord_demo.py path/to/NeonSynth.vst3` writes a WAV file in that folder, with a cue list in a text file of the same name that gives the start of each pass (CHORD Off, Major, Min7, Diatonic in C major and Diatonic in C Dorian), so you can read along while you listen.
+
+### Chords over a pulse
+
+- **Source:** Oscillator; Sawtooth.
+- **Envelope:** ATTACK 2 ms, DECAY 300 ms, SUSTAIN 20%, RELEASE 200 ms.
+- **Filter:** On; Cutoff approximately 900 Hz, RES 25%, ENV +2.5 octaves, filter DECAY 200 ms, filter SUSTAIN 0%.
+- **FX:** REVERB SIZE 50%, MIX 15%.
+- **Sequencer:** Layer, 1/16, GATE 35%, KEY A, SCALE Harmonic minor, CHORD Diatonic. Steps 1 to 16: A1, A1, A2, A1, A1, A1, E2, A1, F1, F1, F2, F1, E1, E1, G#1, B1.
+
+Press RUN and play from A3 up. Diatonic chords in A harmonic minor are Am on A, Dm on D, E major on E and F on F. E is the one to listen for: the scale's raised G# makes it major, and that major chord pulls back to Am. The pulse keeps going underneath, so each chord lands against the bass. Hold a chord on E, then move to A, and hear the pull.
+
+### A chord you press into
+
+- **Source:** Oscillator; Sawtooth.
+- **Envelope:** ATTACK 50 ms, DECAY 500 ms, SUSTAIN 100%, RELEASE 1.5 s.
+- **Filter:** On; Cutoff approximately 450 Hz, RES 22%.
+- **CHORD:** Sus4. **Aftertouch:** AT → AMP 60%, AT → CUTOFF 2.5 octaves.
+- **FX:** a chorus at RATE 0.3 Hz, DEPTH 40%, MIX 30%; REVERB SIZE 70%, DAMPING 40%, MIX 30%.
+- **Output:** WIDTH 70%; GAIN −12 dB.
+
+Hold one key on a keyboard with aftertouch. Sus4 stacks the root, the fourth and the fifth, with no third, so the chord sounds open and unresolved. As you press harder it swells and the filter opens by up to two and a half octaves; ease off and it closes again. Without aftertouch the chord plays at 40% of its level (AT → AMP 60% takes that much away until you press), with the filter at its set cutoff.
 
 ## Troubleshooting
 

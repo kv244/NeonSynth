@@ -8,7 +8,7 @@
 #include <vector>
 
 /**
-    The factory bank (v1.11.0): 59 presets compiled into the plugin (PresetManager::numFactoryPresets), which are also the host's
+    The factory bank (v1.11.0): 65 presets compiled into the plugin (PresetManager::numFactoryPresets), which are also the host's
     program list (NeonSynthProcessor::getProgramName and friends).
 
     Each preset is written as data, in each parameter's own units (Hz, seconds, %, a choice's
@@ -465,6 +465,60 @@ namespace FactoryPresets
                 { "lfoShape", 0.0f }, { "lfoRate", 0.2f }, { "lfoFeedback", 80.0f },
                 { "attack", 0.4f }, { "decay", 0.5f }, { "sustain", 0.8f }, { "release", 1.2f },
                 { "cutoff", 3500.0f }, { "width", 0.5f }, { "gain", -3.0f } } },
+
+            // ── v1.17.0 factory library: CHORD at work. Names may change after Julian's listening pass.
+            { "One-Finger Strings", "Pad", "CHORD Maj7: one key plays a whole major-seventh string pad that slowly opens and closes (LFO on the cutoff); hold single keys from C3 to C4",
+              { { "waveform", 3.0f }, { "chord", 9.0f },
+                { "attack", 0.9f }, { "decay", 1.0f }, { "sustain", 0.9f }, { "release", 2.0f },
+                { "filterEnabled", 1.0f }, { "cutoff", 1600.0f }, { "filterRes", 12.0f },
+                { "lfoShape", 1.0f }, { "lfoRate", 0.15f }, { "lfoCutoff", 0.8f },
+                { "chorusRate", 0.4f }, { "chorusDepth", 55.0f }, { "chorusMix", 45.0f },
+                { "reverbSize", 75.0f }, { "reverbDamping", 40.0f }, { "reverbMix", 35.0f },
+                { "width", 0.8f }, { "gain", -16.0f } } },
+
+            { "Rave Minor Stab", "Keys", "CHORD Minor on a sawtooth with a snapping filter envelope and a room: the early-1990s rave stab from one finger; play short notes from C3 to C4",
+              { { "waveform", 3.0f }, { "chord", 3.0f },
+                { "attack", 0.001f }, { "decay", 0.35f }, { "sustain", 0.0f }, { "release", 0.25f },
+                { "filterEnabled", 1.0f }, { "cutoff", 900.0f }, { "filterRes", 30.0f }, { "filterEnvAmt", 3.0f },
+                { "filterAttack", 0.001f }, { "filterDecay", 0.25f }, { "filterSustain", 0.0f },
+                { "reverbSize", 55.0f }, { "reverbDamping", 50.0f }, { "reverbMix", 25.0f },
+                { "width", 0.6f }, { "gain", -13.0f } } },
+
+            { "Major Key Progression", "Keys", "CHORD Diatonic in C major on FM keys: C, F, G and A play I, IV, V and vi, so one finger at a time plays a pop progression; every white key gives its own triad",
+              { { "waveform", 0.0f }, { "fmIndex", 1.2f }, { "chord", 1.0f }, { "seqKey", 0.0f }, { "seqScale", 1.0f },
+                { "attack", 0.002f }, { "decay", 1.6f }, { "sustain", 0.2f }, { "release", 0.6f },
+                { "cutoff", 2200.0f }, { "filterEnvAmt", 1.5f }, { "filterAttack", 0.001f }, { "filterDecay", 0.6f },
+                { "filterSustain", 0.2f }, { "filterRelease", 0.5f }, { "filterVel", 1.0f },
+                { "chorusRate", 0.6f }, { "chorusDepth", 30.0f }, { "chorusMix", 25.0f },
+                { "width", 0.5f }, { "gain", -12.0f } } },
+
+            { "Harmonic Minor Pulse", "Sequence", "Layer mode: a 1/16 bass pulse in A harmonic minor while your keys add Diatonic chords over it; E gives E major (the scale's raised G#), the chord that pulls back to Am. Play A, D, E and F from A3 up",
+              { { "waveform", 3.0f }, { "chord", 1.0f }, { "seqKey", 9.0f }, { "seqScale", 8.0f },
+                { "attack", 0.002f }, { "decay", 0.3f }, { "sustain", 0.2f }, { "release", 0.2f },
+                { "filterEnabled", 1.0f }, { "cutoff", 900.0f }, { "filterRes", 25.0f }, { "filterEnvAmt", 2.5f },
+                { "filterAttack", 0.001f }, { "filterDecay", 0.2f }, { "filterSustain", 0.0f },
+                { "reverbSize", 50.0f }, { "reverbMix", 15.0f },
+                { "seqOn", 1.0f }, { "seqRate", 1.0f }, { "seqGate", 0.35f },
+                { "width", 0.5f }, { "gain", -12.0f } },
+              "A1:120 A1:60 A2:90 A1:60 A1:120 A1:60 E2:90 A1:60 "
+              "F1:120 F1:60 F2:90 F1:60 E1:120 E1:60 G#1:100 B1:80" },
+
+            { "Pressure Chord Swell", "Pad", "CHORD Sus4 with aftertouch: one key plays an open, unresolved chord that swells and brightens as you press (AT AMP 60%, AT CUTOFF 2.5 octaves); for a keyboard with aftertouch",
+              { { "waveform", 3.0f }, { "chord", 7.0f },
+                { "attack", 0.05f }, { "decay", 0.5f }, { "sustain", 1.0f }, { "release", 1.5f },
+                { "filterEnabled", 1.0f }, { "cutoff", 450.0f }, { "filterRes", 22.0f },
+                { "atAmp", 60.0f }, { "atCutoff", 2.5f },
+                { "chorusRate", 0.3f }, { "chorusDepth", 40.0f }, { "chorusMix", 30.0f },
+                { "reverbSize", 70.0f }, { "reverbDamping", 40.0f }, { "reverbMix", 30.0f },
+                { "width", 0.7f }, { "gain", -12.0f } } },
+
+            { "Grain Chord Cloud", "Pad", "CHORD Add9 on the grain cloud: each of the chord's four notes is its own slowly scanning cloud, and PAN SPREAD scatters them across the stereo field; hold one key",
+              { { "source", 2.0f }, { "chord", 13.0f },
+                { "grPos", 0.5f }, { "grScan", 0.08f }, { "grSize", 120.0f }, { "grDensity", 30.0f },
+                { "grSpray", 0.1f }, { "grJitter", 5.0f }, { "grSizeSpread", 40.0f }, { "grPanSpread", 90.0f },
+                { "attack", 1.5f }, { "decay", 0.5f }, { "sustain", 0.9f }, { "release", 3.0f },
+                { "cutoff", 4500.0f }, { "reverbSize", 75.0f }, { "reverbDamping", 40.0f }, { "reverbMix", 35.0f },
+                { "width", 0.9f }, { "gain", -3.0f } } },
         };
         return presets;
     }
