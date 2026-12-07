@@ -5,7 +5,7 @@
 /*
     Screenshot comparison (v1.14.0): the editor rendered to an image and compared with the
     reference PNGs in tests/screenshots, one per page (play.png, feedback.png, and fx.png since v1.15.0;
-    touch.png, MODULATION's TOUCH tab, since v1.16.2).
+    touch.png, MODULATION's TOUCH tab, since v1.16.2; grain.png, the GRAIN page with Source Granular, since v1.16.5).
 
     The editor is never put on the desktop: it is rendered with createComponentSnapshot at
     100% (1280 x 860), in a fixed state: a new processor's defaults, the chosen page, the
@@ -42,11 +42,14 @@ namespace
     // ... and a page fails when more than this share of its pixels differ (0.05%: about 550 pixels).
     constexpr double maxDifferingShare = 0.0005;
 
-    struct Page { const char* name; int index; int envelopeTab = 0; int modTab = 0; };
+    struct Page { const char* name; int index; int envelopeTab = 0; int modTab = 0; bool granular = false; };
     // The page shown, as kept in the session ("page", see NeonSynthEditor). v1.15.0: FX, and PLAY
     // with the ENVELOPE panel's PITCH tab (at AMOUNT +24, DECAY 80 ms, so the curve shows).
-    // v1.16.2: PLAY with MODULATION's TOUCH tab.
-    constexpr Page pages[] = { { "play", 0 }, { "feedback", 1 }, { "fx", 2 }, { "pitch", 0, 2 }, { "touch", 0, 0, 1 } };
+    // v1.16.2: PLAY with MODULATION's TOUCH tab. v1.16.5: GRAIN, with Source Granular (else the
+    // page is dimmed), the default pad, POS 50%, FREEZE and SCAN SYNC on, spreads 40% / 60%; no note
+    // plays, so the cloud is empty (live grains would make the picture unrepeatable).
+    constexpr Page pages[] = { { "play", 0 }, { "feedback", 1 }, { "fx", 2 }, { "pitch", 0, 2 }, { "touch", 0, 0, 1 },
+                               { "grain", 3, 0, 0, true } };
 
     juce::File referenceDir() { return juce::File (NEONSYNTH_TESTS_DIR).getChildFile ("screenshots"); }
 
@@ -77,6 +80,12 @@ namespace
         processor.getMidiLearn().forgetAll();
         if (page.envelopeTab == 2)
             for (auto [id, value] : { std::pair { "pitchEnvAmount", 24.0f }, std::pair { "pitchEnvDecay", 80.0f } })
+                if (auto* p = processor.getAPVTS().getParameter (id))
+                    p->setValueNotifyingHost (p->convertTo0to1 (value));
+
+        if (page.granular)
+            for (auto [id, value] : { std::pair { "source", 2.0f }, std::pair { "grPos", 0.5f }, std::pair { "grFreeze", 1.0f },
+                                      std::pair { "grScanSync", 1.0f }, std::pair { "grSizeSpread", 40.0f }, std::pair { "grPanSpread", 60.0f } })
                 if (auto* p = processor.getAPVTS().getParameter (id))
                     p->setValueNotifyingHost (p->convertTo0to1 (value));
 

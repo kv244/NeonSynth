@@ -48,6 +48,8 @@ NeonSynthEditor::NeonSynthEditor (NeonSynthProcessor& p)
     smpXfadeValue    = apvts.getRawParameterValue ("smpXfade");
     grPosValue       = apvts.getRawParameterValue ("grPos");
     grScanValue      = apvts.getRawParameterValue ("grScan");
+    grScanSyncValue  = apvts.getRawParameterValue ("grScanSync");
+    grFreezeValue    = apvts.getRawParameterValue ("grFreeze");
     grSizeValue      = apvts.getRawParameterValue ("grSize");
     grDensityValue   = apvts.getRawParameterValue ("grDensity");
     grSprayValue     = apvts.getRawParameterValue ("grSpray");
@@ -154,7 +156,8 @@ NeonSynthEditor::NeonSynthEditor (NeonSynthProcessor& p)
         grainKnobAttachments[i] = std::make_unique<SliderAttachment> (apvts, grainKnobs[i].second, *knob);
     }
     grPosKnob.setTooltip ("Position: where in the sample the cloud sits (or drag the magenta line on the waveform)");
-    grScanKnob.setTooltip ("Scan: how fast the cloud moves through the sample, in either direction; 0 freezes it");
+    grScanKnob.setTooltip ("Scan: how fast the cloud moves through the sample, in either direction; 0 freezes it. "
+                           "With SCAN SYNC on, its size picks a note length to cross the sample (and its sign the direction)");
     grSizeKnob.setTooltip ("Size: length of each grain");
     grDensityKnob.setTooltip ("Density: grains started per second");
     grSprayKnob.setTooltip ("Spray: how far each grain may start from the cloud's position");
@@ -490,6 +493,7 @@ NeonSynthEditor::NeonSynthEditor (NeonSynthProcessor& p)
     pages[0] = std::make_unique<PlayPage> (synthProcessor, apvts);
     pages[1] = std::make_unique<FeedbackPage> (synthProcessor, apvts);
     pages[2] = std::make_unique<FxPage> (synthProcessor, apvts);
+    pages[3] = std::make_unique<GrainPage> (synthProcessor, apvts);
     for (auto& page : pages)
     {
         content.addChildComponent (*page);
@@ -582,7 +586,7 @@ bool NeonSynthEditor::keyPressed (const juce::KeyPress& key)
     if (key == juce::KeyPress::escapeKey && (helpOverlay.dismiss() || midiLearnOverlay.cancelArm()))
         return true;
     if (patternRow.handleUndoKey (key)) return true;   // Ctrl+Z, pattern undo
-    // Ctrl+1, Ctrl+2 show PLAY, FEEDBACK; Ctrl+3 FX (Ctrl+4 is kept for v1.16's GRAIN).
+    // Ctrl+1 .. Ctrl+4 show PLAY, FEEDBACK, FX, GRAIN.
     if (key.getModifiers() == juce::ModifierKeys::commandModifier)
         for (int page = 0; page < numPages; ++page)
             if (key.getKeyCode() == '1' + page)
@@ -709,14 +713,14 @@ void NeonSynthEditor::layout()
 {
     // Header
     // The page tabs after SCANLINES; the preset box narrower (130 of 166) and everything moved left:
-    // [<] box [>] [SAVE] [HOLD] [SCANLINES] [PLAY] [FEEDBACK] "16 V" and the lights, then [?].
-    presetBar.setBounds (228, 26, 272, 32);
-    // Narrower, so the FX tab fits in the same span (the mock-up Julian approved on 30 Nov 2026).
-    holdButton.setBounds (504, 26, 52, 32);
-    scanlinesButton.setBounds (560, 26, 84, 32);
-    pageBar.setBounds (648, 26, pageBar.getTotalWidth(), 32);   // PLAY 50, FEEDBACK 78, FX 42: 648 to 826
-    voiceCountReadout.setBounds (828, 33, 30, 18);   // "16 V" or "MONO"
-    voiceLeds.setBounds (860, 31, 368, 22);          // 23 px a light, room for "C#4"
+    // [<] box [>] [SAVE] [HOLD] [SCANLINES] [PLAY] [FEEDBACK] [FX] [GRAIN] "16 V" and the lights, then [?].
+    // v1.16.5: the GRAIN tab's 62 units come from the preset bar (30: SAVE 50, the name 120) and the lights (32).
+    presetBar.setBounds (228, 26, 242, 32);
+    holdButton.setBounds (474, 26, 52, 32);
+    scanlinesButton.setBounds (530, 26, 84, 32);
+    pageBar.setBounds (618, 26, pageBar.getTotalWidth(), 32);   // PLAY 50, FEEDBACK 78, FX 42, GRAIN 58: 618 to 858
+    voiceCountReadout.setBounds (860, 33, 30, 18);   // "16 V" or "MONO"
+    voiceLeds.setBounds (892, 31, 336, 22);          // 21 px a light, room for "C#4"
     helpButton.setBounds (1230, 26, 34, 32);
 
     // SOURCE panel (16, 82, 400 x 548)
@@ -1060,7 +1064,8 @@ void NeonSynthEditor::updateReadouts()
 
     const float scan = grScanValue->load();
     set (grPosReadout,     percent (grPosValue->load()));
-    set (grScanReadout,    scan == 0.0f ? juce::String ("frozen") : (scan > 0.0f ? "+" : "") + juce::String (scan, 2) + "x");
+    set (grScanReadout,    GrainPage::scanText (scan, grScanSyncValue->load() > 0.5f));   // SCAN SYNC: a note length
+    grScanReadout.setAlpha (grFreezeValue->load() > 0.5f ? 0.55f : 1.0f);              // FREEZE: set, but held
     set (grSizeReadout,    juce::String (juce::roundToInt (grSizeValue->load())) + " ms");
     set (grDensityReadout, juce::String (juce::roundToInt (grDensityValue->load())) + "/s");
     set (grSprayReadout,   percent (grSprayValue->load()));

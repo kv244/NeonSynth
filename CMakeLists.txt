@@ -282,6 +282,8 @@ set(neonsynth_cpp_sources
     src/gui/LoopView.cpp
     src/gui/FxPage.cpp
     src/gui/FxViews.cpp
+    src/gui/GrainPage.cpp
+    src/gui/GrainView.cpp
     src/gui/PitchEnvView.cpp
     src/gui/TouchControls.cpp
     src/gui/ChordReadout.cpp
@@ -301,6 +303,8 @@ target_sources(NeonSynth
         src/dsp/Chop.h
         src/dsp/SampleReader.h
         src/dsp/GrainCloud.h
+        src/dsp/GrainMovement.h
+        src/dsp/StereoCloud.h
         src/dsp/CytomicSvf.h
         src/dsp/VoiceEnvelope.h
         src/dsp/Lfo.h
@@ -375,6 +379,10 @@ target_sources(NeonSynth
         src/gui/FxPage.cpp
         src/gui/FxViews.h
         src/gui/FxViews.cpp
+        src/gui/GrainPage.h
+        src/gui/GrainPage.cpp
+        src/gui/GrainView.h
+        src/gui/GrainView.cpp
         src/gui/PitchEnvView.h
         src/gui/PitchEnvView.cpp
         src/gui/TouchControls.h
@@ -567,10 +575,12 @@ if(NEONSYNTH_BUILD_TESTS)
     #   AftertouchTests       v1.16.2: AT -> CUTOFF, AMP, VIBRATO through the processor: 0 = v1.16.1, the swell, poly AT per key
     #   ChordTests            v1.16.2: CHORD's types and Diatonic (plugin/Chord.h), and the router's chord path
     #   MidiLearnTests        v1.16.2: learning, absolute and relative controllers, the state, the MiniLab 3 map
+    #   GrainMovementTests    v1.16.5: SIZE / PAN SPREAD, FREEZE, the stereo cloud and its telemetry through the processor
+    #   GrainPageTests        v1.16.5: the GRAIN page's controls, readouts and head (an X display on Linux)
     set(NEONSYNTH_ENGINE_TESTS RealtimeSafetyTests ParameterLayoutTests SessionStateTests StateFuzzTests EditorTests PitchTests MidiModulationTests
         PlayingTests PresetTests VoiceStealingTests SweepTests RouterTests FourierTests FourierDspTests RingFmTests VolterraTests
         ScreenshotTests PageTests EditorViewTests EditorLookTests HarmonicsViewTests FeedbackTests ChorusTests EchoTests PitchEnvelopeTests ReverbTests
-        VelocityTests StepKeysTests AftertouchTests ChordTests MidiLearnTests GrainMovementTests)
+        VelocityTests StepKeysTests AftertouchTests ChordTests MidiLearnTests GrainMovementTests GrainPageTests)
     if(NEONSYNTH_TSAN)
         # RealtimeSafetyTests replaces operator new to catch allocations, and so does TSan's
         # runtime: the two cannot be linked together. The other jobs run it.
