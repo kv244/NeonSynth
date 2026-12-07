@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Measure an audio file and print a short plain-text report (to paste into a bug report or chat).
 
-    python docs/demo/analyze.py file.wav
-    python docs/demo/analyze.py file.wav --start 12 --end 14     # analyse only seconds 12 to 14 (one note, one section)
+    python docs/utilities/analyze.py file.wav
+    python docs/utilities/analyze.py file.wav --start 12 --end 14     # analyse only seconds 12 to 14 (one note, one section)
 
 The report covers, in this order:
   1. level: sample peak, 4x-oversampled peak, RMS, crest factor, clipped samples, DC offset

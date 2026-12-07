@@ -1,6 +1,6 @@
 """List every parameter that the installed NeonSynth VST3 exposes to a host.
 
-    python docs/demo/testvst3.py [path/to/NeonSynth.vst3]
+    python docs/utilities/testvst3.py [path/to/NeonSynth.vst3]
 
 A quick check that the plug-in loads outside a DAW and shows the parameter names, ranges and
 choice lists that scripts (pedalboard, docs/demo/kosmische_suite.py) can set. Needs pedalboard.
