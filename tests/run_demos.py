@@ -32,6 +32,7 @@ def runs(vst: str):
                                              "--out", "{out}/mrs", "--preview-seconds", "20"], "mrs"),
         ("render_phase_transitions", [str(DEMO / "render_phase_transitions.py"), "--vst", vst,
                                       "--preview", "--out", "{out}/pt"], "pt"),
+        ("chord_demo", [str(DEMO / "chord_demo.py"), vst, "{out}/chord.wav", "--preview"], "chord.wav"),
     ]
 
 

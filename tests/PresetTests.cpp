@@ -257,6 +257,9 @@ namespace
             { "Pressure Swell", { 48, 55, 60 } }, { "Minor Seventh Stabs", { 57 } }, { "Dorian Organ Chords", { 50 } },
             // v1.16.5 "Movement": chords for the clouds, a low drone for the feedback (the two sequences play alone)
             { "Frozen Choir", { 48, 55, 60 } }, { "Tempo Cloud", { 48, 55, 60 } }, { "Breathing Feedback", { 36, 43 } },
+            // v1.17.0: one key each for the CHORD presets (Harmonic Minor Pulse is a sequence, played with no notes)
+            { "One-Finger Strings", { 48 } }, { "Rave Minor Stab", { 57 } }, { "Major Key Progression", { 53 } },
+            { "Pressure Chord Swell", { 52 } }, { "Grain Chord Cloud", { 48 } },
         };
         const auto found = notes.find (name);
         return found != notes.end() ? found->second : std::vector<int> {};
