@@ -26,6 +26,16 @@ public:
     /** Lights the tab of the page shown (no callback). */
     void setShown (int page);
 
+    /**
+        Dims a tab whose page does nothing at the moment (GRAIN while the source is not Granular),
+        as the editor dims a source's controls while another source plays: the tab stays readable
+        and still works, so the page can be looked at first. While dimmed, `why` ends its hint.
+    */
+    void setDimmed (int page, bool dimmed, const juce::String& why);
+
+    /** A dimmed tab's alpha: the editor's for a control that does nothing at the moment. */
+    static constexpr float dimmedAlpha = 0.45f;
+
     /** The bar's width: the tabs and the gaps between them. */
     int getTotalWidth() const noexcept;
 
@@ -36,6 +46,7 @@ public:
 private:
     std::vector<std::unique_ptr<juce::TextButton>> buttons;
     std::vector<int> widths;
+    juce::StringArray hints;   // each tab's own hint, with its shortcut
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (PageBar)
 };

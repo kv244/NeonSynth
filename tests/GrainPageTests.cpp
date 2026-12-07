@@ -177,6 +177,24 @@ int main()
         set (fixture.processor, "source", 2.0f);
         pump (100);
         check (sizeKnob != nullptr && sizeKnob->getAlpha() == 1.0f && ! sizeKnob->getTooltip().contains ("Acts on"), "Granular: lit again");
+
+        // The GRAIN tab in the header dims with the page (still a working tab), lit only for Granular.
+        auto* grainTab = dynamic_cast<juce::Button*> (find (ed, "grainPageTab"));
+        check (grainTab != nullptr && grainTab->getAlpha() == 1.0f && ! grainTab->getTooltip().contains ("Dimmed"),
+               "Granular: the GRAIN tab lit");
+        for (const float other : { 0.0f, 1.0f, 3.0f })   // Oscillator, Sample, Random
+        {
+            set (fixture.processor, "source", other);
+            check (grainTab != nullptr && grainTab->getAlpha() < 1.0f && grainTab->isEnabled()
+                       && grainTab->getTooltip().contains ("Granular source only") && grainTab->getTooltip().contains ("Ctrl+4"),
+                   "source " + juce::String ((int) other) + ": the GRAIN tab dimmed, still enabled, its hint says why");
+        }
+        showPage (ed, 0);
+        if (grainTab != nullptr)
+            grainTab->triggerClick();
+        pump();
+        check (grainTab != nullptr && grainTab->getToggleState() && findType<GrainPage> (ed)->isVisible(),
+               "a click on the dimmed GRAIN tab still shows the page");
         set (fixture.processor, "source", 0.0f);
         showPage (ed, 0);
     }
