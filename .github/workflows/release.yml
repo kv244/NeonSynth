@@ -16,9 +16,8 @@ name: Release
 # the NeonSynth folder, and after the release is created attach-documents attaches the same file
 # and the two companion books (docs/theory: The DSP Behind NeonSynth and the Mathematical
 # Compendium). The books are attached as committed, and only their latest edition: the release
-# stops before publishing unless docs/theory holds exactly one PDF of each, of the edition for the
-# tag's minor version (an edition holds for that minor's patch releases: v1.13.1 attaches the
-# v1.13.0 books).
+# stops before publishing unless docs/theory holds exactly one PDF of each, named for the tag's own
+# version (v1.16.1 attaches the v1.16.1 books).
 
 on:
   push:
@@ -105,8 +104,8 @@ jobs:
               echo "::error::docs/theory must hold exactly one $book PDF (the latest edition); found ${#files[@]}: ${files[*]}"
               exit 1
             fi
-            if [[ "${files[0]}" != docs/theory/$book-v$MINOR.0.pdf ]]; then
-              echo "::error::${files[0]} is not the v$MINOR.0 edition this release needs; rebuild the books (docs/theory/build_book.py, build_compendium.sh)"
+            if [[ "${files[0]}" != docs/theory/$book-v$TAG_VERSION.pdf ]]; then
+              echo "::error::${files[0]} is not the v$TAG_VERSION edition this release needs; rebuild the books (docs/theory/build_book.py, build_compendium.sh)"
               exit 1
             fi
           done
