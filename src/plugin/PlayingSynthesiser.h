@@ -167,6 +167,26 @@ public:
         juce::Synthesiser::handleChannelPressure (midiChannel, value);
     }
 
+    /** Polyphonic pressure goes by pitch. v1.17.0, with CHORD on only (setChordPressure()): when a
+        voice whose key (or the pedal) still holds it plays that pitch, a released voice on the same
+        pitch (the last chord's note in its release) is left alone, so it does not swell with the
+        new chord. CHORD Off, or no held voice on the pitch: every voice on it hears the pressure,
+        as juce::Synthesiser does (sessions without CHORD render as before). */
+    void handleAftertouch (int midiChannel, int midiNoteNumber, int aftertouchValue) override
+    {
+        const juce::ScopedLock sl (lock);
+        const auto matches = [&] (juce::SynthesiserVoice* v)
+        {
+            return v->getCurrentlyPlayingNote() == midiNoteNumber && (midiChannel <= 0 || v->isPlayingChannel (midiChannel));
+        };
+        bool held = false;
+        for (auto* voice : voices)
+            held = held || (chordPressure && matches (voice) && ! voice->isPlayingButReleased());
+        for (auto* voice : voices)
+            if (matches (voice) && ! (held && voice->isPlayingButReleased()))
+                voice->aftertouchChanged (aftertouchValue);
+    }
+
     void handleController (int midiChannel, int controllerNumber, int controllerValue) override
     {
         if (controllerNumber == 121)   // reset all controllers: the pressure too
@@ -197,6 +217,9 @@ public:
 
     /** CHORD (v1.16.2, audio thread, from the router before this block's MIDI is played): the
         next keyboard note-on for `note` glides from `from` instead of from the last key. */
+    /** CHORD is on for this block (MidiRouter sets it): see handleAftertouch(). Audio thread. */
+    void setChordPressure (bool on) noexcept { chordPressure = on; }
+
     void setGlideFromForNote (int note, int from) noexcept
     {
         const juce::ScopedLock sl (lock);
@@ -225,6 +248,7 @@ protected:
     virtual int getVoiceLimit() const noexcept   { return getNumVoices(); }
 
 private:
+    bool chordPressure = false;   // CHORD on: see handleAftertouch()
     /** The most recently started voice holding a note on this channel with its key down
         (any note if `note` is -1), among the first getVoiceLimit() voices. */
     juce::SynthesiserVoice* findHeldVoice (int midiChannel, int note) const noexcept

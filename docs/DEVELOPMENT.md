@@ -689,7 +689,7 @@ The plugin's sources are grouped by job under `src/` (v1.11.0); includes name th
 | `log_to_midi.py` | Converts a captured `midi.log` into a Standard MIDI File |
 | `docs/NeonSynth-User-Manual.md` | The user manual |
 | `docs/DEVELOPMENT.md` | This file |
-| `docs/demo/` | The demo piece and the script that renders it from the VST3; three longer compositions and their renderers; `kosmische_suite.py` (writes a 5-track MIDI piece and renders it); `everything_at_once.py` (a two-pass, 15-part v1.16.2 render, one instance per part; `--dry-run` prints the score without a plug-in) |
+| `docs/demo/` | The demo piece and the script that renders it from the VST3; three longer compositions and their renderers; `kosmische_suite.py` (writes a 5-track MIDI piece and renders it); `everything_at_once.py` (a two-pass, 15-part v1.16.2 render, one instance per part; `--dry-run` prints the score without a plug-in); `chord_demo.py` (the same four keys through five CHORD settings, with a cue list; v1.17.0) |
 | `docs/utilities/` | `analyze.py` (level, stereo and spectrum report for a WAV) and `testvst3.py` (lists the VST3's parameters) |
 | `docs/build_manual.py` | Checks the manual against the release (version, cover, links) and prints it to PDF |
 | `docs/figures/` | Scripts that draw the manual's figures and cover, with a README on remaking them |

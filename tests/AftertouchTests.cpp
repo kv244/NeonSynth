@@ -11,7 +11,8 @@
         own level (never above); at 50% and no pressure it is half.
       - A note that starts under channel pressure already sent hears it (the synth remembers).
       - Polyphonic aftertouch reaches only its own key: with AMP 100% and pressure on one of two
-        keys, the output is that key's alone, bit for bit.
+        keys, the output is that key's alone, bit for bit. With CHORD on (v1.17.0), pressure on
+        the played key reaches every note of its chord, as loud as channel pressure makes it.
       - AT -> CUTOFF opens a low-passed saw; AT -> VIBRATO moves the pitch; both stay finite.
       - The PRESSURE bar's value follows the last message.
 
@@ -134,6 +135,110 @@ int main()
         both.addEvent (juce::MidiMessage::aftertouchChange (1, 60, 127), 1);
         check (render (amp (100.0f), both) == render (amp (100.0f), note (60, -1, 127)),
                "polyphonic aftertouch reaches only its own key (bit for bit)");
+    }
+    {
+        // v1.17.0: with CHORD on, pressure on the key presses its whole chord (Sus4: C, F, G),
+        // as channel pressure does, not the root alone.
+        const Configure chordAmp = [] (NeonSynthProcessor& p) { setParameter (p, "chord", 7.0f); setParameter (p, "atAmp", 100.0f); };
+        const float viaChannel = tailPeak (render (chordAmp, note (60, 127)));
+        const float viaPoly    = tailPeak (render (chordAmp, note (60, -1, 127)));
+        check (viaChannel > 0.0f && std::abs (viaPoly - viaChannel) < 1.0e-4f * viaChannel,
+               "CHORD: polyphonic pressure on the played key reaches every note of its chord");
+    }
+    {
+        // Under the sustain pedal, pressure 0 after the key is up still reaches the whole chord
+        // (AT -> AMP 100%: no pressure is silence), so no chord note stays swollen.
+        const Configure chordAmp = [] (NeonSynthProcessor& p) { setParameter (p, "chord", 7.0f); setParameter (p, "atAmp", 100.0f); };
+        juce::MidiBuffer m;
+        m.addEvent (juce::MidiMessage::controllerEvent (1, 64, 127), 0);
+        m.addEvent (juce::MidiMessage::noteOn (1, 60, (juce::uint8) 100), 0);
+        m.addEvent (juce::MidiMessage::aftertouchChange (1, 60, 127), 1);
+        m.addEvent (juce::MidiMessage::noteOff (1, 60), 20);
+        m.addEvent (juce::MidiMessage::aftertouchChange (1, 60, 0), 30);
+        check (tailPeak (render (chordAmp, m)) < 1.0e-6f, "CHORD: pressure released after the key is up (pedal down) reaches every chord note");
+    }
+    {
+        // An older key held while CHORD is on has no voice of its own: its pressure does not reach
+        // the new chord's note of the same pitch (F under the C Sus4 chord C F G).
+        const Configure chordAmp = [] (NeonSynthProcessor& p) { setParameter (p, "chord", 7.0f); setParameter (p, "atAmp", 100.0f); };
+        juce::MidiBuffer clean, older;
+        for (auto* m : { &clean, &older })
+        {
+            m->addEvent (juce::MidiMessage::noteOn (1, 65, (juce::uint8) 100), 0);
+            m->addEvent (juce::MidiMessage::noteOn (1, 60, (juce::uint8) 100), 2);
+            m->addEvent (juce::MidiMessage::aftertouchChange (1, 60, 127), 3);
+        }
+        older.addEvent (juce::MidiMessage::aftertouchChange (1, 65, 0), 4);
+        check (render (chordAmp, older) == render (chordAmp, clean), "CHORD: an older key's pressure leaves the new chord alone (bit for bit)");
+    }
+    {
+        // Pedal down, C4 Sus4 pressed hard, then C5 Sus4: easing C4's pressure to 0 is not a pitch of
+        // the new chord, so it still reaches the pedalled C4 (the sound changes).
+        const Configure chordAmp = [] (NeonSynthProcessor& p) { setParameter (p, "chord", 7.0f); setParameter (p, "atAmp", 100.0f); };
+        juce::MidiBuffer held, eased;
+        for (auto* m : { &held, &eased })
+        {
+            m->addEvent (juce::MidiMessage::controllerEvent (1, 64, 127), 0);
+            m->addEvent (juce::MidiMessage::noteOn (1, 60, (juce::uint8) 100), 0);
+            m->addEvent (juce::MidiMessage::aftertouchChange (1, 60, 127), 1);
+            m->addEvent (juce::MidiMessage::noteOn (1, 72, (juce::uint8) 100), 2);
+            m->addEvent (juce::MidiMessage::aftertouchChange (1, 72, 127), 3);
+        }
+        eased.addEvent (juce::MidiMessage::aftertouchChange (1, 60, 0), 4);
+        check (render (chordAmp, eased) != render (chordAmp, held), "CHORD: an older key off the new chord's pitches still eases its own pedalled note");
+    }
+    {
+        // Pedal down: C4 Sus4 (C4 F4 G4) pressed, then G3 Sus4 (G3 C4 D4) pressed, then C4's key eased
+        // to 0. Its F4 and G4 fall silent, while the C4 that G3's chord now plays keeps G3's pressure:
+        // the tail is G3's chord alone.
+        const Configure chordAmp = [] (NeonSynthProcessor& p) { setParameter (p, "chord", 7.0f); setParameter (p, "atAmp", 100.0f); };
+        juce::MidiBuffer three, alone;
+        three.addEvent (juce::MidiMessage::controllerEvent (1, 64, 127), 0);
+        three.addEvent (juce::MidiMessage::noteOn (1, 60, (juce::uint8) 100), 0);
+        three.addEvent (juce::MidiMessage::aftertouchChange (1, 60, 127), 1);
+        for (auto* m : { &three, &alone })
+        {
+            m->addEvent (juce::MidiMessage::controllerEvent (1, 64, 127), 2);
+            m->addEvent (juce::MidiMessage::noteOn (1, 55, (juce::uint8) 100), 2);
+            m->addEvent (juce::MidiMessage::aftertouchChange (1, 55, 127), 3);
+        }
+        three.addEvent (juce::MidiMessage::aftertouchChange (1, 60, 0), 4);
+        const float t = tailPeak (render (chordAmp, three)), a = tailPeak (render (chordAmp, alone));
+        check (a > 0.0f && std::abs (t - a) < 0.02f * a, "CHORD: an older chord's key eases its own notes, not a newer chord's note of the same pitch");
+    }
+    {
+        // C3 Sus4 (C3 F3 G3) released, then D3 Sus4 (D3 G3 A3) pressed hard at once: G3 is in both, and
+        // the pressure on D3 swells only the new chord, not C3's G3 in its release. A long release
+        // keeps that old G3 sounding; with AT -> AMP 100% it stays silent only if no pressure reaches it.
+        const Configure chordAmp = [] (NeonSynthProcessor& p)
+        {
+            setParameter (p, "chord", 7.0f); setParameter (p, "atAmp", 100.0f); setParameter (p, "release", 5.0f);
+        };
+        juce::MidiBuffer shared, alone;
+        shared.addEvent (juce::MidiMessage::noteOn (1, 48, (juce::uint8) 100), 0);
+        shared.addEvent (juce::MidiMessage::noteOff (1, 48), 10);
+        for (auto* m : { &shared, &alone })
+        {
+            m->addEvent (juce::MidiMessage::noteOn (1, 50, (juce::uint8) 100), 20);
+            m->addEvent (juce::MidiMessage::aftertouchChange (1, 50, 127), 21);
+        }
+        const float s2 = tailPeak (render (chordAmp, shared)), a = tailPeak (render (chordAmp, alone));
+        check (a > 0.0f && std::abs (s2 - a) < 0.01f * a, "CHORD: pressure on a new chord leaves the last chord's releasing note of the same pitch alone");
+    }
+    {
+        // CHORD Off: a key released and pressed again with pressure swells both voices, the new one
+        // and the old one in its release, as juce::Synthesiser always did (sessions unchanged).
+        const Configure longRelease = [] (NeonSynthProcessor& p) { setParameter (p, "atAmp", 100.0f); setParameter (p, "release", 5.0f); };
+        juce::MidiBuffer twice, once;
+        twice.addEvent (juce::MidiMessage::noteOn (1, 60, (juce::uint8) 100), 0);
+        twice.addEvent (juce::MidiMessage::noteOff (1, 60), 10);
+        for (auto* m : { &twice, &once })
+        {
+            m->addEvent (juce::MidiMessage::noteOn (1, 60, (juce::uint8) 100), 20);
+            m->addEvent (juce::MidiMessage::aftertouchChange (1, 60, 127), 21);
+        }
+        check (tailPeak (render (longRelease, twice)) > 1.05f * tailPeak (render (longRelease, once)),
+               "CHORD Off: pressure on a repeated key still reaches its releasing voice too");
     }
     {
         const Configure dark = [] (NeonSynthProcessor& p)

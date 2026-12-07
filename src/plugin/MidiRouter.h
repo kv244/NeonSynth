@@ -136,6 +136,11 @@ private:
     int chordRoot = -1;                 // the key whose chord sounds, -1 = none
     Chord::Notes chordSounding;         // the notes sent to the synth for it
     Chord::Notes lastChord;             // the chord before, for GLIDE (each note slides from its counterpart)
+    // v1.17.0: which key's polyphonic pressure each pitch follows, -1 = none recorded. A chord's
+    // notes follow its root (also after the key is up: the pedal or the release still sounds
+    // them) until a newer chord or note takes the pitch; a plain note follows its own key.
+    std::array<int, (size_t) StepSequencer::numMidiNotes> pressureOwner {};
+    void releasePressureOwnership (int key) noexcept;
     std::atomic<juce::uint64> chordShown { 0 };   // packed ChordShown (see the .cpp)
     void chordKeyDown (int root, juce::uint8 velocity, int position, const Controls& controls) noexcept;
     void chordKeyUp (int key, int position) noexcept;
