@@ -167,7 +167,7 @@ void HelpOverlay::buildColumns()
         "SWING delays every second step. GATE sets how long each note lasts." } }, neon::amber);
 
     addSection (0, { "EDITING STEPS", {
-        "Click: switch a step on or off (its note is kept).",
+        "Click: switch a step on or off (its note is kept). Alt-drag: the chance it plays.",
         "Drag up / down: change the note (one semitone per 6 px, or one scale note with SCALE on). The wheel nudges it.",
         "Drag the velocity bar at the bottom (or shift-drag anywhere): velocity, the step's accent. Shift + wheel nudges it.",
         "TIE holds the note into the next step. SLD slides into the next step's note at GLIDE time." } }, neon::amber);
@@ -201,16 +201,17 @@ void HelpOverlay::buildColumns()
     // Right column: the synth and getting sound out.
     addSection (1, { "SOUND", {
         "SOURCE: the oscillator (its Waveform), Random (16 drifting steps), the sample, or Granular.",
-        "ENVELOPE: attack, decay, sustain and release of every note. AMP: loudness, FILTER: the cutoff, PITCH: a drop of AMOUNT over DECAY. Drag the points or turn the knobs; double-click a point to reset it.",
+        "ENVELOPE: attack, decay, sustain and release of every note. AMP: loudness, FILTER: cutoff, PITCH: a drop of AMOUNT over DECAY. Drag the points; double-click one to reset.",
         "FILTER: CUTOFF and the mode (low-pass, high-pass, band-pass, notch); ON switches it in. RES boosts the cutoff; near 100% it rings on its own. DRIVE soft-clips before the filter. ENV: octaves the filter envelope moves the cutoff; VEL: how far harder notes open it.",
         "GAIN: the output fader beside the meter (double-click: 0 dB). WIDTH spreads notes left and right by pitch; 0% is mono.",
         "CHARACTER colours the whole synth, each frequency differently (six kinds, from Analog Warmth to Bitecrusher); MIX sets how much. MIX 0% switches it off.",
         "VOICES: each lit voice shows its note; click a light to set how many can play (1 = mono). SCOPE / SPECTRUM switch the display.",
         "SCANLINES (in the header): the CRT lines on or off." } }, neon::cyan);
 
-    addSection (1, { "PAGES (v1.14, v1.15)", {
-        "PLAY (Ctrl+1): envelope, filter, LFO. FEEDBACK (Ctrl+2): PITCH, FOLD, DELAY and its TUNE.",
-        "FX (Ctrl+3), on all the voices: CHORUS RATE and DEPTH; ECHO TIME, or with SYNC a note length; FEEDBACK, TONE, PING-PONG. Each MIX 0 = off." } }, neon::violet);
+    addSection (1, { "PAGES (v1.14 to v1.16)", {
+        "PLAY (Ctrl+1): envelope, filter, LFO. FEEDBACK (Ctrl+2): PITCH, FOLD, DELAY, TUNE, LFO FEEDBACK.",
+        "FX (Ctrl+3): CHORUS RATE, DEPTH; ECHO TIME (or SYNC), FEEDBACK, TONE, PING-PONG; each MIX 0 = off.",
+        "GRAIN (Ctrl+4): SIZE SPREAD, PAN SPREAD, FREEZE, SCAN SYNC." } }, neon::violet);
 
     addSection (1, { "SAMPLE", {
         "LOAD a WAV, AIFF or FLAC file (or drop one on the synth). PAD goes back to the built-in pad.",
@@ -226,7 +227,7 @@ void HelpOverlay::buildColumns()
         "INDEX swings the Oscillator's or Random's phase with it (FM). MIX 0 and INDEX 0 switch both off; the SPECTRUM marks the carrier." } }, neon::cyan);
 
     addSection (1, { "PLAYING NOTES", {
-        "MIDI keyboard in the Standalone: tick it under MIDI inputs in Options > Audio/MIDI Settings. No keyboard? Keys Q-I and A-K play steps 1-16 while held, RUN plays the pattern, or use VMPK with loopMIDI.",
+        "MIDI keyboard (Standalone): tick it under MIDI inputs in Options > Audio/MIDI Settings. No keyboard? Keys Q-I and A-K play steps 1-16, RUN plays the pattern, or use VMPK with loopMIDI.",
         "CHORD: one key plays a chord. Right-click a control to LEARN a MIDI knob.",
         "No sound? Check the output device there; laptop speakers barely play below 200 Hz." } }, neon::cyan);
 
