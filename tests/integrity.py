@@ -14,21 +14,24 @@
    CHANGELOG row.
 2. Parameters: every parameter in tests/parameter-layout.txt is named in the user manual and on
    the help page (HelpOverlay.cpp's text), by the label it has in the window. PARAMETER_TERMS
-   below says which words count for each; a new parameter needs a line there.
+   below says which words count for each; a new parameter needs a line there. The manual's
+   parameter reference (Technical reference, written by docs/build_parameter_reference.py)
+   has exactly one row for each, in layout order (v1.16.5 manual edition 7.2).
 3. Links: every local path the manual, README, DEVELOPMENT.md and the companion books
    (docs/theory/*.md) link to exists, and so does every repository path they quote in
    backticks (`src/dsp/Oscillator.h`). Links into this repository on GitHub are checked too
    when they point at master, main or the version being released (they will be these files).
 4. Constants: each tuning constant that more than one place depends on is defined once.
    CONSTANTS lists them; add one whenever a review finds a duplicate.
-5. Presets (v1.13.0): the manual's factory bank table lists exactly the presets of
+5. Presets (v1.13.0): the manual's factory bank table (the table under "The factory bank") lists exactly the presets of
    src/state/FactoryPresets.h, in order, with the same program numbers, names and categories,
    and PresetManager::numFactoryPresets is their count.
 6. Symbols (v1.13.0): every code name the manual, README, DEVELOPMENT.md and the companion books
    quote in backticks (`Chop::apply`, `prepareLegatoStep`, `filterEnvOctaves`) still exists in
    the code: each part of a qualified name, and every camelCase, PascalCase-with-capitals or
    snake_case word, must appear in src/, tests/, the Python tools or CMakeLists.txt. juce:: and
-   std:: names are left to their libraries. A rename that leaves the documents behind fails here.
+   std:: names are left to their libraries. The generated parameter reference is left out: its
+   pedalboard names are spelt by pedalboard, not by the code, and check 2 covers its IDs. A rename that leaves the documents behind fails here.
 7. File sizes (v1.14.0, Julian: files had grown past 100 KB again): no C++ or Python file under
    src/ or tests/ (and CMakeLists.txt) may exceed SIZE_LIMIT; past SIZE_WARNING it is reported
    as a warning (printed, does not fail) so it is split before it reaches the limit. The manual,
@@ -55,6 +58,8 @@ ROOT = Path(__file__).resolve().parent.parent
 MANUAL = ROOT / "docs" / "NeonSynth-User-Manual.md"
 HELP = ROOT / "src" / "gui" / "HelpOverlay.cpp"   # buildColumns() moved here in v1.13.0
 LAYOUT = ROOT / "tests" / "parameter-layout.txt"
+# The manual's parameter reference, between these markers (docs/build_parameter_reference.py).
+REFERENCE_BLOCK = re.compile(r"<!-- parameter-reference:start.*?-->(.*?)<!-- parameter-reference:end -->", re.S)
 REPO_URL = "https://github.com/kv244/NeonSynth/"
 
 # ---------------------------------------------------------------------------------------------
@@ -297,6 +302,21 @@ def check_parameters():
                 problem("parameters", f"{pid} is not described in {where} (looked for {' or '.join(terms)})")
     for pid in sorted(set(PARAMETER_TERMS) - set(ids)):
         problem("parameters", f"PARAMETER_TERMS has {pid}, which is not in tests/parameter-layout.txt")
+    block = REFERENCE_BLOCK.search(read(MANUAL))
+    if block is None:
+        problem("parameters", "the manual has no parameter reference (run python docs/build_parameter_reference.py)")
+        return
+    rows = re.findall(r"^\| \d+ \|[^|\n]*\|[^|\n]*\| `(\w+)` \|", block.group(1), flags=re.M)
+    for pid in ids:
+        if pid not in rows:
+            problem("parameters", f"{pid} has no row in the manual's parameter reference "
+                                  f"(run python docs/build_parameter_reference.py)")
+    for pid in sorted(set(rows) - set(ids)):
+        problem("parameters", f"the manual's parameter reference lists {pid}, which is not in tests/parameter-layout.txt")
+    if [r for r in rows if r in ids] != [i for i in ids if i in rows]:
+        problem("parameters", "the manual's parameter reference is not in layout order "
+                              "(run python docs/build_parameter_reference.py)")
+    note(f"{len(rows)} rows in the manual's parameter reference")
 
 
 # ---------------------------------------------------------------------------------------------
@@ -454,7 +474,8 @@ PRESET_MANAGER = ROOT / "src" / "state" / "PresetManager.h"
 def check_presets():
     code = strip_comments(read(FACTORY))
     presets = re.findall(r'^\s*\{\s*"([^"]+)",\s*"([A-Za-z]+)",', code, flags=re.M)
-    table = re.findall(r"^\| (\d+) \| ([^|]+?) \| ([A-Za-z]+) \|", read(MANUAL), flags=re.M)
+    bank = re.search(r"^### The factory bank\s*$(.*?)^##? ", read(MANUAL), flags=re.M | re.S)
+    table = re.findall(r"^\| (\d+) \| ([^|]+?) \| ([A-Za-z]+) \|", bank.group(1) if bank else "", flags=re.M)
     note(f"{len(presets)} presets in {FACTORY.name}, {len(table)} rows in the manual's bank table")
     count = re.search(r"numFactoryPresets\s*=\s*(\d+)", read(PRESET_MANAGER))
     if not count or int(count.group(1)) != len(presets):
@@ -504,7 +525,7 @@ def check_symbols():
     for pattern in SYMBOL_DOCS:
         for doc in sorted(ROOT.glob(pattern)):
             missing = set()
-            for quoted in re.findall(r"`([^`\n]+)`", read(doc)):
+            for quoted in re.findall(r"`([^`\n]+)`", REFERENCE_BLOCK.sub("", read(doc))):
                 for symbol in re.findall(r"(?<![\w/.~-])[A-Za-z_]\w*(?:::~?[A-Za-z_]\w*)*", quoted):
                     parts = [part.lstrip("~") for part in symbol.split("::")]
                     if parts[0] in EXTERNAL_NAMESPACES or (len(parts) == 1 and symbol in EXTERNAL_NAMES):

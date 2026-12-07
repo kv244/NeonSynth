@@ -8,29 +8,43 @@ Edition 3.0 (v1.12.0) retakes `ui-oscillator-running` and `ui-shape`, which now 
 
 The README's picture, `ui-readme` (v1.13.0, not a manual figure), is made the same way: Sine with FM INDEX 2.4, RING RATIO 1.5 (TRACK on) and MIX 30%; CHARACTER Analog Warmth at MIX 40%; CUTOFF 6 kHz, RES 0.3, LFO CUTOFF +0.8 oct at 0.5 Hz, RELEASE 0.3 s; RUN on with KEY C, SCALE Minor pentatonic and the steps C3 D#3 F3 G3 A#3 C4 D#4 F4 G4 F4 D#4 C4 A#3 G3 F3 D#3 (velocities 110 80 95 80, repeated, with 120 on step 9); view 1 (SPECTRUM) and the RING tab (`sourceTab` 1). The v1.12.0 picture (CUSTOM with a vowel-like hump, HARMONICS view) is in the repository's history.
 
+## Edition 7.2 (v1.16.5) captures
+
+Figure 1 was retaken with v1.16.5 and gains region 15, the page tabs; the header's regions (8, 9, 11, 12) moved to where v1.16.5's header puts them, and 14 now takes in the CHORD menu. Figure 21 is new. Both come from captures made by script, the way edition 3.0's were: `capture_state.py` writes the Standalone's settings file for a state and `capture.sh` grabs the plugin area. Three things were found on the way:
+
+- **The state.** pedalboard's `raw_state` for the VST3 is the host's `VST3PluginState` XML; its `IComponent` element holds, in JUCE's base-64 (`MemoryBlock::toBase64Encoding`: the byte count, a dot, then six bits a character, least significant first, from `.A-Za-z0-9+`), the plugin's `copyXmlToBinary` block followed by JUCE's private data. Only the first block, header and XML, goes into the Standalone's `filterState`; the page is set as the `page` attribute of the root `Parameters` element.
+- **Sound.** The Standalone opens an ALSA device; with PulseAudio running a null sink and `libasound2-plugins` installed, ALSA's default device reaches it, provided the Standalone is started with `PULSE_SERVER` pointing at the server's socket (the scripts give the Standalone its own `HOME`, where the client would otherwise not find it). Without a working device nothing renders and the scope, lights and playhead stay still.
+- **The sequencer.** SYNC is on in a new instance, and the Standalone has no host transport, so RUN alone does not play: the captures set SYNC off.
+
+Figures 3, 8, 14, 16 and 17 were retaken the same way, so every capture of a panel that changed since it was taken shows v1.16.5; figures 6, 11, 13, 15, 18 and 19 show panels that look as they do in v1.16.5 and keep their captures. `ui-shape`: Sawtooth, OVERTONE 100%, FOLD 100%. `ui-sequencer`: the default pattern (Rounded Bass's) with a TIE on step 3, slides on steps 8 and 12 and LENGTH 12, RUN on, the frame with the playhead on step 9.
+
+The window was sized to 1924 × 1324 with `xdotool` and the plugin area grabbed with ImageMagick's `import -crop 1920x1290+4+30`, in a burst; `ui-oscillator-running` is the frame with the playhead on step 9.
+
 ## What each figure is
 
 | Figure | File | Kind | Made by |
 |---|---|---|---|
-| 1 Main window, fourteen numbered regions | `fig01-interface` | Actual application capture | `compose_ui.py` |
+| 1 Main window, fifteen numbered regions (retaken for v1.16.5) | `fig01-interface` | Actual application capture | `compose_ui.py --only fig01` |
 | 2 The four waveforms and their spectra | `fig02-waveforms` | Plot derived from rendered audio | `render_plots.py` |
-| 3 The SOURCE panel with the SHAPE strip | `fig03-shape-strip` | Actual application capture | `compose_ui.py` |
+| 3 The SOURCE panel with the SHAPE strip (retaken for v1.16.5) | `fig03-shape-strip` | Actual application capture | `compose_ui.py --only fig03` |
 | 4 Amplitude envelope | `fig04-envelope` | Plot derived from rendered audio | `render_plots.py` |
 | 5 Low-pass filter, before and after | `fig05-filter` | Plot derived from rendered audio | `render_plots.py` |
 | 6 The SOURCE panel for Sample and Granular | `fig06-sample-granular-ui` | Actual application capture | `compose_ui.py` |
 | 7 Where Sample and Granular read | `fig07-sample-granular-schematic` | Explanatory schematic (over the pad's rendered waveform) | `render_plots.py` |
-| 8 Step grid and gestures | `fig08-sequencer` | Actual application capture | `compose_ui.py` |
+| 8 Step grid and gestures (retaken for v1.16.5) | `fig08-sequencer` | Actual application capture | `compose_ui.py --only fig08` |
 | 9 The five LFO shapes | `fig09-lfo-shapes` | Plot derived from rendered audio | `render_plots.py` |
 | 10 The signal path | `fig10-signal-path` | Explanatory schematic, drawn from the source code (not from audio) | `signal_flow.py` |
 | 11 The HARMONICS view (v1.12.0) | `fig11-harmonics` | Actual application capture (`ui-harmonics`) | `compose_ui.py` |
 | 12 A sawtooth at C#7, band-limited and NAIVE (v1.12.0) | `fig12-aliasing` | Plot derived from rendered audio | `render_plots.py` |
 | 13 A drawn cycle and what plays (v1.12.0) | `fig13-draw` | Actual application capture (`ui-draw`) | `compose_ui.py` |
-| 14 The SOURCE panel's RING tab (v1.13.0) | `fig14-ring-tab` | Actual application capture | cropped from a Standalone capture (RING tab chosen, defaults) |
+| 14 The SOURCE panel's RING tab (retaken for v1.16.5) | `fig14-ring-tab` | Actual application capture (`ui-ring`) | the v1.16.5 Standalone at 150%, defaults with the RING tab chosen (session property sourceTab = 1); the SOURCE panel cropped from the capture (610 × 830 at x 19, y 119) |
 | 15 The OUTPUT panel with CHARACTER and MIX (v1.13.0) | `fig15-character` | Actual application capture | cropped from the same capture |
-| 16 The FEEDBACK page with three routes working (v1.14.0) | `fig16-feedback-page` | Actual application capture | the v1.14 Standalone at 150% under Xvfb, page FEEDBACK, a Square folded (FOLD 80%, DRIVE 6) with → PITCH −30%, → FOLD +80%, → DELAY +40%, TUNE 1.5, CUTOFF 3.5 kHz, RES 40%, the sequencer running; cropped to the page's panel |
-| 17 The FX page with the chorus and the echo working (v1.15.0) | `fig17-fx-page` | Actual application capture | the v1.15 Standalone at 150% under Xvfb, page FX (session property page = 2), a Sawtooth with the sequencer running, CHORUS RATE 0.8 Hz, DEPTH 50%, MIX 40%, ECHO SYNC on at 1/8. (120 BPM), FEEDBACK 45%, TONE 6 kHz, PING-PONG on, MIX 30%; cropped to the page's panel as figure 16 |
+| 16 The FEEDBACK page with three routes working (retaken for v1.16.5) | `fig16-feedback-page` | Actual application capture (`ui-feedback`) | the v1.16.5 Standalone at 150%, page FEEDBACK (page = 1), a Square folded (FOLD 80%, DRIVE 6) with → PITCH −30%, → FOLD +80%, → DELAY +40%, TUNE 1.5, CUTOFF 3.5 kHz, RES 40%, RUN on with SYNC off; the page's panel cropped as figure 21 (1264 × 430 at x 631, y 521) |
+| 17 The FX page with the chorus, the echo and the reverb working (retaken for v1.16.5) | `fig17-fx-page` | Actual application capture (`ui-fx`) | the v1.16.5 Standalone at 150%, page FX (page = 2), a Sawtooth, RUN on with SYNC off, CHORUS RATE 0.8 Hz, DEPTH 50%, MIX 40%, ECHO SYNC on at 1/8. (120 BPM), FEEDBACK 45%, TONE 6 kHz, PING-PONG on, MIX 30%, REVERB SIZE 60%, DAMPING 40%, MIX 25%; cropped as figure 16 |
 | 18 The MODULATION panel's TOUCH tab (v1.16.2) | `fig18-touch-tab` | Actual application capture | the v1.16.2 Standalone at 150%, the TOUCH tab chosen, AT → CUTOFF +1.5 oct, PRES 62%; the panel cropped from the GUI capture, no callouts |
 | 19 The CHORD header line and menu (v1.16.2) | `fig19-chord` | Actual application capture | the header line under the voice lights (VOICES 3, CHORD Maj7, C3 played) above the sequencer's pattern row with the CHORD menu; two crops of the v1.16.2 Standalone at 150%, stacked |
+| 20 The signal flow at a glance (v1.16.5, manual edition 7.2) | `fig20-signal-overview` | Explanatory schematic, drawn from the source code (not from audio) | `signal_overview.py` |
+| 21 The GRAIN page (v1.16.5, manual edition 7.2) | `fig21-grain-page` | Actual application capture (`ui-grain`) | the v1.16.5 Standalone at 150%, page GRAIN (session property page = 3), Source Granular on the built-in pad, SCAN +0.50x, SIZE SPREAD 60%, PAN SPREAD 70%, RUN on with SYNC off; the page's panel cropped from the capture (1264 × 430 at x 631, y 521 of the 1920 × 1290 plugin area), no callouts |
 | Cover | `cover` | Drawn artwork in the editor's CRT look, with the version and release date | `cover.py --date "<release date>"` (redraw on every version bump; CI checks the version) |
 
 Every figure is written as an SVG (text as outlines) and a PNG at 300 dpi. All but the cover are drawn 160 mm wide, the print text width, with 9 pt labels and 10 pt panel titles in DejaVu Sans. Lines are told apart by style and label as well as by colour, so they read in grayscale. The captions in the manual carry the same kind label.
