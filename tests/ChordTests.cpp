@@ -326,6 +326,17 @@ int main()
     }
     {
         StepRig r;
+        r.controls.gate = 1.0f;   // step 1's note-off comes after step 2's note-on
+        r.step (0, 60);
+        r.step (1, 62);
+        r.run (stepSamples / 2);
+        r.controls.chordSteps = false;   // while step 1's chord sounds
+        r.run (stepSamples);
+        check (r.ons (seq) == std::vector<int> { 62 } && r.held[seq] == std::set<int> { 62 },
+               "STEPS off while a chord sounds: the chord ends, the next step plays its note alone");
+    }
+    {
+        StepRig r;
         r.controls.chord = T::diatonic;
         r.controls.key = 2;
         r.controls.scale = StepSequencer::Scale::dorian;
@@ -340,7 +351,7 @@ int main()
         r.step (0, 60);
         r.step (1, 60);
         r.run (stepSamples + stepSamples / 2);
-        check (r.held[seq] == std::set<int> { 60, 64, 67 }, "the same root twice at GATE 100%: the chord goes on");
+        check (r.held[seq] == std::set<int> { 60, 64, 67 }, "the same root twice at GATE 100%: the chord sounds again");
         r.controls.sequencerOn = false;
         r.run (64);
         check (r.silent(), "stopping the sequencer leaves nothing sounding");

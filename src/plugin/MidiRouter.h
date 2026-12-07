@@ -156,10 +156,9 @@ private:
     {
         std::array<Chord::Notes, (size_t) StepSequencer::numMidiNotes> byRoot {};   // the notes each sounding root plays
         std::array<juce::uint8, (size_t) StepSequencer::numMidiNotes> holders {};   // chords holding each pitch
-        std::array<juce::uint8, (size_t) StepSequencer::numMidiNotes> strayOffs {}; // a retriggered root's old note-off, to drop
-        int busy = 0;        // roots sounding plus stray note-offs awaited: 0 = nothing to track
+        int busy = 0;        // roots sounding: 0 = nothing to track
         int lastRoot = -1;   // the root started last, for a slide (its chord slides into the next)
-        void reset() noexcept { byRoot = {}; holders = {}; strayOffs = {}; busy = 0; lastRoot = -1; }
+        void reset() noexcept { byRoot = {}; holders = {}; busy = 0; lastRoot = -1; }
     };
     StepChords sequencerChords, stepKeyChords;
     juce::MidiBuffer sequencerMidi;     // the sequencer's own events, before CHORD STEPS; capacity reserved in prepare()

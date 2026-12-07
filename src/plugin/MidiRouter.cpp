@@ -113,12 +113,6 @@ bool MidiRouter::playStepChordEvent (StepChords& chords, int channel, bool isNot
 
     if (! isNoteOn)
     {
-        if (chords.strayOffs[(size_t) root] > 0)
-        {
-            --chords.strayOffs[(size_t) root];   // the retriggered chord goes on
-            --chords.busy;
-            return true;
-        }
         if (chords.byRoot[(size_t) root].count == 0)
             return false;   // a note started before CHORD STEPS: its own note-off
         releaseStepChord (chords, channel, root, position);
@@ -130,19 +124,11 @@ bool MidiRouter::playStepChordEvent (StepChords& chords, int channel, bool isNot
     if (! chording)
         return false;
 
-    // The same root again while its chord sounds: the old chord ends here and the new one starts.
-    // On the sequencer (a gate of 100%) the old root's note-off is still to come, and is dropped;
-    // the step keys send one note-off for a pitch, when its last key comes up (StepKeys), so
-    // there the next note-off ends the new chord.
+    // The same root again while its chord sounds (two step keys on one pitch; the sequencer lets
+    // go of a pitch before it plays it again): the old chord ends here and the new one starts.
+    // StepKeys sends one note-off for a pitch, when its last key comes up, and that ends it.
     if (chords.byRoot[(size_t) root].count > 0)
-    {
         releaseStepChord (chords, channel, root, position);
-        if (&chords == &sequencerChords && chords.strayOffs[(size_t) root] < 255)
-        {
-            ++chords.strayOffs[(size_t) root];
-            ++chords.busy;
-        }
-    }
 
     const auto notes = Chord::build (controls.chord, root, controls.key, controls.scale);
     const int played = juce::jmin (notes.count, juce::jmax (1, controls.voiceLimit));   // the top notes drop, as on the keyboard
@@ -179,9 +165,7 @@ void MidiRouter::releaseStepChord (StepChords& chords, int channel, int root, in
     {
         const int note = sounding.note[(size_t) i];
         auto& holders = chords.holders[(size_t) note];
-        if (holders == 0)
-            continue;
-        --holders;
+        holders = (juce::uint8) juce::jmax (0, holders - 1);
         if (holders == 0)
             playMidi.addEvent (juce::MidiMessage::noteOff (channel, note), position);
     }
