@@ -33,6 +33,8 @@ void MidiRouter::prepare (int maximumBlockSize)
     chordRoot = -1;
     chordSounding = {};
     lastChord = {};
+    pressureRoot = -1;
+    pressureNotes = {};
     chordShown.store (0, std::memory_order_relaxed);
 }
 
@@ -73,6 +75,8 @@ void MidiRouter::chordKeyDown (int root, juce::uint8 velocity, int position, con
     }
 
     chordRoot = root;
+    pressureRoot = root;
+    pressureNotes = chordSounding;
     publishChord (controls.chord, notes, played);
 }
 
@@ -278,15 +282,25 @@ const juce::MidiBuffer& MidiRouter::buildPlayMidi (const juce::MidiBuffer& input
             continue;
         }
 
-        // CHORD (v1.17.0 fix): polyphonic pressure on the key whose chord sounds presses every
-        // note of the chord, as channel pressure does; the synth sends poly pressure by pitch.
-        if (status == 0xa0 && chordSounding.count > 0 && (bytes[1] & 0x7f) == chordRoot)
+        // CHORD (v1.17.0 fix): polyphonic pressure on the key of the last chord presses every note
+        // of that chord, as channel pressure does (the synth sends poly pressure by pitch). Another
+        // key pressed while CHORD was on has no voice of its own, so its pressure goes nowhere
+        // (it would otherwise reach a chord note of the same pitch).
+        if (status == 0xa0 && pressureRoot >= 0)
         {
-            for (int i = 0; i < chordSounding.count; ++i)
-                playMidi.addEvent (juce::MidiMessage::aftertouchChange (keyboardChannel, chordSounding.note[(size_t) i], bytes[2] & 0x7f),
-                                   event.samplePosition);
-            continue;
+            const int key = bytes[1] & 0x7f;
+            if (key == pressureRoot)
+            {
+                for (int i = 0; i < pressureNotes.count; ++i)
+                    playMidi.addEvent (juce::MidiMessage::aftertouchChange (keyboardChannel, pressureNotes.note[(size_t) i], bytes[2] & 0x7f),
+                                       event.samplePosition);
+                continue;
+            }
+            if (chordKeysDown[(size_t) key])
+                continue;
         }
+        if (noteOn)
+            pressureRoot = -1;   // a plain note: its pressure is its own again
 
         if (! noteOn || mode == SequencerMode::layer)
         {

@@ -146,6 +146,32 @@ int main()
                "CHORD: polyphonic pressure on the played key reaches every note of its chord");
     }
     {
+        // Under the sustain pedal, pressure 0 after the key is up still reaches the whole chord
+        // (AT -> AMP 100%: no pressure is silence), so no chord note stays swollen.
+        const Configure chordAmp = [] (NeonSynthProcessor& p) { setParameter (p, "chord", 7.0f); setParameter (p, "atAmp", 100.0f); };
+        juce::MidiBuffer m;
+        m.addEvent (juce::MidiMessage::controllerEvent (1, 64, 127), 0);
+        m.addEvent (juce::MidiMessage::noteOn (1, 60, (juce::uint8) 100), 0);
+        m.addEvent (juce::MidiMessage::aftertouchChange (1, 60, 127), 1);
+        m.addEvent (juce::MidiMessage::noteOff (1, 60), 20);
+        m.addEvent (juce::MidiMessage::aftertouchChange (1, 60, 0), 30);
+        check (tailPeak (render (chordAmp, m)) < 1.0e-6f, "CHORD: pressure released after the key is up (pedal down) reaches every chord note");
+    }
+    {
+        // An older key held while CHORD is on has no voice of its own: its pressure does not reach
+        // the new chord's note of the same pitch (F under the C Sus4 chord C F G).
+        const Configure chordAmp = [] (NeonSynthProcessor& p) { setParameter (p, "chord", 7.0f); setParameter (p, "atAmp", 100.0f); };
+        juce::MidiBuffer clean, older;
+        for (auto* m : { &clean, &older })
+        {
+            m->addEvent (juce::MidiMessage::noteOn (1, 65, (juce::uint8) 100), 0);
+            m->addEvent (juce::MidiMessage::noteOn (1, 60, (juce::uint8) 100), 2);
+            m->addEvent (juce::MidiMessage::aftertouchChange (1, 60, 127), 3);
+        }
+        older.addEvent (juce::MidiMessage::aftertouchChange (1, 65, 0), 4);
+        check (render (chordAmp, older) == render (chordAmp, clean), "CHORD: an older key's pressure leaves the new chord alone (bit for bit)");
+    }
+    {
         const Configure dark = [] (NeonSynthProcessor& p)
         {
             setParameter (p, "waveform", 3.0f);   // sawtooth
