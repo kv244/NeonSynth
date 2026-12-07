@@ -1,0 +1,163 @@
+// NeonSynth - Copyright (C) 2026 Razvan Julian Petrescu
+// SPDX-License-Identifier: AGPL-3.0-only
+// Licensed under the GNU Affero General Public License v3; see LICENSE.
+
+/*
+    Aftertouch (v1.16.2): dsp/Aftertouch.h through the processor. Sine, filter off, width 0,
+    sustain 1, one held note unless said otherwise.
+
+      - Every route at 0: full channel pressure changes nothing, bit for bit.
+      - AT -> AMP 100%: without pressure the note is silent; at full pressure it is the note's
+        own level (never above); at 50% and no pressure it is half.
+      - A note that starts under channel pressure already sent hears it (the synth remembers).
+      - Polyphonic aftertouch reaches only its own key: with AMP 100% and pressure on one of two
+        keys, the output is that key's alone, bit for bit.
+      - AT -> CUTOFF opens a low-passed saw; AT -> VIBRATO moves the pitch; both stay finite.
+      - The PRESSURE bar's value follows the last message.
+
+    Build with CMake:  cmake --build build --target AftertouchTests; run it, it exits non-zero on failure.
+*/
+#include "plugin/NeonSynthProcessor.h"
+#include <cmath>
+#include <cstdio>
+#include <functional>
+#include <memory>
+#include <vector>
+
+namespace
+{
+    int failures = 0;
+
+    void check (bool condition, const char* what)
+    {
+        std::printf ("  %s  %s\n", condition ? "PASS" : "FAIL", what);
+        if (! condition)
+            ++failures;
+    }
+
+    constexpr double rate = 48000.0;
+    constexpr int blockSize = 64;
+
+    void setParameter (juce::AudioProcessor& p, const juce::String& id, float value)
+    {
+        for (auto* param : p.getParameters())
+            if (auto* ranged = dynamic_cast<juce::RangedAudioParameter*> (param); ranged != nullptr && ranged->getParameterID() == id)
+                ranged->setValueNotifyingHost (ranged->convertTo0to1 (value));
+    }
+
+    using Configure = std::function<void (NeonSynthProcessor&)>;
+
+    /** The left channel of 0.4 s; `first` is played in the first block (after the defaults below and `configure`). */
+    std::vector<float> render (const Configure& configure, const juce::MidiBuffer& first, float* pressureShown = nullptr)
+    {
+        auto p = std::make_unique<NeonSynthProcessor>();
+        setParameter (*p, "waveform", 0.0f);
+        setParameter (*p, "filterEnabled", 0.0f);
+        setParameter (*p, "width", 0.0f);
+        setParameter (*p, "sustain", 1.0f);
+        setParameter (*p, "attack", 0.001f);
+        configure (*p);
+        p->setRateAndBufferSizeDetails (rate, blockSize);
+        p->prepareToPlay (rate, blockSize);
+
+        std::vector<float> audio;
+        juce::AudioBuffer<float> buffer (2, blockSize);
+        juce::MidiBuffer midi (first);
+        for (int done = 0; done < (int) (0.4 * rate); done += blockSize)
+        {
+            p->processBlock (buffer, midi);
+            midi.clear();
+            audio.insert (audio.end(), buffer.getReadPointer (0), buffer.getReadPointer (0) + blockSize);
+        }
+        if (pressureShown != nullptr)
+            *pressureShown = p->getModulation().getPressurePosition();
+        return audio;
+    }
+
+    /** The peak over the last 0.2 s (after every glide has settled). */
+    float tailPeak (const std::vector<float>& a)
+    {
+        float peak = 0.0f;
+        for (size_t i = a.size() / 2; i < a.size(); ++i)
+            peak = std::max (peak, std::abs (a[i]));
+        return peak;
+    }
+
+    bool finite (const std::vector<float>& a)
+    {
+        for (const float x : a)
+            if (! std::isfinite (x))
+                return false;
+        return true;
+    }
+
+    juce::MidiBuffer note (int n, int pressure = -1, int polyPressure = -1)
+    {
+        juce::MidiBuffer m;
+        m.addEvent (juce::MidiMessage::noteOn (1, n, (juce::uint8) 100), 0);
+        if (pressure >= 0)
+            m.addEvent (juce::MidiMessage::channelPressureChange (1, pressure), 1);
+        if (polyPressure >= 0)
+            m.addEvent (juce::MidiMessage::aftertouchChange (1, n, polyPressure), 1);
+        return m;
+    }
+
+    const Configure none = [] (NeonSynthProcessor&) {};
+}
+
+int main()
+{
+    const auto plain = render (none, note (60));
+    const float level = tailPeak (plain);
+
+    float shown = 0.0f;
+    check (render (none, note (60, 127), &shown) == plain, "every route at 0: full pressure changes nothing, bit for bit");
+    check (std::abs (shown - 1.0f) < 1.0e-6f, "the PRESSURE bar shows the last message (127 = 1)");
+
+    const auto amp = [] (float pct) { return [pct] (NeonSynthProcessor& p) { setParameter (p, "atAmp", pct); }; };
+    check (tailPeak (render (amp (100.0f), note (60))) < 1.0e-6f, "AT -> AMP 100%: silent without pressure");
+    check (std::abs (tailPeak (render (amp (100.0f), note (60, 127))) - level) < 1.0e-4f * level + 1.0e-6f,
+           "AT -> AMP 100%: full pressure brings the note to its own level");
+    check (std::abs (tailPeak (render (amp (50.0f), note (60))) - 0.5f * level) < 0.01f * level, "AT -> AMP 50%: half without pressure");
+
+    {
+        juce::MidiBuffer first;   // the pressure arrives before the note
+        first.addEvent (juce::MidiMessage::channelPressureChange (1, 127), 0);
+        first.addEvent (juce::MidiMessage::noteOn (1, 60, (juce::uint8) 100), 5);
+        check (std::abs (tailPeak (render (amp (100.0f), first)) - level) < 1.0e-4f * level + 1.0e-6f,
+               "a note that starts under channel pressure hears it");
+    }
+    {
+        juce::MidiBuffer both;
+        both.addEvent (juce::MidiMessage::noteOn (1, 60, (juce::uint8) 100), 0);
+        both.addEvent (juce::MidiMessage::noteOn (1, 67, (juce::uint8) 100), 0);
+        both.addEvent (juce::MidiMessage::aftertouchChange (1, 60, 127), 1);
+        check (render (amp (100.0f), both) == render (amp (100.0f), note (60, -1, 127)),
+               "polyphonic aftertouch reaches only its own key (bit for bit)");
+    }
+    {
+        const Configure dark = [] (NeonSynthProcessor& p)
+        {
+            setParameter (p, "waveform", 3.0f);   // sawtooth
+            setParameter (p, "filterEnabled", 1.0f);
+            setParameter (p, "cutoff", 200.0f);
+            setParameter (p, "atCutoff", 4.0f);
+        };
+        const auto closed = render (dark, note (48)), open = render (dark, note (48, 127));
+        double eClosed = 0.0, eOpen = 0.0;
+        for (size_t i = closed.size() / 2; i < closed.size(); ++i)   // the slope's energy: the highs count most
+        {
+            eClosed += (closed[i] - closed[i - 1]) * (closed[i] - closed[i - 1]);
+            eOpen   += (open[i] - open[i - 1]) * (open[i] - open[i - 1]);
+        }
+        check (eOpen > eClosed * 4.0 && finite (open), "AT -> CUTOFF opens the filter");
+    }
+    {
+        const Configure vib = [] (NeonSynthProcessor& p) { setParameter (p, "atVibrato", 100.0f); };
+        const auto moved = render (vib, note (60, 127));
+        check (moved != plain && finite (moved), "AT -> VIBRATO moves the pitch, finite");
+    }
+
+    std::printf (failures == 0 ? "\nALL PASSED (0 failures)\n" : "\nFAILED (%d failures)\n", failures);
+    return failures == 0 ? 0 : 1;
+}

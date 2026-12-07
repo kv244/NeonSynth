@@ -209,6 +209,10 @@ int main()
     processor.setRateAndBufferSizeDetails (testRate, testBlockSize);
     processor.prepareToPlay (testRate, testBlockSize);
 
+    // v1.16.2 MIDI learn: the MiniLab 3 map, so the CCs below move parameters from the audio thread.
+    processor.getMidiLearn().setDefaultFile ({});
+    processor.getMidiLearn().loadMiniLab3Map();
+
     // A state carrying an embedded sample, to apply from the other thread.
     juce::MemoryBlock stateWithSample;
     const auto wavFile = writeTestWav();
@@ -332,6 +336,25 @@ int main()
             midi.addEvent (juce::MidiMessage::controllerEvent (1, 1, (b / 5) % 128), 200);
         if (b % 500 == 499)
             midi.addEvent (juce::MidiMessage::controllerEvent (1, 121, 0), 300);           // reset all controllers
+
+        // v1.16.2: aftertouch on all three routes (channel and polyphonic), CHORD through every
+        // type, and learnt knobs (absolute, and an encoder stepping around 64) moving parameters.
+        if (b % 45 == 0)
+            setParameter (processor, "atCutoff", (float) ((b / 45) % 3) * 2.0f - 2.0f);   // -2, 0, +2 oct
+        if (b % 50 == 0)
+            setParameter (processor, "atAmp", (float) ((b / 50) % 3) * 50.0f);          // 0, 50, 100 %
+        if (b % 55 == 0)
+            setParameter (processor, "atVibrato", (float) ((b / 55) % 2) * 60.0f);       // 0, 60 cents
+        if (b % 105 == 0)
+            setParameter (processor, "chord", (float) ((b / 105) % 14));
+        if (b % 4 == 0)
+            midi.addEvent (juce::MidiMessage::channelPressureChange (1, (b / 4) % 128), 150);
+        if (b % 6 == 0)
+            midi.addEvent (juce::MidiMessage::aftertouchChange (1, 60 + (b / 6) % 12, (b * 7) % 128), 160);
+        if (b % 9 == 0)
+            midi.addEvent (juce::MidiMessage::controllerEvent (1, 74, (b / 9) % 128), 170);   // CUTOFF, absolute
+        if (b % 11 == 0)
+            midi.addEvent (juce::MidiMessage::controllerEvent (1, 71, (b / 11) % 2 == 0 ? 65 : 63), 180);   // RESONANCE, relative
 
         // v1.11.0 playing and pattern features: GLIDE, LEGATO (it acts at Voices 1, above), HOLD
         // switched on and off with keys held, LENGTH, and ties and slides written into the
