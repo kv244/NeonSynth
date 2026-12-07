@@ -2499,7 +2499,7 @@ Programmers should also name the responsible classes and one test that would pro
 
 ## Appendix A. Mathematics for DSP
 
-> **More detail.** This appendix is a primer: the mathematics the chapters lean on, stated briefly. For the mathematics behind NeonSynth worked out in full (derivations, proofs, and the stability and error bounds of each stage), see the companion [Mathematical Compendium](https://github.com/kv244/NeonSynth/blob/v1.16.1/docs/theory/Mathematical-Compendium-v1.15.0.pdf) ([LaTeX source](https://github.com/kv244/NeonSynth/blob/v1.16.1/docs/theory/Mathematical-Compendium.tex)), which follows the same release.
+> **More detail.** This appendix is a primer: the mathematics the chapters lean on, stated briefly. For the mathematics behind NeonSynth worked out in full (derivations, proofs, and the stability and error bounds of each stage), see the companion [Mathematical Compendium](https://github.com/kv244/NeonSynth/blob/v1.16.1/docs/theory/Mathematical-Compendium-v1.16.1.pdf) ([LaTeX source](https://github.com/kv244/NeonSynth/blob/v1.16.1/docs/theory/Mathematical-Compendium.tex)), which follows the same release.
 
 ### A.1 Notation and complex numbers
 
