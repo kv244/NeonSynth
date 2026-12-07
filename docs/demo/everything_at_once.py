@@ -10,7 +10,7 @@ Needs numpy, mido, pedalboard and the NeonSynth v1.16.2 VST3. Put this file in d
 repository: it borrows set_pattern() from make_demo.py and load_sample() from
 render_machine_remembers.py, the way render_phase_transitions.py does.
 
-The piece: 64 bars at 108 BPM in A minor (about 2 min 40 s plus a 10 s tail), one NeonSynth instance
+The piece: 64 bars at 108 BPM in A minor (2 min 22 s plus a 10 s tail), one NeonSynth instance
 per part (a patch is one instance), every sound NeonSynth. Only a gain per part, the final fade and
 peak normalisation touch the audio afterwards.
 
@@ -30,14 +30,15 @@ peak normalisation touch the audio afterwards.
             vibrato and cutoff, pitch bend, chorus, echo, CHARACTER, reverb
    risers   noise through a resonant band-pass sweeping ten octaves, twice
   Pass 2 (2 parts)
-   The mix of bars 30-36 is cut out of pass 1, normalised and loaded into NeonSynth as a sample.
+   Twelve seconds of the mix from bar 30 are cut out of pass 1, normalised and loaded into NeonSynth as a sample.
    cloud    Granular: that excerpt as a scanning grain cloud under the breakdown and the outro
    voice    Sample: the excerpt played as a pitched one-shot melody. The machine hears itself.
 
 Pedalboard sends no tempo, so every synced echo follows the Sequencer Tempo parameter (108 BPM).
-Parameters that the changelog adds after v1.15 (reverb, velocity, aftertouch, chord) are set by the
-Python names pedalboard derives from their display names; if one is missing the run stops before
-rendering and says which. --list-params prints them. Rendering has not been tested here.
+Parameters are set by the Python names pedalboard derives from their display names (tests/parameter-layout.txt
+lists the display names); if one is missing the run stops before rendering and says which. --list-params
+prints them. A full render takes a long time (15 parts of 152 s each, in 25 ms steps) and is not in
+tests/run_demos.py. --dry-run is the check CI can make.
 """
 import argparse
 import difflib
@@ -59,9 +60,6 @@ LENGTH = BARS * BAR + TAIL
 STEP = 0.025                      # seconds between parameter updates
 EXCERPT_BAR, EXCERPT_SECONDS = 30, 12.0
 rng = random.Random(1162)
-
-# Parameters that older builds do not have; skipped quietly if absent.
-OPTIONAL = {"feedback_velocity"}
 
 CH_ROOTS = [57, 53, 48, 55]                       # Am7, Fmaj7, Cadd9, Gsus4 on one key each
 CH_TYPES = ["Min7", "Maj7", "Add9", "Sus4"]
@@ -334,8 +332,6 @@ def plugin_path(vst):
 def apply(plugin, params, where=""):
     for key, value in params.items():
         if key not in plugin.parameters:
-            if key in OPTIONAL:
-                continue
             close = difflib.get_close_matches(key, list(plugin.parameters), n=3)
             raise KeyError(f"{where}: no parameter '{key}' (closest: {close}); run with --list-params")
         setattr(plugin, key, value)
@@ -357,7 +353,7 @@ def render_part(vst, helpers, spec, sample=None):
     import pedalboard
     plugin = pedalboard.load_plugin(vst)
     if sample:
-        helpers["load_sample"](plugin, str(sample))
+        helpers["load_sample"](plugin, Path(sample))
     if spec["pattern"]:
         helpers["set_pattern"](plugin, spec["pattern"])
     apply(plugin, spec["params"], spec["name"])
