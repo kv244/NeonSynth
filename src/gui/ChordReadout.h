@@ -10,7 +10,9 @@
 /**
     The header's line under the voice lights (v1.16.2, layout-spec.md sections 2 and 3): the
     chord CHORD plays ("Cmaj7: C3 E3 G3 B3", the notes VOICES dropped in amber), or, while a
-    control waits for a MIDI controller, MIDI learn's status in its place.
+    control waits for a MIDI controller, MIDI learn's status in its place. With no chord sounding,
+    CHORD on, STEPS off and the sequencer running, a dim hint says that the pattern plays single
+    notes and how to give it chords (v1.17.0).
 
     The chord comes from the processor's lock-free snapshot (MidiRouter::ChordShown). When the
     keys are let go it stays as long as the voice lights still glow, so the name fades out with
@@ -28,7 +30,7 @@ public:
     void paint (juce::Graphics& g) override;
 
     /** What the line shows now, as plain text (for the tests). */
-    juce::String getText() const   { return status.isNotEmpty() ? status : name + notes + dropped; }
+    juce::String getText() const   { return status.isNotEmpty() ? status : name.isNotEmpty() ? name + notes + dropped : hint; }
 
 private:
     juce::String chordName (const MidiRouter::ChordShown& chord) const;
@@ -38,9 +40,15 @@ private:
     juce::AudioParameterChoice* keyParameter = nullptr;
     juce::AudioParameterChoice* scaleParameter = nullptr;
     std::atomic<float>* voiceCountValue = nullptr;
+    juce::AudioParameterChoice* chordParameter = nullptr;
+    juce::AudioParameterChoice* modeParameter = nullptr;
+    std::atomic<float>* chordStepsValue = nullptr;
+    std::atomic<float>* sequencerOnValue = nullptr;
+    juce::String hintText() const;
 
     juce::String name, notes, dropped;   // "Cmaj7:", " C3 E3 G3", " (B3 dropped: VOICES 3)"
     juce::String status;                 // MIDI learn's, while armed
+    juce::String hint;                   // CHORD on, STEPS off, RUN on: why the pattern plays no chords
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (ChordReadout)
 };

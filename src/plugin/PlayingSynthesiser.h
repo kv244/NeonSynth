@@ -72,7 +72,10 @@ public:
         {
             if (slideDown)
             {
-                if (auto* voice = findHeldVoice (midiChannel, -1))
+                // CHORD STEPS: a chord note slides from its own counterpart (setSlideFromForNote()); a
+                // note with none takes the most recent held voice, as a single step always has.
+                const int from = std::exchange (slideFrom[(size_t) (midiNoteNumber & 0x7f)], -1);
+                if (auto* voice = findHeldVoice (midiChannel, from))
                 {
                     // A slide to the pitch already held: the old note-off that follows must not end it.
                     // (The sequencer turns a same-pitch slide into a tie and sends no note-on, so
@@ -200,6 +203,15 @@ public:
         chordGlideFrom[(size_t) (note & 0x7f)] = from;
     }
 
+    /** CHORD STEPS (v1.17.0, audio thread, from the router before this block's MIDI is played):
+        the next sequencer note-on for `note` that is a slide moves the held voice playing `from`
+        rather than the most recent held voice; with no such voice it starts as a new note. */
+    void setSlideFromForNote (int note, int from) noexcept
+    {
+        const juce::ScopedLock sl (lock);
+        slideFrom[(size_t) (note & 0x7f)] = from;
+    }
+
     /** Processor reset: the next keyboard note has nothing to glide from (audio thread). */
     void forgetLastKeyboardNote() noexcept
     {
@@ -275,6 +287,7 @@ private:
     int numKeysDown = 0;
     int lastKeyboardNote = -1;   // the keyboard note played last, for GLIDE (-1 = none yet)
     std::array<int, 128> chordGlideFrom = makeNoGlides();   // CHORD: a note's glide source, -1 = the last key
+    std::array<int, 128> slideFrom = makeNoGlides();        // CHORD STEPS: a sliding note's source voice, -1 = the most recent
     std::array<float, 17> channelPressure {};               // the last channel pressure per channel (1-16), 0..1
     static std::array<int, 128> makeNoGlides() noexcept     { std::array<int, 128> a {}; a.fill (-1); return a; }
     bool slideDown = false;            // CC 68 is down on channel 16: a note-on now is a slide

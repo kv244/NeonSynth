@@ -168,6 +168,7 @@ PARAMETER_TERMS = {
     "grPanSpread":   [r"\bPAN SPREAD\b"],
     "grFreeze":      [r"\bFREEZE\b"],
     "grScanSync":    [r"\bSCAN SYNC\b"],
+    "chordSteps":    [r"\bSTEPS\b"],
     "lfoFeedback":   [r"\bLFO FEEDBACK\b"],
 }
 

@@ -300,6 +300,7 @@ private:
     // v1.16.2: CHORD in the pattern row, the chord (or MIDI learn's status) under the lights, and
     // MIDI learn's right-click menu and marks over every control (below the help page).
     ChordBox           chordBox { apvts };
+    ChordStepsButton   chordStepsButton { apvts };   // v1.17.0: CHORD on the steps too
     ChordReadout       chordReadout { synthProcessor, voiceLeds };
     MidiLearnOverlay   midiLearnOverlay { synthProcessor, content };
 

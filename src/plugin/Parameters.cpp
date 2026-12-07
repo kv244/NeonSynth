@@ -315,6 +315,9 @@ juce::AudioProcessorValueTreeState::ParameterLayout Parameters::createParameterL
     layout.add (std::make_unique<AudioParameterBool>  (ParameterID { "grScanSync", 1 }, "Grain Scan Sync", false));                  // SCAN picks a division to cross the sample
     layout.add (std::make_unique<AudioParameterFloat> (ParameterID { "lfoFeedback", 1 }, "LFO Feedback",
                                                         NormalisableRange<float> (-100.0f, 100.0f, 0.1f), 0.0f));   // %: each route x (1 + LFO x this)
+    // v1.17.0: CHORD STEPS. Off (the default) keeps CHORD on the keyboard alone, as in v1.16.2;
+    // on, the sequencer's steps and the step keys play chords on their notes too.
+    layout.add (std::make_unique<AudioParameterBool>  (ParameterID { "chordSteps", 1 }, "Chord Steps", false));
     return layout;
 }
 
@@ -422,4 +425,5 @@ Parameters::Parameters (juce::AudioProcessorValueTreeState& state)
     grFreeze       = getTypedParameter<juce::AudioParameterBool>  (state, "grFreeze");
     grScanSync     = getTypedParameter<juce::AudioParameterBool>  (state, "grScanSync");
     lfoFeedback    = getTypedParameter<juce::AudioParameterFloat> (state, "lfoFeedback");
+    chordSteps     = getTypedParameter<juce::AudioParameterBool>  (state, "chordSteps");
 }

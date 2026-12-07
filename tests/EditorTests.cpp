@@ -611,6 +611,34 @@ int main()
             cleared = readout->getText().isEmpty();
         }
         check (cleared, "with the keys let go the line clears once the lights have faded");
+
+        // v1.17.0: CHORD on, STEPS off and RUN on: a hint says why the pattern plays no chords.
+        const auto hintAfterTick = [&]
+        {
+            for (int tries = 0; tries < 10; ++tries)
+                pump (20);
+            return readout->getText();
+        };
+        set (processor, "chord", 2.0f);
+        set (processor, "seqOn", 1.0f);
+        set (processor, "seqSync", 0.0f);
+        set (processor, "seqMode", 1.0f);   // Replace
+        check (hintAfterTick() == "CHORD: Replace takes the keys. Light STEPS for chords on the pattern",
+               "Replace, STEPS off: the hint (" + readout->getText() + ")");
+        set (processor, "seqMode", 0.0f);
+        check (hintAfterTick() == "CHORD: keys only. Light STEPS for chords on the pattern", "Layer, STEPS off: the hint");
+        auto* steps = dynamic_cast<juce::Button*> (find (ed, "chordSteps"));
+        check (steps != nullptr && steps->getButtonText() == "STEPS", "the STEPS button is beside CHORD");
+        if (steps != nullptr)
+            steps->triggerClick();
+        const auto litText = hintAfterTick();   // the click lands on the message loop
+        check (processor.getAPVTS().getRawParameterValue ("chordSteps")->load() > 0.5f && ! litText.contains ("STEPS"),
+               "STEPS lit: the parameter is on and the hint goes");
+        set (processor, "chordSteps", 0.0f);
+        set (processor, "seqOn", 0.0f);
+        set (processor, "seqSync", 1.0f);
+        set (processor, "chord", 0.0f);
+        check (hintAfterTick().isEmpty(), "RUN off and CHORD Off: no hint");
     }
     else check (false, "the chord readout found");
 

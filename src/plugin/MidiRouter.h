@@ -67,6 +67,7 @@ public:
         int key = 0;                                         ///< Sequencer Key, for Diatonic
         StepSequencer::Scale scale = StepSequencer::Scale::off;   ///< Sequencer Scale, for Diatonic
         int voiceLimit = 16;                                 ///< VOICES: a chord's top notes beyond it drop
+        bool chordSteps = false;                             ///< CHORD STEPS: the sequencer's steps and the step keys play chords too
     };
 
     /** The chord sounding now, for the header (CHORD; message thread reads, lock-free). */
@@ -140,6 +141,33 @@ private:
     void chordKeyUp (int key, int position) noexcept;
     void releaseChord (int position) noexcept;
     void publishChord (Chord::Type type, const Chord::Notes& notes, int played) noexcept;
+    // CHORD STEPS (v1.17.0): chords on the sequencer's notes (channel 16) and the step keys
+    // (stepKeyChannel). Unlike the keyboard these are polyphonic, and their notes overlap (a gate
+    // of 100%, swing, a slide), so each root's chord is kept, and each pitch counts the chords
+    // that hold it: a note-off reaches the synth only when the last chord holding that pitch ends,
+    // so a note two neighbouring chords share is not cut off by the older one. With CHORD STEPS
+    // off and nothing left sounding, none of this runs and both paths are v1.16.5's.
+    struct StepChords
+    {
+        std::array<Chord::Notes, (size_t) StepSequencer::numMidiNotes> byRoot {};   // the notes each sounding root plays
+        std::array<juce::uint8, (size_t) StepSequencer::numMidiNotes> holders {};   // chords holding each pitch
+        std::array<juce::uint8, (size_t) StepSequencer::numMidiNotes> strayOffs {}; // a retriggered root's old note-off, to drop
+        int busy = 0;        // roots sounding plus stray note-offs awaited: 0 = nothing to track
+        int lastRoot = -1;   // the root started last, for a slide (its chord slides into the next)
+        void reset() noexcept { byRoot = {}; holders = {}; strayOffs = {}; busy = 0; lastRoot = -1; }
+    };
+    StepChords sequencerChords, stepKeyChords;
+    juce::MidiBuffer sequencerMidi;     // the sequencer's own events, before CHORD STEPS; capacity reserved in prepare()
+    enum class ShownBy { keyboard, sequencer, stepKey };
+    ShownBy shownBy = ShownBy::keyboard;   // which path published the chord on the header
+    int shownRoot = -1;                    // its root (the step keys clear the header when it comes up)
+    /** One note-on or note-off on a step path; false when it is not a chord's and must pass as it is. */
+    bool playStepChordEvent (StepChords& chords, int channel, bool isNoteOn, int root, juce::uint8 velocity, int position,
+                             const Controls& controls, bool slide) noexcept;
+    void releaseStepChord (StepChords& chords, int channel, int root, int position) noexcept;
+    void playSequencerChords (int numSamples, const StepSequencer::Transport& transport,
+                              const StepSequencer::Settings& settings, const Controls& controls) noexcept;
+
     /** A keyboard note-off that reaches the router (a key, or HOLD letting go of one). */
     void keyboardNoteOff (int note, int position) noexcept;
 
@@ -180,7 +208,7 @@ private:
     static constexpr int stepKeysCapacity = 256;   // a key down and up is two entries; far more than a block can gather
     juce::AbstractFifo stepKeysFifo { stepKeysCapacity };
     std::array<juce::uint16, (size_t) stepKeysCapacity> stepKeyEvents {};
-    void playStepKeys() noexcept;
+    void playStepKeys (const Controls& controls) noexcept;
     std::atomic<float> sequencerTempo { defaultTempo };
     std::atomic<bool>  sequencerFollowsHost { false };
 

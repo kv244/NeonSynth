@@ -1054,11 +1054,22 @@ Figure 19. The header line and the CHORD menu (v1.16.2 at 150%). *Actual applica
 
 **Diatonic.** The notes of the triad are taken from the scale in KEY and SCALE: the key you press, then the note two steps of the scale above it, then four steps. In D Dorian that gives Dm on D, G on G and C on C, because the thirds are the scale's own. With SCALE off, the scale is major on the KEY. A key whose note is not in the scale counts its degrees from the next scale note above it.
 
+**CHORD and SCALE.** Only Diatonic reads KEY and SCALE. The other types are fixed shapes: Major is always root, major third and fifth, whatever the scale, so Major on E with C minor chosen plays G♯, a note outside the scale. That is how you hear what a chord's own intervals do; choose Diatonic when every chord should stay inside the scale. SCALE never moves the keys you play: it snaps the sequencer's steps and the notes ENTER writes, so a step's chord is built on its snapped note.
+
 **With HOLD and GLIDE.** With **HOLD** on, the chord is held until the next key you press, as a single note is. With **GLIDE** above 0, each note of the new chord slides from its counterpart in the last chord, so a chord change moves smoothly rather than jumping.
 
-**Where it works.** CHORD acts on the keyboard only: the sequencer's own notes and the step keys play single notes. It works with the sequencer off and in **Layer** mode, where keyboard notes play alongside the pattern. In **Replace** and **Transpose** mode the keys do not play notes, so there is no chord to hear; see [Choose how the keyboard interacts](#choose-how-the-keyboard-interacts).
+**Where it works: the keys, and STEPS.** With the **STEPS** button beside the CHORD menu unlit (the default), CHORD acts on the MIDI keyboard only: the sequencer's own notes and the step keys play single notes. The keys play chords with the sequencer off and in **Layer** mode, where they play alongside the pattern. In **Replace** and **Transpose** mode the keys do not play notes, so they make no chord; see [Choose how the keyboard interacts](#choose-how-the-keyboard-interacts). While the sequencer runs with CHORD on and STEPS unlit, the line under the voice lights says so in dim text.
 
-*Not in this version:* inversions and voicings (a chord always stands on its root, with its notes in the order listed), and using the sequencer's steps as chord roots.
+Light **STEPS** and every step of the pattern, and every step key (Q to I, A to K), plays the chord with its own note as the root, at the step's velocity:
+
+- **RUN:** each step plays its chord for the step's gate. Ties hold the chord into the next step. A step marked **SLD** slides each note of its chord to its counterpart in the next one, so C major to A minor moves C to A, E to C and G to E on the same three voices. Notes that two neighbouring chords share go on sounding when the gate is 100%.
+- **Modes:** in Layer the keys and the pattern both play chords. In Replace only the pattern plays them. In Transpose the pattern's chords move with the key you hold: each step is transposed first, then its chord is built, so with Diatonic the chord changes quality as it moves through the scale.
+- **Step keys:** each key holds its own chord for as long as you hold it, like a pad, and two keys held together play two chords.
+- **The header** names the pattern's latest chord, and holds the name until the next chord, so it does not blink with the gate. It clears when the sequencer stops.
+
+With STEPS unlit nothing changes from v1.16.2, so earlier sessions and presets sound as they did. Switching STEPS off, or CHORD to Off, while a chord sounds still ends every note of it.
+
+*Not in this version:* inversions and voicings (a chord always stands on its root, with its notes in the order listed).
 
 ### Enter notes from the keyboard: ENTER
 
@@ -1077,7 +1088,7 @@ The computer keyboard plays the pattern's steps, laid out like the grid's two ha
 | Q W E R T Y U I | 1 to 8, the grid's left half |
 | A S D F G H J K | 9 to 16, the grid's right half |
 
-A key plays its step's note, at the step's velocity, for as long as you hold it, like a pad, and the step lights up in the grid as the playing step does. It plays whether or not the sequencer is running, in every mode (Layer, Replace and Transpose), and also for a step that is switched off: an off step keeps its note, so you can try it before you switch it on. The note is the one the step had when you pressed the key; changing the step while you hold it changes the next press, not the sounding note. HOLD and ENTER do not take step keys: they are for the MIDI keyboard.
+A key plays its step's note (or, with CHORD on and **STEPS** lit, its chord: see [CHORD](#chord-one-key-plays-a-chord)), at the step's velocity, for as long as you hold it, like a pad, and the step lights up in the grid as the playing step does. It plays whether or not the sequencer is running, in every mode (Layer, Replace and Transpose), and also for a step that is switched off: an off step keeps its note, so you can try it before you switch it on. The note is the one the step had when you pressed the key; changing the step while you hold it changes the next press, not the sounding note. HOLD and ENTER do not take step keys: they are for the MIDI keyboard.
 
 Step keys work only while NeonSynth's window has the keyboard. In the Standalone it has it whenever it is the active window. In a DAW, click anywhere in the plugin window first; most DAWs keep letter keys for themselves otherwise (Ableton Live's computer MIDI keyboard uses A to K, for one), and while the plugin window has the keyboard those keys play steps instead. Keys held with **Ctrl**, **Alt** or **Cmd** are left alone, so Ctrl+Z and the page shortcuts work as before, and while a text field has the keyboard (a preset name, say) the letters go into it.
 
@@ -1527,6 +1538,17 @@ Press RUN. The arpeggio keeps its shape but loses steps at random. Step 3 is tie
 
 Hold one note for ten seconds or more. The two routes are scaled by 1 + the LFO × 0.8, so each swings between a fifth and 1.8 times the amount you set, once every five seconds, and the tone breathes from nearly clean to rough and back. Set LFO to 0 to hear the fixed tone the routes make on their own, to −80% to run the breathing the other way round, or raise RATE to 4 Hz for a growl that pulses.
 
+### Sequenced chord progression
+
+- **Source:** Oscillator; Sawtooth.
+- **Envelope:** ATTACK 10 ms, DECAY 400 ms, SUSTAIN 60%, RELEASE 300 ms.
+- **Filter:** On; Cutoff approximately 1.8 kHz, RES 20%.
+- **Sequencer:** KEY C, SCALE Major; CHORD Diatonic with **STEPS** lit; LENGTH 4 steps, 1/8, TEMPO 90 BPM, GATE 90%. Steps 1 to 4 on, with the notes C3, A2, F2 and G2; mark step 3 **SLD**.
+- **Playing:** GLIDE 120 ms.
+- **FX:** CHORUS MIX 30%. **Output:** WIDTH 60%; GAIN −6 dB (three voices a step, so a little lower than a single line).
+
+Press RUN. Four notes play a whole progression, C, Am, F and G, and the header names each chord as it comes. The change from F to G slides: each voice of F glides to its counterpart in G, on the same three voices. Change SCALE to Dorian and the same four steps play the mode's own chords, Cm, Adim, F and Gm; change CHORD to Maj7 and every step plays a major seventh, whatever the scale. Switch STEPS off to hear the bare line the chords stand on.
+
 ## Troubleshooting
 
 ### No sound
@@ -1559,7 +1581,7 @@ Work through the signal path rather than changing several settings at once. In s
 - **Pitch bend or mod wheel has no effect:** Watch the bars beside BEND and VIBRATO while you move the wheel. If they stay still, the messages aren't arriving (check the MIDI routing); if they move, check that BEND or VIBRATO is not at 0.
 - **Aftertouch does nothing:** the three AT knobs on the TOUCH tab are at 0, or PRES stays still when you press, so no pressure is arriving (check that the keyboard sends aftertouch, and the MIDI routing). AT → CUTOFF also needs the filter ON, and the sequencer's notes do not follow channel pressure.
 - **A key plays silence with AT → AMP up:** at 100% a note without pressure is silent; lower AT → AMP.
-- **CHORD plays a single note:** CHORD is Off, or the sequencer is running in Replace or Transpose mode, where the keys do not play notes; the sequencer's own notes and the step keys never play chords. With fewer voices than the chord has notes, the top ones are dropped (the header line says so).
+- **CHORD plays a single note:** CHORD is Off, or the sequencer is running in Replace or Transpose mode, where the keys do not play notes. The sequencer's own notes and the step keys (Q to I, A to K) play chords only with **STEPS** lit, beside the CHORD menu; the line under the voice lights says so while the pattern runs. With fewer voices than the chord has notes, the top ones are dropped (the header line says so).
 - **A learnt knob does nothing, or a control moves by itself:** the knob's first message after learning only starts it, so move it again. A control mapped by mistake: right-click it and choose FORGET.
 - **SIZE SPREAD, PAN SPREAD, FREEZE or SCAN SYNC does nothing:** the GRAIN page's controls act on the Granular source only (they are dimmed on the others); with Granular chosen, SIZE SPREAD and PAN SPREAD at 0 change nothing. Spreads apply to new grains, so hold a note a moment to hear a change.
 - **The head does not restart on the bar line with SCAN SYNC:** no host is playing. With the host's transport stopped the head sweeps at the DAW's tempo, in the Standalone at the sequencer's TEMPO, and never restarts.
