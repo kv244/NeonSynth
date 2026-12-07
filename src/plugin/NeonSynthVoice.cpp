@@ -431,11 +431,22 @@ void NeonSynthVoice::renderNextBlock (juce::AudioBuffer<float>& output, int star
     const bool cloudSounds = cloud.isActive();
     if (cloudSounds)
     {
-        // PAN SPREAD: from the first block that needs it until the voice goes silent (StereoCloud.h).
+        // PAN SPREAD: from the first block that needs it until the cloud ends (StereoCloud.h).
         if (! stereoCloud.isOn() && cloud.needsStereo())
             stereoCloud.begin (filter, pan.getCurrentValue());
+        else if (stereoCloud.isOn())
+            stereoCloud.hold();   // a new cloud while the routing was coming back
         cloud.setVoicePan (pan.getCurrentValue());
         renderCloud (startSample, numSamples);
+    }
+    else if (stereoCloud.isOn())
+    {
+        // The cloud has ended (its retiring grains too, after a steal to another source): the
+        // voice's own pan comes back over 20 ms; on a mono bus there is no pan to come back.
+        if (right == nullptr)
+            stereoCloud.end();
+        else
+            stereoCloud.release();
     }
 
     // Pitch modulation ended (or never started) with the sample on another copy than
@@ -468,6 +479,9 @@ void NeonSynthVoice::renderNextBlock (juce::AudioBuffer<float>& output, int star
                                : renderSamples<false, true> (left, right, startSample, numSamples, cloudSounds))
                      : (steady ? renderSamples<true, false>  (left, right, startSample, numSamples, cloudSounds)
                                : renderSamples<false, false> (left, right, startSample, numSamples, cloudSounds));
+
+    if (stereoCloud.isOn() && stereoCloud.hasReleased())
+        stereoCloud.end();   // the voice's routing is back: the next block is the mono path
 
     if (stepFilterEnvelopeAfter && adsr.isActive())   // (a voice that ended has reset it)
         for (int n = 0; n < rendered; ++n)
@@ -560,7 +574,12 @@ void NeonSynthVoice::renderCloud (int firstIndex, int numSamples) noexcept
     cloudSamples = juce::jmin (numSamples, (int) cloudBuffer.size());
     float* const side = stereoCloud.isOn() ? stereoCloud.sideBuffer() : nullptr;   // PAN SPREAD: also the side
     cloudSamples = side != nullptr ? juce::jmin (cloudSamples, stereoCloud.capacity()) : cloudSamples;
-    if (! isPitchModulated())
+    // The stereo cloud's grains carry the voice's pan (the voice does not pan them again), so
+    // while it glides (WIDTH, a new note's pan: 20 ms) they follow it chunk by chunk, as the
+    // mono path's pan follows it sample by sample.
+    const bool pitchModulated = isPitchModulated();
+    const bool panGlides = side != nullptr && pan.isSmoothing();
+    if (! pitchModulated && ! panGlides)
     {
         cloud.setPitchRatio (1.0f);   // grains started under modulation glide back to the note's pitch
         cloud.setBlockSample (firstIndex);
@@ -571,7 +590,12 @@ void NeonSynthVoice::renderCloud (int firstIndex, int numSamples) noexcept
         for (int done = 0; done < cloudSamples;)
         {
             const int chunk = juce::jmin (cloudChunk, cloudSamples - done);
-            cloud.setPitchRatio (pitchRatioAt (firstIndex + done, done));
+            cloud.setPitchRatio (pitchModulated ? pitchRatioAt (firstIndex + done, done) : 1.0f);
+            if (panGlides)
+            {
+                auto panThen = pan;   // a copy: the render loop advances the voice's own
+                cloud.setVoicePan (panThen.skip (done + chunk / 2 + 1));   // the pan the chunk's middle sample gets
+            }
             cloud.setBlockSample (firstIndex + done);
             cloud.render (cloudBuffer.data() + done, side != nullptr ? side + done : nullptr, chunk);
             done += chunk;

@@ -22,8 +22,11 @@
     note fading out) sits in the centre while this path runs.
 
     The voice switches it on (begin()) for the first block in which the cloud needs it
-    (PAN SPREAD above 0, or a grain started with it still sounds) and keeps it until the voice
-    goes silent (end()); with PAN SPREAD at 0 it never runs, and the voice is v1.16.2's.
+    (PAN SPREAD above 0, or a grain started with it still sounds) and keeps it while the cloud
+    sounds; with PAN SPREAD at 0 it never runs, and the voice is v1.16.2's. Once the cloud has
+    ended (a note's last grains, or a voice taken from Granular for another source, whose
+    retiring grains keep their places) the voice's routing comes back over 20 ms (release(),
+    mix()): the voice's pan fades in on the mid and the side's ring fades out, then end().
     Switching on splits the filter's state between mid and side in the shares the grains
     sounding then have (all at the voice's pan), so the sound carries on without a step.
 
@@ -36,6 +39,7 @@ public:
     {
         filter.prepare (sampleRate);
         side.assign ((size_t) juce::jmax (1, maxBlockSize), 0.0f);
+        routing.reset (sampleRate, releaseSeconds);
         on = false;
     }
 
@@ -52,6 +56,7 @@ public:
         filter.copyCoefficientsFrom (mid);
         filter.scaleStateFrom (mid, 0.5f * (gains.left - gains.right));
         mid.scaleStateFrom (mid, 0.5f * (gains.left + gains.right));
+        routing.setCurrentAndTargetValue (1.0f);
         on = true;
     }
 
@@ -59,6 +64,28 @@ public:
     {
         on = false;
         filter.reset();
+        routing.setCurrentAndTargetValue (1.0f);
+    }
+
+    /** The cloud has ended: the voice's own routing comes back over 20 ms (a new cloud: hold()). */
+    void release() noexcept   { routing.setTargetValue (0.0f); }
+    void hold() noexcept      { routing.setTargetValue (1.0f); }
+
+    /** The voice's routing is back: end() it. */
+    bool hasReleased() const noexcept   { return routing.getTargetValue() < 0.5f && ! routing.isSmoothing(); }
+
+    struct Frame { float left, right; };
+
+    /** One output sample: L = mid + side, R = mid - side (the grains are already placed: no voice
+        pan), or while releasing, fading from that to the voice's pan of the mid with no side. */
+    Frame mix (float mid, float sideSample, float gainLeft, float gainRight) noexcept
+    {
+        if (! routing.isSmoothing() && routing.getTargetValue() > 0.5f)
+            return { mid + sideSample, mid - sideSample };
+
+        const float a = routing.getNextValue();
+        return { mid * (a + (1.0f - a) * gainLeft)  + a * sideSample,
+                 mid * (a + (1.0f - a) * gainRight) - a * sideSample };
     }
 
     /** The voice's filter settings for one side sample (the mid's are set by the voice). */
@@ -96,5 +123,7 @@ public:
 private:
     CytomicSvf filter;          // the side channel's state; the voice's coefficients
     std::vector<float> side;    // the cloud's side channel for this block
+    juce::SmoothedValue<float> routing { 1.0f };   // 1: L/R from mid and side; 0: the voice's pan (release())
+    static constexpr double releaseSeconds = 0.02;  // as the voice's pan glide
     bool on = false;
 };

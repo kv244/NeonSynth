@@ -354,8 +354,9 @@ private:
 
             if (stereo && right != nullptr)
             {
-                left[i]  += sent + sentSide;   // the grains are already placed: no voice pan
-                right[i] += sent - sentSide;
+                const auto frame = stereoCloud.mix (sent, sentSide, steady ? steadyLeft : gainLeft, steady ? steadyRight : gainRight);
+                left[i]  += frame.left;   // the grains are already placed: no voice pan
+                right[i] += frame.right;
             }
             else if (right != nullptr)
             {
@@ -852,7 +853,7 @@ private:
     static constexpr size_t unpreparedCloudSize = 512;   // until prepare() sizes it for the host's block
     std::vector<float> cloudBuffer = std::vector<float> (unpreparedCloudSize, 0.0f);   // sized in prepare()
     int cloudSamples = 0, cloudRead = 0;
-    static constexpr int cloudChunk = 32;   // samples per cloud render under pitch modulation
+    static constexpr int cloudChunk = 32;   // samples per cloud render under pitch modulation or a pan glide
     StereoCloud stereoCloud;                // v1.16.5 PAN SPREAD: the cloud's side channel
     int voiceIndex = 0, noteCounter = 0;   // seed the grains, so the same MIDI renders the same audio
 
