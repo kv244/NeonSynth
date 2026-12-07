@@ -8,7 +8,7 @@
 #include <vector>
 
 /**
-    The factory bank (v1.11.0): 54 presets compiled into the plugin (PresetManager::numFactoryPresets), which are also the host's
+    The factory bank (v1.11.0): 59 presets compiled into the plugin (PresetManager::numFactoryPresets), which are also the host's
     program list (NeonSynthProcessor::getProgramName and friends).
 
     Each preset is written as data, in each parameter's own units (Hz, seconds, %, a choice's
@@ -422,6 +422,49 @@ namespace FactoryPresets
                 { "lfoRate", 6.0f }, { "lfoAmp", 15.0f },
                 { "chorusRate", 1.2f }, { "chorusDepth", 60.0f }, { "chorusMix", 40.0f },
                 { "width", 0.6f }, { "gain", -8.0f } } },
+
+            // ── v1.16.5 "Movement": the cloud's spreads, FREEZE, SCAN SYNC, step chance, LFO FEEDBACK
+            { "Frozen Choir", "Pad", "FREEZE holds the head on one vowel of the pad; PAN SPREAD scatters the grains across the stereo field. Move POS to scrub",
+              { { "source", 2.0f }, { "grPos", 0.35f }, { "grScan", 0.15f }, { "grSize", 180.0f },
+                { "grDensity", 40.0f }, { "grSpray", 0.12f }, { "grJitter", 6.0f },
+                { "grSizeSpread", 50.0f }, { "grPanSpread", 85.0f }, { "grFreeze", 1.0f },
+                { "attack", 1.2f }, { "decay", 0.5f }, { "sustain", 0.85f }, { "release", 3.0f },
+                { "cutoff", 5000.0f }, { "reverbSize", 70.0f }, { "reverbMix", 30.0f },
+                { "width", 0.8f }, { "gain", 1.0f } } },
+
+            { "Tempo Cloud", "FX", "SCAN SYNC: the head crosses the whole pad in 2 bars at the host's tempo, restarting on the bar; hold a chord through a few bars",
+              { { "source", 2.0f }, { "grPos", 0.0f }, { "grScan", 0.33f }, { "grScanSync", 1.0f },
+                { "grSize", 60.0f }, { "grDensity", 60.0f }, { "grSpray", 0.05f }, { "grJitter", 4.0f },
+                { "grSizeSpread", 30.0f }, { "grPanSpread", 50.0f },
+                { "attack", 0.3f }, { "decay", 0.4f }, { "sustain", 0.8f }, { "release", 1.5f },
+                { "echoSync", 1.0f }, { "echoDivision", 5.0f }, { "echoFeedback", 30.0f }, { "echoMix", 15.0f },
+                { "width", 0.6f } } },
+
+            { "Generative Bells", "Sequence", "A major-pentatonic bell line whose softer steps play by chance, so every cycle differs while a render from the same start repeats",
+              { { "waveform", 0.0f }, { "ringRatio", 3.5f }, { "ringMix", 15.0f },
+                { "attack", 0.002f }, { "decay", 1.2f }, { "sustain", 0.0f }, { "release", 1.5f },
+                { "cutoff", 6000.0f },
+                { "seqOn", 1.0f }, { "seqRate", 0.0f }, { "seqGate", 0.3f }, { "seqScale", 9.0f },
+                { "echoSync", 1.0f }, { "echoDivision", 4.0f }, { "echoFeedback", 40.0f }, { "echoTone", 5000.0f },
+                { "echoPingPong", 1.0f }, { "echoMix", 30.0f }, { "reverbMix", 20.0f },
+                { "width", 0.7f }, { "gain", -8.0f } },
+              "C5:110 E5:80?50 G5:90?70 -G5:80 A5:100 G5:70?40 E5:90?60 D5:80?50 "
+              "C5:110 D5:70?40 E5:90?70 -E5:80 G4:100 A4:70?50 C5:90?60 -C5:80" },
+
+            { "Broken Arp", "Sequence", "A sawtooth arpeggio with ties and slides; steps drop out by chance and a tie onto a skipped step ends there",
+              { { "waveform", 3.0f }, { "attack", 0.003f }, { "decay", 0.2f }, { "sustain", 0.4f },
+                { "release", 0.12f }, { "cutoff", 1800.0f }, { "filterEnvAmt", 2.0f }, { "filterDecay", 0.25f },
+                { "filterRes", 30.0f }, { "width", 0.2f },
+                { "seqOn", 1.0f }, { "seqRate", 1.0f }, { "seqGate", 0.5f }, { "glide", 50.0f } },
+              "A3:120 C4:90?75 E4:100~ E4:80?60 A4:110/ G4:90?70 E4:100 C4:80?50 "
+              "F3:120 A3:90?75 C4:100~ C4:80?60 E4:110/ D4:90?70 C4:100 A3:80?50" },
+
+            { "Breathing Feedback", "FX", "LFO FEEDBACK swings the voice's feedback routes with a slow sine: the tone breathes from clean to growling and back",
+              { { "waveform", 3.0f }, { "fbPitch", 40.0f }, { "fbFold", 35.0f },
+                { "foldMix", 40.0f }, { "foldDrive", 2.5f },
+                { "lfoShape", 0.0f }, { "lfoRate", 0.2f }, { "lfoFeedback", 80.0f },
+                { "attack", 0.4f }, { "decay", 0.5f }, { "sustain", 0.8f }, { "release", 1.2f },
+                { "cutoff", 3500.0f }, { "width", 0.5f }, { "gain", -3.0f } } },
         };
         return presets;
     }

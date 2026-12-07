@@ -255,6 +255,8 @@ namespace
             { "Touch FM Keys", { 48, 60, 72 } },
             // v1.16.2: one key each for the CHORD presets (the chord is theirs), a chord for the aftertouch pad
             { "Pressure Swell", { 48, 55, 60 } }, { "Minor Seventh Stabs", { 57 } }, { "Dorian Organ Chords", { 50 } },
+            // v1.16.5 "Movement": chords for the clouds, a low drone for the feedback (the two sequences play alone)
+            { "Frozen Choir", { 48, 55, 60 } }, { "Tempo Cloud", { 48, 55, 60 } }, { "Breathing Feedback", { 36, 43 } },
         };
         const auto found = notes.find (name);
         return found != notes.end() ? found->second : std::vector<int> {};
