@@ -164,6 +164,25 @@ public:
         juce::Synthesiser::handleChannelPressure (midiChannel, value);
     }
 
+    /** Polyphonic pressure goes by pitch. v1.17.0: when a voice whose key (or the pedal) still holds
+        it plays that pitch, a released voice on the same pitch (the last CHORD's note in its
+        release) is left alone, so it does not swell with the new note; with no such voice every
+        voice on the pitch hears it, as juce::Synthesiser does. */
+    void handleAftertouch (int midiChannel, int midiNoteNumber, int aftertouchValue) override
+    {
+        const juce::ScopedLock sl (lock);
+        const auto matches = [&] (juce::SynthesiserVoice* v)
+        {
+            return v->getCurrentlyPlayingNote() == midiNoteNumber && (midiChannel <= 0 || v->isPlayingChannel (midiChannel));
+        };
+        bool held = false;
+        for (auto* voice : voices)
+            held = held || (matches (voice) && ! voice->isPlayingButReleased());
+        for (auto* voice : voices)
+            if (matches (voice) && ! (held && voice->isPlayingButReleased()))
+                voice->aftertouchChanged (aftertouchValue);
+    }
+
     void handleController (int midiChannel, int controllerNumber, int controllerValue) override
     {
         if (controllerNumber == 121)   // reset all controllers: the pressure too

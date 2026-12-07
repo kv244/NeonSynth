@@ -207,6 +207,25 @@ int main()
         check (a > 0.0f && std::abs (t - a) < 0.02f * a, "CHORD: an older chord's key eases its own notes, not a newer chord's note of the same pitch");
     }
     {
+        // C3 Sus4 (C3 F3 G3) released, then D3 Sus4 (D3 G3 A3) pressed hard at once: G3 is in both, and
+        // the pressure on D3 swells only the new chord, not C3's G3 in its release. A long release
+        // keeps that old G3 sounding; with AT -> AMP 100% it stays silent only if no pressure reaches it.
+        const Configure chordAmp = [] (NeonSynthProcessor& p)
+        {
+            setParameter (p, "chord", 7.0f); setParameter (p, "atAmp", 100.0f); setParameter (p, "release", 5.0f);
+        };
+        juce::MidiBuffer shared, alone;
+        shared.addEvent (juce::MidiMessage::noteOn (1, 48, (juce::uint8) 100), 0);
+        shared.addEvent (juce::MidiMessage::noteOff (1, 48), 10);
+        for (auto* m : { &shared, &alone })
+        {
+            m->addEvent (juce::MidiMessage::noteOn (1, 50, (juce::uint8) 100), 20);
+            m->addEvent (juce::MidiMessage::aftertouchChange (1, 50, 127), 21);
+        }
+        const float s2 = tailPeak (render (chordAmp, shared)), a = tailPeak (render (chordAmp, alone));
+        check (a > 0.0f && std::abs (s2 - a) < 0.01f * a, "CHORD: pressure on a new chord leaves the last chord's releasing note of the same pitch alone");
+    }
+    {
         const Configure dark = [] (NeonSynthProcessor& p)
         {
             setParameter (p, "waveform", 3.0f);   // sawtooth
