@@ -267,6 +267,25 @@ public:
     //==============================================================================
     // Per sample, in this order: beginSample(), then the routes the voice runs, then push().
 
+    /**
+        v1.16.5 LFO FEEDBACK: beginSample(), then each route's amount this sample scaled by
+        `lfoScale` (1 + LFO x depth, 0..2, ModulationBlock::feedbackScale) and clamped to its
+        range. A route at 0 stays 0, and isActive() never sees the scale, so a route that is off
+        stays skipped. The voice calls this only while LFO FEEDBACK is not 0.
+    */
+    void beginSample (float lfoScale) noexcept
+    {
+        beginSample();
+        const float scale = juce::jmax (0.0f, lfoScale);
+        pitchNow = juce::jlimit (-FeedbackSettings::maxAmount, FeedbackSettings::maxAmount, pitchNow * scale);
+        foldNow  = juce::jlimit (-FeedbackSettings::maxAmount, FeedbackSettings::maxAmount, foldNow * scale);
+        delayNow = juce::jlimit (-FeedbackSettings::maxDelayAmount, FeedbackSettings::maxDelayAmount, delayNow * scale);
+    }
+
+    /** The three amounts this sample, after any LFO FEEDBACK (for tests). */
+    float getPitchAmount() const noexcept   { return pitchNow; }
+    float getFoldAmount() const noexcept    { return foldNow; }
+
     /** Advances the glides and shapes the tap for the routes that read it this sample. */
     void beginSample() noexcept
     {

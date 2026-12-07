@@ -28,6 +28,10 @@
       - mouse wheel               note +/- 1 semitone or scale note (with shift: velocity +/- 4)
       - click TIE / SLD           v1.11.0: the two markers on the cell's bottom edge toggle the
                                   step's tie and slide
+      - Alt-drag or Ctrl-drag     v1.16.5: the step's chance to play, 1 point per px, up = more
+                                  (Cmd-drag on macOS; Alt + wheel: +/- 5). The cell's fill drops
+                                  with the chance and a tag shows the number while dragging; at
+                                  100% the cell is drawn as before (StepChance.h)
 
     A step whose step key is held (StepKeys.h) is drawn like the playing step, so the grid shows
     which note the computer keyboard is sounding. Steps beyond the pattern's LENGTH are drawn dim (they keep their notes and come
@@ -77,9 +81,12 @@ public:
 
     void mouseDrag (const juce::MouseEvent& e) override;
 
-    void mouseUp (const juce::MouseEvent&) override;
+    void mouseUp (const juce::MouseEvent& e) override;
 
     void mouseWheelMove (const juce::MouseEvent& e, const juce::MouseWheelDetails& wheel) override;
+
+    /** The step whose chance tag shows (the Alt / Ctrl gesture is held on it), or -1. */
+    int getChanceTagStep() const noexcept   { return chanceDrag ? dragStep : -1; }
 
 private:
     static constexpr int wheelVelocityStep = 4;   // a mouse-wheel notch with Shift moves the velocity this much
@@ -125,6 +132,8 @@ private:
 
     int   dragStep = -1;
     bool  dragged = false;
+    bool  chanceDrag = false;   // v1.16.5: the gesture is setting the chance (its tag shows)
+    bool  chanceClick = false;  // the button went down with Alt / Ctrl: no toggle on release
     float dragStartY = 0.0f;
     StepSequencer::Step dragStart;
 };

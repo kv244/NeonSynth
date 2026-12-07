@@ -157,6 +157,7 @@ void NeonSynthProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::M
     modSettings.bendRangeSemitones = parameters.bendRange->get();
     modSettings.vibratoCents       = parameters.vibrato->get();
     modSettings.touchVibrato       = parameters.atVibrato->get() != 0.0f;   // the voices need the vibrato's sine
+    modSettings.lfoFeedback        = parameters.lfoFeedback->get() * 0.01f;  // v1.16.5: % to -1..1, LFO -> FEEDBACK
     modulation.setSettings (modSettings);
     synth.setVoiceLimit (parameters.voiceCount->get());   // new notes use only the first N voices
     synth.setMonoLegato (parameters.legato->get() && parameters.voiceCount->get() == 1);   // LEGATO is MONO only

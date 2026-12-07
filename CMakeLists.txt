@@ -270,6 +270,7 @@ set(neonsynth_cpp_sources
     src/gui/HarmonicsView.cpp
     src/gui/ShapeView.cpp
     src/gui/SequencerView.cpp
+    src/gui/StepChance.cpp
     src/gui/AdsrView.cpp
     src/gui/PatternRow.cpp
     src/gui/StepKeys.cpp
@@ -279,6 +280,7 @@ set(neonsynth_cpp_sources
     src/gui/PageBar.cpp
     src/gui/PlayPage.cpp
     src/gui/FeedbackPage.cpp
+    src/gui/FeedbackLfoTag.cpp
     src/gui/LoopView.cpp
     src/gui/FxPage.cpp
     src/gui/FxViews.cpp
@@ -354,6 +356,8 @@ target_sources(NeonSynth
         src/gui/LfoView.h
         src/gui/SequencerView.h
         src/gui/SequencerView.cpp
+        src/gui/StepChance.h
+        src/gui/StepChance.cpp
         src/gui/PatternRow.h
         src/gui/PatternRow.cpp
         src/gui/StepKeys.h
@@ -369,6 +373,8 @@ target_sources(NeonSynth
         src/gui/PlayPage.cpp
         src/gui/FeedbackPage.h
         src/gui/FeedbackPage.cpp
+        src/gui/FeedbackLfoTag.h
+        src/gui/FeedbackLfoTag.cpp
         src/gui/LoopView.h
         src/gui/LoopView.cpp
         src/gui/FxPage.h
@@ -594,7 +600,7 @@ if(NEONSYNTH_BUILD_TESTS)
         target_link_libraries(${test} PRIVATE neonsynth_test_juce)
     endforeach()
     # Unit tests whose class has a .cpp of its own (v1.13.0) compile it in, still without the engine.
-    target_sources(StepSequencerTests PRIVATE src/sequencer/StepSequencer.cpp)
+    target_sources(StepSequencerTests PRIVATE src/sequencer/StepSequencer.cpp tests/StepProbabilityTests.cpp)   # v1.16.5: probability, its own file
     target_sources(MidiLoggerTests PRIVATE src/plugin/MidiLogger.cpp)
 
     # One precompiled header for all the test programs, built by this small target with the

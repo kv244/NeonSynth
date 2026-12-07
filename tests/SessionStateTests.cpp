@@ -454,7 +454,7 @@ int main (int argc, char* argv[])
             for (int i = 0; i < StepSequencer::numSteps; ++i)
             {
                 const auto x = a.getSequencerStep (i), y = expected (i);
-                if (x.on != y.on || x.note != y.note || x.velocity != y.velocity || x.tie != y.tie || x.slide != y.slide)
+                if (! (x == y))   // on, note, velocity, tie, slide, and (v1.16.5) the chance: 100% in every old session
                     return false;
             }
             return true;
@@ -511,6 +511,63 @@ int main (int argc, char* argv[])
             check (finiteAndAudible (first) && identical (first, renderChord (*reopened)),
                    (name + ": it renders (finite, audible), and saved again it renders the same").toRawUTF8());
         }
+    }
+
+    std::printf ("\nStep probability (v1.16.5): prob= in the pattern\n");
+    {
+        auto source = std::make_unique<NeonSynthProcessor>();
+        for (int i = 0; i < StepSequencer::numSteps; ++i)
+        {
+            auto s = source->getSequencerStep (i);
+            s.chance = i % 4 == 0 ? 100 : 100 - 6 * i;   // 100, 94, 88, 82, 100, ... 10
+            source->setSequencerStep (i, s);
+        }
+        const auto state = save (*source);
+        auto xml = juce::AudioProcessor::getXmlFromBinary (state.getData(), (int) state.getSize());
+        bool writtenOnlyBelow100 = xml != nullptr && xml->getChildByName ("Pattern") != nullptr;
+        if (writtenOnlyBelow100)
+        {
+            int i = 0;
+            for (auto* step : xml->getChildByName ("Pattern")->getChildIterator())
+            {
+                const int chance = source->getSequencerStep (i++).chance;
+                writtenOnlyBelow100 = writtenOnlyBelow100 && (chance < 100 ? step->getIntAttribute ("prob", -1) == chance : ! step->hasAttribute ("prob"));
+            }
+        }
+        check (writtenOnlyBelow100, "prob= is written only for the steps below 100%, with their chance");
+
+        auto restored = std::make_unique<NeonSynthProcessor>();
+        load (*restored, state);
+        bool same = true;
+        for (int i = 0; i < StepSequencer::numSteps; ++i)
+            same = same && restored->getSequencerStep (i) == source->getSequencerStep (i);
+        check (same, "the chances load back exactly");
+
+        // A session at 100% writes no prob= at all: the pattern is saved as v1.16 saved it.
+        auto plain = std::make_unique<NeonSynthProcessor>();
+        const auto plainState = save (*plain);
+        const auto plainXml = juce::AudioProcessor::getXmlFromBinary (plainState.getData(), (int) plainState.getSize());
+        check (plainXml != nullptr && ! plainXml->toString().contains ("prob="), "a pattern at 100% writes no prob= (the v1.16 format)");
+
+        // Loading over a pattern with chances: a session without prob= sets every step back to 100%.
+        load (*source, plainState);
+        bool all100 = true;
+        for (int i = 0; i < StepSequencer::numSteps; ++i)
+            all100 = all100 && source->getSequencerStep (i).chance == 100;
+        check (all100, "a session without prob= (every release before v1.16.5) loads with every step at 100%");
+
+        // Out of range values are clamped.
+        if (xml != nullptr)
+            if (auto* pattern = xml->getChildByName ("Pattern"))
+            {
+                pattern->getChildElement (0)->setAttribute ("prob", 250);
+                pattern->getChildElement (1)->setAttribute ("prob", -40);
+                juce::MemoryBlock damaged;
+                juce::AudioProcessor::copyXmlToBinary (*xml, damaged);
+                load (*restored, damaged);
+                check (restored->getSequencerStep (0).chance == 100 && restored->getSequencerStep (1).chance == 0,
+                       "a prob= outside 0..100 is clamped");
+            }
     }
 
     std::printf (failures == 0 ? "All session state tests passed.\n" : "%d session state test(s) FAILED.\n", failures);

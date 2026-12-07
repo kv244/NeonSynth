@@ -5,6 +5,7 @@
 #pragma once
 #include "gui/Page.h"
 #include "gui/LoopView.h"
+#include "gui/FeedbackLfoTag.h"
 #include "plugin/NeonSynthProcessor.h"
 
 /**
@@ -12,7 +13,8 @@
     (neon::hot), titled "> FEEDBACK", laid out as in the mock-up Julian approved on 29 Nov 2026:
     the live picture of the voice's loop (LoopView) on the left, and the four knobs in a 2 x 2
     grid on the right: -> PITCH, -> FOLD (top), -> DELAY, TUNE (bottom), each with its name and
-    readout under it.
+    readout under it. v1.16.1 added VEL in the third row; v1.16.5 LFO beside it (LFO FEEDBACK, the
+    MODULATION LFO scaling the three routes), with its tag over the loop picture (FeedbackLfoTag.h).
 
     -> PITCH and -> FOLD act on the Oscillator and Random sources only: on Sample and Granular
     they are dimmed and their hints say why (as INDEX on the RING tab). TUNE snaps to whole and
@@ -40,6 +42,7 @@ public:
     void paintPanels (juce::Graphics& g) override;
     void paintLabels (juce::Graphics& g) override;
     void refresh() override;
+    void paintOverChildren (juce::Graphics& g) override;   // the LFO FEEDBACK tag
 
 private:
     /** TUNE: a knob that snaps to whole and half ratios unless Shift is held. */
@@ -62,14 +65,18 @@ private:
     std::atomic<float>* delayValue = nullptr;
     std::atomic<float>* tuneValue = nullptr;
     std::atomic<float>* velValue = nullptr;
+    std::atomic<float>* lfoValue = nullptr;
     std::atomic<float>* sourceValue = nullptr;
 
     LoopView loopView;
     juce::Slider pitchKnob, foldKnob, delayKnob;
     TuneKnob tuneKnob;
     juce::Slider velKnob;   // v1.16.1: VEL -> FEEDBACK, scales the three routes by velocity
-    juce::Label pitchReadout, foldReadout, delayReadout, tuneReadout, velReadout;
-    std::array<std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment>, 5> attachments;
+    juce::Slider lfoKnob;   // v1.16.5: LFO FEEDBACK, scales the three routes by 1 + LFO x this
+    juce::Label pitchReadout, foldReadout, delayReadout, tuneReadout, velReadout, lfoReadout;
+    static constexpr int numKnobs = 6;
+    std::array<std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment>, numKnobs> attachments;
+    FeedbackLfoTag::State lfoTag;
     bool pitchAndFoldUsable = true;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (FeedbackPage)

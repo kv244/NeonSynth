@@ -26,6 +26,8 @@
     Patterns are 16 space-separated steps: a note name with C4 = MIDI 60 ("D#3"), then
     ":velocity", a leading "-" for a step that is off (its note is kept, as in the grid), and a
     trailing "~" for a tie or "/" for a slide into the next step. nullptr = the default pattern.
+    v1.16.5: "?chance" (0-100, the chance the step plays) after the velocity and before the tie
+    or slide mark, as in "E4:90?60/"; absent = 100%.
 */
 namespace FactoryPresets
 {

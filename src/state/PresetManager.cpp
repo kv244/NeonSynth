@@ -3,6 +3,7 @@
 // Licensed under the GNU Affero General Public License v3; see LICENSE.
 
 #include "state/PresetManager.h"
+#include "sequencer/StepSequencer.h"
 
 const juce::StringArray& PresetManager::categories()
 {
@@ -87,6 +88,7 @@ std::unique_ptr<juce::XmlElement> PresetManager::createFactoryXml (int index) co
             s->setAttribute (StateFormat::velocityId, parsed.velocity);
             if (parsed.tie)   s->setAttribute (StateFormat::tieId, 1);
             if (parsed.slide) s->setAttribute (StateFormat::slideId, 1);
+            if (parsed.chance < StepSequencer::maxChance) s->setAttribute (StateFormat::probId, parsed.chance);
         }
     }
     if (preset.chopDepths != nullptr)   // Depths, with the nearest on/off pattern beside them
@@ -125,6 +127,17 @@ PresetManager::PatternStep PresetManager::parseStep (juce::String token)
     parsed.tie   = token.endsWithChar ('~');
     parsed.slide = token.endsWithChar ('/');
     token = token.trimCharactersAtEnd ("~/");
+
+    if (token.containsChar ('?'))   // v1.16.5: the chance to play
+    {
+        const auto chanceText = token.fromLastOccurrenceOf ("?", false, false);
+        token = token.upToLastOccurrenceOf ("?", false, false);
+        if (chanceText.isEmpty() || ! chanceText.containsOnly ("0123456789") || chanceText.length() > 3)
+            return parsed;
+        parsed.chance = chanceText.getIntValue();
+        if (parsed.chance > StepSequencer::maxChance)
+            return parsed;
+    }
 
     const auto name = token.upToFirstOccurrenceOf (":", false, false);
     if (token.containsChar (':'))
