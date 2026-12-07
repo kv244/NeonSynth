@@ -34,6 +34,15 @@ def juce_base64_encode(data):
     return f"{len(data)}." + "".join(TABLE[(value >> (6 * i)) & 63] for i in range(((len(data) << 3) + 5) // 6))
 
 
+def parse_value(parameter, value):
+    """Text to the parameter's own type: choice labels stay text, even numeric ones (CHORD 7)."""
+    if parameter.type is bool:
+        return value == "true"
+    if parameter.type is str:
+        return value
+    return float(value)
+
+
 def main():
     vst, out, page = sys.argv[1], sys.argv[2], sys.argv[3]
     plugin = pedalboard.load_plugin(vst)
@@ -46,15 +55,12 @@ def main():
             number, attr = name[4:].split(".")
             steps.setdefault(int(number), {})[attr] = value
         else:
-            if value in ("true", "false"):
-                value = value == "true"
-            else:
-                try:
-                    value = float(value)
-                except ValueError:
-                    pass
-            setattr(plugin, name, value)
-    host = bytes(plugin.raw_state).decode()
+            setattr(plugin, name, parse_value(plugin.parameters[name], value))
+    raw = bytes(plugin.raw_state)
+    outer_magic, outer_size = struct.unpack("<II", raw[:8])
+    if outer_magic != 0x21324356 or not 0 < outer_size <= len(raw) - 8:
+        sys.exit("capture_state: expected a JUCE binary XML block from the VST3")
+    host = raw[8:8 + outer_size].rstrip(b"\0").decode("utf-8")
     block = juce_base64_decode(re.search(r"<IComponent>([^<]+)</IComponent>", host).group(1))
     magic, size = struct.unpack("<II", block[:8])
     xml = block[8:8 + size].rstrip(b"\0").decode()
