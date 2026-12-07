@@ -6,8 +6,15 @@
 
 namespace
 {
-    // Controllers never learnt: bank select (0 and 32), whose messages come with program changes.
-    bool isLearnable (int controller) noexcept   { return controller != 0 && controller != 32; }
+    // Controllers never learnt, because they already mean something: bank select (0 and 32),
+    // which comes with program changes; the mod wheel (1 and 33), which plays the vibrato; and
+    // the pedals (64 to 69: sustain, portamento, sostenuto, soft, legato, hold 2), which the
+    // synth and the sequencer's SLIDE (CC 68) read.
+    bool isLearnable (int controller) noexcept
+    {
+        return controller != 0 && controller != 32 && controller != 1 && controller != 33
+            && (controller < 64 || controller > 69);
+    }
 
     // A relative encoder sends steps near 64 (64 + n) or near 0 (n, and 128 - n going down);
     // these are the widest steps taken as such, for fast turns.

@@ -283,6 +283,9 @@ set(neonsynth_cpp_sources
     src/gui/FxPage.cpp
     src/gui/FxViews.cpp
     src/gui/PitchEnvView.cpp
+    src/gui/TouchControls.cpp
+    src/gui/ChordReadout.cpp
+    src/gui/MidiLearnOverlay.cpp
     src/plugin/NeonSynthProcessor.cpp
     src/plugin/Parameters.cpp
     src/plugin/MidiRouter.cpp
@@ -374,6 +377,13 @@ target_sources(NeonSynth
         src/gui/FxViews.cpp
         src/gui/PitchEnvView.h
         src/gui/PitchEnvView.cpp
+        src/gui/TouchControls.h
+        src/gui/TouchControls.cpp
+        src/gui/ChordBox.h
+        src/gui/ChordReadout.h
+        src/gui/ChordReadout.cpp
+        src/gui/MidiLearnOverlay.h
+        src/gui/MidiLearnOverlay.cpp
         # src/plugin
         src/plugin/NeonSynthProcessor.h
         src/plugin/NeonSynthProcessor.cpp

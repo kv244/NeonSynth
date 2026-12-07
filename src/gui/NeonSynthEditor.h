@@ -25,6 +25,9 @@
 #include "gui/PlayPage.h"
 #include "gui/FeedbackPage.h"
 #include "gui/FxPage.h"
+#include "gui/ChordBox.h"
+#include "gui/ChordReadout.h"
+#include "gui/MidiLearnOverlay.h"
 
 /**
     Neon Synth editor.
@@ -289,6 +292,12 @@ private:
     PatternRow         patternRow { synthProcessor, stepGrid };
     StepKeys           stepKeys { synthProcessor };   // Q-I and A-K play steps 1-16 while held
     void updateStepKeys();   // timer: releases keys that went up unseen, lights the held steps
+
+    // v1.16.2: CHORD in the pattern row, the chord (or MIDI learn's status) under the lights, and
+    // MIDI learn's right-click menu and marks over every control (below the help page).
+    ChordBox           chordBox { apvts };
+    ChordReadout       chordReadout { synthProcessor, voiceLeds };
+    MidiLearnOverlay   midiLearnOverlay { synthProcessor, content };
 
     // The header's preset bar (PresetBar.h) and HOLD
     PresetBar        presetBar { synthProcessor.getPresetManager() };
