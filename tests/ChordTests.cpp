@@ -76,7 +76,7 @@ namespace
         }
     };
 
-    bool same (const Chord::Notes& n, std::vector<int> expected)
+    bool same (const Chord::Notes& n, const std::vector<int>& expected)
     {
         if (n.count != (int) expected.size())
             return false;

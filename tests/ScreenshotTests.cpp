@@ -108,7 +108,7 @@ namespace
             if (auto* p = apvts.getParameter (id))
                 p->setValueNotifyingHost (p->convertTo0to1 (value));
         };
-        const auto render = [&processor] (const juce::MidiMessage& message)
+        const auto play = [&processor] (const juce::MidiMessage& message)
         {
             juce::AudioBuffer<float> buffer (2, 512);
             juce::MidiBuffer midi;
@@ -152,20 +152,20 @@ namespace
             touch->triggerClick();
         set ("atCutoff", 1.5f);
         set ("atVibrato", 30.0f);
-        render (juce::MidiMessage::noteOn (1, 60, (juce::uint8) 100));
+        play (juce::MidiMessage::noteOn (1, 60, (juce::uint8) 100));
         for (int frame = 0; frame < 60; ++frame)
         {
             const float t = (float) frame / 59.0f;
             const float pressure = t < 0.3f ? t / 0.3f : t < 0.55f ? 1.0f - 0.5f * std::sin ((t - 0.3f) * 25.0f) * 0.3f : 0.62f;
-            render (juce::MidiMessage::channelPressureChange (1, juce::roundToInt (juce::jlimit (0.0f, 1.0f, pressure) * 127.0f)));
+            play (juce::MidiMessage::channelPressureChange (1, juce::roundToInt (juce::jlimit (0.0f, 1.0f, pressure) * 127.0f)));
             pump (34);
         }
         shot (modPanel, "03-touch-tab-modulation");
         shot (window, "04-touch-tab-window");
-        render (juce::MidiMessage::channelPressureChange (1, 0));
-        render (juce::MidiMessage::noteOff (1, 60));
+        play (juce::MidiMessage::channelPressureChange (1, 0));
+        play (juce::MidiMessage::noteOff (1, 60));
         for (int block = 0; block < 200; ++block)
-            render (juce::MidiMessage::channelPressureChange (1, 0));   // the release ends
+            play (juce::MidiMessage::channelPressureChange (1, 0));   // the release ends
         if (auto* lfo = dynamic_cast<juce::Button*> (find (*editor, "lfoTabButton")))
             lfo->triggerClick();
         set ("atCutoff", 0.0f);
@@ -175,23 +175,23 @@ namespace
         // 3. CHORD: Maj7 with VOICES 3 (B3 drops), then Diatonic in C Major.
         set ("chord", 9.0f);
         set ("voiceCount", 3.0f);
-        render (juce::MidiMessage::noteOn (1, 48, (juce::uint8) 100));
+        play (juce::MidiMessage::noteOn (1, 48, (juce::uint8) 100));
         pump (300);
         shot (header, "05-chord-header-voices3");
         shot (juce::Rectangle<int> (16, 642, 1248, 80), "06-chord-menu-row");
-        render (juce::MidiMessage::noteOff (1, 48));
+        play (juce::MidiMessage::noteOff (1, 48));
         for (int block = 0; block < 200; ++block)
-            render (juce::MidiMessage::channelPressureChange (1, 0));   // the release ends, so only D's chord lights
+            play (juce::MidiMessage::channelPressureChange (1, 0));   // the release ends, so only D's chord lights
         pump (600);
         set ("voiceCount", 16.0f);
         set ("chord", 1.0f);
         set ("seqScale", 1.0f);
-        render (juce::MidiMessage::noteOn (1, 50, (juce::uint8) 100));
+        play (juce::MidiMessage::noteOn (1, 50, (juce::uint8) 100));
         pump (300);
         shot (header, "07-chord-header-diatonic");
-        render (juce::MidiMessage::noteOff (1, 50));
+        play (juce::MidiMessage::noteOff (1, 50));
         for (int block = 0; block < 200; ++block)
-            render (juce::MidiMessage::channelPressureChange (1, 0));
+            play (juce::MidiMessage::channelPressureChange (1, 0));
         set ("chord", 0.0f);
         set ("seqScale", 0.0f);
         pump (600);

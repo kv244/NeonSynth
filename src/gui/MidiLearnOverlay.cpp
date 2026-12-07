@@ -21,7 +21,7 @@ MidiLearnOverlay::MidiLearnOverlay (NeonSynthProcessor& p, juce::Component& cont
     setInterceptsMouseClicks (true, false);
     const auto& params = p.getParameters();
     for (int i = 0; i < params.size(); ++i)
-        if (auto* withId = dynamic_cast<juce::AudioProcessorParameterWithID*> (params[i]))
+        if (const auto* withId = dynamic_cast<const juce::AudioProcessorParameterWithID*> (params[i]))
             indexById[withId->paramID] = i;
 }
 
@@ -237,7 +237,7 @@ int MidiLearnOverlay::mappedCount() const
 //==============================================================================
 void MidiLearnOverlay::paint (juce::Graphics& g)
 {
-    auto& learn = synthProcessor.getMidiLearn();
+    const auto& learn = synthProcessor.getMidiLearn();
     const int armed = learn.getArmed();
     findLearnables();
     const auto clip = g.getClipBounds();

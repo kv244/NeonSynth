@@ -199,7 +199,7 @@ int MidiLearn::indexOf (const juce::String& parameterId) const
 {
     const auto& params = processor.getParameters();
     for (int i = 0; i < params.size(); ++i)
-        if (auto* p = dynamic_cast<juce::AudioProcessorParameterWithID*> (params.getUnchecked (i)); p != nullptr && p->paramID == parameterId)
+        if (const auto* p = dynamic_cast<const juce::AudioProcessorParameterWithID*> (params.getUnchecked (i)); p != nullptr && p->paramID == parameterId)
             return i;
     return -1;
 }
@@ -214,7 +214,7 @@ juce::String MidiLearn::toText() const
         const int index = parameterFor[(size_t) c].load (std::memory_order_relaxed);
         if (index < 0 || index >= params.size())
             continue;
-        if (auto* p = dynamic_cast<juce::AudioProcessorParameterWithID*> (params.getUnchecked (index)))
+        if (const auto* p = dynamic_cast<const juce::AudioProcessorParameterWithID*> (params.getUnchecked (index)))
             entries.add (juce::String (c) + ":" + p->paramID + ":" + juce::String (modeFor[(size_t) c].load (std::memory_order_relaxed)));
     }
     return entries.joinIntoString (";");

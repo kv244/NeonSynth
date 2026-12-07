@@ -37,7 +37,7 @@ namespace
     {
         const auto& params = p.getParameters();
         for (int i = 0; i < params.size(); ++i)
-            if (auto* q = dynamic_cast<juce::AudioProcessorParameterWithID*> (params[i]); q != nullptr && q->paramID == id)
+            if (const auto* q = dynamic_cast<const juce::AudioProcessorParameterWithID*> (params[i]); q != nullptr && q->paramID == id)
                 return i;
         return -1;
     }

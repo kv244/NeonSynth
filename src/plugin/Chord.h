@@ -107,7 +107,7 @@ namespace Chord
 
         static const char* const pitchNames[] = { "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B" };
         const int root = notes.note[0];
-        const juce::String rootName = pitchNames[root % 12];
+        juce::String rootName = pitchNames[root % 12];   // not const: each return moves it
 
         switch (type)
         {
