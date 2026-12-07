@@ -6,6 +6,7 @@ on:
     paths:
       - 'site/**'
       - 'docs/images/*.png'
+      - 'docs/demo/neonsynth.mp4'
       - 'scripts/fetch_news.py'
       - '.github/workflows/pages.yml'
   schedule:
@@ -32,9 +33,11 @@ jobs:
 
       - name: Assemble static site
         run: |
-          mkdir -p _site/assets/images
+          mkdir -p _site/assets/images _site/assets/video
           cp -r site/. _site/
           cp docs/images/*.png _site/assets/images/
+          # The teaser on all three pages (./assets/video/neonsynth-teaser.mp4) is docs/demo/neonsynth.mp4.
+          cp docs/demo/neonsynth.mp4 _site/assets/video/neonsynth-teaser.mp4
 
       - name: Fetch latest news headlines
         run: python3 scripts/fetch_news.py _site/news.json
