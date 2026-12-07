@@ -1867,6 +1867,53 @@ Some controls are not host parameters. They are saved with the session, but a DA
 - the MIDI learn mappings;
 - view settings: the page shown (PLAY, FEEDBACK, FX, GRAIN), the SOURCE panel's and the MODULATION panel's tab, SCOPE / SPECTRUM / HARMONICS, and SCANLINES.
 
+### Keyboard and mouse shortcuts
+
+Every shortcut and gesture in one place, gathered from the chapters that explain them. Keyboard shortcuts work while NeonSynth's window has the keyboard: in a DAW, click the plugin window first, because many DAWs keep keys for themselves. On a Mac, Cmd stands for Ctrl.
+
+**Keyboard**
+
+| Keys | What they do | See |
+|---|---|---|
+| Ctrl+1, Ctrl+2, Ctrl+3, Ctrl+4 | Show the PLAY, FEEDBACK, FX or GRAIN page. | [Pages](#pages-play-feedback-fx-and-grain) |
+| Ctrl+Z | Undo the last pattern edit (up to 32). Some DAWs keep Ctrl+Z for their own undo; use **UNDO** there. | [Pattern tools and UNDO](#pattern-tools-and-undo) |
+| Q W E R T Y U I | While held, play steps 1 to 8 at their note and velocity. | [Step keys](#try-the-steps-on-the-computer-keyboard-step-keys) |
+| A S D F G H J K | While held, play steps 9 to 16. | [Step keys](#try-the-steps-on-the-computer-keyboard-step-keys) |
+| Esc | Close the quick help page; or cancel a MIDI learn that is waiting for a controller. | [Quick help](#quick-help), [MIDI learn](#midi-learn-map-a-knob-to-a-control) |
+| Enter / Esc | In the preset SAVE window: save, or cancel. | [Save your own](#save-your-own) |
+
+Keys held with Ctrl, Alt or Cmd do not play steps, and while a text field has the keyboard (a preset name) letters go into it.
+
+**Mouse, everywhere**
+
+| Gesture | What it does | See |
+|---|---|---|
+| Drag a knob or slider | Changes its value. | |
+| Mouse wheel over a knob or slider | Nudges its value. | |
+| Right-click any control | Opens its MIDI learn menu: LEARN, FORGET, Load MiniLab 3 map and Forget all. | [MIDI learn](#midi-learn-map-a-knob-to-a-control) |
+| Double-click the GAIN fader | Returns it to 0 dB. | [Gain and stereo width](#gain-and-stereo-width) |
+| Double-click a knob that has a neutral setting | Returns it there: each VEL knob (AMP VEL to 100%, the others to 0), the PITCH tab's AMOUNT (0), the three AT knobs (0), the GRAIN page's knobs (0), LFO FEEDBACK (0) and TUNE (1). Other knobs have no double-click. | |
+| Drag the resize corner | Sets the window from 75% to 150%. | [Window size](#window-size) |
+
+**Mouse, in a view**
+
+| Where | Gesture | What it does |
+|---|---|---|
+| Step grid | Click a step | Switches it on or off (with ENTER on, chooses where entry starts). |
+| Step grid | Drag up or down | Changes the note, by semitone, or by scale note with a scale on. |
+| Step grid | Drag the velocity bar, Shift-drag or right-drag | Changes the velocity. |
+| Step grid | Alt-drag, or Ctrl-drag | Changes the step's chance to play (v1.16.5). |
+| Step grid | Mouse wheel; with Shift; with Alt or Ctrl | Note by one; velocity by 4; chance by 5. |
+| Step grid | Click TIE or SLD | Switches the tie or slide. |
+| SHAPE strip | Click a step; drag; double-click | Chops the step; draws CHOP depths; back to every second step chopped. |
+| SHAPE strip, CUSTOM and DRAW on | Drag; double-click | Draws one cycle; clears the drawing. |
+| HARMONICS view | Drag a bar, or across several; double-click a bar | Sets their levels; sets that bar to 0. |
+| ENVELOPE graph (AMP, FILTER) | Drag a point; double-click a point | Changes the time or level; resets it. |
+| ENVELOPE graph (PITCH) | Drag the square point up or down, the round one left or right; double-click | AMOUNT; DECAY; resets the point. |
+| FEEDBACK page, TUNE | Drag or wheel; with Shift | Snaps to whole and half ratios (the wheel in bigger steps); any ratio, in fine steps. |
+| Voice lights | Click a light | Sets how many voices can play. |
+| The window | Drop an audio file anywhere on it | Loads it as the sample. |
+
 ### Optional MIDI diagnostics
 
 Launch the standalone application with `--midilog`, or set `NEONSYNTH_MIDILOG` before starting a host, to log received MIDI messages. Use an absolute path to avoid uncertainty about the working directory; logging is a diagnostic facility, not an audio recorder (see [MIDI Logging](DEVELOPMENT.md#midi-logging) in the developer notes).
