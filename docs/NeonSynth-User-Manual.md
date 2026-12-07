@@ -1735,6 +1735,130 @@ voice sum → CHARACTER (Volterra, 3× oversampled; MIX) → tremolo → chorus 
 
 These details follow the [voice allocator](https://github.com/kv244/NeonSynth/blob/v1.15.0/src/plugin/PlayingSynthesiser.h) and its [voice limit](https://github.com/kv244/NeonSynth/blob/v1.15.0/src/plugin/VoiceAllocator.h), the [MIDI router](https://github.com/kv244/NeonSynth/blob/v1.15.0/src/plugin/MidiRouter.cpp) (HOLD and the internal clock), [sequencer](https://github.com/kv244/NeonSynth/blob/v1.15.0/src/sequencer/StepSequencer.h), [presets](https://github.com/kv244/NeonSynth/blob/v1.15.0/src/state/PresetManager.h), the [voice engine](https://github.com/kv244/NeonSynth/blob/v1.15.0/src/plugin/NeonSynthVoice.h), [modulation](https://github.com/kv244/NeonSynth/blob/v1.15.0/src/dsp/Modulation.h), [LFO](https://github.com/kv244/NeonSynth/blob/v1.15.0/src/dsp/Lfo.h), [processor](https://github.com/kv244/NeonSynth/blob/v1.15.0/src/plugin/NeonSynthProcessor.cpp), [grain engine](https://github.com/kv244/NeonSynth/blob/v1.15.0/src/dsp/GrainCloud.h), and [sample preparation](https://github.com/kv244/NeonSynth/blob/v1.15.0/src/state/SampleData.h).
 
+### Parameter reference
+
+Every control a host can automate, in the order the plugin lists them: the number is its place in that list. **In the window** is where the control is and how it is labelled; **Host name** is what a DAW shows in its automation lanes; **ID** is the name stored in sessions and presets; **pedalboard** is the name a Python script uses with [pedalboard](https://github.com/spotify/pedalboard) (as `test_midi.py` does). Range and default are the values the plugin stores; a range of 0–1 is shown in the window as 0–100%. **Sources** says which sources a control acts on; "All" means every source. New parameters are only ever added at the end, so the numbers do not change between releases.
+
+The table is written by `docs/build_parameter_reference.py` from `tests/parameter-layout.txt`, the list the parameter layout test writes from the code and checks on every build, and the integrity check fails if a parameter has no row.
+
+<!-- parameter-reference:start (written by docs/build_parameter_reference.py; do not edit by hand) -->
+
+| # | In the window | Host name | ID | pedalboard | Range | Default | Unit | Sources |
+|---|---|---|---|---|---|---|---|---|
+| 0 | SOURCE: waveform menu | Waveform | `waveform` | `waveform` | Sine, Square, Triangle, Sawtooth | Sine | choice | Oscillator |
+| 1 | FILTER: CUTOFF | Cutoff | `cutoff` | `cutoff` | 20 to 20000 | 2000 | Hz | All |
+| 2 | FILTER: ON | Filter Enabled | `filterEnabled` | `filter_enabled` | off / on | on | on/off | All |
+| 3 | ENVELOPE (AMP): ATTACK | Attack | `attack` | `attack` | 0.001 to 5 | 0.01 | s | All |
+| 4 | ENVELOPE (AMP): DECAY | Decay | `decay` | `decay` | 0.001 to 5 | 0.1 | s | All |
+| 5 | ENVELOPE (AMP): SUSTAIN | Sustain | `sustain` | `sustain` | 0 to 1 | 0.7 | 0–1, shown as % | All |
+| 6 | ENVELOPE (AMP): RELEASE | Release | `release` | `release` | 0.001 to 10 | 0.3 | s | All |
+| 7 | OUTPUT: GAIN | Output Gain | `gain` | `output_gain_db` | −48 to 6 | 0 | dB | All |
+| 8 | OUTPUT: WIDTH | Stereo Width | `width` | `stereo_width` | 0 to 1 | 0.6 | 0–1, shown as % | All |
+| 9 | SEQUENCER: RUN | Sequencer On | `seqOn` | `sequencer_on` | off / on | off | on/off | All |
+| 10 | SEQUENCER: SYNC | Sequencer Sync | `seqSync` | `sequencer_sync` | off / on | on | on/off | All |
+| 11 | SEQUENCER: TEMPO | Sequencer Tempo | `seqTempo` | `sequencer_tempo` | 40 to 240 | 120 | BPM | All |
+| 12 | SEQUENCER: Rate | Sequencer Rate | `seqRate` | `sequencer_rate` | 1/8, 1/16, 1/32, 1/8T, 1/16T | 1/16 | choice | All |
+| 13 | SEQUENCER: SWING | Sequencer Swing | `seqSwing` | `sequencer_swing` | 0 to 1 | 0 | 0–1, shown as % | All |
+| 14 | SEQUENCER: GATE | Sequencer Gate | `seqGate` | `sequencer_gate` | 0.05 to 1 | 0.5 | fraction of a step, shown as % | All |
+| 15 | SEQUENCER: keyboard mode (Layer, Replace, Transpose) | Sequencer Mode | `seqMode` | `sequencer_mode` | Layer, Replace, Transpose | Layer | choice | All |
+| 16 | SOURCE: Source menu | Source | `source` | `source` | Oscillator, Sample, Granular, Random | Oscillator | choice | All |
+| 17 | SOURCE: ROOT | Sample Root | `smpRoot` | `sample_root` | 0 to 127 | 60 | MIDI note | Sample, Granular |
+| 18 | SOURCE (Sample): START | Sample Start | `smpStart` | `sample_start` | 0 to 1 | 0 | 0–1, shown as % | Sample |
+| 19 | SOURCE (Sample): loop menu | Sample Loop | `smpLoop` | `sample_loop` | One-shot, Loop, Loop until release | Loop | choice | Sample |
+| 20 | SOURCE (Sample): L.START | Sample Loop Start | `smpLoopStart` | `sample_loop_start` | 0 to 1 | 0 | 0–1, shown as % | Sample |
+| 21 | SOURCE (Sample): L.END | Sample Loop End | `smpLoopEnd` | `sample_loop_end` | 0 to 1 | 1 | 0–1, shown as % | Sample |
+| 22 | SOURCE (Sample): XFADE | Sample Crossfade | `smpXfade` | `sample_crossfade` | 5 to 50 | 10 | ms | Sample |
+| 23 | SOURCE (Granular): POS | Grain Position | `grPos` | `grain_position` | 0 to 1 | 0.5 | 0–1, shown as % | Granular |
+| 24 | SOURCE (Granular): SCAN | Grain Scan | `grScan` | `grain_scan` | −2 to 2 | 0 | × the sample's speed | Granular |
+| 25 | SOURCE (Granular): SIZE | Grain Size | `grSize` | `grain_size` | 5 to 500 | 80 | ms | Granular |
+| 26 | SOURCE (Granular): DENS | Grain Density | `grDensity` | `grain_density` | 1 to 200 | 30 | grains per second | Granular |
+| 27 | SOURCE (Granular): SPRAY | Grain Spray | `grSpray` | `grain_spray` | 0 to 1 | 0.1 | 0–1, shown as % | Granular |
+| 28 | SOURCE (Granular): JITTER | Grain Pitch Jitter | `grJitter` | `grain_pitch_jitter` | 0 to 100 | 0 | cents | Granular |
+| 29 | SOURCE (SHAPE): OVERTONE | Chop Overtone | `chopOvertone` | `chop_overtone` | 0 to 200 | 0 | % | Oscillator, Random |
+| 30 | SOURCE (SHAPE): COMB | Chop Comb | `chopComb` | `chop_comb` | 1 to 32 | 1 | × | Oscillator, Random |
+| 31 | SOURCE (SHAPE): NOISE | Noise | `noiseLevel` | `noise` | 0 to 100 | 0 | % | Oscillator, Random |
+| 32 | SOURCE (SHAPE): DRIVE | Fold Drive | `foldDrive` | `fold_drive` | 1 to 10 | 3 | drive | Oscillator, Random |
+| 33 | SOURCE (SHAPE): FOLD | Fold Mix | `foldMix` | `fold_mix` | 0 to 100 | 0 | % | Oscillator, Random |
+| 34 | FILTER: mode menu | Filter Mode | `filterMode` | `filter_mode` | Low-pass, High-pass, Band-pass, Notch | Low-pass | choice | All |
+| 35 | FILTER: RES | Filter Resonance | `filterRes` | `filter_resonance` | 0 to 100 | 0 | % | All |
+| 36 | FILTER: DRIVE | Filter Drive | `filterDrive` | `filter_drive` | 0 to 100 | 0 | % | All |
+| 37 | FILTER: ENV | Filter Env Amount | `filterEnvAmt` | `filter_env_amount` | −5 to 5 | 0 | octaves | All |
+| 38 | ENVELOPE (FILTER): ATTACK | Filter Attack | `filterAttack` | `filter_attack` | 0.001 to 5 | 0.01 | s | All |
+| 39 | ENVELOPE (FILTER): DECAY | Filter Decay | `filterDecay` | `filter_decay` | 0.001 to 5 | 0.3 | s | All |
+| 40 | ENVELOPE (FILTER): SUSTAIN | Filter Sustain | `filterSustain` | `filter_sustain` | 0 to 1 | 0.5 | 0–1, shown as % | All |
+| 41 | ENVELOPE (FILTER): RELEASE | Filter Release | `filterRelease` | `filter_release` | 0.001 to 10 | 0.3 | s | All |
+| 42 | FILTER: VEL | Filter Velocity | `filterVel` | `filter_velocity` | 0 to 4 | 0 | octaves | All |
+| 43 | MODULATION (LFO): shape menu | LFO Shape | `lfoShape` | `lfo_shape` | Sine, Triangle, Square, Saw, Random | Sine | choice | All |
+| 44 | MODULATION (LFO): RATE | LFO Rate | `lfoRate` | `lfo_rate` | 0.02 to 20 | 1 | Hz | All |
+| 45 | MODULATION (LFO): SYNC | LFO Sync | `lfoSync` | `lfo_sync` | off / on | off | on/off | All |
+| 46 | MODULATION (LFO): RATE, as a note length with SYNC on | LFO Division | `lfoDivision` | `lfo_division` | 4 bars, 2 bars, 1 bar, 1/2, 1/4, 1/8, 1/16, 1/8T, 1/16T | 1/4 | choice | All |
+| 47 | MODULATION (LFO): PITCH | LFO Pitch | `lfoPitch` | `lfo_pitch` | −12 to 12 | 0 | semitones | All |
+| 48 | MODULATION (LFO): CUTOFF | LFO Cutoff | `lfoCutoff` | `lfo_cutoff` | −5 to 5 | 0 | octaves | All |
+| 49 | MODULATION (LFO): AMP | LFO Amp | `lfoAmp` | `lfo_amp` | 0 to 100 | 0 | % | All |
+| 50 | MODULATION: BEND | Pitch Bend Range | `bendRange` | `pitch_bend_range` | 0 to 24 | 2 | semitones | All |
+| 51 | MODULATION: VIBRATO (mod wheel) | Vibrato Depth | `vibrato` | `vibrato_depth` | 0 to 100 | 30 | cents | All |
+| 52 | Header: voice lights (click to set) | Voices | `voiceCount` | `voices` | 1 to 16 | 16 | voices | All |
+| 53 | Header: HOLD | Hold | `hold` | `hold` | off / on | off | on/off | All |
+| 54 | MODULATION: GLIDE | Glide | `glide` | `glide` | 0 to 2000 | 0 | ms | All |
+| 55 | MODULATION: LEGATO | Legato | `legato` | `legato` | off / on | off | on/off | All |
+| 56 | SEQUENCER: LENGTH | Sequencer Length | `seqLength` | `sequencer_length` | 1 to 16 | 16 | steps | All |
+| 57 | SEQUENCER: KEY | Sequencer Key | `seqKey` | `sequencer_key` | C, C#, D, D#, E, F, F#, G, G#, A, A#, B | C | choice | All |
+| 58 | SEQUENCER: SCALE | Sequencer Scale | `seqScale` | `sequencer_scale` | Off, Major, Dorian, Phrygian, Lydian, Mixolydian, Natural minor, Locrian, Harmonic minor, Major pentatonic, Minor pentatonic, Blues, Whole tone | Off | choice | All |
+| 59 | SOURCE: NAIVE | Naive | `naive` | `naive` | off / on | off | on/off | Oscillator, Random |
+| 60 | SOURCE: CUSTOM | Custom | `custom` | `custom` | off / on | off | on/off | Oscillator |
+| 61 | SOURCE: HARMONICS (with CUSTOM) | Harmonics | `harmonics` | `harmonics` | 1 to 32 | 32 | harmonics | Oscillator |
+| 62 | SOURCE (RING): RATIO | Ring Ratio | `ringRatio` | `ring_ratio` | 0.5 to 8 | 1 | × the note's pitch | All |
+| 63 | SOURCE (RING): HZ | Ring Hz | `ringHz` | `ring_hz` | 1 to 5000 | 440 | Hz | All |
+| 64 | SOURCE (RING): TRACK | Ring Track | `ringTrack` | `ring_track` | off / on | on | on/off | All |
+| 65 | SOURCE (RING): MIX | Ring Mix | `ringMix` | `ring_mix` | 0 to 100 | 0 | % | All |
+| 66 | SOURCE (RING): INDEX | FM Index | `fmIndex` | `fm_index` | 0 to 10 | 0 | radians | Oscillator, Random |
+| 67 | OUTPUT: CHARACTER menu | Character | `characterType` | `character` | Analog Warmth, Tape Slap, Glass Harmonic, Metallic Klang, Sub Octave, Bitecrusher | Analog Warmth | choice | All |
+| 68 | OUTPUT: CHARACTER MIX | Character Mix | `characterMix` | `character_mix` | 0 to 100 | 0 | % | All |
+| 69 | FEEDBACK page: → PITCH | Feedback Pitch | `fbPitch` | `feedback_pitch` | −100 to 100 | 0 | % | Oscillator, Random |
+| 70 | FEEDBACK page: → FOLD | Feedback Fold | `fbFold` | `feedback_fold` | −100 to 100 | 0 | % | Oscillator, Random |
+| 71 | FEEDBACK page: → DELAY | Feedback Delay | `fbDelay` | `feedback_delay` | −98 to 98 | 0 | % | All |
+| 72 | FEEDBACK page: TUNE | Feedback Tune | `fbTune` | `feedback_tune` | 0.25 to 4 | 1 | × the note's period | All |
+| 73 | FX page: CHORUS RATE | Chorus Rate | `chorusRate` | `chorus_rate` | 0.05 to 5 | 0.6 | Hz | All |
+| 74 | FX page: CHORUS DEPTH | Chorus Depth | `chorusDepth` | `chorus_depth` | 0 to 100 | 50 | % | All |
+| 75 | FX page: CHORUS MIX | Chorus Mix | `chorusMix` | `chorus_mix` | 0 to 100 | 0 | % | All |
+| 76 | FX page: ECHO SYNC | Echo Sync | `echoSync` | `echo_sync` | off / on | on | on/off | All |
+| 77 | FX page: ECHO TIME, as a note length with SYNC on | Echo Division | `echoDivision` | `echo_division` | 1/2, 1/4., 1/4, 1/4T, 1/8., 1/8, 1/8T, 1/16., 1/16 | 1/8. | choice | All |
+| 78 | FX page: ECHO TIME | Echo Time | `echoTime` | `echo_time` | 1 to 2000 | 350 | ms | All |
+| 79 | FX page: ECHO FEEDBACK | Echo Feedback | `echoFeedback` | `echo_feedback` | 0 to 95 | 35 | % | All |
+| 80 | FX page: ECHO TONE | Echo Tone | `echoTone` | `echo_tone` | 500 to 20000 | 6000 | Hz | All |
+| 81 | FX page: ECHO PING-PONG | Echo Ping-Pong | `echoPingPong` | `echo_ping_pong` | off / on | on | on/off | All |
+| 82 | FX page: ECHO MIX | Echo Mix | `echoMix` | `echo_mix` | 0 to 100 | 0 | % | All |
+| 83 | ENVELOPE (PITCH): AMOUNT | Pitch Env Amount | `pitchEnvAmount` | `pitch_env_amount` | −48 to 48 | 0 | semitones | All |
+| 84 | ENVELOPE (PITCH): DECAY | Pitch Env Decay | `pitchEnvDecay` | `pitch_env_decay` | 1 to 5000 | 100 | ms | All |
+| 85 | FX page: REVERB SIZE | Reverb Size | `reverbSize` | `reverb_size` | 0 to 100 | 50 | % | All |
+| 86 | FX page: REVERB DAMPING | Reverb Damping | `reverbDamping` | `reverb_damping` | 0 to 100 | 40 | % | All |
+| 87 | FX page: REVERB MIX | Reverb Mix | `reverbMix` | `reverb_mix` | 0 to 100 | 0 | % | All |
+| 88 | ENVELOPE (AMP): VEL | Amp Velocity | `ampVel` | `amp_velocity` | 0 to 100 | 100 | % | All |
+| 89 | SOURCE (RING): VEL, beside INDEX | FM Velocity | `fmVel` | `fm_velocity` | −10 to 10 | 0 | radians | Oscillator, Random |
+| 90 | SOURCE (SHAPE): VEL, beside DRIVE | Fold Velocity | `foldVel` | `fold_velocity` | −9 to 9 | 0 | drive | Oscillator, Random |
+| 91 | ENVELOPE (PITCH): VEL, beside AMOUNT | Pitch Velocity | `pitchVel` | `pitch_velocity` | −48 to 48 | 0 | semitones | All |
+| 92 | FEEDBACK page: VEL | Feedback Velocity | `feedbackVel` | `feedback_velocity` | −100 to 100 | 0 | % | All |
+| 93 | MODULATION (TOUCH): AT → CUTOFF | AT Cutoff | `atCutoff` | `at_cutoff` | −5 to 5 | 0 | octaves | All |
+| 94 | MODULATION (TOUCH): AT → AMP | AT Amp | `atAmp` | `at_amp` | 0 to 100 | 0 | % | All |
+| 95 | MODULATION (TOUCH): AT → VIBRATO | AT Vibrato | `atVibrato` | `at_vibrato` | 0 to 100 | 0 | cents | All |
+| 96 | SEQUENCER: CHORD menu | Chord | `chord` | `chord` | Off, Diatonic, Major, Minor, Dim, Aug, Sus2, Sus4, 7, Maj7, Min7, Min7b5, Dim7, Add9 | Off | choice | All |
+| 97 | GRAIN page: SIZE SPREAD | Grain Size Spread | `grSizeSpread` | `grain_size_spread` | 0 to 100 | 0 | % | Granular |
+| 98 | GRAIN page: PAN SPREAD | Grain Pan Spread | `grPanSpread` | `grain_pan_spread` | 0 to 100 | 0 | % | Granular |
+| 99 | GRAIN page: FREEZE | Grain Freeze | `grFreeze` | `grain_freeze` | off / on | off | on/off | Granular |
+| 100 | GRAIN page: SCAN SYNC | Grain Scan Sync | `grScanSync` | `grain_scan_sync` | off / on | off | on/off | Granular |
+| 101 | FEEDBACK page: LFO FEEDBACK | LFO Feedback | `lfoFeedback` | `lfo_feedback` | −100 to 100 | 0 | % | All |
+
+<!-- parameter-reference:end -->
+
+Some controls are not host parameters. They are saved with the session, but a DAW cannot automate them and MIDI learn cannot reach them:
+
+- the step pattern: each step's note, on/off, velocity, TIE, SLIDE and chance;
+- the SHAPE strip's CHOP pattern and its drawn depths;
+- the HARMONICS view's levels and phases, and the drawn cycle of DRAW;
+- the loaded sample;
+- the MIDI learn mappings;
+- view settings: the page shown (PLAY, FEEDBACK, FX, GRAIN), the SOURCE panel's and the MODULATION panel's tab, SCOPE / SPECTRUM / HARMONICS, and SCANLINES.
+
 ### Optional MIDI diagnostics
 
 Launch the standalone application with `--midilog`, or set `NEONSYNTH_MIDILOG` before starting a host, to log received MIDI messages. Use an absolute path to avoid uncertainty about the working directory; logging is a diagnostic facility, not an audio recorder (see [MIDI Logging](DEVELOPMENT.md#midi-logging) in the developer notes).
