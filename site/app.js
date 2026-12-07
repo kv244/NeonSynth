@@ -11,6 +11,7 @@
       fail: "Could not submit right now. Please try again later.",
       network: "Network error while submitting. Please try again.",
       visitors: "Visitors",
+      consent: "We use your email only to send the NeonSynth updates you tick above (desktop releases, iOS waitlist, beta calls). Reply to any message to unsubscribe. The form is processed by Web3Forms, which passes your address on to us.",
     },
     ro: {
       unavailable: "Titlurile nu sunt disponibile momentan. Citește sursele direct: ",
@@ -21,6 +22,7 @@
       fail: "Momentan nu am putut trimite formularul. Încearcă din nou mai târziu.",
       network: "Eroare de rețea la trimitere. Încearcă din nou.",
       visitors: "Vizitatori",
+      consent: "Folosim adresa ta de e-mail doar pentru a-ți trimite noutățile NeonSynth bifate mai sus (lansări desktop, lista de așteptare iOS, apeluri pentru beta testare). Te poți dezabona oricând răspunzând la orice mesaj. Formularul este procesat de Web3Forms, care ne trimite adresa ta.",
     },
     id: {
       unavailable: "Berita tidak tersedia saat ini. Baca langsung dari sumbernya: ",
@@ -31,6 +33,7 @@
       fail: "Tidak dapat mengirim saat ini. Coba lagi nanti.",
       network: "Kesalahan jaringan saat mengirim. Coba lagi.",
       visitors: "Pengunjung",
+      consent: "Kami hanya memakai alamat email Anda untuk mengirim kabar NeonSynth yang Anda centang di atas (rilis desktop, daftar tunggu iOS, ajakan uji beta). Anda dapat berhenti berlangganan kapan saja dengan membalas pesan apa pun. Formulir ini diproses oleh Web3Forms, yang meneruskan alamat Anda kepada kami.",
     },
   }[lang];
   const dateLocale = { en: undefined, ro: "ro-RO", id: "id-ID" }[lang];
@@ -156,24 +159,55 @@
       .catch(showFallback);
   }
 
+  // Signup form: Web3Forms (https://web3forms.com). The access key is public by design.
+  // A form whose action is still YOUR_FORM_ENDPOINT (or empty) posts to Web3Forms; a form with a
+  // real action keeps posting there unchanged.
   const form = document.getElementById("signup-form");
   const status = document.getElementById("form-status");
   if (form && status) {
+    const WEB3FORMS = "https://api.web3forms.com/submit";
+    const ACCESS_KEY = "e584b2ea-fec1-4160-9459-9f8ffb5d9a01";
+
+    // Honeypot: hidden from people, ticked by bots that fill every field; Web3Forms drops those.
+    const trap = document.createElement("input");
+    trap.type = "checkbox";
+    trap.name = "botcheck";
+    trap.tabIndex = -1;
+    trap.autocomplete = "off";
+    trap.setAttribute("aria-hidden", "true");
+    trap.style.display = "none";
+    form.append(trap);
+
+    // What the address is used for, how to leave, and who handles the form.
+    const consent = document.createElement("p");
+    consent.className = "muted form-consent";
+    consent.textContent = STR.consent;
+    status.before(consent);
+
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const action = form.getAttribute("action") || "";
-      if (!action || action === "YOUR_FORM_ENDPOINT") {
-        status.textContent = STR.noEndpoint;
-        return;
-      }
+      let action = form.getAttribute("action") || "";
+      if (!action || action === "YOUR_FORM_ENDPOINT") action = WEB3FORMS;
       status.textContent = STR.submitting;
       try {
+        const data = new FormData(form);
+        if (action === WEB3FORMS) {
+          const topics = Array.from(form.querySelectorAll('input[name="topics"]:checked')).map((box) => box.value);
+          data.delete("topics");
+          data.set("topics", topics.join(", ") || "none ticked");
+          data.set("access_key", ACCESS_KEY);
+          data.set("subject", "NeonSynth waitlist signup (" + lang + ")");
+          data.set("from_name", "NeonSynth site");
+          data.set("language", lang);
+        }
         const res = await fetch(action, {
           method: "POST",
-          body: new FormData(form),
+          body: data,
           headers: { Accept: "application/json" },
         });
-        if (res.ok) {
+        let body = {};
+        try { body = await res.json(); } catch {}
+        if (res.ok && body.success !== false) {
           form.reset();
           status.textContent = STR.ok;
         } else {

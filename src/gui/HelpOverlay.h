@@ -7,7 +7,7 @@
 #include "gui/NeonStyle.h"
 
 /**
-    Quick-reference help for Neon Synth, shown over the whole editor when the
+    Quick-reference help for NeonSynth, shown over the whole editor when the
     "?" button is pressed.
 
     The text is laid out on the editor's 1280 x 860 design grid. The overlay is a

@@ -176,10 +176,10 @@ jobs:
       - name: Create GitHub Release
         uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65   # v2.6.2
         with:
-          name: "Neon Synth v${{ steps.version.outputs.tag }}"
+          name: "NeonSynth v${{ steps.version.outputs.tag }}"
           tag_name: "v${{ steps.version.outputs.tag }}"
           body: |
-            ## Neon Synth v${{ steps.version.outputs.tag }}
+            ## NeonSynth v${{ steps.version.outputs.tag }}
             **Author:** Razvan Julian Petrescu / AudioDSP
 
             ### Installation
@@ -189,8 +189,8 @@ jobs:
             | Component | Destination |
             |---|---|
             | VST3 plugin | `C:\Program Files\Common Files\VST3\NeonSynth.vst3` |
-            | Standalone app | `C:\Program Files\AudioDSP\Neon Synth\NeonSynth.exe` |
-            | User manual (PDF) | `C:\Program Files\AudioDSP\Neon Synth\NeonSynth-User-Manual-${{ steps.version.outputs.tag }}.pdf` |
+            | Standalone app | `C:\Program Files\AudioDSP\NeonSynth\NeonSynth.exe` |
+            | User manual (PDF) | `C:\Program Files\AudioDSP\NeonSynth\NeonSynth-User-Manual-${{ steps.version.outputs.tag }}.pdf` |
 
             Upgrading from BasicSynth (v1.3 and earlier)? The installer removes the old
             `BasicSynth.vst3`; projects saved with BasicSynth open with NeonSynth.

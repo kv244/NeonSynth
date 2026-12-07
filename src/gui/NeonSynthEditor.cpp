@@ -817,7 +817,7 @@ void NeonSynthEditor::paintContent (juce::Graphics& g)
     }
 
     // Header
-    frame::drawName (g, { 30.0f, 20.0f, 300.0f, 44.0f });
+    frame::drawName (g, { 30.0f, 20.0f, 190.0f, 44.0f }, NEONSYNTH_VERSION_STRING);
 
     const auto title = [&g] (const char* text, juce::Colour colour, int x, int y, int w = 150)
     {
