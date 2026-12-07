@@ -277,6 +277,12 @@ namespace
             { "Rising Chirp", { 84 } }, { "Swoop-Up Lead", { 60 } }, { "Pitch-Click Pluck", { 60, 64, 67 } },
             // v1.17.0: the sequencer presets play alone, but Transpose waits for a key (C4: the pattern as written)
             { "Locrian Clock", { 60 } }, { "Latched Transpose", { 60 } },
+            // v1.17.0: the sample, CHARACTER, echo and chord presets (one key each for the chords)
+            { "Pad One-Shot", { 48, 55, 60 } }, { "Pad Release Tail", { 48, 55, 60 } }, { "Notch Sweep", { 48, 55, 60 } },
+            { "Tape Slap Keys", { 60, 64, 67 } }, { "Klang Brass", { 55, 60 } }, { "Sub Octave Saturator", { 36 } },
+            { "Bitecrushed Lead", { 60 } }, { "Velocity Growl", { 36 } }, { "Major Triad Brass", { 60 } },
+            { "Diminished Tension", { 57 } }, { "Augmented Dream", { 48 } }, { "Sus2 Pluck", { 62 } },
+            { "Dominant Seventh Keys", { 55 } }, { "Half-Diminished Pad", { 50 } }, { "Silent Film Dim7", { 57 } },
         };
         const auto found = notes.find (name);
         return found != notes.end() ? found->second : std::vector<int> {};

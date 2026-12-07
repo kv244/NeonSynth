@@ -1532,8 +1532,23 @@ Each release adds its new factory presets after the others, so a preset's progra
 | 81 | Locrian Clock | Sequence | B Locrian on its own clock: RUN on, SYNC off, TEMPO 76, Mode Transpose, KEY B, SCALE Locrian. Hold C4 to start it; it keeps its slow tempo whatever the DAW's, and the flat fifth (F over B) never settles (v1.17.0). |
 | 82 | Whole-Tone Dream | Sequence | C whole tone in Replace mode: RUN on, Mode Replace, Rate 1/8, KEY C, SCALE Whole tone. Six notes a whole step apart, no home note, a dream sequence; while it runs the keyboard plays nothing (v1.17.0). |
 | 83 | Latched Transpose | Sequence | Mode Transpose with HOLD on, KEY A, SCALE Natural minor: tap a key once and an A natural minor riff keeps playing from it (C4 as written, D4 a step up) until you tap another (v1.17.0). |
+| 84 | Pad One-Shot | Keys | The built-in pad read once from START 30% to its end, ROOT C3 (Sample, One-shot): C3 plays the recording at its own pitch, higher keys read it faster and end sooner (v1.17.0). |
+| 85 | Pad Release Tail | Pad | Loop until release on the built-in pad: it loops the middle half (L.START 25%, L.END 75%) while you hold the key, then reads on to the recording's end as the 3 s RELEASE fades; hold chords, then let go (v1.17.0). |
+| 86 | Notch Sweep | Pad | A sawtooth through the Notch filter, its cutoff swept by a slow Triangle LFO (RATE 0.15 Hz, CUTOFF +2 octaves): a hole moving up and down through the harmonics, like a phaser; hold chords (v1.17.0). |
+| 87 | Tape Slap Keys | Keys | CHARACTER Tape Slap at MIX 100% and a slapback echo on its own clock (SYNC off, TIME 110 ms, FEEDBACK 10%, PING-PONG off): dull, soft keys with a 1950s echo (v1.17.0). |
+| 88 | Klang Brass | Lead | CHARACTER Metallic Klang at MIX 100% on a soft square: the strongest odd harmonics, so loud notes turn hard and brassy while soft ones stay round (v1.17.0). |
+| 89 | Sub Octave Saturator | Bass | CHARACTER Sub Octave at MIX 100% on a sine bass: despite its name it adds no octave below, but odd harmonics that thicken the sine as you play harder (v1.17.0). |
+| 90 | Bitecrushed Lead | Lead | CHARACTER Bitecrusher at MIX 80% on a sawtooth lead: clean when you play softly, bright and biting when you play hard (v1.17.0). |
+| 91 | Velocity Growl | Bass | The VEL beside FEEDBACK at +100%: the → PITCH and → FOLD routes feed back up to twice as hard on hard notes, so a soft note is round and a hard one growls (v1.17.0). |
+| 92 | Major Triad Brass | Keys | CHORD Major: one key plays a major triad (root, major third, fifth) on brassy sawtooths, with an echo synced to 1/4; play short notes (v1.17.0). |
+| 93 | Diminished Tension | Keys | CHORD Dim: a minor third and a flat fifth, the tense chord of a film's suspense, with an echo synced to 1/4T; play slow chords (v1.17.0). |
+| 94 | Augmented Dream | Pad | CHORD Aug: two major thirds stacked, a sharp fifth that floats with no home, with a long echo synced to 1/2 and a reverb; hold single keys (v1.17.0). |
+| 95 | Sus2 Pluck | Keys | CHORD Sus2: the root, the second and the fifth, an open chord with no third, plucked through an echo synced to the dotted 1/16 (v1.17.0). |
+| 96 | Dominant Seventh Keys | Keys | CHORD 7: a major triad with a flat seventh, the chord that wants to move on (the blues' chord), on FM keys with an echo synced to the dotted 1/4 (v1.17.0). |
+| 97 | Half-Diminished Pad | Pad | CHORD Min7b5: a diminished triad with a minor seventh, the jazz ii of a minor key, as a soft pad with an echo synced to 1/8T; hold single keys (v1.17.0). |
+| 98 | Silent Film Dim7 | Keys | CHORD Dim7: four notes a minor third apart, the villain's chord of silent films, with a fast Triangle tremolo (LFO AMP 50% at 7 Hz); strike single keys (v1.17.0). |
 
-The numbers are the DAW's program numbers. Presets 16 to 23 are new in v1.12.0, 24 to 35 in v1.13.0, 36 to 40 in v1.14.0 and 41 to 45 in v1.15.0, 46 to 48 in v1.15.1, 49 and 50 in v1.16.1, 51 to 53 in v1.16.2, 54 to 58 in v1.16.5 and 59 to 83 in v1.17.0; each release adds its presets after the others, so the earlier ones keep their numbers.
+The numbers are the DAW's program numbers. Presets 16 to 23 are new in v1.12.0, 24 to 35 in v1.13.0, 36 to 40 in v1.14.0 and 41 to 45 in v1.15.0, 46 to 48 in v1.15.1, 49 and 50 in v1.16.1, 51 to 53 in v1.16.2, 54 to 58 in v1.16.5 and 59 to 98 in v1.17.0; each release adds its presets after the others, so the earlier ones keep their numbers.
 
 ## Saving, automation, and MIDI
 
@@ -1595,7 +1610,7 @@ The DAW can also choose a factory preset through its program list (see [Presets 
 
 ## Sound-design starting points
 
-These are suggested settings to make by hand, so you can hear what each control adds. The factory presets now include these recipes, some with a v1.11.0 control added (see [The factory bank](#the-factory-bank)): Rounded Bass, Sampled Pad, Frozen Cloud, Drifting Cloud, Random Pluck, Chopped Lead and Wind Sweep. A preset's level and details can differ a little from the recipe here: Rounded Bass adds two slides and GLIDE, Chopped Lead plays mono with LEGATO and GLIDE, and Wind Sweep opens further, with more resonance, than the gusting wind below. Each recipe was rendered with GAIN at 0 dB (the first six through NeonSynth v1.6.0, the wind through v1.9.0): all of them peak between about −20 and −10 dBFS, below the point where the output soft clipper starts to act, so leave GAIN at 0 dB, keep your monitors modest, and adjust each sound to the recording, notes, and mix you are using. The five recipes added in v1.16.5, from [Frozen choir](#frozen-choir) to [Breathing feedback](#breathing-feedback), are the settings of the five new factory presets (programs 54 to 58) written out for you to set by hand; it is those presets that the project's preset test renders, below −6 dBFS and ending in silence, and the hand-set versions here were not rendered separately. Each uses a feature that is new in that release. The three recipes added in v1.17.0, [One finger, many harmonies: CHORD](#one-finger-many-harmonies-chord), [Chords over a pulse](#chords-over-a-pulse) and [A chord you press into](#a-chord-you-press-into), are the settings of the factory presets Major Key Progression (program 61), Harmonic Minor Pulse (62) and Pressure Chord Swell (63), written out for you to set by hand; the hand-set versions here were not rendered separately. The four recipes added in v1.17.0 for the LFO's shapes and the PITCH envelope, [A gate from a square wave](#a-gate-from-a-square-wave), [A filter that ramps and snaps](#a-filter-that-ramps-and-snaps), [Sample and hold](#sample-and-hold) and [A pitch that rises into the note](#a-pitch-that-rises-into-the-note), are the settings of the factory presets Square Trance Gate (program 66), Saw Ramp Wah (67), Sample-and-Hold Burble (69) and Rising Chirp (74), written out for you to set by hand; the hand-set versions here were not rendered separately. The three recipes added in v1.17.0 for the sequencer, [A shuffle from SWING](#a-shuffle-from-swing), [A sequence on its own clock](#a-sequence-on-its-own-clock) and [Play the riff from any key](#play-the-riff-from-any-key), are the settings of the factory presets Swung Blues Bass (program 77), Locrian Clock (81) and Latched Transpose (83), written out for you to set by hand; the hand-set versions here were not rendered separately.
+These are suggested settings to make by hand, so you can hear what each control adds. The factory presets now include these recipes, some with a v1.11.0 control added (see [The factory bank](#the-factory-bank)): Rounded Bass, Sampled Pad, Frozen Cloud, Drifting Cloud, Random Pluck, Chopped Lead and Wind Sweep. A preset's level and details can differ a little from the recipe here: Rounded Bass adds two slides and GLIDE, Chopped Lead plays mono with LEGATO and GLIDE, and Wind Sweep opens further, with more resonance, than the gusting wind below. Each recipe was rendered with GAIN at 0 dB (the first six through NeonSynth v1.6.0, the wind through v1.9.0): all of them peak between about −20 and −10 dBFS, below the point where the output soft clipper starts to act, so leave GAIN at 0 dB, keep your monitors modest, and adjust each sound to the recording, notes, and mix you are using. The five recipes added in v1.16.5, from [Frozen choir](#frozen-choir) to [Breathing feedback](#breathing-feedback), are the settings of the five new factory presets (programs 54 to 58) written out for you to set by hand; it is those presets that the project's preset test renders, below −6 dBFS and ending in silence, and the hand-set versions here were not rendered separately. Each uses a feature that is new in that release. The three recipes added in v1.17.0, [One finger, many harmonies: CHORD](#one-finger-many-harmonies-chord), [Chords over a pulse](#chords-over-a-pulse) and [A chord you press into](#a-chord-you-press-into), are the settings of the factory presets Major Key Progression (program 61), Harmonic Minor Pulse (62) and Pressure Chord Swell (63), written out for you to set by hand; the hand-set versions here were not rendered separately. The four recipes added in v1.17.0 for the LFO's shapes and the PITCH envelope, [A gate from a square wave](#a-gate-from-a-square-wave), [A filter that ramps and snaps](#a-filter-that-ramps-and-snaps), [Sample and hold](#sample-and-hold) and [A pitch that rises into the note](#a-pitch-that-rises-into-the-note), are the settings of the factory presets Square Trance Gate (program 66), Saw Ramp Wah (67), Sample-and-Hold Burble (69) and Rising Chirp (74), written out for you to set by hand; the hand-set versions here were not rendered separately. The three recipes added in v1.17.0 for the sequencer, [A shuffle from SWING](#a-shuffle-from-swing), [A sequence on its own clock](#a-sequence-on-its-own-clock) and [Play the riff from any key](#play-the-riff-from-any-key), are the settings of the factory presets Swung Blues Bass (program 77), Locrian Clock (81) and Latched Transpose (83), written out for you to set by hand; the hand-set versions here were not rendered separately. The four recipes added in v1.17.0 for the sample's loop modes, the Notch filter, the echo's own clock and velocity on FEEDBACK, [A loop that lets go](#a-loop-that-lets-go), [A hole in the spectrum](#a-hole-in-the-spectrum), [Slapback: an echo on its own clock](#slapback-an-echo-on-its-own-clock) and [Play harder, growl more](#play-harder-growl-more), are the settings of the factory presets Pad Release Tail (program 85), Notch Sweep (86), Tape Slap Keys (87) and Velocity Growl (91), written out for you to set by hand; the hand-set versions here were not rendered separately.
 
 ### Rounded sequencer bass
 
@@ -1819,6 +1834,46 @@ Press RUN and hold C4: in Transpose mode the pattern plays while a key is held, 
 - **Sequencer:** Transpose, 1/16, GATE 45%, KEY A, SCALE Natural minor. HOLD on. Steps 1 to 16: A2, off, A3, A2, C3, off, E3, A2, G2, off, G3, G2, F2, off, E3, E2. Choose KEY and SCALE first, then set the notes, because choosing a scale refills the steps.
 
 Press RUN, then tap C4 once and let go. In Transpose mode the pattern plays at an offset from MIDI note 60, labelled C4, and with HOLD on the key is latched, so the riff keeps playing after you let go, as written, until you tap another key or switch HOLD off. Tap D4 for the riff a step up, then F4 for a fourth up. Switch HOLD off and the riff plays only while a key is held. Some hosts use different octave names for the same MIDI note numbers.
+
+### A loop that lets go
+
+- **Source:** Sample; press PAD and set ROOT to C4.
+- **Sample:** Loop mode Loop until release; START 0%, L.START 25%, L.END 75%, XFADE 20 ms.
+- **Envelope:** ATTACK 500 ms, DECAY 500 ms, SUSTAIN 85%, RELEASE 3 s.
+- **Filter:** On; Cutoff approximately 4 kHz.
+- **Output:** WIDTH 70%; GAIN −8 dB.
+
+Hold a chord for several seconds and then let go. While the keys are down the pad repeats its middle half, so it can sustain as long as you like. When you release, the read position leaves the loop and carries on to the end of the recording while the 3 s release fades it, so the tail is the rest of the pad's own sound and not a repeat. Set the loop mode to Loop and play the same notes: the release now keeps repeating the middle until it fades. Then try One-shot: the pad reads straight through once and ends by itself, however long you hold.
+
+### A hole in the spectrum
+
+- **Source:** Oscillator; Sawtooth.
+- **Envelope:** ATTACK 600 ms, DECAY 500 ms, SUSTAIN 90%, RELEASE 1.5 s.
+- **Filter:** On; Mode Notch; Cutoff approximately 1 kHz, RES 40%.
+- **Modulation:** LFO Triangle, SYNC off, RATE 0.15 Hz; CUTOFF +2 octaves; PITCH and AMP depths at 0.
+- **Output:** WIDTH 70%; GAIN −11 dB.
+
+Hold a chord and watch the SPECTRUM. A Notch keeps everything except a band around the cutoff, so a dip appears in the row of harmonics and slides up and down as the LFO moves the cutoff, like a phaser. Listen for the sound thinning where the dip passes and thickening again after it. Switch the mode to Low-pass and then to Band-pass with the same sweep and the same chord: Low-pass removes everything above the moving point, and Band-pass keeps only a narrow strip, so the notch is the one that leaves the sound whole apart from one hole.
+
+### Slapback: an echo on its own clock
+
+- **Source:** Oscillator; Triangle, with FOLD MIX 20% and DRIVE 2.
+- **Envelope:** ATTACK 2 ms, DECAY 600 ms, SUSTAIN 30%, RELEASE 300 ms.
+- **Filter:** On; Cutoff approximately 5 kHz.
+- **Output:** CHARACTER Tape Slap, MIX 100%; WIDTH 30%; GAIN −8 dB.
+- **Echo:** SYNC off, TIME 110 ms, FEEDBACK 10%, TONE at its initial value, PING-PONG off, MIX 35%.
+
+Play short notes and chords. With SYNC off the repeat time is TIME and does not follow any tempo, so the single quick repeat sits on both sides, close behind each note, as the slapback of an early rock and roll record. Tape Slap adds its own dull, soft colour. Try TIME 80 ms for a tighter slap that almost thickens the note, then 200 ms for one you hear as a separate repeat. Then turn PING-PONG on: with FEEDBACK 10% there is still one repeat, but it now lands on one side only, and the sound opens out.
+
+### Play harder, growl more
+
+- **Source:** Oscillator; Sawtooth; FOLD MIX 50%, DRIVE 2.5.
+- **Envelope:** ATTACK 4 ms, DECAY 300 ms, SUSTAIN 60%, RELEASE 150 ms.
+- **Filter:** On; Cutoff approximately 2 kHz.
+- **Feedback:** → PITCH 25%, → FOLD 35%, and the VEL beside FEEDBACK +100%.
+- **Output:** WIDTH 0%; GAIN −3 dB.
+
+Play a low note softly, then the same note hard. The soft note is round, and the hard one growls, because the VEL beside FEEDBACK scales both routes by 1 + VEL × velocity, so a full-velocity note feeds back twice as hard. Set the VEL to 0% and both notes sound alike. Then set it to −100%: the routes switch off on hard notes, so a hard note goes clean and only soft notes carry the growl.
 
 ## Troubleshooting
 
