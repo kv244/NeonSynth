@@ -30,6 +30,13 @@
     program number after the session sees nothing to change, instead of loading that factory
     preset over the restored sound. A session from before v1.11.0 has none of them (no preset).
 
+    The scale lock (v1.17.0). A preset that brings no scale of its own (its SCALE is Off, as in
+    most factory presets) leaves the sequencer's KEY and SCALE as they were, so a scale chosen in
+    the window survives a change of preset. A preset with a scale (Broken Radio, Dorian Organ
+    Chords, the Diatonic CHORD presets) sets KEY and SCALE as saved, as it needs them to sound as
+    designed. This is a preset load only: a session restored by the host
+    (setStateInformation() alone) restores every parameter exactly.
+
     A preset changes the sound, not the window: the editor's view settings (SCOPE or SPECTRUM, the
     envelope tab, SCANLINES), which live in the same state, are kept as they were when a preset
     loads.
@@ -177,6 +184,15 @@ private:
     bool endsLikeAPreset (const juce::MemoryBlock& data) const;
 
     static bool isViewProperty (const juce::Identifier& id);
+
+    static inline const juce::String seqKeyId { "seqKey" }, seqScaleId { "seqScale" };
+
+    /** The sequencer's KEY and SCALE as choice indices; -1 if the parameter is missing. */
+    struct ScaleLock { int key = -1, scale = -1; };
+    ScaleLock currentScaleLock() const;
+
+    /** After a preset loaded: puts `before` back if it had a scale and the preset has none. */
+    void keepScaleLock (const ScaleLock& before);
 
     void setCurrent (const juce::String& name, const juce::String& category, int program, const juce::File& file);
 

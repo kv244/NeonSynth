@@ -375,10 +375,15 @@ bool PresetManager::loadText (const void* text, size_t numBytes, const juce::Str
         if (const auto id = apvts.state.getPropertyName (i); isViewProperty (id))
             view.set (id, apvts.state.getProperty (id));
 
+    // The scale lock now, to keep if the preset brings no scale of its own (keepScaleLock()).
+    const auto scaleLock = currentScaleLock();
+
     stateReplaced = false;
     processor.setStateInformation (block.getData(), (int) block.getSize());
     if (! stateReplaced)
         return false;   // refused by setStateInformation's checks: nothing changed
+
+    keepScaleLock (scaleLock);
 
     for (int i = apvts.state.getNumProperties(); --i >= 0;)
         if (const auto id = apvts.state.getPropertyName (i); isViewProperty (id))
@@ -391,6 +396,32 @@ bool PresetManager::loadText (const void* text, size_t numBytes, const juce::Str
     writeMetaToState();
     triggerAsyncUpdate();
     return true;
+}
+
+PresetManager::ScaleLock PresetManager::currentScaleLock() const
+{
+    ScaleLock now;
+    if (auto* key = dynamic_cast<juce::AudioParameterChoice*> (apvts.getParameter (seqKeyId)))
+        now.key = key->getIndex();
+    if (auto* scale = dynamic_cast<juce::AudioParameterChoice*> (apvts.getParameter (seqScaleId)))
+        now.scale = scale->getIndex();
+    return now;
+}
+
+void PresetManager::keepScaleLock (const ScaleLock& before)
+{
+    auto* key   = dynamic_cast<juce::AudioParameterChoice*> (apvts.getParameter (seqKeyId));
+    auto* scale = dynamic_cast<juce::AudioParameterChoice*> (apvts.getParameter (seqScaleId));
+    if (key == nullptr || scale == nullptr || before.key < 0 || before.scale < 0)
+        return;
+    if (before.scale == (int) StepSequencer::Scale::off || scale->getIndex() != (int) StepSequencer::Scale::off)
+        return;   // no lock to keep, or the preset plays in its own scale
+
+    // Set as the host would set them, so the window and an automation lane follow. Only the
+    // parameters change: the preset's pattern keeps its notes (only picking a SCALE or KEY in the
+    // window fills the steps).
+    key->setValueNotifyingHost   (key->convertTo0to1 ((float) before.key));
+    scale->setValueNotifyingHost (scale->convertTo0to1 ((float) before.scale));
 }
 
 bool PresetManager::endsLikeAPreset (const juce::MemoryBlock& data) const
