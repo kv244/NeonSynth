@@ -13,7 +13,7 @@
     Layout:
         <Parameters stateVersion="4" ...view properties, preset, category, program...>
             <PARAM id="..." value="..."/> ...                     (the APVTS)
-            <Pattern><Step on="1" note="48" velocity="110" [tie="1"] [slide="1"]/> x16</Pattern>
+            <Pattern><Step on="1" note="48" velocity="110" [tie="1"] [slide="1"] [prob="62"]/> x16</Pattern>
             <Chop pattern="0101010101010101"/>                    (v1.6.0+, step 1 first, "1" = chopped)
             <Sample default="1"/> or <Sample name path hash [flac]/>   (v1.5.0+)
             [<Harmonics levels="32 numbers" phases="32 numbers"/>]    (v1.12.0+, only when not the default)
@@ -35,6 +35,8 @@ namespace StateFormat
                  program), whose absence means what older releases did, so it stays 4.
                  v1.12.0 adds the optional Harmonics and Drawing children (FourierState),
                  whose absence means a new session's, so it stays 4.
+                 v1.16.5 adds the optional prob attribute (a step's chance to play, written
+                 only below 100%; absent = 100%), so it stays 4.
     */
     inline const juce::Identifier stateVersionId { "stateVersion" };
     constexpr int currentStateVersion = 4;
@@ -50,6 +52,7 @@ namespace StateFormat
     inline const juce::Identifier velocityId { "velocity" };
     inline const juce::Identifier tieId      { "tie" };     // written only when set, absent = off
     inline const juce::Identifier slideId    { "slide" };   // written only when set, absent = off
+    inline const juce::Identifier probId     { "prob" };    // v1.16.5: the chance to play, 0-100, written only below 100; absent = 100
 
     inline const juce::Identifier chopId        { "Chop" };
     inline const juce::Identifier chopPatternId { "pattern" };

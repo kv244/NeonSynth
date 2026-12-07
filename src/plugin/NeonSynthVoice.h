@@ -306,7 +306,10 @@ private:
             {
                 // The routes read last sample's tap; the comb's return comes after the
                 // amp envelope and before the filter's drive.
-                feedbackStage.beginSample();
+                if (modulation.feedbackScale != nullptr && modulation.numSamples > 0)   // LFO FEEDBACK (v1.16.5); at 0, v1.16's call
+                    feedbackStage.beginSample (modulation.feedbackScale[juce::jlimit (0, modulation.numSamples - 1, i)]);
+                else
+                    feedbackStage.beginSample();
                 dry = nextSourceSample (cloudSounds, i) * levelNow * lastEnvelope;
                 if (feedbackStage.delayRuns())
                 {

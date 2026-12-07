@@ -216,6 +216,16 @@ namespace
         check (PresetManager::parseStep ("C-1:1~").note == 0 && PresetManager::parseStep ("C-1:1~").tie
                    && PresetManager::parseStep ("G9:127").note == 127 && ! PresetManager::parseStep ("H2").valid,
                "C-1 is 0, G9 is 127, a tie is ~, H2 is not a note");
+
+        // v1.16.5: "?chance" before the tie / slide mark; absent = 100%.
+        const auto chanced = PresetManager::parseStep ("E4:90?60/");
+        check (chanced.valid && chanced.note == 64 && chanced.velocity == 90 && chanced.chance == 60 && chanced.slide
+                   && PresetManager::parseStep ("E4:90").chance == 100 && PresetManager::parseStep ("C3?0~").chance == 0
+                   && PresetManager::parseStep ("C3?0~").tie,
+               "the pattern notation: E4:90?60/ plays 60% of the time and slides; no ? is 100%");
+        check (! PresetManager::parseStep ("C3:90?101").valid && ! PresetManager::parseStep ("C3:90?").valid
+                   && ! PresetManager::parseStep ("C3:90?x").valid && ! PresetManager::parseStep ("C3:90?-5").valid,
+               "a chance above 100, empty or not a number is refused");
     }
 
     //==========================================================================

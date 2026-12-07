@@ -6,7 +6,8 @@
     Unit tests for StepSequencer (sample-accurate timing, gate, swing,
     transport stop / jump, tolerance of small transport drift, block-size
     independence, triggers disabled, retriggering and step packing), and a
-    seeded property test with random settings and block sizes.
+    seeded property test with random settings and block sizes. v1.16.5's per-step probability
+    is tested in StepProbabilityTests.cpp, compiled into this program.
 
     Build with CMake:  cmake -B build -DJUCE_DIR=... -DNEONSYNTH_BUILD_TESTS=ON
                        cmake --build build --target StepSequencerTests
@@ -16,6 +17,8 @@
 #include "sequencer/StepSequencer.h"
 #include <cstdio>
 #include <vector>
+
+int runProbabilityTests();   // v1.16.5, StepProbabilityTests.cpp
 
 namespace
 {
@@ -910,6 +913,8 @@ int main()
         check (allReleased, "stopping the transport releases every sounding note");
         check (slidesMarked && slides > 50, "v1.11.0: every slide is marked CC 68 on / note-on / note-off of the old note / CC 68 off, on one sample");
     }
+
+    failures += runProbabilityTests();   // v1.16.5: per-step probability (its own file, for size)
 
     std::printf ("\n%s (%d failure%s)\n", failures == 0 ? "ALL PASSED" : "FAILED", failures, failures == 1 ? "" : "s");
     return failures == 0 ? 0 : 1;

@@ -264,6 +264,8 @@ void SessionState::save (juce::MemoryBlock& destData)
         step.setProperty (velocityId, s.velocity, nullptr);
         if (s.tie)   step.setProperty (tieId,   true, nullptr);   // so a session without ties or
         if (s.slide) step.setProperty (slideId, true, nullptr);   // slides is saved as before
+        if (s.chance < StepSequencer::maxChance)                  // v1.16.5: likewise, only below 100%
+            step.setProperty (probId, s.chance, nullptr);
         pattern.appendChild (step, nullptr);
     }
     state.appendChild (pattern, nullptr);
@@ -410,7 +412,8 @@ void SessionState::load (const void* data, int sizeInBytes)
                                 (int)  step.getProperty (noteId, absent.note),
                                 (int)  step.getProperty (velocityId, absent.velocity),
                                 (bool) step.getProperty (tieId, false),
-                                (bool) step.getProperty (slideId, false) });
+                                (bool) step.getProperty (slideId, false),
+                                (int)  step.getProperty (probId, StepSequencer::maxChance) });   // absent (before v1.16.5): 100%
     }
 
     // CHOP's pattern; states from before v1.6.0 have none and get the default. Depths

@@ -59,6 +59,8 @@
 
 using namespace editortest;
 
+void movementEditorTests (editortest::EditorFixture& fixture);   // EditorMovementTests.cpp
+
 int main()
 {
     desktoptest::ignoreXErrorsLikeAJuceApplication();
@@ -705,6 +707,8 @@ int main()
         else check (false, "DRIVE, CUTOFF and the step grid found");
     }
     else check (false, "the MIDI learn overlay found");
+
+    movementEditorTests (fixture);   // v1.16.5: step probability and LFO FEEDBACK (EditorMovementTests.cpp)
 
     return finish();
 }

@@ -25,6 +25,7 @@ struct ModulationBlock
     const float* pitchRatio    = nullptr;   // frequency multiplier per sample (bend, vibrato, LFO pitch); null = 1
     const float* cutoffOctaves = nullptr;   // octaves added to the cutoff per sample (LFO CUTOFF); null = 0
     const float* vibratoSine   = nullptr;   // the vibrato's sine per sample, for AT -> VIBRATO (v1.16.2); null = off
+    const float* feedbackScale = nullptr;   // 1 + LFO x LFO FEEDBACK per sample, 0..2, for the feedback routes (v1.16.5); null = 1
     int numSamples = 0;                     // valid length of the buffers
 };
 
@@ -38,8 +39,10 @@ struct ModulationBlock
         from the block's incoming MIDI, before render().
       - render() builds, per sample: pitchRatio = 2^((bend + vibrato + lfo pitch) / 12)
         and cutoffOctaves = LFO x CUTOFF depth, and the tremolo gain
-        1 - AMP x (1 - lfo) / 2 for applyAmplitude(). Bend glides over 5 ms, the
-        wheel and the three depths over 20 ms. A buffer whose value is the
+        1 - AMP x (1 - lfo) / 2 for applyAmplitude(); v1.16.5: feedbackScale =
+        1 + LFO x LFO FEEDBACK, which scales the voices' three feedback routes
+        (FeedbackStage::beginSample). Bend glides over 5 ms, the wheel and the
+        four depths over 20 ms. A buffer whose value is the
         neutral one for the whole block is returned as nullptr.
       - applyAmplitude() multiplies the summed voices by the tremolo gain; it does
         nothing when AMP is 0 and no tremolo is fading out.
@@ -59,6 +62,7 @@ public:
         int   bendRangeSemitones = 2;     // 0 .. 24
         float vibratoCents      = 30.0f;  // 0 .. 100, at the mod wheel's top
         bool  touchVibrato      = false;  // AT -> VIBRATO is on: render() fills vibratoSine (v1.16.2)
+        float lfoFeedback       = 0.0f;   // -1 .. +1: LFO FEEDBACK, the depth of feedbackScale (v1.16.5)
     };
 
     static constexpr int minBufferSize = 8192;
@@ -84,9 +88,10 @@ public:
         cutoffBuffer.assign (size, 0.0f);
         ampBuffer.assign (size, 1.0f);
         vibratoSineBuffer.assign (size, 0.0f);
+        feedbackScaleBuffer.assign (size, 1.0f);
 
         bend.reset (newSampleRate, bendGlideSeconds);
-        for (auto* s : { &wheel, &vibratoDepth, &pitchDepth, &cutoffDepth, &ampDepth })
+        for (auto* s : { &wheel, &vibratoDepth, &pitchDepth, &cutoffDepth, &ampDepth, &feedbackDepth })
             s->reset (newSampleRate, depthGlideSeconds);
         reset();
     }
@@ -120,6 +125,7 @@ public:
         pitchDepth  .setTargetValue (s.lfoPitchSemitones);
         cutoffDepth .setTargetValue (s.lfoCutoffOctaves);
         ampDepth    .setTargetValue (juce::jlimit (0.0f, 1.0f, s.lfoAmp));
+        feedbackDepth.setTargetValue (juce::jlimit (-1.0f, 1.0f, s.lfoFeedback));
 
         // After prepare() or reset() the depths start at their settings: a session that loads
         // with an LFO depth set doesn't fade it in, and a render from reset() repeats exactly.
@@ -211,6 +217,7 @@ public:
                             && pitchDepth.getCurrentValue() == 0.0f && ! pitchDepth.isSmoothing();
         const bool cutoffIdle = cutoffDepth.getCurrentValue() == 0.0f && ! cutoffDepth.isSmoothing();
         ampActive = ampDepth.getCurrentValue() != 0.0f || ampDepth.isSmoothing();
+        const bool feedbackIdle = feedbackDepth.getCurrentValue() == 0.0f && ! feedbackDepth.isSmoothing();   // LFO FEEDBACK at 0: skipped
 
         const double vibratoIncrement = vibratoRateHz / sampleRate;
         bool pitchNeutral = true, cutoffNeutral = true;
@@ -255,6 +262,9 @@ public:
             // The tremolo only dips: at the LFO's top the gain is 1, at its bottom 1 - AMP.
             if (ampActive)
                 ampBuffer[(size_t) i] = 1.0f - ampDepth.getNextValue() * (1.0f - lfoNow) * 0.5f;
+
+            if (! feedbackIdle)   // never below 0: the LFO at its peak against -100% turns the routes off
+                feedbackScaleBuffer[(size_t) i] = juce::jmax (0.0f, 1.0f + lfoNow * feedbackDepth.getNextValue());
         }
 
         if (pitchIdle)
@@ -271,6 +281,7 @@ public:
         block.pitchRatio    = pitchIdle  || pitchNeutral  ? nullptr : pitchBuffer.data();
         block.cutoffOctaves = cutoffIdle || cutoffNeutral ? nullptr : cutoffBuffer.data();
         block.vibratoSine   = settings.touchVibrato ? vibratoSineBuffer.data() : nullptr;
+        block.feedbackScale = feedbackIdle ? nullptr : feedbackScaleBuffer.data();
         numEvents = 0;
 
         lfoPhase.store ((float) lfo.getPhase(), std::memory_order_relaxed);
@@ -319,7 +330,7 @@ private:
 
     void snapDepths() noexcept
     {
-        for (auto* s : { &vibratoDepth, &pitchDepth, &cutoffDepth, &ampDepth })
+        for (auto* s : { &vibratoDepth, &pitchDepth, &cutoffDepth, &ampDepth, &feedbackDepth })
             s->setCurrentAndTargetValue (s->getTargetValue());
     }
 
@@ -333,7 +344,7 @@ private:
             wheel.setTargetValue (events[(size_t) nextEvent].wheel);
         }
 
-        for (auto* s : { &bend, &wheel, &vibratoDepth, &pitchDepth, &cutoffDepth, &ampDepth })
+        for (auto* s : { &bend, &wheel, &vibratoDepth, &pitchDepth, &cutoffDepth, &ampDepth, &feedbackDepth })
             s->skip (extra);
 
         vibratoPhase += vibratoRateHz / sampleRate * extra;
@@ -354,7 +365,7 @@ private:
     double   sampleRate = 48000.0;
     Settings settings;
     Lfo      lfo;
-    std::vector<float> lfoBuffer, pitchBuffer, cutoffBuffer, ampBuffer, vibratoSineBuffer;
+    std::vector<float> lfoBuffer, pitchBuffer, cutoffBuffer, ampBuffer, vibratoSineBuffer, feedbackScaleBuffer;
     const float* testLfo = nullptr;
     float lastLfoValue = 0.0f;
 
@@ -367,6 +378,7 @@ private:
     juce::SmoothedValue<float> bend { 0.0f }, wheel { 0.0f };   // -1..1, 0..1
     juce::SmoothedValue<float> vibratoDepth { 0.3f };           // semitones at the wheel's top
     juce::SmoothedValue<float> pitchDepth { 0.0f }, cutoffDepth { 0.0f }, ampDepth { 0.0f };
+    juce::SmoothedValue<float> feedbackDepth { 0.0f };          // LFO FEEDBACK, -1..1 (v1.16.5)
     double vibratoPhase = 0.0;                                   // 0..1, free-running at vibratoRateHz
     bool   snapNextSettings = true, ampActive = false;
     int    ampSamples = 0;                                       // valid length of ampBuffer this block

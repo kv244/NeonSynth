@@ -101,7 +101,21 @@
         start, as a full-length note. A slide onto the same pitch is a tie: no note-on.
       - A step with both flags is a tie (then the step the tie ends on may slide).
       - With triggers disabled (Transpose, no key held) a held note ends at the next step.
+      - A tie or slide onto a step that its probability skips (v1.16.5) ends the held note at
+        that step's start, as a full-length note, like a slide onto an off step. (A tie onto a
+        step that is simply off still carries on over it, as before.)
       - Stopping, a jump in time, or switching the sequencer off releases everything at once.
+
+    Probability (v1.16.5)
+    ---------------------
+    Each step carries the chance it plays, 0..100% (bits 19-25 of its word hold the chance it is
+    skipped, so every older pattern reads 100%). Each time a step that is on and below 100% comes
+    round, one number is drawn from a xorshift64 generator (ChanceGenerator) and the step plays if
+    it is below the chance; a skipped step sends no note. Steps at 100% (and steps that are off)
+    never draw, so a pattern without probability renders exactly as before. The generator is
+    seeded from a fixed constant mixed with the transport's start position in samples, whenever
+    playback starts or jumps: rendering from the same start repeats exactly, whatever the block
+    sizes, while successive cycles of the pattern vary.
 
     Thread safety
     -------------
@@ -150,6 +164,9 @@ public:
     static constexpr float minGate = 0.05f;
     static constexpr float defaultGate = 0.5f;
 
+    /** A step's chance to play, in percent (v1.16.5): 100 = always, as every step before v1.16.5. */
+    static constexpr int maxChance = 100;
+
     /** The rate assumed until prepare() gives the real one (or when it gives none). */
     static constexpr double placeholderSampleRate = 44100.0;
 
@@ -162,11 +179,12 @@ public:
         int  velocity = 100;     ///< MIDI velocity, 1..127
         bool tie      = false;   ///< Held into the next step, which does not retrigger
         bool slide    = false;   ///< Overlaps the next step, so the voice glides to its note
+        int  chance   = maxChance;   ///< v1.16.5: the chance it plays when it comes round, 0..100% (see "Probability")
 
         bool operator== (const Step& other) const noexcept
         {
             return on == other.on && note == other.note && velocity == other.velocity
-                && tie == other.tie && slide == other.slide;
+                && tie == other.tie && slide == other.slide && chance == other.chance;
         }
     };
 
@@ -217,6 +235,7 @@ public:
     void prepare (double newSampleRate) noexcept
     {
         sampleRate = newSampleRate > 0.0 ? newSampleRate : placeholderSampleRate;
+        chanceGenerator.seed (0);
         numPending = 0;
         carry = Carry::none;
         wasPlaying = false;
@@ -289,17 +308,20 @@ public:
 
     //==========================================================================
     /** Packs a step into 32 bits: bits 0-7 = note (0-127), bits 8-14 = velocity (1-127, bit 15
-        unused), bit 16 = on, bit 17 = tie, bit 18 = slide (the last two since v1.11.0). */
+        unused), bit 16 = on, bit 17 = tie, bit 18 = slide (the last two since v1.11.0), bits 19-25 =
+        the chance the step is SKIPPED, 0-100 (v1.16.5; 0 = always plays, so a word packed by an
+        older release reads 100%). Bits 26-31 unused. */
     static juce::uint32 pack (const Step& s) noexcept
     {
         return (s.on ? onBit : 0u)
              | (s.tie   ? tieBit : 0u)
              | (s.slide ? slideBit : 0u)
+             | ((juce::uint32) (maxChance - juce::jlimit (0, maxChance, s.chance)) << skipShift)
              | ((juce::uint32) juce::jlimit (1, maxMidiValue, s.velocity) << velocityShift)
              |  (juce::uint32) juce::jlimit (0, maxMidiValue, s.note);
     }
 
-    /** Inverse of pack(). */
+    /** Inverse of pack(). A skip field above 100 (only a damaged word) reads as never playing. */
     static Step unpack (juce::uint32 bits) noexcept
     {
         Step s;
@@ -308,6 +330,7 @@ public:
         s.slide    = (bits & slideBit) != 0;
         s.velocity = (int) ((bits >> velocityShift) & sevenBits);
         s.note     = (int) (bits & sevenBits);
+        s.chance   = maxChance - juce::jmin (maxChance, (int) ((bits >> skipShift) & sevenBits));
         return s;
     }
 
@@ -317,6 +340,41 @@ public:
     static constexpr juce::uint32 slideBit  = 0x40000u;   // bit 18
     static constexpr juce::uint32 sevenBits = 0x7fu;      // a note or a velocity
     static constexpr int velocityShift = 8;               // the velocity's lowest bit
+    static constexpr int skipShift = 19;                  // bits 19-25: the chance of a skip, 0-100 (v1.16.5)
+
+    //==========================================================================
+    /** The probability draw (v1.16.5, see "Probability"): a xorshift64 generator, seeded when the
+        transport starts or jumps. Real-time safe, no state beyond one word. */
+    struct ChanceGenerator
+    {
+        static constexpr juce::uint64 seedConstant = 0x4e656f6e53796e74ull;   // "NeonSynt"
+
+        /** Seeds from the transport's start position, in samples (D3): the same start, the same draws. */
+        void seed (juce::int64 startSample) noexcept
+        {
+            // splitmix64 of the constant mixed with the position: never 0, and nearby starts differ at once.
+            juce::uint64 z = seedConstant ^ (juce::uint64) startSample;
+            z += 0x9e3779b97f4a7c15ull;
+            z = (z ^ (z >> 30)) * 0xbf58476d1ce4e5b9ull;
+            z = (z ^ (z >> 27)) * 0x94d049bb133111ebull;
+            z ^= z >> 31;
+            state = z != 0 ? z : seedConstant;
+        }
+
+        /** One draw: 0..99, near enough uniform (the bias of 2^32 mod 100 is under 1e-7). */
+        int next() noexcept
+        {
+            state ^= state << 13;
+            state ^= state >> 7;
+            state ^= state << 17;
+            return (int) ((state >> 32) % (juce::uint64) maxChance);
+        }
+
+        /** True if a step with this chance plays on this draw. */
+        bool plays (int chance) noexcept   { return next() < chance; }
+
+        juce::uint64 state = seedConstant;
+    };
 
 private:
     /** A note-off that is due `samplesLeft` samples after the start of the current block. */
@@ -340,7 +398,7 @@ private:
     /** A step fires while the step before tied or slid into it. Returns true when it
         is dealt with; false to play it as an ordinary step (the held note has gone already). */
     bool continueCarry (juce::MidiBuffer& midi, const Step& step, int note, bool triggersEnabled,
-                        int offset, int gateSamples) noexcept
+                        int offset, int gateSamples, bool skipped) noexcept
     {
         const auto previous = carry;
         carry = Carry::none;
@@ -355,7 +413,7 @@ private:
             removePending (i);
         };
 
-        if (! triggersEnabled)
+        if (! triggersEnabled || skipped)   // a skipped step (v1.16.5) ends a tie or a slide onto it, there
         {
             endHeld (held);
             return true;
@@ -427,6 +485,7 @@ private:
 
     static constexpr double noStepFired = -1.0e300;
     double lastFiredBeat = noStepFired;   ///< grid beat (unswung) of the most recent step that fired, while playing continuously
+    ChanceGenerator chanceGenerator;      ///< v1.16.5: the probability draw, reseeded when playback starts or jumps
     static constexpr int maxGateSamples = 1 << 30;   ///< caps a note's length (samples) at extreme tempos
 };
 
@@ -436,6 +495,9 @@ private:
     thread; nothing here touches the audio thread). Each acts on the first `length` steps, the
     ones that play: LENGTH shortens a pattern within its 16 steps, and the steps beyond it are
     kept as they are for when the pattern is made longer again.
+
+    A step's chance (v1.16.5) belongs to the step, like its note and velocity: every tool that
+    moves a step moves its chance with it, and none changes it.
 
     Ties and slides belong to the gap after their step, so the tools move them with that gap:
     shifting moves them with their steps, and reversing moves the flag of the gap between steps
@@ -452,8 +514,8 @@ namespace PatternTools
 
     /** The 16 steps filled with the scale, ascending from the key's root in octave 3
         (C3 = MIDI 48) and on up through the octaves as needed: C major is C3 D3 E3 .. B3 C4 .. D5,
-        a pentatonic reaches C6. Only the notes change; each step keeps on/off, velocity, tie and
-        slide. With the scale off, the pattern unchanged. */
+        a pentatonic reaches C6. Only the notes change; each step keeps on/off, velocity, tie,
+        slide and chance. With the scale off, the pattern unchanged. */
     inline Pattern fillWithScale (Pattern p, int key, Scale scale) noexcept
     {
         if (scale == Scale::off)
@@ -510,12 +572,12 @@ namespace PatternTools
         {
             const auto& from = p[(size_t) (length - 1 - j)];
             const auto& gap  = p[(size_t) (j == length - 1 ? length - 1 : length - 2 - j)];
-            r[(size_t) j] = { from.on, from.note, from.velocity, gap.tie, gap.slide };
+            r[(size_t) j] = { from.on, from.note, from.velocity, gap.tie, gap.slide, from.chance };
         }
         return r;
     }
 
-    /** Every step off, with no ties or slides; notes and velocities stay, for when a step is clicked on. */
+    /** Every step off, with no ties or slides; notes, velocities and chances stay, for when a step is clicked on. */
     inline Pattern clear (Pattern p, int length) noexcept
     {
         length = clampLength (length);
@@ -529,7 +591,7 @@ namespace PatternTools
 
     /** A new pattern in the scale (chromatic with the scale off): about three steps in four on,
         notes from the key's octave starting at C3 up to the key an octave higher, velocities
-        64..127, no ties or slides. The same seed always gives the same pattern. */
+        64..127, no ties or slides; each step keeps its chance. The same seed always gives the same pattern. */
     inline Pattern randomise (Pattern p, int length, int key, Scale scale, juce::int64 seed) noexcept
     {
         length = clampLength (length);
@@ -621,7 +683,7 @@ private:
 
     arm(), then start (step) when a step is clicked; until then played notes are ignored. Each
     note then writes the step under the cursor (on, the note snapped to the scale lock, the
-    velocity as played, which is the step's accent; its tie and slide stay) and moves the cursor
+    velocity as played, which is the step's accent; its tie, slide and chance stay) and moves the cursor
     on. Writing the last step of the pattern's length ends the entry, as does disarm().
 */
 class NoteEntry

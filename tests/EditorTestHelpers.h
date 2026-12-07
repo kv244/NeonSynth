@@ -324,7 +324,7 @@ namespace editortest
     {
         if (id == "grSizeSpread" || id == "grPanSpread" || id == "grFreeze" || id == "grScanSync")
             return 3;
-        return id.startsWith ("fb") || id == "feedbackVel" ? 1 : id.startsWith ("chorus") || id.startsWith ("echo") || id.startsWith ("reverb") ? 2 : 0;
+        return id.startsWith ("fb") || id == "feedbackVel" || id == "lfoFeedback" ? 1 : id.startsWith ("chorus") || id.startsWith ("echo") || id.startsWith ("reverb") ? 2 : 0;
     }
 
     /** The envelope tab a parameter's control is on: 1 FILTER, 2 PITCH (v1.15.0), else 0 AMP. */
