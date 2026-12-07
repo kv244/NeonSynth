@@ -14,6 +14,7 @@ The report covers, in this order:
 Needs numpy and scipy, plus soundfile (WAV, FLAC) or pedalboard (also reads MP3).
 """
 import argparse
+import os
 import numpy as np
 from scipy import signal
 
@@ -22,15 +23,17 @@ def load(path):
     """Read an audio file. Returns (samples, sample_rate).
 
     samples is a float64 array shaped (channels, frames), scaled to -1.0 .. +1.0.
-    Tries soundfile first; on any failure falls back to pedalboard, which also decodes MP3.
+    Tries soundfile first; if it is missing or cannot decode the format, falls back to pedalboard,
+    which also decodes MP3. A missing file raises FileNotFoundError at once.
     """
+    if not os.path.isfile(path):
+        raise FileNotFoundError(path)
     try:
         import soundfile as sf
         x, sr = sf.read(path, always_2d=True)    # soundfile gives (frames, channels); transpose it
         return x.T.astype(np.float64), float(sr)
-    except Exception:
-        # Broad on purpose: a missing soundfile, an unsupported format and a bad path all end up here.
-        # A real file error is then raised again by pedalboard, so it is not lost.
+    except (ImportError, RuntimeError):
+        # soundfile is not installed (ImportError) or libsndfile cannot decode this format (RuntimeError).
         from pedalboard.io import AudioFile
         with AudioFile(path) as f:
             return f.read(f.frames).astype(np.float64), float(f.samplerate)
@@ -62,11 +65,13 @@ def report(path, start=None, end=None):
     # --- Level ---
     peak = np.max(np.abs(x))
     # Inter-sample ("true") peak estimate: upsample 4x and take the largest value. It can exceed the
-    # sample peak when the waveform rises between two samples. Note it is measured on the mono sum.
-    over = np.max(np.abs(signal.resample_poly(mono, 4, 1)))
+    # sample peak when the waveform rises between two samples. Measured on both channels.
+    over = np.max(np.abs(signal.resample_poly(x, 4, 1, axis=1)))
+    # RMS and crest factor are taken on the mono sum, so the crest uses the mono peak (same signal).
     rms = np.sqrt(np.mean(mono ** 2))
+    mono_peak = np.max(np.abs(mono))
     print(f"sample peak: {db(peak):.1f} dBFS   4x-oversampled peak: {db(over):.1f} dBFS   "
-          f"RMS: {db(rms):.1f} dBFS   crest: {db(peak) - db(rms):.1f} dB")
+          f"mono RMS: {db(rms):.1f} dBFS   mono crest: {db(mono_peak) - db(rms):.1f} dB")
     # Samples within 0.1 % of full scale count as clipped; a mean far from 0 means a DC offset.
     print(f"samples at or above 0.999: {int(np.sum(np.abs(x) >= 0.999))}   DC offset: {mono.mean():.2e}")
     # --- Stereo ---
@@ -81,12 +86,12 @@ def report(path, start=None, end=None):
     # with a tiny floor so that a silent file does not divide by zero.
     f, p = signal.welch(mono, sr, nperseg=8192)
     tot = p.sum() or 1e-30
-    bands = [(20, 60, "sub"), (60, 250, "bass"), (250, 500, "low-mid"), (500, 2000, "mid"),
+    bands = [(0, 20, "below 20 Hz"), (20, 60, "sub"), (60, 250, "bass"), (250, 500, "low-mid"), (500, 2000, "mid"),
              (2000, 4000, "upper-mid"), (4000, 8000, "presence"), (8000, 12000, "brilliance"),
-             (12000, 16000, "air"), (16000, sr / 2, "above 16 kHz")]
+             (12000, 16000, "air"), (16000, sr, "above 16 kHz")]
     print("energy by band (% of total):")
     for lo, hi, name in bands:
-        # Half-open band [lo, hi). Content below 20 Hz is in no band, so the list can sum to under 100 %.
+        # Half-open band [lo, hi). The bands cover 0 Hz up to the Nyquist frequency, so they sum to 100 %.
         sel = (f >= lo) & (f < hi)
         print(f"  {name:13s} {lo:>6.0f}-{hi:<6.0f} Hz  {100 * p[sel].sum() / tot:5.1f} %")
     # Spectral centroid = power-weighted mean frequency (a "brightness" figure).
@@ -113,11 +118,11 @@ def report(path, start=None, end=None):
     print(f"loudness over time (50 ms frames, dB): min {db(env.min()):.1f}  "
           f"median {db(np.median(env)):.1f}  max {db(env.max()):.1f}")
     # Level in slices of whole seconds, chosen to give about 12 slices. Files shorter than one
-    # such slice print an empty list.
+    # such slice are reported as one slice.
     sec = max(1, int(round(n / sr / 12)))
+    slice_len = min(int(sr * sec), n)    # a file shorter than one slice is reported as a single slice
     print(f"level every {sec} s (dB RMS):", " ".join(
-        f"{db(np.sqrt(np.mean(mono[i:i + sec * int(sr)] ** 2))):.0f}" for i in range(0, n - int(sr * sec) + 1, int(sr * sec))))
-
+        f"{db(np.sqrt(np.mean(mono[i:i + slice_len] ** 2))):.0f}" for i in range(0, n - slice_len + 1, slice_len)))
 
 if __name__ == "__main__":
     # Command line: analyze.py FILE [--start SECONDS] [--end SECONDS]

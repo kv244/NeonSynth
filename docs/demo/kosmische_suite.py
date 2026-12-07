@@ -2,10 +2,11 @@
 """NeonSynth kosmische suite: writes a 5-track MIDI file and can render it through NeonSynth.vst3.
 
     python docs/demo/kosmische_suite.py                         # writes NeonSynth-Kosmische-Suite.mid (no dependencies)
-    python docs/demo/kosmische_suite.py --list-params VST3      # prints the plugin's parameter names (needs pedalboard)
-    python docs/demo/kosmische_suite.py --render VST3           # renders one WAV per track plus a mix (needs pedalboard, numpy, soundfile)
+    python docs/demo/kosmische_suite.py --list-params [VST3]      # prints the plugin's parameter names (needs pedalboard)
+    python docs/demo/kosmische_suite.py --render [VST3]           # renders one WAV per track plus a mix (needs pedalboard, numpy, soundfile)
 
-VST3 is the path to NeonSynth.vst3, e.g. "C:/Program Files/Common Files/VST3/NeonSynth.vst3".
+VST3 is the path to NeonSynth.vst3 (the bundle folder or, on Windows, the binary inside it); if left out,
+the default install path below is used. Example: "C:/Program Files/Common Files/VST3/NeonSynth.vst3".
 Rendering is untested here: set each track's sound in TRACK_PARAMS using the names --list-params prints.
 
 Structure: a 96-bar piece at 118 BPM in A minor. build() turns a fixed random seed and a chord
@@ -13,10 +14,9 @@ cycle into note lists (start tick, length in ticks, MIDI note, velocity) for fiv
 notes go to a Format 1 MIDI file and, with --render, to one NeonSynth instance per track. Output
 files are written to the current folder.
 """
-import argparse, random, struct
+import argparse, os, random, struct, sys
 
-# Default plug-in path (Windows inner binary). Note: nothing reads this constant yet; the VST3 path is
-# always taken from --render or --list-params.
+# Default plug-in path (Windows inner binary), used when --render or --list-params is given with no path.
 VST3 = r"C:\Program Files\Common Files\VST3\NeonSynth.vst3\Contents\x86_64-win\NeonSynth.vst3"
 
 # Tempo, ticks per quarter note, length in bars, random seed (fixed, so every run writes the same file).
@@ -95,6 +95,13 @@ def build():
     return [seq, pad, bass, lead, perc]
 
 
+def plugin_path(vst):
+    """Path pedalboard can load. On Windows the bundle folder is replaced by the binary inside it
+    (as make_demo.py does); an explicit binary path, or any non-Windows path, is returned unchanged."""
+    inner = os.path.join(vst, "Contents", "x86_64-win", os.path.basename(os.path.normpath(vst)))
+    return inner if sys.platform == "win32" and os.path.isfile(inner) else vst
+
+
 def vlq(n):
     """Encode n as a MIDI variable-length quantity (7 bits per byte, high bit set on all but the last)."""
     b = [n & 0x7F]; n >>= 7
@@ -126,7 +133,9 @@ def chunk(name, events, ch=0, tempo=False):
 def write_midi(tracks, path):
     """Write a Format 1 MIDI file: a tempo track plus one track (and channel) per note list."""
     chunks = [chunk("Tempo", [], tempo=True)]
-    chunks += [chunk(TRACKS[i], tracks[i], ch=i) for i in range(len(tracks))]
+    # General MIDI reserves channel 10 (zero-based 9) for drums, so the percussion track goes there.
+    channels = (0, 1, 2, 3, 9)
+    chunks += [chunk(TRACKS[i], tracks[i], ch=channels[i]) for i in range(len(tracks))]
     with open(path, "wb") as f:
         f.write(b"MThd" + struct.pack(">IHHH", 6, 1, len(chunks), PPQ) + b"".join(chunks))
 
@@ -143,7 +152,7 @@ def render(tracks, vst_path, sr=48000, tail=6.0):
     length = BARS * BAR * sec + tail
     stems = []
     for i, evs in enumerate(tracks):
-        synth = load_plugin(vst_path)
+        synth = load_plugin(plugin_path(vst_path))
         # Apply this track's parameter settings by attribute name (see --list-params).
         for k, v in TRACK_PARAMS[TRACKS[i]].items():
             setattr(synth, k, v)
@@ -167,12 +176,12 @@ def main():
     """Command line entry: write the MIDI file, then optionally list parameters or render."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--midi", default="NeonSynth-Kosmische-Suite.mid")
-    ap.add_argument("--render", metavar="VST3")
-    ap.add_argument("--list-params", metavar="VST3")
+    ap.add_argument("--render", metavar="VST3", nargs="?", const=VST3)
+    ap.add_argument("--list-params", metavar="VST3", nargs="?", const=VST3)
     a = ap.parse_args()
     if a.list_params:
         from pedalboard import load_plugin
-        for k, p in load_plugin(a.list_params).parameters.items():
+        for k, p in load_plugin(plugin_path(a.list_params)).parameters.items():
             print(k, "=", p)
         return
     tracks = build()
