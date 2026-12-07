@@ -8,7 +8,7 @@
 #include <vector>
 
 /**
-    The factory bank (v1.11.0): 65 presets compiled into the plugin (PresetManager::numFactoryPresets), which are also the host's
+    The factory bank (v1.11.0): 77 presets compiled into the plugin (PresetManager::numFactoryPresets), which are also the host's
     program list (NeonSynthProcessor::getProgramName and friends).
 
     Each preset is written as data, in each parameter's own units (Hz, seconds, %, a choice's
@@ -51,6 +51,7 @@ namespace FactoryPresets
         // Choice indices: waveform 0 Sine, 1 Square, 2 Triangle, 3 Sawtooth; source 0 Oscillator,
         // 1 Sample, 2 Granular, 3 Random; filterMode 0 Low-pass, 1 High-pass, 2 Band-pass, 3 Notch;
         // seqRate 0 1/8, 1 1/16; lfoShape 0 Sine, 1 Triangle, 2 Square, 3 Saw, 4 Random;
+        // lfoDivision 0 4 bars, 1 2 bars, 2 1 bar, 3 1/2, 4 1/4, 5 1/8, 6 1/16, 7 1/8T, 8 1/16T;
         // smpLoop 1 Loop; seqKey 9 A; seqScale 10 Minor pentatonic.
         static const std::vector<Preset> presets
         {
@@ -519,6 +520,79 @@ namespace FactoryPresets
                 { "attack", 1.5f }, { "decay", 0.5f }, { "sustain", 0.9f }, { "release", 3.0f },
                 { "cutoff", 4500.0f }, { "reverbSize", 75.0f }, { "reverbDamping", 40.0f }, { "reverbMix", 35.0f },
                 { "width", 0.9f }, { "gain", -3.0f } } },
+
+            // ── v1.17.0 factory library: the LFO's shapes and divisions, and the PITCH envelope's other
+            // uses (rising, slow, a click). One modulator on one destination each, so the preset
+            // teaches what that shape does. Names may change after Julian's listening pass.
+            { "Square Octave Flip", "Lead", "A Square LFO on PITCH (+-12 semitones), synced to 1/4: the note jumps an octave below and an octave above every eighth note, so the key you hold is never heard; hold one key",
+              { { "waveform", 3.0f }, { "attack", 0.005f }, { "decay", 0.3f }, { "sustain", 0.8f }, { "release", 0.2f },
+                { "cutoff", 2500.0f }, { "filterRes", 20.0f },
+                { "lfoShape", 2.0f }, { "lfoSync", 1.0f }, { "lfoDivision", 4.0f }, { "lfoPitch", 12.0f },
+                { "width", 0.3f }, { "gain", -5.0f } } },
+
+            { "Square Trance Gate", "Pad", "A Square LFO on AMP at 100%, synced to 1/8: a held chord chopped on and off in sixteenths, the trance gate; hold chords",
+              { { "waveform", 3.0f }, { "attack", 0.3f }, { "decay", 0.5f }, { "sustain", 0.9f }, { "release", 1.0f },
+                { "cutoff", 3000.0f }, { "filterRes", 15.0f },
+                { "lfoShape", 2.0f }, { "lfoSync", 1.0f }, { "lfoDivision", 5.0f }, { "lfoAmp", 100.0f },
+                { "chorusMix", 30.0f }, { "width", 0.8f }, { "gain", -13.0f } } },
+
+            { "Saw Ramp Wah", "Keys", "A Saw LFO on a resonant CUTOFF (+-2 octaves), synced to 1/8T: the filter rises through each triplet eighth, then snaps shut; hold chords",
+              { { "waveform", 3.0f }, { "attack", 0.005f }, { "decay", 0.4f }, { "sustain", 0.8f }, { "release", 0.3f },
+                { "cutoff", 700.0f }, { "filterRes", 55.0f },
+                { "lfoShape", 3.0f }, { "lfoSync", 1.0f }, { "lfoDivision", 7.0f }, { "lfoCutoff", 2.0f },
+                { "width", 0.4f }, { "gain", -13.0f } } },
+
+            { "Backwards Swell", "Pad", "A Saw LFO on AMP at 100%, synced to 1/2: every half bar fades in from silence and cuts off, like tape played backwards; hold chords",
+              { { "waveform", 3.0f }, { "attack", 0.01f }, { "decay", 0.5f }, { "sustain", 1.0f }, { "release", 0.8f },
+                { "cutoff", 2200.0f }, { "filterRes", 10.0f },
+                { "lfoShape", 3.0f }, { "lfoSync", 1.0f }, { "lfoDivision", 3.0f }, { "lfoAmp", 100.0f },
+                { "chorusMix", 35.0f }, { "width", 0.7f }, { "gain", -12.0f } } },
+
+            { "Sample-and-Hold Burble", "Bass", "A Random LFO on a resonant CUTOFF (+-2.5 octaves), synced to 1/16: a new filter setting on every sixteenth, the classic sample-and-hold burble; hold low notes",
+              { { "waveform", 3.0f }, { "attack", 0.005f }, { "decay", 0.2f }, { "sustain", 0.9f }, { "release", 0.15f },
+                { "cutoff", 900.0f }, { "filterRes", 70.0f }, { "filterDrive", 20.0f },
+                { "lfoShape", 4.0f }, { "lfoSync", 1.0f }, { "lfoDivision", 6.0f }, { "lfoCutoff", 2.5f },
+                { "width", 0.0f }, { "gain", -10.0f } } },
+
+            { "Computer Bleeps", "FX", "A Random LFO on PITCH (+-12 semitones), synced to 1/16T, on a square: a new pitch, in no scale, every triplet sixteenth, the film computer thinking; hold one key",
+              { { "waveform", 1.0f }, { "attack", 0.002f }, { "decay", 0.1f }, { "sustain", 1.0f }, { "release", 0.1f },
+                { "cutoff", 5000.0f },
+                { "lfoShape", 4.0f }, { "lfoSync", 1.0f }, { "lfoDivision", 8.0f }, { "lfoPitch", 12.0f },
+                { "width", 0.3f }, { "gain", -6.0f } } },
+
+            { "Saw Siren", "FX", "A Saw LFO on PITCH (+-12 semitones), synced to 1 bar: the note climbs two octaves through each bar and drops back, a rising siren; hold one key",
+              { { "waveform", 1.0f }, { "attack", 0.01f }, { "decay", 0.1f }, { "sustain", 1.0f }, { "release", 0.3f },
+                { "cutoff", 3000.0f },
+                { "lfoShape", 3.0f }, { "lfoSync", 1.0f }, { "lfoDivision", 2.0f }, { "lfoPitch", 12.0f },
+                { "width", 0.3f }, { "gain", -5.0f } } },
+
+            { "Random Drift Pad", "Pad", "A Random LFO on CUTOFF (+-1.5 octaves), synced to 2 bars: the pad holds one brightness, then jumps to a new one every two bars, sample and hold slowed down; hold chords",
+              { { "waveform", 3.0f }, { "attack", 1.0f }, { "decay", 0.8f }, { "sustain", 0.9f }, { "release", 2.0f },
+                { "cutoff", 1200.0f }, { "filterRes", 10.0f },
+                { "lfoShape", 4.0f }, { "lfoSync", 1.0f }, { "lfoDivision", 1.0f }, { "lfoCutoff", 1.5f },
+                { "chorusMix", 35.0f }, { "reverbMix", 25.0f }, { "width", 0.8f }, { "gain", -13.0f } } },
+
+            { "Four-Bar Tide", "Pad", "A Sine LFO on CUTOFF (+-2 octaves), synced to 4 bars: the pad opens and closes once every four bars, in time with the phrase; hold chords",
+              { { "waveform", 3.0f }, { "attack", 1.2f }, { "decay", 0.8f }, { "sustain", 0.9f }, { "release", 2.5f },
+                { "cutoff", 900.0f }, { "filterRes", 15.0f },
+                { "lfoShape", 0.0f }, { "lfoSync", 1.0f }, { "lfoDivision", 0.0f }, { "lfoCutoff", 2.0f },
+                { "chorusMix", 40.0f }, { "reverbMix", 25.0f }, { "width", 0.9f }, { "gain", -14.0f } } },
+
+            { "Rising Chirp", "FX", "PITCH AMOUNT -24: each note starts two octaves below and rises into its pitch in 80 ms, a chirp, Laser Zap backwards; play short notes from C5 up",
+              { { "waveform", 1.0f }, { "pitchEnvAmount", -24.0f }, { "pitchEnvDecay", 80.0f },
+                { "attack", 0.001f }, { "decay", 0.15f }, { "sustain", 0.0f }, { "release", 0.1f },
+                { "cutoff", 6000.0f }, { "width", 0.2f }, { "gain", -6.0f } } },
+
+            { "Swoop-Up Lead", "Lead", "PITCH AMOUNT -12 with a 600 ms DECAY: every note scoops up an octave into its pitch, as a singer or a slide guitar might; play slow melodies",
+              { { "waveform", 3.0f }, { "pitchEnvAmount", -12.0f }, { "pitchEnvDecay", 600.0f },
+                { "attack", 0.01f }, { "decay", 0.4f }, { "sustain", 0.8f }, { "release", 0.3f },
+                { "cutoff", 3000.0f }, { "filterRes", 20.0f }, { "width", 0.3f }, { "gain", -6.0f } } },
+
+            { "Pitch-Click Pluck", "Keys", "PITCH AMOUNT +24 with an 8 ms DECAY: the drop is too short to hear as a sweep and becomes the click of a pluck's attack; set AMOUNT to 0 to hear the click go",
+              { { "waveform", 3.0f }, { "pitchEnvAmount", 24.0f }, { "pitchEnvDecay", 8.0f },
+                { "attack", 0.001f }, { "decay", 0.35f }, { "sustain", 0.0f }, { "release", 0.3f },
+                { "cutoff", 2500.0f }, { "filterEnvAmt", 2.0f }, { "filterAttack", 0.001f }, { "filterDecay", 0.2f },
+                { "filterSustain", 0.0f }, { "width", 0.3f }, { "gain", -10.0f } } },
         };
         return presets;
     }

@@ -1346,8 +1346,20 @@ Each release adds its new factory presets after the others, so a preset's progra
 | 62 | Harmonic Minor Pulse | Sequence | Layer mode: a 1/16 bass pulse in A harmonic minor while your keys add Diatonic chords over it; E gives E major (the scale's raised G#), the chord that pulls back to Am. Play A, D, E and F from A3 up (v1.17.0). |
 | 63 | Pressure Chord Swell | Pad | CHORD Sus4 with aftertouch: one key plays an open, unresolved chord that swells and brightens as you press (AT AMP 60%, AT CUTOFF 2.5 octaves); for a keyboard with aftertouch (v1.17.0). |
 | 64 | Grain Chord Cloud | Pad | CHORD Add9 on the grain cloud: each of the chord's four notes is its own slowly scanning cloud, and PAN SPREAD scatters them across the stereo field; hold one key (v1.17.0). |
+| 65 | Square Octave Flip | Lead | LFO Square on PITCH ±12 semitones, SYNC 1/4: the note jumps an octave below and an octave above every eighth note, so the key you hold is never heard; hold one key (v1.17.0). |
+| 66 | Square Trance Gate | Pad | LFO Square on AMP 100%, SYNC 1/8: a held chord chopped on and off in sixteenths, the trance gate; hold chords (v1.17.0). |
+| 67 | Saw Ramp Wah | Keys | LFO Saw on CUTOFF ±2 octaves with RES 55%, SYNC 1/8T: the filter rises through each triplet eighth, then snaps shut; hold chords (v1.17.0). |
+| 68 | Backwards Swell | Pad | LFO Saw on AMP 100%, SYNC 1/2: every half bar fades in from silence and cuts off, like tape played backwards; hold chords (v1.17.0). |
+| 69 | Sample-and-Hold Burble | Bass | LFO Random on CUTOFF ±2.5 octaves with RES 70%, SYNC 1/16: a new filter setting on every sixteenth, the classic sample-and-hold burble; hold low notes (v1.17.0). |
+| 70 | Computer Bleeps | FX | LFO Random on PITCH ±12 semitones, SYNC 1/16T, on a square: a new pitch, in no scale, every triplet sixteenth, the film computer thinking; hold one key (v1.17.0). |
+| 71 | Saw Siren | FX | LFO Saw on PITCH ±12 semitones, SYNC 1 bar: the note climbs two octaves through each bar and drops back, a rising siren; hold one key (v1.17.0). |
+| 72 | Random Drift Pad | Pad | LFO Random on CUTOFF ±1.5 octaves, SYNC 2 bars: the pad holds one brightness, then jumps to a new one every two bars, sample and hold slowed down; hold chords (v1.17.0). |
+| 73 | Four-Bar Tide | Pad | LFO Sine on CUTOFF ±2 octaves, SYNC 4 bars: the pad opens and closes once every four bars, in time with the phrase; hold chords (v1.17.0). |
+| 74 | Rising Chirp | FX | PITCH AMOUNT −24, DECAY 80 ms: each note starts two octaves below and rises into its pitch, a chirp, Laser Zap backwards; play short notes from C5 up (v1.17.0). |
+| 75 | Swoop-Up Lead | Lead | PITCH AMOUNT −12, DECAY 600 ms: every note scoops up an octave into its pitch, as a singer or a slide guitar might; play slow melodies (v1.17.0). |
+| 76 | Pitch-Click Pluck | Keys | PITCH AMOUNT +24, DECAY 8 ms: the drop is too short to hear as a sweep and becomes the click of a pluck's attack; set AMOUNT to 0 to hear the click go (v1.17.0). |
 
-The numbers are the DAW's program numbers. Presets 16 to 23 are new in v1.12.0, 24 to 35 in v1.13.0, 36 to 40 in v1.14.0 and 41 to 45 in v1.15.0, 46 to 48 in v1.15.1, 49 and 50 in v1.16.1, 51 to 53 in v1.16.2, 54 to 58 in v1.16.5 and 59 to 64 in v1.17.0; each release adds its presets after the others, so the earlier ones keep their numbers.
+The numbers are the DAW's program numbers. Presets 16 to 23 are new in v1.12.0, 24 to 35 in v1.13.0, 36 to 40 in v1.14.0 and 41 to 45 in v1.15.0, 46 to 48 in v1.15.1, 49 and 50 in v1.16.1, 51 to 53 in v1.16.2, 54 to 58 in v1.16.5 and 59 to 76 in v1.17.0; each release adds its presets after the others, so the earlier ones keep their numbers.
 
 ## Saving, automation, and MIDI
 
@@ -1409,7 +1421,7 @@ The DAW can also choose a factory preset through its program list (see [Presets 
 
 ## Sound-design starting points
 
-These are suggested settings to make by hand, so you can hear what each control adds. The factory presets now include these recipes, some with a v1.11.0 control added (see [The factory bank](#the-factory-bank)): Rounded Bass, Sampled Pad, Frozen Cloud, Drifting Cloud, Random Pluck, Chopped Lead and Wind Sweep. A preset's level and details can differ a little from the recipe here: Rounded Bass adds two slides and GLIDE, Chopped Lead plays mono with LEGATO and GLIDE, and Wind Sweep opens further, with more resonance, than the gusting wind below. Each recipe was rendered with GAIN at 0 dB (the first six through NeonSynth v1.6.0, the wind through v1.9.0): all of them peak between about −20 and −10 dBFS, below the point where the output soft clipper starts to act, so leave GAIN at 0 dB, keep your monitors modest, and adjust each sound to the recording, notes, and mix you are using. The five recipes added in v1.16.5, from [Frozen choir](#frozen-choir) to [Breathing feedback](#breathing-feedback), are the settings of the five new factory presets (programs 54 to 58) written out for you to set by hand; it is those presets that the project's preset test renders, below −6 dBFS and ending in silence, and the hand-set versions here were not rendered separately. Each uses a feature that is new in that release. The three recipes added in v1.17.0, [One finger, many harmonies: CHORD](#one-finger-many-harmonies-chord), [Chords over a pulse](#chords-over-a-pulse) and [A chord you press into](#a-chord-you-press-into), are the settings of the factory presets Major Key Progression (program 61), Harmonic Minor Pulse (62) and Pressure Chord Swell (63), written out for you to set by hand; the hand-set versions here were not rendered separately.
+These are suggested settings to make by hand, so you can hear what each control adds. The factory presets now include these recipes, some with a v1.11.0 control added (see [The factory bank](#the-factory-bank)): Rounded Bass, Sampled Pad, Frozen Cloud, Drifting Cloud, Random Pluck, Chopped Lead and Wind Sweep. A preset's level and details can differ a little from the recipe here: Rounded Bass adds two slides and GLIDE, Chopped Lead plays mono with LEGATO and GLIDE, and Wind Sweep opens further, with more resonance, than the gusting wind below. Each recipe was rendered with GAIN at 0 dB (the first six through NeonSynth v1.6.0, the wind through v1.9.0): all of them peak between about −20 and −10 dBFS, below the point where the output soft clipper starts to act, so leave GAIN at 0 dB, keep your monitors modest, and adjust each sound to the recording, notes, and mix you are using. The five recipes added in v1.16.5, from [Frozen choir](#frozen-choir) to [Breathing feedback](#breathing-feedback), are the settings of the five new factory presets (programs 54 to 58) written out for you to set by hand; it is those presets that the project's preset test renders, below −6 dBFS and ending in silence, and the hand-set versions here were not rendered separately. Each uses a feature that is new in that release. The three recipes added in v1.17.0, [One finger, many harmonies: CHORD](#one-finger-many-harmonies-chord), [Chords over a pulse](#chords-over-a-pulse) and [A chord you press into](#a-chord-you-press-into), are the settings of the factory presets Major Key Progression (program 61), Harmonic Minor Pulse (62) and Pressure Chord Swell (63), written out for you to set by hand; the hand-set versions here were not rendered separately. The four recipes added in v1.17.0 for the LFO's shapes and the PITCH envelope, [A gate from a square wave](#a-gate-from-a-square-wave), [A filter that ramps and snaps](#a-filter-that-ramps-and-snaps), [Sample and hold](#sample-and-hold) and [A pitch that rises into the note](#a-pitch-that-rises-into-the-note), are the settings of the factory presets Square Trance Gate (program 66), Saw Ramp Wah (67), Sample-and-Hold Burble (69) and Rising Chirp (74), written out for you to set by hand; the hand-set versions here were not rendered separately.
 
 ### Rounded sequencer bass
 
@@ -1562,6 +1574,47 @@ Press RUN and play from A3 up. Diatonic chords in A harmonic minor are Am on A, 
 - **Output:** WIDTH 70%; GAIN −12 dB.
 
 Hold one key on a keyboard with aftertouch. Sus4 stacks the root, the fourth and the fifth, with no third, so the chord sounds open and unresolved. As you press harder it swells and the filter opens by up to two and a half octaves; ease off and it closes again. Without aftertouch the chord plays at 40% of its level (AT → AMP 60% takes that much away until you press), with the filter at its set cutoff.
+
+### A gate from a square wave
+
+- **Source:** Oscillator; Sawtooth.
+- **Envelope:** ATTACK 300 ms, DECAY 500 ms, SUSTAIN 90%, RELEASE 1 s.
+- **Filter:** On; Cutoff approximately 3 kHz, RES 15%.
+- **Modulation:** LFO Square, SYNC on, DIVISION 1/8; AMP 100%; PITCH and CUTOFF depths at 0.
+- **FX:** a chorus with MIX 30%.
+- **Output:** WIDTH 80%; GAIN −13 dB.
+
+Hold a chord. The level jumps between full and silence, so the chord is chopped on and off in sixteenths: the trance gate. A synced LFO follows the host's tempo, or with no host playing, free-runs at the tempo (the Standalone's is the sequencer's TEMPO), so start the transport to hear the gate lock to the beat. Switch SHAPE to Saw and each half bar becomes a fade-in that cuts off, the idea of the factory preset Backwards Swell (use DIVISION 1/2 for the half bars); switch SHAPE to Sine for a soft tremolo instead of a gate.
+
+### A filter that ramps and snaps
+
+- **Source:** Oscillator; Sawtooth.
+- **Envelope:** ATTACK 5 ms, DECAY 400 ms, SUSTAIN 80%, RELEASE 300 ms.
+- **Filter:** On; Cutoff approximately 700 Hz, RES 55%.
+- **Modulation:** LFO Saw, SYNC on, DIVISION 1/8T; CUTOFF +2 octaves; PITCH and AMP depths at 0.
+- **Output:** WIDTH 40%; GAIN −13 dB.
+
+Hold a chord. The cutoff rises through each triplet eighth and then snaps shut, over and over, and the high RES makes the rise ring like a wah pedal swept by hand. The jump back is smoothed over 2 ms, which is short enough to keep the snap. Try DIVISION 1/16 for a faster ramp. Then set the CUTOFF depth to −2 octaves: the ramp falls instead, from open to closed, and snaps back open.
+
+### Sample and hold
+
+- **Source:** Oscillator; Sawtooth.
+- **Envelope:** ATTACK 5 ms, DECAY 200 ms, SUSTAIN 90%, RELEASE 150 ms.
+- **Filter:** On; Cutoff approximately 900 Hz, RES 70%, DRIVE 20%.
+- **Modulation:** LFO Random, SYNC on, DIVISION 1/16; CUTOFF +2.5 octaves; PITCH and AMP depths at 0.
+- **Output:** WIDTH 0%; GAIN −10 dB.
+
+Hold a low note. Random holds one value for each LFO cycle and jumps to a new one at the next, so the filter takes a new setting on every sixteenth and stays there: the burble of a classic sample-and-hold. The values are chosen at random, so no two bars are the same. Set the CUTOFF depth to 0 and the PITCH depth to 12 semitones, with the waveform on Square, and the same steps become random pitches in no scale (Computer Bleeps). Or go back to CUTOFF at 1.5 octaves and choose DIVISION 2 bars, and the filter holds one brightness for two bars before it moves (Random Drift Pad).
+
+### A pitch that rises into the note
+
+- **Source:** Oscillator; Square.
+- **Envelope:** ATTACK 1 ms, DECAY 150 ms, SUSTAIN 0%, RELEASE 100 ms.
+- **Filter:** On; Cutoff approximately 6 kHz.
+- **Pitch envelope:** the PITCH tab on the ENVELOPE panel; AMOUNT −24 semitones, DECAY 80 ms.
+- **Output:** WIDTH 20%; GAIN −6 dB.
+
+Play short notes from C5 up. A negative AMOUNT starts each note below its pitch, here two octaves below, and it rises into the note in 80 ms: a chirp. Set AMOUNT to +24 for the opposite, a note that falls from two octaves above (Laser Zap's direction). Then set the waveform to Sawtooth, SUSTAIN to 80%, AMOUNT to −12 semitones and DECAY to 600 ms, and play slow notes: each scoops up an octave into its pitch, as a singer or a slide guitar might (Swoop-Up Lead). Finally set AMOUNT to +24 with DECAY 8 ms: the drop is too short to hear as a sweep and becomes a click at the start of the note (Pitch-Click Pluck), which goes when you set AMOUNT to 0.
 
 ## Troubleshooting
 

@@ -270,6 +270,11 @@ namespace
             // v1.17.0: one key each for the CHORD presets (Harmonic Minor Pulse is a sequence, played with no notes)
             { "One-Finger Strings", { 48 } }, { "Rave Minor Stab", { 57 } }, { "Major Key Progression", { 53 } },
             { "Pressure Chord Swell", { 52 } }, { "Grain Chord Cloud", { 48 } },
+            // v1.17.0: the LFO shapes and the PITCH envelope: held keys and chords, short high notes for the chirp
+            { "Square Octave Flip", { 60 } }, { "Square Trance Gate", { 48, 55, 60, 64 } }, { "Saw Ramp Wah", { 48, 55, 60 } },
+            { "Backwards Swell", { 48, 55, 60, 64 } }, { "Sample-and-Hold Burble", { 36 } }, { "Computer Bleeps", { 72 } },
+            { "Saw Siren", { 60 } }, { "Random Drift Pad", { 48, 55, 60, 64 } }, { "Four-Bar Tide", { 48, 55, 60, 64 } },
+            { "Rising Chirp", { 84 } }, { "Swoop-Up Lead", { 60 } }, { "Pitch-Click Pluck", { 60, 64, 67 } },
         };
         const auto found = notes.find (name);
         return found != notes.end() ? found->second : std::vector<int> {};
