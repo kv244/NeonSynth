@@ -11,7 +11,8 @@
         own level (never above); at 50% and no pressure it is half.
       - A note that starts under channel pressure already sent hears it (the synth remembers).
       - Polyphonic aftertouch reaches only its own key: with AMP 100% and pressure on one of two
-        keys, the output is that key's alone, bit for bit.
+        keys, the output is that key's alone, bit for bit. With CHORD on (v1.17.0), pressure on
+        the played key reaches every note of its chord, as loud as channel pressure makes it.
       - AT -> CUTOFF opens a low-passed saw; AT -> VIBRATO moves the pitch; both stay finite.
       - The PRESSURE bar's value follows the last message.
 
@@ -134,6 +135,15 @@ int main()
         both.addEvent (juce::MidiMessage::aftertouchChange (1, 60, 127), 1);
         check (render (amp (100.0f), both) == render (amp (100.0f), note (60, -1, 127)),
                "polyphonic aftertouch reaches only its own key (bit for bit)");
+    }
+    {
+        // v1.17.0: with CHORD on, pressure on the key presses its whole chord (Sus4: C, F, G),
+        // as channel pressure does, not the root alone.
+        const Configure chordAmp = [] (NeonSynthProcessor& p) { setParameter (p, "chord", 7.0f); setParameter (p, "atAmp", 100.0f); };
+        const float viaChannel = tailPeak (render (chordAmp, note (60, 127)));
+        const float viaPoly    = tailPeak (render (chordAmp, note (60, -1, 127)));
+        check (viaChannel > 0.0f && std::abs (viaPoly - viaChannel) < 1.0e-4f * viaChannel,
+               "CHORD: polyphonic pressure on the played key reaches every note of its chord");
     }
     {
         const Configure dark = [] (NeonSynthProcessor& p)

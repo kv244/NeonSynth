@@ -278,6 +278,16 @@ const juce::MidiBuffer& MidiRouter::buildPlayMidi (const juce::MidiBuffer& input
             continue;
         }
 
+        // CHORD (v1.17.0 fix): polyphonic pressure on the key whose chord sounds presses every
+        // note of the chord, as channel pressure does; the synth sends poly pressure by pitch.
+        if (status == 0xa0 && chordSounding.count > 0 && (bytes[1] & 0x7f) == chordRoot)
+        {
+            for (int i = 0; i < chordSounding.count; ++i)
+                playMidi.addEvent (juce::MidiMessage::aftertouchChange (keyboardChannel, chordSounding.note[(size_t) i], bytes[2] & 0x7f),
+                                   event.samplePosition);
+            continue;
+        }
+
         if (! noteOn || mode == SequencerMode::layer)
         {
             if (event.numBytes <= 3)
