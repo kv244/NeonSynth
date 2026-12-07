@@ -44,6 +44,7 @@
                   (its budget: at most 1.2)
       granular  - the same 16 notes on the granular source at 200 grains/s of 250 ms,
                   so every voice runs its full 32 grains (the worst case)
+      granular 16 - that, with PAN SPREAD 100% and SIZE SPREAD 50% (v1.16.5): the stereo cloud
       dense     - sequencer at 1/32 and 240 BPM plus an 8-note chord every 250 ms
 
     It first times creating a processor (what a host does when it loads the plugin):
@@ -54,6 +55,8 @@
     Prints, per scenario, the render time and the share of one CPU core used
     in real time. Exits non-zero if any scenario renders a NaN or an infinity
     (checked outside the timed calls).
+
+    RenderBenchmark --granular [rounds] (v1.16.5) times "granular" and "granular 16" only.
 
     RenderBenchmark --grains [rounds] (v1.11.1) times only the two granular scenarios,
     once per grain loop: AVX2 reading with the gather instruction, AVX2 reading with
@@ -222,6 +225,36 @@ namespace
         return 0;
     }
 
+    void configureStereoGranular (juce::AudioProcessor& p)
+    {
+        configureGranular (p);
+        setParameter (p, "grPanSpread", 100.0f);   // every grain its own place: the stereo path (gate: 9% of a core)
+        setParameter (p, "grSizeSpread", 50.0f);
+    }
+
+    /** --granular: the mono cloud against v1.16.5's stereo cloud (PAN SPREAD 100%), best of `rounds`. */
+    int benchmarkStereoCloud (int rounds)
+    {
+        std::printf ("Granular, mono and stereo (48 kHz, %d-sample blocks, %.0f s per scenario, best of %d rounds)\n", benchBlockSize, benchSeconds, rounds);
+        double mono = 1.0e300, stereo = 1.0e300;
+        for (int round = 1; round <= rounds; ++round)
+        {
+            mono = juce::jmin (mono, render (heldSixteen(), configureGranular));
+            if (! lastRenderFinite) nonFiniteScenarios.add ("granular");
+            stereo = juce::jmin (stereo, render (heldSixteen(), configureStereoGranular));
+            if (! lastRenderFinite) nonFiniteScenarios.add ("granular 16");
+        }
+        report ("granular", mono);
+        report ("granular 16", stereo);
+        std::printf ("  stereo / mono: %.3f\n", stereo / mono);
+        if (! nonFiniteScenarios.isEmpty())
+        {
+            std::printf ("\nFAILED: non-finite output in %s\n", nonFiniteScenarios.joinIntoString (", ").toRawUTF8());
+            return 1;
+        }
+        return 0;
+    }
+
     /** --grains: the granular scenarios on each grain loop, to choose between gather and scalar loads. */
     int benchmarkGrainPaths (int rounds)
     {
@@ -289,6 +322,8 @@ int main (int argc, char* argv[])
 
     if (argc > 1 && std::strcmp (argv[1], "--grains") == 0)
         return benchmarkGrainPaths (argc > 2 ? juce::jlimit (1, 20, std::atoi (argv[2])) : 3);
+    if (argc > 1 && std::strcmp (argv[1], "--granular") == 0)
+        return benchmarkStereoCloud (argc > 2 ? juce::jlimit (1, 20, std::atoi (argv[2])) : 3);
     if (argc > 1 && std::strcmp (argv[1], "--custom") == 0)
         return benchmarkCustom (argc > 2 ? juce::jlimit (1, 20, std::atoi (argv[2])) : 5);
 
@@ -428,6 +463,7 @@ int main (int argc, char* argv[])
     report ("volterra 16", render (held ({ 48, 50, 52, 53, 55, 57, 59, 60, 62, 64, 65, 67, 69, 71, 72, 74 }, 127),
                                    [] (juce::AudioProcessor& p) { setParameter (p, "characterMix", 100.0f); }));
     report ("granular", render (heldSixteen(), configureGranular));
+    report ("granular 16", render (heldSixteen(), configureStereoGranular));   // v1.16.5: the stereo cloud
 
     // v1.12.0: CUSTOM's wavetables against the band-limited sawtooth they replace.
     {

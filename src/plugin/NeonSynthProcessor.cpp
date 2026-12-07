@@ -124,7 +124,9 @@ void NeonSynthProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::M
     params.sampleSettings = { parameters.smpRoot->get(), parameters.smpStart->get(), parameters.smpLoop->getIndex(),
                               parameters.smpLoopStart->get(), parameters.smpLoopEnd->get(), parameters.smpXfade->get() * 0.001f };
     params.grainSettings  = { parameters.grPos->get(), parameters.grScan->get(), parameters.grSize->get() * 0.001f,
-                              parameters.grDensity->get(), parameters.grSpray->get(), parameters.grJitter->get() };
+                              parameters.grDensity->get(), parameters.grSpray->get(), parameters.grJitter->get(),
+                              parameters.grSizeSpread->get() * 0.01f, parameters.grPanSpread->get() * 0.01f,   // v1.16.5: % to 0..1
+                              parameters.grFreeze->get(), parameters.grScanSync->get() };
     params.chop = { chopDepths.load (std::memory_order_relaxed), parameters.chopComb->get(), parameters.chopOvertone->get() * 0.01f };
     params.sculpt = { parameters.noiseLevel->get() * 0.01f, parameters.foldDrive->get(), parameters.foldMix->get() * 0.01f };
     params.glideSeconds = parameters.glide->get() * 0.001f;   // GLIDE, ms to seconds
@@ -163,6 +165,7 @@ void NeonSynthProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::M
     modulation.handleMidi (midiMessages, numSamples);
     const auto transport = lfoTransport();
     const auto modulationBlock = modulation.render (numSamples, transport);
+    params.grainClock = { transport.hostPlaying, transport.ppq, transport.bpm, transport.beatsPerBar };   // SCAN SYNC
 
     // Every voice shares the same settings and modulation.
     for (auto* v : voices)
@@ -304,7 +307,12 @@ void NeonSynthProcessor::publishVoiceViews() noexcept
         v.secondsSinceOff.store (t.secondsSinceOff, std::memory_order_relaxed);
         v.samplePosition .store (t.samplePosition,  std::memory_order_relaxed);
         for (size_t g = 0; g < v.grainPositions.size(); ++g)
+        {
             v.grainPositions[g].store ((int) g < t.numGrains ? t.grainPositions[g] : -1.0f, std::memory_order_relaxed);
+            v.grainPans[g]     .store ((int) g < t.numGrains ? t.grainPans[g]  : 0.0f, std::memory_order_relaxed);
+            v.grainSizes[g]    .store ((int) g < t.numGrains ? t.grainSizes[g] : 0.0f, std::memory_order_relaxed);
+        }
+        v.grainHead.store (t.grainHead, std::memory_order_relaxed);
         v.playingRandom.store (t.playingRandom, std::memory_order_relaxed);
         v.note         .store (t.note,          std::memory_order_relaxed);
         if (t.playingRandom)

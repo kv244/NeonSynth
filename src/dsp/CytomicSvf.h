@@ -232,6 +232,26 @@ public:
 
     float getK() const noexcept   { return R2; }
 
+    /** Takes another filter's coefficients, keeping its own state (v1.16.5: the stereo cloud's
+        side channel runs through the voice's filter settings). */
+    void copyCoefficientsFrom (const CytomicSvf& other) noexcept
+    {
+        sampleRate = other.sampleRate;
+        cutoffHz = other.cutoffHz;
+        R2 = other.R2;
+        g = other.g;
+        h = other.h;
+    }
+
+    /** Sets the state to another filter's (or its own) times `scale`: a linear filter's state for
+        a scaled input, so splitting a signal into parts carries on without a step. */
+    void scaleStateFrom (const CytomicSvf& other, float scale) noexcept
+    {
+        s1 = other.s1 * scale;
+        s2 = other.s2 * scale;
+        lastInput = other.lastInput * scale;
+    }
+
 private:
     // As JUCE initialises them: 1 kHz at 44.1 kHz, Q 1 / sqrt2.
     double sampleRate = 44100.0;

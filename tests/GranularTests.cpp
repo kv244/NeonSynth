@@ -15,6 +15,7 @@
 #include "state/SampleData.h"
 #include "dsp/GrainCloud.h"
 #include <cstdio>
+#include <cstring>
 #include <cmath>
 #include <limits>
 #include <random>
@@ -445,6 +446,226 @@ int main()
         check (laterRatio < firstRatio && laterRatio > 0.25, "7c: the level glides towards the new overlap");
         a.end();
         b.end();
+    }
+
+    std::printf ("\nv1.16.5 Movement: SIZE SPREAD, PAN SPREAD, FREEZE, SCAN SYNC\n");
+    {
+        // The scenario of v1.16.2 below, rendered by v1.16.2's GrainCloud.h (git 2148349) with its
+        // private generator read out: its state and an FNV-1a hash of the audio after 10 s.
+        constexpr juce::uint32 v1162State = 0x46847ef0u;
+        constexpr juce::uint64 v1162Hash = 0x02b7a9ba4ffcbde1ull;
+        const auto tenSeconds = [&] (const GrainCloud::Settings& s, juce::uint64& hash)
+        {
+            GrainCloud g;
+            g.begin (noise.get(), 64, 60, rate, s, 12345);
+            std::vector<float> out (512);
+            hash = 1469598103934665603ull;
+            for (int n = 0; n < (int) (10.0 * rate); n += 512)
+            {
+                g.render (out.data(), 512);
+                for (const float x : out)
+                {
+                    juce::uint32 bits;
+                    std::memcpy (&bits, &x, sizeof (bits));
+                    hash = (hash ^ bits) * 1099511628211ull;
+                }
+            }
+            const auto state = g.getRandomState();
+            g.end();
+            return state;
+        };
+        GrainCloud::Settings s;
+        s.position = 0.3f; s.scan = 0.4f; s.sizeSeconds = 0.08f; s.density = 60.0f; s.spray = 0.5f; s.jitterCents = 30.0f;
+        juce::uint64 hash = 0;
+        const auto state = tenSeconds (s, hash);
+        std::snprintf (what, sizeof (what), "spreads at 0: the generator's state after 10 s is v1.16.2's (0x%08x), and so is the audio", (unsigned) state);
+        check (state == v1162State && hash == v1162Hash, what);
+        s.sizeSpread = 0.3f;
+        juce::uint64 spreadHash = 0;
+        check (tenSeconds (s, spreadHash) != v1162State, "SIZE SPREAD above 0 draws from the generator (the test can see a draw)");
+        s.sizeSpread = 0.0f;
+        s.panSpread = 0.3f;
+        check (tenSeconds (s, spreadHash) != v1162State, "PAN SPREAD above 0 draws from the generator");
+    }
+    {
+        // SIZE SPREAD: each grain's length within SIZE x (1 +- spread), and the spread used.
+        GrainCloud g;
+        auto s = cloud (100, 80);
+        s.sizeSpread = 0.4f;
+        g.begin (noise.get(), 60, 60, rate, s, 21);
+        float pans[GrainCloud::maxGrains], sizes[GrainCloud::maxGrains];
+        float shortest = 1.0f, longest = 0.0f;
+        for (int block = 0; block < 400; ++block)
+        {
+            render (g, 240);
+            const int n = g.getGrainPansAndSizes (pans, sizes, GrainCloud::maxGrains);
+            for (int i = 0; i < n; ++i)
+            {
+                shortest = std::min (shortest, sizes[i]);
+                longest  = std::max (longest,  sizes[i]);
+            }
+        }
+        std::snprintf (what, sizeof (what), "SIZE 100 ms, SIZE SPREAD 40%%: every grain 60..140 ms (%.1f to %.1f ms), the range used", shortest * 1000.0f, longest * 1000.0f);
+        check (shortest >= 0.060f - 1.0f / (float) rate && longest <= 0.140f + 1.0f / (float) rate && shortest < 0.07f && longest > 0.13f, what);
+        g.end();
+    }
+    {
+        // PAN SPREAD: constant power. Each grain's gains satisfy L^2 + R^2 = 2 wherever it lands,
+        // so an uncorrelated cloud (noise, Spray 100%) keeps its level: (L^2 + R^2) / 2 of the
+        // stereo cloud against the mono cloud's x^2, over 10 s, at the centre and off it.
+        const auto power = [&] (float panSpread, float voicePan)
+        {
+            GrainCloud g;
+            auto s = cloud (60, 60, 1.0f);
+            s.panSpread = panSpread;
+            g.begin (noise.get(), 60, 60, rate, s, 33);
+            g.setVoicePan (voicePan);
+            std::vector<float> mid (480), side (480);
+            double sum = 0.0;
+            const int blocks = (int) (10.0 * rate) / 480;
+            for (int b = 0; b < blocks; ++b)
+            {
+                g.render (mid.data(), panSpread > 0.0f ? side.data() : nullptr, 480);
+                for (int i = 0; i < 480; ++i)
+                {
+                    if (panSpread > 0.0f)
+                    {
+                        const double l = (double) mid[(size_t) i] + side[(size_t) i], r = (double) mid[(size_t) i] - side[(size_t) i];
+                        sum += 0.5 * (l * l + r * r);
+                    }
+                    else
+                    {
+                        const auto lr = GrainMovement::panGains (voicePan);   // the voice's own pan of the mono cloud
+                        const double l = mid[(size_t) i] * lr.left, r = mid[(size_t) i] * lr.right;
+                        sum += 0.5 * (l * l + r * r);
+                    }
+                }
+            }
+            g.end();
+            return 10.0 * std::log10 (sum);
+        };
+        double worst = 0.0;
+        for (const float voicePan : { 0.0f, 0.5f })
+        {
+            const double reference = power (0.0f, voicePan);
+            for (const float spread : { 0.1f, 0.5f, 1.0f })
+                worst = std::max (worst, std::abs (power (spread, voicePan) - reference));
+        }
+        std::snprintf (what, sizeof (what), "PAN SPREAD 10..100%% keeps the cloud's level within 0.5 dB, at the centre and at pan 0.5 (worst %.2f dB)", worst);
+        check (worst < 0.5, what);
+
+        // Spread 0 with a side buffer: every grain at the voice's place, the side is the pan's.
+        GrainCloud g;
+        g.begin (noise.get(), 60, 60, rate, cloud (60, 60), 33);
+        g.setVoicePan (0.0f);
+        std::vector<float> mid (480), side (480, 1.0f);
+        g.render (mid.data(), side.data(), 480);
+        bool silentSide = true;
+        for (const float x : side)
+            silentSide = silentSide && x == 0.0f;
+        check (silentSide && ! g.needsStereo(), "PAN SPREAD 0 at the centre: no side signal, and the cloud asks for no stereo path");
+        g.end();
+    }
+    {
+        // FREEZE: the head holds while SCAN runs; POSITION moves it; letting go resumes from there.
+        GrainCloud g;
+        auto s = cloud (40, 20, 0.0f, 0.0f, 1.0f);
+        g.begin (noise.get(), 60, 60, rate, s, 5);
+        render (g, 9600);
+        s.freeze = true;
+        g.setSettings (s);
+        const float held = g.getHeadPosition();
+        render (g, 48000);
+        const float stillHeld = g.getHeadPosition();
+        s.position = 0.7f;   // +0.2
+        g.setSettings (s);
+        const float scrubbed = g.getHeadPosition();
+        render (g, 4800);
+        const float scrubbedLater = g.getHeadPosition();
+        s.freeze = false;
+        g.setSettings (s);
+        render (g, 4800);   // 0.1 s at the file's own speed: 0.05 of a 2 s file
+        const float resumed = g.getHeadPosition();
+        std::snprintf (what, sizeof (what), "FREEZE holds the head (%.4f, %.4f a second later); POS +0.2 moves it to %.4f; release resumes from there (%.4f after 0.1 s)",
+                       held, stillHeld, scrubbed, resumed);
+        const float expectScrub = held + 0.2f - std::floor (held + 0.2f);
+        check (held == stillHeld && std::abs (scrubbed - expectScrub) < 1.0e-5f && scrubbed == scrubbedLater
+                 && std::abs (resumed - scrubbed - 0.05f) < 1.0e-3f, what);
+        g.end();
+    }
+    {
+        // SCAN SYNC: the head crosses the whole sample in exactly one division at the tempo,
+        // both ways, free-running (no host playing). Measured between two wraps of the offset.
+        double worstMs = 0.0;
+        bool allFound = true;
+        for (const double bpm : { 60.0, 97.0, 120.0, 180.0 })
+            for (const float scan : { 0.5f, -0.5f, 1.2f, -2.0f, 0.1f })
+            {
+                GrainCloud g;
+                auto s = cloud (20, 5, 0.0f, 0.0f, scan);
+                s.scanSync = true;
+                g.begin (noise.get(), 60, 60, rate, s, 7);
+                g.setClock ({ false, 0.0, bpm, 4.0 });
+                const double expected = GrainMovement::crossingSeconds (GrainMovement::syncDivision (scan), bpm, 4.0) * rate;
+                std::vector<float> out (64);
+                double last = g.getScanOffset();
+                long long wraps[2] = { -1, -1 };
+                int found = 0;
+                const long long limit = (long long) (expected * 2.5) + 1000;
+                for (long long n = 0; n < limit && found < 2; ++n)
+                {
+                    g.nextSample();
+                    const double now = g.getScanOffset();
+                    if (scan > 0.0f ? now < last : now > last)
+                        wraps[found++] = n;
+                    last = now;
+                }
+                g.end();
+                if (found < 2) { allFound = false; continue; }
+                // Forward the first wrap is a full crossing from 0; backward it is the first step below 0.
+                const double measured = scan > 0.0f ? (double) wraps[0] + 1.0 : (double) (wraps[1] - wraps[0]);
+                worstMs = std::max (worstMs, std::abs (measured - expected) / rate * 1000.0);
+            }
+        std::snprintf (what, sizeof (what), "SCAN SYNC: the head crosses the sample in one division within 1 ms at 60..180 BPM, both ways (worst %.3f ms)", worstMs);
+        check (allFound && worstMs <= 1.0, what);
+
+        // With a host playing: back to POSITION on the bar line (1/4 at 120 BPM, started mid-bar).
+        GrainCloud g;
+        auto s = cloud (20, 5, 0.0f, 0.0f, 1.0f);   // 1.0 -> 1/4 (band 4 of 9)
+        s.scanSync = true;
+        g.begin (noise.get(), 60, 60, rate, s, 7);
+        const double beatsPerSample = 120.0 / 60.0 / rate;
+        double ppq = 2.25;   // the bar line comes at beat 4, 1.75 beats (0.875 s) in
+        std::vector<float> out (256);
+        double beforeBar = 0.0, afterBar = 1.0;
+        for (int b = 0; b < 400; ++b)
+        {
+            g.setClock ({ true, ppq, 120.0, 4.0 });
+            g.setBlockSample (0);
+            const bool crosses = ppq < 4.0 && ppq + 256 * beatsPerSample >= 4.0;
+            if (crosses)
+            {
+                const int at = (int) std::ceil ((4.0 - ppq) / beatsPerSample);
+                g.render (out.data(), at);
+                beforeBar = g.getScanOffset();
+                g.setBlockSample (at);
+                g.render (out.data(), 1);
+                afterBar = g.getScanOffset();
+                g.setBlockSample (at + 1);
+                g.render (out.data(), 256 - at - 1);
+            }
+            else
+            {
+                g.render (out.data(), 256);
+            }
+            ppq += 256 * beatsPerSample;
+        }
+        std::snprintf (what, sizeof (what), "SCAN SYNC with a host: the head restarts at POSITION on the bar line (offset %.4f just before, %.6f just after)", beforeBar, afterBar);
+        check (beforeBar > 0.7 && afterBar < 2.0 / (0.5 * rate), what);
+        g.end();
+        check (GrainMovement::syncDivision (0.01f) == Lfo::Division::bars4 && GrainMovement::syncDivision (-2.0f) == Lfo::Division::sixteenthTriplet
+                 && GrainMovement::syncDivision (1.0f) == Lfo::Division::quarter,
+               "SCAN's size picks the divisions from 4 bars (just off 0) to 1/16T (the ends), 1/4 at +-1");
     }
 
     std::printf ("\n%s (%d failure%s)\n", failures == 0 ? "ALL PASSED" : "FAILED", failures, failures == 1 ? "" : "s");

@@ -9,6 +9,7 @@
 #include "dsp/Sculpt.h"
 #include "dsp/SampleReader.h"
 #include "dsp/GrainCloud.h"
+#include "dsp/StereoCloud.h"
 #include "dsp/CytomicSvf.h"
 #include "dsp/Modulation.h"
 #include "dsp/Wavetable.h"
@@ -114,6 +115,7 @@ public:
         const SampleData* sample = nullptr;       // this block's sample (SampleSlot::beginBlock)
         SampleReader::Settings sampleSettings;    // latched at each note-on
         GrainCloud::Settings grainSettings;       // live: applies to the next grains
+        GrainCloud::Clock grainClock;             // v1.16.5 SCAN SYNC's tempo and song position
         ChopSettings chop;                        // Oscillator and Random; pattern and Comb take effect at a cycle boundary
         SculptSettings sculpt;                    // Oscillator and Random: Noise, then Fold
 
@@ -157,7 +159,10 @@ public:
         float samplePosition = -1.0f;    // read position 0..1 while playing the sample, else -1
         static constexpr int maxShownGrains = 8;
         std::array<float, maxShownGrains> grainPositions {};   // read positions 0..1 of up to 8 sounding grains
+        std::array<float, maxShownGrains> grainPans {};        // v1.16.5: their places, -1..1
+        std::array<float, maxShownGrains> grainSizes {};       // v1.16.5: their lengths in seconds
         int numGrains = 0;
+        float grainHead = -1.0f;         // v1.16.5: the scan head 0..1 while the cloud plays, else -1
         bool playingRandom = false;      // the note plays the Random source
         int  note = -1;                  // the MIDI note it plays (through its release), else -1
         std::array<float, RandomStepOscillator::numSteps> randomLevels {};   // its current 16 levels (for the shape view)
@@ -268,7 +273,7 @@ public:
 private:
     /** The render loop (see renderNextBlock()); returns how many samples it rendered. With
         `feedback` the feedback stage runs; without it, this is v1.13's loop exactly. */
-    template <bool steady, bool feedback>
+    template <bool steady, bool feedback, bool stereo = false>
     int renderSamples (float* left, float* right, int startSample, int numSamples, bool cloudSounds) noexcept
     {
         // Steady: the values that would otherwise be advanced every sample, read once.
@@ -293,6 +298,9 @@ private:
 
             lastEnvelope    = adsr.getNextSample();
             const float levelNow = steady ? steadyLevel : level.getNextValue();
+            [[maybe_unused]] const int cloudBefore = cloudRead;   // stereo: did this sample read the cloud?
+            if constexpr (stereo)
+                ringFm.clearRingFactor();
             float dry;
             if constexpr (feedback)
             {
@@ -311,9 +319,18 @@ private:
             {
                 dry = nextSourceSample (cloudSounds, i) * levelNow * lastEnvelope;   // this order: v1.7's bits
             }
+            [[maybe_unused]] const bool fading = stereo && ! steady && modeFade.isSmoothing();
             const float wet = filterStep<steady> (dry, levelNow * lastEnvelope);   // always run: state stays warm
-            const float out = dry + (steady ? steadyMix : filterMix.getNextValue()) * (wet - dry);
+            const float mixNow = steady ? steadyMix : filterMix.getNextValue();
+            const float out = dry + mixNow * (wet - dry);
             float sent = out;
+            [[maybe_unused]] float sentSide = 0.0f;
+            if constexpr (stereo)   // PAN SPREAD's side channel (StereoCloud.h)
+                sentSide = stereoCloud.process ((cloudRead != cloudBefore ? stereoCloud.sideBuffer()[cloudRead - 1] : 0.0f)
+                                                    * ringFm.ringFactor() * levelNow * lastEnvelope,
+                                                std::max (levelNow * lastEnvelope, 1.0e-6f), mixNow,
+                                                { filter, coefficientDrive, driveSettings, coefficientResonance, mode, previousMode,
+                                                  fading, modeFade.getCurrentValue() });
             if constexpr (feedback)
             {
                 feedbackStage.push (out);   // the tap: the filter's output, before pan
@@ -322,13 +339,22 @@ private:
             }
 
             if (touch.ampActive())
+            {
                 sent *= touch.gain();   // AT -> AMP: the swell, after the tap so feedback doesn't hear it
+                if constexpr (stereo)
+                    sentSide *= touch.gain();
+            }
 
             if constexpr (! steady)
                 if (pan.isSmoothing())
                     updatePanGains (pan.getNextValue());
 
-            if (right != nullptr)
+            if (stereo && right != nullptr)
+            {
+                left[i]  += sent + sentSide;   // the grains are already placed: no voice pan
+                right[i] += sent - sentSide;
+            }
+            else if (right != nullptr)
             {
                 left[i]  += sent * (steady ? steadyLeft  : gainLeft);
                 right[i] += sent * (steady ? steadyRight : gainRight);
@@ -394,9 +420,9 @@ private:
     /** Constant-power pan law, scaled so the centre is unity gain on both sides. */
     void updatePanGains (float p) noexcept
     {
-        const float angle = (p + 1.0f) * juce::MathConstants<float>::pi * 0.25f;   // 0 .. pi/2
-        gainLeft  = juce::MathConstants<float>::sqrt2 * std::cos (angle);
-        gainRight = juce::MathConstants<float>::sqrt2 * std::sin (angle);
+        const auto gains = GrainMovement::panGains (p);   // the one pan law: the grains use it too
+        gainLeft  = gains.left;
+        gainRight = gains.right;
     }
 
     float clampCutoff (float hz) const noexcept
@@ -824,6 +850,7 @@ private:
     std::vector<float> cloudBuffer = std::vector<float> (unpreparedCloudSize, 0.0f);   // sized in prepare()
     int cloudSamples = 0, cloudRead = 0;
     static constexpr int cloudChunk = 32;   // samples per cloud render under pitch modulation
+    StereoCloud stereoCloud;                // v1.16.5 PAN SPREAD: the cloud's side channel
     int voiceIndex = 0, noteCounter = 0;   // seed the grains, so the same MIDI renders the same audio
 
 public:

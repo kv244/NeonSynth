@@ -147,8 +147,14 @@ public:
     float ring (float x, float c) noexcept
     {
         const float m = mix.getNextValue();
-        return x * (1.0f + m * (c - 1.0f));   // (1 - m) x + m x c, with one multiply on x
+        lastRingFactor = 1.0f + m * (c - 1.0f);
+        return x * lastRingFactor;   // (1 - m) x + m x c, with one multiply on x
     }
+
+    /** What the last ring() multiplied by; 1 after clearRingFactor() (v1.16.5: the stereo
+        cloud's side channel takes the same ring as the mid). */
+    float ringFactor() const noexcept    { return lastRingFactor; }
+    void clearRingFactor() noexcept      { lastRingFactor = 1.0f; }
 
     /** INDEX, advanced one sample. Call once per sample while fmActive(). */
     float nextIndex() noexcept   { return index.getNextValue(); }
@@ -208,6 +214,7 @@ private:
 
     RingFmSettings settings;
     juce::SmoothedValue<float> mix { 0.0f }, index { 0.0f };
+    float lastRingFactor = 1.0f;   // see ringFactor()
     double sampleRate = 44100.0;
     double re = 1.0, im = 0.0;                    // the phasor: (cos, sin) of the carrier's phase
     double baseTurn = 0.0;                        // this block's step at the note's own pitch, radians

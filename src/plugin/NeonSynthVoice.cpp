@@ -36,6 +36,9 @@ NeonSynthVoice::Telemetry NeonSynthVoice::getTelemetry() const noexcept
     t.samplePosition  = t.active && source == Source::sample && reader.isActive() && ! reader.hasFinished()
                           ? reader.getPosition() : -1.0f;
     t.numGrains       = t.active && cloud.isActive() ? cloud.getGrainPositions (t.grainPositions.data(), Telemetry::maxShownGrains) : 0;
+    if (t.numGrains > 0)
+        cloud.getGrainPansAndSizes (t.grainPans.data(), t.grainSizes.data(), Telemetry::maxShownGrains);
+    t.grainHead       = t.active && cloud.isActive() ? cloud.getHeadPosition() : -1.0f;
     t.playingRandom   = t.active && source == Source::random;
     t.note            = t.active ? getCurrentlyPlayingNote() : -1;
     if (t.playingRandom)
@@ -70,6 +73,7 @@ void NeonSynthVoice::prepare (double newSampleRate, int maxBlockSize)
 
     filter.prepare (newSampleRate);
     cloudBuffer.assign ((size_t) juce::jmax (1, maxBlockSize), 0.0f);   // the granular source renders a block at a time
+    stereoCloud.prepare (newSampleRate, maxBlockSize);                    // PAN SPREAD's side channel, the same size
 
     level.reset (newSampleRate, levelGlideSeconds);       // 2 ms: a retriggered or stolen voice changes velocity without a click
     level.setCurrentAndTargetValue (level.getTargetValue());
@@ -136,6 +140,7 @@ void NeonSynthVoice::setParameters (const Params& p) noexcept
     blockSample    = p.sample;
     sampleSettings = p.sampleSettings;
     cloud.setSettings (p.grainSettings);
+    cloud.setClock (p.grainClock);
     glideSeconds = juce::jmax (0.0f, p.glideSeconds);   // latched by each note that glides
 }
 
@@ -425,7 +430,13 @@ void NeonSynthVoice::renderNextBlock (juce::AudioBuffer<float>& output, int star
     // cheaper than per sample); the loop below reads it like any other source.
     const bool cloudSounds = cloud.isActive();
     if (cloudSounds)
+    {
+        // PAN SPREAD: from the first block that needs it until the voice goes silent (StereoCloud.h).
+        if (! stereoCloud.isOn() && cloud.needsStereo())
+            stereoCloud.begin (filter, pan.getCurrentValue());
+        cloud.setVoicePan (pan.getCurrentValue());
         renderCloud (startSample, numSamples);
+    }
 
     // Pitch modulation ended (or never started) with the sample on another copy than
     // the note's own: go back to it. Never happens without pitch modulation.
@@ -448,10 +459,15 @@ void NeonSynthVoice::renderNextBlock (juce::AudioBuffer<float>& output, int star
     // loop stays exactly what it was before the filter envelope existed.
     const bool stepFilterEnvelopeAfter = steady && ! filterEnvelope.isConstant();
 
-    const int rendered = feedbackOn ? (steady ? renderSamples<true, true>  (left, right, startSample, numSamples, cloudSounds)
-                                              : renderSamples<false, true> (left, right, startSample, numSamples, cloudSounds))
-                                    : (steady ? renderSamples<true, false>  (left, right, startSample, numSamples, cloudSounds)
-                                              : renderSamples<false, false> (left, right, startSample, numSamples, cloudSounds));
+    const int rendered = stereoCloud.isOn()
+        ? (feedbackOn ? (steady ? renderSamples<true, true, true>  (left, right, startSample, numSamples, cloudSounds)
+                                : renderSamples<false, true, true> (left, right, startSample, numSamples, cloudSounds))
+                      : (steady ? renderSamples<true, false, true>  (left, right, startSample, numSamples, cloudSounds)
+                                : renderSamples<false, false, true> (left, right, startSample, numSamples, cloudSounds)))
+        : feedbackOn ? (steady ? renderSamples<true, true>  (left, right, startSample, numSamples, cloudSounds)
+                               : renderSamples<false, true> (left, right, startSample, numSamples, cloudSounds))
+                     : (steady ? renderSamples<true, false>  (left, right, startSample, numSamples, cloudSounds)
+                               : renderSamples<false, false> (left, right, startSample, numSamples, cloudSounds));
 
     if (stepFilterEnvelopeAfter && adsr.isActive())   // (a voice that ended has reset it)
         for (int n = 0; n < rendered; ++n)
@@ -490,6 +506,7 @@ void NeonSynthVoice::endVoice() noexcept
     fadingSamplesLeft = 0;
     fadingCopy = false;
     cloud.end();
+    stereoCloud.end();       // the next note is mono again unless PAN SPREAD is up
     feedbackStage.clear();   // the next note starts with an empty loop
     feedbackTail = false;
 }
@@ -541,10 +558,13 @@ void NeonSynthVoice::setFilterCoefficients() noexcept
 void NeonSynthVoice::renderCloud (int firstIndex, int numSamples) noexcept
 {
     cloudSamples = juce::jmin (numSamples, (int) cloudBuffer.size());
+    float* const side = stereoCloud.isOn() ? stereoCloud.sideBuffer() : nullptr;   // PAN SPREAD: also the side
+    cloudSamples = side != nullptr ? juce::jmin (cloudSamples, stereoCloud.capacity()) : cloudSamples;
     if (! isPitchModulated())
     {
         cloud.setPitchRatio (1.0f);   // grains started under modulation glide back to the note's pitch
-        cloud.render (cloudBuffer.data(), cloudSamples);
+        cloud.setBlockSample (firstIndex);
+        cloud.render (cloudBuffer.data(), side, cloudSamples);
     }
     else
     {
@@ -552,7 +572,8 @@ void NeonSynthVoice::renderCloud (int firstIndex, int numSamples) noexcept
         {
             const int chunk = juce::jmin (cloudChunk, cloudSamples - done);
             cloud.setPitchRatio (pitchRatioAt (firstIndex + done, done));
-            cloud.render (cloudBuffer.data() + done, chunk);
+            cloud.setBlockSample (firstIndex + done);
+            cloud.render (cloudBuffer.data() + done, side != nullptr ? side + done : nullptr, chunk);
             done += chunk;
         }
     }
