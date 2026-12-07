@@ -20,7 +20,8 @@ PageBar::PageBar (std::initializer_list<Tab> tabs)
         button->setColour (juce::TextButton::textColourOffId,  neon::cyan.withAlpha (0.55f));
         button->setColour (juce::TextButton::textColourOnId,   neon::cyan);
         button->setColour (juce::ComboBox::outlineColourId,    neon::cyan.withAlpha (0.6f));
-        button->setTooltip (juce::String (tab.hint) + " (Ctrl+" + juce::String (index + 1) + ")");
+        hints.add (juce::String (tab.hint) + " (Ctrl+" + juce::String (index + 1) + ")");
+        button->setTooltip (hints[index]);
         button->setComponentID (juce::String (tab.name).toLowerCase() + "PageTab");
         auto* raw = button.get();
         button->onClick = [this, raw, index]
@@ -39,6 +40,15 @@ void PageBar::setShown (int page)
 {
     for (size_t i = 0; i < buttons.size(); ++i)
         buttons[i]->setToggleState ((int) i == page, juce::dontSendNotification);
+}
+
+void PageBar::setDimmed (int page, bool dimmed, const juce::String& why)
+{
+    if (! juce::isPositiveAndBelow (page, (int) buttons.size()))
+        return;
+    auto& button = *buttons[(size_t) page];
+    button.setAlpha (dimmed ? dimmedAlpha : 1.0f);
+    button.setTooltip (dimmed ? hints[page] + ". Dimmed: " + why : hints[page]);
 }
 
 int PageBar::getTotalWidth() const noexcept
