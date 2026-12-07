@@ -11,7 +11,7 @@
     The CRT frame: everything the editor paints under its controls. The warm
     grey bezel around the window, the green-black tube glass inside it, the panels as thin
     glowing phosphor lines, their "> TITLE" headings in VT323, the static labels in IBM
-    Plex Mono, the NEON_SYNTH name and the GAIN fader's groove and dB marks.
+    Plex Mono, the NeonSynth name and the version, and the GAIN fader's groove and dB marks.
 
     All of it is drawn once into the editor's cached backdrop (crt::CachedPainter) and
     afterwards only copied, so the gradients and the extra glow passes cost nothing per
@@ -184,11 +184,15 @@ namespace neon::crt::frame
         g.drawText (words, area, justification, false);
     }
 
-    /** NEON_SYNTH, big in VT323 with a phosphor halo. */
-    inline void drawName (juce::Graphics& g, juce::Rectangle<float> area)
+    /** NeonSynth, big in VT323 with a phosphor halo, and the version (x.y.z, from CMakeLists.txt)
+        under its right end in the dim phosphor, so the header reads "NeonSynth 1.16.5" without
+        taking any width from the preset bar. */
+    inline void drawName (juce::Graphics& g, juce::Rectangle<float> area, const juce::String& version)
     {
         const auto face = juce::Font (juce::FontOptions (vt323()).withHeight (40.0f).withKerningFactor (0.08f));
-        drawHaloText (g, "NEON_SYNTH", area, juce::Colour (0xff8dffd0), phosphorGlow, face, juce::Justification::centredLeft, 1.4f);
+        const float nameWidth = juce::GlyphArrangement::getStringWidth (face, "NeonSynth");
+        drawHaloText (g, "NeonSynth", area.withY (area.getY() - 6.0f), juce::Colour (0xff8dffd0), phosphorGlow, face, juce::Justification::centredLeft, 1.4f);
+        drawHint (g, version, { area.getX() + 2.0f, area.getBottom() - 14.0f, nameWidth, 14.0f }, juce::Justification::centredRight);
     }
 
     //==========================================================================

@@ -31,7 +31,7 @@
 #include "gui/MidiLearnOverlay.h"
 
 /**
-    Neon Synth editor.
+    NeonSynth editor.
 
     Laid out once on a fixed 1280 x 860 design grid. Every control lives in one
     child component ("content") of that size, and the editor scales that component

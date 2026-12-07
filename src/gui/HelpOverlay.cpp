@@ -82,7 +82,7 @@ void HelpOverlay::paintPage (juce::Graphics& g) const
     g.drawRect (frame, 1.0f);
 
     // The version in the title, so a screenshot or a question says which NeonSynth it is.
-    neon::crt::drawGlowText (g, "> NEON SYNTH " + versionText() + " - QUICK HELP", { 40.0f, 24.0f, 700.0f, 36.0f },
+    neon::crt::drawGlowText (g, "> NeonSynth " + versionText() + " - QUICK HELP", { 40.0f, 24.0f, 700.0f, 36.0f },
                              neon::crt::phosphor, neon::crt::displayFont (32.0f), juce::Justification::left);
 
     g.setColour (neon::crt::phosphorDim);
