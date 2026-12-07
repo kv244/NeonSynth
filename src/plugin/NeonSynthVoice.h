@@ -15,6 +15,7 @@
 #include "dsp/RingFm.h"
 #include "dsp/Feedback.h"
 #include "dsp/PitchEnvelope.h"
+#include "dsp/Aftertouch.h"
 #include "sequencer/StepSequencer.h"
 
 class NeonSynthSound : public juce::SynthesiserSound
@@ -141,6 +142,8 @@ public:
         float foldVelDrive = 0.0f;        // -9..9: FOLD DRIVE
         float pitchVelSemitones = 0.0f;   // -48..48: PITCH AMOUNT
         float feedbackVel = 0.0f;         // -1..1: scales the three feedback routes by 1 + this x velocity
+
+        AftertouchSettings aftertouch;    // v1.16.2: AT -> CUTOFF, AMP, VIBRATO; all 0 skip it
     };
 
     /** What the editor's visualisers need to know about this voice. */
@@ -203,6 +206,14 @@ public:
 
     void pitchWheelMoved (int) override {}
     void controllerMoved (int, int) override {}
+
+    // v1.16.2 aftertouch (Aftertouch.h): the synth calls these at the message's sample.
+    void aftertouchChanged (int value) override        { touch.setPolyPressure (value); }
+    void channelPressureChanged (int value) override   { touch.setChannelPressure (value); }
+
+    /** The channel pressure in force when the next note starts (0..1): set on every voice by
+        PlayingSynthesiser just before a note-on, as juce::Synthesiser keeps none. */
+    void setChannelPressureAtStart (float pressure) noexcept   { channelPressureAtStart = pressure; }
 
     using SynthesiserVoice::renderNextBlock;   // keep the double-precision overload visible
 
@@ -276,6 +287,7 @@ private:
             if constexpr (! steady)
             {
                 modulationIndex = i;   // the coefficient updates read the LFO cutoff of this sample
+                touch.step();          // the pressure's glide (at rest it does nothing)
                 advanceFilterControls (advanceFilterEnvelope);
             }
 
@@ -308,6 +320,9 @@ private:
                 if (feedbackStage.outputDcRuns())
                     sent = feedbackStage.blockOutputDc (out);   // -> PITCH and -> FOLD's DC (Feedback.h)
             }
+
+            if (touch.ampActive())
+                sent *= touch.gain();   // AT -> AMP: the swell, after the tap so feedback doesn't hear it
 
             if constexpr (! steady)
                 if (pan.isSmoothing())
@@ -413,6 +428,10 @@ private:
         if (modulation.cutoffOctaves != nullptr && modulation.numSamples > 0)
             modulationOctaves += modulation.cutoffOctaves[juce::jlimit (0, modulation.numSamples - 1, modulationIndex)];
 
+        // AT -> CUTOFF (v1.16.2), skipped at 0 so the sum stays v1.16.1's.
+        if (touch.cutoffActive())
+            modulationOctaves += touch.cutoffOctaves();
+
         // Unmodulated, the knob value goes through untouched: a round trip through
         // log2 and exp2 can move it by a bit, and the default sound must not change.
         if (modulationOctaves == 0.0f)
@@ -428,7 +447,8 @@ private:
     {
         return (filterEnvOctaves.getCurrentValue() != 0.0f && ! filterEnvelope.isConstant())
             || filterEnvOctaves.isSmoothing() || filterVelOctaves.isSmoothing()
-            || modulation.cutoffOctaves != nullptr;
+            || modulation.cutoffOctaves != nullptr
+            || (touch.cutoffActive() && touch.moving());
     }
 
     /** True if the coefficients lag the cutoff, resonance or drive (one of them moved since the last update). */
@@ -495,7 +515,13 @@ private:
     */
     void renderCloud (int firstIndex, int numSamples) noexcept;
 
-    bool isModulated() const noexcept        { return modulation.pitchRatio != nullptr && modulation.numSamples > 0; }
+    bool isModulated() const noexcept
+    {
+        return (modulation.pitchRatio != nullptr || touchVibratoOn()) && modulation.numSamples > 0;
+    }
+
+    /** AT -> VIBRATO is on and the modulation sent the vibrato's sine this block. */
+    bool touchVibratoOn() const noexcept     { return modulation.vibratoSine != nullptr && touch.vibratoActive(); }
 
     /** True if anything moves the voice's pitch away from its note: the modulation, a glide
         or the pitch envelope (at AMOUNT 0 it never starts, and this is v1.14's test). */
@@ -504,7 +530,11 @@ private:
     /** The modulation's pitch ratio at a block index (only while isModulated()); past the buffer, its last value. */
     float pitchAt (int index) const noexcept
     {
-        return modulation.pitchRatio[juce::jlimit (0, modulation.numSamples - 1, index)];
+        const int i = juce::jlimit (0, modulation.numSamples - 1, index);
+        if (! touchVibratoOn())
+            return modulation.pitchRatio[i];   // v1.16.1's read
+        const float shared = modulation.pitchRatio != nullptr ? modulation.pitchRatio[i] : 1.0f;
+        return shared * touch.vibratoRatio (modulation.vibratoSine[i]);
     }
 
     /**
@@ -830,6 +860,9 @@ private:
     FeedbackSettings feedbackBase;
     PitchEnvelopeSettings pitchEnvBase;
     void applyVelocity() noexcept;   // at the knobs' values, and at the current note's velocity
+
+    Aftertouch touch;                       // v1.16.2: the pressure on this voice's key and its routes
+    float channelPressureAtStart = 0.0f;    // see setChannelPressureAtStart()
 
     // Telemetry for the GUI (written here on the audio thread, copied out by the processor).
     float       frequencyHz = 0.0f, lastEnvelope = 0.0f;

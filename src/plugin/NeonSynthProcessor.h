@@ -16,6 +16,7 @@
 #include "dsp/Reverb.h"
 #include "sequencer/StepSequencer.h"
 #include "state/SessionState.h"
+#include "plugin/MidiLearn.h"
 #include "state/PresetManager.h"
 
 /*
@@ -198,6 +199,12 @@ public:
     /** Tempo the sequencer followed in the last block (host or internal), for display. */
     float getSequencerTempo() const noexcept    { return router.getSequencerTempo(); }
 
+    /** CHORD: the chord sounding now, for the header (v1.16.2; lock-free). */
+    MidiRouter::ChordShown getChordShown() const noexcept   { return router.getChordShown(); }
+
+    /** MIDI learn (v1.16.2): the editor arms, forgets and marks through this. */
+    MidiLearn& getMidiLearn() noexcept           { return midiLearn; }
+
     /** True when the last block was clocked by the host transport rather than the internal tempo. */
     bool isSequencerFollowingHost() const noexcept   { return router.isSequencerFollowingHost(); }
 
@@ -314,6 +321,7 @@ private:
     juce::AudioProcessorValueTreeState apvts;
     Parameters    parameters { apvts };            // after apvts, whose parameters it looks up
     PresetManager presetManager { *this, apvts };   // after apvts, whose state it listens to
+    MidiLearn     midiLearn { *this, apvts };       // after apvts, whose state keeps the mapping
 
     /** The LFO, pitch bend and mod wheel, shared by all voices. */
     Modulation modulation;

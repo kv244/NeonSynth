@@ -286,6 +286,7 @@ set(neonsynth_cpp_sources
     src/plugin/NeonSynthProcessor.cpp
     src/plugin/Parameters.cpp
     src/plugin/MidiRouter.cpp
+    src/plugin/MidiLearn.cpp
     src/plugin/NeonSynthVoice.cpp
     src/plugin/MidiLogger.cpp)
 
@@ -380,6 +381,9 @@ target_sources(NeonSynth
         src/plugin/Parameters.cpp
         src/plugin/MidiRouter.h
         src/plugin/MidiRouter.cpp
+        src/plugin/MidiLearn.h
+        src/plugin/MidiLearn.cpp
+        src/plugin/Chord.h
         src/plugin/PlayingSynthesiser.h
         src/plugin/VoiceAllocator.h
         src/plugin/NeonSynthVoice.h

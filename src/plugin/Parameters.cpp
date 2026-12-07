@@ -10,6 +10,8 @@
 #include "dsp/Chorus.h"                   // the chorus, echo and pitch envelope ranges
 #include "dsp/Echo.h"
 #include "dsp/PitchEnvelope.h"
+#include "dsp/Aftertouch.h"             // the AT ranges
+#include "plugin/Chord.h"                // the Chord choices
 #include <cstdio>
 #include <cstdlib>
 
@@ -295,6 +297,15 @@ juce::AudioProcessorValueTreeState::ParameterLayout Parameters::createParameterL
                                                                                   PitchEnvelopeSettings::maxAmountSemitones, 0.01f), 0.0f));   // semitones at full velocity
     layout.add (std::make_unique<AudioParameterFloat> (ParameterID { "feedbackVel", 1 }, "Feedback Velocity",
                                                         NormalisableRange<float> (-100.0f, 100.0f, 0.1f), 0.0f));   // %: each route x (1 + this x velocity)
+    // v1.16.2: aftertouch (each route 0 = skipped) and CHORD (Off = one key, one note). CHORD's
+    // list is complete as shipped: hosts store a choice as index / (count - 1).
+    layout.add (std::make_unique<AudioParameterFloat> (ParameterID { "atCutoff", 1 }, "AT Cutoff",
+                                                        NormalisableRange<float> (-AftertouchSettings::maxCutoffOctaves,
+                                                                                  AftertouchSettings::maxCutoffOctaves, 0.01f), 0.0f));   // octaves at full pressure
+    layout.add (std::make_unique<AudioParameterFloat> (ParameterID { "atAmp", 1 }, "AT Amp", percent(), 0.0f));   // %: 100 = silent until pressed
+    layout.add (std::make_unique<AudioParameterFloat> (ParameterID { "atVibrato", 1 }, "AT Vibrato",
+                                                        NormalisableRange<float> (0.0f, AftertouchSettings::maxVibratoCents, 0.1f), 0.0f));   // cents at full pressure
+    layout.add (std::make_unique<AudioParameterChoice> (ParameterID { "chord", 1 }, "Chord", Chord::typeNames(), 0));
     return layout;
 }
 
@@ -393,4 +404,8 @@ Parameters::Parameters (juce::AudioProcessorValueTreeState& state)
     foldVel        = getTypedParameter<juce::AudioParameterFloat> (state, "foldVel");
     pitchVel       = getTypedParameter<juce::AudioParameterFloat> (state, "pitchVel");
     feedbackVel    = getTypedParameter<juce::AudioParameterFloat> (state, "feedbackVel");
+    atCutoff       = getTypedParameter<juce::AudioParameterFloat> (state, "atCutoff");
+    atAmp          = getTypedParameter<juce::AudioParameterFloat> (state, "atAmp");
+    atVibrato      = getTypedParameter<juce::AudioParameterFloat> (state, "atVibrato");
+    chord          = getTypedParameter<juce::AudioParameterChoice> (state, "chord");
 }

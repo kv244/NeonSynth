@@ -24,7 +24,8 @@ struct ModulationBlock
 {
     const float* pitchRatio    = nullptr;   // frequency multiplier per sample (bend, vibrato, LFO pitch); null = 1
     const float* cutoffOctaves = nullptr;   // octaves added to the cutoff per sample (LFO CUTOFF); null = 0
-    int numSamples = 0;                     // valid length of both buffers
+    const float* vibratoSine   = nullptr;   // the vibrato's sine per sample, for AT -> VIBRATO (v1.16.2); null = off
+    int numSamples = 0;                     // valid length of the buffers
 };
 
 /**
@@ -57,6 +58,7 @@ public:
         float lfoAmp            = 0.0f;   // 0 .. 1
         int   bendRangeSemitones = 2;     // 0 .. 24
         float vibratoCents      = 30.0f;  // 0 .. 100, at the mod wheel's top
+        bool  touchVibrato      = false;  // AT -> VIBRATO is on: render() fills vibratoSine (v1.16.2)
     };
 
     static constexpr int minBufferSize = 8192;
@@ -81,6 +83,7 @@ public:
         pitchBuffer.assign (size, 1.0f);
         cutoffBuffer.assign (size, 0.0f);
         ampBuffer.assign (size, 1.0f);
+        vibratoSineBuffer.assign (size, 0.0f);
 
         bend.reset (newSampleRate, bendGlideSeconds);
         for (auto* s : { &wheel, &vibratoDepth, &pitchDepth, &cutoffDepth, &ampDepth })
@@ -105,6 +108,7 @@ public:
         lastLfoValue = 0.0f;
         bendPosition.store (0.0f, std::memory_order_relaxed);
         wheelPosition.store (0.0f, std::memory_order_relaxed);
+        pressurePosition.store (0.0f, std::memory_order_relaxed);
     }
 
     /** Audio thread, once per block. */
@@ -134,6 +138,13 @@ public:
         numEvents = 0;
         for (const auto event : midi)
         {
+            // Aftertouch, for the PRESSURE bar only: each voice hears its own (NeonSynthVoice,
+            // through the synth). Channel pressure is two bytes, polyphonic aftertouch three.
+            if (event.numBytes >= 2 && (event.data[0] & 0xf0) == 0xd0)
+                pressurePosition.store ((float) (event.data[1] & 0x7f) / 127.0f, std::memory_order_relaxed);
+            else if (event.numBytes == 3 && (event.data[0] & 0xf0) == 0xa0)
+                pressurePosition.store ((float) (event.data[2] & 0x7f) / 127.0f, std::memory_order_relaxed);
+
             if (event.numBytes != 3)
                 continue;   // bend and controllers are three bytes; SysEx and the rest don't concern us
 
@@ -156,6 +167,7 @@ public:
             }
             else if (status == 0xb0 && data1 == resetAllControllers) // reset all controllers
             {
+                pressurePosition.store (0.0f, std::memory_order_relaxed);
                 midiBend = 0.0f;
                 midiWheel = 0.0f;
                 wheelMsb = 0;
@@ -226,6 +238,9 @@ public:
                 pitchNeutral = pitchNeutral && ratio == 1.0f;
             }
 
+            if (settings.touchVibrato)   // the same sine as the wheel's vibrato, for each voice's AT -> VIBRATO
+                vibratoSineBuffer[(size_t) i] = (float) std::sin (juce::MathConstants<double>::twoPi * vibratoPhase);
+
             vibratoPhase += vibratoIncrement;   // free-running, whether the wheel is up or not
             if (vibratoPhase >= 1.0)
                 vibratoPhase -= 1.0;
@@ -255,6 +270,7 @@ public:
 
         block.pitchRatio    = pitchIdle  || pitchNeutral  ? nullptr : pitchBuffer.data();
         block.cutoffOctaves = cutoffIdle || cutoffNeutral ? nullptr : cutoffBuffer.data();
+        block.vibratoSine   = settings.touchVibrato ? vibratoSineBuffer.data() : nullptr;
         numEvents = 0;
 
         lfoPhase.store ((float) lfo.getPhase(), std::memory_order_relaxed);
@@ -291,6 +307,7 @@ public:
     float getLfoValue() const noexcept       { return lfoValue.load (std::memory_order_relaxed); }   ///< -1..1, last sample of the last block
     float getBendPosition() const noexcept   { return bendPosition.load (std::memory_order_relaxed); }  ///< -1..1
     float getWheelPosition() const noexcept  { return wheelPosition.load (std::memory_order_relaxed); } ///< 0..1
+    float getPressurePosition() const noexcept { return pressurePosition.load (std::memory_order_relaxed); } ///< 0..1, the last aftertouch received
 
 private:
     /** A bend, wheel or reset message: the controller state from this sample on. */
@@ -337,7 +354,7 @@ private:
     double   sampleRate = 48000.0;
     Settings settings;
     Lfo      lfo;
-    std::vector<float> lfoBuffer, pitchBuffer, cutoffBuffer, ampBuffer;
+    std::vector<float> lfoBuffer, pitchBuffer, cutoffBuffer, ampBuffer, vibratoSineBuffer;
     const float* testLfo = nullptr;
     float lastLfoValue = 0.0f;
 
@@ -354,5 +371,6 @@ private:
     bool   snapNextSettings = true, ampActive = false;
     int    ampSamples = 0;                                       // valid length of ampBuffer this block
 
-    std::atomic<float> lfoPhase { 0.0f }, lfoValue { 0.0f }, bendPosition { 0.0f }, wheelPosition { 0.0f };
+    std::atomic<float> lfoPhase { 0.0f }, lfoValue { 0.0f }, bendPosition { 0.0f }, wheelPosition { 0.0f },
+                       pressurePosition { 0.0f };
 };

@@ -130,6 +130,11 @@ struct Parameters
     juce::AudioParameterFloat*  foldVel        = nullptr;  // -9..9: VEL -> FOLD DRIVE
     juce::AudioParameterFloat*  pitchVel       = nullptr;  // semitones at full velocity, -48..48: VEL -> PITCH AMOUNT
     juce::AudioParameterFloat*  feedbackVel    = nullptr;  // %, -100..100: VEL -> FEEDBACK, all three routes
+    // v1.16.2: aftertouch on the MODULATION panel's TOUCH tab, and CHORD on the sequencer's pattern row.
+    juce::AudioParameterFloat*  atCutoff       = nullptr;  // octaves at full pressure, -5..5: AT -> CUTOFF
+    juce::AudioParameterFloat*  atAmp          = nullptr;  // %, 0..100: AT -> AMP, the swell
+    juce::AudioParameterFloat*  atVibrato      = nullptr;  // cents at full pressure, 0..100: AT -> VIBRATO
+    juce::AudioParameterChoice* chord          = nullptr;  // Chord::Type; Off = one key, one note
 
 private:
     /** The parameter with this ID as its own type; stops the program if there is none (see the .cpp). */

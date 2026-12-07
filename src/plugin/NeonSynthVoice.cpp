@@ -64,6 +64,7 @@ void NeonSynthVoice::prepare (double newSampleRate, int maxBlockSize)
     ringFm.prepare (newSampleRate);            // MIX and INDEX's glides
     feedbackStage.prepare (newSampleRate);     // allocates the delay line for this rate (200 ms)
     pitchEnvelope.prepare (newSampleRate);
+    touch.prepare (newSampleRate);             // the pressure's 20 ms glide; no pressure
     feedbackTail = false;
     feedbackSnapDelay = true;
 
@@ -118,6 +119,7 @@ void NeonSynthVoice::setParameters (const Params& p) noexcept
     pitchVelSemitones = p.pitchVelSemitones;
     feedbackVel = p.feedbackVel;
     applyVelocity();
+    touch.set (p.aftertouch);
     cutoff.setTargetValue (clampCutoff (p.cutoffHz));
     filterMix.setTargetValue (p.filterOn ? 1.0f : 0.0f);
     resonance.setTargetValue (juce::jlimit (0.0f, 1.0f, p.filterResonance));
@@ -211,6 +213,7 @@ void NeonSynthVoice::startNote (int midiNote, float velocity, juce::SynthesiserS
     // envelope amounts from it, and the pitch envelope below latches them.
     noteVelocity = juce::jlimit (0.0f, 1.0f, velocity);
     applyVelocity();
+    touch.startNote (channelPressureAtStart);   // the key's own pressure starts at 0 (a legato step keeps it)
 
     // The pitch envelope starts again from AMOUNT (a legato step, above, keeps it
     // running). At AMOUNT 0 it doesn't start, and one still running from the last note ends.
@@ -426,14 +429,14 @@ void NeonSynthVoice::renderNextBlock (juce::AudioBuffer<float>& output, int star
 
     // Pitch modulation ended (or never started) with the sample on another copy than
     // the note's own: go back to it. Never happens without pitch modulation.
-    if (modulation.pitchRatio == nullptr && ! glideActive() && ! pitchEnvelope.isActive())   // (nor a glide; nor the pitch envelope)
+    if (modulation.pitchRatio == nullptr && ! touchVibratoOn() && ! glideActive() && ! pitchEnvelope.isActive())   // (nor a glide; nor the pitch envelope)
         settleSampleCopy (1.0f, false);
 
     beginRingFmBlock();   // off (MIX and INDEX at 0) it only notes that
 
     const bool steady = ! level.isSmoothing() && ! cutoff.isSmoothing() && ! filterMix.isSmoothing() && ! pan.isSmoothing()
                      && ! resonance.isSmoothing() && ! drive.isSmoothing() && ! modeFade.isSmoothing()
-                     && ! filterEnvelopeMovesCutoff() && ! filterUpdatePending();
+                     && ! filterEnvelopeMovesCutoff() && ! filterUpdatePending() && ! touch.moving();
     // The filter envelope advances one step per sample whichever version renders, so its
     // timing never depends on which one ran - also at amount 0, so it is in step if the
     // amount is turned up mid-note. A constant envelope (sustaining, or idle) is skipped:

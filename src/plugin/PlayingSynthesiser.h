@@ -5,6 +5,7 @@
 #pragma once
 #include <JuceHeader.h>
 #include <array>
+#include <utility>
 #include "plugin/NeonSynthVoice.h"
 #include "sequencer/StepSequencer.h"
 
@@ -57,6 +58,11 @@ public:
     {
         const juce::ScopedLock sl (lock);
 
+        // Aftertouch (v1.16.2): whichever voice takes the note starts at its channel's pressure.
+        const float pressure = channelPressure[(size_t) juce::jlimit (0, 16, midiChannel)];
+        for (auto* voice : voices)
+            static_cast<NeonSynthVoice*> (voice)->setChannelPressureAtStart (pressure);
+
         if (midiChannel == StepSequencer::stepKeyChannel)
         {
             // A step key is a pad: no GLIDE, no LEGATO, and it stays out of the keyboard's key stack,
@@ -83,9 +89,13 @@ public:
             const bool otherKeysDown = numKeysDown > 0;
             pushKey (midiNoteNumber);
 
-            // GLIDE: whichever voice takes this note glides from the last keyboard note played.
+            // GLIDE: whichever voice takes this note glides from the last keyboard note played,
+            // or, for a CHORD note, from its counterpart in the last chord (setGlideFromForNote()).
+            int glideFrom = lastKeyboardNote;
+            if (auto& chordFrom = chordGlideFrom[(size_t) (midiNoteNumber & 0x7f)]; chordFrom >= 0)
+                glideFrom = std::exchange (chordFrom, -1);
             for (auto* voice : voices)
-                static_cast<NeonSynthVoice*> (voice)->setKeyboardGlideFrom (lastKeyboardNote);
+                static_cast<NeonSynthVoice*> (voice)->setKeyboardGlideFrom (glideFrom);
             lastKeyboardNote = midiNoteNumber;
 
             if (monoLegato && otherKeysDown)
@@ -143,8 +153,24 @@ public:
         juce::Synthesiser::allNotesOff (midiChannel, allowTailOff);
     }
 
+    /** juce::Synthesiser passes channel pressure to the voices sounding; it is kept here too,
+        for the notes that start under it (v1.16.2). */
+    void handleChannelPressure (int midiChannel, int value) override
+    {
+        {
+            const juce::ScopedLock sl (lock);
+            channelPressure[(size_t) juce::jlimit (0, 16, midiChannel)] = (float) juce::jlimit (0, 127, value) / 127.0f;
+        }
+        juce::Synthesiser::handleChannelPressure (midiChannel, value);
+    }
+
     void handleController (int midiChannel, int controllerNumber, int controllerValue) override
     {
+        if (controllerNumber == 121)   // reset all controllers: the pressure too
+        {
+            const juce::ScopedLock sl (lock);
+            channelPressure[(size_t) juce::jlimit (0, 16, midiChannel)] = 0.0f;
+        }
         if (midiChannel == StepSequencer::midiChannel && controllerNumber == StepSequencer::slideController)
         {
             const juce::ScopedLock sl (lock);
@@ -164,6 +190,14 @@ public:
     {
         const juce::ScopedLock sl (lock);
         removeKey (note);
+    }
+
+    /** CHORD (v1.16.2, audio thread, from the router before this block's MIDI is played): the
+        next keyboard note-on for `note` glides from `from` instead of from the last key. */
+    void setGlideFromForNote (int note, int from) noexcept
+    {
+        const juce::ScopedLock sl (lock);
+        chordGlideFrom[(size_t) (note & 0x7f)] = from;
     }
 
     /** Processor reset: the next keyboard note has nothing to glide from (audio thread). */
@@ -240,6 +274,9 @@ private:
     std::array<int, maxKeysDown> keysDown {};   // keyboard keys down, most recent last
     int numKeysDown = 0;
     int lastKeyboardNote = -1;   // the keyboard note played last, for GLIDE (-1 = none yet)
+    std::array<int, 128> chordGlideFrom = makeNoGlides();   // CHORD: a note's glide source, -1 = the last key
+    std::array<float, 17> channelPressure {};               // the last channel pressure per channel (1-16), 0..1
+    static std::array<int, 128> makeNoGlides() noexcept     { std::array<int, 128> a {}; a.fill (-1); return a; }
     bool slideDown = false;            // CC 68 is down on channel 16: a note-on now is a slide
     int swallowNoteOff = -1;           // a same-pitch slide's old note-off, to be ignored
 };

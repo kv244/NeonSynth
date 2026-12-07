@@ -91,3 +91,7 @@
 90 foldVel v1 "Fold Velocity" float -9 to 9 step 0.01 skew 1 default 0
 91 pitchVel v1 "Pitch Velocity" float -48 to 48 step 0.01 skew 1 default 0
 92 feedbackVel v1 "Feedback Velocity" float -100 to 100 step 0.1 skew 1 default 0
+93 atCutoff v1 "AT Cutoff" float -5 to 5 step 0.01 skew 1 default 0
+94 atAmp v1 "AT Amp" float 0 to 100 step 0.1 skew 1 default 0
+95 atVibrato v1 "AT Vibrato" float 0 to 100 step 0.1 skew 1 default 0
+96 chord v1 "Chord" choice [Off, Diatonic, Major, Minor, Dim, Aug, Sus2, Sus4, 7, Maj7, Min7, Min7b5, Dim7, Add9] default Off

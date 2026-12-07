@@ -8,6 +8,7 @@
 #include <atomic>
 #include "plugin/PlayingSynthesiser.h"
 #include "sequencer/StepSequencer.h"
+#include "plugin/Chord.h"
 
 /**
     Builds the MIDI the synth plays each block (moved out of NeonSynthProcessor):
@@ -60,7 +61,22 @@ public:
         float gate = StepSequencer::defaultGate;
         int length = StepSequencer::numSteps;
         double sampleRate = 44100.0;                         ///< the processor's, for the internal clock
+
+        // v1.16.2 CHORD: the chord a keyboard key plays, and what it needs to build one.
+        Chord::Type chord = Chord::Type::off;                ///< Off: one key, one note (v1.16.1's path)
+        int key = 0;                                         ///< Sequencer Key, for Diatonic
+        StepSequencer::Scale scale = StepSequencer::Scale::off;   ///< Sequencer Scale, for Diatonic
+        int voiceLimit = 16;                                 ///< VOICES: a chord's top notes beyond it drop
     };
+
+    /** The chord sounding now, for the header (CHORD; message thread reads, lock-free). */
+    struct ChordShown
+    {
+        Chord::Type type = Chord::Type::off;   ///< off: no chord sounding
+        Chord::Notes notes;                    ///< every note the chord has, bottom up
+        int played = 0;                        ///< how many of them sound; the rest dropped (VOICES)
+    };
+    ChordShown getChordShown() const noexcept;
 
     /** The router plays `sequencer` and tells `synth` about keys HOLD lets go of; both must outlive it. */
     MidiRouter (StepSequencer& sequencerToPlay, PlayingSynthesiser& synthToPlay) noexcept
@@ -110,6 +126,22 @@ public:
 private:
     StepSequencer& sequencer;
     PlayingSynthesiser& synth;
+
+    // CHORD (v1.16.2). Newest key wins: a key down releases the sounding chord and plays its
+    // own; letting go of that key ends it. Keys pressed while CHORD was on are tracked, so their
+    // note-offs end the chord rather than reach the synth (a released old root could otherwise
+    // stop a note the new chord shares). Off, nothing here runs.
+    std::array<bool, (size_t) StepSequencer::numMidiNotes> chordKeysDown {};
+    int chordRoot = -1;                 // the key whose chord sounds, -1 = none
+    Chord::Notes chordSounding;         // the notes sent to the synth for it
+    Chord::Notes lastChord;             // the chord before, for GLIDE (each note slides from its counterpart)
+    std::atomic<juce::uint64> chordShown { 0 };   // packed ChordShown (see the .cpp)
+    void chordKeyDown (int root, juce::uint8 velocity, int position, const Controls& controls) noexcept;
+    void chordKeyUp (int key, int position) noexcept;
+    void releaseChord (int position) noexcept;
+    void publishChord (Chord::Type type, const Chord::Notes& notes, int played) noexcept;
+    /** A keyboard note-off that reaches the router (a key, or HOLD letting go of one). */
+    void keyboardNoteOff (int note, int position) noexcept;
 
     /** Keeps the list of held keys up to date (Transpose mode). */
     void trackHeldKey (int note, bool isDown) noexcept;
