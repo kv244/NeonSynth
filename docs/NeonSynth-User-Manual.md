@@ -9,13 +9,33 @@ NeonSynth is a learning synthesizer: a place to hear what a waveform sounds like
 For musicians, begin with one note and one waveform, without stacked oscillator layers obscuring what you are hearing. For coders, follow the same sound into the C++ implementation, from waveform generation through envelope, filter, and output; the interface and the code become two views of the same instrument ([voice architecture](https://github.com/kv244/NeonSynth/blob/v1.15.0/src/plugin/NeonSynthVoice.h)).
 
 **Instrument:** NeonSynth by Razvan Julian Petrescu / AudioDSP  
-**Edition:** 7.1, updated 7 December 2026 (v1.16.5 "Movement": sound that changes by itself, in the grain cloud, the sequencer and the feedback loop; v1.16.2 "Hands": aftertouch, CHORD and MIDI learn; v1.15.1 "Space: reverb": a reverb on the FX page and three presets; edition 6.0 covered v1.15.0 "Space": the chorus and the echo on a new FX page, and a pitch envelope, in a new chapter and the envelope section; edition 5.0 covered v1.14.0 "Feedback", 4.0 v1.13.0 "Sidebands and memory", 3.0 v1.12.0 "Fourier", 2.0 v1.11.0 "Playing")<br>
+**Edition:** 7.2 for NeonSynth v1.16.5, updated 7 December 2026 (earlier editions are listed under [Editions](#editions))<br>
 **Applies to:** NeonSynth v1.16.5, source tag `v1.16.5`  
-**Formats:** VST3 instrument and standalone application; a Windows installer is supplied for this release ([v1.15.0 release](https://github.com/kv244/NeonSynth/releases/tag/v1.15.0)).
+**Formats:** VST3 instrument and standalone application; a Windows installer is supplied with each release ([latest release](https://github.com/kv244/NeonSynth/releases/latest)).
 
 ### About this manual
 
-The instructions were checked against the v1.13.0 source code, and the chapters added for v1.14.0 and v1.15.0 (the feedback loop, the FX page and the PITCH tab) against the code of those releases. The project's manual check also confirms, for every build, that the manual names the version it ships with and that every link, image and section reference in it resolves. Every recipe in the sound-design chapter was rendered through the plugin, to confirm that it sounds, releases cleanly to silence and stays clear of the output soft clipper: the first six through v1.6.0, the wind recipe through v1.9.0. Each later release, up to v1.16.5, starts its new controls at neutral settings, and the project's compare test renders a fixed set of sessions through the previous release and the new one and requires them to be identical sample for sample. For v1.16.2 that is the fixed set of sessions against v1.16.1, plus the factory bank: Swelling Brass Pad gained aftertouch routes but renders the same without aftertouch, and the three new presets must render the same twice. Three further test programs cover the new features: aftertouch, CHORD and MIDI learn. For v1.16.5 the compare test requires the same of the new controls at their defaults: with SIZE SPREAD, PAN SPREAD and LFO FEEDBACK at 0, FREEZE and SCAN SYNC off and every step at 100%, the fixed set of sessions and the 54 earlier factory presets render as v1.16.2 does, sample for sample, and the five new presets must render the same twice. The grain controls, the GRAIN page, the step chance (each step's play rate over 10,000 cycles) and LFO FEEDBACK have tests of their own. The 59 factory presets of v1.16.5 are checked by the project's preset test: each one loads, renders below −6 dBFS, under the output soft clipper, and ends in silence. The release workflow runs pluginval at strictness 10 on the v1.16.5 VST3 before it publishes. This is not a certification of compatibility with every audio device or DAW.
+Each chapter was checked against the source code of a release, and is checked again when a later release changes what it describes. The table gives the release each chapter was last checked against.
+
+| Last checked against | Chapters |
+|---|---|
+| v1.16.5 | [Getting started](#getting-started), [Finding your way around](#finding-your-way-around), [Feedback](#feedback-a-sound-that-plays-itself) (LFO FEEDBACK), [Movement: sounds that change by themselves](#movement-sounds-that-change-by-themselves), [Presets](#presets), [Sound-design starting points](#sound-design-starting-points), [Technical reference](#technical-reference), including the [parameter reference](#parameter-reference) and [keyboard and mouse shortcuts](#keyboard-and-mouse-shortcuts) |
+| v1.16.2 | [Movement: LFO, pitch bend and mod wheel](#movement-lfo-pitch-bend-and-mod-wheel) (aftertouch), [Step sequencer](#step-sequencer) (CHORD; the step keys since v1.16.1), [Saving, automation, and MIDI](#saving-automation-and-midi) (MIDI learn) |
+| v1.16.1 | [Playing: HOLD, GLIDE and LEGATO](#playing-hold-glide-and-legato) (velocity) |
+| v1.15.1 | [Space: chorus and echo](#space-chorus-and-echo) (the reverb; the chorus and echo since v1.15.0) |
+| v1.15.0 | [Shaping a sound](#shaping-a-sound) (the PITCH tab) |
+| v1.14.0 | [Feedback: a sound that plays itself](#feedback-a-sound-that-plays-itself), apart from LFO FEEDBACK |
+| v1.13.0 | [Learning by listening](#learning-by-listening), [Choosing a sound source](#choosing-a-sound-source), [Sculpting a waveform](#sculpting-a-waveform), [Fourier: hearing the harmonics](#fourier-hearing-the-harmonics), [Sidebands and memory](#sidebands-and-memory), [Sample playback](#sample-playback), [Granular synthesis](#granular-synthesis), [Output and visual feedback](#output-and-visual-feedback), [Troubleshooting](#troubleshooting), [Learning through the source code](#learning-through-the-source-code) |
+
+What the project's checks confirm on every build:
+
+- **The manual itself:** the manual check confirms that the manual names the version it ships with and that every link, image and section reference in it resolves; the integrity check confirms that every parameter is named in the manual and has a row in the [parameter reference](#parameter-reference), and that the factory bank table lists exactly the presets in the code.
+- **Old sounds stay the same:** each release starts its new controls at neutral settings, and the compare test renders a fixed set of sessions and the factory bank through the previous release and the new one and requires them to be identical sample for sample. For v1.16.5: with SIZE SPREAD, PAN SPREAD and LFO FEEDBACK at 0, FREEZE and SCAN SYNC off and every step at 100%, the sessions and the 54 earlier factory presets render as v1.16.2 does, and the five new presets must render the same twice. New features have test programs of their own (for v1.16.5: the grain controls, the GRAIN page, the step chance, measured over 10,000 cycles, and LFO FEEDBACK; for v1.16.2: aftertouch, CHORD and MIDI learn).
+- **The factory bank:** each of the 59 factory presets loads, renders below −6 dBFS, under the output soft clipper, and ends in silence.
+- **The recipes:** every recipe in the sound-design chapter was rendered through the plugin to confirm that it sounds, releases cleanly to silence and stays clear of the soft clipper: the first six through v1.6.0, the wind recipe through v1.9.0, and the later ones through the release that added them.
+- **The plugin:** the release workflow runs pluginval at strictness 10 on the VST3 before it publishes.
+
+This is not a certification of compatibility with every audio device or DAW.
 
 Each figure is labelled by how it was made: **Actual application capture** (a screenshot of the running instrument, with numbered callouts added), **Plot derived from rendered audio** (measured from sound the plugin produced, with the settings stated), or **Explanatory schematic** (a drawing that explains an idea and is not a measurement). How to regenerate them is in [figures/README.md](figures/README.md).
 
@@ -129,34 +149,159 @@ Earlier versions: [CHANGELOG](https://github.com/kv244/NeonSynth/blob/master/CHA
 
 - [What's new in this version](#whats-new-in-this-version)
 - [Getting started](#getting-started)
+  - [Install the Windows release](#install-the-windows-release)
+  - [Make your first sound without a MIDI keyboard](#make-your-first-sound-without-a-midi-keyboard)
+  - [Play from a MIDI controller](#play-from-a-midi-controller)
+  - [Use NeonSynth in a DAW](#use-neonsynth-in-a-daw)
 - [Learning by listening](#learning-by-listening)
+  - [One sound source per voice, not one note at a time](#one-sound-source-per-voice-not-one-note-at-a-time)
+  - [Listening exercise: meet the four waveforms](#listening-exercise-meet-the-four-waveforms)
+  - [Listening exercise: hear what a filter removes](#listening-exercise-hear-what-a-filter-removes)
+  - [Listening exercise: separate tone from articulation](#listening-exercise-separate-tone-from-articulation)
 - [Finding your way around](#finding-your-way-around)
+  - [The signal flow at a glance](#the-signal-flow-at-a-glance)
+  - [Pages: PLAY, FEEDBACK, FX and GRAIN](#pages-play-feedback-fx-and-grain)
+  - [Window size](#window-size)
+  - [Accessibility](#accessibility)
+  - [Scanlines](#scanlines)
+  - [Quick help](#quick-help)
 - [Choosing a sound source](#choosing-a-sound-source)
+  - [Oscillator waveforms](#oscillator-waveforms)
+  - [Random is pitched, not a noise generator](#random-is-pitched-not-a-noise-generator)
+  - [When a source change takes effect](#when-a-source-change-takes-effect)
 - [Sculpting a waveform](#sculpting-a-waveform)
+  - [The SHAPE strip](#the-shape-strip)
+  - [CHOP: OVERTONE and COMB](#chop-overtone-and-comb)
+  - [What a click in the strip does, and when you hear it](#what-a-click-in-the-strip-does-and-when-you-hear-it)
+  - [NOISE](#noise)
+  - [FOLD and DRIVE](#fold-and-drive)
+  - [Listening exercise: chop, fold, and add noise](#listening-exercise-chop-fold-and-add-noise)
+  - [Not in this version](#not-in-this-version)
+  - [The RING tab: RATIO, HZ, TRACK, MIX and INDEX](#the-ring-tab-ratio-hz-track-mix-and-index)
 - [Fourier: hearing the harmonics](#fourier-hearing-the-harmonics)
+  - [NAIVE: hear aliasing](#naive-hear-aliasing)
+  - [CUSTOM and the HARMONICS view](#custom-and-the-harmonics-view)
+  - [DRAW: draw one cycle](#draw-draw-one-cycle)
+  - [Listening exercise: build, break and draw a wave](#listening-exercise-build-break-and-draw-a-wave)
 - [Sidebands and memory](#sidebands-and-memory)
+  - [Ring modulation: every partial splits in two](#ring-modulation-every-partial-splits-in-two)
+  - [FM: sidebands by the Bessel functions](#fm-sidebands-by-the-bessel-functions)
+  - [CHARACTER: a stage with memory](#character-a-stage-with-memory)
+  - [Drawn CHOP depths](#drawn-chop-depths)
+  - [Listening exercise: split a harmonic, make a bell, count the sidebands](#listening-exercise-split-a-harmonic-make-a-bell-count-the-sidebands)
 - [Feedback: a sound that plays itself](#feedback-a-sound-that-plays-itself)
+  - [→ PITCH: the voice swings its own phase](#-pitch-the-voice-swings-its-own-phase)
+  - [→ FOLD: a fold that moves with the wave](#-fold-a-fold-that-moves-with-the-wave)
+  - [→ DELAY and TUNE: a comb tuned to the note](#-delay-and-tune-a-comb-tuned-to-the-note)
+  - [LFO FEEDBACK: let the LFO move the routes](#lfo-feedback-let-the-lfo-move-the-routes)
+  - [Listening exercise: find the edge](#listening-exercise-find-the-edge)
 - [Space: chorus and echo](#space-chorus-and-echo)
+  - [CHORUS: RATE, DEPTH, MIX](#chorus-rate-depth-mix)
+  - [ECHO: TIME or SYNC, FEEDBACK, TONE, PING-PONG, MIX](#echo-time-or-sync-feedback-tone-ping-pong-mix)
+  - [REVERB: SIZE, DAMPING, MIX](#reverb-size-damping-mix)
+  - [What the scope and the meters show](#what-the-scope-and-the-meters-show)
+  - [Listening exercise: one delay, four sounds](#listening-exercise-one-delay-four-sounds)
 - [Shaping a sound](#shaping-a-sound)
+  - [Envelope: ATTACK, DECAY, SUSTAIN, RELEASE](#envelope-attack-decay-sustain-release)
+  - [PITCH: a drop at the start of each note](#pitch-a-drop-at-the-start-of-each-note)
+  - [Filter](#filter)
 - [Movement: LFO, pitch bend and mod wheel](#movement-lfo-pitch-bend-and-mod-wheel)
+  - [The LFO](#the-lfo)
+  - [Pitch bend and mod wheel](#pitch-bend-and-mod-wheel)
+  - [Aftertouch: press a held key](#aftertouch-press-a-held-key)
+  - [Voices: from mono to 16](#voices-from-mono-to-16)
+  - [Listening exercise: three kinds of movement](#listening-exercise-three-kinds-of-movement)
 - [Playing: HOLD, GLIDE and LEGATO](#playing-hold-glide-and-legato)
+  - [HOLD](#hold)
+  - [GLIDE](#glide)
+  - [LEGATO](#legato)
+  - [Listening exercise: a mono line that glides](#listening-exercise-a-mono-line-that-glides)
+  - [Velocity: how hard you play](#velocity-how-hard-you-play)
+  - [Listening exercise: notes that answer how hard you play](#listening-exercise-notes-that-answer-how-hard-you-play)
 - [Sample playback](#sample-playback)
+  - [Load a recording](#load-a-recording)
+  - [What happens to an imported file](#what-happens-to-an-imported-file)
+  - [Set the pitch, start, and loop](#set-the-pitch-start-and-loop)
+  - [Choose a loop mode](#choose-a-loop-mode)
 - [Granular synthesis](#granular-synthesis)
+  - [Build a cloud from the sample](#build-a-cloud-from-the-sample)
+  - [Freeze, scan, and scatter](#freeze-scan-and-scatter)
 - [Step sequencer](#step-sequencer)
+  - [Start and synchronise a pattern](#start-and-synchronise-a-pattern)
+  - [Edit the step grid](#edit-the-step-grid)
+  - [Velocity is the accent](#velocity-is-the-accent)
+  - [Pattern length](#pattern-length)
+  - [Ties and slides](#ties-and-slides)
+  - [The scale lock: KEY and SCALE](#the-scale-lock-key-and-scale)
+  - [CHORD: one key plays a chord](#chord-one-key-plays-a-chord)
+  - [Enter notes from the keyboard: ENTER](#enter-notes-from-the-keyboard-enter)
+  - [Try the steps on the computer keyboard: step keys](#try-the-steps-on-the-computer-keyboard-step-keys)
+  - [Pattern tools and UNDO](#pattern-tools-and-undo)
+  - [Listening exercise: a slide line and a pattern against the beat](#listening-exercise-a-slide-line-and-a-pattern-against-the-beat)
+  - [Choose how the keyboard interacts](#choose-how-the-keyboard-interacts)
 - [Movement: sounds that change by themselves](#movement-sounds-that-change-by-themselves)
+  - [The GRAIN page](#the-grain-page)
+  - [SIZE SPREAD and PAN SPREAD: no two grains alike](#size-spread-and-pan-spread-no-two-grains-alike)
+  - [FREEZE and SCAN SYNC: where the head is, and how fast it goes](#freeze-and-scan-sync-where-the-head-is-and-how-fast-it-goes)
+  - [Chance: a step that plays sometimes](#chance-a-step-that-plays-sometimes)
+  - [Why a seed makes a random pattern repeat](#why-a-seed-makes-a-random-pattern-repeat)
+  - [LFO FEEDBACK: the loop that breathes](#lfo-feedback-the-loop-that-breathes)
+  - [Listening exercise: a cloud that opens, holds and follows the beat](#listening-exercise-a-cloud-that-opens-holds-and-follows-the-beat)
 - [Output and visual feedback](#output-and-visual-feedback)
+  - [Gain and stereo width](#gain-and-stereo-width)
+  - [CHARACTER and MIX](#character-and-mix)
+  - [Scope, spectrum, voices, and meters](#scope-spectrum-voices-and-meters)
 - [Presets](#presets)
+  - [The preset bar](#the-preset-bar)
+  - [Save your own](#save-your-own)
+  - [Presets in a DAW](#presets-in-a-daw)
+  - [The factory bank](#the-factory-bank)
 - [Saving, automation, and MIDI](#saving-automation-and-midi)
+  - [Save the sound and pattern](#save-the-sound-and-pattern)
+  - [Keep sample-based sessions portable](#keep-sample-based-sessions-portable)
+  - [Automate controls](#automate-controls)
+  - [MIDI learn: map a knob to a control](#midi-learn-map-a-knob-to-a-control)
+  - [MIDI scope and limitations](#midi-scope-and-limitations)
 - [Sound-design starting points](#sound-design-starting-points)
+  - [Rounded sequencer bass](#rounded-sequencer-bass)
+  - [Slow sampled pad](#slow-sampled-pad)
+  - [Frozen granular texture](#frozen-granular-texture)
+  - [Moving granular atmosphere](#moving-granular-atmosphere)
+  - [Evolving random pluck](#evolving-random-pluck)
+  - [Chopped, folded lead](#chopped-folded-lead)
+  - [Gusting wind](#gusting-wind)
+  - [Frozen choir](#frozen-choir)
+  - [Cloud that follows the bar](#cloud-that-follows-the-bar)
+  - [Generative bells](#generative-bells)
+  - [Broken arpeggio](#broken-arpeggio)
+  - [Breathing feedback](#breathing-feedback)
 - [Troubleshooting](#troubleshooting)
+  - [No sound](#no-sound)
+  - [A control seems to do nothing](#a-control-seems-to-do-nothing)
+  - [Sample sounds different or will not load](#sample-sounds-different-or-will-not-load)
+  - [Notes overlap, cut short, or sound distorted](#notes-overlap-cut-short-or-sound-distorted)
+  - [Crackles or dropouts](#crackles-or-dropouts)
+  - [NeonSynth is missing from the DAW](#neonsynth-is-missing-from-the-daw)
 - [Learning through the source code](#learning-through-the-source-code)
+  - [An instrument you can inspect](#an-instrument-you-can-inspect)
+  - [A guided reading path](#a-guided-reading-path)
+  - [Make a small change, then test it](#make-a-small-change-then-test-it)
+  - [Working with AI coding tools](#working-with-ai-coding-tools)
 - [Technical reference](#technical-reference)
+  - [Signal path](#signal-path)
+  - [Behaviour worth remembering](#behaviour-worth-remembering)
+  - [Parameter reference](#parameter-reference)
+  - [Keyboard and mouse shortcuts](#keyboard-and-mouse-shortcuts)
+  - [Optional MIDI diagnostics](#optional-midi-diagnostics)
+  - [Building from source](#building-from-source)
+  - [Reporting a reproducible problem](#reporting-a-reproducible-problem)
+  - [Editions](#editions)
 
 ## Getting started
 
 ### Install the Windows release
 
-Download `NeonSynth-1.15.0-Windows-Setup.exe` from the [v1.15.0 release page](https://github.com/kv244/NeonSynth/releases/tag/v1.15.0). The installer provides the VST3 instrument and an optional standalone application (see [Installation](../README.md#installation) in the README).
+Download `NeonSynth-x.y.z-Windows-Setup.exe` (x.y.z is the version, 1.16.5 for this manual) from the [latest release page](https://github.com/kv244/NeonSynth/releases/latest); older releases stay on the [releases page](https://github.com/kv244/NeonSynth/releases). The installer provides the VST3 instrument and an optional standalone application (see [Installation](../README.md#installation) in the README).
 
 | Component | Default location |
 |---|---|
@@ -239,9 +384,9 @@ Only after those differences become familiar should you add chords, sequencing, 
 
 ## Finding your way around
 
-![The NeonSynth window with fourteen numbered regions: 1 source and waveform menus, 2 the strip with the CUSTOM, NAIVE and DRAW switches above it and its knobs, 3 the display with its SCOPE, SPECTRUM and HARMONICS tabs, 4 envelope graph and knobs with the AMP and FILTER tabs, 5 filter, 6 output with the width slider, gain fader and meters, 7 modulation, 8 voice lights, 9 the help button, 10 the step sequencer, 11 the preset bar, 12 HOLD, 13 GLIDE and LEGATO, 14 the sequencer's pattern row.](images/fig01-interface.png)
+![The NeonSynth window with fifteen numbered regions: 1 source and waveform menus, 2 the strip with the CUSTOM, NAIVE and DRAW switches above it and its knobs, 3 the display with its SCOPE, SPECTRUM and HARMONICS tabs, 4 envelope graph and knobs with the AMP, FILTER and PITCH tabs, 5 filter, 6 output with the width slider, CHARACTER, gain fader and meters, 7 modulation with its LFO and TOUCH tabs, 8 voice lights, 9 the help button, 10 the step sequencer, 11 the preset bar, 12 HOLD, 13 GLIDE and LEGATO, 14 the sequencer's pattern row with the CHORD menu, 15 the page tabs PLAY, FEEDBACK, FX and GRAIN.](images/fig01-interface.png)
 
-Figure 1. The main window (v1.12.0 at 150%, Source set to Oscillator, Sawtooth, with the sequencer running, and LFO CUTOFF at +1.5 octaves at 2 Hz, so the green band under CUTOFF and the dot in the LFO view show). *Actual application capture; the numbered outlines and the key below the picture were added.* Regions 1–14 are explained in the key, and the window is described panel by panel in the table below. Regions 11 to 14 are new in v1.11.0: 11, the preset bar in the header; 12, HOLD beside it; 13, the GLIDE knob and the LEGATO switch in the second row of the MODULATION panel; 14, the pattern row across the top of the step grid (LENGTH, KEY, SCALE, TOOLS, ENTER, UNDO).
+Figure 1. The main window (v1.16.5 at 150%, the PLAY page, Source set to Oscillator, Sawtooth, with the sequencer running, and LFO CUTOFF at +1.5 octaves at 2 Hz, so the green band under CUTOFF and the dot in the LFO view show). *Actual application capture; the numbered outlines and the key below the picture were added.* Regions 1–15 are explained in the key, and the window is described panel by panel in the table below. The header holds the name with the version under it, the preset bar (11), HOLD (12), SCANLINES, the four page tabs (15), the voice lights (8) and the help button (9).
 
 The window looks like an old computer monitor: glowing phosphor text and traces on a dark green screen, behind a grey bezel, with faint scanlines across it. It has six panels, each outlined in its own colour. SOURCE, on the left, is where the sound starts: what plays, and how it is shaped before the envelope. The middle column shows the sound (scope or spectrum) above the envelope and filter. On the right, OUTPUT sets and measures the level, and MODULATION below it makes the sound move. SEQUENCER runs along the bottom. Above them all, the header holds the preset bar, HOLD, SCANLINES, the page tabs (v1.14.0; FX since v1.15.0; GRAIN since v1.16.5), the voice lights and the help button. Colours carry the same meaning everywhere: cyan for the source and output, amber for the envelope and sequencer, magenta for the filter and the granular controls, and green for modulation.
 
@@ -256,6 +401,14 @@ The window looks like an old computer monitor: glowing phosphor text and traces 
 | Header | The name, NeonSynth, with the version you are running in small type under it (the same number as in the installer and the manual, so a question or a screenshot says which release it is). Choose, step through and save presets in the preset bar; latch your keys with **HOLD**; switch between the **PLAY**, **FEEDBACK**, **FX** and **GRAIN** pages; see which of the 16 voices are sounding, click a light to set how many voices can play, switch the scanlines with **SCANLINES**, and open the quick help with **?**. While a chord plays, a line under the voice lights names it. |
 | SEQUENCER | Start a pattern, edit its steps, and set timing and keyboard interaction. The pattern row above the grid sets the pattern's **LENGTH**, its **KEY** and **SCALE**, and holds **TOOLS**, **ENTER** and **UNDO**, and the **CHORD** menu (v1.16.2). |
 
+### The signal flow at a glance
+
+![The signal flow. Top, inside each voice: SOURCE (Oscillator, Random, Sample or Granular), then SHAPE (CHOP, NOISE, FOLD; Oscillator and Random only), RING, AMP (the envelope times velocity), FILTER (drive, mode, cutoff, resonance), and PAN by pitch. FM takes the ring's carrier back to the source's phase. A tap after the filter feeds back to the source's phase, the fold and, through a delay, after the amp envelope. Under each stage, what moves it: the pitch by GLIDE, the pitch envelope, LFO PITCH, pitch bend, the mod wheel and AT VIBRATO; the fold by its VEL and the feedback; the FM INDEX by its VEL; the level by AMP VEL; the filter by its envelope, its VEL, LFO CUTOFF and AT CUTOFF; and AT AMP after the tap. Bottom, once for all voices: SUM, CHARACTER, TREMOLO (LFO AMP), CHORUS, ECHO, REVERB, GAIN and the soft CLIPPER, then the output and the displays.](images/fig20-signal-overview.png)
+
+Figure 20. Where a note goes, from the sound source to the output, and where each kind of movement acts (v1.16.5). *Explanatory schematic,* drawn from the [voice](https://github.com/kv244/NeonSynth/blob/v1.16.5/src/plugin/NeonSynthVoice.h) and the [processor](https://github.com/kv244/NeonSynth/blob/v1.16.5/src/plugin/NeonSynthProcessor.cpp) in the order they run their stages. Amber marks velocity and the envelopes, cyan the LFO, the wheels and aftertouch, red the feedback routes, violet the effects of the FX page. Read it left to right along the top row, one voice, then along the bottom row, where the voices are added together and pass through the effects. The detailed version, with every route, is Figure 10 in [Signal path](#signal-path).
+
+In words: each voice plays its **source**; for the Oscillator and Random, the **SHAPE** strip chops, adds noise and folds it; **RING** multiplies it by a sine carrier (the same carrier drives **FM**, which moves the Oscillator's and Random's phase); the **amp envelope** shapes its level, scaled by velocity; the **filter** colours it; and the voice is panned by its pitch. A tap after the filter feeds the **FEEDBACK** page's three routes. All sounding voices are then added together and pass, in this order, through **CHARACTER**, the LFO's **tremolo**, **CHORUS**, **ECHO**, **REVERB**, **GAIN** and the soft clipper.
+
 ### Pages: PLAY, FEEDBACK, FX and GRAIN
 
 Since v1.14.0 the window has pages; v1.15.0 adds the third and v1.16.5 the fourth. The tabs in the header, **[PLAY]**, **[FEEDBACK]**, **[FX]** and **[GRAIN]**, swap the middle row of the window, right of SOURCE, between the scope and OUTPUT above and the SEQUENCER below: **PLAY** shows the ENVELOPE, FILTER and MODULATION panels as before, **FEEDBACK** shows the voice's feedback loop (see [Feedback: a sound that plays itself](#feedback-a-sound-that-plays-itself)), **FX** the effects on the summed voices (see [Space: chorus and echo](#space-chorus-and-echo)), and **GRAIN** the granular source's spreads, FREEZE and SCAN SYNC, with a view of the grains (see [The GRAIN page](#the-grain-page)). SOURCE, the scope, OUTPUT, the header and the SEQUENCER are on every page, so you can play the sequencer and watch the spectrum while you turn the feedback or the echo up. **Ctrl+1** to **Ctrl+4** switch pages from the keyboard. The page shown is saved with the session, like SCANLINES; it is a view setting, so a DAW cannot automate it and it never changes the sound.
@@ -265,6 +418,16 @@ Since v1.14.0 the window has pages; v1.15.0 adds the third and v1.16.5 the fourt
 The window is laid out on a 1280 × 860 grid. It opens at full size (100%) when your screen has room for that plus a title bar, and at 75% otherwise. Drag the resize corner at the bottom right to set any size from 75% to 150%. The proportions stay fixed and everything scales together, text included, so nothing moves or hides as the window changes size. The size is not saved with the session: each time the window opens it chooses again.
 
 Labels are at least 12 pixels at 100%, so they stay readable at 75%. On a small laptop screen, 75% is the comfortable size; on a large monitor, 150% makes the step grid and envelope points easier to grab.
+
+### Accessibility
+
+What works without a mouse, what does not yet, and what helps with a small or distant screen:
+
+- **Keyboard:** the pages (Ctrl+1 to Ctrl+4), pattern undo (Ctrl+Z), the step keys (Q to I and A to K) and Esc (help, MIDI learn) work from the keyboard once the window has it; see [Keyboard and mouse shortcuts](#keyboard-and-mouse-shortcuts). Everything else needs a mouse or another pointer: NeonSynth sets no keyboard focus order of its own, and its knobs, sliders, envelope graphs and step grid cannot be operated from the keyboard in this version.
+- **Without the window:** every host parameter can be set and automated from the DAW's own parameter list or generic editor, which hosts usually make keyboard and screen-reader friendly, and MIDI learn maps any of them to a controller; see the [parameter reference](#parameter-reference) for what each one does. The step pattern, the CHOP pattern, the harmonics and the drawn cycle are not host parameters and need the window.
+- **Screen readers:** NeonSynth has not been tested with one, and its controls are not given names for one, so a screen reader cannot be relied on in this version.
+- **Size and reading:** the window scales from 75% to 150% (960 × 645 to 1920 × 1290 pixels), text included; see [Window size](#window-size). Labels are at least 12 pixels at 100%. Values are shown as text next to every knob, not only as a position. **SCANLINES** can be switched off for a plainer screen.
+- **Colour:** each panel has its own colour, but the controls are labelled in words and their values shown as text, so no setting is told by colour alone.
 
 ### Scanlines
 
@@ -305,9 +468,9 @@ The engine is selected at note-on, so changing **Source** does not immediately c
 
 With **Source** set to **Oscillator** or **Random**, three stages can reshape the wave before it reaches the envelope: **CHOP** cuts or flips parts of every cycle, **NOISE** blends in white noise, and **FOLD** folds the wave back on itself. All three start neutral, so they change nothing until you turn them up. They do not apply to Sample or Granular.
 
-![The SOURCE panel with a sawtooth: in the SHAPE strip every second step is shaded amber and cut to the centre line at OVERTONE 100%, the wave between them is folded at FOLD 100%, and the five sculpting knobs are below.](images/fig03-shape-strip.png)
+![The SOURCE panel with a sawtooth: in the SHAPE strip every second step is shaded amber and cut to the centre line at OVERTONE 100%, the wave between them is folded at FOLD 100%, and the five sculpting knobs and VEL are below.](images/fig03-shape-strip.png)
 
-Figure 3. The SOURCE panel with the SHAPE strip: a sawtooth, OVERTONE 100% and FOLD 100% (v1.12.0 at 150%; the CUSTOM, NAIVE and DRAW switches above the strip are new in v1.12.0). *Actual application capture.* The shaded steps are chopped, so the wave is cut to the centre line there; the folded curve between them is the sawtooth after FOLD. Every second step is chopped, which is the pattern a new instance starts with.
+Figure 3. The SOURCE panel with the SHAPE strip: a sawtooth, OVERTONE 100% and FOLD 100% (v1.16.5 at 150%; the CUSTOM, NAIVE and DRAW switches above the strip came in v1.12.0, the SHAPE and RING tabs in v1.13.0, the VEL knob beside DRIVE in v1.16.1). *Actual application capture.* The shaded steps are chopped, so the wave is cut to the centre line there; the folded curve between them is the sawtooth after FOLD. Every second step is chopped, which is the pattern a new instance starts with.
 
 ### The SHAPE strip
 
@@ -480,9 +643,9 @@ Everything so far makes **harmonic** sounds: partials at whole multiples of the 
 
 All three start off: at RING MIX 0%, INDEX 0 and CHARACTER MIX 0% a session sounds exactly as it did before v1.13.0. The controls are described in [The RING tab](#the-ring-tab-ratio-hz-track-mix-and-index) and [CHARACTER and MIX](#character-and-mix); this chapter is about what they do to the sound.
 
-![The SOURCE panel with the RING tab chosen: the SHAPE strip shows a sine, and the knob row under it holds RATIO at 1.00x, HZ at 440 Hz dimmed, a lit TRACK switch, MIX at 0% and INDEX at 0.00.](images/fig14-ring-tab.png)
+![The SOURCE panel with the RING tab chosen: the SHAPE strip shows a sine, and the knob row under it holds RATIO at 1.00x, HZ at 440 Hz dimmed, a lit TRACK switch, MIX at 0%, INDEX at 0.00 and its VEL at 0.00.](images/fig14-ring-tab.png)
 
-Figure 14. The SOURCE panel with the RING tab chosen (v1.13.0 at 150%). *Actual application capture.* HZ is dimmed because TRACK is on: the carrier follows the note at RATIO times its pitch.
+Figure 14. The SOURCE panel with the RING tab chosen (v1.16.5 at 150%; the VEL knob beside INDEX came in v1.16.1). *Actual application capture.* HZ is dimmed because TRACK is on: the carrier follows the note at RATIO times its pitch.
 
 ### Ring modulation: every partial splits in two
 
@@ -563,9 +726,9 @@ Every sound so far runs one way: the source makes a wave, and the stages after i
 
 The three routes are on the **FEEDBACK** page (the **[FEEDBACK]** tab in the header, or Ctrl+2; see [Pages: PLAY, FEEDBACK and FX](#pages-play-feedback-fx-and-grain)). → PITCH and → FOLD run from −100% to +100% and → DELAY from −98% to +98%; at 0 each is off: with all three at 0 the voice is exactly as it was before v1.14.0.
 
-![The FEEDBACK page: on the left a picture of the voice's chain, OSC, CHOP, NOISE, FOLD, AMP, a plus sign, DRIVE, FILTER, a dot marked tap, and PAN, with three lit lines running back from the tap: one above to OSC labelled PITCH -30%, one above to FOLD labelled FOLD +80%, and one below through a box reading 1.50 x period into the plus sign, labelled DELAY +40%. On the right four knobs: PITCH at -30%, FOLD at +80%, DELAY at +40% and TUNE at 1.50.](images/fig16-feedback-page.png)
+![The FEEDBACK page: on the left a picture of the voice's chain, OSC, CHOP, NOISE, FOLD, AMP, a plus sign, DRIVE, FILTER, a dot marked tap, and PAN, with three lit lines running back from the tap: one above to OSC labelled PITCH -30%, one above to FOLD labelled FOLD +80%, and one below through a box reading 1.50 x period into the plus sign, labelled DELAY +40%. On the right six knobs: PITCH at -30%, FOLD at +80%, DELAY at +40%, TUNE at 1.50, VEL at 0% and LFO at 0%.](images/fig16-feedback-page.png)
 
-Figure 16. The FEEDBACK page with three routes working (v1.14.0 at 150%). *Actual application capture.* Each line from the tap lights up as its amount grows; a route at 0 is drawn dashed.
+Figure 16. The FEEDBACK page with three routes working (v1.16.5 at 150%; VEL came in v1.16.1, LFO FEEDBACK in v1.16.5, both at 0 here). *Actual application capture.* Each line from the tap lights up as its amount grows; a route at 0 is drawn dashed.
 
 ### → PITCH: the voice swings its own phase
 
@@ -605,9 +768,9 @@ Everything so far happens inside a voice. Since v1.15.0 the sound of all the voi
 
 The effects are on the **FX** page (the **[FX]** tab in the header, or **Ctrl+3**; see [Pages: PLAY, FEEDBACK and FX](#pages-play-feedback-fx-and-grain)), in the order they work: CHORUS, then ECHO, then REVERB. They act after CHARACTER and the LFO's tremolo and before **GAIN** and the output's soft clipper, so GAIN still sets the final level and the output still never passes −1 dBFS. Each has a **MIX** knob, the right-most in its box, and a light that is on while its MIX is above 0. At MIX 0 an effect is off and costs nothing; with all three at 0 NeonSynth sounds exactly as it did before v1.15.0.
 
-![The FX page: three boxes from left to right joined by arrows. CHORUS, its light on, shows two wavy lines, one solid and one dashed, and the knobs RATE 0.80 Hz, DEPTH 50% and MIX 40%. ECHO, its light on, shows a strip of bars that shrink from left to right, alternately up and down, the SYNC and PING-PONG switches lit, a menu reading 1/8. in place of the TIME knob, and FEEDBACK 45%, TONE 6.0 kHz and MIX 30%; under it the hint reads repeats every 1/8. (375 ms), L and R in turn. REVERB is dimmed, marked in v1.15.1.](images/fig17-fx-page.png)
+![The FX page: three boxes from left to right joined by arrows. CHORUS, its light on, shows two wavy lines, one solid and one dashed, and the knobs RATE 0.80 Hz, DEPTH 50% and MIX 40%. ECHO, its light on, shows a strip of bars that shrink from left to right, alternately up and down, the SYNC and PING-PONG switches lit, a menu reading 1/8. in place of the TIME knob, and FEEDBACK 45%, TONE 6.0 kHz and MIX 30%; under it the hint reads repeats every 1/8. (375 ms), L and R in turn. REVERB, its light on, shows its decay as a solid line for the lows and a dashed one for the highs, and SIZE 60%, DAMPING 40% and MIX 25%.](images/fig17-fx-page.png)
 
-Figure 17. The FX page with the chorus and the echo working (v1.15.0 at 150%). *Actual application capture.* The echo's strip draws its repeats as they fade, on a 48 dB scale: left repeats upward, right ones downward.
+Figure 17. The FX page with the chorus, the echo and the reverb working (v1.16.5 at 150%). *Actual application capture.* The echo's strip draws its repeats as they fade, on a 48 dB scale: left repeats upward, right ones downward.
 
 ### CHORUS: RATE, DEPTH, MIX
 
@@ -1000,7 +1163,7 @@ The grid supports MIDI notes 0–127 and enabled-step velocities 1–127. Each s
 
 ![The 16-step grid and the pattern row above it, with numbered pointers to an enabled step, a disabled step, a note name, a velocity bar, the playhead, a set TIE marker, a set SLD marker, a faded step beyond LENGTH and the pattern row, and a list of the mouse and wheel gestures.](images/fig08-sequencer.png)
 
-Figure 8. The step grid (v1.11.0 at 150%, sequencer running). *Actual application capture; the numbered pointers and the gesture key were added.* Pointers 1–5 show an enabled step, a disabled step, a note name, a velocity bar and the playhead; 6, a step with its TIE set, and the line it draws into the gap; 7, a step with its SLD set; 8, a step beyond LENGTH, drawn faded; 9, the pattern row (LENGTH, KEY, SCALE, TOOLS, ENTER, UNDO). The gestures are those in the table above, as coded in the step view: one semitone (or scale note) for every 6 pixels of vertical drag, velocity changes of one for each pixel of a drag on the velocity bar, a Shift-drag or a right-drag, and steps of four for Shift with the wheel.
+Figure 8. The step grid (v1.16.5 at 150%, sequencer running). *Actual application capture; the numbered pointers and the gesture key were added.* Pointers 1–5 show an enabled step, a disabled step, a note name, a velocity bar and the playhead; 6, a step with its TIE set, and the line it draws into the gap; 7, a step with its SLD set; 8, a step beyond LENGTH, drawn faded; 9, the pattern row (LENGTH, KEY, SCALE, TOOLS, ENTER, UNDO, and CHORD at its right). The gestures are those in the table above, as coded in the step view: one semitone (or scale note) for every 6 pixels of vertical drag, velocity changes of one for each pixel of a drag on the velocity bar, a Shift-drag or a right-drag, and steps of four for Shift with the wheel; the chance gestures of v1.16.5 are in the key as well.
 
 To create a new pattern, first switch unwanted steps off, drag the remaining steps to their pitches, and adjust their velocities for accents. A step that is off keeps its note, so switching it on again brings it back.
 
@@ -1145,6 +1308,10 @@ The **[GRAIN]** tab is the fourth in the header, and **Ctrl+4** shows it (see [P
 - **HEAD**, under the switches, says where the head is as a percentage of the sample, and adds "held" with FREEZE on, or the note length and direction with SCAN SYNC on.
 
 The view shows up to eight grains of each voice, as the display in the SOURCE panel does; it is a guide to what the cloud is doing, not a count of every grain.
+
+![The GRAIN page: the built-in pad's waveform with the head as a magenta line and the SPRAY band around it, the grains as light columns near the head, and the caption SIZE 80 ms ±60%, SPRAY 10%; below it the stereo strip from L to R with four grains as dots and the voice's own place as a triangle inside a wide PAN SPREAD band; on the right the SIZE SPREAD knob at ±60% and PAN SPREAD at 70%, the FREEZE and SCAN SYNC switches with their explanations, and HEAD at 54%.](images/fig21-grain-page.png)
+
+Figure 21. The GRAIN page (v1.16.5 at 150%) with the Granular source on the built-in pad, SCAN +0.50x, SIZE SPREAD 60% and PAN SPREAD 70%, the sequencer running. *Actual application capture,* cropped to the page's panel, no callouts.
 
 ### SIZE SPREAD and PAN SPREAD: no two grains alike
 
@@ -1715,7 +1882,7 @@ Keyboard notes pass HOLD on their way in, and the voice allocator (built on JUCE
 
 ![The signal path. Keyboard MIDI (with HOLD) and the step sequencer go through MIDI routing to voice allocation (up to 16 voices, set by the VOICES limit). Inside each voice, the Oscillator plays band-limited (BLEP) or, with CUSTOM, from 32 harmonic tables handed over lock-free (NAIVE: no BLEP), and the Oscillator and Random can be phase-modulated (FM); Oscillator and Random pass through CHOP, Noise and Fold; all four sources then go through the ring modulator, velocity times the amp envelope, drive and the filter (bypassed together by the filter's ON switch), and the pitch-based pan. A tap after the filter feeds three return routes: to the oscillator's phase (PITCH) and the fold's drive (FOLD), and through a delay of TUNE times the note's period (DELAY) into a summing point after the amp envelope. The voices are summed, then CHARACTER, tremolo, the chorus, the echo, output gain and the soft clipper lead to the audio output and the displays. A shared modulation stage, worked out once per block, sends the pitch ratio (with each voice's GLIDE, and the pitch envelope) to all four sources, the LFO cutoff to the filter and the tremolo to the mix.](images/fig10-signal-path.png)
 
-Figure 10. The signal path in v1.15.0: the Oscillator plays its waveform band-limited (BLEP), or with CUSTOM on the 32 harmonic tables built from the HARMONICS view or a drawn cycle, handed to the voices without locks (grey arrow); NAIVE drops the band-limiting. New in v1.13.0: RING, one sine carrier per voice that multiplies every source and also drives FM, the phase offset of the Oscillator and Random; and CHARACTER, the Volterra stage on the summed voices. New in v1.14.0 (red): the voice's feedback loop, from the tap after the filter back to the oscillator's phase (→ PITCH), the fold's drive (→ FOLD) and, through DELAY × TUNE, into the sum after the amp envelope (→ DELAY); each is off at 0. New in v1.15.0 (violet): the chorus and the echo on the summed voices, after the tremolo and before GAIN, and the pitch envelope, which multiplies each voice's pitch; each is off at 0. HOLD is in the MIDI routing and GLIDE in each voice's pitch; LEGATO and slides (in voice allocation) are in the text version below. *Explanatory schematic,* drawn from the source code: each box is a stage in the order the [processor](https://github.com/kv244/NeonSynth/blob/v1.15.0/src/plugin/NeonSynthProcessor.cpp) and the [voice](https://github.com/kv244/NeonSynth/blob/v1.15.0/src/plugin/NeonSynthVoice.h) run them. Solid arrows carry audio, dashed ones the shared modulation, which is worked out once per block for all voices. Drive and the filter form one stage: switching the filter OFF bypasses both. The same path in text:
+Figure 10. The signal path in v1.15.0: the Oscillator plays its waveform band-limited (BLEP), or with CUSTOM on the 32 harmonic tables built from the HARMONICS view or a drawn cycle, handed to the voices without locks (grey arrow); NAIVE drops the band-limiting. New in v1.13.0: RING, one sine carrier per voice that multiplies every source and also drives FM, the phase offset of the Oscillator and Random; and CHARACTER, the Volterra stage on the summed voices. New in v1.14.0 (red): the voice's feedback loop, from the tap after the filter back to the oscillator's phase (→ PITCH), the fold's drive (→ FOLD) and, through DELAY × TUNE, into the sum after the amp envelope (→ DELAY); each is off at 0. New in v1.15.0 (violet): the chorus and the echo on the summed voices, after the tremolo and before GAIN, and the pitch envelope, which multiplies each voice's pitch; each is off at 0. The reverb (v1.15.1) follows the echo, as in Figure 20 and the text below; the drawing predates it. HOLD is in the MIDI routing and GLIDE in each voice's pitch; LEGATO and slides (in voice allocation) are in the text version below. *Explanatory schematic,* drawn from the source code: each box is a stage in the order the [processor](https://github.com/kv244/NeonSynth/blob/v1.15.0/src/plugin/NeonSynthProcessor.cpp) and the [voice](https://github.com/kv244/NeonSynth/blob/v1.15.0/src/plugin/NeonSynthVoice.h) run them. Solid arrows carry audio, dashed ones the shared modulation, which is worked out once per block for all voices. Drive and the filter form one stage: switching the filter OFF bypasses both. The same path in text:
 
 ```text
 MIDI keyboard / DAW notes → HOLD ─┐
@@ -1730,7 +1897,7 @@ selected source (pitch × glide × pitch ratio × pitch envelope, v1.15.0; the O
 Feedback (each 0 = off; with LFO FEEDBACK each amount × (1 + LFO × depth), v1.16.5): tap → PITCH (the oscillator's phase, with FM's) and → FOLD (the fold's drive), Oscillator and Random only; tap → delay of TUNE × the note's period → DELAY → the + after the amplitude envelope, every source
 
 Combined output:
-voice sum → CHARACTER (Volterra, 3× oversampled; MIX) → tremolo → chorus (MIX) → echo (MIX) → output gain → soft clipper → mono/stereo output and visualisers
+voice sum → CHARACTER (Volterra, 3× oversampled; MIX) → tremolo → chorus (MIX) → echo (MIX) → reverb (MIX, v1.15.1) → output gain → soft clipper → mono/stereo output and visualisers
 (each MIX 0 = that stage skipped; on a mono output the effects run in stereo and the two sides are summed after the clipper)
 ```
 
@@ -1773,6 +1940,178 @@ voice sum → CHARACTER (Volterra, 3× oversampled; MIX) → tremolo → chorus 
 
 These details follow the [voice allocator](https://github.com/kv244/NeonSynth/blob/v1.15.0/src/plugin/PlayingSynthesiser.h) and its [voice limit](https://github.com/kv244/NeonSynth/blob/v1.15.0/src/plugin/VoiceAllocator.h), the [MIDI router](https://github.com/kv244/NeonSynth/blob/v1.15.0/src/plugin/MidiRouter.cpp) (HOLD and the internal clock), [sequencer](https://github.com/kv244/NeonSynth/blob/v1.15.0/src/sequencer/StepSequencer.h), [presets](https://github.com/kv244/NeonSynth/blob/v1.15.0/src/state/PresetManager.h), the [voice engine](https://github.com/kv244/NeonSynth/blob/v1.15.0/src/plugin/NeonSynthVoice.h), [modulation](https://github.com/kv244/NeonSynth/blob/v1.15.0/src/dsp/Modulation.h), [LFO](https://github.com/kv244/NeonSynth/blob/v1.15.0/src/dsp/Lfo.h), [processor](https://github.com/kv244/NeonSynth/blob/v1.15.0/src/plugin/NeonSynthProcessor.cpp), [grain engine](https://github.com/kv244/NeonSynth/blob/v1.15.0/src/dsp/GrainCloud.h), and [sample preparation](https://github.com/kv244/NeonSynth/blob/v1.15.0/src/state/SampleData.h).
 
+### Parameter reference
+
+Every control a host can automate, in the order the plugin lists them: the number is its place in that list. **In the window** is where the control is and how it is labelled; **Host name** is what a DAW shows in its automation lanes; **ID** is the name stored in sessions and presets; **pedalboard** is the name a Python script uses with [pedalboard](https://github.com/spotify/pedalboard) (as `test_midi.py` does). Range and default are the values the plugin stores; a range of 0–1 is shown in the window as 0–100%. **Sources** says which sources a control acts on; "All" means every source. New parameters are only ever added at the end, so the numbers do not change between releases.
+
+The table is written by `docs/build_parameter_reference.py` from `tests/parameter-layout.txt`, the list the parameter layout test writes from the code and checks on every build, and the integrity check fails if a parameter has no row.
+
+<!-- parameter-reference:start (written by docs/build_parameter_reference.py; do not edit by hand) -->
+
+| # | In the window | Host name | ID | pedalboard | Range | Default | Unit | Sources |
+|---|---|---|---|---|---|---|---|---|
+| 0 | SOURCE: waveform menu | Waveform | `waveform` | `waveform` | Sine, Square, Triangle, Sawtooth | Sine | choice | Oscillator |
+| 1 | FILTER: CUTOFF | Cutoff | `cutoff` | `cutoff` | 20 to 20000 | 2000 | Hz | All |
+| 2 | FILTER: ON | Filter Enabled | `filterEnabled` | `filter_enabled` | off / on | on | on/off | All |
+| 3 | ENVELOPE (AMP): ATTACK | Attack | `attack` | `attack` | 0.001 to 5 | 0.01 | s | All |
+| 4 | ENVELOPE (AMP): DECAY | Decay | `decay` | `decay` | 0.001 to 5 | 0.1 | s | All |
+| 5 | ENVELOPE (AMP): SUSTAIN | Sustain | `sustain` | `sustain` | 0 to 1 | 0.7 | 0–1, shown as % | All |
+| 6 | ENVELOPE (AMP): RELEASE | Release | `release` | `release` | 0.001 to 10 | 0.3 | s | All |
+| 7 | OUTPUT: GAIN | Output Gain | `gain` | `output_gain_db` | −48 to 6 | 0 | dB | All |
+| 8 | OUTPUT: WIDTH | Stereo Width | `width` | `stereo_width` | 0 to 1 | 0.6 | 0–1, shown as % | All |
+| 9 | SEQUENCER: RUN | Sequencer On | `seqOn` | `sequencer_on` | off / on | off | on/off | All |
+| 10 | SEQUENCER: SYNC | Sequencer Sync | `seqSync` | `sequencer_sync` | off / on | on | on/off | All |
+| 11 | SEQUENCER: TEMPO | Sequencer Tempo | `seqTempo` | `sequencer_tempo` | 40 to 240 | 120 | BPM | All |
+| 12 | SEQUENCER: Rate | Sequencer Rate | `seqRate` | `sequencer_rate` | 1/8, 1/16, 1/32, 1/8T, 1/16T | 1/16 | choice | All |
+| 13 | SEQUENCER: SWING | Sequencer Swing | `seqSwing` | `sequencer_swing` | 0 to 1 | 0 | 0–1, shown as % | All |
+| 14 | SEQUENCER: GATE | Sequencer Gate | `seqGate` | `sequencer_gate` | 0.05 to 1 | 0.5 | fraction of a step, shown as % | All |
+| 15 | SEQUENCER: keyboard mode (Layer, Replace, Transpose) | Sequencer Mode | `seqMode` | `sequencer_mode` | Layer, Replace, Transpose | Layer | choice | All |
+| 16 | SOURCE: Source menu | Source | `source` | `source` | Oscillator, Sample, Granular, Random | Oscillator | choice | All |
+| 17 | SOURCE: ROOT | Sample Root | `smpRoot` | `sample_root` | 0 to 127 | 60 | MIDI note | Sample, Granular |
+| 18 | SOURCE (Sample): START | Sample Start | `smpStart` | `sample_start` | 0 to 1 | 0 | 0–1, shown as % | Sample |
+| 19 | SOURCE (Sample): loop menu | Sample Loop | `smpLoop` | `sample_loop` | One-shot, Loop, Loop until release | Loop | choice | Sample |
+| 20 | SOURCE (Sample): L.START | Sample Loop Start | `smpLoopStart` | `sample_loop_start` | 0 to 1 | 0 | 0–1, shown as % | Sample |
+| 21 | SOURCE (Sample): L.END | Sample Loop End | `smpLoopEnd` | `sample_loop_end` | 0 to 1 | 1 | 0–1, shown as % | Sample |
+| 22 | SOURCE (Sample): XFADE | Sample Crossfade | `smpXfade` | `sample_crossfade` | 5 to 50 | 10 | ms | Sample |
+| 23 | SOURCE (Granular): POS | Grain Position | `grPos` | `grain_position` | 0 to 1 | 0.5 | 0–1, shown as % | Granular |
+| 24 | SOURCE (Granular): SCAN | Grain Scan | `grScan` | `grain_scan` | −2 to 2 | 0 | × the sample's speed | Granular |
+| 25 | SOURCE (Granular): SIZE | Grain Size | `grSize` | `grain_size` | 5 to 500 | 80 | ms | Granular |
+| 26 | SOURCE (Granular): DENS | Grain Density | `grDensity` | `grain_density` | 1 to 200 | 30 | grains per second | Granular |
+| 27 | SOURCE (Granular): SPRAY | Grain Spray | `grSpray` | `grain_spray` | 0 to 1 | 0.1 | 0–1, shown as % | Granular |
+| 28 | SOURCE (Granular): JITTER | Grain Pitch Jitter | `grJitter` | `grain_pitch_jitter` | 0 to 100 | 0 | cents | Granular |
+| 29 | SOURCE (SHAPE): OVERTONE | Chop Overtone | `chopOvertone` | `chop_overtone` | 0 to 200 | 0 | % | Oscillator, Random |
+| 30 | SOURCE (SHAPE): COMB | Chop Comb | `chopComb` | `chop_comb` | 1 to 32 | 1 | × | Oscillator, Random |
+| 31 | SOURCE (SHAPE): NOISE | Noise | `noiseLevel` | `noise` | 0 to 100 | 0 | % | Oscillator, Random |
+| 32 | SOURCE (SHAPE): DRIVE | Fold Drive | `foldDrive` | `fold_drive` | 1 to 10 | 3 | drive | Oscillator, Random |
+| 33 | SOURCE (SHAPE): FOLD | Fold Mix | `foldMix` | `fold_mix` | 0 to 100 | 0 | % | Oscillator, Random |
+| 34 | FILTER: mode menu | Filter Mode | `filterMode` | `filter_mode` | Low-pass, High-pass, Band-pass, Notch | Low-pass | choice | All |
+| 35 | FILTER: RES | Filter Resonance | `filterRes` | `filter_resonance` | 0 to 100 | 0 | % | All |
+| 36 | FILTER: DRIVE | Filter Drive | `filterDrive` | `filter_drive` | 0 to 100 | 0 | % | All |
+| 37 | FILTER: ENV | Filter Env Amount | `filterEnvAmt` | `filter_env_amount` | −5 to 5 | 0 | octaves | All |
+| 38 | ENVELOPE (FILTER): ATTACK | Filter Attack | `filterAttack` | `filter_attack` | 0.001 to 5 | 0.01 | s | All |
+| 39 | ENVELOPE (FILTER): DECAY | Filter Decay | `filterDecay` | `filter_decay` | 0.001 to 5 | 0.3 | s | All |
+| 40 | ENVELOPE (FILTER): SUSTAIN | Filter Sustain | `filterSustain` | `filter_sustain` | 0 to 1 | 0.5 | 0–1, shown as % | All |
+| 41 | ENVELOPE (FILTER): RELEASE | Filter Release | `filterRelease` | `filter_release` | 0.001 to 10 | 0.3 | s | All |
+| 42 | FILTER: VEL | Filter Velocity | `filterVel` | `filter_velocity` | 0 to 4 | 0 | octaves | All |
+| 43 | MODULATION (LFO): shape menu | LFO Shape | `lfoShape` | `lfo_shape` | Sine, Triangle, Square, Saw, Random | Sine | choice | All |
+| 44 | MODULATION (LFO): RATE | LFO Rate | `lfoRate` | `lfo_rate` | 0.02 to 20 | 1 | Hz | All |
+| 45 | MODULATION (LFO): SYNC | LFO Sync | `lfoSync` | `lfo_sync` | off / on | off | on/off | All |
+| 46 | MODULATION (LFO): RATE, as a note length with SYNC on | LFO Division | `lfoDivision` | `lfo_division` | 4 bars, 2 bars, 1 bar, 1/2, 1/4, 1/8, 1/16, 1/8T, 1/16T | 1/4 | choice | All |
+| 47 | MODULATION (LFO): PITCH | LFO Pitch | `lfoPitch` | `lfo_pitch` | −12 to 12 | 0 | semitones | All |
+| 48 | MODULATION (LFO): CUTOFF | LFO Cutoff | `lfoCutoff` | `lfo_cutoff` | −5 to 5 | 0 | octaves | All |
+| 49 | MODULATION (LFO): AMP | LFO Amp | `lfoAmp` | `lfo_amp` | 0 to 100 | 0 | % | All |
+| 50 | MODULATION: BEND | Pitch Bend Range | `bendRange` | `pitch_bend_range` | 0 to 24 | 2 | semitones | All |
+| 51 | MODULATION: VIBRATO (mod wheel) | Vibrato Depth | `vibrato` | `vibrato_depth` | 0 to 100 | 30 | cents | All |
+| 52 | Header: voice lights (click to set) | Voices | `voiceCount` | `voices` | 1 to 16 | 16 | voices | All |
+| 53 | Header: HOLD | Hold | `hold` | `hold` | off / on | off | on/off | All |
+| 54 | MODULATION: GLIDE | Glide | `glide` | `glide` | 0 to 2000 | 0 | ms | All |
+| 55 | MODULATION: LEGATO | Legato | `legato` | `legato` | off / on | off | on/off | All |
+| 56 | SEQUENCER: LENGTH | Sequencer Length | `seqLength` | `sequencer_length` | 1 to 16 | 16 | steps | All |
+| 57 | SEQUENCER: KEY | Sequencer Key | `seqKey` | `sequencer_key` | C, C#, D, D#, E, F, F#, G, G#, A, A#, B | C | choice | All |
+| 58 | SEQUENCER: SCALE | Sequencer Scale | `seqScale` | `sequencer_scale` | Off, Major, Dorian, Phrygian, Lydian, Mixolydian, Natural minor, Locrian, Harmonic minor, Major pentatonic, Minor pentatonic, Blues, Whole tone | Off | choice | All |
+| 59 | SOURCE: NAIVE | Naive | `naive` | `naive` | off / on | off | on/off | Oscillator, Random |
+| 60 | SOURCE: CUSTOM | Custom | `custom` | `custom` | off / on | off | on/off | Oscillator |
+| 61 | SOURCE: HARMONICS (with CUSTOM) | Harmonics | `harmonics` | `harmonics` | 1 to 32 | 32 | harmonics | Oscillator |
+| 62 | SOURCE (RING): RATIO | Ring Ratio | `ringRatio` | `ring_ratio` | 0.5 to 8 | 1 | × the note's pitch | All |
+| 63 | SOURCE (RING): HZ | Ring Hz | `ringHz` | `ring_hz` | 1 to 5000 | 440 | Hz | All |
+| 64 | SOURCE (RING): TRACK | Ring Track | `ringTrack` | `ring_track` | off / on | on | on/off | All |
+| 65 | SOURCE (RING): MIX | Ring Mix | `ringMix` | `ring_mix` | 0 to 100 | 0 | % | All |
+| 66 | SOURCE (RING): INDEX | FM Index | `fmIndex` | `fm_index` | 0 to 10 | 0 | radians | Oscillator, Random |
+| 67 | OUTPUT: CHARACTER menu | Character | `characterType` | `character` | Analog Warmth, Tape Slap, Glass Harmonic, Metallic Klang, Sub Octave, Bitecrusher | Analog Warmth | choice | All |
+| 68 | OUTPUT: CHARACTER MIX | Character Mix | `characterMix` | `character_mix` | 0 to 100 | 0 | % | All |
+| 69 | FEEDBACK page: → PITCH | Feedback Pitch | `fbPitch` | `feedback_pitch` | −100 to 100 | 0 | % | Oscillator, Random |
+| 70 | FEEDBACK page: → FOLD | Feedback Fold | `fbFold` | `feedback_fold` | −100 to 100 | 0 | % | Oscillator, Random |
+| 71 | FEEDBACK page: → DELAY | Feedback Delay | `fbDelay` | `feedback_delay` | −98 to 98 | 0 | % | All |
+| 72 | FEEDBACK page: TUNE | Feedback Tune | `fbTune` | `feedback_tune` | 0.25 to 4 | 1 | × the note's period | All |
+| 73 | FX page: CHORUS RATE | Chorus Rate | `chorusRate` | `chorus_rate` | 0.05 to 5 | 0.6 | Hz | All |
+| 74 | FX page: CHORUS DEPTH | Chorus Depth | `chorusDepth` | `chorus_depth` | 0 to 100 | 50 | % | All |
+| 75 | FX page: CHORUS MIX | Chorus Mix | `chorusMix` | `chorus_mix` | 0 to 100 | 0 | % | All |
+| 76 | FX page: ECHO SYNC | Echo Sync | `echoSync` | `echo_sync` | off / on | on | on/off | All |
+| 77 | FX page: ECHO TIME, as a note length with SYNC on | Echo Division | `echoDivision` | `echo_division` | 1/2, 1/4., 1/4, 1/4T, 1/8., 1/8, 1/8T, 1/16., 1/16 | 1/8. | choice | All |
+| 78 | FX page: ECHO TIME | Echo Time | `echoTime` | `echo_time` | 1 to 2000 | 350 | ms | All |
+| 79 | FX page: ECHO FEEDBACK | Echo Feedback | `echoFeedback` | `echo_feedback` | 0 to 95 | 35 | % | All |
+| 80 | FX page: ECHO TONE | Echo Tone | `echoTone` | `echo_tone` | 500 to 20000 | 6000 | Hz | All |
+| 81 | FX page: ECHO PING-PONG | Echo Ping-Pong | `echoPingPong` | `echo_ping_pong` | off / on | on | on/off | All |
+| 82 | FX page: ECHO MIX | Echo Mix | `echoMix` | `echo_mix` | 0 to 100 | 0 | % | All |
+| 83 | ENVELOPE (PITCH): AMOUNT | Pitch Env Amount | `pitchEnvAmount` | `pitch_env_amount` | −48 to 48 | 0 | semitones | All |
+| 84 | ENVELOPE (PITCH): DECAY | Pitch Env Decay | `pitchEnvDecay` | `pitch_env_decay` | 1 to 5000 | 100 | ms | All |
+| 85 | FX page: REVERB SIZE | Reverb Size | `reverbSize` | `reverb_size` | 0 to 100 | 50 | % | All |
+| 86 | FX page: REVERB DAMPING | Reverb Damping | `reverbDamping` | `reverb_damping` | 0 to 100 | 40 | % | All |
+| 87 | FX page: REVERB MIX | Reverb Mix | `reverbMix` | `reverb_mix` | 0 to 100 | 0 | % | All |
+| 88 | ENVELOPE (AMP): VEL | Amp Velocity | `ampVel` | `amp_velocity` | 0 to 100 | 100 | % | All |
+| 89 | SOURCE (RING): VEL, beside INDEX | FM Velocity | `fmVel` | `fm_velocity` | −10 to 10 | 0 | radians | Oscillator, Random |
+| 90 | SOURCE (SHAPE): VEL, beside DRIVE | Fold Velocity | `foldVel` | `fold_velocity` | −9 to 9 | 0 | drive | Oscillator, Random |
+| 91 | ENVELOPE (PITCH): VEL, beside AMOUNT | Pitch Velocity | `pitchVel` | `pitch_velocity` | −48 to 48 | 0 | semitones | All |
+| 92 | FEEDBACK page: VEL | Feedback Velocity | `feedbackVel` | `feedback_velocity` | −100 to 100 | 0 | % | All |
+| 93 | MODULATION (TOUCH): AT → CUTOFF | AT Cutoff | `atCutoff` | `at_cutoff` | −5 to 5 | 0 | octaves | All |
+| 94 | MODULATION (TOUCH): AT → AMP | AT Amp | `atAmp` | `at_amp` | 0 to 100 | 0 | % | All |
+| 95 | MODULATION (TOUCH): AT → VIBRATO | AT Vibrato | `atVibrato` | `at_vibrato` | 0 to 100 | 0 | cents | All |
+| 96 | SEQUENCER: CHORD menu | Chord | `chord` | `chord` | Off, Diatonic, Major, Minor, Dim, Aug, Sus2, Sus4, 7, Maj7, Min7, Min7b5, Dim7, Add9 | Off | choice | All |
+| 97 | GRAIN page: SIZE SPREAD | Grain Size Spread | `grSizeSpread` | `grain_size_spread` | 0 to 100 | 0 | % | Granular |
+| 98 | GRAIN page: PAN SPREAD | Grain Pan Spread | `grPanSpread` | `grain_pan_spread` | 0 to 100 | 0 | % | Granular |
+| 99 | GRAIN page: FREEZE | Grain Freeze | `grFreeze` | `grain_freeze` | off / on | off | on/off | Granular |
+| 100 | GRAIN page: SCAN SYNC | Grain Scan Sync | `grScanSync` | `grain_scan_sync` | off / on | off | on/off | Granular |
+| 101 | FEEDBACK page: LFO FEEDBACK | LFO Feedback | `lfoFeedback` | `lfo_feedback` | −100 to 100 | 0 | % | All |
+
+<!-- parameter-reference:end -->
+
+Some controls are not host parameters. They are saved with the session, but a DAW cannot automate them and MIDI learn cannot reach them:
+
+- the step pattern: each step's note, on/off, velocity, TIE, SLIDE and chance;
+- the SHAPE strip's CHOP pattern and its drawn depths;
+- the HARMONICS view's levels and phases, and the drawn cycle of DRAW;
+- the loaded sample;
+- the MIDI learn mappings;
+- view settings: the page shown (PLAY, FEEDBACK, FX, GRAIN), the SOURCE panel's and the MODULATION panel's tab, SCOPE / SPECTRUM / HARMONICS, and SCANLINES.
+
+### Keyboard and mouse shortcuts
+
+Every shortcut and gesture in one place, gathered from the chapters that explain them. Keyboard shortcuts work while NeonSynth's window has the keyboard: in a DAW, click the plugin window first, because many DAWs keep keys for themselves. On a Mac, Cmd stands for Ctrl.
+
+**Keyboard**
+
+| Keys | What they do | See |
+|---|---|---|
+| Ctrl+1, Ctrl+2, Ctrl+3, Ctrl+4 | Show the PLAY, FEEDBACK, FX or GRAIN page. | [Pages](#pages-play-feedback-fx-and-grain) |
+| Ctrl+Z | Undo the last pattern edit (up to 32). Some DAWs keep Ctrl+Z for their own undo; use **UNDO** there. | [Pattern tools and UNDO](#pattern-tools-and-undo) |
+| Q W E R T Y U I | While held, play steps 1 to 8 at their note and velocity. | [Step keys](#try-the-steps-on-the-computer-keyboard-step-keys) |
+| A S D F G H J K | While held, play steps 9 to 16. | [Step keys](#try-the-steps-on-the-computer-keyboard-step-keys) |
+| Esc | Close the quick help page; or cancel a MIDI learn that is waiting for a controller. | [Quick help](#quick-help), [MIDI learn](#midi-learn-map-a-knob-to-a-control) |
+| Enter / Esc | In the preset SAVE window: save, or cancel. | [Save your own](#save-your-own) |
+
+Keys held with Ctrl, Alt or Cmd do not play steps, and while a text field has the keyboard (a preset name) letters go into it.
+
+**Mouse, everywhere**
+
+| Gesture | What it does | See |
+|---|---|---|
+| Drag a knob or slider | Changes its value. | |
+| Mouse wheel over a knob or slider | Nudges its value. | |
+| Right-click any control | Opens its MIDI learn menu: LEARN, FORGET, Load MiniLab 3 map and Forget all. | [MIDI learn](#midi-learn-map-a-knob-to-a-control) |
+| Double-click the GAIN fader | Returns it to 0 dB. | [Gain and stereo width](#gain-and-stereo-width) |
+| Double-click a knob that has a neutral setting | Returns it there: each VEL knob (AMP VEL to 100%, the others to 0), the PITCH tab's AMOUNT (0), the three AT knobs (0), the GRAIN page's knobs (0), LFO FEEDBACK (0) and TUNE (1). Other knobs have no double-click. | |
+| Drag the resize corner | Sets the window from 75% to 150%. | [Window size](#window-size) |
+
+**Mouse, in a view**
+
+| Where | Gesture | What it does |
+|---|---|---|
+| Step grid | Click a step | Switches it on or off (with ENTER on, chooses where entry starts). |
+| Step grid | Drag up or down | Changes the note, by semitone, or by scale note with a scale on. |
+| Step grid | Drag the velocity bar, Shift-drag or right-drag | Changes the velocity. |
+| Step grid | Alt-drag, or Ctrl-drag | Changes the step's chance to play (v1.16.5). |
+| Step grid | Mouse wheel; with Shift; with Alt or Ctrl | Note by one; velocity by 4; chance by 5. |
+| Step grid | Click TIE or SLD | Switches the tie or slide. |
+| SHAPE strip | Click a step; drag; double-click | Chops the step; draws CHOP depths; back to every second step chopped. |
+| SHAPE strip, CUSTOM and DRAW on | Drag; double-click | Draws one cycle; clears the drawing. |
+| HARMONICS view | Drag a bar, or across several; double-click a bar | Sets their levels; sets that bar to 0. |
+| ENVELOPE graph (AMP, FILTER) | Drag a point; double-click a point | Changes the time or level; resets it. |
+| ENVELOPE graph (PITCH) | Drag the square point up or down, the round one left or right; double-click | AMOUNT; DECAY; resets the point. |
+| GRAIN page view | Drag | Moves the head to the pointer (POS follows). |
+| FEEDBACK page, TUNE | Drag or wheel; with Shift | Snaps to whole and half ratios (the wheel in bigger steps); any ratio, in fine steps. |
+| Voice lights | Click a light | Sets how many voices can play. |
+| The window | Drop an audio file anywhere on it | Loads it as the sample. |
+
 ### Optional MIDI diagnostics
 
 Launch the standalone application with `--midilog`, or set `NEONSYNTH_MIDILOG` before starting a host, to log received MIDI messages. Use an absolute path to avoid uncertainty about the working directory; logging is a diagnostic facility, not an audio recorder (see [MIDI Logging](DEVELOPMENT.md#midi-logging) in the developer notes).
@@ -1799,6 +2138,21 @@ Use the repository's build instructions for platform dependencies and optional t
 Record the application version, operating system, standalone/DAW context, audio sample rate and buffer size, selected source, RUN/SYNC/mode settings, and a short sequence of actions that reproduces the issue. For sample problems, include the file format, length, channel count, displayed status message, and whether it fails on first load or after reopening a saved session.
 
 Keep a copy of the project and source sample before experimenting with a workaround. A small reproducible example is more useful than a screenshot of unexplained silence.
+
+### Editions
+
+This is edition 7.2, for v1.16.5. Each edition follows the release it names; the full history of changes is in the [CHANGELOG](https://github.com/kv244/NeonSynth/blob/master/CHANGELOG.md).
+
+| Edition | Release | What it added |
+|---|---|---|
+| 7.2 | v1.16.5 | A parameter reference, a signal-flow overview, a shortcuts table, an accessibility note, a fuller contents list, new captures of the window and the GRAIN page |
+| 7.1 | v1.16.5 "Movement" | The GRAIN page, step chance and LFO FEEDBACK |
+| 7.0 | v1.15.1 to v1.16.2 | The reverb (v1.15.1); velocity and the step keys (v1.16.1); aftertouch, CHORD and MIDI learn (v1.16.2) |
+| 6.0 | v1.15.0 "Space" | The chorus and the echo on the FX page, and the pitch envelope |
+| 5.0 | v1.14.0 "Feedback" | The feedback loop and the FEEDBACK page |
+| 4.0 | v1.13.0 "Sidebands and memory" | RING, FM and CHARACTER |
+| 3.0 | v1.12.0 "Fourier" | CUSTOM, NAIVE, DRAW and the HARMONICS view |
+| 2.0 | v1.11.0 "Playing" | Presets, HOLD, GLIDE, LEGATO and the pattern row |
 
 <p class="fineprint"><strong>Licence.</strong> Copyright © 2026 Razvan Julian Petrescu. NeonSynth is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License, version 3 only (SPDX: AGPL-3.0-only), as published by the Free Software Foundation (<a href="https://github.com/kv244/NeonSynth/blob/v1.11.1/LICENSE">LICENSE</a>). This manual is part of the NeonSynth source repository and is distributed under the same licence. If you distribute NeonSynth or a program built from it, the licence requires you to make its complete corresponding source available under the same terms; the repository at the release's tag is that source for the official releases. NeonSynth is built on <a href="https://juce.com">JUCE</a>, used under JUCE's AGPLv3 option. The two fonts compiled into the plugin, VT323 and IBM Plex Mono, are under the SIL Open Font License 1.1; their licences are installed next to the plugin. Releases up to and including v1.3.0 were published under the MIT license; from v1.4.0 the project is licensed under the AGPLv3.</p>
 

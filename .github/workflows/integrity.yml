@@ -40,6 +40,9 @@ jobs:
       - name: Versions, parameters in the manual and help page, links, constants
         run: python tests/integrity.py --list
 
+      - name: The manual's parameter reference matches the parameter layout
+        run: python docs/build_parameter_reference.py --check
+
   # cppcheck over the project's own files: functions nothing calls, redundant conditions,
   # variables assigned and never read. JUCE is not given to it (it would take far longer and
   # report JUCE's own code); unknown JUCE names are therefore not errors.
