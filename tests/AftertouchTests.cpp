@@ -188,6 +188,25 @@ int main()
         check (render (chordAmp, eased) != render (chordAmp, held), "CHORD: an older key off the new chord's pitches still eases its own pedalled note");
     }
     {
+        // Pedal down: C4 Sus4 (C4 F4 G4) pressed, then G3 Sus4 (G3 C4 D4) pressed, then C4's key eased
+        // to 0. Its F4 and G4 fall silent, while the C4 that G3's chord now plays keeps G3's pressure:
+        // the tail is G3's chord alone.
+        const Configure chordAmp = [] (NeonSynthProcessor& p) { setParameter (p, "chord", 7.0f); setParameter (p, "atAmp", 100.0f); };
+        juce::MidiBuffer three, alone;
+        three.addEvent (juce::MidiMessage::controllerEvent (1, 64, 127), 0);
+        three.addEvent (juce::MidiMessage::noteOn (1, 60, (juce::uint8) 100), 0);
+        three.addEvent (juce::MidiMessage::aftertouchChange (1, 60, 127), 1);
+        for (auto* m : { &three, &alone })
+        {
+            m->addEvent (juce::MidiMessage::controllerEvent (1, 64, 127), 2);
+            m->addEvent (juce::MidiMessage::noteOn (1, 55, (juce::uint8) 100), 2);
+            m->addEvent (juce::MidiMessage::aftertouchChange (1, 55, 127), 3);
+        }
+        three.addEvent (juce::MidiMessage::aftertouchChange (1, 60, 0), 4);
+        const float t = tailPeak (render (chordAmp, three)), a = tailPeak (render (chordAmp, alone));
+        check (a > 0.0f && std::abs (t - a) < 0.02f * a, "CHORD: an older chord's key eases its own notes, not a newer chord's note of the same pitch");
+    }
+    {
         const Configure dark = [] (NeonSynthProcessor& p)
         {
             setParameter (p, "waveform", 3.0f);   // sawtooth
