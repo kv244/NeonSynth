@@ -161,8 +161,8 @@ Download `NeonSynth-1.15.0-Windows-Setup.exe` from the [v1.15.0 release page](ht
 | Component | Default location |
 |---|---|
 | VST3 instrument | `C:\Program Files\Common Files\VST3\NeonSynth.vst3` |
-| Standalone application | `C:\Program Files\AudioDSP\Neon Synth\NeonSynth.exe` |
-| This manual as a PDF (optional) | `C:\Program Files\AudioDSP\Neon Synth\NeonSynth-User-Manual-x.y.z.pdf`, with a Start menu shortcut |
+| Standalone application | `C:\Program Files\AudioDSP\NeonSynth\NeonSynth.exe` |
+| This manual as a PDF (optional) | `C:\Program Files\AudioDSP\NeonSynth\NeonSynth-User-Manual-x.y.z.pdf`, with a Start menu shortcut |
 
 These are the documented default installation locations; the standalone installation directory can be changed in the installer.
 
@@ -253,7 +253,7 @@ The window looks like an old computer monitor: glowing phosphor text and traces 
 | FILTER | Switch the filter in with ON, set its CUTOFF and mode, and the RES, DRIVE, ENV and VEL knobs. |
 | OUTPUT | Set WIDTH, colour the whole sound with CHARACTER and its MIX, raise or lower the volume with the GAIN fader beside the meters, and watch the left and right levels. |
 | MODULATION | Set the LFO (shape, rate, sync) and how far it moves the pitch, cutoff and level; set the pitch-bend range and the mod wheel's vibrato; set **GLIDE** and switch **LEGATO**. The **TOUCH** tab (v1.16.2) swaps the LFO for the aftertouch controls. |
-| Header | Choose, step through and save presets in the preset bar; latch your keys with **HOLD**; switch between the **PLAY**, **FEEDBACK**, **FX** and **GRAIN** pages; see which of the 16 voices are sounding, click a light to set how many voices can play, switch the scanlines with **SCANLINES**, and open the quick help with **?**. While a chord plays, a line under the voice lights names it. |
+| Header | The name, NeonSynth, with the version you are running in small type under it (the same number as in the installer and the manual, so a question or a screenshot says which release it is). Choose, step through and save presets in the preset bar; latch your keys with **HOLD**; switch between the **PLAY**, **FEEDBACK**, **FX** and **GRAIN** pages; see which of the 16 voices are sounding, click a light to set how many voices can play, switch the scanlines with **SCANLINES**, and open the quick help with **?**. While a chord plays, a line under the voice lights names it. |
 | SEQUENCER | Start a pattern, edit its steps, and set timing and keyboard interaction. The pattern row above the grid sets the pattern's **LENGTH**, its **KEY** and **SCALE**, and holds **TOOLS**, **ENTER** and **UNDO**, and the **CHORD** menu (v1.16.2). |
 
 ### Pages: PLAY, FEEDBACK, FX and GRAIN
@@ -1720,7 +1720,7 @@ These details follow the [voice allocator](https://github.com/kv244/NeonSynth/bl
 Launch the standalone application with `--midilog`, or set `NEONSYNTH_MIDILOG` before starting a host, to log received MIDI messages. Use an absolute path to avoid uncertainty about the working directory; logging is a diagnostic facility, not an audio recorder (see [MIDI Logging](DEVELOPMENT.md#midi-logging) in the developer notes).
 
 ```powershell
-& "C:\Program Files\AudioDSP\Neon Synth\NeonSynth.exe" --midilog "C:\Users\YourName\Documents\NeonSynth-midi.log"
+& "C:\Program Files\AudioDSP\NeonSynth\NeonSynth.exe" --midilog "C:\Users\YourName\Documents\NeonSynth-midi.log"
 ```
 
 The included `log_to_midi.py` utility converts a captured text log into a MIDI file, while `test_midi.py` can render demonstration audio when its optional dependencies are installed. These are developer/support tools rather than controls in the instrument editor.

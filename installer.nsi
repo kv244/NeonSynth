@@ -1,4 +1,4 @@
-; Neon Synth — NSIS installer script
+; NeonSynth — NSIS installer script
 ; Build:  makensis /DPRODUCT_VERSION=1.16.5 installer.nsi
 
 Unicode True
@@ -9,7 +9,7 @@ Unicode True
 !endif
 
 ; ── Constants ────────────────────────────────────────────────────────────────
-!define PRODUCT_NAME      "Neon Synth"
+!define PRODUCT_NAME      "NeonSynth"
 !define PRODUCT_PUBLISHER "AudioDSP"
 !define PRODUCT_AUTHOR    "Razvan Julian Petrescu"
 !define UNINST_KEY        "Software\Microsoft\Windows\CurrentVersion\Uninstall\NeonSynth"
@@ -68,6 +68,7 @@ Section "Standalone Application" SEC_STANDALONE
   SetOutPath "$INSTDIR"
   File "build\NeonSynth_artefacts\Release\Standalone\NeonSynth.exe"
 
+  Delete "$SMPROGRAMS\${PRODUCT_PUBLISHER}\Neon Synth.lnk"   ; the shortcut's name before the rename
   CreateDirectory "$SMPROGRAMS\${PRODUCT_PUBLISHER}"
   CreateShortcut  "$SMPROGRAMS\${PRODUCT_PUBLISHER}\${PRODUCT_NAME}.lnk" \
                   "$INSTDIR\NeonSynth.exe"
@@ -82,6 +83,7 @@ Section "User Manual (PDF)" SEC_MANUAL
   SetOutPath "$INSTDIR"
   File "build\manual\NeonSynth-User-Manual-${PRODUCT_VERSION}.pdf"
 
+  Delete "$SMPROGRAMS\${PRODUCT_PUBLISHER}\Neon Synth User Manual.lnk"
   CreateDirectory "$SMPROGRAMS\${PRODUCT_PUBLISHER}"
   CreateShortcut  "$SMPROGRAMS\${PRODUCT_PUBLISHER}\${PRODUCT_NAME} User Manual.lnk" \
                   "$INSTDIR\NeonSynth-User-Manual-${PRODUCT_VERSION}.pdf"
@@ -119,6 +121,8 @@ Section "Uninstall"
   RMDir     "$INSTDIR"
   RMDir     "$PROGRAMFILES64\${PRODUCT_PUBLISHER}"
 
+  Delete    "$SMPROGRAMS\${PRODUCT_PUBLISHER}\Neon Synth.lnk"   ; installed before the rename
+  Delete    "$SMPROGRAMS\${PRODUCT_PUBLISHER}\Neon Synth User Manual.lnk"
   Delete    "$SMPROGRAMS\${PRODUCT_PUBLISHER}\${PRODUCT_NAME}.lnk"
   Delete    "$SMPROGRAMS\${PRODUCT_PUBLISHER}\${PRODUCT_NAME} User Manual.lnk"
   RMDir     "$SMPROGRAMS\${PRODUCT_PUBLISHER}"
