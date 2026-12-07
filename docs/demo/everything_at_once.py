@@ -34,7 +34,8 @@ peak normalisation touch the audio afterwards.
    cloud    Granular: that excerpt as a scanning grain cloud under the breakdown and the outro
    voice    Sample: the excerpt played as a pitched one-shot melody. The machine hears itself.
 
-Pedalboard sends no tempo, so every synced echo follows the Sequencer Tempo parameter (108 BPM).
+Pedalboard may report a host tempo of its own (120 BPM), which NeonSynth prefers to Sequencer Tempo, so
+the echoes are not synced: each is given its time in milliseconds worked out from 108 BPM.
 Parameters are set by the Python names pedalboard derives from their display names (tests/parameter-layout.txt
 lists the display names); if one is missing the run stops before rendering and says which. --list-params
 prints them. A full render takes a long time (15 parts of 152 s each, in 25 ms steps) and is not in
@@ -104,8 +105,44 @@ def hit(n, on, velocity, length=.25):
     return note(n, on, on + length, velocity)
 
 
+def echo_ms(division):
+    """Milliseconds of an echo division ('1/4', '1/8.') at BPM."""
+    value = division.rstrip(".")
+    ms = BEAT * 1000 * 4 / int(value.split("/")[1])
+    return ms * 1.5 if division.endswith(".") else ms
+
+
+def free_echo(params):
+    """The host's tempo wins over Sequencer Tempo when it reports one (NeonSynthProcessor::lfoTransport),
+    and pedalboard may report its 120 BPM default, so a synced echo would not follow 108 BPM. Every echo
+    is given its time in milliseconds instead."""
+    if params.get("echo_sync") and "echo_division" in params:
+        rest = {k: v for k, v in params.items() if k != "echo_division"}
+        return dict(rest, echo_sync=False, echo_time=echo_ms(params["echo_division"]))
+    return params
+
+
+def trim_repeats(msgs):
+    """A note-off names a pitch, not a hit, so one left over from an earlier hit would release a newer hit
+    of the same pitch. Each note-off is moved to just before the next note-on of its pitch."""
+    msgs = sorted(msgs, key=lambda m: m[0])
+    ons, offs = {}, {}
+    for i, (when, message) in enumerate(msgs):
+        if message.type == "note_on":
+            ons.setdefault(message.note, []).append(i)
+        elif message.type == "note_off":
+            offs.setdefault(message.note, []).append(i)
+    out = list(msgs)
+    for n, on_list in ons.items():
+        for k in range(len(on_list) - 1):
+            on, nxt, off = on_list[k], msgs[on_list[k + 1]][0], offs[n][k]
+            if nxt < msgs[off][0]:
+                out[off] = (max(msgs[on][0] + .002, nxt - .005), msgs[off][1])
+    return sorted(out, key=lambda m: m[0])
+
+
 def part(name, params, msgs, auto=None, pattern=None, needs_sample=False):
-    return dict(name=name, params=dict(sequencer_tempo=BPM, **params), msgs=sorted(msgs, key=lambda m: m[0]),
+    return dict(name=name, params=dict(sequencer_tempo=BPM, **free_echo(params)), msgs=trim_repeats(msgs),
                 auto=auto, pattern=pattern, sample=needs_sample, gain=GAIN[name])
 
 
@@ -200,7 +237,7 @@ def drum_parts():
             snare += hit(50, at(bar, beat), 116)
     for drop in (24, 52):                           # a roll over the last two beats before each drop
         for i in range(16):
-            snare += hit(50, at(drop - 1, 2) + i * BEAT / 8, 50 + 4 * i, .1)
+            snare += hit(50, at(drop - 1, 2) + i * BEAT / 8, 50 + 4 * i, .06)
     for bar in (43, 59):                            # tom fills
         for i, n in enumerate([53, 50, 48, 45, 53, 50, 48, 45]):
             toms += hit(n, at(bar, 2) + i * BEAT / 4, 90 + i, .3)
@@ -272,7 +309,8 @@ def lead_part():
         for i in range(41):                               # the last note bends down a whole tone
             x = i / 40
             msgs.append((end - 2 * BEAT + x * 1.5 * BEAT, mido.Message("pitchwheel", pitch=int(-8191 * x * x))))
-        msgs.append((end + .5, mido.Message("pitchwheel", pitch=0)))
+        later = [at(bar) for bar, _ in phrases if bar > start]     # reset before the next phrase's first note
+        msgs.append((min(end + .5, min(later, default=end + .5) - .01), mido.Message("pitchwheel", pitch=0)))
     params = dict(source="Sample", sample_loop="Loop", sample_root=72, sample_start=.05, sample_loop_start=.2,
                   sample_loop_end=.7, sample_crossfade=40., voices=1, legato=True, glide=120., vibrato_depth=35.,
                   pitch_bend_range=2, attack=.15, decay=.6, sustain=.75, release=1.8, stereo_width=.5, cutoff=3000.,
