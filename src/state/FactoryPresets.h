@@ -760,7 +760,7 @@ namespace FactoryPresets
 
             // v1.17.0: CHORD STEPS, the manual's "Sequenced chord progression" recipe: four steps
             // play I vi IV V as Diatonic triads, and F slides into G voice by voice.
-            { "Sequenced Chord Progression", "Sequence", "CHORD Diatonic with STEPS lit: four steps play C, Am, F and G in C major, and F slides into G voice by voice; press RUN, then try SCALE Dorian",
+            { "Sequenced Chord Progression", "Sequence", "CHORD Diatonic with STEPS lit: four steps play C, Am, F and G in C major, and F slides into G voice by voice; it starts on load, then try SCALE Dorian",
               { { "waveform", 3.0f }, { "attack", 0.01f }, { "decay", 0.4f }, { "sustain", 0.6f }, { "release", 0.3f },
                 { "cutoff", 1800.0f }, { "filterRes", 20.0f }, { "glide", 120.0f }, { "chorusMix", 30.0f },
                 { "chord", 1.0f }, { "chordSteps", 1.0f }, { "seqKey", 0.0f }, { "seqScale", 1.0f },
