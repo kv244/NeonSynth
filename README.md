@@ -52,6 +52,9 @@ and a final pitch bend. [`docs/demo/make_demo.py`](docs/demo/make_demo.py) rende
 - **Movement**: one LFO (sine, triangle, square, saw, random; free or synced to the tempo, with bars that
   follow the DAW's time signature) on pitch, cutoff and level; pitch bend with a range of up to 24 semitones;
   and a mod-wheel vibrato, all from MIDI.
+- **Grains and chance**: a GRAIN page (Ctrl+4) where each grain gets its own size and its own pan (SIZE SPREAD,
+  PAN SPREAD), FREEZE holds the scan head while POSITION still scrubs it, and SCAN SYNC crosses the sample in an
+  LFO division at the host tempo; each sequencer step has a chance to play (Alt + drag); and LFO FEEDBACK breathes the feedback routes.
 - **Playing**: HOLD keeps your keys sounding (and latches the key in Transpose mode), GLIDE slides each voice
   to its next note in every source, and LEGATO joins overlapping keys in mono without a new attack.
 - **16-step sequencer**: sample-accurate, synced to the DAW or its own tempo, with swing, gate and three
