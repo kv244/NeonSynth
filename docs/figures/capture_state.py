@@ -35,12 +35,16 @@ def juce_base64_encode(data):
 
 
 def parse_value(parameter, value):
-    """Text to the parameter's own type: choice labels stay text, even numeric ones (CHORD 7)."""
+    """Switches take true/false or on/off; everything else goes to pedalboard as text, which
+    strips a unit (-6dB), checks the range, and keeps choice labels such as CHORD 7 as labels."""
     if parameter.type is bool:
-        return value == "true"
-    if parameter.type is str:
-        return value
-    return float(value)
+        switch = value.strip().lower()
+        if switch in ("true", "on"):
+            return True
+        if switch in ("false", "off"):
+            return False
+        raise ValueError(f"{parameter.python_name}: expected true/false or on/off, got {value!r}")
+    return value
 
 
 def main():
