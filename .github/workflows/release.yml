@@ -115,11 +115,11 @@ jobs:
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830        # v4.3.0
         with:
           path: C:\JUCE
-          key: juce-windows-9.0.0
+          key: juce-windows-9.0.7
 
       - name: Clone JUCE
         if: steps.cache-juce.outputs.cache-hit != 'true'
-        run: git clone --depth=1 --branch 9.0.0 https://github.com/juce-framework/JUCE.git C:\JUCE
+        run: git clone --depth=1 --branch 9.0.7 https://github.com/juce-framework/JUCE.git C:\JUCE
 
       - name: Configure
         run: cmake -S . -B build -DJUCE_DIR="C:/JUCE" -DNEONSYNTH_BUILD_TESTS=ON

@@ -407,7 +407,7 @@ void PresetBar::saveAs (const juce::String& name, const juce::String& category)
                                       .withIconType (juce::MessageBoxIconType::QuestionIcon)
                                       .withTitle ("Replace preset?")
                                       .withMessage ("\"" + file.getFileNameWithoutExtension() + "\" already exists. Replace it?")
-                                      .withButton ("REPLACE").withButton ("CANCEL")
+                                      .withButton ("REPLACE", 1).withButton ("CANCEL", 0)
                                       .withAssociatedComponent (this),
                                   [save] (int result) { if (result == 1) save(); });
 }
@@ -418,7 +418,7 @@ void PresetBar::showProblem (const juce::String& error)
                                       .withIconType (juce::MessageBoxIconType::WarningIcon)
                                       .withTitle ("Preset")
                                       .withMessage (error)
-                                      .withButton ("OK")
+                                      .withButton ("OK", 0)
                                       .withAssociatedComponent (this),
                                   nullptr);
 }
