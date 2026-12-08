@@ -632,6 +632,7 @@ int main()
     testPrograms();
     testScaleKept (dir);
     testPresetBar (dir);
+    testPresetBarFavourites (dir);
     testPresetBarWindows (dir);
 
     dir.deleteRecursively();

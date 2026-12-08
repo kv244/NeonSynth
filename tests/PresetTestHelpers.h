@@ -102,5 +102,6 @@ namespace presettest
 
     // In PresetBarTests.cpp: the preset bar, its menu and its windows (an X display on Linux).
     void testPresetBar (const juce::File& dir);
+    void testPresetBarFavourites (const juce::File& dir);   // v1.17.2
     void testPresetBarWindows (const juce::File& dir);
 }
