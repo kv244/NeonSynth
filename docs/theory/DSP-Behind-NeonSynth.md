@@ -630,14 +630,14 @@ $$ (eq:newton)
 |z|^2 = 1 + e \;\Longrightarrow\; |\lambda z| = \sqrt{1+e}\,\bigl(1 - \tfrac{e}{2}\bigr) = 1 - \tfrac38 e^2 + O(e^3),
 $$
 
-so an error of order $e$ becomes one of order $e^2$. When $\theta$ changes by $d$ with $|d| < 0.01$ the rotation is itself rotated by $\cos d \approx 1 - \tfrac{d^2}{2} + \tfrac{d^4}{24}$ and $\sin d \approx d - \tfrac{d^3}{6} + \tfrac{d^5}{120}$, an error below $d^6/720 < 2\times10^{-15}$; a larger change recomputes $\cos\theta$, $\sin\theta$. Measured over a minute: $\bigl||z| - 1\bigr| \le 2.1\times10^{-14}$ (steady), $2.5\times10^{-12}$ (vibrato).
+so an error of order $e$ becomes one of order $e^2$; between corrections a block adds a few hundred roundings of about $10^{-16}$ each. When $\theta$ changes by $d$ with $|d| < 0.01$ the rotation is itself rotated by $\cos d \approx 1 - \tfrac{d^2}{2} + \tfrac{d^4}{24}$ and $\sin d \approx d - \tfrac{d^3}{6} + \tfrac{d^5}{120}$, an error below $d^6/720 < 2\times10^{-15}$; a larger change recomputes $\cos\theta$, $\sin\theta$. Measured over a minute: $\bigl||z| - 1\bigr| \le 2.1\times10^{-14}$ (steady), $2.5\times10^{-12}$ (vibrato); with vibrato the carrier stays within $6\times10^{-8}$ of the exact sine over its first second (`RingFmTests`).
 
 ### M6.2 Ring modulation: product to sum
 
-With MIX $M \in [0,1]$ the voice's signal becomes
+With MIX $M_r \in [0,1]$ the voice's signal becomes
 
 $$ (eq:ring)
-y[n] = (1-M)\,x[n] + M\,x[n]\,c[n] = x[n]\bigl(1 + M\,(c[n] - 1)\bigr),
+y[n] = (1-M_r)\,x[n] + M_r\,x[n]\,c[n] = x[n]\bigl(1 + M_r\,(c[n] - 1)\bigr),
 $$
 
 the second form being the one computed. For a partial $a\sin\alpha$ and $c = \sin\beta$,
@@ -646,7 +646,7 @@ $$ (eq:p2s)
 a\sin\alpha\,\sin\beta = \frac{a}{2}\cos(\alpha - \beta) - \frac{a}{2}\cos(\alpha + \beta),
 $$
 
-so a harmonic $k f_0$ is replaced by $k f_0 + f_{\mathrm{car}}$ and $\lvert k f_0 - f_{\mathrm{car}}\rvert$, each at amplitude $a/2$ ($-6.02$ dB), plus $(1-M)a$ at $k f_0$. Compared with amplitude modulation, $(1 + m\sin\beta)\,a\sin\alpha$, the term $a\sin\alpha$ is missing: ring modulation is AM with the carrier suppressed. With $f_{\mathrm{car}} = R f_0$ the products are $(k \pm R) f_0$: harmonics of $f_0$ if and only if $R \in \mathbb{Z}$. A product of 0 Hz is a DC term ($R = 1$: $\sin^2\alpha = \tfrac12 - \tfrac12\cos 2\alpha$). The ring follows the band-limited oscillator, so with harmonics up to $F_s/2$ and $f_{\mathrm{car}} \le 0.49F_s$ an upper product can reach $0.99F_s$; any with $k f_0 + f_{\mathrm{car}} > F_s/2$ folds to $\lvert k f_0 + f_{\mathrm{car}} - mF_s\rvert$ (eq. \eqref{eq:fold}). Measured: RATIO 2, $M = 1$, a sine: $f_0$ and $3f_0$ at $-6.021$ dB, everything else at or below $-149.8$ dB.
+so a harmonic $k f_0$ is replaced by $k f_0 + f_{\mathrm{car}}$ and $\lvert k f_0 - f_{\mathrm{car}}\rvert$, each at amplitude $a/2$ ($-6.02$ dB), plus $(1-M_r)a$ at $k f_0$. Compared with amplitude modulation, $(1 + m\sin\beta)\,a\sin\alpha = a\sin\alpha + \tfrac{ma}{2}\cos(\alpha - \beta) - \tfrac{ma}{2}\cos(\alpha + \beta)$, which keeps the carrier term $a\sin\alpha$ and adds two sidebands at $m/2$ of its amplitude, that term is missing: ring modulation is AM with the carrier suppressed (double-sideband suppressed-carrier modulation, in radio). With $f_{\mathrm{car}} = R f_0$ the products are $(k \pm R) f_0$: harmonics of $f_0$ if and only if $R \in \mathbb{Z}$. For $R = 1.41$ the products fall at $0.41$, $0.59$, $2.41$, $3.41, \dots$ times $f_0$; for A3 (220 Hz) with its carrier at 310.2 Hz the lower sidebands are 90, 130, 350, 570 … Hz and the upper ones 530, 750, 970 … Hz: two interleaved series, neither on a multiple of 220. With MIX $M_r < 1$ the original partials remain, at $1 - M_r$ of their level, beside sidebands at $M_r/2$. A product of 0 Hz is a DC term ($R = 1$: $\sin^2\alpha = \tfrac12 - \tfrac12\cos 2\alpha$). The ring follows the band-limited oscillator, so with harmonics up to $F_s/2$ and $f_{\mathrm{car}} \le 0.49F_s$ an upper product can reach $0.99F_s$; any with $k f_0 + f_{\mathrm{car}} > F_s/2$ folds to $\lvert k f_0 + f_{\mathrm{car}} - mF_s\rvert$ (eq. \eqref{eq:fold}). Measured: RATIO 2, $M_r = 1$, a sine: $f_0$ and $3f_0$ at $-6.021$ dB, everything else at or below $-149.8$ dB.
 
 ### M6.3 Phase modulation and the Jacobi–Anger expansion
 
@@ -664,7 +664,13 @@ $$ (eq:pmread)
 t_{\mathrm{read}}[n] = \operatorname{frac}\!\left(t[n] + \frac{I\,c[n]}{2\pi}\right),
 $$
 
-while $t$ itself advances by the note's step $\Delta t$ (eq. \eqref{eq:oscstep}). Harmonic $k$, $\sin 2\pi k t_{\mathrm{read}}$, is then phase-modulated with index $kI$. Measured sidebands agree with $\lvert J_n(I)\rvert$ to 0.000 dB at $I = 1$, $2.4$ and $5$ (sine, and CUSTOM with one harmonic).
+while $t$ itself advances by the note's step $\Delta t$ (eq. \eqref{eq:oscstep}). Harmonic $k$, $\sin 2\pi k t_{\mathrm{read}}$, is then phase-modulated with index $kI$. Measured sidebands agree with $\lvert J_n(I)\rvert$ to 0.000 dB at $I = 1$, $2.4$ and $5$ (sine, and CUSTOM with one harmonic). Some values help the ear. At $I = 1$, $J_0 = 0.77$, $J_1 = 0.44$ and $J_2 = 0.11$: a little brightness. At $I = 2.4$, close to the first zero of $J_0$ ($2.405$), the component at $f_0$ almost vanishes ($J_0(2.4) = 0.0025$, $-52$ dB) while $J_1 = 0.52$ and $J_2 = 0.43$ dominate. At $I = 5$ the energy spreads to about $I + 1 = 6$ sidebands each side, as Carson's rule predicts: the bandwidth that holds about 98% of the power of a signal of modulation index $\beta$ and modulating frequency $f_m$ is
+
+$$ (eq:carson)
+\mathrm{BW} \approx 2\,(\Delta f + f_m) = 2\,(\beta + 1) f_m, \qquad \beta = \frac{\Delta f}{f_m}.
+$$
+
+At a whole-number RATIO the lower sidebands $f_0 - n f_{\mathrm{car}}$ reflect through 0 Hz onto harmonics of $f_0$, where they add to or cancel what is there; that is why whole-number ratios sound harmonic and the others metallic. Frequency and phase modulation differ only when the modulator changes: in FM proper a fixed frequency deviation gives an index that falls as the modulator's frequency rises, whereas in phase modulation the index is the depth itself, whatever the modulator's frequency, so a patch keeps its brightness across the keyboard when the modulator tracks the note. Yamaha's FM synthesizers compute phase modulation for that reason, and so does NeonSynth.
 
 **Band-limiting.** The residuals of eq. \eqref{eq:residuals}, CHOP's edges and Random's steps are given the read point's own step, and CUSTOM's table is chosen for the read point's fastest possible speed. Since $\bigl|\tfrac{d}{dn}\tfrac{I\sin\varphi}{2\pi}\bigr| \le I\,\theta/2\pi = I\,\mathrm{step}_{\mathrm{car}}$:
 
@@ -673,29 +679,35 @@ $$ (eq:pmstep)
 n_{\mathrm{play}} = \min\!\left(H,\ \left\lceil \frac{1}{2(\Delta t + I\,\mathrm{step}_{\mathrm{car}})} \right\rceil - 1\right)
 $$
 
-(cf. eq. \eqref{eq:nplay}): every played harmonic $k \le n_{\mathrm{play}}$ has instantaneous frequency $k(\Delta t + \dot\delta) < \tfrac12$ cycles per sample.
+(cf. eq. \eqref{eq:nplay}): every played harmonic $k \le n_{\mathrm{play}}$ has instantaneous frequency $k(\Delta t + \dot\delta) < \tfrac12$ cycles per sample. The cost is a darker wave at high INDEX and high carrier frequencies, since fewer harmonics fit; the sidebands beyond the instantaneous-frequency range are the Bessel tails, which fall away quickly, but not fast enough at the top of the keyboard, and those above $F_s/2$ fold back (eq. \eqref{eq:fold}). Measured on a sine at 48 kHz with the filter off (the energy outside the frequencies $f_0 + n f_{\mathrm{car}}$), the folded part stays 71 dB or more below the tone up to C6 at RATIO 1 and any INDEX; at C7 it is $-72$, $-54$ and $-17$ dB at INDEX 3, 6 and 10 at RATIO 1, and $-65$, $-24$ and $-4$ dB at RATIO 1.41.
 
 ### M6.4 CHOP's drawn depths
 
 CHOP multiplies the wave by a mask that repeats $16C$ times per cycle (Comb $C$). With Overtone $o \in [0,2]$ and step depths $d_k \in \{0,\dots,15\}$ (four bits each in one 64-bit word), the mask on segment $s = \lfloor 16 C\,t\rfloor$ is
 
 $$ (eq:chopdepth)
-g_s = 1 - \phi_L\, o\,\frac{d_{s \bmod 16}}{15}, \qquad \phi_L = \operatorname{clamp}\!\left(\frac{L-2}{2},\,0,\,1\right),\quad L = \frac{1}{16\,C\,\Delta t}
+g_s = 1 - \phi_{\mathrm{seg}}\, o\,\frac{d_{s \bmod 16}}{15}, \qquad \phi_{\mathrm{seg}} = \operatorname{clamp}\!\left(\frac{N_{\mathrm{seg}}-2}{2},\,0,\,1\right),\quad N_{\mathrm{seg}} = \frac{1}{16\,C\,\Delta t}
 $$
 
-($\phi_L = 1$ with NAIVE). Up to v1.12.0 the steps were binary, $d_k = 15\,p_k$, and $g = 1 - \phi_L\, o\, p_k$: depths 0 and 15 are computed exactly as before. The mask is periodic in $t$ with period $1/C$, so its Fourier series contains only multiples of $C f_0$, and by eq. \eqref{eq:p2s} each harmonic $k f_0$ gains components at $(k \pm mC) f_0$: CHOP redistributes energy among harmonics at any depths and never adds an inharmonic one.
+($N_{\mathrm{seg}}$ is the segment's length in samples; $\phi_{\mathrm{seg}} = 1$ with NAIVE, where there is no fade). The cut is at full depth for $N_{\mathrm{seg}} \ge 4$ samples, fades linearly between 4 and 2, and is zero for $N_{\mathrm{seg}} \le 2$, so that segments narrower than the 4-point correction kernel cannot alias; the fade scales every step's cut alike, drawn depths included. Up to v1.12.0 the steps were binary, $d_k = 15\,p_k$, and $g = 1 - \phi_{\mathrm{seg}}\, o\, p_k$: depths 0 and 15 are computed exactly as before. At a boundary between segments the output jumps by the waveform's value at the edge times the mask's change of gain, which is the jump height $J$ of eq. \eqref{eq:residuals}; the BLEP correction is scaled accordingly. The mask is periodic in $t$ with period $1/C$, so its Fourier series contains only multiples of $C f_0$, and by eq. \eqref{eq:p2s} each harmonic $k f_0$ gains components at $(k \pm mC) f_0$: CHOP redistributes energy among harmonics at any depths and never adds an inharmonic one.
 
 ### M6.5 The pruned Volterra series
 
-A Volterra series of memory $N$ generalises convolution to products of past inputs; its diagonal (pruned) form keeps one index per order. CHARACTER uses, with $N = 64$ taps at the 3$\times$ rate,
+A Volterra series of memory $N$ generalises convolution to products of past inputs: a linear filter, plus filters acting on products of two, three or more past input samples,
+
+$$ (eq:volterrafull)
+y[n] = \sum_i h_1[i]\, x[n - i] + \sum_i \sum_j h_2[i, j]\, x[n - i]\, x[n - j] + \sum_i \sum_j \sum_k h_3[i, j, k]\, x[n - i]\, x[n - j]\, x[n - k] + \ldots
+$$
+
+Its diagonal (pruned) form keeps only the terms with one index per order, $i = j = k$, 64 coefficients per order. CHARACTER uses that form, with $x\lvert x\rvert$ in place of $x^2$ in the second term and $N = 64$ taps at the 3$\times$ rate,
 
 $$ (eq:volterra)
 y[n] = \sum_{i=0}^{N-1} h_1[i]\,x[n-i] + \sum_{i=0}^{N-1} h_2[i]\,x[n-i]\,\lvert x[n-i]\rvert + \sum_{i=0}^{N-1} h_3[i]\,x[n-i]^3,
 $$
 
-three memoryless maps each followed by an FIR filter. The full kernels would need $N^2 = 4096$ and $N^3 = 262\,144$ coefficients.
+three memoryless maps (the identity, $x\lvert x\rvert$ and $x^3$) each followed by an FIR filter: three parallel branches whose outputs are added, so the harmonics that $x\lvert x\rvert$ creates are coloured by $h_2$, those of $x^3$ by $h_3$, while $h_1$ alone is a linear filter on the signal itself. The full kernels would need $N^2 = 4096$ and $N^3 = 262\,144$ coefficients. At the 3$\times$ rate 64 taps are 0.44 ms of memory at 48 kHz, so a set's frequency features move with the sample rate: Glass Harmonic's $h_1$ has a tap every eighth sample, a comb whose teeth are $3F_s/8$ apart, 18 kHz at 48 kHz (its first dip is near 9 kHz) and 36 kHz at 96 kHz.
 
-**Odd symmetry.** Both $q(x) = x\lvert x\rvert$ and $x^3$ satisfy $f(-x) = -f(x)$. If $x$ has half-wave symmetry, $x(t + \tfrac{T}{2}) = -x(t)$ (a sine does), then so does $f(x)$, and so does any LTI filtering of it; and a $T$-periodic signal with half-wave symmetry has $\int_0^T y(t)e^{-j2\pi kt/T}dt = (1 + (-1)^{k+1})\int_0^{T/2}\cdots = 0$ for even $k$. Hence a sine yields odd harmonics only, whatever $h_1, h_2, h_3$ (measured even harmonics: $-143$ to $-153$ dB); in particular no sub-octave.
+**Odd symmetry.** Both $q(x) = x\lvert x\rvert$ and $x^3$ satisfy $f(-x) = -f(x)$. If $x$ has half-wave symmetry, $x(t + \tfrac{T}{2}) = -x(t)$ (a sine does), then so does $f(x)$, and so does any LTI filtering of it; and a $T$-periodic signal with half-wave symmetry has $\int_0^T y(t)e^{-j2\pi kt/T}dt = (1 + (-1)^{k+1})\int_0^{T/2}\cdots = 0$ for even $k$. Hence a sine yields odd harmonics only, whatever $h_1, h_2, h_3$ (measured even harmonics: $-143$ to $-153$ dB, the floor of single-precision arithmetic); in particular no sub-octave, since a frequency below the input's needs a divider, a state that flips every cycle, and no polynomial of present and past samples has one.
 
 **Harmonic expansions.** For $x = A\sin\alpha$,
 
@@ -709,25 +721,25 @@ $$ (eq:xabsx)
 x\lvert x\rvert = A^2\sum_{n\ \mathrm{odd}} b_n\sin n\alpha, \qquad b_n = \frac{2}{\pi}\left(\frac1n - \frac{n}{n^2-4}\right) = -\frac{8}{\pi\,n\,(n^2-4)},
 $$
 
-so $b_1 = \tfrac{8}{3\pi}$, $b_3 = -\tfrac{8}{15\pi}$, $b_5 = -\tfrac{8}{105\pi}$, $b_7 = -\tfrac{8}{315\pi}$: $\lvert b_n/b_1\rvert = 3/(n(n^2-4))$ falls as $n^{-3}$. Each harmonic of the $h_2$ branch scales as $A^2$ ($+12.04$ dB per $+6.02$ dB of input) and the $h_3$ branch's 3rd as $A^3$ ($+18.06$ dB); measured exactly so. Through the filters the harmonic $n\omega$ of each branch is weighted by that branch's response, $H_2(n\omega)$ or $H_3(n\omega)$, and the fundamental gains $b_1 A^2 H_2(\omega) + \tfrac34 A^3 H_3(\omega)$ on top of $A H_1(\omega)$, a level-dependent gain.
+so $b_1 = \tfrac{8}{3\pi}$, $b_3 = -\tfrac{8}{15\pi}$, $b_5 = -\tfrac{8}{105\pi}$, $b_7 = -\tfrac{8}{315\pi}$: $\lvert b_n/b_1\rvert = 3/(n(n^2-4))$ falls as $n^{-3}$ ($b_3/b_1 = 1/5$, $-14$ dB; $b_5/b_1 = 1/35$, $-31$ dB; $b_7/b_1 = 1/105$, $-40$ dB), because $x\lvert x\rvert$ has a continuous slope but a jump in its curvature at every zero crossing. Each harmonic of the $h_2$ branch scales as $A^2$ ($+12.04$ dB per $+6.02$ dB of input) and the $h_3$ branch's 3rd as $A^3$ ($+18.06$ dB); measured exactly so. Through the filters the harmonic $n\omega$ of each branch is weighted by that branch's response, $H_2(n\omega)$ or $H_3(n\omega)$, and the fundamental gains $b_1 A^2 H_2(\omega) + \tfrac34 A^3 H_3(\omega)$ on top of $A H_1(\omega)$, a level-dependent gain: with positive kernels a set expands (Metallic Klang is 1.5 dB above unity at $-6$ dBFS and 0.3 dB at $-18$), with a negative cubic kernel it compresses. Against the fundamental, which grows as $A$, the harmonics of the $h_2$ branch grow 6 dB and the cube's 3rd 12 dB per 6 dB of input.
 
-**Level matching.** Every set's three kernels are multiplied by $s = 1/\sum_i h_1[i]$ (VolterraFilter's values $\sum h_1$: 8.3, 24, 3.1, 0.39, 2.4, 2.5). Then $H_1(0) = 1$, and since $y$ is linear in the kernels the whole output scales by $s$: harmonic levels relative to the fundamental are unchanged for any input.
+**Level matching.** Every set's three kernels are multiplied by $s = 1/\sum_i h_1[i]$ (VolterraFilter's values $\sum h_1$: 8.3 for Analog Warmth, 24 for Tape Slap, 3.1 for Glass Harmonic, 0.39 for Metallic Klang, 2.4 for Sub Octave and 2.5 for Bitecrusher; unmatched, MIX would act mostly as a volume control, up to $+27.6$ dB). Then $H_1(0) = 1$, and since $y$ is linear in the kernels the whole output scales by $s$: harmonic levels relative to the fundamental are unchanged for any input.
 
 ### M6.6 Oversampling a cubic, and the latency
 
-If $x$ is band-limited to $B$, then $x^3$, whose spectrum is $X * X * X$, is band-limited to $3B$. At rate $PF_s$ nothing folds when
+If $x$ is band-limited to $B$, then $x^3$, whose spectrum is $X * X * X$ (the product of three components at $f_1, f_2, f_3$ lies at $f_1 \pm f_2 \pm f_3$), is band-limited to $3B$. At rate $PF_s$ nothing folds when
 
 $$ (eq:os)
 3B \le \frac{PF_s}{2}; \qquad B = 0.45\,F_s,\ P = 3:\quad 1.35\,F_s < 1.5\,F_s,
 $$
 
-whereas $P = 2$ satisfies only the weaker condition that folded components land above $F_s/2$ ($2F_s - 1.35F_s = 0.65F_s$), where the decimator removes them. $q(x)$ is not a polynomial and is not band-limited, but its harmonics fall as $n^{-3}$ (eq. \eqref{eq:xabsx}), so only high, weak ones fold into the audio band (worst alias of any set for a full-scale 5 kHz sine: $-88.3$ dB). Both resampling filters are one linear-phase Kaiser-windowed sinc of $K = 181$ taps (cutoff $0.15$ of the 3$\times$ rate, $\beta_{\mathrm{K}} = 9.5$; $-89$ dB from $F_s/2$ up), applied polyphase. Each delays by $(K-1)/2$ high-rate samples, so the stage's latency is
+whereas $P = 2$ satisfies only the weaker condition that folded components land above $F_s/2$ ($2F_s - 1.35F_s = 0.65F_s$), where the decimator removes them; the strict condition costs half as much again and leaves nothing to chance in the filter's transition band. $q(x)$ is not a polynomial and is not band-limited, but its harmonics fall as $n^{-3}$ (eq. \eqref{eq:xabsx}), so only high, weak ones fold into the audio band (worst alias of any set for a full-scale 5 kHz sine: $-88.3$ dB for Sub Octave, the strongest $x\lvert x\rvert$, and $-90.5$ to $-121.5$ dB for the others). Both resampling filters are one linear-phase Kaiser-windowed sinc of $K = 181$ taps (cutoff $0.15$ of the 3$\times$ rate, $\beta_{\mathrm{K}} = 9.5$; $-89$ dB from $F_s/2$ up; flat to 19.2 kHz at 48 kHz within 0.001 dB, $-0.14$ dB at 20 kHz), applied polyphase. Each delays by $(K-1)/2$ high-rate samples, so the stage's latency is
 
 $$ (eq:latency)
-D = \frac{2 \cdot \frac{K-1}{2}}{P} = \frac{180}{3} = 60 \text{ samples at the base rate, at any } F_s,
+N_{\mathrm{lat}} = \frac{2 \cdot \frac{K-1}{2}}{P} = \frac{180}{3} = 60 \text{ samples at the base rate, at any } F_s,
 $$
 
-and the dry path is delayed by $D$ so that $y = x[n-D] + \mathrm{MIX}\,(w[n] - x[n-D])$ does not comb-filter. The work per output sample and channel is $3 \cdot 3 \cdot 64 = 576$ multiply-adds for eq. \eqref{eq:volterra} plus $3 \cdot 64 + 192 = 384$ for the padded filter phases, about 960.
+and the dry path is delayed by $N_{\mathrm{lat}}$ so that $y = x[n-N_{\mathrm{lat}}] + \mathrm{MIX}\,(w[n] - x[n-N_{\mathrm{lat}}])$ does not comb-filter. The work per output sample and channel is $3 \cdot 3 \cdot 64 = 576$ multiply-adds for eq. \eqref{eq:volterra} plus $3 \cdot 64 + 192 = 384$ for the padded filter phases, about 960.
 
 > **Defaults Leave the Arithmetic Untouched.** With MIX and INDEX at 0 (not gliding) the carrier is not run and every voice takes its v1.12 code path; with CHARACTER's MIX at 0 the stage is not called and no latency is reported; depths 0 and 15 are the old CHOP steps. Sessions from earlier versions render exactly as before.
 
@@ -1444,25 +1456,13 @@ mask = 1 − o d[k] / 15
 output = input × mask
 ```
 
-A step at depth 15 is unchanged at 0%, muted at 100%, and inverted at 200%; a step at depth 0 is left alone; between them a step is cut by its share d<sub>k</sub>/15 of Overtone, so at Overtone 100% a step at depth 5 plays at two thirds of its level. Up to v1.12.0 a step was either on or off, a binary pattern p<sub>k</sub> with mask = 1 − o p<sub>k</sub>; that is the special case d<sub>k</sub> = 15 p<sub>k</sub>, and depths 0 and 15 are computed exactly as the old off and on steps were, bit for bit. Comb repeats the pattern; it is not a delay-line comb filter.
+A step at depth 15 is unchanged at 0%, muted at 100%, and inverted at 200%; a step at depth 0 is left alone; between them a step is cut by its share d<sub>k</sub>/15 of Overtone, so at Overtone 100% a step at depth 5 plays at two thirds of its level (the mask is eq. \eqref{eq:chopdepth}). Up to v1.12.0 a step was either on or off; depths 0 and 15 are computed exactly as the old off and on steps were, bit for bit. Comb repeats the pattern; it is not a delay-line comb filter.
 
 The 16 depths are four bits each, so the whole pattern fits one 64-bit word, which the editor writes and the audio thread reads as a single lock-free atomic (`ChopSettings::depthOf`, `ChopSettings::withDepth`); a voice takes the new word at its next cycle boundary, like Comb. A session stores the depths as a `depths` attribute of `<Chop>` only when some step is neither 0 nor 15; the `pattern` attribute is always written as well, with each step on at depth 8 or more (`ChopSettings::toPattern`), which is what an older version plays. In the SHAPE strip a click still turns a step on or off, and a drag draws the depths, shading each step up to its depth. `tests/ChopTests.cpp` checks that a ramp of depths 0 to 15 at Overtone 100% gives step levels 1 − k/15 (within 3% band-limited, exactly with NAIVE) and that depths 0 and 15 render bit for bit as the on/off pattern they stand for; `tests/SessionStateTests.cpp` that an on/off pattern is saved without `depths`, a ramp with them, that both load back exactly, and that a damaged depths list falls back to the on/off pattern.
 
-Convolution adds shifted and scaled copies of another sequence. Multiplication in time corresponds to convolution in frequency, explaining why a repeating mask redistributes harmonics instead of only lowering level.
+Convolution adds shifted and scaled copies of another sequence. Multiplication in time corresponds to convolution in frequency, explaining why a repeating mask redistributes harmonics instead of only lowering level: it adds sidebands at multiples of the mask's repeat rate and never an inharmonic one (§M6.4).
 
-At a boundary:
-
-$$
-\mathrm{outputJump} \approx \mathrm{waveformValueAtEdge} \times \mathrm{maskGainChange}
-$$
-
-NeonSynth scales its BLEP correction accordingly. Let L = 1 / (Δt · 16 · C) be the segment length in samples (where Δt = f / F<sub>s</sub> is the phase increment per sample). To prevent ultrasonic aliasing when segments become narrower than the 4-point correction kernel, CHOP scales its effective modulation depth by:
-
-$$
-\mathrm{fade} = \operatorname{clamp}\!\left(\frac{L - 2}{2},\, 0,\, 1\right),\quad \mathrm{mask} = 1 - \mathrm{fade} \times o \times \frac{d[k]}{15}
-$$
-
-The effect is at full depth for L ≥ 4 samples, fades linearly between L = 4 and L = 2, and reaches zero for L ≤ 2 samples. The fade scales every step's cut alike, drawn depths included. With NAIVE (§2.6) there is no fade and no residual: mask = 1 − o d[k]/15 from one sample to the next. The depths, the pattern and Comb wait for a cycle boundary; Overtone glides over 10 ms. Under FM (Chapter 9) the steps are counted on the phase the wave is read at, and the residuals see that read point's speed, so the cuts move with the modulated wave.
+Each edge of the mask makes a jump in the output, and NeonSynth corrects it with the same BLEP residual as an oscillator edge (§2.4). To prevent ultrasonic aliasing when segments become narrower than the 4-point correction kernel, CHOP fades its effective modulation depth out as the segments shorten: full depth down to a segment of 4 samples, none at 2 (the fade of eq. \eqref{eq:chopdepth}). With NAIVE (§2.6) there is no fade and no residual: the mask changes from one sample to the next. The depths, the pattern and Comb wait for a cycle boundary; Overtone glides over 10 ms. Under FM (Chapter 9) the steps are counted on the phase the wave is read at, and the residuals see that read point's speed, so the cuts move with the modulated wave.
 
 [Roland S-1 OSC CHOP](https://static.roland.com/manuals/s-1_manual_v102/eng/87294783.html) is the direct hardware inspiration, although its high-frequency policy differs. NeonSynth itself is the software implementation established here; no second exact counterpart is asserted. Timed amplitude/polarity modulation has communications relatives, but those do not implement the musical control scheme merely because the algebra resembles it.
 
@@ -1633,85 +1633,33 @@ Version 1.13.0 gives every voice a second oscillator that is never heard on its 
 
 ### 9.1 The carrier: a rotating phasor
 
-With TRACK on (the default) the carrier follows the note: its frequency is RATIO times the note's pitch, and since that pitch includes the shared ratio of Chapter 11, the carrier glides, bends and vibrates with the note. With TRACK off it runs at a fixed HZ, the same for every note:
-
-$$
-\begin{gathered}
-f_{\mathrm{car}}[n] = \mathrm{RATIO} \times f_{\mathrm{note}} \times r[n] \times 2^{o[n]} \quad \text{(TRACK on)},\qquad f_{\mathrm{car}} = \mathrm{HZ} \quad \text{(TRACK off)} \\
-\mathrm{step} = \min\!\left(\frac{f_{\mathrm{car}}}{F_s},\, 0.49\right)
-\end{gathered}
-$$
+With TRACK on (the default) the carrier follows the note: its frequency is RATIO times the note's pitch, and since that pitch includes the shared ratio of Chapter 11, the carrier glides, bends and vibrates with the note. With TRACK off it runs at a fixed HZ, the same for every note (§M6.1).
 
 RATIO runs from 0.5 to 8, with 2 at the knob's centre (sub-octave to an octave up on the first half, where the bell and classic FM ratios are); HZ runs from 1 Hz to 5 kHz on a logarithmic knob. The step is capped at 0.49 cycles per sample, as the oscillators' is (§2.1).
 
-The carrier is generated as a unit vector (cos φ, sin φ) that is rotated by the step angle θ = 2π · step each sample, and its sine part is the output:
+The carrier is generated as a unit vector that is rotated by the step angle each sample, and its sine part is the output (eq. \eqref{eq:phasor}). That is four multiplications and two additions in double precision per sample, against one `sin` call; the price is that rounding slowly changes the vector's length, the carrier's level. Once per block the length is pulled back towards 1 by one Newton step (eq. \eqref{eq:newton}), which turns an error of order e into one of order e². The level stays within the bounds of §M6.1 (`tests/RingFmTests.cpp`).
 
-$$
-\mathrm{re}' = \mathrm{re}\cos\theta - \mathrm{im}\sin\theta,\quad \mathrm{im}' = \mathrm{re}\sin\theta + \mathrm{im}\cos\theta,\quad c[n] = \mathrm{im}
-$$
-
-That is four multiplications and two additions in double precision per sample, against one `sin` call; the price is that rounding slowly changes the vector's length, the carrier's level. Once per block the length is pulled back towards 1 by one Newton step for 1/√(re² + im²):
-
-$$
-\lambda = 1.5 - 0.5\left(\mathrm{re}^2 + \mathrm{im}^2\right),\quad \mathrm{re} \leftarrow \lambda\,\mathrm{re},\quad \mathrm{im} \leftarrow \lambda\,\mathrm{im}
-$$
-
-If the squared length is 1 + e, the corrected length is √(1 + e)(1 − e/2) = 1 − (3/8) e² + …, so an error of e becomes one of order e²; between corrections a block adds a few hundred roundings of about 10<sup>−16</sup> each. Over a minute the level stays within 2.1 × 10<sup>−14</sup> of 1 on a steady note, and within 2.5 × 10<sup>−12</sup> with vibrato (`tests/RingFmTests.cpp`).
-
-When the pitch moves, θ changes every sample. A change of less than 0.01 radians turns the rotation itself by a short Taylor series (cos d and sin d to d<sup>4</sup> and d<sup>5</sup>, an error under 2 × 10<sup>−15</sup>); a larger change, such as a new block or a bend arriving, sets cos θ and sin θ afresh. With vibrato the carrier stays within 6 × 10<sup>−8</sup> of the exact sine over its first second. Its phase runs on from note to note (the carrier is not restarted by a note-on); `prepare` and the host's reset put it back to phase 0 so that an offline render repeats exactly.
+When the pitch moves, the step angle changes every sample, and a small change turns the rotation itself by a short Taylor series while a larger one, such as a new block or a bend arriving, sets the cosine and sine afresh (§M6.1). The carrier's phase runs on from note to note (the carrier is not restarted by a note-on); `prepare` and the host's reset put it back to phase 0 so that an offline render repeats exactly.
 
 ### 9.2 Ring modulation
 
-**Model.** Ring modulation multiplies the signal by the carrier. MIX (M, 0 to 100%) blends the product with the dry signal:
+**Model.** Ring modulation multiplies the signal by the carrier. MIX blends the product with the dry signal (eq. \eqref{eq:ring}, with the ring's MIX written M<sub>r</sub>), and the product-to-sum identity of eq. \eqref{eq:p2s} turns the product into sidebands: each partial is replaced by two, at f + f<sub>car</sub> and |f − f<sub>car</sub>|, each with half its amplitude; at MIX 100% the original partial is gone. This is amplitude modulation without the carrier term: an AM modulator keeps the partial and adds the sidebands, a ring modulator keeps only the sidebands (§M6.2). A product at exactly 0 Hz is a DC offset, and nothing after the ring removes DC except the filter in high-pass mode.
 
-$$
-y[n] = (1 - M)\,x[n] + M\,x[n]\,c[n]
-$$
+**Harmonic or not.** With a tracking carrier at R f<sub>0</sub> the products are (k ± R) f<sub>0</sub> (§M6.2). With R a whole number every product is again a harmonic of f<sub>0</sub>: the tone changes but the pitch stays. With R off a whole number the products fall between the harmonics, and the sound clangs like a bell or a struck plate. With TRACK off the carrier stays put while the notes move, so the products' spacing changes from note to note: the classic ring-modulator sound that does not follow the keyboard.
 
-For one partial of amplitude a at f, the product-to-sum identity of Appendix B gives
+**Aliasing.** The ring comes after the band-limiting of Chapter 2, so nothing removes what it creates above Nyquist: the upper products of the oscillator's top harmonics reach well beyond F<sub>s</sub>/2 and fold back (§M6.2, eq. \eqref{eq:fold}). For the Oscillator source the SPECTRUM marks these folded products in red, at the level their harmonic and MIX give them, and with the ring or FM on it draws the carrier's frequency as a dashed line (`SpectrumView::aliasMarks`, `paintCarrier`). A low RATIO, a filter after the ring, or a low note keep the folded products few.
 
-$$
-a \sin(2\pi f t) \cdot \sin(2\pi f_{\mathrm{car}} t) = \frac{a}{2}\cos\!\left(2\pi (f - f_{\mathrm{car}}) t\right) - \frac{a}{2}\cos\!\left(2\pi (f + f_{\mathrm{car}}) t\right)
-$$
-
-so each partial is replaced by two, at f + f<sub>car</sub> and |f − f<sub>car</sub>|, each with half its amplitude (−6.02 dB); at M = 100% the original partial is gone. This is amplitude modulation without the carrier term (§B.4): an AM modulator 1 + m c[n] keeps the partial and adds the sidebands, a ring modulator keeps only the sidebands. A difference that comes out negative is reflected to the positive frequency |f − f<sub>car</sub>|, and one of exactly 0 Hz is a DC offset: a sine at RATIO 1 and MIX 100% becomes sin² = (1 − cos 2θ)/2, half DC and half an octave up. Nothing after the ring removes DC except the filter in high-pass mode.
-
-**Harmonic or not.** A note with harmonics k f<sub>0</sub> and a tracking carrier at R f<sub>0</sub> gives
-
-$$
-(k + R) f_0 \quad \text{and} \quad |k - R| f_0,\quad k = 1, 2, 3, \ldots
-$$
-
-With R a whole number every product is again a harmonic of f<sub>0</sub>: the tone changes but the pitch stays (RATIO 2 on a sine gives f<sub>0</sub> and 3f<sub>0</sub>). With R off a whole number the products fall between the harmonics, and the sound clangs like a bell or a struck plate; R = 1.41 puts them at 0.41, 2.41, 0.59, 3.41, … times f<sub>0</sub>. With TRACK off the carrier stays put while the notes move, so the products' spacing changes from note to note: the classic ring-modulator sound that does not follow the keyboard.
-
-**Aliasing.** The ring comes after the band-limiting of Chapter 2, so nothing removes what it creates above Nyquist. Every harmonic the oscillator plays (up to F<sub>s</sub>/2) has an upper product k f<sub>0</sub> + f<sub>car</sub>, which can reach F<sub>s</sub>/2 + 0.49 F<sub>s</sub>, and those above F<sub>s</sub>/2 fold back by the formula of §2.6. For the Oscillator source the SPECTRUM marks these folded products in red, at the level their harmonic and MIX give them, and with the ring or FM on it draws the carrier's frequency as a dashed line (`SpectrumView::aliasMarks`, `paintCarrier`). A low RATIO, a filter after the ring, or a low note keep the folded products few.
-
-**Where it sits.** The ring follows FOLD on Oscillator and Random, and comes after the Sample and Granular sources too, so it works on all four sources; MIX glides linearly over 10 ms, so turning it never clicks. `RingFmCarrier::ring` spends one multiplication on x by computing x (1 + M (c − 1)), the same value as the formula above.
+**Where it sits.** The ring follows FOLD on Oscillator and Random, and comes after the Sample and Granular sources too, so it works on all four sources; MIX glides linearly over 10 ms, so turning it never clicks. `RingFmCarrier::ring` spends one multiplication on x by computing the second form of eq. \eqref{eq:ring}.
 
 ### 9.3 FM as phase modulation
 
-**Model.** Frequency modulation by a sine of frequency f<sub>m</sub> and phase modulation by the same sine differ only in how the depth is counted. Modulating the phase directly,
+**Model.** Frequency modulation by a sine and phase modulation by the same sine differ only in how the depth is counted. Modulating the phase directly gives sidebands at f<sub>0</sub> ± n f<sub>m</sub> with the Bessel functions J<sub>n</sub>(I) as amplitudes (the Jacobi–Anger expansion, eq. \eqref{eq:jacobi}), and the FM index β = Δf / f<sub>m</sub> of that section is I itself: for a sine modulator the two descriptions are the same sound. Phase modulation is what Yamaha's FM synthesizers implement, and its depth does not depend on the modulator's frequency.
 
-$$
-\begin{aligned}
-y(t) &= \sin(2\pi f_0 t + I \sin 2\pi f_m t) \\
-&= \sum_{n=-\infty}^{\infty} J_n(I) \sin\!\left(2\pi (f_0 + n f_m) t\right) \quad \text{(Jacobi–Anger)}
-\end{aligned}
-$$
+NeonSynth's INDEX (0 to 10) is I, the peak phase deviation in radians. The oscillator keeps its phase t advancing at the note's pitch and reads its wave at an offset (eq. \eqref{eq:pmread}). A sine read this way is the formula above with f<sub>m</sub> = f<sub>car</sub>, and a wave with harmonics is read at the same offset in cycles, so harmonic k is phase-modulated with index k I (§M6.3). FM applies to Oscillator and Random, CUSTOM included; Sample and Granular ignore INDEX (its knob dims, with a hint saying why), but the ring still applies to them.
 
-gives sidebands at f<sub>0</sub> ± n f<sub>m</sub> with amplitudes the Bessel functions J<sub>n</sub>(I), and J<sub>−n</sub> = (−1)<sup>n</sup> J<sub>n</sub>. The instantaneous frequency is f<sub>0</sub> + I f<sub>m</sub> cos 2π f<sub>m</sub> t, a peak deviation Δf = I f<sub>m</sub>, so the FM index of Appendix B, β = Δf / f<sub>m</sub>, is I itself. For a sine modulator the two descriptions are the same sound; phase modulation is what Yamaha's FM synthesizers implement, and its depth does not depend on the modulator's frequency.
+What the ear gets: at a low INDEX a little brightness; near INDEX 2.4 the component at f<sub>0</sub> almost vanishes while the first sidebands dominate; at INDEX 5 the energy spreads over about six sidebands each side (the Bessel values and Carson's rule are in §M6.3). That whole-number ratios sound harmonic and the others metallic is the reflection of the lower sidebands through 0 Hz, also in §M6.3.
 
-NeonSynth's INDEX (0 to 10) is I, the peak phase deviation in radians. The oscillator keeps its phase t advancing at the note's pitch and reads its wave at an offset, in cycles:
-
-$$
-t_{\mathrm{read}}[n] = \operatorname{frac}\!\left(t[n] + \frac{I\,c[n]}{2\pi}\right)
-$$
-
-A sine read this way is the formula above with f<sub>m</sub> = f<sub>car</sub>. A wave with harmonics k f<sub>0</sub> is read at the same offset in cycles, which is an offset of k I c[n] radians for harmonic k: each harmonic is phase-modulated with index k I, the proportional modulation of §B.3. FM applies to Oscillator and Random, CUSTOM included; Sample and Granular ignore INDEX (its knob dims, with a hint saying why), but the ring still applies to them.
-
-Some values help the ear. At I = 1, J<sub>0</sub> = 0.77, J<sub>1</sub> = 0.44 and J<sub>2</sub> = 0.11: a little brightness. At I = 2.4, close to the first zero of J<sub>0</sub> (2.405), the component at f<sub>0</sub> almost vanishes (J<sub>0</sub>(2.4) = 0.0025, −52 dB) while J<sub>1</sub> = 0.52 and J<sub>2</sub> = 0.43 dominate. At I = 5 energy spreads to about I + 1 = 6 sidebands each side, as Carson's rule predicts (§B.3). At a whole-number RATIO the lower sidebands f<sub>0</sub> − n f<sub>car</sub> reflect through 0 Hz onto harmonics of f<sub>0</sub>, where they add to or cancel what is there; that is why whole-number ratios sound harmonic and the others metallic.
-
-**Band-limiting a moving read point.** A band-limited oscillator smooths an edge according to how far the wave moves between samples (§2.4). Under FM the read point no longer moves by Δt per sample but by Δt plus the change in the offset, which can be larger, smaller or negative (the read point runs backwards whenever the offset falls faster than the phase rises). The residuals, CHOP's edges and Random's steps are therefore given the effective step
+**Band-limiting a moving read point.** A band-limited oscillator smooths an edge according to how far the wave moves between samples (§2.4). Under FM the read point no longer moves by Δt per sample but by Δt plus the change in the offset, which can be larger, smaller or negative (the read point runs backwards whenever the offset falls faster than the phase rises). The residuals, CHOP's edges and Random's steps are therefore given the effective step of eq. \eqref{eq:pmstep} (`PhaseModulation::effectiveStep`), so an edge passed quickly gets a wide correction and one passed slowly a narrow one; the floor keeps 1/Δt<sub>eff</sub> finite when the read point stands still. CUSTOM (§2.8) instead chooses its table for the fastest the read point can move (`phaseOffsetSlope`, the same equation), so the instantaneous frequency of every harmonic it plays stays below Nyquist, at any INDEX; the cost, a darker wave at high INDEX and high carrier frequencies, and the measured folding at the top of the keyboard are in §M6.3. The phase itself still advances at the note's pitch, so the cycle-boundary switches of WAVEFORM, NAIVE, CUSTOM and CHOP's pattern happen where they did.
 
 $$
 \Delta t_{\mathrm{eff}}[n] = \operatorname{clamp}\!\left(\left|\Delta t + (\mathrm{offset}[n] - \mathrm{offset}[n - 1])\right|,\, 10^{-6},\, 0.49\right)
@@ -1742,7 +1690,7 @@ then: amp envelope → drive → filter → pan, as before
 
 ### 9.4 Verified behavior
 
-- **`tests/RingFmTests.cpp`:** ring at RATIO 2 and MIX 100% on a sine gives f<sub>0</sub> and 3f<sub>0</sub> at −6.021 dB each, and every other bin at −149.8 dB or below; at MIX 50% the output is within 6 × 10<sup>−8</sup> of 0.5x + 0.5xc, with 3f<sub>0</sub> at −12.04 dB. FM sidebands match |J<sub>n</sub>(INDEX)| within 0.000 dB at INDEX 1, 2.4 and 5 (5, 8 and 15 sidebands), on the sine and on CUSTOM with one harmonic; Random and the saw at INDEX 10 stay finite and within ±2. The carrier's level stays within 2.1 × 10<sup>−14</sup> of 1 over a minute (2.5 × 10<sup>−12</sup> with vibrato); with TRACK on and RATIO 1.41 at 440 Hz it makes 37 223 cycles in a minute against 37 224 expected; with TRACK off it runs at HZ. A3 bent up an octave at RATIO 1 with TRACK on rings at 880.00 Hz, so the carrier follows the bend. Through the processor, on each of the four sources, MIX 0 and INDEX 0 with RATIO, HZ and TRACK moved render bit for bit as the defaults; turning MIX or INDEX while a note sounds makes no step larger than the steady tone's own.
+- **`tests/RingFmTests.cpp`:** ring at RATIO 2 and MIX 100% on a sine gives f<sub>0</sub> and 3f<sub>0</sub> at the levels of §M6.2; at MIX 50% the output is within 6 × 10<sup>−8</sup> of 0.5x + 0.5xc, with 3f<sub>0</sub> at −12.04 dB. FM sidebands match |J<sub>n</sub>(INDEX)| at INDEX 1, 2.4 and 5 (5, 8 and 15 sidebands; §M6.3), on the sine and on CUSTOM with one harmonic; Random and the saw at INDEX 10 stay finite and within ±2. The carrier's level stays within the bounds of §M6.1 over a minute; with TRACK on and RATIO 1.41 at 440 Hz it makes 37 223 cycles in a minute against 37 224 expected; with TRACK off it runs at HZ. A3 bent up an octave at RATIO 1 with TRACK on rings at 880.00 Hz, so the carrier follows the bend. Through the processor, on each of the four sources, MIX 0 and INDEX 0 with RATIO, HZ and TRACK moved render bit for bit as the defaults; turning MIX or INDEX while a note sounds makes no step larger than the steady tone's own.
 - **`tests/RealtimeSafetyTests.cpp`:** no allocation in `processBlock` with the ring and FM on. **`tests/compare_versions.py`:** sessions that never touch the new controls render bit for bit as in v1.12.0; since v1.13.0 it compares the factory bank as well, preset by preset.
 
 `RenderBenchmark` (48 kHz, 512-sample blocks, 16 sawtooth notes held, one run on a shared build machine, share of one core): saw 16, 1.08%; ring 16 (MIX 100%, RATIO 1.41), 1.29%; fm 16 (INDEX 3, RATIO 1), 1.48%; against sculpt 16 (CHOP, Noise and Fold on), 3.42%. The carrier costs a few tenths of a percent for 16 voices, FM a little more than the ring because the oscillator's read point and effective step are worked out every sample.
@@ -2454,48 +2402,21 @@ CHARACTER (v1.13.0) is the one nonlinear stage that acts on the whole instrument
 
 ### 14.1 Model: a pruned Volterra series
 
-A memoryless nonlinearity, such as FOLD (Chapter 6) or the soft clipper (§16.3), bends every frequency alike. A **Volterra series** adds memory: it is the polynomial counterpart of a convolution, a linear filter plus filters acting on products of two, three or more past input samples:
+A memoryless nonlinearity, such as FOLD (Chapter 6) or the soft clipper (§16.3), bends every frequency alike. A **Volterra series** adds memory: it is the polynomial counterpart of a convolution, a linear filter plus filters acting on products of two, three or more past input samples (eq. \eqref{eq:volterrafull}). The full kernels are far too many to design by hand or to run per sample, so CHARACTER uses the pruned, or diagonal, series with x|x| in place of x<sup>2</sup> in the second term (eq. \eqref{eq:volterra}): each term is a memoryless nonlinearity, the identity, x|x| or x<sup>3</sup>, followed by its own 64-tap FIR filter, three parallel branches whose outputs are added. This is what "the bending depends on frequency" means. The taps run at three times the sample rate (§14.3), so a set's frequency features move with the sample rate (§M6.5).
 
-$$
-y[n] = \sum_i h_1[i]\, x[n - i] + \sum_i \sum_j h_2[i, j]\, x[n - i]\, x[n - j] + \sum_i \sum_j \sum_k h_3[i, j, k]\, x[n - i]\, x[n - j]\, x[n - k] + \ldots
-$$
-
-With 64 taps of memory the full second-order kernel has 64<sup>2</sup> = 4096 coefficients and the third-order one 64<sup>3</sup> = 262 144, far too many to design by hand or to run per sample. The pruned, or diagonal, series keeps only the terms with i = j = k, 64 coefficients per order. CHARACTER uses that form, with x|x| in place of x<sup>2</sup> in the second term:
-
-$$
-y[n] = \sum_{i=0}^{63} h_1[i]\, x[n - i] + \sum_{i=0}^{63} h_2[i]\, x[n - i]\,|x[n - i]| + \sum_{i=0}^{63} h_3[i]\, x[n - i]^3
-$$
-
-Read term by term, each is a memoryless nonlinearity, the identity, x|x| or x<sup>3</sup>, followed by its own 64-tap FIR filter: three parallel branches whose outputs are added. The harmonics x|x| creates are therefore coloured by the response of h<sub>2</sub>, those of x<sup>3</sup> by h<sub>3</sub>, while h<sub>1</sub> alone is a linear filter on the signal itself. This is what "the bending depends on frequency" means. The taps run at three times the sample rate (§14.3), so 64 taps are 0.44 ms of memory at 48 kHz, and a set's frequency features move with the sample rate: Glass Harmonic's h<sub>1</sub> has a tap every eighth sample, a comb whose teeth are 3F<sub>s</sub>/8 apart, 18 kHz at 48 kHz (its first dip is near 9 kHz) and 36 kHz at 96 kHz.
-
-Because the stage follows the sum, a chord is bent as one signal. That makes intermodulation products between its notes, which no per-voice stage makes, and it makes the result depend on how loud the sum is: more voices or higher velocities bend more, while the GAIN fader, which comes after it, changes the level of the result and not its character.
+Because the stage follows the sum, a chord is bent as one signal.
 
 ### 14.2 Odd functions make odd harmonics
 
-Both nonlinear terms are odd functions: (−x)|−x| = −x|x| and (−x)<sup>3</sup> = −x<sup>3</sup>. A sine has half-wave symmetry, x(t + T/2) = −x(t), and an odd function keeps it, since f(x(t + T/2)) = f(−x(t)) = −f(x(t)). A linear filter keeps it too, because a delayed copy of a half-wave-symmetric signal is half-wave-symmetric as well. A periodic signal with half-wave symmetry has only odd harmonics. So whatever the kernels, a sine through CHARACTER comes out with the 3rd, 5th and 7th harmonics and no 2nd, 4th or 6th: VolterraTests measures the even ones at −143 to −153 dB below the fundamental, the floor of single-precision arithmetic. In particular the set called "Sub Octave" (the name is VolterraFilter's, and a choice list is final once shipped) makes no sub-octave: a frequency below the input's needs a divider, a state that flips every cycle, and no polynomial of present and past samples has one.
+Both nonlinear terms are odd functions, and a sine has half-wave symmetry, which an odd function and a linear filter both keep; a periodic signal with half-wave symmetry has only odd harmonics (§M6.5). So whatever the kernels, a sine through CHARACTER comes out with the 3rd, 5th and 7th harmonics and no 2nd, 4th or 6th: VolterraTests measures the even ones at the floor of single-precision arithmetic. In particular the set called "Sub Octave" (the name is VolterraFilter's, and a choice list is final once shipped) makes no sub-octave: a frequency below the input's needs a divider, and no polynomial of present and past samples has one.
 
-For x = A sin θ the two terms expand as
-
-$$
-\begin{aligned}
-x^3 &= \frac{A^3}{4}\,(3 \sin\theta - \sin 3\theta) \\
-x|x| &= A^2 \sum_{n\ \mathrm{odd}} b_n \sin n\theta,\quad b_n = \frac{-8}{\pi n (n^2 - 4)}:\quad b_1 = \frac{8}{3\pi},\ b_3 = -\frac{8}{15\pi},\ b_5 = -\frac{8}{105\pi},\ b_7 = -\frac{8}{315\pi}
-\end{aligned}
-$$
-
-The cube makes the 3rd harmonic alone, x|x| every odd harmonic, falling as 1/n<sup>3</sup> (b<sub>3</sub>/b<sub>1</sub> = 1/5, −14 dB; b<sub>5</sub>/b<sub>1</sub> = 1/35, −31 dB; b<sub>7</sub>/b<sub>1</sub> = 1/105, −40 dB), because x|x| has a continuous slope but a jump in its curvature at every zero crossing. The levels grow at different rates: the harmonics of x|x| grow as A<sup>2</sup>, 12 dB for every 6 dB of input, and the cube's 3rd as A<sup>3</sup>, 18 dB per 6 dB; against the fundamental, which grows as A, that is 6 and 12 dB per 6 dB. Both terms also add to the fundamental (b<sub>1</sub> A<sup>2</sup> and 3A<sup>3</sup>/4, through h<sub>2</sub> and h<sub>3</sub>), so a set's gain at the fundamental depends a little on level: with positive kernels it expands (Metallic Klang is 1.5 dB above unity at −6 dBFS and 0.3 dB at −18), with a negative cubic kernel it compresses.
+The cube makes the 3rd harmonic alone, x|x| every odd harmonic, falling off steeply with the order (eq. \eqref{eq:cube}, eq. \eqref{eq:xabsx}). The levels grow at different rates with the input: the harmonics of x|x| faster than the fundamental, and the cube's 3rd faster still, so a louder input is brighter. Both terms also add to the fundamental, so a set's gain at the fundamental depends a little on level (§M6.5; the table of §14.5 gives each set's gain at two levels).
 
 ### 14.3 Why three times oversampling
 
-A cube multiplies frequencies: the product of three components at f<sub>1</sub>, f<sub>2</sub>, f<sub>3</sub> lies at f<sub>1</sub> ± f<sub>2</sub> ± f<sub>3</sub>, so a signal band-limited to B becomes one band-limited to 3B. Run at P times the sample rate, the cube makes nothing that folds when
+A cube multiplies frequencies, so a signal band-limited to B becomes one band-limited to 3B, and nothing folds at P times the sample rate when 3B ≤ P F<sub>s</sub>/2 (eq. \eqref{eq:os}). NeonSynth's up filter limits the input to 0.45 F<sub>s</sub>, so P = 3 suffices and the cubic term aliases nowhere, not even above the audio band. The x|x| term is not a polynomial and its harmonics never end, so no factor removes its aliasing completely; but they fall steeply, and at 3× only a high, and therefore weak, harmonic folds into the audio band (the worst measured alias is in §M6.6).
 
-$$
-3B \le \frac{P F_s}{2}
-$$
-
-and with B approaching F<sub>s</sub>/2 that needs P = 3. NeonSynth's up filter limits the input to 0.45 F<sub>s</sub>, so the cube reaches at most 1.35 F<sub>s</sub>, under the 1.5 F<sub>s</sub> Nyquist of the 3× rate: the cubic term aliases nowhere, not even above the audio band. (A weaker condition, that whatever folds lands above F<sub>s</sub>/2, where the down filter removes it, would allow P = 2; the strict one costs half as much again and leaves nothing to chance in the filter's transition band.) The x|x| term is not a polynomial and its harmonics never end, so no factor removes its aliasing completely; but they fall as 1/n<sup>3</sup>, and at 3× only a high, and therefore weak, harmonic folds into the audio band. For a 5 kHz sine at full level the worst alias of any set is −88.3 dB (Sub Octave, the strongest x|x|), and −90.5 to −121.5 dB for the others.
-
-The two filters around the sum are one Kaiser-windowed sinc of 181 taps (β = 9.5) with its cutoff at 0.15 of the 3× rate, 0.45 of the base rate: flat to 19.2 kHz at 48 kHz within 0.001 dB, −0.14 dB at 20 kHz, and at least 89 dB down from the base rate's Nyquist up. The 2× oversampling of FOLD (§6.2) uses half-band filters, whose cutoff at a quarter of their rate makes every second coefficient zero; a 3× filter needs its cutoff at a sixth of its rate, so it has no such zeros. Instead both are polyphase: interpolation inserts two zeros after each input sample, so each of the three high-rate outputs needs only every third tap (three phases of 61, 60 and 60 taps, scaled by 3 to restore the level), and decimation keeps one high-rate sample in three, so the 181-tap dot product runs once per output sample. With the sum's 3 × 3 × 64 multiply-adds that is about 960 per sample and channel (§1.4).
+The two filters around the sum are one Kaiser-windowed sinc of 181 taps, whose cutoff, flatness and rejection are in §M6.6. The 2× oversampling of FOLD (§6.2) uses half-band filters, whose cutoff at a quarter of their rate makes every second coefficient zero; a 3× filter needs its cutoff at a sixth of its rate, so it has no such zeros. Instead both are polyphase: interpolation inserts two zeros after each input sample, so each of the three high-rate outputs needs only every third tap (three phases of 61, 60 and 60 taps, scaled by 3 to restore the level), and decimation keeps one high-rate sample in three, so the 181-tap dot product runs once per output sample. With the sum's 3 × 3 × 64 multiply-adds that is about 960 per sample and channel (§M6.6, §1.4).
 
 ```text
 each base-rate sample x (per channel):
@@ -2512,11 +2433,11 @@ The sums run as eight interleaved partial sums in a fixed order, so the result i
 
 ### 14.4 Level matching, MIX and latency
 
-**Level matching.** VolterraFilter's sets differ greatly in linear gain: the sum of h<sub>1</sub>, their gain at DC, is 8.3 for Analog Warmth, 24 for Tape Slap, 3.1 for Glass Harmonic, 0.39 for Metallic Klang, 2.4 for Sub Octave and 2.5 for Bitecrusher. Unmatched, MIX would act mostly as a volume control, up to +27.6 dB. NeonSynth scales each set's three kernels by the same factor, 1 / Σ h<sub>1</sub>, so low frequencies pass at unity (`VolterraCharacters::levelScale`). One factor for all three scales the whole output by it at any input level, so a set bends a given input exactly as designed, and its harmonics stand at the designed levels relative to its fundamental.
+**Level matching.** VolterraFilter's sets differ greatly in linear gain, so, unmatched, MIX would act mostly as a volume control. NeonSynth scales each set's three kernels by the same factor, 1 / Σ h<sub>1</sub>, so low frequencies pass at unity (`VolterraCharacters::levelScale`; the factors and why one factor for all three keeps the sets as designed are in §M6.5).
 
 **MIX and the dry path.** The processed signal is 60 samples late (below). Mixing it with the undelayed dry signal would comb-filter, so the dry signal is taken 60 samples back from the same input history, and MIX blends two aligned signals. MIX glides over 10 ms; a CHARACTER change crossfades the kernels linearly over 10 ms, which, y being linear in the kernels, equals crossfading the two outputs for the cost of one sum. Switching the stage in or out (MIX leaving or reaching 0) crossfades over 10 ms between the undelayed input and the stage's output; on the way in the memory and the filters start from silence. A 10 Hz one-pole DC blocker on the processed path removes the offset that x|x| makes from an asymmetric wave, the input is limited to ±8 (+18 dBFS; sixteen loud voices reach about +12) so that the cube stays bounded, a NaN becomes 0, and a non-finite sum clears the memory rather than ringing on.
 
-**Latency.** Each linear-phase filter of 181 taps delays everything by (181 − 1)/2 = 90 high-rate samples; the two together delay by 180 high-rate samples, which is exactly 60 samples at the base rate, at any sample rate (`VolterraStage::latencySamples`). A host compensates for a plugin's latency by playing its track earlier, but only if it is told. The processor reports 60 samples while CHARACTER's MIX is above 0 and 0 otherwise. A VST3 host may restart the plugin to take a new latency, which must not happen on the audio thread, while MIX can be automated from it; so the report is made on the message thread, in `prepareToPlay`, after a session loads and from a 10 Hz timer (`updateLatency`), within about 100 ms of MIX crossing 0. At MIX 0 the processor does not call the stage at all: no delay, no change and no cost, and every session from an earlier version renders bit for bit as before.
+**Latency.** The two linear-phase filters together delay by 60 samples at the base rate, at any sample rate (eq. \eqref{eq:latency}; `VolterraStage::latencySamples`). A host compensates for a plugin's latency by playing its track earlier, but only if it is told. The processor reports 60 samples while CHARACTER's MIX is above 0 and 0 otherwise. A VST3 host may restart the plugin to take a new latency, which must not happen on the audio thread, while MIX can be automated from it; so the report is made on the message thread, in `prepareToPlay`, after a session loads and from a 10 Hz timer (`updateLatency`), within about 100 ms of MIX crossing 0. At MIX 0 the processor does not call the stage at all: no delay, no change and no cost, and every session from an earlier version renders bit for bit as before.
 
 ### 14.5 The six characters, and verified behavior
 
