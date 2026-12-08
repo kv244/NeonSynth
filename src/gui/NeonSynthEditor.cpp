@@ -20,7 +20,8 @@ NeonSynthEditor::NeonSynthEditor (NeonSynthProcessor& p)
     // standalone build), and the install folder from the uninstall key (the VST3 sits in Common Files).
     manualFolders.add (juce::File::getSpecialLocation (juce::File::currentExecutableFile).getParentDirectory());
    #if JUCE_WINDOWS
-    if (const auto where = juce::WindowsRegistry::getValue ("HKEY_LOCAL_MACHINE\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\NeonSynth\\InstallLocation");
+    if (const auto where = juce::WindowsRegistry::getValue ("HKEY_LOCAL_MACHINE\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\NeonSynth\\InstallLocation",
+                                                               {}, juce::WindowsRegistry::WoW64_32bit);   // NSIS (32-bit, no SetRegView 64) writes the 32-bit view
         where.isNotEmpty())
         manualFolders.add (juce::File (where));
    #endif
