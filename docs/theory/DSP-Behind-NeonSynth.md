@@ -53,17 +53,17 @@ For every topic, distinguish three things: the ideal mathematical model, the pra
 
 - **ADAA (Antiderivative Anti-Aliasing):** A technique that reduces aliasing in memoryless nonlinearities by evaluating the continuous-time integral (antiderivative) of the waveshaping curve across each sample interval rather than sampling the curve instantaneously.
 - **Aliasing:** Frequency folding that occurs when continuous or discrete signals contain components above the Nyquist frequency (F<sub>s</sub> / 2), causing those components to appear as lower, unintended frequencies.
-- **Bessel functions J<sub>n</sub>:** The functions that give the level of each sideband when a sine modulates the phase of another: sideband n of a carrier phase-modulated with index β has amplitude J<sub>n</sub>(β) (§9.3, Appendix B).
+- **Bessel functions J<sub>n</sub>:** The functions that give the level of each sideband when a sine modulates the phase of another: sideband n of a carrier phase-modulated with index β has amplitude J<sub>n</sub>(β) (§M6.3, §9.3).
 - **BLAMP (Band-Limited Ramp):** A polynomial residual added near waveform slope discontinuities (such as triangle corners) to attenuate high-frequency harmonics before sampling.
 - **BLEP (Band-Limited Step):** A polynomial residual added near instantaneous amplitude jumps (such as sawtooth resets or square transitions) to attenuate aliasing.
 - **Chorus:** A copy of a sound delayed by a few milliseconds, the delay swept slowly up and down, mixed with the sound itself. The moving delay detunes the copy a little (a Doppler shift), and the sum is a comb whose notches move. NeonSynth's sweeps two copies, one per side, 90° apart (§15.2).
-- **Comb filter:** A filter that adds a signal to a delayed copy of itself. Fed back (y[n] = x[n] + g y[n − τ]) it has resonant peaks at every multiple of F<sub>s</sub>/τ for g > 0, or at the odd multiples of F<sub>s</sub>/2τ for g < 0, which ring longer the closer |g| is to 1; NeonSynth's → DELAY is one, tuned to the note (§13.5, §A.3), and its echo is another, many periods long (§15.3).
-- **DC blocker:** A one-pole high-pass filter, y[n] = x[n] − x[n − 1] + r y[n − 1] with r just below 1, that removes a constant offset while passing everything above a few hertz. NeonSynth's are at about 10 Hz: one on CHARACTER's output, and since v1.14.0 one in each feedback route and one on a fed-back voice's output (§13.7).
+- **Comb filter:** A filter that adds a signal to a delayed copy of itself. Fed back (y[n] = x[n] + g y[n − τ]) it has resonant peaks at every multiple of F<sub>s</sub>/τ for g > 0, or at the odd multiples of F<sub>s</sub>/2τ for g < 0, which ring longer the closer |g| is to 1 (eq. \eqref{eq:comb}, §M11.3); NeonSynth's → DELAY is one, tuned to the note (§13.5, §A.3), and its echo is another, many periods long (§15.3).
+- **DC blocker:** A one-pole high-pass filter, y[n] = x[n] − x[n − 1] + r y[n − 1] with r just below 1 (eq. \eqref{eq:dcblock}), that removes a constant offset while passing everything above a few hertz. NeonSynth's are at about 10 Hz: one on CHARACTER's output, and since v1.14.0 one in each feedback route and one on a fed-back voice's output (§13.7).
 - **DFT (Discrete Fourier Transform):** The sum that measures how much of each harmonic a sampled cycle contains, as a cosine part and a sine part; from them come the harmonic's amplitude and phase. DRAW uses it on a 256-point cycle (§2.9).
-- **Doppler shift:** The change of pitch heard when the distance between a source and a listener changes. A delay line read at a delay d(t) that changes does the same: a frequency f comes out at f (1 − d′(t)), higher while the delay shortens (§15.1).
+- **Doppler shift:** The change of pitch heard when the distance between a source and a listener changes. A delay line read at a delay d(t) that changes does the same: a frequency f comes out at f (1 − d′(t)), higher while the delay shortens (eq. \eqref{eq:doppler}, §15.1).
 - **Echo (feedback delay):** A delay line whose output is fed back into its input, scaled by FEEDBACK, so that a sound comes back again and again, each repeat quieter. It is a feedback comb whose delay is long enough to be heard as repeats in time rather than as a pitch (§15.3).
 - **Feedback and loop gain:** Feeding a system's output back to its input. Going once round the loop multiplies a signal by the loop gain; a linear loop whose gain stays below 1 at every frequency decays, one at 1 or above grows. A digital loop needs at least one sample of delay, and NeonSynth's routes bound their gain with a tanh (§13.1–13.2).
-- **FM (Frequency Modulation) and PM (Phase Modulation):** Moving an oscillator's frequency, or the phase it is read at, with another signal. For a sine modulator the two give the same family of sidebands; NeonSynth's FM is phase modulation, and its INDEX is the peak phase deviation in radians (§9.3).
+- **FM (Frequency Modulation) and PM (Phase Modulation):** Moving an oscillator's frequency, or the phase it is read at, with another signal. For a sine modulator the two give the same family of sidebands; NeonSynth's FM is phase modulation, and its INDEX is the peak phase deviation in radians (§M6.3, §9.3).
 - **Fractional delay:** A delay that is not a whole number of samples, read by interpolating between the stored samples. NeonSynth's comb, chorus and echo use a four-point, third-order Hermite (Catmull–Rom) interpolator (§13.5, §15.1).
 - **Gibbs phenomenon:** The overshoot, about 9% of the jump, that a truncated Fourier series makes beside a discontinuity; adding harmonics narrows it but does not lower it (§2.7).
 - **Glide (Portamento):** A continuous pitch movement from one note to the next instead of a jump. NeonSynth moves the pitch in a straight line in octaves, so every interval takes the GLIDE time.
@@ -79,8 +79,8 @@ For every topic, distinguish three things: the ideal mathematical model, the pra
 - **Odd function:** A function with f(−x) = −f(x), such as x<sup>3</sup> and x|x|. Applied to a sine it makes odd harmonics only, which is why CHARACTER cannot make a 2nd harmonic or a sub-octave (§14.2).
 - **Oversampling:** Running a stage at a multiple of the sample rate, between an interpolating and a decimating low-pass filter, so that the frequencies a nonlinearity creates have room above the audio band instead of folding back into it (§6.2, §14.3).
 - **Pitch envelope:** A control shape that moves a note's pitch during the note. NeonSynth's starts each note AMOUNT semitones away and falls back exponentially, 60 dB in DECAY (§11.9).
-- **Polymeter:** Two cycles of different lengths running against the same pulse, such as a 7-step pattern over 16-step bars; they realign after the least common multiple of the two lengths.
-- **Ring modulation:** Multiplying a signal by a carrier. Each partial at f becomes two, at f + f<sub>car</sub> and |f − f<sub>car</sub>|, and the original partial is gone; with a carrier that is not a whole multiple of the note the sidebands fall between the harmonics and the sound clangs (§9.2).
+- **Polymeter:** Two cycles of different lengths running against the same pulse, such as a 7-step pattern over 16-step bars; they realign after the least common multiple of the two lengths (eq. \eqref{eq:polymeter}).
+- **Ring modulation:** Multiplying a signal by a carrier. Each partial at f becomes two, at f + f<sub>car</sub> and |f − f<sub>car</sub>|, and the original partial is gone; with a carrier that is not a whole multiple of the note the sidebands fall between the harmonics and the sound clangs (§M6.2, §9.2).
 - **Sample-and-Hold:** Taking a value at one instant and holding it until the next; NeonSynth's Random LFO shape holds a new random value for each LFO cycle.
 - **Scale lock (Scale quantisation):** Snapping a note to the nearest member of a chosen scale. In NeonSynth it acts when a step's note is set; since v1.13.0, choosing a SCALE or KEY in the menus also fills the 16 steps with the scale (§17.4).
 - **Self-FM (feedback FM):** Phase modulation of an oscillator by its own output, a sample or two late, as in the DX7's feedback operator: a sine gains harmonics as the feedback rises. NeonSynth's → PITCH is self-FM of the whole voice (§13.3).
@@ -94,7 +94,7 @@ For every topic, distinguish three things: the ideal mathematical model, the pra
 
 ## Notation Table
 
-The symbols below hold throughout the book. A symbol used inside a single Part I chapter is defined where it first appears and holds only there (for example J and S, a step's height and a corner's slope change, in Chapter M2).
+The symbols below hold throughout the book, and each has one meaning in it. A symbol used inside a single Part I chapter is defined where it first appears and holds only there (for example J and S, a step's height and a corner's slope change, in Chapter M2). Where Part I and Part II once used a letter for two things, one of them was renamed: the echo's time in samples is N<sub>e</sub>, not D, which is the filter's drive; the ring's MIX is M<sub>r</sub>, the reverb's M<sub>v</sub>, the fold's M<sub>F</sub> (its drive D<sub>F</sub>, not c, which is the carrier), and the chorus's and echo's M<sub>c</sub> and M<sub>e</sub>; the routes' soft clip takes its argument w, not u, which is the unit roundoff; the tremolo's gain is tr[n], not g[n], which is a feedback gain; and the echo's loop signal and soft clip carry the subscript e (ℓ<sub>e</sub>, clip<sub>e</sub>), its low-pass is H<sub>T</sub>, and the dummy variable of the saturating curves (the drive's, the echo's and the output clipper's, whose curve is Φ) is ζ.
 
 | Symbol | Meaning | Units / Domain |
 |---|---|---|
@@ -118,18 +118,20 @@ The symbols below hold throughout the book. A symbol used inside a single Part I
 | u | Unit roundoff of IEEE-754 double (2<sup>−53</sup>) | Dimensionless |
 | ULP | Unit in the last place (floating-point precision spacing) | IEEE-754 float32 / float64 |
 | c[n], f<sub>car</sub> | The ring modulator's and FM's carrier, sin(2π f<sub>car</sub> n / F<sub>s</sub>), and its frequency (RATIO × the note's pitch, or HZ) | −1 to +1; Hz |
-| M, I | Ring MIX; FM INDEX, the peak phase deviation | 0 to 1; radians (0 to 10) |
+| M<sub>r</sub>, I | Ring MIX; FM INDEX, the peak phase deviation | 0 to 1; radians (0 to 10) |
 | h<sub>1</sub>, h<sub>2</sub>, h<sub>3</sub> | CHARACTER's three 64-tap kernels, on x, x·\|x\| and x<sup>3</sup> | Dimensionless |
 | d<sub>k</sub> | CHOP step k's drawn depth | 0 to 15 |
 | w[n] | The feedback tap: the voice's filter output, read by the routes one sample later | Dimensionless amplitude |
-| S(u) | The routes' soft clip, tanh(u / 0.25) (0.25 is a voice's level at full velocity) | −1 to +1 |
+| S(w) | The routes' soft clip, tanh(w / 0.25) (0.25 is a voice's level at full velocity) | −1 to +1 |
+| tr[n] | The tremolo's gain, 1 − A (1 − m[n]) / 2 (Chapter M7) | 1 − A to 1 |
 | a<sub>P</sub>, a<sub>F</sub>, a<sub>D</sub> | The → PITCH, → FOLD and → DELAY amounts | −1 to +1 (DELAY −0.98 to +0.98) |
 | τ | The comb's delay: the note's period × TUNE, plus the loop's phase correction | Samples (3 up to 200 ms) |
 | p[n], τ<sub>p</sub> | The pitch envelope's offset, and its time constant DECAY / ln 1000 | Semitones (−48 to +48); seconds |
 | d(t) | A moving delay: a chorus copy's, or the echo's while its time glides | Seconds or samples |
 | M<sub>c</sub>, M<sub>e</sub> | CHORUS MIX, ECHO MIX | 0 to 1 |
-| T, D | The echo's time (a division at the tempo, or TIME), and the same in samples, D = T F<sub>s</sub> | Seconds (0.001 to 3); samples |
+| T, N<sub>e</sub> | The echo's time (a division at the tempo, or TIME), and the same in samples, N<sub>e</sub> = T F<sub>s</sub> | Seconds (0.001 to 3); samples |
 | g | ECHO FEEDBACK, the gain round the echo's loop (as in §13.2 and §A.3, a comb's feedback gain) | 0 to 0.95 |
+| M<sub>v</sub>, T<sub>60</sub> | The reverb's MIX; a time to fall 60 dB: the room's, which its SIZE sets (Chapter M12), or a comb's ring (Chapter M11) | 0 to 1; seconds (0.4 to 6) |
 
 ## Contents
 
@@ -285,7 +287,13 @@ $$
 y[n] = (1 - a)\,x[n] + a\,y[n - 1],\quad H(z) = \frac{1 - a}{1 - a z^{-1}}
 $$
 
-Evaluating a stable system at z = e<sup>jω</sup> gives frequency response. The complex result describes gain and phase. See [frequency-response analysis](https://www.dsprelated.com/freebooks/filters/Frequency_Response_Analysis.html).
+Evaluating a stable system at z = e<sup>jω</sup> gives frequency response, which for an impulse response h is
+
+$$ (eq:freqresp)
+H(e^{j\omega}) = \sum_k h[k]\, e^{-j\omega k}
+$$
+
+The complex result describes gain and phase: |H| is the gain at ω, and the angle of H is the phase shift. See [frequency-response analysis](https://www.dsprelated.com/freebooks/filters/Frequency_Response_Analysis.html).
 
 ### M1.7 Poles, zeros, stability
 
@@ -293,10 +301,10 @@ Zeros are numerator roots and poles denominator roots. For a causal finite-order
 
 For the smoother, the pole is a, so |a| < 1. Near one, decay is slow. This fixed-coefficient criterion is not a complete proof for arbitrary time-varying coefficient sequences.
 
-For the DC blocker:
+For the DC blocker, with its pole $r_{\mathrm{dc}}$ just below 1:
 
-$$
-H(z) = \frac{1 - z^{-1}}{1 - r z^{-1}}
+$$ (eq:dcblock)
+y[n] = x[n] - x[n-1] + r_{\mathrm{dc}}\,y[n-1], \qquad H(z) = \frac{1 - z^{-1}}{1 - r_{\mathrm{dc}} z^{-1}}
 $$
 
 A zero at z = 1 rejects DC; a nearby pole controls the low-frequency transition.
@@ -331,15 +339,33 @@ $$ (eq:treble)
 y_{\mathrm{comp}}[n] = (1+2a)\,x[n-1] - a\bigl(x[n] + x[n-2]\bigr), \qquad a = 0.27
 $$
 
+Its taps are symmetric about the middle one, so its response factors into a pure one-sample delay and a real gain:
+
+$$ (eq:treblegain)
+H(e^{j\omega}) = e^{-j\omega}\left[(1 + 2a) - 2a \cos\omega\right]
+$$
+
+The bracket is never below 1, so every frequency is delayed by exactly one sample and no phase is distorted. With $a = 0.27$ the gain is:
+
+| Frequency | Gain | Gain in dB |
+|---|---|---|
+| 0 (DC) | 1.00 | 0.0 |
+| $F_s/8$ | 1.16 | +1.3 |
+| $F_s/4$ | 1.54 | +3.8 |
+| $3F_s/8$ | 1.92 | +5.7 |
+| $F_s/2$ (Nyquist) | 2.08 | +6.4 |
+
+The filter leaves low frequencies alone and lifts the top octave by up to 6.4 dB.
+
 ### M2.2 Residual formulation and boundary conditions
 
 Let $d \in [0,2]$ denote the unsigned fractional sample distance from a discontinuity, and let $s \in \{-1,+1\}$ indicate the pre-edge versus post-edge sign for step discontinuities. Because a BLEP step residual is odd-symmetric across an amplitude jump whereas a BLAMP ramp residual is even-symmetric across a slope corner, the corrected sample is formed by adding signed step residuals and unsigned corner residuals to the naive waveform:
 
 $$ (eq:residuals)
-y[n] = y_{\mathrm{naive}}[n] + \sum_{\text{edges}} s \cdot J \cdot R_{\mathrm{BLEP}}(d) + \sum_{\text{corners}} S \cdot R_{\mathrm{BLAMP}}(d)
+y[n] = y_{\mathrm{naive}}[n] + \sum_{\text{edges}} s \cdot J \cdot R_{\mathrm{BLEP}}(d) + \sum_{\text{corners}} \kappa \cdot R_{\mathrm{BLAMP}}(d)
 $$
 
-where $J$ is the amplitude jump height and $S$ is the slope change per sample.
+where $J$ is the amplitude jump height and $\kappa$ is the slope change per sample.
 
 -   **BLEP (Band-Limited Step):** The first integral of the 4-point cubic B-spline kernel:
 
@@ -353,7 +379,7 @@ where $J$ is the amplitude jump height and $S$ is the slope change per sample.
     R_{\mathrm{BLAMP}}(d) = \int_d^2\!\!\int_x^2 B_3(t)\,dt\,dx, \qquad R_{\mathrm{BLAMP}}(0) = \frac{7}{30}, \quad R_{\mathrm{BLAMP}}(1) = \frac{1}{120}.
     $$
 
-> **Practical Anti-Aliasing Window Bounds.** Because each residual spans $\pm 2$ samples (4 samples total), adjacent correction windows remain completely non-overlapping for $\Delta\phi \le 0.25$ on single-edge waveforms (sawtooth) and $\Delta\phi \le 0.125$ on two-edge waveforms (square and triangle). For higher increments up to the 0.49 cap, windows overlap and some aliasing returns, though output amplitude remains bounded. As a finite-support spline kernel, `Blep4` provides practical anti-aliasing rather than ideal brick-wall filtering.
+> **Practical Anti-Aliasing Window Bounds.** Each residual spans $\pm 2$ samples (4 samples total). `Blep4` corrects each edge as a train that repeats once a cycle, so for $\Delta\phi \le 0.25$ an edge's reach, $2\Delta\phi$ of a cycle, is at most half a cycle, only the edges at the start of this cycle and of the next can be in range, and the correction is exact (`Blep4.h`). The square's two edges and the triangle's two corners, half a cycle apart, are two such trains, each with its own residual; their windows overlap once $\Delta\phi > 0.125$, but the residuals add (eq. \eqref{eq:residuals}), so the overlap costs nothing and the bound is $\Delta\phi \le 0.25$ for every waveform. For higher increments up to the 0.49 cap some aliasing returns, though output amplitude remains bounded. As a finite-support spline kernel, `Blep4` provides practical anti-aliasing rather than ideal brick-wall filtering.
 
 ## M3. Fourier series, folding and wavetables
 
@@ -364,10 +390,10 @@ Version 1.12.0 makes the harmonic description of a wave playable. CUSTOM sums a 
 With levels $a_k \in [0,1]$ and phases $\varphi_k \in [0, 2\pi)$, the custom wave over one cycle $t \in [0,1)$ is
 
 $$ (eq:series)
-x(t) = g \sum_{k=1}^{n} a_k \sin(2\pi k t + \varphi_k), \qquad g = \frac{4}{\pi},
+x(t) = g_h \sum_{k=1}^{n} a_k \sin(2\pi k t + \varphi_k), \qquad g_h = \frac{4}{\pi},
 $$
 
-so that $a_k = 1/k$ on odd $k$ gives the unit square wave. The presets are the classical series rewritten in this form:
+so that $a_k = 1/k$ on odd $k$ gives the unit square wave; the gain $g_h = 4/\pi$ makes a level of 1 the fundamental of a full-height square wave, so the presets reproduce the oscillator's waves at the same level (`HarmonicSpectrum` in `Wavetable.h`). The presets are the classical series rewritten in this form:
 
 $$ (eq:sq)
 \text{square:}\quad  \frac{4}{\pi}\sum_{k\ \mathrm{odd}} \frac{\sin 2\pi k t}{k} \qquad \Rightarrow a_k = \frac{1}{k},\ \varphi_k = 0
@@ -381,7 +407,7 @@ $$ (eq:tri)
 \text{triangle:}\quad  -\frac{8}{\pi^2}\sum_{k\ \mathrm{odd}} \frac{\cos 2\pi k t}{k^2} \qquad \Rightarrow a_k = \frac{2}{\pi k^2},\ \varphi_k = \tfrac{3\pi}{2}
 $$
 
-using $-\sin\theta = \sin(\theta+\pi)$ and $-\cos\theta = \sin(\theta + \tfrac{3\pi}{2})$; the sine preset is $a_1 = \pi/4$.
+using $-\sin\theta = \sin(\theta+\pi)$ and $-\cos\theta = \sin(\theta + \tfrac{3\pi}{2})$; the sine preset is $a_1 = \pi/4$ with $\varphi_1 = 0$, and the triangle rises from $-1$ at $t = 0$.
 
 ### M3.2 The Gibbs overshoot
 
@@ -391,25 +417,25 @@ $$ (eq:gibbs)
 \frac{2}{\pi}\operatorname{Si}(\pi) = \frac{2}{\pi}\int_0^{\pi} \frac{\sin u}{u}\,du \approx 1.17898,
 $$
 
-an overshoot of $0.179$ on a plateau of 1, or $8.95\%$ of the jump of 2, independent of $N$; only its width, about $1/(2N)$ of a cycle, shrinks. NeonSynth's 32-harmonic square peaks at $1.1793$ (`FourierTests`).
+an overshoot of $0.179$ on a plateau of 1, or $8.95\%$ of the jump of 2, in the limit and independent of $N$; only its width, about $1/(2N)$ of a cycle, shrinks. A finite sum overshoots a little more: NeonSynth's 32-harmonic square (16 odd terms) peaks at $1.1793$, an overshoot of $8.97\%$ of the jump (`FourierTests`).
 
 ### M3.3 Folding
 
-A sampled partial at $f$ cannot be told from one at $f - mF_s$ for integer $m$. The alias that appears in $[0, F_s/2]$ is
+A sampled partial at $f$ cannot be told from one at $f - mF_s$ for integer $m$ (§M1.3). The alias that appears in $[0, F_s/2]$ is
 
 $$ (eq:fold)
 f_{\mathrm{a}} = \bigl|\,k f_0 - m F_s\,\bigr|, \qquad m = \operatorname{round}\!\left(\frac{k f_0}{F_s}\right),
 $$
 
-so as $f_0$ rises with $k f_0$ just above $F_s/2$, $f_{\mathrm{a}} = F_s - k f_0$ falls. For $f_0 = 2217.46$ Hz at $F_s = 48$ kHz, $k = 11$ folds to $23\,607.9$ Hz and $k = 12$ to $21\,390.5$ Hz.
+so as $f_0$ rises with $k f_0$ just above $F_s/2$, $f_{\mathrm{a}} = F_s - k f_0$ falls. For $f_0 = 2217.46$ Hz (C#7) at $F_s = 48$ kHz a sawtooth has ten harmonics below Nyquist; $k = 11$ ($24.39$ kHz) folds to $23\,607.9$ Hz, $k = 12$ to $21\,390.5$ Hz and $k = 13$ to $19.17$ kHz: each step down by $f_0$, each between two of the note's own harmonics, because $48\,000 / 2217.46 = 21.65$ is not a whole number. Measured on that note (the manual's Figure 12, `render_plots.py`, `fig12-aliasing`), the strongest peak that is not a harmonic is $-38.9$ dBFS with NAIVE and $-48.8$ dBFS band-limited, where what remains comes from the few harmonics the 4-point residuals cannot fully remove near the top of the band.
 
 ### M3.4 Cumulative tables and band-limiting by selection
 
-The 32 tables of $L = 2048$ points hold the partial sums,
+The 32 tables of $N_{\mathrm{tab}} = 2048$ points hold the partial sums,
 
 $$ (eq:tables)
-T_n[i] = s \sum_{k=1}^{n} a_k \sin\!\left(\frac{2\pi k i}{L} + \varphi_k\right), \qquad
-s = \min\!\left(\frac{4}{\pi},\ \frac{2}{\max_i \lvert \sum_{k=1}^{32} a_k \sin(2\pi k i / L + \varphi_k) \rvert}\right),
+T_n[i] = s \sum_{k=1}^{n} a_k \sin\!\left(\frac{2\pi k i}{N_{\mathrm{tab}}} + \varphi_k\right), \qquad
+s = \min\!\left(\frac{4}{\pi},\ \frac{2}{\max_i \lvert \sum_{k=1}^{32} a_k \sin(2\pi k i / N_{\mathrm{tab}} + \varphi_k) \rvert}\right),
 $$
 
 and a voice with phase step $\Delta t$ cycles per sample plays
@@ -418,7 +444,7 @@ $$ (eq:nplay)
 n_{\mathrm{play}} = \min\!\left(H,\ \left\lceil \frac{1}{2\Delta t} \right\rceil - 1\right),
 $$
 
-where $H$ is HARMONICS (NAIVE: $n_{\mathrm{play}} = H$). Every harmonic $k \le n_{\mathrm{play}}$ then satisfies $k\,\Delta t < \tfrac12$, so the table is alias-free at that pitch; one set serves every pitch and sample rate. Table changes are crossfaded linearly over 5 ms; a new set is entered with the decaying offset $d\,(1 - n/N_{5\,\mathrm{ms}})$, $d = y_{\mathrm{last}} - T'_n(t)$, so the old set is never read again.
+where $H$ is HARMONICS (NAIVE: $n_{\mathrm{play}} = H$). Every harmonic $k \le n_{\mathrm{play}}$ then satisfies $k\,\Delta t < \tfrac12$, so the table is alias-free at that pitch; one set serves every pitch and sample rate, and a sample-rate change needs no rebuild. At C8 (4186 Hz) at 48 kHz the voice plays table 5, and nothing folded comes within 165 dB of the fundamental (`FourierDspTests`). One scale $s$ serves all 32 tables: $4/\pi$ unless the full wave would peak above 2 (twice a full-height wave), so adding harmonics never changes the level of those already there. Table changes are crossfaded linearly over 5 ms; a new set is entered with the decaying offset $d\,(1 - n/N_{5\,\mathrm{ms}})$, $d = y_{\mathrm{last}} - T'_n(t)$, so the old set is never read again.
 
 ### M3.5 Catmull–Rom reads
 
@@ -428,22 +454,32 @@ $$ (eq:cr)
 y(f) = y_1 + \tfrac12(y_2 - y_0)f + \bigl(y_0 - \tfrac52 y_1 + 2y_2 - \tfrac12 y_3\bigr)f^2 + \bigl(\tfrac12(y_3 - y_0) + \tfrac32(y_1 - y_2)\bigr)f^3 .
 $$
 
-For a sinusoid sampled at $P$ points per cycle its error falls as $P^{-4}$: harmonic 32 of a 2048-point table has $P = 64$ and a worst error of $1.5\times10^{-5}$ of its amplitude ($-96$ dB), the fundamental ($P = 2048$) below $-180$ dB.
+For a sinusoid sampled at $P$ points per cycle its error falls as $P^{-4}$: harmonic 32 of a 2048-point table has $P = 64$ and a worst error of $1.5\times10^{-5}$ of its amplitude ($-96$ dB), the fundamental ($P = 2048$) below $-180$ dB (measured by evaluating the interpolator against the exact sine).
 
 ### M3.6 Analysing a drawn cycle
 
-For a drawn cycle $x[i]$, $i = 0,\dots,M-1$, $M = 256$:
+For a drawn cycle $x[i]$, $i = 0,\dots,N_{\mathrm{cyc}}-1$, $N_{\mathrm{cyc}} = 256$:
 
 $$ (eq:dft)
-c_k = \frac{2}{M}\sum_{i} x[i]\cos\frac{2\pi k i}{M}, \quad s_k = \frac{2}{M}\sum_{i} x[i]\sin\frac{2\pi k i}{M}, \quad
+c_k = \frac{2}{N_{\mathrm{cyc}}}\sum_{i} x[i]\cos\frac{2\pi k i}{N_{\mathrm{cyc}}}, \quad s_k = \frac{2}{N_{\mathrm{cyc}}}\sum_{i} x[i]\sin\frac{2\pi k i}{N_{\mathrm{cyc}}}, \quad
 A_k = \sqrt{c_k^2 + s_k^2}, \quad \varphi_k = \operatorname{atan2}(c_k, s_k),
 $$
 
-so that $c_k\cos\theta + s_k\sin\theta = A_k\sin(\theta+\varphi_k)$, and $a_k = A_k / g$ for $k = 1,\dots,32$, all scaled by $1/\max_k a_k$ if that exceeds 1. The mean ($k = 0$) is dropped. A cycle made of harmonics $1,\dots,32$ alone is recovered within $10^{-5}$ (`CycleAnalysisTests`).
+so that $c_k\cos\theta + s_k\sin\theta = A_k\sin(\theta+\varphi_k)$, and $a_k = A_k / g_h$ for $k = 1,\dots,32$, all scaled by $1/\max_k a_k$ if that exceeds 1. The mean ($k = 0$) is dropped. A cycle made of harmonics $1,\dots,32$ alone is recovered within $10^{-5}$ (`CycleAnalysisTests`), and a drawn square returns the square levels (eq. \eqref{eq:sq}) on the odd harmonics.
 
 > **Phase Deafness and its Limit.** Steady harmonics are heard by their levels $a_k$, not their phases: ZERO PHASE sets every $\varphi_k = 0$ and changes the drawn cycle but not the sound, because $s$ in eq. \eqref{eq:tables} depends on the phases only when a wave would peak above 2. A nonlinearity after the oscillator (FOLD, DRIVE, the soft clipper) responds to the waveform itself, so there the phases matter again.
 
 > **Defaults Leave the Arithmetic Untouched.** With NAIVE and CUSTOM off the oscillator runs its v1.11 code path, and sessions without `<Harmonics>` or `<Drawing>` render exactly as before.
+
+### M3.7 The sine folder
+
+FOLD (`Sculpt.h`) bends large excursions back instead of flattening them. With drive $D_F$ and MIX $M_F$ the folded wave is
+
+$$ (eq:folder)
+F(x) = \sin\!\left(\frac{\pi}{2}\,D_F\,x\right), \qquad y = (1 - M_F)\,x + M_F\,F(x).
+$$
+
+Drive 1 is not transparent ($F(x) = \sin\frac{\pi}{2}x$ already bends $x$); MIX 0 is the neutral setting. The sine's power series contains cubic and higher powers, which generate harmonics; $F$ is odd, so for a symmetric input the generated harmonics are odd, by the symmetry argument of Chapter M6 (§M6.5), but the components newly generated can exceed Nyquist and fold by eq. \eqref{eq:fold}.
 
 ## M4. Sample resampling and interpolation
 
@@ -518,19 +554,70 @@ $$
 
 This scaling assumes roughly uncorrelated grains. Onset intervals are jittered by $\pm 30\%$ around the nominal period to avoid periodic ringing, and pitch jitter of $\delta$ cents scales per-grain playback rate by $2^{\delta/1200}$. Active grains are capped at 32 simultaneous voices; when all 32 slots are occupied, new grain onsets are skipped rather than truncating active grains.
 
-Since v1.12.0 the size $S$ and density $\rho$ in eq. \eqref{eq:gscale} glide linearly over $T = 20$ ms when changed during a note, and the gain follows them sample by sample: from $G_0 = G(S_0,\rho_0)$ at the block's start to $G_1 = G(S_1,\rho_1)$ at its end,
+Since v1.12.0 the size $Z$ and density $\rho$ in eq. \eqref{eq:gscale} glide linearly over $T_{\mathrm{gl}} = 20$ ms when changed during a note, and the onsets, the grain lengths and the gain follow the glide sample by sample: from $G_0 = G(Z_0,\rho_0)$ at the block's start to $G_1 = G(Z_1,\rho_1)$ at its end,
 
 $$ (eq:gglide)
 G[n] = G_0 + \frac{n}{N}\,(G_1 - G_0), \qquad 0 \le n < N,
 $$
 
-while with neither moving the constant gain of eq. \eqref{eq:gscale} is used unchanged. The prefiltered copy (Chapter M4) is chosen from the grain's rate *including* its jitter, $r = r_{\mathrm{note}}\,r_{\mathrm{pitch}}\,2^{\delta/1200}$, so that $r/2^{\ell} \le 2^{3/12}$ on copy $\ell$ for every grain; a grain whose jitter does not change $\ell$ keeps the pre-v1.12 arithmetic.
+while with neither moving the constant gain of eq. \eqref{eq:gscale} is used unchanged. Jumping density from 10 to 200 grains per second (an overlap gain from 1 to 0.25), the level just after the change is 1.000 of its old value and about 0.35 ten milliseconds later, halfway through the glide (`GranularTests`). The prefiltered copy (Chapter M4) is chosen from the grain's rate *including* its jitter, $r = r_{\mathrm{note}}\,r_{\mathrm{pitch}}\,2^{\delta/1200}$, so that $r/2^{\ell} \le 2^{3/12}$ on copy $\ell$ for every grain; a grain whose jitter does not change $\ell$ keeps the pre-v1.12 arithmetic. Up to v1.11.1 the copy was chosen for the note's rate alone and the jitter applied afterwards, so a grain jittered up could read the full-rate copy faster than the limit and alias (with the note 2.5 semitones up and 100 cents of jitter, at a step of up to $2^{3.5/12} \approx 1.224$); the highest step any grain now takes is $1.1889$ (`GranularTests`).
 
 ### M5.3 Fixed-point position stepping and SIMD consistency
 
 Grain read positions advance using 32.32 fixed-point arithmetic (32 integer bits and 32 fractional bits in a 64-bit integer representation), enabling fast, drift-free fractional increments across long playback spans. Rendering loops target scalar, SSE2, and AVX2 execution paths with fused multiply-add (FMA) contraction disabled so numerical rounding remains consistent across CPU instruction sets. Under pitch modulation (v1.9.0) the voice renders the cloud in chunks of at most 32 samples, each at the pitch ratio of its first sample: new grains start at that pitch on the copy that suits it, and running grains rescale their integer step once per chunk (eq. \eqref{eq:grainstep}), before the inner loop, so the three paths stay bit-identical; at an unchanged ratio the step is untouched.
 
 > **Decoupled Scan vs. Per-Grain Playback.** Source selection (`Position` + `Scan` + `Spray`) is sampled only at each grain's onset. Freezing `Scan` halts cursor movement across the source buffer while active grains continue playing to completion; negative `Scan` moves the selection cursor backward through the buffer without reversing audio inside individual grains.
+
+### M5.4 Size spread, pan spread and the constant-power laws
+
+Version 1.16.5 gives each grain two more random properties, drawn when the grain starts: its length and its place between the speakers. With both knobs at 0 the generator is not called and the cloud is v1.16.2's.
+
+**Size.** With SIZE SPREAD $\xi_Z \in [0,1]$ and a uniform draw $\upsilon \in [0,1)$, a grain's length is
+
+$$ (eq:sizespread)
+\mathrm{duration} = \operatorname{clamp}\!\left(\mathrm{Size} \times \bigl(1 + \xi_Z\,(2\upsilon - 1)\bigr),\ 5\,\mathrm{ms},\ 500\,\mathrm{ms}\right),
+$$
+
+so the lengths lie within $\mathrm{Size} \times (1 \pm \xi_Z)$, as far as the cloud's limits allow.
+
+**Pan laws.** A pan law maps a position $q \in [-1, 1]$ to two gains $g_L, g_R$. Two laws serve as the comparison, and the difference is what happens to the power, the squared sum of the channels, as a source moves:
+
+$$ (eq:panlaws)
+\begin{aligned}
+\text{linear:} \quad & g_L = \frac{1 - q}{2},\quad g_R = \frac{1 + q}{2},\quad g_L + g_R = 1,\quad g_L^2 + g_R^2 = \frac{1 + q^2}{2} \\
+\text{constant power:} \quad & g_L = \cos\theta,\quad g_R = \sin\theta,\quad g_L^2 + g_R^2 = 1,\quad \theta = \frac{\pi (q + 1)}{4}
+\end{aligned}
+$$
+
+The linear law keeps the sum of the amplitudes constant and lets the power fall to half at the centre, 3 dB below the edges. The constant-power law keeps $g_L^2 + g_R^2$ the same everywhere, which is the right thing when the source's energy should not depend on where it is. NeonSynth's law (§16.1) is the second multiplied by $\sqrt2$, so that $g_L^2 + g_R^2 = 2$ at every position and a centred voice has gain 1 in each channel, as it had before panning existed.
+
+Each grain $j$ takes a place $q_j = \operatorname{clamp}\bigl(q_v + \xi_P\,(2\upsilon_j - 1),\ -1,\ 1\bigr)$, where $q_v$ is the voice's own place (§16.1, from the note and WIDTH), $\xi_P$ is PAN SPREAD and $\upsilon_j$ a uniform draw on $[0,1)$. The clamp piles up the offsets that would leave the field at its edges: a voice near the right edge puts a share of its grains exactly at $q = 1$. Its two gains are `GrainMovement::panGains`. If the grains are uncorrelated their powers add, and the cloud's total power is
+
+$$ (eq:cloudpower)
+\mathrm{E}\bigl[y_L^2 + y_R^2\bigr] = \sum_j \bigl(g_L(q_j)^2 + g_R(q_j)^2\bigr)\,P_j = 2 \sum_j P_j
+$$
+
+whatever the places $q_j$ are, $P_j$ being grain $j$'s own power. The spread therefore moves power between the channels and not out of the sum. Grains that overlap in time and read the same part of the sample are correlated, not uncorrelated, so the identity is only approximate; `GranularTests` requires the cloud's level to stay within 0.5 dB at any PAN SPREAD from 10 to 100%, and `GrainMovementTests`, through the whole voice, within 1.5 dB of the level at 0.
+
+### M5.5 Mid and side
+
+The voice after the cloud is mono (an amplitude envelope, drive, ring, the filter and the feedback tap, all in one signal), and v1.16.5 keeps that path unchanged for the mid, $y_{\mathrm{mid}} = (y_L + y_R)/2$, and sends the side, $y_{\mathrm{side}} = (y_L - y_R)/2$, through a copy of the gain and the filter with a state of its own (`StereoCloud`); the voice then writes $y_L = y_{\mathrm{mid}} + y_{\mathrm{side}}$ and $y_R = y_{\mathrm{mid}} - y_{\mathrm{side}}$. The linear part of the filter treats the two alike, but its drive and its resonance's saturation are nonlinear and act on $y_{\mathrm{mid}}$ and $y_{\mathrm{side}}$ separately, a close approximation and not the result of filtering $y_L$ and $y_R$ one by one; the choice keeps the mid exactly the mono cloud's path. Whatever the voice adds that is not the cloud (the → DELAY comb's return, a Sample note fading out) goes to the mid only, so it sits in the centre while the stereo path runs. The path runs only from the first block in which PAN SPREAD is above 0 until the cloud has ended, and when it starts the filter's state is divided between $y_{\mathrm{mid}}$ and $y_{\mathrm{side}}$ in the proportions the grains then sounding have. The grains carry the voice's pan $q_v$, so while $q_v$ glides (WIDTH, 20 ms) the cloud is rendered in 32-sample chunks, each at the glide's value at its middle sample. When the cloud ends (its last grains after a note, or the retiring grains of a voice taken for another source) the routing returns to the voice's pan over the same 20 ms: with $\nu$ running from 1 to 0,
+
+$$ (eq:panreturn)
+y_L = y_{\mathrm{mid}}\bigl(\nu + (1 - \nu)\,g_L\bigr) + \nu\,y_{\mathrm{side}}, \qquad y_R = y_{\mathrm{mid}}\bigl(\nu + (1 - \nu)\,g_R\bigr) - \nu\,y_{\mathrm{side}},
+$$
+
+so the new note is placed by its pan again and the side's ring fades out without a step.
+
+### M5.6 Scan sync
+
+With SCAN SYNC on, SCAN's size picks one of nine divisions (the LFO's, eq. \eqref{eq:lfophase}, ordered by length, with 1/8T before 1/16 because a third of a beat is longer than a quarter of one) by cutting its range into nine bands, $j = \lfloor 9\,\lvert\mathrm{SCAN}\rvert / 2 \rfloor$. If the division is $b_{\mathrm{div}}$ beats at a tempo of $\mathrm{bpm}$ beats a minute, the head crosses the sample in $T_{\mathrm{scan}} = 60\,b_{\mathrm{div}}/\mathrm{bpm}$ seconds, so its offset advances by
+
+$$ (eq:scansync)
+\Delta\mathrm{offset} = \pm \frac{1}{T_{\mathrm{scan}} F_s} \quad \text{sample lengths per output sample (+ for positive SCAN)}
+$$
+
+and with a host playing the offset returns to 0 at the start of each cycle of $\max(\text{bar}, b_{\mathrm{div}})$ beats, counted as the LFO counts its bar divisions: from beat 0, or, after a change of time signature, from the host's last bar line (eq. \eqref{eq:barpos}). The tempo is the LFO's too: the host's whenever it reports one, playing or stopped, else the sequencer's TEMPO. The crossing time is exact at any tempo, which is a consequence of working in musical time and not of any measurement.
 
 ## M6. Sidebands and memory: ring modulation, FM, CHOP and CHARACTER
 
@@ -551,14 +638,14 @@ $$ (eq:newton)
 |z|^2 = 1 + e \;\Longrightarrow\; |\lambda z| = \sqrt{1+e}\,\bigl(1 - \tfrac{e}{2}\bigr) = 1 - \tfrac38 e^2 + O(e^3),
 $$
 
-so an error of order $e$ becomes one of order $e^2$. When $\theta$ changes by $d$ with $|d| < 0.01$ the rotation is itself rotated by $\cos d \approx 1 - \tfrac{d^2}{2} + \tfrac{d^4}{24}$ and $\sin d \approx d - \tfrac{d^3}{6} + \tfrac{d^5}{120}$, an error below $d^6/720 < 2\times10^{-15}$; a larger change recomputes $\cos\theta$, $\sin\theta$. Measured over a minute: $\bigl||z| - 1\bigr| \le 2.1\times10^{-14}$ (steady), $2.5\times10^{-12}$ (vibrato).
+so an error of order $e$ becomes one of order $e^2$; between corrections a block adds a few hundred roundings of about $10^{-16}$ each. When $\theta$ changes by $d$ with $|d| < 0.01$ the rotation is itself rotated by $\cos d \approx 1 - \tfrac{d^2}{2} + \tfrac{d^4}{24}$ and $\sin d \approx d - \tfrac{d^3}{6} + \tfrac{d^5}{120}$, an error below $d^6/720 < 2\times10^{-15}$; a larger change recomputes $\cos\theta$, $\sin\theta$. Measured over a minute: $\bigl||z| - 1\bigr| \le 2.1\times10^{-14}$ (steady), $2.5\times10^{-12}$ (vibrato); with vibrato the carrier stays within $6\times10^{-8}$ of the exact sine over its first second (`RingFmTests`).
 
 ### M6.2 Ring modulation: product to sum
 
-With MIX $M \in [0,1]$ the voice's signal becomes
+With MIX $M_r \in [0,1]$ the voice's signal becomes
 
 $$ (eq:ring)
-y[n] = (1-M)\,x[n] + M\,x[n]\,c[n] = x[n]\bigl(1 + M\,(c[n] - 1)\bigr),
+y[n] = (1-M_r)\,x[n] + M_r\,x[n]\,c[n] = x[n]\bigl(1 + M_r\,(c[n] - 1)\bigr),
 $$
 
 the second form being the one computed. For a partial $a\sin\alpha$ and $c = \sin\beta$,
@@ -567,7 +654,7 @@ $$ (eq:p2s)
 a\sin\alpha\,\sin\beta = \frac{a}{2}\cos(\alpha - \beta) - \frac{a}{2}\cos(\alpha + \beta),
 $$
 
-so a harmonic $k f_0$ is replaced by $k f_0 + f_{\mathrm{car}}$ and $\lvert k f_0 - f_{\mathrm{car}}\rvert$, each at amplitude $a/2$ ($-6.02$ dB), plus $(1-M)a$ at $k f_0$. Compared with amplitude modulation, $(1 + m\sin\beta)\,a\sin\alpha$, the term $a\sin\alpha$ is missing: ring modulation is AM with the carrier suppressed. With $f_{\mathrm{car}} = R f_0$ the products are $(k \pm R) f_0$: harmonics of $f_0$ if and only if $R \in \mathbb{Z}$. A product of 0 Hz is a DC term ($R = 1$: $\sin^2\alpha = \tfrac12 - \tfrac12\cos 2\alpha$). The ring follows the band-limited oscillator, so with harmonics up to $F_s/2$ and $f_{\mathrm{car}} \le 0.49F_s$ an upper product can reach $0.99F_s$; any with $k f_0 + f_{\mathrm{car}} > F_s/2$ folds to $\lvert k f_0 + f_{\mathrm{car}} - mF_s\rvert$ (eq. \eqref{eq:fold}). Measured: RATIO 2, $M = 1$, a sine: $f_0$ and $3f_0$ at $-6.021$ dB, everything else at or below $-149.8$ dB.
+so a harmonic $k f_0$ is replaced by $k f_0 + f_{\mathrm{car}}$ and $\lvert k f_0 - f_{\mathrm{car}}\rvert$, each at amplitude $a/2$ ($-6.02$ dB), plus $(1-M_r)a$ at $k f_0$. Compared with amplitude modulation, $(1 + m\sin\beta)\,a\sin\alpha = a\sin\alpha + \tfrac{ma}{2}\cos(\alpha - \beta) - \tfrac{ma}{2}\cos(\alpha + \beta)$, which keeps the carrier term $a\sin\alpha$ and adds two sidebands at $m/2$ of its amplitude, that term is missing: ring modulation is AM with the carrier suppressed (double-sideband suppressed-carrier modulation, in radio). With $f_{\mathrm{car}} = R f_0$ the products are $(k \pm R) f_0$: harmonics of $f_0$ if and only if $R \in \mathbb{Z}$. For $R = 1.41$ the products fall at $0.41$, $0.59$, $2.41$, $3.41, \dots$ times $f_0$; for A3 (220 Hz) with its carrier at 310.2 Hz the lower sidebands are 90, 130, 350, 570 … Hz and the upper ones 530, 750, 970 … Hz: two interleaved series, neither on a multiple of 220. With MIX $M_r < 1$ the original partials remain, at $1 - M_r$ of their level, beside sidebands at $M_r/2$. A product of 0 Hz is a DC term ($R = 1$: $\sin^2\alpha = \tfrac12 - \tfrac12\cos 2\alpha$). The ring follows the band-limited oscillator, so with harmonics up to $F_s/2$ and $f_{\mathrm{car}} \le 0.49F_s$ an upper product can reach $0.99F_s$; any with $k f_0 + f_{\mathrm{car}} > F_s/2$ folds to $\lvert k f_0 + f_{\mathrm{car}} - mF_s\rvert$ (eq. \eqref{eq:fold}). Measured: RATIO 2, $M_r = 1$, a sine: $f_0$ and $3f_0$ at $-6.021$ dB, everything else at or below $-149.8$ dB.
 
 ### M6.3 Phase modulation and the Jacobi–Anger expansion
 
@@ -585,7 +672,13 @@ $$ (eq:pmread)
 t_{\mathrm{read}}[n] = \operatorname{frac}\!\left(t[n] + \frac{I\,c[n]}{2\pi}\right),
 $$
 
-while $t$ itself advances by the note's step $\Delta t$ (eq. \eqref{eq:oscstep}). Harmonic $k$, $\sin 2\pi k t_{\mathrm{read}}$, is then phase-modulated with index $kI$. Measured sidebands agree with $\lvert J_n(I)\rvert$ to 0.000 dB at $I = 1$, $2.4$ and $5$ (sine, and CUSTOM with one harmonic).
+while $t$ itself advances by the note's step $\Delta t$ (eq. \eqref{eq:oscstep}). Harmonic $k$, $\sin 2\pi k t_{\mathrm{read}}$, is then phase-modulated with index $kI$. Measured sidebands agree with $\lvert J_n(I)\rvert$ to 0.000 dB at $I = 1$, $2.4$ and $5$ (sine, and CUSTOM with one harmonic). Some values help the ear. At $I = 1$, $J_0 = 0.77$, $J_1 = 0.44$ and $J_2 = 0.11$: a little brightness. At $I = 2.4$, close to the first zero of $J_0$ ($2.405$), the component at $f_0$ almost vanishes ($J_0(2.4) = 0.0025$, $-52$ dB) while $J_1 = 0.52$ and $J_2 = 0.43$ dominate. At $I = 5$ the energy spreads to about $I + 1 = 6$ sidebands each side, as Carson's rule predicts: the bandwidth that holds about 98% of the power of a signal of modulation index $\beta$ and modulating frequency $f_m$ is
+
+$$ (eq:carson)
+\mathrm{BW} \approx 2\,(\Delta f + f_m) = 2\,(\beta + 1) f_m, \qquad \beta = \frac{\Delta f}{f_m}.
+$$
+
+At a whole-number RATIO the lower sidebands $f_0 - n f_{\mathrm{car}}$ reflect through 0 Hz onto harmonics of $f_0$, where they add to or cancel what is there; that is why whole-number ratios sound harmonic and the others metallic. Frequency and phase modulation differ only when the modulator changes: in FM proper a fixed frequency deviation gives an index that falls as the modulator's frequency rises, whereas in phase modulation the index is the depth itself, whatever the modulator's frequency, so a patch keeps its brightness across the keyboard when the modulator tracks the note. Yamaha's FM synthesizers compute phase modulation for that reason, and so does NeonSynth.
 
 **Band-limiting.** The residuals of eq. \eqref{eq:residuals}, CHOP's edges and Random's steps are given the read point's own step, and CUSTOM's table is chosen for the read point's fastest possible speed. Since $\bigl|\tfrac{d}{dn}\tfrac{I\sin\varphi}{2\pi}\bigr| \le I\,\theta/2\pi = I\,\mathrm{step}_{\mathrm{car}}$:
 
@@ -594,29 +687,35 @@ $$ (eq:pmstep)
 n_{\mathrm{play}} = \min\!\left(H,\ \left\lceil \frac{1}{2(\Delta t + I\,\mathrm{step}_{\mathrm{car}})} \right\rceil - 1\right)
 $$
 
-(cf. eq. \eqref{eq:nplay}): every played harmonic $k \le n_{\mathrm{play}}$ has instantaneous frequency $k(\Delta t + \dot\delta) < \tfrac12$ cycles per sample.
+(cf. eq. \eqref{eq:nplay}): every played harmonic $k \le n_{\mathrm{play}}$ has instantaneous frequency $k(\Delta t + \dot\delta) < \tfrac12$ cycles per sample. The cost is a darker wave at high INDEX and high carrier frequencies, since fewer harmonics fit; the sidebands beyond the instantaneous-frequency range are the Bessel tails, which fall away quickly, but not fast enough at the top of the keyboard, and those above $F_s/2$ fold back (eq. \eqref{eq:fold}). Measured on a sine at 48 kHz with the filter off (the energy outside the frequencies $f_0 + n f_{\mathrm{car}}$), the folded part stays 71 dB or more below the tone up to C6 at RATIO 1 and any INDEX; at C7 it is $-72$, $-54$ and $-17$ dB at INDEX 3, 6 and 10 at RATIO 1, and $-65$, $-24$ and $-4$ dB at RATIO 1.41.
 
 ### M6.4 CHOP's drawn depths
 
 CHOP multiplies the wave by a mask that repeats $16C$ times per cycle (Comb $C$). With Overtone $o \in [0,2]$ and step depths $d_k \in \{0,\dots,15\}$ (four bits each in one 64-bit word), the mask on segment $s = \lfloor 16 C\,t\rfloor$ is
 
 $$ (eq:chopdepth)
-g_s = 1 - \phi_L\, o\,\frac{d_{s \bmod 16}}{15}, \qquad \phi_L = \operatorname{clamp}\!\left(\frac{L-2}{2},\,0,\,1\right),\quad L = \frac{1}{16\,C\,\Delta t}
+g_s = 1 - \phi_{\mathrm{seg}}\, o\,\frac{d_{s \bmod 16}}{15}, \qquad \phi_{\mathrm{seg}} = \operatorname{clamp}\!\left(\frac{N_{\mathrm{seg}}-2}{2},\,0,\,1\right),\quad N_{\mathrm{seg}} = \frac{1}{16\,C\,\Delta t}
 $$
 
-($\phi_L = 1$ with NAIVE). Up to v1.12.0 the steps were binary, $d_k = 15\,p_k$, and $g = 1 - \phi_L\, o\, p_k$: depths 0 and 15 are computed exactly as before. The mask is periodic in $t$ with period $1/C$, so its Fourier series contains only multiples of $C f_0$, and by eq. \eqref{eq:p2s} each harmonic $k f_0$ gains components at $(k \pm mC) f_0$: CHOP redistributes energy among harmonics at any depths and never adds an inharmonic one.
+($N_{\mathrm{seg}}$ is the segment's length in samples; $\phi_{\mathrm{seg}} = 1$ with NAIVE, where there is no fade). The cut is at full depth for $N_{\mathrm{seg}} \ge 4$ samples, fades linearly between 4 and 2, and is zero for $N_{\mathrm{seg}} \le 2$, so that segments narrower than the 4-point correction kernel cannot alias; the fade scales every step's cut alike, drawn depths included. Up to v1.12.0 the steps were binary, $d_k = 15\,p_k$, and $g = 1 - \phi_{\mathrm{seg}}\, o\, p_k$: depths 0 and 15 are computed exactly as before. At a boundary between segments the output jumps by the waveform's value at the edge times the mask's change of gain, which is the jump height $J$ of eq. \eqref{eq:residuals}; the BLEP correction is scaled accordingly. The mask is periodic in $t$ with period $1/C$, so its Fourier series contains only multiples of $C f_0$, and by eq. \eqref{eq:p2s} each harmonic $k f_0$ gains components at $(k \pm mC) f_0$: CHOP redistributes energy among harmonics at any depths and never adds an inharmonic one.
 
 ### M6.5 The pruned Volterra series
 
-A Volterra series of memory $N$ generalises convolution to products of past inputs; its diagonal (pruned) form keeps one index per order. CHARACTER uses, with $N = 64$ taps at the 3$\times$ rate,
+A Volterra series of memory $N$ generalises convolution to products of past inputs: a linear filter, plus filters acting on products of two, three or more past input samples,
+
+$$ (eq:volterrafull)
+y[n] = \sum_i h_1[i]\, x[n - i] + \sum_i \sum_j h_2[i, j]\, x[n - i]\, x[n - j] + \sum_i \sum_j \sum_k h_3[i, j, k]\, x[n - i]\, x[n - j]\, x[n - k] + \ldots
+$$
+
+Its diagonal (pruned) form keeps only the terms with one index per order, $i = j = k$, 64 coefficients per order. CHARACTER uses that form, with $x\lvert x\rvert$ in place of $x^2$ in the second term and $N = 64$ taps at the 3$\times$ rate,
 
 $$ (eq:volterra)
 y[n] = \sum_{i=0}^{N-1} h_1[i]\,x[n-i] + \sum_{i=0}^{N-1} h_2[i]\,x[n-i]\,\lvert x[n-i]\rvert + \sum_{i=0}^{N-1} h_3[i]\,x[n-i]^3,
 $$
 
-three memoryless maps each followed by an FIR filter. The full kernels would need $N^2 = 4096$ and $N^3 = 262\,144$ coefficients.
+three memoryless maps (the identity, $x\lvert x\rvert$ and $x^3$) each followed by an FIR filter: three parallel branches whose outputs are added, so the harmonics that $x\lvert x\rvert$ creates are coloured by $h_2$, those of $x^3$ by $h_3$, while $h_1$ alone is a linear filter on the signal itself. The full kernels would need $N^2 = 4096$ and $N^3 = 262\,144$ coefficients. At the 3$\times$ rate 64 taps are 0.44 ms of memory at 48 kHz, so a set's frequency features move with the sample rate: Glass Harmonic's $h_1$ has a tap every eighth sample, a comb whose teeth are $3F_s/8$ apart, 18 kHz at 48 kHz (its first dip is near 9 kHz) and 36 kHz at 96 kHz.
 
-**Odd symmetry.** Both $q(x) = x\lvert x\rvert$ and $x^3$ satisfy $f(-x) = -f(x)$. If $x$ has half-wave symmetry, $x(t + \tfrac{T}{2}) = -x(t)$ (a sine does), then so does $f(x)$, and so does any LTI filtering of it; and a $T$-periodic signal with half-wave symmetry has $\int_0^T y(t)e^{-j2\pi kt/T}dt = (1 + (-1)^{k+1})\int_0^{T/2}\cdots = 0$ for even $k$. Hence a sine yields odd harmonics only, whatever $h_1, h_2, h_3$ (measured even harmonics: $-143$ to $-153$ dB); in particular no sub-octave.
+**Odd symmetry.** Both $q(x) = x\lvert x\rvert$ and $x^3$ satisfy $f(-x) = -f(x)$. If $x$ has half-wave symmetry, $x(t + \tfrac{T}{2}) = -x(t)$ (a sine does), then so does $f(x)$, and so does any LTI filtering of it; and a $T$-periodic signal with half-wave symmetry has $\int_0^T y(t)e^{-j2\pi kt/T}dt = (1 + (-1)^{k+1})\int_0^{T/2}\cdots = 0$ for even $k$. Hence a sine yields odd harmonics only, whatever $h_1, h_2, h_3$ (measured even harmonics: $-143$ to $-153$ dB, the floor of single-precision arithmetic); in particular no sub-octave, since a frequency below the input's needs a divider, a state that flips every cycle, and no polynomial of present and past samples has one.
 
 **Harmonic expansions.** For $x = A\sin\alpha$,
 
@@ -630,72 +729,82 @@ $$ (eq:xabsx)
 x\lvert x\rvert = A^2\sum_{n\ \mathrm{odd}} b_n\sin n\alpha, \qquad b_n = \frac{2}{\pi}\left(\frac1n - \frac{n}{n^2-4}\right) = -\frac{8}{\pi\,n\,(n^2-4)},
 $$
 
-so $b_1 = \tfrac{8}{3\pi}$, $b_3 = -\tfrac{8}{15\pi}$, $b_5 = -\tfrac{8}{105\pi}$, $b_7 = -\tfrac{8}{315\pi}$: $\lvert b_n/b_1\rvert = 3/(n(n^2-4))$ falls as $n^{-3}$. Each harmonic of the $h_2$ branch scales as $A^2$ ($+12.04$ dB per $+6.02$ dB of input) and the $h_3$ branch's 3rd as $A^3$ ($+18.06$ dB); measured exactly so. Through the filters the harmonic $n\omega$ of each branch is weighted by that branch's response, $H_2(n\omega)$ or $H_3(n\omega)$, and the fundamental gains $b_1 A^2 H_2(\omega) + \tfrac34 A^3 H_3(\omega)$ on top of $A H_1(\omega)$, a level-dependent gain.
+so $b_1 = \tfrac{8}{3\pi}$, $b_3 = -\tfrac{8}{15\pi}$, $b_5 = -\tfrac{8}{105\pi}$, $b_7 = -\tfrac{8}{315\pi}$: $\lvert b_n/b_1\rvert = 3/(n(n^2-4))$ falls as $n^{-3}$ ($\lvert b_3/b_1\rvert = 1/5$, $-14$ dB; $\lvert b_5/b_1\rvert = 1/35$, $-31$ dB; $\lvert b_7/b_1\rvert = 1/105$, $-40$ dB), because $x\lvert x\rvert$ has a continuous slope but a jump in its curvature at every zero crossing. Each harmonic of the $h_2$ branch scales as $A^2$ ($+12.04$ dB per $+6.02$ dB of input) and the $h_3$ branch's 3rd as $A^3$ ($+18.06$ dB); measured exactly so. Through the filters the harmonic $n\omega$ of each branch is weighted by that branch's response, $H_2(n\omega)$ or $H_3(n\omega)$, and the fundamental gains $b_1 A^2 H_2(\omega) + \tfrac34 A^3 H_3(\omega)$ on top of $A H_1(\omega)$, a level-dependent gain: with positive kernels a set expands (Metallic Klang is 1.5 dB above unity at $-6$ dBFS and 0.3 dB at $-18$), with a negative cubic kernel it compresses. Against the fundamental, which grows as $A$, the harmonics of the $h_2$ branch grow 6 dB and the cube's 3rd 12 dB per 6 dB of input.
 
-**Level matching.** Every set's three kernels are multiplied by $s = 1/\sum_i h_1[i]$ (VolterraFilter's values $\sum h_1$: 8.3, 24, 3.1, 0.39, 2.4, 2.5). Then $H_1(0) = 1$, and since $y$ is linear in the kernels the whole output scales by $s$: harmonic levels relative to the fundamental are unchanged for any input.
+**Level matching.** Every set's three kernels are multiplied by $s = 1/\sum_i h_1[i]$ (VolterraFilter's values $\sum h_1$: 8.3 for Analog Warmth, 24 for Tape Slap, 3.1 for Glass Harmonic, 0.39 for Metallic Klang, 2.4 for Sub Octave and 2.5 for Bitecrusher; unmatched, MIX would act mostly as a volume control, up to $+27.6$ dB). Then $H_1(0) = 1$, and since $y$ is linear in the kernels the whole output scales by $s$: harmonic levels relative to the fundamental are unchanged for any input.
 
 ### M6.6 Oversampling a cubic, and the latency
 
-If $x$ is band-limited to $B$, then $x^3$, whose spectrum is $X * X * X$, is band-limited to $3B$. At rate $PF_s$ nothing folds when
+If $x$ is band-limited to $B$, then $x^3$, whose spectrum is $X * X * X$ (the product of three components at $f_1, f_2, f_3$ lies at $f_1 \pm f_2 \pm f_3$), is band-limited to $3B$. At rate $PF_s$ nothing folds when
 
 $$ (eq:os)
 3B \le \frac{PF_s}{2}; \qquad B = 0.45\,F_s,\ P = 3:\quad 1.35\,F_s < 1.5\,F_s,
 $$
 
-whereas $P = 2$ satisfies only the weaker condition that folded components land above $F_s/2$ ($2F_s - 1.35F_s = 0.65F_s$), where the decimator removes them. $q(x)$ is not a polynomial and is not band-limited, but its harmonics fall as $n^{-3}$ (eq. \eqref{eq:xabsx}), so only high, weak ones fold into the audio band (worst alias of any set for a full-scale 5 kHz sine: $-88.3$ dB). Both resampling filters are one linear-phase Kaiser-windowed sinc of $K = 181$ taps (cutoff $0.15$ of the 3$\times$ rate, $\beta_{\mathrm{K}} = 9.5$; $-89$ dB from $F_s/2$ up), applied polyphase. Each delays by $(K-1)/2$ high-rate samples, so the stage's latency is
+whereas $P = 2$ satisfies only the weaker condition that folded components land above $F_s/2$ ($2F_s - 1.35F_s = 0.65F_s$), where the decimator removes them; the strict condition costs half as much again and leaves nothing to chance in the filter's transition band. $q(x)$ is not a polynomial and is not band-limited, but its harmonics fall as $n^{-3}$ (eq. \eqref{eq:xabsx}), so only high, weak ones fold into the audio band (worst alias of any set for a full-scale 5 kHz sine: $-88.3$ dB for Sub Octave, the strongest $x\lvert x\rvert$, and $-90.5$ to $-121.5$ dB for the others). Both resampling filters are one linear-phase Kaiser-windowed sinc of $K = 181$ taps (cutoff $0.15$ of the 3$\times$ rate, $\beta_{\mathrm{K}} = 9.5$; $-89$ dB from $F_s/2$ up; flat to 19.2 kHz at 48 kHz within 0.001 dB, $-0.14$ dB at 20 kHz), applied polyphase. Each delays by $(K-1)/2$ high-rate samples, so the stage's latency is
 
 $$ (eq:latency)
-D = \frac{2 \cdot \frac{K-1}{2}}{P} = \frac{180}{3} = 60 \text{ samples at the base rate, at any } F_s,
+N_{\mathrm{lat}} = \frac{2 \cdot \frac{K-1}{2}}{P} = \frac{180}{3} = 60 \text{ samples at the base rate, at any } F_s,
 $$
 
-and the dry path is delayed by $D$ so that $y = x[n-D] + \mathrm{MIX}\,(w[n] - x[n-D])$ does not comb-filter. The work per output sample and channel is $3 \cdot 3 \cdot 64 = 576$ multiply-adds for eq. \eqref{eq:volterra} plus $3 \cdot 64 + 192 = 384$ for the padded filter phases, about 960.
+and the dry path is delayed by $N_{\mathrm{lat}}$ so that $y = x[n-N_{\mathrm{lat}}] + \mathrm{MIX}\,(w[n] - x[n-N_{\mathrm{lat}}])$ does not comb-filter. The work per output sample and channel is $3 \cdot 3 \cdot 64 = 576$ multiply-adds for eq. \eqref{eq:volterra} plus $3 \cdot 64 + 192 = 384$ for the padded filter phases, about 960.
 
 > **Defaults Leave the Arithmetic Untouched.** With MIX and INDEX at 0 (not gliding) the carrier is not run and every voice takes its v1.12 code path; with CHARACTER's MIX at 0 the stage is not called and no latency is reported; depths 0 and 15 are the old CHOP steps. Sessions from earlier versions render exactly as before.
 
 ## M7. Modulation: the LFO, pitch bend and vibrato
 
-One LFO (`Lfo.h`) is rendered once per block into $\ell[n] \in [-1,1]$; `Modulation.h` adds the block's pitch bend and mod wheel (at their MIDI sample positions) and builds per-sample buffers shared by every voice.
+One LFO (`Lfo.h`) is rendered once per block into $m[n] \in [-1,1]$; `Modulation.h` adds the block's pitch bend and mod wheel (at their MIDI sample positions) and builds per-sample buffers shared by every voice.
 
 ### M7.1 LFO shapes, phase and click suppression
 
-On phase $p \in [0,1)$ (triangle pieces on $[0,\frac14)$, $[\frac14,\frac34)$, $[\frac34,1)$; $u_k$ uniform on $[-1,1)$ per cycle, PRNG reseeded by `reset()`):
+On phase $\vartheta \in [0,1)$ (the LFO's triangle starts at 0 and rises, like its sine, where the audio triangle of §2.1 starts at $-1$; triangle pieces on $[0,\frac14)$, $[\frac14,\frac34)$, $[\frac34,1)$; $u_k$ uniform on $[-1,1)$ per cycle, PRNG reseeded by `reset()`):
 
 $$ (eq:shapes)
-\ell_{\sin} = \sin 2\pi p, \quad
-\ell_{\mathrm{tri}} = \{4p,\ 2-4p,\ 4p-4\}, \quad
-\ell_{\mathrm{sq}} = 1 - 2\,[p \ge \tfrac12], \quad
-\ell_{\mathrm{saw}} = 2p - 1, \quad \ell_{\mathrm{rnd}} = u_k
+m_{\sin} = \sin 2\pi \vartheta, \quad
+m_{\mathrm{tri}} = \{4\vartheta,\ 2-4\vartheta,\ 4\vartheta-4\}, \quad
+m_{\mathrm{sq}} = 1 - 2\,[\vartheta \ge \tfrac12], \quad
+m_{\mathrm{saw}} = 2\vartheta - 1, \quad m_{\mathrm{rnd}} = u_k
 $$
 
 $$ (eq:lfophase)
-p[n+1] = \operatorname{frac}\!\left(p[n] + \rho/F_s\right), \quad
+\vartheta[n+1] = \operatorname{frac}\!\left(\vartheta[n] + \rho/F_s\right), \quad
 \rho = \operatorname{clamp}(\mathrm{rate},\, 0.02,\, 20) \ \text{or}\ \frac{\mathrm{bpm}}{60B}\ \text{(synced)}, \quad
-p[n_0] = \operatorname{frac}(\mathrm{ppq}/B)
+\vartheta[n_0] = \operatorname{frac}(\mathrm{ppq}/B)
 $$
 
-with $B \in \{16, 8, 4, 2, 1, \frac12, \frac14, \frac13, \frac16\}$ beats (4 bars … 1/16T; the bar lengths in 4/4, see eq. \eqref{eq:bar}); $p[n_0]$ at block start applies only when synced to a playing host. A rate limiter follows each shape; a shape change crossfades linearly over $K = \operatorname{round}(0.01F_s)$ samples:
+with $B \in \{16, 8, 4, 2, 1, \frac12, \frac14, \frac13, \frac16\}$ beats (4 bars … 1/16T; the bar lengths in 4/4, see eq. \eqref{eq:bar}); $\vartheta[n_0]$ at block start applies only when synced to a playing host. A rate limiter follows each shape; a shape change crossfades linearly over $K = \operatorname{round}(0.01F_s)$ samples:
 
 $$ (eq:slew)
 y[n] = y[n-1] + \operatorname{clamp}\!\left(x[n] - y[n-1],\, \pm\Delta\right), \quad \Delta = \frac{2}{0.002\,F_s}; \qquad
-\ell[n] = y_{\mathrm{old}}[n] + \tfrac{k}{K}\bigl(y_{\mathrm{new}}[n] - y_{\mathrm{old}}[n]\bigr)
+m[n] = y_{\mathrm{old}}[n] + \tfrac{k}{K}\bigl(y_{\mathrm{new}}[n] - y_{\mathrm{old}}[n]\bigr)
 $$
 
-so $|\Delta y| \le 1000/F_s$ per sample: sine, triangle and saw ramps ($\le 126$ s$^{-1}$ at 20 Hz) pass bit for bit.
+so $|\Delta y| \le 1000/F_s$ per sample: sine, triangle and saw ramps pass bit for bit (at 20 Hz the sine moves at most $2\pi \cdot 20 \approx 126$ s$^{-1}$, the triangle 80 and the saw 40, against a limit of 1000).
 
 ### M7.2 Pitch ratio, cutoff and tremolo
 
-Bend $b\in[-1,1]$ (14-bit, any channel) scaled by range $R \in 0..24$ st (default 2); wheel $w\in[0,1]$ (CC 1, 14-bit with CC 33; CC 121 resets); vibrato $c \in 0..100$ cents (default 30) at 5.5 Hz; LFO depths $d_p \in \pm 12$ st, $d_c \in \pm 5$ oct, $A\in[0,1]$:
+Bend $b\in[-1,1]$ (14-bit, any channel) scaled by range $R \in 0..24$ st (default 2); wheel $w\in[0,1]$ (CC 1, 14-bit with CC 33; CC 121 resets); vibrato $\chi \in 0..100$ cents (default 30) at 5.5 Hz; LFO depths $d_p \in \pm 12$ st, $d_c \in \pm 5$ oct, $A\in[0,1]$:
 
 $$ (eq:ratio)
-r[n] = 2^{\left(b[n]\,R \,+\, w[n]\,\frac{c}{100}\sin 2\pi\psi[n] \,+\, d_p[n]\,\ell[n]\right)/12}, \qquad \psi[n+1] = \operatorname{frac}\!\left(\psi[n] + 5.5/F_s\right)
+r[n] = 2^{\left(b[n]\,R \,+\, w[n]\,\frac{\chi}{100}\sin 2\pi\psi[n] \,+\, d_p[n]\,m[n]\right)/12}, \qquad \psi[n+1] = \operatorname{frac}\!\left(\psi[n] + 5.5/F_s\right)
 $$
 
 $$ (eq:modcutoff)
-f_c[n] = \operatorname{clamp}\!\left(f_{\mathrm{knob}} \cdot 2^{\,\mathrm{env} + \mathrm{vel} + d_c[n]\,\ell[n]},\, 20\,\mathrm{Hz},\, 0.45F_s\right), \qquad
-g[n] = 1 - A[n]\,\frac{1 - \ell[n]}{2} \;\in\; [1 - A,\, 1]
+f_c[n] = \operatorname{clamp}\!\left(f_{\mathrm{knob}} \cdot 2^{\,\mathrm{env} + \mathrm{vel} + d_c[n]\,m[n]},\, 20\,\mathrm{Hz},\, 0.45F_s\right), \qquad
+\mathrm{tr}[n] = 1 - A[n]\,\frac{1 - m[n]}{2} \;\in\; [1 - A,\, 1]
 $$
 
-where env $+$ vel is the exponent of eq. \eqref{eq:cutoff}. Bend glides by a linear ramp over 5 ms; $w$, $c$, $d_p$, $d_c$ and $A$ over 20 ms. A cutoff buffer forces the gliding path (eq. \eqref{eq:modcutoff} at every 16-sample update); $g$ scales the summed voices.
+where env $+$ vel is the exponent of eq. \eqref{eq:cutoff}. Bend glides by a linear ramp over 5 ms; $w$, $\chi$, $d_p$, $d_c$ and $A$ over 20 ms. A cutoff buffer forces the gliding path (eq. \eqref{eq:modcutoff} at every 16-sample update, 3000 updates per second at 48 kHz, 150 per cycle of the fastest LFO); $\mathrm{tr}$ scales the summed voices.
+
+Pitch bend arrives as a 14-bit value $v \in 0..16383$, centred at 8192, and is normalised so that both ends reach exactly $\pm1$ and the centre is exactly 0:
+
+$$ (eq:bend)
+b = \frac{v - 8192}{8191}\ \ (v \ge 8192), \qquad b = \frac{v - 8192}{8192}\ \ (v < 8192).
+$$
+
+Twelve semitones up doubles the frequency and twelve down halves it, so equal deviations are symmetrical in pitch, not in hertz; a negative depth turns an LFO shape upside down. The vibrato's phase $\psi$ runs freely whether the wheel is up or not, and separately from the LFO, so both can be used together. Because an oscillator's phase accumulates its frequency, pitch modulation is frequency modulation: a vibrato of $\pm30$ cents at 5.5 Hz on A4 swings the frequency by $440\,(2^{0.3/12} - 1) \approx 7.7$ Hz, an index $\beta = \Delta f / f_m \approx 1.4$, with sidebands spaced 5.5 Hz apart, finer than the Spectrum display's bins (Chapter 18, 11.72 Hz). Carson's rule (eq. \eqref{eq:carson}) gives a bandwidth of about $2\,(7.7 + 5.5) \approx 26$ Hz, two of those bins, which is why a vibrating note shows as a widened peak rather than separate lines. The vibrato scales the pitch ratio of the whole sound, so harmonic $n$ moves by $n$ times the deviation of the fundamental, at the same rate, with index $n\beta$ ($1.4$, $2.8$ and $4.2$ for the first three): the common, proportional movement that perception research lists among the cues that help the ear fuse harmonics into one sound.
+
+The tremolo gain $\mathrm{tr}[n]$ never exceeds 1, so turning AMP up cannot raise peaks into the soft clipper; for a sine LFO its mean is $1 - A/2$, so full depth averages about $-6$ dB. Writing $\mathrm{tr} = (1 - A/2) + (A/2)\,m$ shows the structure of amplitude modulation, a carrier plus sidebands: a sine LFO at $f_L$ adds components at $f \pm f_L$, each at $A/4$ of the input's amplitude. Square and Random shapes add more sidebands, softened by the slew of eq. \eqref{eq:slew}.
 
 ### M7.3 Per-source application
 
@@ -715,9 +824,9 @@ $$ (eq:grainstep)
 s_j' = \bigl\lfloor s_j \cdot r[n_0]/r_j \bigr\rfloor \quad (32.32;\ r_j\text{: the ratio at the grain's start; chunks of } m \le 32 \text{ samples})
 $$
 
-Copy changes crossfade linearly over 2 ms; a grain bent up so far that it would read past its copy ends there (v1.11.1; in v1.11.0 its step shrank to fit each block).
+Copy changes crossfade linearly over 2 ms; a grain bent up so far that it would read past its copy ends there (v1.11.1; in v1.11.0 its step shrank to fit each block, which made the result depend on the block size).
 
-> **Bit-Identity Condition.** A buffer reaches the voices as a null pointer when it is neutral for the whole block: pitch $\Leftrightarrow r[n] = 1\ \forall n$; cutoff $\Leftrightarrow d_c[n]\,\ell[n] = 0\ \forall n$; the tremolo is skipped while $A = 0$ and not gliding. With null buffers each voice runs v1.8.0's code path operation for operation, so default sessions render bit-identically to v1.8.0.
+> **Bit-Identity Condition.** A buffer reaches the voices as a null pointer when it is neutral for the whole block: pitch $\Leftrightarrow r[n] = 1\ \forall n$; cutoff $\Leftrightarrow d_c[n]\,m[n] = 0\ \forall n$; the tremolo is skipped while $A = 0$ and not gliding. With null buffers each voice runs v1.8.0's code path operation for operation, so default sessions render bit-identically to v1.8.0.
 
 ## M8. The TPT (zero-delay feedback) filter
 
@@ -725,10 +834,16 @@ NeonSynth v1.17 implements a 2-pole (12 dB/oct) multi-mode state-variable filt
 
 ### M8.1 Continuous-to-discrete mapping and cutoff modulation
 
-The continuous integrator $1/s$ is mapped to discrete time via the bilinear transform with frequency pre-warping at cutoff $f_c$ (evaluated in 64-bit `double` precision and cast to `float`):
+The analog state-variable prototype expresses low-pass, band-pass and high-pass responses simultaneously from two coupled integrator stages, with $\omega_c = 2\pi f_c$:
+
+$$ (eq:svfcont)
+H_{\mathrm{LP}}(s) = \frac{\omega_c^2}{s^2 + (\omega_c / Q)s + \omega_c^2},\quad H_{\mathrm{BP}}(s) = \frac{(\omega_c / Q)s}{s^2 + (\omega_c / Q)s + \omega_c^2},\quad H_{\mathrm{HP}}(s) = \frac{s^2}{s^2 + (\omega_c / Q)s + \omega_c^2}
+$$
+
+a second-order filter with 12 dB/octave asymptotic slopes. The continuous integrator $1/s$ is mapped to discrete time via the bilinear transform with frequency pre-warping at cutoff $f_c$ (evaluated in 64-bit `double` precision and cast to `float`):
 
 $$ (eq:tpt)
-g = \tan\!\left(\pi\,\frac{f_c}{F_s}\right), \qquad R_2 = k_{\mathrm{eff}}, \qquad h = \frac{1}{1 + R_2\,g + g^2}
+g_f = \tan\!\left(\pi\,\frac{f_c}{F_s}\right), \qquad R_2 = k_{\mathrm{eff}}, \qquad h = \frac{1}{1 + R_2\,g_f + g_f^2}
 $$
 
 At neutral settings (0% resonance, $Q = 1/\sqrt{2}$ Butterworth, and 0% drive), $R_2 = k = 1/Q = \sqrt{2}$ and $h$ is evaluated in `double`, as JUCE does. At any resonance above 0% the voice runs the nonlinear step, in which $R_2$ is the amplitude-limited effective damping $k_{\mathrm{eff}}$ of Chapter M9, re-evaluated every sample (with $h$ in `float`).
@@ -739,7 +854,7 @@ $$ (eq:cutoff)
 f_c = \operatorname{clamp}\!\left(f_{\mathrm{knob}} \cdot 2^{\,\mathrm{envAmount}\cdot\mathrm{envLevel} + \mathrm{velAmount}\cdot\mathrm{velocity}},\; 20\ \mathrm{Hz},\; 0.45F_s\right)
 $$
 
-with envAmount $\in[-5,5]$ octaves, velAmount $\in[0,4]$ octaves and velocity $\in[0,1]$; v1.9.0 adds the LFO's cutoff octaves to the exponent (eq. \eqref{eq:modcutoff}). When the summed exponent is exactly zero, $f_{\mathrm{knob}}$ is returned untouched without evaluating $2^0$. To reduce trigonometric overhead during sweeps, coefficients $(g, R_2, h)$ update every 16 samples while parameters, envelopes or the LFO are moving (persisting the 16-sample counter across buffer boundaries for block-size independence) and are skipped at rest.
+with envAmount $\in[-5,5]$ octaves, velAmount $\in[0,4]$ octaves and velocity $\in[0,1]$; v1.9.0 adds the LFO's cutoff octaves to the exponent (eq. \eqref{eq:modcutoff}). When the summed exponent is exactly zero, $f_{\mathrm{knob}}$ is returned untouched without evaluating $2^0$. To reduce trigonometric overhead during sweeps, coefficients $(g_f, R_2, h)$ update every 16 samples while parameters, envelopes or the LFO are moving (persisting the 16-sample counter across buffer boundaries for block-size independence) and are skipped at rest.
 
 ### M8.2 Sample-step difference equations and filter modes
 
@@ -747,11 +862,11 @@ For an input sample $x$ and previous integrator states $s_1, s_2$, the zero-dela
 
 $$ (eq:svf)
 \begin{aligned}
-y_{\mathrm{HP}} &= h \cdot \bigl(x - s_1(g + R_2) - s_2\bigr)\\
-y_{\mathrm{BP}} &= g \cdot y_{\mathrm{HP}} + s_1\\
-s_1 &\leftarrow g \cdot y_{\mathrm{HP}} + y_{\mathrm{BP}}\\
-y_{\mathrm{LP}} &= g \cdot y_{\mathrm{BP}} + s_2\\
-s_2 &\leftarrow g \cdot y_{\mathrm{BP}} + y_{\mathrm{LP}}
+y_{\mathrm{HP}} &= h \cdot \bigl(x - s_1(g_f + R_2) - s_2\bigr)\\
+y_{\mathrm{BP}} &= g_f \cdot y_{\mathrm{HP}} + s_1\\
+s_1 &\leftarrow g_f \cdot y_{\mathrm{HP}} + y_{\mathrm{BP}}\\
+y_{\mathrm{LP}} &= g_f \cdot y_{\mathrm{BP}} + s_2\\
+s_2 &\leftarrow g_f \cdot y_{\mathrm{BP}} + y_{\mathrm{LP}}
 \end{aligned}
 $$
 
@@ -772,7 +887,7 @@ The Resonance control maps percentages (0% to 100%) to the linear damping factor
 
 ### M9.1 Quadrature amplitude sensing
 
-Near the cutoff frequency $f_c$, the two integrator states $s_1$ and $s_2$ have equal magnitude and sit approximately $90^\circ$ (a quarter cycle) out of phase. Their squared sum provides a phase-ripple-free measure of the instantaneous squared envelope $A^2$, avoiding second-harmonic distortion inside the damping loop and remaining stable near $f_c = F_s/4$:
+Near the cutoff frequency $f_c$, the two integrator states $s_1$ and $s_2$ have equal magnitude and sit approximately $90^\circ$ (a quarter cycle) out of phase. Their squared sum provides a phase-ripple-free measure of the instantaneous squared envelope $A^2$: for states $A\sin\theta$ and $A\cos\theta$ it is $A^2(\sin^2\theta + \cos^2\theta) = A^2$ at every phase, so there is no ripple at twice the oscillation frequency, which would otherwise cause second-harmonic distortion inside the damping loop. It also remains stable near $f_c = F_s/4$:
 
 $$ (eq:amp)
 A^2 = \frac{s_1^2 + s_2^2}{4}
@@ -787,10 +902,10 @@ L = \max\!\left(\mathrm{velocityLevel} \times \mathrm{ampEnv},\; 10^{-6}\right),
 $$
 
 $$ (eq:keff)
-q = c\,\frac{A^2}{L^2}, \qquad k_{\mathrm{eff}} = k + \frac{B \cdot q}{B + q}, \qquad (c = 0.1,\ B = 2)
+q = c_V\,\frac{A^2}{L^2}, \qquad k_{\mathrm{eff}} = k + \frac{B_V \cdot q}{B_V + q}, \qquad (c_V = 0.1,\ B_V = 2)
 $$
 
-As $A$ approaches $L$, $k_{\mathrm{eff}}$ rises through zero and becomes positive, stabilizing self-oscillation into a limit cycle. At $F_s = 48$ kHz, the oscillation settles at a peak of approximately $1.05L$ (staying within $\pm 1$ dB from 100 Hz to 5 kHz, $-2.1$ dB at 10 kHz, and $-5.1$ dB at 15 kHz), while tracking cutoff pitch within 0.1%.
+As $A$ approaches $L$, $k_{\mathrm{eff}}$ rises through zero and becomes positive, stabilizing self-oscillation into a limit cycle. At $F_s = 48$ kHz, the oscillation settles at a peak of approximately $1.05L$ (staying within $\pm 1$ dB from 100 Hz to 5 kHz, then $-2.1$ dB at 10 kHz and $-5.1$ dB at 15 kHz against the level at 100 Hz: `FilterTests` prints peaks of $1.056$, $0.831$ and $0.585\,L$), while its pitch tracks the cutoff within 0.02% (the test requires 5%).
 
 ### M9.3 Degree-1 homogeneity
 
@@ -802,6 +917,14 @@ $$
 
 Consequently, self-oscillation tracks the amplitude envelope—swelling during Attack and decaying smoothly to silence during Release—while preserving the physical voice signal chain (amplitude envelope → drive → filter).
 
+> **What Was Tried: Design Dead Ends in Resonant Limiting**
+>
+> Before arriving at quadrature-state van der Pol damping with pre-filter ADAA drive, three alternative limiter topologies were prototyped and rejected based on quantitative measurements:
+>
+> 1. **Hard/soft clipping the band-pass state (s<sub>1</sub>):** Created severe odd-harmonic aliasing measured at −15 dB on a sawtooth wave, and caused the self-oscillation output level to climb by +13 dB as cutoff increased toward Nyquist.
+> 2. **Amplitude sensing from the previous band-pass sample alone (y<sub>BP</sub>[n−1]<sup>2</sup>):** Became numerically unstable and blew up near f<sub>c</sub> = F<sub>s</sub> / 4, where a sinusoid sampled at four points per cycle passes near zero on every alternate sample, momentarily fooling the limiter into thinking oscillation amplitude had collapsed.
+> 3. **Placing nonlinear drive inside the feedback loop:** Generated dense inharmonic intermodulation products at −25 dB to −40 dB that 2× oversampling failed to eliminate—because the inharmonic components were created by nonlinear feedback dynamics inside the resonant loop itself rather than simple frequency folding.
+
 ## M10. ADAA drive
 
 To introduce warm saturation ahead of the filter loop without generating feedback intermodulation or severe aliasing, NeonSynth v1.17 applies first-order ADAA over 0–20 dB of Drive ($D = 10^{\mathrm{drive\_dB}/20}$).
@@ -811,42 +934,42 @@ To introduce warm saturation ahead of the filter loop without generating feedbac
 The underlying memoryless saturation curve is:
 
 $$ (eq:sat)
-\operatorname{sat}(u) = \frac{u}{\sqrt{1 + u^2}}
+\operatorname{sat}(\zeta) = \frac{\zeta}{\sqrt{1 + \zeta^2}}
 $$
 
 Scaling the input $x[n]$ by both the dynamic ceiling $L$ and the drive factor $D$, then normalizing by $\operatorname{sat}(D/4)$, preserves degree-1 homogeneity with the filter limiter:
 
 $$ (eq:drive)
-u_n = \frac{D \cdot x[n]}{4L}, \qquad y_{\mathrm{ideal}}[n] = L \cdot \frac{\operatorname{sat}(u_n)}{\operatorname{sat}(D/4)}
+\zeta_n = \frac{D \cdot x[n]}{4L}, \qquad y_{\mathrm{ideal}}[n] = L \cdot \frac{\operatorname{sat}(\zeta_n)}{\operatorname{sat}(D/4)}
 $$
 
 A peak input at $|x| = L$ maintains unity peak $L$, whereas small signals ($|x| \ll L$) receive a linear gain boost of $(D/4)/\operatorname{sat}(D/4) = \sqrt{1 + (D/4)^2}$, reaching $+8.6$ dB at full 20 dB drive ($D = 10$).
 
 ### M10.2 First-order antiderivative evaluation
 
-The continuous-time first antiderivative of $\operatorname{sat}(u)$ is:
+The continuous-time first antiderivative of $\operatorname{sat}(\zeta)$ is:
 
 $$ (eq:antideriv)
-F_1(u) = \int \frac{u}{\sqrt{1 + u^2}}\,du = \sqrt{1 + u^2}
+F_1(\zeta) = \int \frac{\zeta}{\sqrt{1 + \zeta^2}}\,d\zeta = \sqrt{1 + \zeta^2}
 $$
 
-First-order ADAA replaces instantaneous sampling of $\operatorname{sat}(u)$ with its average slope across the interval $[u_{n-1}, u_n]$:
+First-order ADAA replaces instantaneous sampling of $\operatorname{sat}(\zeta)$ with its average slope across the interval $[\zeta_{n-1}, \zeta_n]$:
 
 $$ (eq:adaa)
-y_{\mathrm{ADAA}}[n] = \frac{F_1(u_n) - F_1(u_{n-1})}{u_n - u_{n-1}}, \qquad y_{\mathrm{drive}}[n] = L \cdot \frac{y_{\mathrm{ADAA}}[n]}{\operatorname{sat}(D/4)}
+y_{\mathrm{ADAA}}[n] = \frac{F_1(\zeta_n) - F_1(\zeta_{n-1})}{\zeta_n - \zeta_{n-1}}, \qquad y_{\mathrm{drive}}[n] = L \cdot \frac{y_{\mathrm{ADAA}}[n]}{\operatorname{sat}(D/4)}
 $$
 
 ### M10.3 Numerical stability and group-delay crossfade
 
-When successive normalized inputs are nearly equal ($\Delta u = |u_n - u_{n-1}| \le 10^{-5}$), subtracting two nearly identical square roots causes catastrophic cancellation and risks $0/0$ division. In that regime, the implementation falls back to the midpoint evaluation:
+When successive normalized inputs are nearly equal ($\Delta\zeta = |\zeta_n - \zeta_{n-1}| \le 10^{-5}$), subtracting two nearly identical square roots causes catastrophic cancellation and risks $0/0$ division. In that regime, the implementation falls back to the midpoint evaluation:
 
 $$ (eq:midpoint)
-y_{\mathrm{ADAA}}[n] = \operatorname{sat}\!\left(\frac{u_n + u_{n-1}}{2}\right) \qquad \text{if } |u_n - u_{n-1}| \le 10^{-5}
+y_{\mathrm{ADAA}}[n] = \operatorname{sat}\!\left(\frac{\zeta_n + \zeta_{n-1}}{2}\right) \qquad \text{if } |\zeta_n - \zeta_{n-1}| \le 10^{-5}
 $$
 
-All $F_1(u)$ evaluations are executed in 64-bit `double` precision to preserve numerical accuracy near $\sqrt{1 + u^2} \approx 1$.
+All $F_1(\zeta)$ evaluations are executed in 64-bit `double` precision to preserve numerical accuracy near $\sqrt{1 + \zeta^2} \approx 1$.
 
-> **Half-Sample Delay Compensation and Aliasing Reduction.** Because first-order ADAA computes the average over $[u_{n-1}, u_n]$, it introduces an inherent 0.5-sample group delay. To prevent comb filtering when engaging subtle amounts of drive, the first 5% of the Drive knob crossfades from the undelayed dry signal into the ADAA output: the stage outputs $x + \beta\,(y_{\mathrm{drive}} - x)$ with $\beta = \min(1,\, 20\cdot\mathrm{Drive})$, Drive $\in[0,1]$. Measured on a PolyBLEP sawtooth at 100% drive, ADAA holds the aliasing floor at $-32.4$ dB against a $-32.7$ dB baseline, outperforming naive clipping by 11 to 17 dB.
+> **Half-Sample Delay Compensation and Aliasing Reduction.** Because first-order ADAA computes the average over $[\zeta_{n-1}, \zeta_n]$, it introduces an inherent 0.5-sample group delay. To prevent comb filtering when engaging subtle amounts of drive, the first 5% of the Drive knob crossfades from the undelayed dry signal into the ADAA output: the stage outputs $x + \beta\,(y_{\mathrm{drive}} - x)$ with $\beta = \min(1,\, 20\cdot\mathrm{Drive})$, Drive $\in[0,1]$. Measured on a PolyBLEP sawtooth at 100% drive, ADAA holds the aliasing floor at $-32.4$ dB against a $-32.7$ dB baseline, outperforming naive clipping by 11 to 17 dB.
 
 ## M11. Feedback: the one-sample loop, self-FM and the tuned comb
 
@@ -858,26 +981,26 @@ A loop through nonlinear stages, $y[n] = F(x[n], y[n])$, has no algebraic soluti
 
 $$ (eq:fbshape)
 S(w) = \tanh\frac{w}{0.25}, \qquad
-\mathrm{DC}:\ y[n] = x[n] - x[n-1] + r\,y[n-1],\quad r = 1 - \frac{2\pi\cdot 10}{F_s}.
+\mathrm{DC}:\ \text{the DC blocker of §M1.7},\quad r_{\mathrm{dc}} = 1 - \frac{2\pi\cdot 10}{F_s}.
 $$
 
-$0.25$ is a voice's level at full velocity. $\lvert S\rvert < 1$ and $S(w)/w$ falls as $1/\lvert w\rvert$, so a loop of small-signal gain $G > 1$ grows only until its large-signal gain has fallen to 1: a bounded limit cycle. The blocker's impulse response, $1$ then $(r-1)r^{m-1}$, has $\sum\lvert h\rvert = 2$, so each route's output is bounded by $2\lvert a\rvert$. $S$ is computed as Lambert's continued fraction $c\,(135135 + 17325c^2 + 378c^4 + c^6)/(135135 + 62370c^2 + 3150c^4 + 28c^6)$ with $c = \operatorname{clamp}(u, \pm 4.97)$, then clamped to $\pm1$ (measured within $9.6\times10^{-5}$ of $\tanh$).
+$0.25$ is a voice's level at full velocity. $\lvert S\rvert < 1$ and $S(w)/w$ falls as $1/\lvert w\rvert$, so a loop of small-signal gain $G > 1$ grows only until its large-signal gain has fallen to 1: a bounded limit cycle. The blocker's impulse response, $1$ then $(r_{\mathrm{dc}}-1)\,r_{\mathrm{dc}}^{\,m-1}$, has $\sum\lvert h\rvert = 2$, so each route's output is bounded by $2\lvert a\rvert$. $S$ is computed as Lambert's continued fraction $t_c\,(135135 + 17325t_c^2 + 378t_c^4 + t_c^6)/(135135 + 62370t_c^2 + 3150t_c^4 + 28t_c^6)$ with $t_c = \operatorname{clamp}(w/0.25, \pm 4.97)$, then clamped to $\pm1$ (odd, monotonic and measured within $9.6\times10^{-5}$ of $\tanh$, much cheaper than `std::tanh`). For small signals $S(w) \approx 4w$ and the route is linear. The bounds are concrete: → FOLD's drive is clamped to the knob's own range, 1 to 10; → DELAY's return is scaled back to the voice's level, $0.25\,a_D$ times the blocker's output, so it never exceeds about twice a note's own level; and its amount stops at 98%, so its small-signal gain round the comb, with the filter flat, is below 1 at every frequency and the comb always decays (§M11.3). A nonlinear loop makes DC of its own (about $-11$ dB at C7 from → PITCH's offset that follows its own output late, up to $-40$ dBFS from the resonant filter, whose damping follows the level), which is why every route ends in the blocker.
 
 ### M11.2 Phase feedback (self-FM) as a recursion
 
-Feedback FM, $y[n] = \sin\!\bigl(2\pi t[n] + \beta\,y[n-1]\bigr)$, is linearised about a running tone by $e[n] \approx \beta\cos\theta[n]\,e[n-1]$: where $\beta\cos\theta < -1$ an error alternates in sign and grows, the period-2 mode at $\omega = \pi$. The two-tap mean $\tfrac12(1 + z^{-1}) = \cos\tfrac{\omega}{2}\,e^{-j\omega/2}$ has a zero at $\omega = \pi$ and removes it. NeonSynth's offset, in cycles, is
+Feedback FM, $y[n] = \sin\!\bigl(2\pi t[n] + \beta\,y[n-1]\bigr)$, is linearised about a running tone by $e[n] \approx \beta\cos\theta[n]\,e[n-1]$: where $\beta\cos\theta < -1$ an error alternates in sign and grows, the period-2 mode at $\omega = \pi$ (in NeonSynth's units, above about 40% without the remedy, which turns self-FM from a bright tone into a rasp of noise). The two-tap mean $\tfrac12(1 + z^{-1}) = \cos\tfrac{\omega}{2}\,e^{-j\omega/2}$ has a zero at $\omega = \pi$ and removes it. NeonSynth's offset, in cycles, is
 
 $$ (eq:fbpitch)
 \begin{gathered}
-m[n] = m[n-1] + \lambda\left(\tfrac12\bigl(S(w[n-1]) + S(w[n-2])\bigr) - m[n-1]\right), \qquad \lambda = 1 - e^{-2\pi\cdot 3000/F_s}, \\
-\delta_P[n] = \max\!\bigl(a_P \cdot \tfrac12\,\mathrm{DC}(m)[n],\ \ \delta_P[n-1] - 0.9\,\Delta t\bigr), \qquad
+\mu[n] = \mu[n-1] + \lambda\left(\tfrac12\bigl(S(w[n-1]) + S(w[n-2])\bigr) - \mu[n-1]\right), \qquad \lambda = 1 - e^{-2\pi\cdot 3000/F_s}, \\
+\delta_P[n] = \max\!\bigl(a_P \cdot \tfrac12\,\mathrm{DC}(\mu)[n],\ \ \delta_P[n-1] - 0.9\,\Delta t\bigr), \qquad
 t_{\mathrm{read}}[n] = \operatorname{frac}\!\left(t[n] + \frac{I\,c[n]}{2\pi} + \delta_P[n]\right),
 \end{gathered}
 $$
 
-added to FM's offset of eq. \eqref{eq:pmread}, so eq. \eqref{eq:pmstep} band-limits it. At $\lvert a_P\rvert = 1$ its ceiling is $\tfrac12$ cycle ($\pi$ radians), approached only as $S \to 1$; with the tap at full level, $S = \tanh 1 = 0.76$, it is 0.38 cycle (2.39 rad), and $\pi\tanh(v/127)$ at velocity $v$ (2.06 rad at $v = 100$). The one-pole low-pass has $\lvert H\rvert = (1 + (f/3000)^2)^{-1/2}$: $-1.7$ dB at C7. The second argument of the $\max$ keeps the read point advancing by at least $0.1\,\Delta t$ per sample whatever the feedback does. Measured (C7, velocity 100): energy away from the harmonics $-50.7$ dB at 75% against $-13.8$ dB for FM at the same peak deviation.
+added to FM's offset of eq. \eqref{eq:pmread}, so eq. \eqref{eq:pmstep} band-limits it. At $\lvert a_P\rvert = 1$ its ceiling is $\tfrac12$ cycle ($\pi$ radians), approached only as $S \to 1$; with the tap at full level, $S = \tanh 1 = 0.76$, it is 0.38 cycle (2.39 rad), and $\pi\tanh(v/127)$ at velocity $v$ (2.06 rad at $v = 100$, where $S = \tanh(100/127) = 0.66$). The one-pole low-pass has $\lvert H\rvert = (1 + (f/3000)^2)^{-1/2}$: $0.82$, $-1.7$ dB at C7 (2093 Hz), with a $35^\circ$ lag. The second argument of the $\max$ keeps the read point advancing by at least $0.1\,\Delta t$ per sample whatever the feedback does. Read straight, the offset of a sawtooth or a square would jump by up to a third of a cycle in one sample and the read point would run back across the edge it had just passed, fooling the edge's band-limiting (measured during development: $-12$ dB of aliasing on a C3 sawtooth at 50%, against $-43$ dB for FM at the same deviation). Measured (48 kHz, velocity 100, filter off; the energy away from the harmonics, which counts noise as well as aliases) against FM at the same peak deviation: on a sine at C7, $-92.6$, $-87.5$, $-50.7$ and $-35.4$ dB at 25, 50, 75 and 100%, against FM's $-22.8$, $-16.6$, $-13.8$ and $-14.6$ dB; on a sawtooth at C7, $-32.4$ to $-27.8$ dB against FM's $-25.8$ to $-18.0$ dB; at C3 the sine stays at $-89$ dB up to 75% and $-59.9$ dB at 100%, self-FM there remaining a clean, periodic tone.
 
-** FOLD** scales the sine folder's drive $c$ ($\sin(\tfrac{\pi}{2}c\,x)$, oversampled twice): $c[n] = \operatorname{clamp}\bigl(c_{\mathrm{knob}}\,(1 + a_F\,\mathrm{DC}(S(w[n-1]))),\ 1,\ 10\bigr)$.
+**→ FOLD** scales the sine folder's drive $D_F$ (eq. \eqref{eq:folder}, oversampled twice): $D_F[n] = \operatorname{clamp}\bigl(D_{F,\mathrm{knob}}\,(1 + a_F\,\mathrm{DC}(S(w[n-1]))),\ 1,\ 10\bigr)$.
 
 ### M11.3 The comb: transfer function, poles, peaks and decay
 
@@ -895,68 +1018,85 @@ g > 0:\ z_k = g^{1/\tau}e^{\,j2\pi k/\tau},\quad f_k = \frac{k\,F_s}{\tau}; \qqu
 g < 0:\ z_k = \lvert g\rvert^{1/\tau}e^{\,j(2k+1)\pi/\tau},\quad f_k = \frac{(2k+1)\,F_s}{2\tau},
 $$
 
-and on the unit circle $\lvert H\rvert^2 = 1/(1 - 2g\cos\omega\tau + g^2)$, between $1/(1-\lvert g\rvert)$ at the peaks ($+34.0$ dB at 0.98) and $1/(1+\lvert g\rvert)$ ($-5.9$ dB). With $\tau = F_s T/f_0$ ($T$ = TUNE) the lowest peak is $f_0/T$ for $g > 0$ and $f_0/(2T)$, odd multiples only, for $g < 0$. The free response decays by $\lvert g\rvert$ per trip, so
+and on the unit circle $\lvert H\rvert^2 = 1/(1 - 2g\cos\omega\tau + g^2)$, so $\lvert H\rvert$ lies between $1/(1-\lvert g\rvert)$ at the peaks ($+26.0$ dB at 0.95, $+34.0$ dB at 0.98) and $1/(1+\lvert g\rvert)$ ($-5.8$ dB and $-5.9$ dB). With $\tau = F_s T/f_0$ ($T$ = TUNE) the lowest peak is $f_0/T$ for $g > 0$ and $f_0/(2T)$, odd multiples only, for $g < 0$. The free response decays by $\lvert g\rvert$ per trip, so
 
 $$ (eq:t60)
 T_{60} = \frac{\tau}{F_s}\cdot\frac{\ln 1000}{-\ln\lvert g\rvert}, \qquad
 T_{60}(k) = \frac{\tau}{F_s}\cdot\frac{\ln 1000}{-\ln\bigl(\lvert g\rvert\,\lvert F(e^{j\omega_k})\rvert\bigr)}
 $$
 
-for harmonic $k$ with the low-pass in the loop (Karplus–Strong): 134.7 trips at $g = 0.95$, 341.9 at $0.98$ (1.31 s at C4). Where a resonant $F$ exceeds $1/\lvert g\rvert$ the loop grows and $S$ bounds it.
+for harmonic $k$ with the low-pass in the loop (Karplus–Strong, §M11.4): 134.7 trips at $g = 0.95$, 341.9 at $0.98$ (0.51 s and 1.31 s at C4 with TUNE 1, 2.06 s and 5.23 s at C2). The cap at 98% keeps every comb finite: without the filter's help it loses at least $0.18$ dB a trip. Where a resonant $F$ exceeds $1/\lvert g\rvert$ the loop grows and $S$ bounds it.
 
 **Tuning.** At a peak the loop's phase lag must be $2\pi k$ for $g > 0$ and $(2k+1)\pi$ for $g < 0$. The DC blocker leads and the low-pass lags, so the delay is set, at the lowest peak $\omega_1 = 2\pi/(F_s T/f_0)$ (halved for $g < 0$), to
 
 $$ (eq:combtune)
 \tau = \frac{F_s T}{f_0} + \frac{\varphi_{\mathrm{DC}}(\omega_1) - \varphi_{\mathrm{LP}}(\omega_1)}{\omega_1} - \frac{b}{2},\qquad
 \begin{aligned}
-\varphi_{\mathrm{DC}}(\omega) &= \frac{\pi - \omega}{2} - \operatorname{atan2}(r\sin\omega,\ 1 - r\cos\omega),\\
-\varphi_{\mathrm{LP}}(\omega) &= \operatorname{atan2}(k\,u,\ 1 - u^2),
+\varphi_{\mathrm{DC}}(\omega) &= \frac{\pi - \omega}{2} - \operatorname{atan2}(r_{\mathrm{dc}}\sin\omega,\ 1 - r_{\mathrm{dc}}\cos\omega),\\
+\varphi_{\mathrm{LP}}(\omega) &= \operatorname{atan2}(k\,\omega_r,\ 1 - \omega_r^2),
 \end{aligned}
 $$
 
-$u = \tan(\omega/2)/\tan(\pi f_c/F_s)$ and $k$ the filter's damping (Chapter M9), with $\varphi_{\mathrm{LP}}$ and the drive's ADAA half sample (blend $b$) only while the low-pass is on. $f_0$ is the pitch as it sounds, the target is renewed every 16 samples and approached through a 5 ms one-pole glide, and $w$ is read at fractional $\tau \in [3, F_s\cdot 0.2]$ by the Catmull–Rom cubic of eq. \eqref{eq:horner}. Measured: the lowest peak within 3.87 cents over 65 cases (MIDI 36–96, $T = 1, 2, \tfrac12$, $a_D = \pm0.95$).
+$\omega_r = \tan(\omega/2)/\tan(\pi f_c/F_s)$ and $k$ the filter's damping (Chapter M9), with $\varphi_{\mathrm{LP}}$ and the drive's ADAA half sample (blend $b$) only while the low-pass is on. $f_0$ is the pitch as it sounds, the target is renewed every 16 samples and approached through a 5 ms one-pole glide, and $w$ is read at fractional $\tau \in [3, F_s\cdot 0.2]$ by the Catmull–Rom cubic of eq. \eqref{eq:horner}. Measured: the lowest peak within 3.87 cents over 65 cases (MIDI 36–96, $T = 1, 2, \tfrac12$, $a_D = \pm0.95$).
+
+**Fractional reads.** The delay line is read at a fractional $\tau$ with one four-point, third-order Hermite (Catmull–Rom) interpolator, chosen against two alternatives. Linear interpolation at fraction $t$ has the response $(1 - t) + t e^{-j\omega}$, whose level at Nyquist is $\lvert 1 - 2t\rvert$: its treble loss changes with the position, so a moving delay would flutter the ringing's brightness. An allpass interpolator is flat in level but rings when its delay is modulated. The Hermite read is flat enough at every position, continuous in slope as the read point moves, and costs four reads (the test delays a 750 Hz tone by 37.3 samples to within $2.7\times10^{-6}$, $0.03\%$ of its level). The shortest delay is 3 samples, so all four points are already written; the longest is the buffer's 200 ms, a 20 Hz period at TUNE 4.
+
+### M11.4 The filter inside the loop: Karplus–Strong
+
+The voice's filter is inside the comb's loop, so every trip multiplies each frequency by $F$ as well as by $a_D$. Karplus and Strong's plucked string (1983) is this arrangement with a two-point average as the filter:
+
+$$ (eq:ks)
+y[n] = x[n] + \tfrac12\bigl(y[n - N] + y[n - N - 1]\bigr).
+$$
+
+A burst of noise is the pluck, the delay line is the string, one period long, and the average is a low-pass, so the high harmonics lose more on every trip and die first. The average also delays by half a sample, so the string sounds at $F_s/(N + \tfrac12)$, not $F_s/N$: the same detuning by a filter's phase that eq. \eqref{eq:combtune} corrects. With the low-pass on, harmonic $k$ decays with its own time, eq. \eqref{eq:t60}. For C3 (130.8 Hz) at 95% with CUTOFF at 2 kHz and RES 0, the fundamental, where $\lvert F\rvert \approx 1$, rings for about 1.03 s, while a harmonic at the cutoff, where the Butterworth response is $1/\sqrt2$ ($-3$ dB), keeps only 0.67 of itself per trip and lasts about 0.13 s: the ring darkens as it fades.
+
 
 > **Defaults Leave the Arithmetic Untouched.** With $a_P = a_F = a_D = 0$ (not gliding) the voice runs v1.13's loop, compiled without the stage; TUNE moved at amounts 0 renders bit for bit as the defaults on every source.
 
 ## M12. Space: the echo, the chorus and the pitch envelope
 
-Version 1.15.0 (`Chorus.h`, `Echo.h`, `PitchEnvelope.h`, `NeonSynthVoice.h`) adds two stages on the summed voices, after CHARACTER and the tremolo and before GAIN and the soft clipper, the chorus and then the echo, each skipped while its MIX is 0 (the processor then runs v1.14's output stage), and a pitch envelope in every voice. Both effects read their delay lines at a fractional point with the Catmull–Rom cubic of eq. \eqref{eq:horner}, whose gain is at most 1 at every frequency and fraction.
+Version 1.15.0 (`Chorus.h`, `Echo.h`, `PitchEnvelope.h`, `NeonSynthVoice.h`) adds two stages on the summed voices, after CHARACTER and the tremolo and before GAIN and the soft clipper, the chorus and then the echo, each skipped while its MIX is 0 (the processor then runs v1.14's output stage), and a pitch envelope in every voice. Both effects read their delay lines at a fractional point with the Catmull–Rom cubic of eq. \eqref{eq:horner}, whose gain is at most 1 at every frequency and fraction. Averaged over the fractions a moving read point visits, its loss in the treble is $0.02$ dB at 5 kHz and $0.3$ dB at 10 kHz at 48 kHz, growing towards Nyquist (`ChorusTests`); the reasons for choosing it over linear and allpass interpolation are in §M11.3.
 
 ### M12.1 The echo as a feedback comb
 
-Let $g \in [0, 0.95]$ be FEEDBACK, $T$ the time (a division at the tempo or TIME), $D = TF_s$ samples, and $L(z) = (1-a)/(1 - a z^{-1})$ with $a = e^{-2\pi f_T/F_s}$ the TONE low-pass. Each side's loop is
+Let $g \in [0, 0.95]$ be FEEDBACK, $T$ the time (a division at the tempo or TIME), $N_e = TF_s$ samples, and $H_T(z) = (1-a)/(1 - a z^{-1})$ with $a = e^{-2\pi f_T/F_s}$ the TONE low-pass ($f_T$ from 500 Hz to 20 kHz). Each side's loop is
 
 $$ (eq:echoloop)
-\ell[n] = x[n] + g\,w[n], \qquad w[n] = c\bigl(L * \ell\,[\,n - D + \delta\,]\bigr), \qquad y[n] = x[n] + M_e\,w[n], \qquad \delta = \frac{a}{1-a},
+\ell_e[n] = x[n] + g\,w[n], \qquad w[n] = \mathrm{clip}_e\bigl(H_T * \ell_e\,[\,n - N_e + \delta\,]\bigr), \qquad y[n] = x[n] + M_e\,w[n], \qquad \delta = \frac{a}{1-a},
 $$
 
-with $c$ the soft clip below and $M_e$ ECHO MIX. Below the clip's knee, and with $L = 1$, it is the feedback comb of eq. \eqref{eq:comb} with $\tau = D$:
+with $\mathrm{clip}_e$ the soft clip below and $M_e$ ECHO MIX. Below the clip's knee, and with $H_T = 1$, it is the feedback comb of eq. \eqref{eq:comb} with $\tau = N_e$:
 
 $$ (eq:echocomb)
-\frac{W(z)}{X(z)} = \frac{z^{-D}}{1 - g\,z^{-D}}, \qquad w[n] = \sum_{m\ge1} g^{\,m-1}\,x[n - mD], \qquad z_k = g^{1/D}e^{\,j2\pi k/D},
+\frac{W(z)}{X(z)} = \frac{z^{-N_e}}{1 - g\,z^{-N_e}}, \qquad w[n] = \sum_{m\ge1} g^{\,m-1}\,x[n - mN_e], \qquad z_k = g^{1/N_e}e^{\,j2\pi k/N_e},
 $$
 
-poles as in eq. \eqref{eq:combpoles}, but with peaks $1/T$ apart (2.7 Hz at 375 ms): heard as repeats, not as a pitch. The low-pass's phase is $-\arctan\bigl(a\sin\omega/(1 - a\cos\omega)\bigr)$, whose slope at $\omega = 0$ gives its group delay $a/(1-a)$ samples; reading $\delta$ samples sooner makes the loop's low-frequency delay exactly $D$, so the repeats' first moments lie on $kD$ (measured: within $0.00000$ samples at 44.1–192 kHz). Repeat $m$ at frequency $\omega$ has the gain $g^{\,m-1}\lvert L(e^{j\omega})\rvert^m$, with $\lvert L\rvert^2 = (1-a)^2/(1 - 2a\cos\omega + a^2)$. With PING-PONG the left line takes the mean of the inputs and the right line's repeats, the right line the left's: $\ell_L = \tfrac12(x_L + x_R) + g\,w_R$, $\ell_R = g\,w_L$, so the repeats alternate L, R, L…
+poles as in eq. \eqref{eq:combpoles}, but with peaks $1/T$ apart (2.7 Hz at 375 ms): heard as repeats, not as a pitch. The low-pass's phase is $-\arctan\bigl(a\sin\omega/(1 - a\cos\omega)\bigr)$, whose slope at $\omega = 0$ gives its group delay $a/(1-a)$ samples; reading $\delta$ samples sooner makes the loop's low-frequency delay exactly $N_e$, so the repeats' first moments lie on $kN_e$ (measured: within $0.00000$ samples at 44.1–192 kHz). The delay is $a/(1-a)$ samples: $0.84$ at 6 kHz and 48 kHz, $14.8$ at 500 Hz and $60.6$ at 500 Hz and 192 kHz. Left uncorrected, each pass would add it and the repeats would drift later, by $0.3$ ms a pass at TONE 500 Hz and 48 kHz.
 
-**The soft clip.** Linear to $\tfrac12$ ($-6$ dBFS), then with $u = \min(2\lvert x\rvert - 1,\ 3)$
+Repeat $m$ at frequency $\omega$ has the gain $g^{\,m-1}\lvert H_T(e^{j\omega})\rvert^m$, with $\lvert H_T\rvert^2 = (1-a)^2/(1 - 2a\cos\omega + a^2)$, so each repeat is darker than the one before and each frequency has its own decay, $60$ dB down after $\ln 1000/\bigl(-\ln(g\lvert H_T\rvert)\bigr)$ repeats, as in the Karplus–Strong loop of §M11.4. At the default TONE, 6 kHz at 48 kHz, one pass costs $0.11$ dB at 1 kHz, $0.91$ dB at 3 kHz and $2.14$ dB at 5 kHz; at Dub Chord's 1.8 kHz it costs $1.16$, $5.72$ and $9.25$ dB.
+
+With PING-PONG the left line takes the mean of the inputs and the right line's repeats, the right line the left's: $\ell_{e,L} = \tfrac12(x_L + x_R) + g\,w_R$, $\ell_{e,R} = g\,w_L$, so the repeats alternate L, R, L… and each side's own loop runs through both lines, $2T$ long with a gain of $g^2$.
+
+**The soft clip.** Linear to $\tfrac12$ ($-6$ dBFS), then with $\zeta = \min(2\lvert x\rvert - 1,\ 3)$
 
 $$ (eq:echoclip)
-c(x) = \operatorname{sign}(x)\left[\tfrac12 + \tfrac12\,\frac{u\,(27 + u^2)}{27 + 9u^2}\right], \qquad \lvert c(x)\rvert \le \min(\lvert x\rvert, 1),\quad 0 \le c'(x) \le 1,
+\mathrm{clip}_e(x) = \operatorname{sign}(x)\left[\tfrac12 + \tfrac12\,\frac{\zeta\,(27 + \zeta^2)}{27 + 9\zeta^2}\right], \qquad \lvert \mathrm{clip}_e(x)\rvert \le \min(\lvert x\rvert, 1),\quad 0 \le \mathrm{clip}_e'(x) \le 1,
 $$
 
-the output clipper's curve with knee $\tfrac12$ and ceiling 1, reached with zero slope at $\lvert x\rvert = 2$.
+the output clipper's curve with knee $\tfrac12$ and ceiling 1, reached with zero slope at $\lvert x\rvert = 2$. Below $-6$ dBFS it does nothing and a quiet echo is linear; a loud input is bent on its first pass and stays bounded on every later one. From a full-scale sine at $g = 0.95$ the highest repeat is $0.889$, and from bursts 12 dB over full scale it is exactly the ceiling.
 
 ### M12.2 Decay per repeat and the $-120$ dB tail
 
-Every element of the loop is non-expansive: $\lvert L\rvert \le 1$, the cubic's gain $\le 1$, and $c$ by eq. \eqref{eq:echoclip}. Each pass is therefore at least $-20\log_{10} g$ dB quieter than the last, $0.45$ dB at $g = 0.95$ and $9.1$ dB at the default $0.35$, and the repeats are $60$ dB down after $\ln 1000/(-\ln g)$ of them ($134.7$ and $6.6$). After the input stops no repeat exceeds the ceiling 1, so the wet signal is under $10^{-6}$ after at most $\ln 10^{-6}/\ln g$ more. `Echo::tailSeconds` reports, with $T$ at 40 BPM while SYNC is on,
+Every element of the loop is non-expansive: $\lvert H_T\rvert \le 1$, the cubic's gain $\le 1$, and $\mathrm{clip}_e$ by eq. \eqref{eq:echoclip}. FEEDBACK stops at 95% for that margin. Each pass is therefore at least $-20\log_{10} g$ dB quieter than the last, $0.45$ dB at $g = 0.95$ and $9.1$ dB at the default $0.35$, and the repeats are $60$ dB down after $\ln 1000/(-\ln g)$ of them ($134.7$ and $6.6$). After the input stops no repeat exceeds the ceiling 1, so the wet signal is under $10^{-6}$ after at most $\ln 10^{-6}/\ln g$ more. `Echo::tailSeconds` reports, with $T$ at 40 BPM while SYNC is on,
 
 $$ (eq:echotail)
 T_{\mathrm{tail}} = \left(3 + \left\lceil \frac{\ln 10^{-6}}{\ln g} \right\rceil\right)\,T, \qquad g = 0.95:\ (3 + 270)\,T = 819\,\mathrm{s\ at\ } T = 3\,\mathrm{s},
 $$
 
-the first repeat and two for the glide and rounding included; the host is told it while ECHO MIX $> 0$. Measured at $g = 0.95$, $T = 50$ ms: under $-120$ dBFS after 13.30 s against $T_{\mathrm{tail}} = 13.65$ s.
+the first repeat and two for the glide and rounding included; the host is told it while ECHO MIX $> 0$. At $g = 0.95$ that is 273 repeats: $102$ s for an echo of 375 ms (a 1/16 at 40 BPM) and $819$ s for the longest, 3 s. At FEEDBACK 0 it is 3 repeats ($1.05$ s at 350 ms); at the defaults, 35% and a dotted 1/8, 17 repeats of $1.125$ s at 40 BPM, $19.1$ s. A cap of 10 s on the reported tail would cover only echoes up to $36.6$ ms at 95%. A real tail is usually shorter, as the repeats start below the ceiling and TONE takes more each pass. Measured at $g = 0.95$, $T = 50$ ms: under $-120$ dBFS after 13.30 s against $T_{\mathrm{tail}} = 13.65$ s.
 
-**The glide.** When $T$ changes the delay follows $d[n+1] = d[n] + \operatorname{clamp}\bigl((D - d[n])(1 - e^{-1/(0.05\,F_s)}),\ -1,\ 1\bigr)$, so the line is read at a speed $1 - \Delta d \in [0, 2]$: by eq. \eqref{eq:doppler} below, the repeats in flight bend by at most an octave up and never run backwards.
+**The glide.** When $T$ changes the delay follows $d[n+1] = d[n] + \operatorname{clamp}\bigl((N_e - d[n])(1 - e^{-1/(0.05\,F_s)}),\ -1,\ 1\bigr)$, so the line is read at a speed $1 - \Delta d \in [0, 2]$: by eq. \eqref{eq:doppler} below, the repeats in flight bend by at most an octave up while the delay shortens, fall at most to standing still while it lengthens, and never run backwards. A small change settles in about 150 ms (three time constants); one of more than 50 ms of delay runs at the rate limit first, so going from 2 s to 100 ms takes about 1.9 s.
 
 ### M12.3 The chorus: a time-varying delay
 
@@ -972,13 +1112,13 @@ $$ (eq:chorusdelay)
 d_L(t) = d_0 + W\sin\theta(t), \quad d_R(t) = d_0 + W\cos\theta(t), \quad \theta = 2\pi R\,t, \quad d_0 = 15\,\mathrm{ms},\ W = \mathrm{DEPTH}\times 10\,\mathrm{ms},
 $$
 
-so $\lvert d'\rvert \le 2\pi R W$: a ratio of $1 \pm 0.0188$ at the defaults ($R = 0.6$ Hz, DEPTH $50\%$) and $1 \pm 0.314$ at 5 Hz and $100\%$. The two deviations are in quadrature too, so the sides never carry the same copy. $(\cos\theta, \sin\theta)$ is a unit phasor rotated by $\varphi = 2\pi R/F_s$ each sample and renormalised once per block. Each side's output is the linear crossfade
+so each copy's delay sweeps from 5 to 25 ms at DEPTH 100% and holds at 15 ms at DEPTH 0, $R$ runs from 0.05 to 5 Hz, and $\lvert d'\rvert \le 2\pi R W$: a ratio of $1 \pm 0.0188$ (about $\pm33$ cents) at the defaults ($R = 0.6$ Hz, DEPTH $50\%$) and $1 \pm 0.314$ at 5 Hz and $100\%$, where the copy swings from about 6.5 semitones down to 4.7 up; Chorused Strings ($0.5$ Hz, $60\%$) detunes by the same $\pm1.9\%$ as the defaults. The deviations, the derivatives, are in quadrature too: when one copy is at its sharpest or flattest the other is in tune, at a turning point of its delay. So the sides never carry the same copy, and a mono input comes out wider the deeper the sweep. Measured on noise low-passed at 50 Hz, at $R = 1$ Hz, the correlation of the two sides at MIX $100\%$ falls from 1 at DEPTH 0 to $0.75$, $0.51$, $0.29$ and $0.18$ at DEPTH 10, 25, 50 and $100\%$; at MIX $50\%$, where the dry signal is common to both sides, from 1 to $0.61$. A change of DEPTH moves the delay by at most 10 ms over its 200 ms glide, a $5\%$ shift on top of the sweep's. $(\cos\theta, \sin\theta)$ is a unit phasor rotated by $\varphi = 2\pi R/F_s$ each sample and renormalised once per block. Each side's output is the linear crossfade
 
 $$ (eq:chorusmix)
 y = (1 - M_c)\,x + M_c\,x_d, \qquad d \text{ frozen: } \lvert H\rvert^2 = (1-M_c)^2 + M_c^2 + 2M_c(1-M_c)\cos\omega d \in \bigl[(1 - 2M_c)^2,\ 1\bigr],
 $$
 
-never above the louder input; for a broadband input the comb averages to $(1-M_c)^2 + M_c^2$, $-3.01$ dB at $M_c = \tfrac12$, while an equal-power fade ($\cos$, $\sin$ of $\tfrac{\pi}{2}M_c$) would reach $\sqrt2$, $+3.01$ dB, at the comb's peaks.
+never above the louder input. Its peaks, at the multiples of $1/d$, have gain exactly 1 and its notches, half-way between, $\lvert 1 - 2M_c\rvert$, so at $M_c = \tfrac12$ the notches are complete: at $d = 15$ ms they lie at 33, 100 and 167 Hz and on, and as $d$ sweeps they sweep, the moving comb that gives a chorus its shimmer. For a broadband input the comb averages to $(1-M_c)^2 + M_c^2$, $-3.01$ dB at $M_c = \tfrac12$, while an equal-power fade ($\cos$, $\sin$ of $\tfrac{\pi}{2}M_c$) would reach $\sqrt2$, $+3.01$ dB, at the comb's peaks.
 
 ### M12.4 The pitch envelope and its interpolation error
 
@@ -988,19 +1128,56 @@ $$ (eq:pitchenv)
 p(t) = A\,e^{-t/\tau_p}, \qquad \tau_p = \frac{\mathrm{DECAY}}{\ln 1000}, \qquad A = \mathrm{AMOUNT} \in [-48, 48],\ \mathrm{DECAY} \in [1\,\mathrm{ms}, 5\,\mathrm{s}],
 $$
 
-$60$ dB down at DECAY. It is exact at every $N = 8$ samples, $p_j = A k^j$ with $k = e^{-N/(\tau_pF_s)}$ (in double), and linear in semitones between: the ratio is multiplied each sample by $2^{(p_{j+1} - p_j)/(12N)}$. For linear interpolation over $h = N/F_s$ seconds the error is at most $\tfrac{h^2}{8}\max\lvert p''\rvert$, and $\lvert p''\rvert = \lvert p\rvert/\tau_p^2$ is largest at $t = 0$:
+$60$ dB down at DECAY: the offset is a thousandth of AMOUNT then, under 5 cents at $\pm48$. In hertz the drop is the exponential of an exponential, $f(t) = f_{\mathrm{note}}\,e^{(\ln 2/12)\,p(t)}$. It is exact at every $N = 8$ samples, $p_j = A k^j$ with $k = e^{-N/(\tau_pF_s)}$ (in double, so that the 120 000 multiplications of DECAY 5 s at 192 kHz, to the 60 dB point, do not drift), and linear in semitones between: the ratio is multiplied each sample by $2^{(p_{j+1} - p_j)/(12N)}$. For linear interpolation over $h = N/F_s$ seconds the error is at most $\tfrac{h^2}{8}\max\lvert p''\rvert$, and $\lvert p''\rvert = \lvert p\rvert/\tau_p^2$ is largest at $t = 0$:
 
 $$ (eq:pitchenverr)
 \bigl\lvert p(t) - \hat p(t)\bigr\rvert \le \frac{N^2\,\lvert A\rvert}{8\,F_s^2\,\tau_p^2} = \frac{8\,\lvert A\rvert\,(\ln 1000)^2}{F_s^2\,\mathrm{DECAY}^2}\ \text{semitones},
 $$
 
-$p$ being convex, the chord lies on one side of it. At $\lvert A\rvert = 48$ and 44.1 kHz: $0.094$ cent at 100 ms and $9.4$ cents at 10 ms (measured $0.093$ and $8.85$); $0.50$ cent at 10 ms and 192 kHz (measured $0.49$). It ends on exactly 1 once $\lvert p\rvert < 10^{-4}$, at $t = \mathrm{DECAY}\,\ln(\lvert A\rvert/10^{-4})/\ln 1000$, and restarts with every note but a legato step or a slide.
+$p$ being convex, the chord lies on one side of it. At $\lvert A\rvert = 48$ and 44.1 kHz: $0.094$ cent at 100 ms and $9.4$ cents at 10 ms (measured $0.093$ and $8.85$); $0.50$ cent at 10 ms and 192 kHz (measured $0.49$); the bound falls as $1/\mathrm{DECAY}^2$ and as $1/F_s^2$, and shrinks with the offset itself, so only the first stretches come near it. At DECAY 1 ms the drop is 60 dB down within 44 samples at 44.1 kHz, about five stretches: a click of pitch rather than a sweep, where the bound means nothing and only the points are exact. It ends on exactly 1 once $\lvert p\rvert < 10^{-4}$, at $t = \mathrm{DECAY}\,\ln(\lvert A\rvert/10^{-4})/\ln 1000$ ($1.89\,\mathrm{DECAY}$ at $\pm48$), and restarts with every note but a legato step or a slide. It multiplies the same shared ratio as the glide, eq. \eqref{eq:glideratio}:
+
+$$ (eq:pitchratio)
+f[n] = f_{\mathrm{base}}\; r[n]\; 2^{\,o[n]}\; 2^{\,p[n]/12},
+$$
+
+and `ratioAhead` gives the ratio a number of samples ahead, as `glideOctavesAhead` does for the glide, for the grain cloud.
 
 > **Defaults Leave the Arithmetic Untouched.** With CHORUS MIX and ECHO MIX at 0 neither stage is called and the output stage is v1.14's; with AMOUNT at 0 the envelope never starts and the voice runs v1.14's code. Moving the other controls at those settings renders bit for bit as the defaults.
 
+### M12.5 The reverb as a feedback delay network
+
+Version 1.15.1 (`Reverb.h`) adds a room: a feedback delay network of eight lines. Line $i$ has the length $\ell_i = s\,b_i$ seconds with the base lengths $b_i = 29.7,\ 37.1,\ 41.1,\ 43.7,\ 47.3,\ 53.9,\ 59.3,\ 67.1$ ms, chosen so that their echoes do not line up, and the scale $s$ set by SIZE. A one-pole low-pass sits in each loop, $a_r = e^{-2\pi f_r/F_s}$ with the cutoff moved logarithmically by DAMPING, and a decay gain $g_i$ makes every line fall 60 dB in $T_{60}$ whatever its length:
+
+$$ (eq:fdnsize)
+s = 0.6 + 0.8\,\mathrm{SIZE}, \qquad T_{60} = 0.4\ \mathrm{s}\times 15^{\mathrm{SIZE}}, \qquad g_i = 10^{-3\ell_i/T_{60}}, \qquad f_r = 18\ \mathrm{kHz}\times\left(\frac{1.5}{18}\right)^{\mathrm{DAMPING}},
+$$
+
+$T_{60}$ being $0.4$ s at SIZE 0 and $6$ s at 100%, and $f_r$ running from 18 kHz to 1.5 kHz. A pass through a line takes $\ell_i$ seconds and multiplies by $g_i$, that is by $-60\,\ell_i/T_{60}$ dB, so after $T_{60}$ seconds the level has fallen 60 dB. With $\eta_i[n]$ the Catmull–Rom read of line $i$ at $\ell_iF_s$ samples (eq. \eqref{eq:horner}), $q_i$ the value written into it, $\mathbf{e}$ the vector of the $e_i$, $x_i$ the input channel the line takes (the left for the even lines, the right for the odd) and $\mathbf{A} = \mathbf{H}_8/\sqrt8$ with $\mathbf{H}_8$ the Hadamard matrix of order 8,
+
+$$ (eq:fdn)
+q_i[n] = 0.35\,x_i[n] + \bigl(\mathbf{A}\,\mathbf{e}[n]\bigr)_i, \quad e_i[n] = g_i\,\bar\eta_i[n], \quad \bar\eta_i[n] = (1 - a_r)\,\eta_i[n] + a_r\,\bar\eta_i[n-1], \qquad y_L = 0.6\sum_{i\ \mathrm{even}} \eta_i, \quad y_R = 0.6\sum_{i\ \mathrm{odd}} \eta_i,
+$$
+
+the output of the stage being $\mathrm{dry} + M_v\,y$ with $M_v$ the reverb's MIX, a linear crossfade like the chorus's. $\mathbf{A}$ is orthogonal, $\mathbf{A}\mathbf{A}^{\mathsf T} = \mathbf{I}$, so mixing neither adds nor removes energy and favours no line: what the room loses on a pass is lost in the decay gains and the low-pass (and, a little, in the fractional read). The same three facts make it stable. At fixed settings one pass maps the vector of line outputs, at frequency $\omega$, through $\mathbf{A}$ times a diagonal matrix whose entries are $g_i$ times the low-pass's response times the read's times a delay; an orthogonal matrix has norm 1, the one-pole low-pass has $\lvert H\rvert \le 1$, the Catmull–Rom read has gain at most 1 and a delay has gain 1, so the pass has norm at most $\max_i g_i < 1$ at every frequency. The loop is contractive and its poles lie inside the unit circle. The argument needs all three: an orthogonal feedback matrix, every decay gain below 1 in magnitude, and damping with $\lvert H\rvert \le 1$. It holds for fixed settings; while SIZE glides the taps move, and the measurements below, not this argument, show the room stays bounded. The two sides are built from different lines, so the tail is stereo even from a mono input. After the input stops the room needs $2\,T_{60}$ to fall 120 dB, to which the stage adds $0.1$ s:
+
+$$ (eq:fdntail)
+T_{\mathrm{tail}} = 2\,T_{60} + 0.1\ \mathrm{s}, \qquad 0.9\ \mathrm{s}\ \text{at SIZE } 0, \quad 12.1\ \mathrm{s}\ \text{at } 100\%.
+$$
+
+Measured, with $T_{60}$ taken from a least-squares fit to the late tail, the energy of 50 ms blocks between $0.5$ and $2\,T_{60}$ in decibels, rather than from Schroeder's backward integral, which the noise floor of a finite run biases:
+
+- **Decay.** $T_{60}$ of $0.39$, $1.50$ and $5.81$ s at SIZE 0, 50 and 100%, against the targets $0.40$, $1.55$ and $6.00$ s, each within 10%.
+- **Damping.** With the input split at 3 kHz, the highs fall $28.7$ dB over the measured window at DAMPING 100% against $12.6$ dB for the lows, and $9.2$ and $6.9$ dB at DAMPING 0: the highs die sooner at 100% than at 0.
+- **Tail.** After $T_{\mathrm{tail}}$ the wet sound is under $-120$ dBFS at every SIZE and DAMPING (worst $-159.99$ dBFS).
+- **Stability.** At 44.1 and 192 kHz, SIZE 100%, DAMPING 0 and MIX 100%, full-scale noise gives finite output with peaks of $8.71$ and $6.12$ dBFS, and the level falls below $-60$ dB over the last half second of a 10 s run.
+- **Stereo.** Independent noise on the two sides correlates at $-0.01$ after the room; at MIX 100% and SIZE 50% the wet sound is $-6.4$ dB under the dry.
+- **Matrix.** Each basis vector has unit length after $\mathbf{A}$.
+- **Clicks.** MIX and SIZE moved over noise step $0.8413$, against $0.8302$ for the steady sound, well within the 1.5 times allowed.
+
+
 ## M13. Glide, the internal clock and bar length
 
-Three pieces of arithmetic new in v1.11.0: the path a glide takes, the position of the sequencer's internal clock, and the length of a bar under a time signature (in turn `beginGlide` in `NeonSynthVoice.cpp` with `advanceGlide` in `NeonSynthVoice.h`; `internalBeatAt` in `MidiRouter.h`; `divisionBeats` in `Lfo.h`).
+Four pieces of arithmetic new in v1.11.0: the path a glide takes, the position of the sequencer's internal clock, the length of a bar under a time signature, and the polymeter of a pattern against the bar (in turn `beginGlide` in `NeonSynthVoice.cpp` with `advanceGlide` in `NeonSynthVoice.h`; `internalBeatAt` in `MidiRouter.h`; `divisionBeats` in `Lfo.h`; the step index and swing in `StepSequencer.cpp`).
 
 ### M13.1 Glide: linear in octaves, exponential in frequency
 
@@ -1024,7 +1201,7 @@ f(t) = f_0 \left(\frac{f_1}{f_0}\right)^{t/T_g}, \qquad
 \frac{d}{dt}\log_2 f(t) = \frac{\log_2 (f_1/f_0)}{T_g}, \qquad f(T_g/2) = \sqrt{f_0 f_1}
 $$
 
-Equal times give equal musical intervals, and the midpoint in time is the geometric mean in frequency (A2 to A4: 220 Hz at $T_g/2$, where a path linear in hertz would be at 275 Hz). For comparison, an RC lag on a volt-per-octave control voltage (the TB-303 slide) gives $o(t) = o_\ast + (o_0 - o_\ast)\,e^{-t/\tau}$: also roughly constant in time, since reaching within a fixed fraction of the interval takes a time proportional to $\tau$ alone, but never exactly arriving.
+Equal times give equal musical intervals, and the midpoint in time is the geometric mean in frequency (A2 to A4: 220 Hz at $T_g/2$, where a path linear in hertz would be at 275 Hz, already $\log_2(275/110) = 1.32$ of the 2 octaves up). For comparison, an RC lag on a volt-per-octave control voltage (the TB-303 slide) gives $o(t) = o_\ast + (o_0 - o_\ast)\,e^{-t/\tau}$: also roughly constant in time, since reaching within a fixed fraction of the interval takes a time proportional to $\tau$ alone, but never exactly arriving.
 
 ### M13.2 The internal clock: error of a sum versus a product
 
@@ -1042,23 +1219,33 @@ $$ (eq:clockprod)
 |\hat b - b| \;\le\; \gamma_3\, b \;\approx\; 3u\,b \qquad \left(\gamma_k = \frac{ku}{1-ku}\right)
 $$
 
-(with $b_{\mathrm{origin}}$ exact; each tempo change folds the position into $b_{\mathrm{origin}}$ and adds one such term). In samples, multiplying by $S = 60F_s/\mathrm{bpm}$ with $b\,S = s$, the bounds are $N u s$ and $3us$. One-sample blocks ($N = s$) at 192 kHz and 120 bpm reach a step at $s = 216\,000$ with $u s^2 \approx 5.2\times10^{-6}$ samples, beyond the sequencer's $10^{-6}$-sample tolerance in $\lceil \cdot - 10^{-6}\rceil$ (so the step can fire one sample late); the product gives $3us \approx 7.2\times10^{-11}$, and stays below $10^{-6}$ until $s \approx 3\times10^{9}$ (about 4.3 hours at 192 kHz), the same floor as the sequencer's own subtraction $\mathrm{stepBeat} - \mathrm{blockStart}$ under any clock.
+(with $b_{\mathrm{origin}}$ exact; each tempo change folds the position into $b_{\mathrm{origin}}$ and adds one such term). The sum's bound is no pessimism: nothing makes the roundings cancel, the same addend in the same binade tending to round the same way every time. In samples, multiplying by $S = 60F_s/\mathrm{bpm}$ with $b\,S = s$, the bounds are $N u s$ and $3us$. One-sample blocks ($N = s$) at 192 kHz and 120 bpm reach a step at $s = 216\,000$ with $u s^2 \approx 5.2\times10^{-6}$ samples, beyond the sequencer's $10^{-6}$-sample tolerance in $\lceil \cdot - 10^{-6}\rceil$ (so the step can fire one sample late); the product gives $3us \approx 7.2\times10^{-11}$, and stays below $10^{-6}$ until $s \approx 3\times10^{9}$ (about 4.3 hours at 192 kHz), the same floor as the sequencer's own subtraction $\mathrm{stepBeat} - \mathrm{blockStart}$ under any clock.
 
 ### M13.3 Bar length under a time signature
 
-Positions are in quarter-note beats. A signature $n/d$ holds $n$ notes of value $1/d$, each $4/d$ beats long, so for the LFO's bar divisions ($m \in \{4, 2, 1\}$ bars) and its period at tempo bpm:
+Positions are in quarter-note beats. A signature $n/d$ holds $n$ notes of value $1/d$, each $4/d$ beats long, so for the LFO's bar divisions ($n_{\mathrm{b}} \in \{4, 2, 1\}$ bars) and its period at tempo bpm:
 
 $$ (eq:bar)
-\beta = \frac{4n}{d}, \qquad B_m = m\,\beta, \qquad \rho = \frac{\mathrm{bpm}}{60\,B_m}
+\beta = \frac{4n}{d}, \qquad B_{n_{\mathrm{b}}} = n_{\mathrm{b}}\,\beta, \qquad \rho = \frac{\mathrm{bpm}}{60\,B_{n_{\mathrm{b}}}}
 $$
 
 ($\beta = 4$ in 4/4, giving $B = 16, 8, 4$ as before; 3 in 3/4 and 6/8; 3.5 in 7/8). Note lengths keep their beat values. A $\beta$ outside $[\tfrac1{16}, 64]$ is replaced by 4. When the host's last bar line $q_{\mathrm{bar}}$ is not a multiple of $\beta$ (the signature changed earlier), the position in cycles counts from it, with an estimated whole-bar count:
 
 $$ (eq:barpos)
-c = \frac{\operatorname{round}(q_{\mathrm{bar}}/\beta) + (\mathrm{ppq} - q_{\mathrm{bar}})/\beta}{m}, \qquad p = \operatorname{frac}(c)
+\Theta = \frac{\operatorname{round}(q_{\mathrm{bar}}/\beta) + (\mathrm{ppq} - q_{\mathrm{bar}})/\beta}{n_{\mathrm{b}}}, \qquad \vartheta = \operatorname{frac}(\Theta)
 $$
 
-which reduces to $p = \operatorname{frac}(\mathrm{ppq}/B_m)$ of eq. \eqref{eq:lfophase} when $q_{\mathrm{bar}}/\beta$ is an integer; for $m = 1$ the phase is 0 at every bar line whatever the count.
+which reduces to $\vartheta = \operatorname{frac}(\mathrm{ppq}/B_{n_{\mathrm{b}}})$ of eq. \eqref{eq:lfophase} when $q_{\mathrm{bar}}/\beta$ is an integer; for $n_{\mathrm{b}} = 1$ the phase is 0 at every bar line whatever the count. VST3 reports where the current bar began but not how many bars came before, so the whole-bar count is an estimate: it is steady within one stretch of a signature, which keeps 2- and 4-bar cycles in place there, but it cannot know the true bar number across several changes.
+
+### M13.4 A pattern against the bar: the polymeter
+
+A sequencer pattern of $L_p$ steps ($1 \le L_p \le 16$, LENGTH) played against bars of 16 steps repeats after $L_p$ steps while the bar repeats after 16. Step $k$ of the song plays pattern step $k \bmod L_p$, so the two cycles realign at the first $k$ that is a multiple of both:
+
+$$ (eq:polymeter)
+\operatorname{lcm}(L_p, 16)\ \text{steps} = \frac{16\,L_p}{\gcd(L_p, 16)}, \qquad L_p = 12 \to 48,\quad L_p = 7 \to 112,\quad L_p = 5 \to 80,
+$$
+
+that is 3, 7 and 5 bars of 1/16. A short odd length therefore turns over against the beat for a long time before it comes home. Swing delays the odd steps of the song, so the pattern and the swing pair realign after $\operatorname{lcm}(L_p, 2)$ steps; at an odd length $k$ and $k + L_p$ differ in parity, and a given pattern step is swung on one pass and straight on the next.
 
 > **Defaults Leave the Arithmetic Untouched.** At GLIDE 0, with LEGATO off and no slides in the pattern, the offset is $o \equiv 0$ and the voice never evaluates eq. \eqref{eq:glideratio}; in 4/4, $\beta = 4$ and eq. \eqref{eq:bar} gives the v1.10.1 lengths exactly. Sessions that do not use the new controls therefore render as they did in v1.10.1.
 
@@ -1094,6 +1281,32 @@ The test (`StepProbabilityTests.cpp`) plays $n = 10{,}000$ cycles of a pattern w
 
 The choice balances two things. A smaller $n$ widens the spread: at $n = 1000$ the worst $\sigma$ is $1.6$ points, so the bound would be under one standard deviation and the test would fail a correct generator about a third of the time. A larger $n$ lengthens the test for little: $n = 100{,}000$ gives $\sigma = 0.16$ points, and the 1.5-point bound would be $9\sigma$, much more than is needed. And the bound still has teeth: a generator that played a step at 50% three points too often would sit at $6\sigma$ from $p$, and fail with probability above $99.8\%$, while one that was a single point out would pass about $84\%$ of the time. The test finds a bias of a few points, not of a fraction of one.
 
+### M14.3 The generator and its seed
+
+Each draw updates one 64-bit word $x$ of a xorshift generator by three shifts, each followed by an exclusive-or with the word it came from:
+
+$$ (eq:xorshift)
+x \leftarrow x \oplus (x \ll 13);\quad x \leftarrow x \oplus (x \gg 7);\quad x \leftarrow x \oplus (x \ll 17).
+$$
+
+Each of the three is linear on the 64 bits taken as a vector over GF(2), so the update is a $64\times64$ matrix over GF(2). For the triple $(13, 7, 17)$ its order is $2^{64} - 1$: the state goes through every non-zero word before it returns, so one word and a handful of instructions are enough. The zero word is the one fixed point ($0 \mapsto 0$), so the seed must never be 0. Because the rule is linear the low bits are the weakest; the draw takes the top 32 bits and reduces them to $0, \dots, 99$ by a remainder. $2^{32}$ is not a multiple of 100, so 96 of the values appear once more than the others, out of $2^{32}$, which is the bias below $10^{-7}$ of the introduction to this chapter.
+
+Whenever playback starts or the transport jumps, the generator is seeded from the transport's position in samples, $s$, by
+
+$$ (eq:seed)
+x_0 = \operatorname{splitmix64}(K \oplus s), \qquad K = \mathrm{0x4e656f6e53796e74}\ \text{(the bytes of ``NeonSynt'')},
+$$
+
+and by $K$ itself if that is 0. SplitMix64 adds a large odd constant and passes the sum through two multiply and shift-xor rounds, so that a change of one bit in the input changes about half the bits of the output. Starts one sample apart then give streams that have nothing to do with each other, which a linear generator seeded with $s$ itself would not (its outputs for $s$ and $s + 1$ are related by the same matrix).
+
+The generator that randomise draws from is not this one but JUCE's `Random`, a 48-bit linear congruential generator:
+
+$$ (eq:lcg)
+x_{k+1} = (x_k \times 25214903917 + 11) \bmod 2^{48}, \qquad \mathrm{value} = \left\lfloor \frac{x_{k+1}}{2^{16}} \right\rfloor\ (32\ \text{bits}), \qquad \operatorname{nextInt}(m) = \left\lfloor \frac{\mathrm{value}\times m}{2^{32}} \right\rfloor.
+$$
+
+The low bits of an LCG cycle with short periods, so taking the top 32 bits and reducing the range by a multiply and a shift, rather than a remainder, uses only its good bits; each outcome's probability then differs from $1/m$ by less than $2^{-32}$.
+
 > **Chance Needs No Memory of the Last Cycle.** The draws are independent, so a step at 90% has missed twice running $1\%$ of the times it comes round, and a step at 50% plays seven in a row about $0.8\%$ of the time. Streaks are part of chance, not a fault in the generator. Steps at 100, and off, take no draw, so changing one step's chance to 100 shifts the stream: every later step meets different numbers.
 
 # Part II — Architecture and DSP
@@ -1113,14 +1326,14 @@ A voice is an independently evolving sound instance with its own pitch, envelope
                                  slides: CC 68)        |
                                                        v
   Shared, once per block:  pitch bend + mod-wheel vibrato + LFO
-    --> pitch ratio r[n] (every source), LFO cutoff (every filter), tremolo g[n] (sum)
+    --> pitch ratio r[n] (every source), LFO cutoff (every filter), tremolo tr[n] (sum)
   Per voice:  glide offset o[n] in octaves, pitch envelope p[n] in semitones
               --> r[n] × 2^o[n] × 2^(p[n]/12)
-              sine carrier c[n] at RATIO × pitch (or HZ) --> FM (I) and ring (M)
+              sine carrier c[n] at RATIO × pitch (or HZ) --> FM (I) and ring (M_r)
   One voice:
     Oscillator --> CHOP --> Noise --> Fold --+
     Random ------> CHOP --> Noise --> Fold --+
-    Sample player --------------------------+--> ring: (1 − M) x + M x c[n]
+    Sample player --------------------------+--> ring: (1 − M_r) x + M_r x c[n]
     Granular cloud -------------------------+           |
     (each source reads at pitch × that ratio;      velocity × amp ADSR
      FM: Oscillator and Random read their wave          |
@@ -1141,7 +1354,7 @@ A voice is an independently evolving sound instance with its own pitch, envelope
                                                         |
                                  CHARACTER (Volterra series, 3× oversampled, MIX)
                                                         |
-                                                 tremolo × g[n]
+                                                 tremolo × tr[n]
                                                         |
                           chorus (MIX) --> echo (MIX), each skipped at MIX 0
                                                         |
@@ -1234,11 +1447,7 @@ The search is O(N) per note-on and runs under the synth's lock on the audio thre
 
 ### 2.1 Phase accumulation
 
-Frequency is repetition rate; phase is position within a cycle. A phase accumulator stores that position and advances it each sample, the same basic principle used by numerically controlled oscillators.
-
-$$
-\mathrm{phase}[n + 1] = \operatorname{fractionalPart}\!\left(\mathrm{phase}[n] + \frac{\mathrm{frequency}}{\mathrm{sampleRate}}\right)
-$$
+Frequency is repetition rate; phase is position within a cycle. A phase accumulator stores that position and advances it each sample by frequency / sampleRate, wrapping at 1 (eq. \eqref{eq:phase}), the same basic principle used by numerically controlled oscillators.
 
 Different functions turn phase into amplitude:
 
@@ -1249,15 +1458,9 @@ square:   +1 for phase < 0.5, otherwise −1
 triangle: 4 phase − 1 below 0.5, otherwise 3 − 4 phase
 ```
 
-NeonSynth retains phase across notes and caps the phase increment at 0.49 cycles per sample (just below Nyquist). Calling `setWaveform()` only stores a pending waveform shape; it is applied unconditionally when the phase wraps past 1.0 (at the start of the next cycle). Across this waveform switch, the treble-compensation filter retains its state history. Boundary latching prevents mid-cycle discontinuities, though it is an update policy rather than a guarantee that every waveform pair shares identical boundary amplitude.
+NeonSynth retains phase across notes and caps the phase increment just below Nyquist (eq. \eqref{eq:phase}). Calling `setWaveform()` only stores a pending waveform shape; it is applied unconditionally when the phase wraps past 1.0 (at the start of the next cycle). Across this waveform switch, the treble-compensation filter retains its state history. Boundary latching prevents mid-cycle discontinuities, though it is an update policy rather than a guarantee that every waveform pair shares identical boundary amplitude.
 
-Since v1.9.0 the increment can also be multiplied, sample by sample, by the shared pitch ratio r[n] of Chapter 11:
-
-$$
-\Delta\mathrm{phase}[n] = \min\!\left(r[n] \times \frac{\mathrm{frequency}}{\mathrm{sampleRate}},\, 0.49\right)
-$$
-
-The cap applies to the modulated increment, so a bend far up stays below Nyquist. The note's own increment is kept, so when the modulation ends the oscillator is back on it exactly. The Random source (Chapter 3) follows the same rule.
+Since v1.9.0 the increment can also be multiplied, sample by sample, by the shared pitch ratio r[n] of Chapter 11 (eq. \eqref{eq:oscstep}). The cap applies to the modulated increment, so a bend far up stays below Nyquist. The note's own increment is kept, so when the modulation ends the oscillator is back on it exactly. The Random source (Chapter 3) follows the same rule.
 
 ### 2.2 Harmonics and timbre
 
@@ -1275,16 +1478,11 @@ Anti-aliasing reduces unwanted frequency folding. Band-limiting restricts freque
 
 BLEP means band-limited step: a smoothed substitute for an instantaneous amplitude jump. A residual is the correction added to the naive waveform rather than a complete replacement waveform. BLAMP means band-limited ramp and corrects a change of slope. It is appropriate for triangle corners rather than saw resets.
 
-$$
-\mathrm{corrected} = \mathrm{naive} + \mathrm{jumpHeight} \times \mathrm{stepResidual} + \mathrm{slopeChangePerSample} \times \mathrm{cornerResidual}
-$$
+The corrected sample is the naive one plus the jump height times the step residual plus the slope change times the corner residual (eq. \eqref{eq:residuals}).
 
-PolyBLEP approximates corrections with short polynomials. NeonSynth's `PolyBlepOscillator` name is historical: the implementation (`Blep4`) uses four-point residuals derived from a cubic B-spline kernel spanning 4 samples (±2 samples around the discontinuity). Specifically:
+PolyBLEP approximates corrections with short polynomials. NeonSynth's `PolyBlepOscillator` name is historical: the implementation (`Blep4`) uses four-point residuals derived from a cubic B-spline kernel spanning 4 samples (±2 samples around the discontinuity), the step residual of eq. \eqref{eq:blep} and the corner residual of eq. \eqref{eq:blamp}.
 
-- **BLEP residual:** The integral of the cubic B-spline kernel from fractional distance d to 2, yielding 0.5 at the edge (d = 0) and 0 at d = 2.
-- **BLAMP residual:** The second integral of the cubic B-spline kernel, yielding 7/30 at the corner (d = 0) and 1/120 at d = 1.
-
-These residuals are exact while the phase step per sample is ≤ 0.25 (ensuring adjacent 4-sample correction windows do not collide). Above 0.25 up to the 0.49 phase-increment cap, some aliasing returns, though the output remains strictly bounded. A step of 0.25 is 12 kHz at 48 kHz; bending a high note upward can carry it across that point.
+These residuals are exact while the phase step per sample stays within the bound of §M2.2, on the saw, the square and the triangle alike. Above it, up to the 0.49 phase-increment cap, some aliasing returns, though the output remains strictly bounded. The bound is 12 kHz at 48 kHz; bending a high note upward can carry it across that point.
 
 ```text
 value = naiveWaveform(phase)
@@ -1301,89 +1499,40 @@ The implementation challenge is overlapping corrections and keeping edge assumpt
 
 An FIR, or finite impulse response, filter sums a finite number of weighted input samples. The positions are taps; their weights are coefficients.
 
-NeonSynth partly restores treble softened by the 4-point B-spline correction:
-
-$$
-y[n] = (1 + 2a)\,x[n - 1] - a\,(x[n] + x[n - 2]),\quad a = 0.27
-$$
-
-The sine bypasses compensation. Restoring desired harmonics can also amplify residual aliases.
+NeonSynth partly restores treble softened by the 4-point B-spline correction, with the three-tap filter of eq. \eqref{eq:treble} (its gain, +6.4 dB at Nyquist, is worked out in eq. \eqref{eq:treblegain}). The sine bypasses compensation. Restoring desired harmonics can also amplify residual aliases.
 
 ### 2.6 NAIVE: the waveforms without band-limiting (v1.12.0)
 
 The NAIVE switch removes everything §2.4 and §2.5 add. With it on, `PolyBlepOscillator` returns the textbook square, saw and triangle: no BLEP or BLAMP residual and no treble compensation. Random's steps (Chapter 3) and CHOP's cuts (Chapter 4, `Chop::setHardEdges`) become hard edges too. The sine has no discontinuity to correct, so it is unchanged. The switch takes effect at the next cycle boundary, like a waveform change, so switching never produces a step of its own; and because the naive and the corrected waves share their level, an A/B comparison isolates the aliasing.
 
-What NAIVE lets you hear is the folding formula. A partial at frequency f, sampled at F<sub>s</sub>, is indistinguishable from one at |f − mF<sub>s</sub>| for any integer m, and the alias that appears is the one inside 0 … F<sub>s</sub>/2:
-
-$$
-f_{\mathrm{alias}} = |k f_0 - m F_s|,\quad m \text{ chosen so that } 0 \le f_{\mathrm{alias}} \le F_s / 2
-$$
-
-A sawtooth at C#7 (f<sub>0</sub> = 2217.46 Hz) at 48 kHz has ten harmonics below Nyquist. Harmonic 11 (24.39 kHz) lands at 23.61 kHz, harmonic 12 at 21.39 kHz, harmonic 13 at 19.17 kHz: each step down by f<sub>0</sub>, each between two of the note's own harmonics, because 48 000 / 2217.46 = 21.65 is not a whole number. The manual's Figure 12 renders both versions of that note: the strongest peak that is not a harmonic is −38.9 dBFS with NAIVE and −48.8 dBFS band-limited, where what remains comes from the few harmonics the 4-point residuals cannot fully remove near the top of the band (`render_plots.py`, `fig12-aliasing`). The aliases move against the note: as f<sub>0</sub> rises, F<sub>s</sub> − kf<sub>0</sub> falls, which is why a rising run with NAIVE on carries a falling whistle. The SPECTRUM marks each folded partial of the lowest sounding note in red, at the folded frequency and at the level the harmonic would have had (1/k for the saw and square, 1/k² for the triangle; `SpectrumView::aliasMarks`, checked in `EditorTests`: 25 kHz folds to 23 kHz at 48 kHz).
+What NAIVE lets you hear is the folding formula, eq. \eqref{eq:fold}: a partial above Nyquist is indistinguishable from the one inside 0 … F<sub>s</sub>/2 that it folds to. A sawtooth at C#7 at 48 kHz has ten harmonics below Nyquist, and the 11th, 12th and 13th land between the note's own harmonics (the worked figures, and the manual's Figure 12 with its measured peaks, are in §M3.3). The aliases move against the note: as f<sub>0</sub> rises, F<sub>s</sub> − kf<sub>0</sub> falls, which is why a rising run with NAIVE on carries a falling whistle. The SPECTRUM marks each folded partial of the lowest sounding note in red, at the folded frequency and at the level the harmonic would have had (1/k for the saw and square, 1/k² for the triangle; `SpectrumView::aliasMarks`, checked in `EditorTests`: 25 kHz folds to 23 kHz at 48 kHz).
 
 ### 2.7 The Fourier series and the Gibbs phenomenon (v1.12.0)
 
-A periodic wave is a sum of sines at whole multiples of its fundamental. CUSTOM (§2.8) builds its wave from that sum directly, up to 32 terms, with a level a<sub>k</sub> (0 to 1) and a phase φ<sub>k</sub> for each:
+A periodic wave is a sum of sines at whole multiples of its fundamental. CUSTOM (§2.8) builds its wave from that sum directly, up to 32 terms, with a level a<sub>k</sub> (0 to 1) and a phase φ<sub>k</sub> for each (eq. \eqref{eq:series}). The four presets are the classical series written in that form, at the oscillator's own level: the levels and phases of SINE, SAW, SQUARE and TRIANGLE are eqs. \eqref{eq:sq}, \eqref{eq:saw} and \eqref{eq:tri} (`HarmonicSpectrum` in `Wavetable.h`).
 
-$$
-x(t) = g \cdot \sum_{k=1}^{n} a_k \sin(2\pi k t + \varphi_k),\quad 0 \le t < 1 \text{ (one cycle)},\quad g = \frac{4}{\pi}
-$$
+A truncated series converges to a smooth wave, but not uniformly to one with a jump. Beside each jump the partial sum overshoots by about 9% of the jump, and adding terms only narrows the ripple, never lowers it: the Gibbs phenomenon. With the SQUARE set at 32 harmonics the peak stands just above that limit (the limit and the measured peak are in §M3.2; `FourierTests`). This is why a band-limited sawtooth or square is never perfectly straight next to its edge, and why BUILD (which steps the number of terms from 1 to 32) shows the ripple tightening without shrinking.
 
-The gain g = 4/π makes a level of 1 the fundamental of a full-height square wave, so the presets reproduce the oscillator's waves at the same level (`HarmonicSpectrum` in `Wavetable.h`):
-
-| Preset | Levels a<sub>k</sub> | Phases φ<sub>k</sub> | The series it sums |
-|---|---|---|---|
-| SINE | a<sub>1</sub> = π/4 | 0 | sin 2πt |
-| SAW | 1/(2k), every k | π | 2t − 1 = −(2/π) Σ sin(2πkt)/k |
-| SQUARE | 1/k, odd k | 0 | (4/π) Σ<sub>odd</sub> sin(2πkt)/k |
-| TRIANGLE | 2/(πk²), odd k | 3π/2 | −(8/π²) Σ<sub>odd</sub> cos(2πkt)/k², rising from −1 at t = 0 |
-
-A truncated series converges to a smooth wave, but not uniformly to one with a jump. Beside each jump the partial sum overshoots by about 9% of the jump, and adding terms only narrows the ripple, never lowers it: the Gibbs phenomenon. With the SQUARE set at 32 harmonics the peak is 1.1793 against the plateau of 1, an overshoot of 0.179, which is 8.96% of the jump of 2 (`FourierTests`). This is why a band-limited sawtooth or square is never perfectly straight next to its edge, and why BUILD (which steps the number of terms from 1 to 32) shows the ripple tightening without shrinking.
-
-The ear does not hear the phases of steady harmonics, only their levels. ZERO PHASE sets every φ<sub>k</sub> to 0: the cycle drawn in the SHAPE strip changes completely, while the spectrum, and the sound, do not. The level stays the same as well, because the tables' scale (§2.8) depends on the phases only when a wave would peak above twice full scale.
+The ear does not hear the phases of steady harmonics, only their levels. ZERO PHASE sets every φ<sub>k</sub> to 0: the cycle drawn in the SHAPE strip changes completely, while the spectrum, and the sound, do not (the reason, and its limit, are in §M3.6).
 
 ### 2.8 Wavetables: CUSTOM at any pitch (v1.12.0)
 
-Summing 32 sines per voice per sample would cost 512 sine evaluations per sample with 16 voices. CUSTOM instead plays from tables. `WavetableSet::build` sums the series into 32 tables of 2048 points each, table n holding harmonics 1 … n, cumulatively:
+Summing 32 sines per voice per sample would cost 512 sine evaluations per sample with 16 voices. CUSTOM instead plays from tables. `WavetableSet::build` sums the series into 32 tables of 2048 points each, table n holding harmonics 1 … n, cumulatively (eq. \eqref{eq:tables}, with the one scale that serves all 32 of them). Building a set is 65 536 sine evaluations, well under a millisecond, on the message thread; a set is about 256 KB.
 
-$$
-\begin{aligned}
-T_n[i] &= s \cdot \sum_{k=1}^{n} a_k \sin\!\left(\frac{2\pi k i}{2048} + \varphi_k\right),\quad n = 1 \ldots 32 \\
-s &= \min\!\left(\frac{4}{\pi},\, \frac{2}{\max_i \left|\sum_{k=1}^{32} a_k \sin\!\left(\frac{2\pi k i}{2048} + \varphi_k\right)\right|}\right)
-\end{aligned}
-$$
+The cumulative tables make band-limiting a lookup rather than a design problem. A voice whose phase step is Δt (cycles per sample, glide, bend, vibrato and the LFO included) can play harmonics up to k < 1/(2Δt), so it reads the table of eq. \eqref{eq:nplay}, and no harmonic it plays is at or above Nyquist. (Under FM, v1.13.0, Δt is widened by the most the read point's offset can move in a sample, so the rule holds for the modulated wave too: §9.3.) Octave-band tables, the usual design, are not needed: the 32 cumulative tables already are the band-limited versions, one per count, at every sample rate.
 
-One scale s serves all 32 tables: 4/π unless the full wave would peak above 2 (twice a full-height wave), so adding harmonics never changes the level of those already there. Building a set is 65 536 sine evaluations, well under a millisecond, on the message thread; a set is about 256 KB.
-
-The cumulative tables make band-limiting a lookup rather than a design problem. A voice whose phase step is Δt (cycles per sample, glide, bend, vibrato and the LFO included) can play harmonics up to k < 1/(2Δt), so it reads table
-
-$$
-n_{\mathrm{play}} = \min\!\left(\mathrm{HARMONICS},\, \left\lceil \frac{1}{2\Delta t} \right\rceil - 1\right) \qquad \text{(NAIVE: } n_{\mathrm{play}} = \mathrm{HARMONICS}\text{)}
-$$
-
-and no harmonic it plays is at or above Nyquist. (Under FM, v1.13.0, Δt is widened by the most the read point's offset can move in a sample, so the rule holds for the modulated wave too: §9.3.) Octave-band tables, the usual design, are not needed: the 32 cumulative tables already are the band-limited versions, one per count, at every sample rate, so a sample-rate change needs no rebuild. At C8 (4186 Hz) at 48 kHz the voice plays table 5, and nothing folded comes within 165 dB of the fundamental (`FourierDspTests`).
-
-Reads use cubic (Catmull-Rom) interpolation between table points, with three guard points copied after the end so the four-point stencil never wraps. Its error falls with the fourth power of the points per cycle: for the 32nd harmonic, 64 points per cycle, the worst error is 1.5 × 10<sup>−5</sup> of that harmonic's amplitude (−96 dB), and for the fundamental it is below −180 dB (measured by evaluating the interpolator against the exact sine).
+Reads use cubic (Catmull-Rom) interpolation between table points (eq. \eqref{eq:cr}, whose error for the 32nd harmonic and for the fundamental is given there), with three guard points copied after the end so the four-point stencil never wraps.
 
 Two changes would otherwise click:
 
-- **A different table.** When n<sub>play</sub> changes (HARMONICS automated, BUILD, or the pitch carrying a harmonic across Nyquist during a glide), the voice crossfades linearly from the old table to the new over 5 ms (240 samples at 48 kHz). A change back to the table it is leaving reverses the fade; any other change waits for it to finish, so a harmonic stays above Nyquist for at most about 10 ms in a fast glide.
-- **A new spectrum.** When new levels or phases arrive (§19), the voice never reads the old set again, because the builder may already be rewriting it. Instead it takes the step at its current phase, d = y<sub>last</sub> − T′(t), and adds an offset that decays linearly from d to 0 over 5 ms.
+- **A different table.** When n<sub>play</sub> changes (HARMONICS automated, BUILD, or the pitch carrying a harmonic across Nyquist during a glide), the voice crossfades linearly from the old table to the new over 5 ms (240 samples at 48 kHz; §M3.4). A change back to the table it is leaving reverses the fade; any other change waits for it to finish, so a harmonic stays above Nyquist for at most about 10 ms in a fast glide.
+- **A new spectrum.** When new levels or phases arrive (§19), the voice never reads the old set again, because the builder may already be rewriting it. Instead it takes the step at its current phase and adds an offset that decays linearly to 0 over 5 ms (§M3.4).
 
 In `FourierDspTests` both stay under the click threshold the other tests use (1.1 times the largest step of a steady note): the largest step while moving HARMONICS is 0.29 against 0.32, where switching tables outright steps 0.63; a new spectrum mid-note steps 0.29 against 0.32, where switching outright steps 1.47. The custom oscillator costs about 1.3 times the band-limited saw on its own, and 1.06 to 1.11 times in a 16-voice render (`RenderBenchmark --custom`, best of 7). Switching CUSTOM itself on or off takes effect at a cycle boundary and may step there, as a WAVEFORM change does.
 
 ### 2.9 Drawing a cycle: the DFT (v1.12.0)
 
-DRAW turns a drawn cycle of 256 points x[i] into the 32 levels and phases above (`CycleAnalysis::analyse`). The discrete Fourier transform at harmonic k gives the cosine and sine parts,
-
-$$
-\begin{gathered}
-c_k = \frac{2}{256} \sum_i x[i] \cos\frac{2\pi k i}{256},\quad s_k = \frac{2}{256} \sum_i x[i] \sin\frac{2\pi k i}{256} \\
-A_k = \sqrt{c_k^2 + s_k^2},\quad \varphi_k = \operatorname{atan2}(c_k, s_k),\quad a_k = \frac{A_k}{4/\pi}
-\end{gathered}
-$$
-
-so that x ≈ Σ A<sub>k</sub> sin(2πkt + φ<sub>k</sub>). The mean (k = 0) is dropped, since a DC offset would only shift the wave; if any a<sub>k</sub> exceeds 1, all are scaled down together so the shape is kept. A naive DFT of 32 × 256 terms is cheap on the message thread. What plays is the 32-harmonic resynthesis, so a drawn corner returns rounded and a drawn fall returns with Gibbs ripple beside it (the manual's Figure 13). A drawing made only of harmonics 1 … 32 returns its levels and phases within 10<sup>−5</sup>, and a drawn square returns the SQUARE levels on the odd harmonics (`CycleAnalysisTests`).
+DRAW turns a drawn cycle of 256 points x[i] into the 32 levels and phases above (`CycleAnalysis::analyse`). The discrete Fourier transform at harmonic k gives the cosine and sine parts, and from them the level and phase of each harmonic (eq. \eqref{eq:dft}). The mean (k = 0) is dropped, since a DC offset would only shift the wave; if any level exceeds 1, all are scaled down together so the shape is kept. A naive DFT of 32 × 256 terms is cheap on the message thread. What plays is the 32-harmonic resynthesis, so a drawn corner returns rounded and a drawn fall returns with Gibbs ripple beside it (the manual's Figure 13). A drawing made only of harmonics 1 … 32 returns its levels and phases within the bound of §M3.6, and a drawn square returns the SQUARE levels on the odd harmonics (`CycleAnalysisTests`).
 
 ### 2.10 Relatives and other domains
 
@@ -1429,25 +1578,13 @@ mask = 1 − o d[k] / 15
 output = input × mask
 ```
 
-A step at depth 15 is unchanged at 0%, muted at 100%, and inverted at 200%; a step at depth 0 is left alone; between them a step is cut by its share d<sub>k</sub>/15 of Overtone, so at Overtone 100% a step at depth 5 plays at two thirds of its level. Up to v1.12.0 a step was either on or off, a binary pattern p<sub>k</sub> with mask = 1 − o p<sub>k</sub>; that is the special case d<sub>k</sub> = 15 p<sub>k</sub>, and depths 0 and 15 are computed exactly as the old off and on steps were, bit for bit. Comb repeats the pattern; it is not a delay-line comb filter.
+A step at depth 15 is unchanged at 0%, muted at 100%, and inverted at 200%; a step at depth 0 is left alone; between them a step is cut by its share d<sub>k</sub>/15 of Overtone, so at Overtone 100% a step at depth 5 plays at two thirds of its level (the mask is eq. \eqref{eq:chopdepth}). Up to v1.12.0 a step was either on or off; depths 0 and 15 are computed exactly as the old off and on steps were, bit for bit. Comb repeats the pattern; it is not a delay-line comb filter.
 
 The 16 depths are four bits each, so the whole pattern fits one 64-bit word, which the editor writes and the audio thread reads as a single lock-free atomic (`ChopSettings::depthOf`, `ChopSettings::withDepth`); a voice takes the new word at its next cycle boundary, like Comb. A session stores the depths as a `depths` attribute of `<Chop>` only when some step is neither 0 nor 15; the `pattern` attribute is always written as well, with each step on at depth 8 or more (`ChopSettings::toPattern`), which is what an older version plays. In the SHAPE strip a click still turns a step on or off, and a drag draws the depths, shading each step up to its depth. `tests/ChopTests.cpp` checks that a ramp of depths 0 to 15 at Overtone 100% gives step levels 1 − k/15 (within 3% band-limited, exactly with NAIVE) and that depths 0 and 15 render bit for bit as the on/off pattern they stand for; `tests/SessionStateTests.cpp` that an on/off pattern is saved without `depths`, a ramp with them, that both load back exactly, and that a damaged depths list falls back to the on/off pattern.
 
-Convolution adds shifted and scaled copies of another sequence. Multiplication in time corresponds to convolution in frequency, explaining why a repeating mask redistributes harmonics instead of only lowering level.
+Convolution adds shifted and scaled copies of another sequence. Multiplication in time corresponds to convolution in frequency, explaining why a repeating mask redistributes harmonics instead of only lowering level: it adds sidebands at multiples of the mask's repeat rate and never an inharmonic one (§M6.4).
 
-At a boundary:
-
-$$
-\mathrm{outputJump} \approx \mathrm{waveformValueAtEdge} \times \mathrm{maskGainChange}
-$$
-
-NeonSynth scales its BLEP correction accordingly. Let L = 1 / (Δt · 16 · C) be the segment length in samples (where Δt = f / F<sub>s</sub> is the phase increment per sample). To prevent ultrasonic aliasing when segments become narrower than the 4-point correction kernel, CHOP scales its effective modulation depth by:
-
-$$
-\mathrm{fade} = \operatorname{clamp}\!\left(\frac{L - 2}{2},\, 0,\, 1\right),\quad \mathrm{mask} = 1 - \mathrm{fade} \times o \times \frac{d[k]}{15}
-$$
-
-The effect is at full depth for L ≥ 4 samples, fades linearly between L = 4 and L = 2, and reaches zero for L ≤ 2 samples. The fade scales every step's cut alike, drawn depths included. With NAIVE (§2.6) there is no fade and no residual: mask = 1 − o d[k]/15 from one sample to the next. The depths, the pattern and Comb wait for a cycle boundary; Overtone glides over 10 ms. Under FM (Chapter 9) the steps are counted on the phase the wave is read at, and the residuals see that read point's speed, so the cuts move with the modulated wave.
+Each edge of the mask makes a jump in the output, and NeonSynth corrects it with the same BLEP residual as an oscillator edge (§2.4). To prevent ultrasonic aliasing when segments become narrower than the 4-point correction kernel, CHOP fades its effective modulation depth out as the segments shorten: full depth down to a segment of 4 samples, none at 2 (the fade of eq. \eqref{eq:chopdepth}). With NAIVE (§2.6) there is no fade and no residual: the mask changes from one sample to the next. The depths, the pattern and Comb wait for a cycle boundary; Overtone glides over 10 ms. Under FM (Chapter 9) the steps are counted on the phase the wave is read at, and the residuals see that read point's speed, so the cuts move with the modulated wave.
 
 [Roland S-1 OSC CHOP](https://static.roland.com/manuals/s-1_manual_v102/eng/87294783.html) is the direct hardware inspiration, although its high-frequency policy differs. NeonSynth itself is the software implementation established here; no second exact counterpart is asserted. Timed amplitude/polarity modulation has communications relatives, but those do not implement the musical control scheme merely because the algebra resembles it.
 
@@ -1481,13 +1618,7 @@ Pigments, amsynth, S-1, and Quantum offer noise-related generation. Outside synt
 
 Waveshaping maps input amplitude through a function. Wavefolding bends large excursions back instead of flattening them; see the [Stanford wavefolder explanation](https://ccrma.stanford.edu/~jatin/ComplexNonlinearities/Wavefolder.html).
 
-NeonSynth uses:
-
-$$
-F(x) = \sin\!\left(\frac{\pi}{2} \cdot \mathrm{drive} \cdot x\right),\quad y = (1 - \mathrm{mix})\,x + \mathrm{mix}\,F(x)
-$$
-
-Drive 1 is not transparent; Mix zero is the neutral setting. The sine power series contains cubic and higher powers, which generate harmonics. A symmetric sine and odd-symmetric transfer function ideally produce odd harmonics, but newly generated components can exceed Nyquist.
+NeonSynth folds with a sine, blended with the dry signal by Mix (eq. \eqref{eq:folder}). Drive 1 is not transparent; Mix zero is the neutral setting. The sine's cubic and higher powers generate harmonics, ideally odd ones for a symmetric input, but newly generated components can exceed Nyquist (§M3.7).
 
 ### 6.2 Oversampling
 
@@ -1506,11 +1637,7 @@ Latency is processing delay. Mixing delayed and undelayed paths can create frequ
 
 A fractional delay approximates a non-integer sample shift. NeonSynth uses an integer delay plus a first-order all-pass. An all-pass preserves magnitude but changes phase; its group delay describes the frequency-dependent timing effect. This is approximate alignment, not a perfect broadband half-sample shift.
 
-DC offset is a nonzero average. A DC blocker removes it with a low-cutoff high-pass:
-
-$$
-y[n] = x[n] - x[n - 1] + r\,y[n - 1]
-$$
+DC offset is a nonzero average. A DC blocker removes it with a low-cutoff high-pass, a zero at z = 1 and a pole just inside it (eq. \eqref{eq:dcblock}).
 
 ### 6.4 Complexity and comparisons
 
@@ -1526,13 +1653,7 @@ Outside synthesis, [oversampling/interpolation](https://www.analog.com/media/en/
 
 ### 7.1 Pitch as read rate
 
-Resampling reconstructs a signal at new time positions. A sample player changes pitch by changing its progress through a recording:
-
-$$
-\mathrm{rate} = 2^{(\mathrm{note} - \mathrm{root}) / 12} \times \frac{\mathrm{fileSampleRate}}{\mathrm{hostSampleRate}},\quad \mathrm{positionNext} = \mathrm{position} + \mathrm{rate}
-$$
-
-A semitone has ratio 2<sup>1/12</sup>; an octave doubles rate. ROOT identifies the key for original-rate playback. It does not analyze pitch. Ordinary rate-based playback changes duration and pitch together.
+Resampling reconstructs a signal at new time positions. A sample player changes pitch by changing its progress through a recording, by the rate of eq. \eqref{eq:rate}: each sample the position advances by the note's interval from ROOT, as a frequency ratio, times the ratio of the file's rate to the host's. ROOT identifies the key for original-rate playback. It does not analyze pitch. Ordinary rate-based playback changes duration and pitch together.
 
 Pitch modulation (Chapter 11) multiplies the read rate per sample, positionNext = position + rate × r[n], which bends duration together with pitch, as a tape speed change would.
 
@@ -1540,11 +1661,7 @@ Pitch modulation (Chapter 11) multiplies the read rate per sample, positionNext 
 
 Interpolation estimates between stored values. Catmull–Rom uses four neighbors to construct a cubic that passes through the central samples; it is smooth and efficient, but can overshoot and is not ideal reconstruction.
 
-$$
-y(t) = c_0 + c_1 t + c_2 t^2 + c_3 t^3
-$$
-
-Horner form evaluates it with nested multiplication:
+The cubic's four coefficients are given in eq. \eqref{eq:horner}. Horner form evaluates it with nested multiplication:
 
 ```text
 value = ((c3 × fraction + c2) × fraction + c1) × fraction + c0
@@ -1554,11 +1671,11 @@ Padding makes nearby reads safe at buffer boundaries. Interpolation alone is not
 
 ### 7.3 Prefiltered levels
 
-Decimation reduces sample rate after filtering frequencies that would alias. NeonSynth stores original-, half-, and quarter-rate sample versions, selecting one at note-on so that the read increment stays at or below 2<sup>3/12</sup> ≈ 1.19 (three semitones above unity). Since v1.9.0, pitch modulation can move a sounding note to another version, with a crossfade and one semitone of hysteresis (§11.6).
+Decimation reduces sample rate after filtering frequencies that would alias. NeonSynth stores original-, half-, and quarter-rate sample versions, selecting one at note-on so that the read increment stays at or below the bound of §M4.3. Since v1.9.0, pitch modulation can move a sounding note to another version, with a crossfade and one semitone of hysteresis (§11.6).
 
-The sinc function underlies ideal band-limited reconstruction. A windowed-sinc FIR truncates and tapers that infinite ideal response. NeonSynth prepares its reduced versions with a 95-tap Blackman-windowed filter. A Blackman window is a cosine-sum taper that trades a wider central response for lower sidelobes.
+The sinc function underlies ideal band-limited reconstruction. A windowed-sinc FIR truncates and tapers that infinite ideal response. NeonSynth prepares its reduced versions with a Blackman-windowed filter (eq. \eqref{eq:blackman}). A Blackman window is a cosine-sum taper that trades a wider central response for lower sidelobes.
 
-Only three levels exist. Extreme upward transposition can still exceed the preferred read increment, so this is a bounded compromise, not an unlimited resampler.
+Only three levels exist, so this is a bounded compromise, not an unlimited resampler; the limit of the three-tier table is stated in §M4.3.
 
 ### 7.4 Preparation and persistence
 
@@ -1586,22 +1703,9 @@ Pigments and [FluidSynth](https://github.com/FluidSynth/fluidsynth) provide soft
 
 *The mathematics of this chapter, in full: [Chapter M5](#m5-granular-synthesis).*
 
-A grain is a short excerpt multiplied by an amplitude window. Granular synthesis overlaps grains so source selection can evolve separately from playback inside each fragment.
+A grain is a short excerpt multiplied by an amplitude window. Granular synthesis overlaps grains so source selection can evolve separately from playback inside each fragment. Each grain is a window of the sample read from its own start at its own rate, and the cloud is their sum (eq. \eqref{eq:grain}).
 
-$$
-\begin{aligned}
-\mathrm{grain}_j[n] &= \mathrm{gain}_j \times w\!\left(\frac{n - \mathrm{onset}_j}{\mathrm{duration}_j}\right) \times \mathrm{sample}\!\left(\mathrm{start}_j + \mathrm{rate}_j\,(n - \mathrm{onset}_j)\right) \\
-\mathrm{output}[n] &= \sum_j \mathrm{grain}_j[n]
-\end{aligned}
-$$
-
-A window is a finite weighting shape that softens boundaries. Hann is a raised cosine. NeonSynth instead uses the Hann-like polynomial:
-
-$$
-w(u) = \left[4u(1 - u)\right]^2,\quad 0 \le u \le 1
-$$
-
-It has zero value and slope at the endpoints and is cheap to evaluate, but is not exactly Hann.
+A window is a finite weighting shape that softens boundaries. Hann is a raised cosine. NeonSynth instead uses a Hann-like polynomial (eq. \eqref{eq:window}), which has zero value and slope at the endpoints and is cheap to evaluate, but is not exactly Hann.
 
 | Control | Meaning |
 |---|---|
@@ -1612,62 +1716,32 @@ It has zero value and slope at the endpoints and is cheap to evaluate, but is no
 | Spray | Random selection displacement |
 | Pitch Jitter | Random rate variation |
 
-A cent is one hundredth of a semitone: a change of δ cents multiplies rate by 2<sup>δ/1200</sup>. Frozen Scan does not freeze individual grain audio. Negative Scan moves selection backward, not playback within each grain.
+A cent is one hundredth of a semitone. Frozen Scan does not freeze individual grain audio, and negative Scan moves the selection backward, not playback within each grain (§M5.3).
 
-Expected overlap is approximately density times duration. The engine scales by 1 / √(max(1, overlap)), assuming roughly uncorrelated grains; correlated grains behave differently. A 32-grain cap bounds resources, and full pools skip starts rather than truncate existing grains. Scheduling varies intervals by ±30% around nominal.
+Expected overlap is approximately density times duration, and the engine scales the level down as the overlap grows (eq. \eqref{eq:gscale}); the scaling assumes roughly uncorrelated grains, and correlated grains behave differently. A cap on simultaneous grains bounds resources, and a full pool skips starts rather than truncates existing grains; onset intervals are jittered around the nominal period (§M5.2).
 
-Fixed-point arithmetic places integer and fractional portions in one integer representation. NeonSynth uses 32.32 positions for inexpensive stepping. SIMD performs one operation on several values at once; scalar, SSE2, and AVX2 loops cover different CPUs and block tails. Fused multiply-add rounds a·b+c once instead of twice, so contraction is disabled to help align alternate paths.
+Fixed-point arithmetic places integer and fractional portions in one integer representation; NeonSynth uses it for inexpensive, drift-free stepping of the read positions (§M5.3). SIMD performs one operation on several values at once; scalar, SSE2, and AVX2 loops cover different CPUs and block tails. Fused multiply-add rounds a·b+c once instead of twice, so it is switched off to keep the paths aligned.
 
-Pitch modulation (Chapter 11) reaches the cloud in two ways. A grain that starts takes the note's rate times the current pitch ratio, read from the version that suits that rate. Grains already sounding follow too: their 32.32 step is scaled by the ratio's change since they started, once per render chunk of at most 32 samples, so every SIMD lane still adds the same integer (§11.6).
+Pitch modulation (Chapter 11) reaches the cloud in two ways. A grain that starts takes the note's rate times the current pitch ratio, read from the version that suits that rate. Grains already sounding follow too: their step is rescaled once per render chunk, so every SIMD lane still adds the same integer (eq. \eqref{eq:grainstep}, §11.6).
 
 Two fixes in v1.12.0 make the cloud follow its own rules more closely:
 
-- **The copy follows Jitter.** Each grain reads the band-limited copy of the sample that suits its rate (Chapter 7: a step of at most 2<sup>3/12</sup> ≈ 1.1892 on the copy it reads). Up to v1.11.1 the copy was chosen for the note's rate alone, and Jitter was applied afterwards, so a grain jittered up could read the full-rate copy faster than that limit and alias (with the note 2.5 semitones up and 100 cents of jitter, at a step of up to 2<sup>3.5/12</sup> ≈ 1.224). The copy is now chosen for the grain's rate including its jitter; a grain whose jitter does not move it to another copy is computed exactly as before, so most renders are unchanged. In that case the highest step any grain now takes is 1.1889 (`GranularTests`).
-- **Size and Density glide.** The overlap gain 1/√(max(1, overlap)) was worked out from the knobs once per block, so turning Size or Density, or automating them, stepped the level at block edges. Both now glide linearly over 20 ms, and the onsets, the grain lengths and the gain follow the glide sample by sample; with nothing moving, the old arithmetic runs unchanged. Jumping Density from 10 to 200 grains per second (an overlap gain from 1 to 0.25), the level just after the change is 1.000 of its old value and about 0.35 ten milliseconds later, halfway through the glide (`GranularTests`).
+- **The copy follows Jitter.** Each grain reads the band-limited copy of the sample that suits its rate (Chapter 7). Up to v1.11.1 the copy was chosen for the note's rate alone, and Jitter was applied afterwards, so a grain jittered up could read the full-rate copy too fast and alias. The copy is now chosen for the grain's rate including its jitter; a grain whose jitter does not move it to another copy is computed exactly as before, so most renders are unchanged. The bound and the measured highest step are in §M5.2 (`GranularTests`).
+- **Size and Density glide.** The overlap gain was worked out from the knobs once per block, so turning Size or Density, or automating them, stepped the level at block edges. Both now glide linearly over 20 ms, with the onsets, the grain lengths and the gain following the glide sample by sample; with nothing moving, the old arithmetic runs unchanged. The glide and the measured level through a density jump are in §M5.2 (eq. \eqref{eq:gglide}).
 
 ### 8.1 Spreads, the constant-power laws and the stereo cloud (v1.16.5)
 
 Version 1.16.5 gives each grain two more random properties, drawn when the grain starts: its length and its place between the speakers. With both knobs at 0 the generator is not called and the cloud is v1.16.2's.
 
-**Size.** With SIZE SPREAD s (0 to 1) and a uniform draw u in [0, 1), a grain's length is
+**Size.** SIZE SPREAD draws each grain's length within Size × (1 ± spread), as far as the cloud's limits (5 ms to 500 ms) allow (eq. \eqref{eq:sizespread}).
 
-$$
-\mathrm{duration} = \operatorname{clamp}\!\left(\mathrm{Size} \times (1 + s\,(2u - 1)),\, 5\,\mathrm{ms},\, 500\,\mathrm{ms}\right)
-$$
+**Pan.** A pan law maps a position to two gains, and the laws differ in what happens to the power as a source moves: the linear law lets it fall 3 dB at the centre, the constant-power laws keep it level, and NeonSynth's (§16.1) is constant-power scaled so that a centred voice has gain 1 in each channel (eq. \eqref{eq:panlaws}). Each grain takes a place around the voice's own, spread by PAN SPREAD and clamped to the field, so a voice near an edge puts a share of its grains exactly at the edge. If the grains are uncorrelated their powers add, and the spread moves power between the channels and not out of the sum (eq. \eqref{eq:cloudpower}); grains that overlap in time and read the same part of the sample are correlated, so the identity is approximate, and the tests hold the cloud's level within bounds (`GranularTests`, `GrainMovementTests`).
 
-so the lengths lie within Size × (1 ± s), as far as the cloud's limits allow.
-
-**Pan.** A pan law maps a position p in [−1, 1] to two gains. Three laws are in use, and the difference is what happens to the power, the squared sum of the channels, as a source moves:
-
-$$
-\begin{aligned}
-\text{linear:} \quad & L = \frac{1 - p}{2},\quad R = \frac{1 + p}{2},\quad L + R = 1,\quad L^2 + R^2 = \frac{1 + p^2}{2} \\
-\text{constant power:} \quad & L = \cos\theta,\quad R = \sin\theta,\quad L^2 + R^2 = 1,\quad \theta = \frac{\pi (p + 1)}{4} \\
-\text{NeonSynth (§16.1):} \quad & L = \sqrt{2}\cos\theta,\quad R = \sqrt{2}\sin\theta,\quad L^2 + R^2 = 2,\quad \text{unity per channel at } p = 0
-\end{aligned}
-$$
-
-The linear law keeps the sum of the amplitudes constant and lets the power fall to half at the centre, 3 dB below the edges, for a source that has been moved there. The constant-power laws keep L² + R² the same everywhere, which is the right thing when the source's energy should not depend on where it is. NeonSynth's is the second law multiplied by √2, so that a centred voice has gain 1 in each channel, as it had before panning existed.
-
-Each grain j takes a place p<sub>j</sub> = clamp(p<sub>v</sub> + a (2w<sub>j</sub> − 1), −1, 1), where p<sub>v</sub> is the voice's own place (§16.1, from the note and WIDTH), a is PAN SPREAD and w<sub>j</sub> a uniform draw. The clamp piles up the offsets that would leave the field at its edges: a voice near the right edge puts a share of its grains exactly at p = 1. Its two gains are `GrainMovement::panGains`. If the grains are uncorrelated their powers add, and the cloud's total power is
-
-$$
-E[L^2 + R^2] = \sum_j \left(g_L(p_j)^2 + g_R(p_j)^2\right) P_j = 2 \sum_j P_j
-$$
-
-whatever the places p<sub>j</sub> are, P<sub>j</sub> being grain j's own power. The spread therefore moves power between the channels and not out of the sum. Grains that overlap in time and read the same part of the sample are correlated, not uncorrelated, so the identity is only approximate; `GranularTests` requires the cloud's level to stay within 0.5 dB at any PAN SPREAD from 10 to 100%, and `GrainMovementTests`, through the whole voice, within 1.5 dB of the level at 0.
-
-**Mid and side.** The voice after the cloud is mono (an amplitude envelope, drive, ring, the filter and the feedback tap, all in one signal), and v1.16.5 keeps that path unchanged for the mid, m = (L + R)/2, and sends the side, s = (L − R)/2, through a copy of the gain and the filter with a state of its own (`StereoCloud`); the voice then writes L = m + s and R = m − s. The linear part of the filter treats the two alike, but its drive and its resonance's saturation are nonlinear and act on m and s separately, a close approximation and not the result of filtering L and R one by one; the choice keeps the mid exactly the mono cloud's path. Whatever the voice adds that is not the cloud (the → DELAY comb's return, a Sample note fading out) goes to the mid only, so it sits in the centre while the stereo path runs. The path runs only from the first block in which PAN SPREAD is above 0 until the cloud has ended, and when it starts the filter's state is divided between m and s in the proportions the grains then sounding have. The grains carry the voice's pan p<sub>v</sub>, so while p<sub>v</sub> glides (WIDTH, 20 ms) the cloud is rendered in 32-sample chunks, each at the glide's value at its middle sample. When the cloud ends (its last grains after a note, or the retiring grains of a voice taken for another source) the routing returns to the voice's pan over the same 20 ms: with a running from 1 to 0, L = m(a + (1 − a)g<sub>L</sub>) + a s and R = m(a + (1 − a)g<sub>R</sub>) − a s, so the new note is placed by its pan again and the side's ring fades out without a step.
+**Mid and side.** The voice after the cloud is mono, so v1.16.5 keeps that path unchanged for the mid and sends the side through a copy of the gain and the filter with a state of its own (`StereoCloud`); the voice then adds and subtracts them for the two channels. Because the filter's drive and saturation are nonlinear, this is a close approximation to filtering the two channels one by one, and the choice keeps the mid exactly the mono cloud's path. What the voice adds that is not the cloud goes to the mid only, so it stays in the centre. The path runs only while PAN SPREAD is above 0 and the cloud sounds; when the cloud ends, the routing returns to the voice's pan over 20 ms (eq. \eqref{eq:panreturn}), so the new note is placed by its pan again and the side's ring fades out without a step. The decomposition and the return are in §M5.5.
 
 **Cost.** Measured with `RenderBenchmark --granular`, 16 voices at 32 grains each took 4.62% of a core with PAN SPREAD at 0 and 5.16% at 100%, an increase of 12%, against 100% for a second complete cloud. That fits the structure of the cost (§8, and the table in DEVELOPMENT.md): the grain loop is bound by its reads, and a grain is read once and added to two accumulators; what is added is a second accumulation and the side channel's gain and filter.
 
-**FREEZE and SCAN SYNC.** FREEZE stops the head's scan offset. It does not touch the position POS adds to the offset, so the head still moves when POS does, and when FREEZE is released the offset carries on from where it stopped. With SCAN SYNC on, SCAN's size picks one of nine divisions (the LFO's, Chapter 11, ordered by length, with 1/8T before 1/16 because a third of a beat is longer than a quarter of one) by cutting its range into nine bands, k = ⌊9 |SCAN| / 2⌋. If the division is D beats at tempo B beats a minute, the head crosses the sample in T = 60 D / B seconds, so its offset advances by
-
-$$
-\Delta\mathrm{offset} = \pm \frac{1}{T F_s} \quad \text{sample lengths per output sample (+ for positive SCAN)}
-$$
-
-and with a host playing the offset returns to 0 at the start of each cycle of max(bar, D) beats, counted as the LFO counts its bar divisions: from beat 0, or, after a change of time signature, from the host's last bar line (Chapter 11). B is the LFO's tempo too: the host's whenever it reports one, playing or stopped, else the sequencer's TEMPO. The crossing time is exact at any tempo, which is a consequence of working in musical time and not of any measurement.
+**FREEZE and SCAN SYNC.** FREEZE stops the head's scan offset. It does not touch the position POS adds to the offset, so the head still moves when POS does, and when FREEZE is released the offset carries on from where it stopped. With SCAN SYNC on, SCAN's size picks one of nine divisions (the LFO's, Chapter 11), so the head crosses the sample in a fixed number of beats at the host's or the sequencer's tempo (§M5.6, eq. \eqref{eq:scansync}).
 
 Pigments, Iridium, and Quantum offer granular relatives. Outside synthesis, windowing also supports radar sidelobe suppression, but windowed measurement is not granular synthesis.
 
@@ -1681,97 +1755,33 @@ Version 1.13.0 gives every voice a second oscillator that is never heard on its 
 
 ### 9.1 The carrier: a rotating phasor
 
-With TRACK on (the default) the carrier follows the note: its frequency is RATIO times the note's pitch, and since that pitch includes the shared ratio of Chapter 11, the carrier glides, bends and vibrates with the note. With TRACK off it runs at a fixed HZ, the same for every note:
-
-$$
-\begin{gathered}
-f_{\mathrm{car}}[n] = \mathrm{RATIO} \times f_{\mathrm{note}} \times r[n] \times 2^{o[n]} \quad \text{(TRACK on)},\qquad f_{\mathrm{car}} = \mathrm{HZ} \quad \text{(TRACK off)} \\
-\mathrm{step} = \min\!\left(\frac{f_{\mathrm{car}}}{F_s},\, 0.49\right)
-\end{gathered}
-$$
+With TRACK on (the default) the carrier follows the note: its frequency is RATIO times the note's pitch, and since that pitch includes the shared ratio of Chapter 11, the carrier glides, bends and vibrates with the note. With TRACK off it runs at a fixed HZ, the same for every note (§M6.1).
 
 RATIO runs from 0.5 to 8, with 2 at the knob's centre (sub-octave to an octave up on the first half, where the bell and classic FM ratios are); HZ runs from 1 Hz to 5 kHz on a logarithmic knob. The step is capped at 0.49 cycles per sample, as the oscillators' is (§2.1).
 
-The carrier is generated as a unit vector (cos φ, sin φ) that is rotated by the step angle θ = 2π · step each sample, and its sine part is the output:
+The carrier is generated as a unit vector that is rotated by the step angle each sample, and its sine part is the output (eq. \eqref{eq:phasor}). That is four multiplications and two additions in double precision per sample, against one `sin` call; the price is that rounding slowly changes the vector's length, the carrier's level. Once per block the length is pulled back towards 1 by one Newton step (eq. \eqref{eq:newton}), which turns an error of order e into one of order e². The level stays within the bounds of §M6.1 (`tests/RingFmTests.cpp`).
 
-$$
-\mathrm{re}' = \mathrm{re}\cos\theta - \mathrm{im}\sin\theta,\quad \mathrm{im}' = \mathrm{re}\sin\theta + \mathrm{im}\cos\theta,\quad c[n] = \mathrm{im}
-$$
-
-That is four multiplications and two additions in double precision per sample, against one `sin` call; the price is that rounding slowly changes the vector's length, the carrier's level. Once per block the length is pulled back towards 1 by one Newton step for 1/√(re² + im²):
-
-$$
-\lambda = 1.5 - 0.5\left(\mathrm{re}^2 + \mathrm{im}^2\right),\quad \mathrm{re} \leftarrow \lambda\,\mathrm{re},\quad \mathrm{im} \leftarrow \lambda\,\mathrm{im}
-$$
-
-If the squared length is 1 + e, the corrected length is √(1 + e)(1 − e/2) = 1 − (3/8) e² + …, so an error of e becomes one of order e²; between corrections a block adds a few hundred roundings of about 10<sup>−16</sup> each. Over a minute the level stays within 2.1 × 10<sup>−14</sup> of 1 on a steady note, and within 2.5 × 10<sup>−12</sup> with vibrato (`tests/RingFmTests.cpp`).
-
-When the pitch moves, θ changes every sample. A change of less than 0.01 radians turns the rotation itself by a short Taylor series (cos d and sin d to d<sup>4</sup> and d<sup>5</sup>, an error under 2 × 10<sup>−15</sup>); a larger change, such as a new block or a bend arriving, sets cos θ and sin θ afresh. With vibrato the carrier stays within 6 × 10<sup>−8</sup> of the exact sine over its first second. Its phase runs on from note to note (the carrier is not restarted by a note-on); `prepare` and the host's reset put it back to phase 0 so that an offline render repeats exactly.
+When the pitch moves, the step angle changes every sample, and a small change turns the rotation itself by a short Taylor series while a larger one, such as a new block or a bend arriving, sets the cosine and sine afresh (§M6.1). The carrier's phase runs on from note to note (the carrier is not restarted by a note-on); `prepare` and the host's reset put it back to phase 0 so that an offline render repeats exactly.
 
 ### 9.2 Ring modulation
 
-**Model.** Ring modulation multiplies the signal by the carrier. MIX (M, 0 to 100%) blends the product with the dry signal:
+**Model.** Ring modulation multiplies the signal by the carrier. MIX blends the product with the dry signal (eq. \eqref{eq:ring}, with the ring's MIX written M<sub>r</sub>), and the product-to-sum identity of eq. \eqref{eq:p2s} turns the product into sidebands: each partial is replaced by two, at f + f<sub>car</sub> and |f − f<sub>car</sub>|, each with half its amplitude; at MIX 100% the original partial is gone. This is amplitude modulation without the carrier term: an AM modulator keeps the partial and adds the sidebands, a ring modulator keeps only the sidebands (§M6.2). A product at exactly 0 Hz is a DC offset, and nothing after the ring removes DC except the filter in high-pass mode.
 
-$$
-y[n] = (1 - M)\,x[n] + M\,x[n]\,c[n]
-$$
+**Harmonic or not.** With a tracking carrier at R f<sub>0</sub> the products are (k ± R) f<sub>0</sub> (§M6.2). With R a whole number every product is again a harmonic of f<sub>0</sub>: the tone changes but the pitch stays. With R off a whole number the products fall between the harmonics, and the sound clangs like a bell or a struck plate. With TRACK off the carrier stays put while the notes move, so the products' spacing changes from note to note: the classic ring-modulator sound that does not follow the keyboard.
 
-For one partial of amplitude a at f, the product-to-sum identity of Appendix B gives
+**Aliasing.** The ring comes after the band-limiting of Chapter 2, so nothing removes what it creates above Nyquist: the upper products of the oscillator's top harmonics reach well beyond F<sub>s</sub>/2 and fold back (§M6.2, eq. \eqref{eq:fold}). For the Oscillator source the SPECTRUM marks these folded products in red, at the level their harmonic and MIX give them, and with the ring or FM on it draws the carrier's frequency as a dashed line (`SpectrumView::aliasMarks`, `paintCarrier`). A low RATIO, a filter after the ring, or a low note keep the folded products few.
 
-$$
-a \sin(2\pi f t) \cdot \sin(2\pi f_{\mathrm{car}} t) = \frac{a}{2}\cos\!\left(2\pi (f - f_{\mathrm{car}}) t\right) - \frac{a}{2}\cos\!\left(2\pi (f + f_{\mathrm{car}}) t\right)
-$$
-
-so each partial is replaced by two, at f + f<sub>car</sub> and |f − f<sub>car</sub>|, each with half its amplitude (−6.02 dB); at M = 100% the original partial is gone. This is amplitude modulation without the carrier term (§B.4): an AM modulator 1 + m c[n] keeps the partial and adds the sidebands, a ring modulator keeps only the sidebands. A difference that comes out negative is reflected to the positive frequency |f − f<sub>car</sub>|, and one of exactly 0 Hz is a DC offset: a sine at RATIO 1 and MIX 100% becomes sin² = (1 − cos 2θ)/2, half DC and half an octave up. Nothing after the ring removes DC except the filter in high-pass mode.
-
-**Harmonic or not.** A note with harmonics k f<sub>0</sub> and a tracking carrier at R f<sub>0</sub> gives
-
-$$
-(k + R) f_0 \quad \text{and} \quad |k - R| f_0,\quad k = 1, 2, 3, \ldots
-$$
-
-With R a whole number every product is again a harmonic of f<sub>0</sub>: the tone changes but the pitch stays (RATIO 2 on a sine gives f<sub>0</sub> and 3f<sub>0</sub>). With R off a whole number the products fall between the harmonics, and the sound clangs like a bell or a struck plate; R = 1.41 puts them at 0.41, 2.41, 0.59, 3.41, … times f<sub>0</sub>. With TRACK off the carrier stays put while the notes move, so the products' spacing changes from note to note: the classic ring-modulator sound that does not follow the keyboard.
-
-**Aliasing.** The ring comes after the band-limiting of Chapter 2, so nothing removes what it creates above Nyquist. Every harmonic the oscillator plays (up to F<sub>s</sub>/2) has an upper product k f<sub>0</sub> + f<sub>car</sub>, which can reach F<sub>s</sub>/2 + 0.49 F<sub>s</sub>, and those above F<sub>s</sub>/2 fold back by the formula of §2.6. For the Oscillator source the SPECTRUM marks these folded products in red, at the level their harmonic and MIX give them, and with the ring or FM on it draws the carrier's frequency as a dashed line (`SpectrumView::aliasMarks`, `paintCarrier`). A low RATIO, a filter after the ring, or a low note keep the folded products few.
-
-**Where it sits.** The ring follows FOLD on Oscillator and Random, and comes after the Sample and Granular sources too, so it works on all four sources; MIX glides linearly over 10 ms, so turning it never clicks. `RingFmCarrier::ring` spends one multiplication on x by computing x (1 + M (c − 1)), the same value as the formula above.
+**Where it sits.** The ring follows FOLD on Oscillator and Random, and comes after the Sample and Granular sources too, so it works on all four sources; MIX glides linearly over 10 ms, so turning it never clicks. `RingFmCarrier::ring` spends one multiplication on x by computing the second form of eq. \eqref{eq:ring}.
 
 ### 9.3 FM as phase modulation
 
-**Model.** Frequency modulation by a sine of frequency f<sub>m</sub> and phase modulation by the same sine differ only in how the depth is counted. Modulating the phase directly,
+**Model.** Frequency modulation by a sine and phase modulation by the same sine differ only in how the depth is counted. Modulating the phase directly gives sidebands at f<sub>0</sub> ± n f<sub>m</sub> with the Bessel functions J<sub>n</sub>(I) as amplitudes (the Jacobi–Anger expansion, eq. \eqref{eq:jacobi}), and the FM index β = Δf / f<sub>m</sub> of that section is I itself: for a sine modulator the two descriptions are the same sound. Phase modulation is what Yamaha's FM synthesizers implement, and its depth does not depend on the modulator's frequency.
 
-$$
-\begin{aligned}
-y(t) &= \sin(2\pi f_0 t + I \sin 2\pi f_m t) \\
-&= \sum_{n=-\infty}^{\infty} J_n(I) \sin\!\left(2\pi (f_0 + n f_m) t\right) \quad \text{(Jacobi–Anger)}
-\end{aligned}
-$$
+NeonSynth's INDEX (0 to 10) is I, the peak phase deviation in radians. The oscillator keeps its phase t advancing at the note's pitch and reads its wave at an offset (eq. \eqref{eq:pmread}). A sine read this way is the formula above with f<sub>m</sub> = f<sub>car</sub>, and a wave with harmonics is read at the same offset in cycles, so harmonic k is phase-modulated with index k I (§M6.3). FM applies to Oscillator and Random, CUSTOM included; Sample and Granular ignore INDEX (its knob dims, with a hint saying why), but the ring still applies to them.
 
-gives sidebands at f<sub>0</sub> ± n f<sub>m</sub> with amplitudes the Bessel functions J<sub>n</sub>(I), and J<sub>−n</sub> = (−1)<sup>n</sup> J<sub>n</sub>. The instantaneous frequency is f<sub>0</sub> + I f<sub>m</sub> cos 2π f<sub>m</sub> t, a peak deviation Δf = I f<sub>m</sub>, so the FM index of Appendix B, β = Δf / f<sub>m</sub>, is I itself. For a sine modulator the two descriptions are the same sound; phase modulation is what Yamaha's FM synthesizers implement, and its depth does not depend on the modulator's frequency.
+What the ear gets: at a low INDEX a little brightness; near INDEX 2.4 the component at f<sub>0</sub> almost vanishes while the first sidebands dominate; at INDEX 5 the energy spreads over about six sidebands each side (the Bessel values and Carson's rule are in §M6.3). That whole-number ratios sound harmonic and the others metallic is the reflection of the lower sidebands through 0 Hz, also in §M6.3.
 
-NeonSynth's INDEX (0 to 10) is I, the peak phase deviation in radians. The oscillator keeps its phase t advancing at the note's pitch and reads its wave at an offset, in cycles:
-
-$$
-t_{\mathrm{read}}[n] = \operatorname{frac}\!\left(t[n] + \frac{I\,c[n]}{2\pi}\right)
-$$
-
-A sine read this way is the formula above with f<sub>m</sub> = f<sub>car</sub>. A wave with harmonics k f<sub>0</sub> is read at the same offset in cycles, which is an offset of k I c[n] radians for harmonic k: each harmonic is phase-modulated with index k I, the proportional modulation of §B.3. FM applies to Oscillator and Random, CUSTOM included; Sample and Granular ignore INDEX (its knob dims, with a hint saying why), but the ring still applies to them.
-
-Some values help the ear. At I = 1, J<sub>0</sub> = 0.77, J<sub>1</sub> = 0.44 and J<sub>2</sub> = 0.11: a little brightness. At I = 2.4, close to the first zero of J<sub>0</sub> (2.405), the component at f<sub>0</sub> almost vanishes (J<sub>0</sub>(2.4) = 0.0025, −52 dB) while J<sub>1</sub> = 0.52 and J<sub>2</sub> = 0.43 dominate. At I = 5 energy spreads to about I + 1 = 6 sidebands each side, as Carson's rule predicts (§B.3). At a whole-number RATIO the lower sidebands f<sub>0</sub> − n f<sub>car</sub> reflect through 0 Hz onto harmonics of f<sub>0</sub>, where they add to or cancel what is there; that is why whole-number ratios sound harmonic and the others metallic.
-
-**Band-limiting a moving read point.** A band-limited oscillator smooths an edge according to how far the wave moves between samples (§2.4). Under FM the read point no longer moves by Δt per sample but by Δt plus the change in the offset, which can be larger, smaller or negative (the read point runs backwards whenever the offset falls faster than the phase rises). The residuals, CHOP's edges and Random's steps are therefore given the effective step
-
-$$
-\Delta t_{\mathrm{eff}}[n] = \operatorname{clamp}\!\left(\left|\Delta t + (\mathrm{offset}[n] - \mathrm{offset}[n - 1])\right|,\, 10^{-6},\, 0.49\right)
-$$
-
-(`PhaseModulation::effectiveStep`), so an edge passed quickly gets a wide correction and one passed slowly a narrow one; the floor keeps 1/Δt<sub>eff</sub> finite when the read point stands still. CUSTOM (§2.8) instead chooses its table for the fastest the read point can move. The offset I sin φ / 2π changes by at most I times the carrier's step per sample (`phaseOffsetSlope`), so
-
-$$
-n_{\mathrm{play}} = \min\!\left(\mathrm{HARMONICS},\, \left\lceil \frac{1}{2\,(\Delta t + I \cdot \mathrm{step}_{\mathrm{car}})} \right\rceil - 1\right)
-$$
-
-and the instantaneous frequency of every harmonic it plays stays below Nyquist, at any INDEX. The cost is a darker wave at high INDEX and high carrier frequencies, since fewer harmonics fit; the FM sidebands beyond the instantaneous-frequency range are the Bessel tails, which fall away quickly, but not fast enough at the top of the keyboard. The modulated wave's sidebands reach about (I + 1) f<sub>car</sub> (Carson's rule, §B.3), and those above F<sub>s</sub>/2 fold back. Measured on a sine at 48 kHz with the filter off (the energy outside the frequencies f<sub>0</sub> + n f<sub>car</sub>), the folded part stays 71 dB or more below the tone up to C6 at RATIO 1 and any INDEX; at C7 it is −72, −54 and −17 dB at INDEX 3, 6 and 10 at RATIO 1, and −65, −24 and −4 dB at RATIO 1.41. The phase itself still advances at the note's pitch, so the cycle-boundary switches of WAVEFORM, NAIVE, CUSTOM and CHOP's pattern happen where they did.
+**Band-limiting a moving read point.** A band-limited oscillator smooths an edge according to how far the wave moves between samples (§2.4). Under FM the read point no longer moves by Δt per sample but by Δt plus the change in the offset, which can be larger, smaller or negative (the read point runs backwards whenever the offset falls faster than the phase rises). The residuals, CHOP's edges and Random's steps are therefore given the effective step of eq. \eqref{eq:pmstep} (`PhaseModulation::effectiveStep`), so an edge passed quickly gets a wide correction and one passed slowly a narrow one; the floor keeps 1/Δt<sub>eff</sub> finite when the read point stands still. CUSTOM (§2.8) instead chooses its table for the fastest the read point can move (`phaseOffsetSlope`, the same equation), so the instantaneous frequency of every harmonic it plays stays below Nyquist, at any INDEX; the cost, a darker wave at high INDEX and high carrier frequencies, and the measured folding at the top of the keyboard are in §M6.3. The phase itself still advances at the note's pitch, so the cycle-boundary switches of WAVEFORM, NAIVE, CUSTOM and CHOP's pattern happen where they did.
 
 **Smoothing and the default path.** INDEX glides linearly over 10 ms. It has no envelope of its own (v1.15.0 still), so an FM tone keeps its brightness for the whole note; the filter envelope is the way to make it fall, or → PITCH, whose self-FM follows the voice's level (§13.3). When FM starts again after resting, the oscillators forget the last offset (`resetPhaseModulation`), since INDEX glides up from 0. With MIX and INDEX both at 0 and not gliding, the carrier is not run at all and the voice takes v1.12.0's code path, operation for operation (`RingFmCarrier::isActive`), so every older session and preset renders as before.
 
@@ -1784,13 +1794,13 @@ each sample, if active:
         x = oscillator read at frac(t + offset), Δt_eff for the edges, table for Δt + maxSlope
     else
         x = source as in v1.12
-    if MIX on:  x = x · (1 + M (c − 1))
+    if MIX on:  x = x · (1 + M_r (c − 1))
 then: amp envelope → drive → filter → pan, as before
 ```
 
 ### 9.4 Verified behavior
 
-- **`tests/RingFmTests.cpp`:** ring at RATIO 2 and MIX 100% on a sine gives f<sub>0</sub> and 3f<sub>0</sub> at −6.021 dB each, and every other bin at −149.8 dB or below; at MIX 50% the output is within 6 × 10<sup>−8</sup> of 0.5x + 0.5xc, with 3f<sub>0</sub> at −12.04 dB. FM sidebands match |J<sub>n</sub>(INDEX)| within 0.000 dB at INDEX 1, 2.4 and 5 (5, 8 and 15 sidebands), on the sine and on CUSTOM with one harmonic; Random and the saw at INDEX 10 stay finite and within ±2. The carrier's level stays within 2.1 × 10<sup>−14</sup> of 1 over a minute (2.5 × 10<sup>−12</sup> with vibrato); with TRACK on and RATIO 1.41 at 440 Hz it makes 37 223 cycles in a minute against 37 224 expected; with TRACK off it runs at HZ. A3 bent up an octave at RATIO 1 with TRACK on rings at 880.00 Hz, so the carrier follows the bend. Through the processor, on each of the four sources, MIX 0 and INDEX 0 with RATIO, HZ and TRACK moved render bit for bit as the defaults; turning MIX or INDEX while a note sounds makes no step larger than the steady tone's own.
+- **`tests/RingFmTests.cpp`:** ring at RATIO 2 and MIX 100% on a sine gives f<sub>0</sub> and 3f<sub>0</sub> at the levels of §M6.2; at MIX 50% the output is within 6 × 10<sup>−8</sup> of 0.5x + 0.5xc, with 3f<sub>0</sub> at −12.04 dB. FM sidebands match |J<sub>n</sub>(INDEX)| at INDEX 1, 2.4 and 5 (5, 8 and 15 sidebands; §M6.3), on the sine and on CUSTOM with one harmonic; Random and the saw at INDEX 10 stay finite and within ±2. The carrier's level stays within the bounds of §M6.1 over a minute; with TRACK on and RATIO 1.41 at 440 Hz it makes 37 223 cycles in a minute against 37 224 expected; with TRACK off it runs at HZ. A3 bent up an octave at RATIO 1 with TRACK on rings at 880.00 Hz, so the carrier follows the bend. Through the processor, on each of the four sources, MIX 0 and INDEX 0 with RATIO, HZ and TRACK moved render bit for bit as the defaults; turning MIX or INDEX while a note sounds makes no step larger than the steady tone's own.
 - **`tests/RealtimeSafetyTests.cpp`:** no allocation in `processBlock` with the ring and FM on. **`tests/compare_versions.py`:** sessions that never touch the new controls render bit for bit as in v1.12.0; since v1.13.0 it compares the factory bank as well, preset by preset.
 
 `RenderBenchmark` (48 kHz, 512-sample blocks, 16 sawtooth notes held, one run on a shared build machine, share of one core): saw 16, 1.08%; ring 16 (MIX 100%, RATIO 1.41), 1.29%; fm 16 (INDEX 3, RATIO 1), 1.48%; against sculpt 16 (CHOP, Noise and Fold on), 3.42%. The carrier costs a few tenths of a percent for 16 voices, FM a little more than the ring because the oscillator's read point and effective step are worked out every sample.
@@ -1837,94 +1847,31 @@ Envelopes appear in amsynth, Pigments, S-1, and MicroFreak. Outside music, the r
 
 Modulation means varying one parameter with another signal over time. A low-frequency oscillator, or LFO, is a periodic signal too slow to be heard as a pitch; it is used as a control signal, scaled into the units of whatever it moves. NeonSynth has one LFO for the whole instrument. Every voice reads the same values, so the notes of a chord move together, and a note that starts later joins the wave wherever it is.
 
-The LFO is a phase accumulator (§2.1) running at 0.02 to 20 Hz. Its phase p, from 0 to 1, becomes a bipolar value m from −1 to +1:
+The LFO is a phase accumulator (§2.1) running at 0.02 to 20 Hz. Its phase, from 0 to 1, becomes a bipolar value from −1 to +1 in one of five shapes: sine, triangle, square, a rising saw, and random (eq. \eqref{eq:shapes}). Random is sample-and-hold: one value is taken per cycle and held. Its source is a pseudorandom generator with a fixed seed, reseeded by `reset()`, so an offline render from a reset repeats exactly.
 
-```text
-sine:     sin(2π p)
-triangle: 4p below 1/4, 2 − 4p below 3/4, otherwise 4p − 4
-square:   +1 for p < 1/2, otherwise −1
-saw:      2p − 1 (rising)
-random:   a value drawn uniformly from −1..+1 at each new cycle, held until the next
-```
+With SYNC on, a note length of b beats replaces the rate: 4 bars, 2 bars, 1 bar, 1/2, 1/4, 1/8, 1/16, 1/8T, and 1/16T are 16, 8, 4, 2, 1, 1/2, 1/4, 1/3, and 1/6 beats. While a host transport plays, the phase comes from the song position at the first sample of each block (eq. \eqref{eq:lfophase}), so the LFO lands on the beat after a jump or a loop. With the transport stopped, and in the Standalone, it free-runs at the host's tempo, or else at the sequencer's TEMPO.
 
-The LFO's triangle starts at 0 and rises, like its sine; the audio triangle of §2.1 starts at −1. Random is sample-and-hold: one value is taken per cycle and held. Its source is a pseudorandom generator with a fixed seed, reseeded by `reset()`, so an offline render from a reset repeats exactly.
+**Bars under a time signature (v1.11.0).** Song position is counted in beats, which here are always quarter notes. A bar is 4n/d of them in a signature n/d (eq. \eqref{eq:bar}): in 4/4 the three bar divisions keep their old lengths of 16, 8, and 4 beats; in 3/4 a bar is 3 beats, in 6/8 also 3, and in 7/8 it is 3.5. The note-length divisions (1/2 to 1/16T) are durations, not fractions of a bar, so they stay in beats whatever the signature. Without a host, or with a signature outside 1/16 to 64 beats per bar (a host bug), the LFO counts 4/4. After a change of signature earlier in the song the bars are offset from the grid that the phase formula assumes, and the LFO then counts its bar divisions from the host's last bar line (eq. \eqref{eq:barpos}).
 
-With SYNC on, a note length of b beats replaces the rate: 4 bars, 2 bars, 1 bar, 1/2, 1/4, 1/8, 1/16, 1/8T, and 1/16T are 16, 8, 4, 2, 1, 1/2, 1/4, 1/3, and 1/6 beats. While a host transport plays, the phase comes from the song position at the first sample of each block:
-
-$$
-\mathrm{rate} = \frac{\mathrm{BPM} / 60}{b},\quad p = \operatorname{fractionalPart}\!\left(\frac{\mathrm{ppq}}{b}\right)
-$$
-
-so the LFO lands on the beat after a jump or a loop. With the transport stopped, and in the Standalone, it free-runs at the host's tempo, or else at the sequencer's TEMPO.
-
-**Bars under a time signature (v1.11.0).** Song position is counted in beats, which here are always quarter notes. A time signature n/d says a bar holds n notes of value 1/d, and a 1/d note lasts 4/d quarter notes, so:
-
-$$
-\mathrm{beatsPerBar} = \frac{4n}{d},\quad b_{\mathrm{bars}} = (\text{number of bars}) \times \frac{4n}{d}
-$$
-
-In 4/4 a bar is 4 beats and the three bar divisions keep their old lengths of 16, 8, and 4 beats; in 3/4 a bar is 3 beats, in 6/8 also 3, and in 7/8 it is 3.5. The note-length divisions (1/2 to 1/16T) are durations, not fractions of a bar, so they stay in beats whatever the signature. Without a host, or with a signature outside 1/16 to 64 beats per bar (a host bug), the LFO counts 4/4.
-
-The phase formula p = frac(ppq / b) assumes the bar lines sit on multiples of beatsPerBar counted from beat 0. That holds while one signature has been in force since the song began. After a change of signature earlier in the song the bars are offset, and the host's last bar line ppq<sub>bar</sub> is no longer on that grid. The LFO then counts its bar divisions from that bar line:
-
-$$
-\mathrm{cycles} = \frac{\operatorname{round}\!\left(\frac{\mathrm{ppq}_{\mathrm{bar}}}{\mathrm{beatsPerBar}}\right) + \frac{\mathrm{ppq} - \mathrm{ppq}_{\mathrm{bar}}}{\mathrm{beatsPerBar}}}{b / \mathrm{beatsPerBar}}
-$$
-
-VST3 reports where the current bar began but not how many bars came before, so the whole-bar count is an estimate: it is steady within one stretch of a signature, which keeps 2- and 4-bar cycles in place there, but it cannot know the true bar number across several changes. A 1-bar cycle is always right, since it only needs the bar line.
+VST3 reports where the current bar began but not how many bars came before, so the whole-bar count is an estimate (§M13.3); a 1-bar cycle is always right, since it only needs the bar line.
 
 ### 11.2 Pitch is exponential
 
-Equal musical intervals are equal frequency ratios. NeonSynth therefore adds every pitch modulation in semitones and converts the sum once:
+Equal musical intervals are equal frequency ratios. NeonSynth therefore adds every pitch modulation in semitones (bend, vibrato and the LFO's PITCH depth) and converts the sum once to the shared pitch ratio r[n] (eq. \eqref{eq:ratio}): twelve semitones up doubles the frequency, twelve down halves it. Equal deviations up and down are symmetrical in pitch, not in hertz. The LFO's PITCH depth runs from −12 to +12 semitones; a negative depth turns the shape upside down.
 
-$$
-\begin{aligned}
-\mathrm{semitones}[n] &= \mathrm{bend}[n] \times \mathrm{range} + \mathrm{vibrato}[n] + m[n] \times \mathrm{pitchDepth}[n] \\
-r[n] &= 2^{\mathrm{semitones}[n] / 12}
-\end{aligned}
-$$
+Pitch bend arrives as a 14-bit value from 0 to 16383, centred at 8192, normalised so that both ends reach exactly ±1 and the centre is exactly 0 (eq. \eqref{eq:bend}). The bend range runs from 0 to 24 semitones each way (default 2).
 
-Twelve semitones up doubles the frequency; twelve down halves it. Equal deviations up and down are symmetrical in pitch, not in hertz. The LFO's PITCH depth runs from −12 to +12 semitones; a negative depth turns the shape upside down.
+Vibrato is periodic pitch modulation. The mod wheel, from 0 to 1 (controller 1 alone as a 7-bit value, or with controller 33 as its fine part, 14 bits), scales a fixed 5.5 Hz sine whose depth at the wheel's top is the VIBRATO setting (0 to 100 cents, default 30). The vibrato's phase runs freely whether the wheel is up or not, and separately from the LFO, so both can be used together.
 
-Pitch bend arrives as a 14-bit value v from 0 to 16383, centred at 8192:
-
-$$
-\mathrm{bend} = \frac{v - 8192}{8191} \text{ for } v \ge 8192,\quad \frac{v - 8192}{8192} \text{ below}
-$$
-
-so both ends reach exactly ±1 and the centre is exactly 0. The bend range runs from 0 to 24 semitones each way (default 2).
-
-Vibrato is periodic pitch modulation. The mod wheel w, from 0 to 1 (controller 1 alone as a 7-bit value, or with controller 33 as its fine part, 14 bits), scales a fixed 5.5 Hz sine:
-
-$$
-\mathrm{vibrato}[n] = w[n] \times \frac{\mathrm{cents}}{100} \times \sin\!\left(2\pi \times 5.5\,\mathrm{Hz} \times \frac{n}{F_s}\right)
-$$
-
-with cents the VIBRATO depth at the wheel's top (0 to 100, default 30). The vibrato's phase runs freely whether the wheel is up or not, and separately from the LFO, so both can be used together.
-
-Because an oscillator's phase accumulates its frequency, pitch modulation is frequency modulation. A vibrato of ±30 cents at 5.5 Hz on A4 swings the frequency by about ±7.7 Hz, a modulation index β = Δf / f<sub>m</sub> ≈ 1.4, which spreads energy into sidebands spaced 5.5 Hz apart: finer than the Spectrum display's bins (Chapter 18).
+Because an oscillator's phase accumulates its frequency, pitch modulation is frequency modulation: a vibrato spreads energy into sidebands spaced 5.5 Hz apart, finer than the Spectrum display's bins (Chapter 18; the index and bandwidth are worked out in §M7.2).
 
 ### 11.3 Cutoff in octaves
 
-Cutoff modulation is exponential too. The LFO's CUTOFF depth d, from −5 to +5 octaves, joins the octave sum of §12.5:
-
-$$
-f_c = \operatorname{clamp}\!\left(f_{\mathrm{knob}} \times 2^{\mathrm{envAmount} \cdot \mathrm{envLevel} + \mathrm{velAmount} \cdot \mathrm{velocity} + d \cdot m[n]},\, 20\,\mathrm{Hz},\, 0.45\,F_s\right)
-$$
-
-A depth of +2 octaves swings an 800 Hz cutoff between 200 Hz and 3.2 kHz. The filter must be on to hear it.
+Cutoff modulation is exponential too. The LFO's CUTOFF depth, from −5 to +5 octaves, joins the octave sum of §12.5 (eq. \eqref{eq:modcutoff}). A depth of +2 octaves swings an 800 Hz cutoff between 200 Hz and 3.2 kHz. The filter must be on to hear it.
 
 ### 11.4 Tremolo: amplitude modulation that only dips
 
-Tremolo is periodic amplitude modulation. With AMP depth A from 0 to 1:
-
-$$
-g[n] = 1 - A \times \frac{1 - m[n]}{2}
-$$
-
-At the LFO's top (m = +1) the gain is 1; at its bottom (m = −1) it is 1 − A. The gain never exceeds unity, so turning AMP up cannot raise peaks into the soft clipper (§16.3). The price is level: for a sine LFO the mean gain is 1 − A / 2, so full depth averages about −6 dB.
-
-Writing g = (1 − A/2) + (A/2) m shows the structure of amplitude modulation: a carrier plus sidebands. Multiplication in time is convolution in frequency (Chapter 4), so a sine LFO at f<sub>L</sub> adds components at f ± f<sub>L</sub>, each at A/4 of the input's amplitude. Square and Random shapes add more sidebands, softened by the 2 ms slew described below.
+Tremolo is periodic amplitude modulation. With AMP depth A from 0 to 1 the gain dips from 1 at the LFO's top to 1 − A at its bottom (the second formula of eq. \eqref{eq:modcutoff}). The gain never exceeds unity, so turning AMP up cannot raise peaks into the soft clipper (§16.3). The price is level: full depth averages about −6 dB for a sine LFO. A tremolo is amplitude modulation, a carrier plus sidebands, and multiplication in time is convolution in frequency (Chapter 4); the sideband levels are in §M7.2.
 
 The tremolo multiplies the sum of all voices once, after the synth renders and before the output gain. Because the same gain applies to every voice, this equals applying it to each voice, for one multiplication per channel and sample instead of one per voice.
 
@@ -1940,43 +1887,33 @@ once per block, before the voices:
         bend and wheel targets  = the latest event at or before n
         r[n]       = 2^((bend·range + wheel·depth·sin(2π·5.5·t) + m[n]·pitchDepth) / 12)
         octaves[n] = m[n] · cutoffDepth
-        g[n]       = 1 − ampDepth · (1 − m[n]) / 2
+        tr[n]      = 1 − ampDepth · (1 − m[n]) / 2
     a buffer at its neutral value for the whole block is handed on as null
 every voice:      source(pitch × r[n]) → ... → filter(cutoff + octaves[n]) → pan
-after the voices: sum × g[n] → output gain → soft clipper
+after the voices: sum × tr[n] → output gain → soft clipper
 ```
 
 The buffers are computed once per block for all voices, but their values are per sample, and a bend or wheel message takes effect on its own sample. The transcendental work, one sine for the vibrato and one `exp2` for the ratio, is paid once per sample for the whole instrument, not once per voice; each voice multiplies by the shared value. Buffers are allocated in `prepare()` for max(block size, 8192) samples; a longer block holds the last value beyond that while the LFO, the vibrato, and the glides still advance.
 
-Smoothing times differ by purpose. The bend glides linearly over 5 ms, so a controller that sends coarse steps does not sound stepped. The wheel, the vibrato depth, and the three LFO depths glide over 20 ms, so turning them does not zipper. After `prepare()` or `reset()` the depths snap to their settings, so a session that loads with an LFO depth set does not fade it in, and a render from a reset repeats.
+Smoothing times differ by purpose (§M7.2). The bend glides linearly over 5 ms, so a controller that sends coarse steps does not sound stepped. The wheel, the vibrato depth, and the three LFO depths glide over 20 ms, so turning them does not zipper. After `prepare()` or `reset()` the depths snap to their settings, so a session that loads with an LFO depth set does not fade it in, and a render from a reset repeats.
 
-The LFO itself is smoothed by a rate limiter rather than a filter:
+The LFO itself is smoothed by a rate limiter rather than a filter (eq. \eqref{eq:slew}): a full jump from −1 to +1 takes exactly 2 ms, and every slower signal passes untouched, bit for bit (§M7.1). In practice the limiter acts only on the Square's edges, Random's steps, the Saw's wrap, and the jump when a synced host loops or relocates. A shape change crossfades linearly over 10 ms, the old shape running on through its own limiter; another change during a fade starts a new fade from wherever the output is.
 
-$$
-|m[n] - m[n - 1]| \le \frac{2}{0.002 \times F_s}
-$$
+Null buffers keep default sessions bit-identical to v1.8.0. A buffer whose sources rest at their neutral values for the whole block (no events, bend centred and not gliding, wheel or vibrato depth at 0, PITCH or CUTOFF depth at 0) is not computed at all, and one that is computed but neutral everywhere is also handed on as a null pointer (the condition is stated in §M7.3). With a null pitch buffer every source runs its v1.8.0 code path, operation for operation. With a null cutoff buffer nothing is added to the octave sum, and an octave sum of exactly 0 returns the knob value without the `log2`/`exp2` round trip. With AMP at 0 and not fading, the tremolo is not applied.
 
-A full jump from −1 to +1 takes exactly 2 ms. A limiter leaves every slower signal untouched, bit for bit: the fastest sine (20 Hz) moves at most 2π × 20 ≈ 126 per second, the triangle 80, and the saw's ramp 40, against a limit of 1000 per second. In practice it acts only on the Square's edges, Random's steps, the Saw's wrap, and the jump when a synced host loops or relocates. A shape change crossfades linearly over 10 ms, the old shape running on through its own limiter; another change during a fade starts a new fade from wherever the output is.
-
-Null buffers keep default sessions bit-identical to v1.8.0. A buffer whose sources rest at their neutral values for the whole block (no events, bend centred and not gliding, wheel or vibrato depth at 0, PITCH or CUTOFF depth at 0) is not computed at all, and one that is computed but neutral everywhere is also handed on as a null pointer. With a null pitch buffer every source runs its v1.8.0 code path, operation for operation. With a null cutoff buffer nothing is added to the octave sum, and an octave sum of exactly 0 returns the knob value without the `log2`/`exp2` round trip. With AMP at 0 and not fading, the tremolo is not applied.
-
-A non-null cutoff buffer makes the voice render in its gliding version (§12.5): the filter coefficients are recomputed every 16 samples from the LFO value of that sample. At 48 kHz that is 3000 updates per second, 150 per cycle of the fastest LFO.
+A non-null cutoff buffer makes the voice render in its gliding version (§12.5): the filter coefficients are recomputed every 16 samples from the LFO value of that sample (§M7.2).
 
 ### 11.6 Pitch in each source
 
 The pitch ratio is applied where each source decides how fast to move through its material:
 
-- **Oscillator and Random:** the phase step becomes min(Δφ<sub>note</sub> × r[n], 0.49) (§2.1). Nothing is stored, so the next unmodulated sample is back at the note's own step. With TRACK on, the ring and FM carrier of Chapter 9 multiplies its own step by the same r[n] (and the glide), so it stays at RATIO times the sounding pitch.
-- **Sample:** the read increment becomes increment × r[n] (§7.1). The version (§7.3) can then be wrong for the new rate. When the rate rises past the current version's limit, the voice moves the note to the next smaller version; it moves back to a larger one only when the rate falls to 2<sup>2/12</sup> relative to that version, one semitone lower. That hysteresis stops vibrato hovering near a boundary from switching back and forth. Without pitch modulation the note returns to the version it started on.
-- **Granular:** new grains start at the note's rate times r, on the version that suits that rate. While the ratio moves, the cloud renders in chunks of at most 32 samples (0.67 ms at 48 kHz), each at the ratio of its first sample, and a grain that started at ratio r<sub>0</sub> steps by:
-
-    $$
-    \mathrm{step}' = \left\lfloor \frac{\mathrm{step}_0 \times r}{r_0} \right\rfloor \quad \text{(32.32 fixed point, worked out in double once per chunk)}
-    $$
+- **Oscillator and Random:** the phase step becomes the note's step times r[n], capped below Nyquist (§2.1, eq. \eqref{eq:oscstep}). Nothing is stored, so the next unmodulated sample is back at the note's own step. With TRACK on, the ring and FM carrier of Chapter 9 multiplies its own step by the same r[n] (and the glide), so it stays at RATIO times the sounding pitch.
+- **Sample:** the read increment becomes increment × r[n] (§7.1, eq. \eqref{eq:oscstep}). The version (§7.3) can then be wrong for the new rate. When the rate rises past the current version's limit, the voice moves the note to the next smaller version; it moves back to a larger one only when the rate has fallen one semitone below that limit (eq. \eqref{eq:levels}). That hysteresis stops vibrato hovering near a boundary from switching back and forth. Without pitch modulation the note returns to the version it started on.
+- **Granular:** new grains start at the note's rate times r, on the version that suits that rate. While the ratio moves, the cloud renders in chunks of at most 32 samples (0.67 ms at 48 kHz), each at the ratio of its first sample, and a grain that started at ratio r<sub>0</sub> rescales its 32.32 step once per chunk (eq. \eqref{eq:grainstep}, worked out in double).
 
 A move between sample versions copies the note into the voice's second reader (the one used for retrigger crossfades), then rescales the moving reader's position, loop points, crossfade, and increment by a power of two: sample n of a version sits at sample 2n of the version above, so both readers play the same point in the sound. The old version then fades out and the new one fades in over 2 ms. The crossfade is linear on purpose: the two signals are the same sound, fully correlated, so linear gains keep the amplitude constant, whereas the equal-power law of Chapter 5, meant for uncorrelated signals, would swell by 3 dB at its midpoint. A note that has not sounded yet moves without a fade; a move waits while a retrigger crossfade is still running. Switching rather than reading on keeps a bend up from aliasing and a bend down from losing its top end.
 
-For the grains, the scaled step is one integer computed before the grain loop, so the scalar, SSE2, and AVX2 loops all add the same value and stay bit-identical (§8). At r = r<sub>0</sub> the step is untouched, so at ratio 1 every grain steps exactly as in v1.8.0. If a bend up would carry a grain past the end of its version, the grain ends there (v1.11.1; in v1.11.0 its step shrank to fit each block instead, which made the result depend on the block size).
+For the grains, the scaled step is one integer computed before the grain loop, so the scalar, SSE2, and AVX2 loops all add the same value and stay bit-identical (§8). At r = r<sub>0</sub> the step is untouched, so at ratio 1 every grain steps exactly as in v1.8.0. If a bend up would carry a grain past the end of its version, the grain ends there (v1.11.1, §M7.3).
 
 ```text
 renderCloud(block):
@@ -1991,37 +1928,17 @@ renderCloud(block):
 
 Glide, or portamento, carries the pitch continuously from one note to the next. Two choices define one: the path between the pitches, and what is held fixed when the interval changes, the time or the speed.
 
-**The path.** Pitch is heard logarithmically (§11.2): equal steps in octaves sound like equal steps. A glide that moved in a straight line in hertz would spend most of its time near the upper note: from A2 (110 Hz) to A4 (440 Hz), the linear-Hz path is at 275 Hz halfway through, already 1.32 of its 2 octaves up. NeonSynth instead moves an offset o[n], in octaves, in a straight line, and turns it into a ratio once per sample:
+**The path.** Pitch is heard logarithmically (§11.2): equal steps in octaves sound like equal steps. A glide that moved in a straight line in hertz would spend most of its time near the upper note. NeonSynth instead moves an offset o[n], in octaves, in a straight line, and turns it into a ratio once per sample (eq. \eqref{eq:glidestep}, eq. \eqref{eq:glideratio}). A straight line in log-frequency is an exponential in frequency (eq. \eqref{eq:glidepath}), the same law as the cutoff knob's multiplicative smoothing in §12.5. Halfway through the A2-to-A4 glide the pitch is A3, where a path linear in hertz would be well above it (the figures are in §M13.1).
 
-$$
-\begin{aligned}
-o[n + 1] &= o[n] + \operatorname{sign}(o_{\mathrm{target}} - o[n]) \times \min\!\left(\Delta o,\, |o_{\mathrm{target}} - o[n]|\right) \\
-\Delta o &= \frac{|o_{\mathrm{target}} - o_{\mathrm{start}}|}{\max(1,\, T_g \times F_s)} \\
-g[n] &= 2^{o[n]},\quad f[n] = f_{\mathrm{base}} \times r[n] \times g[n]
-\end{aligned}
-$$
+**Constant time.** Every interval, a semitone or two octaves, takes exactly the GLIDE time (0 to 2000 ms; 0 is a jump), because the step is the whole distance divided by the number of samples in the time (§M13.1). The alternative, a constant speed in octaves per second, makes wide leaps slow and small ones abrupt. Constant time keeps a glide inside the rhythm a player or a pattern sets, which is what a sequenced bass line needs. The clamp in the update makes the last step land exactly on the target, so a glide never overshoots and ends with o = o<sub>target</sub> bit for bit.
 
-A straight line in log-frequency is an exponential in frequency: f(t) = f<sub>from</sub> (f<sub>to</sub> / f<sub>from</sub>)<sup>t / T<sub>g</sub></sup>, the same law as the cutoff knob's multiplicative smoothing in §12.5. Halfway through the A2-to-A4 glide the pitch is A3, 220 Hz.
+**Where it starts.** A keyboard note on a voice that has sounded before starts from where that voice's pitch is now, even in the middle of an earlier glide (the starting offset is in §M13.1). The voice's base note becomes the new note (the oscillators and the sample reader are set to its frequency), and the offset glides from the old pitch to 0. A voice's first note has nowhere to start from and begins on its pitch. With several voices each voice glides from the last note it played, so which note a polyphonic glide comes from depends on the voice allocation of §1.5; with Voices at 1 it is always the previous note. A legato step (§11.8) is the other way round: nothing restarts, the base note stays, and the offset glides to (new − base) / 12. The step size is worked out when a glide begins, so moving the GLIDE knob changes the next glide, not the one under way.
 
-**Constant time.** The step Δo is the whole distance divided by the number of samples in T<sub>g</sub>, so every interval, a semitone or two octaves, takes exactly the GLIDE time (0 to 2000 ms; 0 is a jump). The alternative, a constant speed in octaves per second, makes wide leaps slow and small ones abrupt. Constant time keeps a glide inside the rhythm a player or a pattern sets, which is what a sequenced bass line needs. The clamp in the update makes the last step land exactly on the target, so a glide never overshoots and ends with o = o<sub>target</sub> bit for bit.
-
-**Where it starts.** A keyboard note on a voice that has sounded before starts from where that voice's pitch is now, even in the middle of an earlier glide:
-
-$$
-o_{\mathrm{start}} = \frac{\mathrm{currentPitchNote} - \mathrm{note}}{12},\quad o_{\mathrm{target}} = 0
-$$
-
-The voice's base note becomes the new note (the oscillators and the sample reader are set to its frequency), and the offset glides from the old pitch to 0. A voice's first note has nowhere to start from and begins on its pitch. With several voices each voice glides from the last note it played, so which note a polyphonic glide comes from depends on the voice allocation of §1.5; with Voices at 1 it is always the previous note. A legato step (§11.8) is the other way round: nothing restarts, the base note stays, and the offset glides to (new − base) / 12. The step size is worked out when a glide begins, so moving the GLIDE knob changes the next glide, not the one under way.
-
-**One ratio for every source.** The glide does not touch any source directly. It multiplies the shared pitch ratio of Chapter 11, and every source already reads that ratio:
-
-$$
-\mathrm{ratio}[n] = r[n] \times 2^{o[n]} \qquad \text{(} r[n] = 1 \text{ when nothing modulates)}
-$$
+**One ratio for every source.** The glide does not touch any source directly. It multiplies the shared pitch ratio of Chapter 11, and every source already reads that ratio (eq. \eqref{eq:glideratio}; r[n] = 1 when nothing modulates).
 
 So the oscillators, Random, the sample reader, and the grain cloud all glide together, through the same code that serves pitch bend: the oscillator's 0.49 cap, the sample's move between prepared versions with its hysteresis (§11.6), and the grain cloud's per-chunk step rescaling, for which the voice computes the offset a few samples ahead (`glideOctavesAhead`). Folding the glide into r[n] costs one multiplication and, while the offset moves, one `exp2` per sample per gliding voice. At rest (o = 0 and no target), the voice takes its unmodulated path operation for operation, so with GLIDE at 0 and LEGATO off (and no slides in the pattern) it renders exactly as v1.10.1 did. A legato step at GLIDE 0 is a jump: the offset moves to its target at once and stays there, so that voice then reads the ratio path until it starts its next note.
 
-**Sequencer notes and the 303 slide.** Keyboard notes glide whenever GLIDE is above 0. The sequencer's notes do not: a step played normally keeps its attack on its own pitch, and a step glides only when the step before it is marked SLIDE. That is how the Roland TB-303 bass line works. On the 303 a slide step keeps its gate open into the next step, so the envelope is not triggered again, and the pitch control voltage passes through a lag circuit (a resistor and capacitor) that bends it towards the new note over a fixed short time; unslid steps jump. The lag is an exponential approach in volts per octave, so its duration is also roughly independent of the interval: constant time again, in a different curve.
+**Sequencer notes and the 303 slide.** Keyboard notes glide whenever GLIDE is above 0. The sequencer's notes do not: a step played normally keeps its attack on its own pitch, and a step glides only when the step before it is marked SLIDE. That is how the Roland TB-303 bass line works. On the 303 a slide step keeps its gate open into the next step, so the envelope is not triggered again, and the pitch control voltage passes through a lag circuit (a resistor and capacitor) that bends it towards the new note over a fixed short time; unslid steps jump. The lag is an exponential approach in volts per octave, so its duration is also roughly independent of the interval: constant time again, in a different curve (§M13.1).
 
 NeonSynth realises the slide with a contract between the sequencer (§17.3) and the voices, carried entirely in MIDI on channel 16 at a single sample:
 
@@ -2058,42 +1975,15 @@ HOLD is simpler: a sustain pedal for the keyboard, applied before the MIDI reach
 
 ### 11.9 The pitch envelope (v1.15.0)
 
-**Model.** A pitch envelope moves a note's pitch during the note. NeonSynth's is decay-only: each note starts AMOUNT semitones (−48 to +48) away from its pitch and falls back exponentially,
+**Model.** A pitch envelope moves a note's pitch during the note. NeonSynth's is decay-only: each note starts AMOUNT semitones (−48 to +48) away from its pitch and falls back exponentially (eq. \eqref{eq:pitchenv}), so when DECAY (1 ms to 5 s) has passed the offset is a thousandth of AMOUNT, 60 dB down. The drop is exponential in semitones, fast at first and then ever slower. A short DECAY with a large AMOUNT is the falling thump of an electronic kick or tom (Analog Kick drops 36 semitones with DECAY 60 ms, Pitch-Drop Tom 12 with 180 ms); a long one is a slow fall into the note.
 
-$$
-p(t) = \mathrm{AMOUNT} \cdot e^{-t / \tau_p},\quad \tau_p = \frac{\mathrm{DECAY}}{\ln 1000},\quad \mathrm{ratio}(t) = 2^{p(t) / 12}
-$$
+**Where it acts.** The envelope does not touch any source. Like the glide (§11.7), it multiplies the voice's shared pitch ratio (eq. \eqref{eq:pitchratio}), so everything that already follows the pitch follows the drop: the four sources (the grain cloud through `ratioAhead`), with TRACK on the carrier of the ring and FM (Chapter 9), and the feedback comb's length (§13.5), which the voice retunes as the pitch moves.
 
-so when DECAY (1 ms to 5 s) has passed the offset is a thousandth of AMOUNT, 60 dB down: under 5 cents at AMOUNT ±48. The drop is exponential in semitones, fast at first and then ever slower, and in hertz it is the exponential of an exponential, f(t) = f<sub>note</sub> · e<sup>(ln 2 / 12) p(t)</sup>. A short DECAY with a large AMOUNT is the falling thump of an electronic kick or tom (Analog Kick drops 36 semitones with DECAY 60 ms, Pitch-Drop Tom 12 with 180 ms); a long one is a slow fall into the note.
+**Algorithm: exact points, straight lines between.** Evaluating an exponential inside 2<sup>p/12</sup> every sample would cost two transcendental functions per voice and sample. The envelope instead works the offset out exactly every eight samples (`updateInterval`), by multiplying it by one constant, and runs in a straight line in semitones between those points (§M12.4). At each point it computes the ratio there and the factor 2<sup>(p<sub>j+1</sub> − p<sub>j</sub>)/96</sup>, two `exp2`; between points the ratio is multiplied by that factor once a sample, which is a straight line in semitones. The filter's coefficients are updated every 16 samples for the same reason (§12.5). The points stay exact over long drops because p<sub>j</sub> is kept in double (§M12.4).
 
-**Where it acts.** The envelope does not touch any source. Like the glide (§11.7), it multiplies the voice's shared pitch ratio:
+**The error bound.** The straight line between two points of a smooth curve strays from it by a bounded amount, which falls as 1/DECAY<sup>2</sup> and as 1/F<sub>s</sub><sup>2</sup> and is derived, with its figures and what it means at DECAY 1 ms, in §M12.4 (eq. \eqref{eq:pitchenverr}); the curve is convex, so the line is always on the same side of it.
 
-$$
-\mathrm{ratio}[n] = r[n] \times 2^{o[n]} \times 2^{p[n] / 12}
-$$
-
-so everything that already follows the pitch follows the drop: the four sources (the grain cloud through `ratioAhead`, which gives the ratio a number of samples ahead, as `glideOctavesAhead` does for the glide), with TRACK on the carrier of the ring and FM (Chapter 9), and the feedback comb's length (§13.5), which the voice retunes as the pitch moves.
-
-**Algorithm: exact points, straight lines between.** Evaluating an exponential inside 2<sup>p/12</sup> every sample would cost two transcendental functions per voice and sample. The envelope instead works the offset out exactly every eight samples (`updateInterval`), by multiplying it by one constant, and runs in a straight line in semitones between those points:
-
-$$
-\begin{gathered}
-p_j = \mathrm{AMOUNT} \cdot k^j,\quad k = e^{-8 / (\tau_p F_s)} \qquad \text{(the exact points, kept in double)} \\
-p[8j + i] = p_j + \frac{i}{8}\,(p_{j+1} - p_j),\quad i = 0 \ldots 7 \qquad \text{(a straight line in semitones)}
-\end{gathered}
-$$
-
-At each point it computes the ratio there and the factor 2<sup>(p<sub>j+1</sub> − p<sub>j</sub>)/96</sup>, two `exp2`; between points the ratio is multiplied by that factor once a sample, which is a straight line in semitones. The filter's coefficients are updated every 16 samples for the same reason (§12.5). The points stay exact over long drops because p<sub>j</sub> is kept in double: 45 000 multiplications by k (DECAY 5 s at 192 kHz) do not drift.
-
-**The error bound.** The straight line between two points of a smooth curve strays from it by at most h<sup>2</sup>/8 times the curve's largest second derivative over the stretch, h being the stretch's length. Here h = 8/F<sub>s</sub> seconds, and |p″| = |p| / τ<sub>p</sub><sup>2</sup> is largest at the start, |AMOUNT| / τ<sub>p</sub><sup>2</sup>:
-
-$$
-|\mathrm{error}| \le \frac{h^2}{8} \cdot \frac{|\mathrm{AMOUNT}|}{\tau_p^2} = \frac{8\,|\mathrm{AMOUNT}|\,(\ln 1000)^2}{F_s^2 \cdot \mathrm{DECAY}^2} \quad \text{semitones}
-$$
-
-The curve is convex (p″ has the sign of AMOUNT), so the line is always on the same side of it, and the error shrinks with the offset itself, so only the first stretches come near the bound. At AMOUNT ±48 and 44.1 kHz the bound is 0.094 cent at DECAY 100 ms and 9.4 cents at 10 ms; at 192 kHz it is 0.50 cent at 10 ms. It falls as 1/DECAY<sup>2</sup> and as 1/F<sub>s</sub><sup>2</sup>. At DECAY 1 ms the drop is 60 dB down within 44 samples at 44.1 kHz, about five stretches: that is a click of pitch rather than a sweep, the bound means nothing there, and only the points are exact.
-
-**The end, and the default path.** When |p| falls under 10<sup>−4</sup> semitone (a hundredth of a cent), the last stretch runs to a ratio of exactly 1 and the envelope stops; from then on the voice no longer reads it. That happens after DECAY · ln(|AMOUNT| / 10<sup>−4</sup>) / ln 1000, 1.89 DECAY at ±48. With AMOUNT at 0 the envelope never starts and the voice runs v1.14's code, operation for operation.
+**The end, and the default path.** When |p| falls under 10<sup>−4</sup> semitone (a hundredth of a cent), the last stretch runs to a ratio of exactly 1 and the envelope stops (§M12.4); from then on the voice no longer reads it. With AMOUNT at 0 the envelope never starts and the voice runs v1.14's code, operation for operation.
 
 **Which notes start it.** AMOUNT and DECAY are read when a note starts and hold for that note, so turning either knob never moves a sounding note's pitch in a step; the next note uses the new values. Every note that starts restarts the drop from AMOUNT, a retrigger or a steal included. A legato step (LEGATO with one voice, or a sequencer step after SLIDE, §11.8) does not: the envelope runs on, and the new pitch carries on with whatever is left of the drop, as the feedback comb's ring carries over (§13.5). A note at AMOUNT 0 ends a drop still running from the note before.
 
@@ -2132,16 +2022,9 @@ Pigments, MicroFreak, and the S-1 offer LFO, vibrato, and tempo-synced relatives
 
 ### 12.1 Topology-preserving state-variable filter (TPT / ZDF)
 
-A second-order filter provides 12 dB/octave asymptotic attenuation slopes and shapes the frequency spectrum around a characteristic cutoff frequency f<sub>c</sub>. In continuous time, the analog state-variable prototype expresses low-pass, band-pass, and high-pass responses simultaneously from two coupled integrator stages:
+A second-order filter provides 12 dB/octave asymptotic attenuation slopes and shapes the frequency spectrum around a characteristic cutoff frequency f<sub>c</sub>. The analog state-variable prototype (eq. \eqref{eq:svfcont}) gives low-pass, band-pass, and high-pass responses simultaneously from two coupled integrator stages.
 
-$$
-\begin{gathered}
-H_{\mathrm{LP}}(s) = \frac{\omega_c^2}{s^2 + (\omega_c / Q)s + \omega_c^2},\quad H_{\mathrm{BP}}(s) = \frac{(\omega_c / Q)s}{s^2 + (\omega_c / Q)s + \omega_c^2}, \\
-H_{\mathrm{HP}}(s) = \frac{s^2}{s^2 + (\omega_c / Q)s + \omega_c^2}
-\end{gathered}
-$$
-
-To discretize this analog network without inserting artificial unit delays in the feedback path, NeonSynth (since v1.8.0) implements a two-pole trapezoidal-integrator state-variable filter (`CytomicSvf.h`), one per voice. Using pre-warped integrator gain g = tan(π f<sub>c</sub> / F<sub>s</sub>) computed in double precision, damping R<sub>2</sub> = 1/Q, and loop normalization h = 1 / (1 + R<sub>2</sub> g + g<sup>2</sup>), each sample updates the two integrator states s<sub>1</sub>, s<sub>2</sub> algebraically:
+To discretize this analog network without inserting artificial unit delays in the feedback path, NeonSynth (since v1.8.0) implements a two-pole trapezoidal-integrator state-variable filter (`CytomicSvf.h`), one per voice. With the pre-warped gain, damping and loop normalization of eq. \eqref{eq:tpt}, each sample updates the two integrator states s<sub>1</sub>, s<sub>2</sub> algebraically, in the order of eq. \eqref{eq:svf}:
 
 ```text
 g = (float) tan(pi * fc / fs)   // computed in double
@@ -2155,94 +2038,48 @@ yLP = g * yBP + s2
 s2  = g * yBP + yLP
 ```
 
-**Floating-point associativity and bit-identity:** At resonance 0% (Q = 1/√2, Butterworth) and drive 0%, `CytomicSvf` reproduces JUCE's `StateVariableTPTFilter` bit for bit. Andrew Simper's literal Cytomic equations describe the exact same transfer function, but arrange additions and multiplications in a different order. Because IEEE-754 floating-point arithmetic is not associative ((a + b) + c ≠ a + (b + c)), using the literal Cytomic operation order would alter the least significant bits of every legacy v1.7.1 preset. Copying JUCE's exact arithmetic sequence guarantees bit-identical backward compatibility when resonance and drive are at their neutral defaults.
+**Floating-point associativity and bit-identity:** At resonance 0% and drive 0%, `CytomicSvf` reproduces JUCE's `StateVariableTPTFilter` bit for bit, because it keeps JUCE's operation order rather than Andrew Simper's algebraically equivalent one; the reason is in §M8.2.
 
 ### 12.2 Filter modes and resonance mapping
 
-Because y<sub>HP</sub>, y<sub>BP</sub>, and y<sub>LP</sub> are computed simultaneously from the same two states s<sub>1</sub>, s<sub>2</sub>, NeonSynth exposes four selectable filter modes:
+Because the high-pass, band-pass, and low-pass outputs are computed simultaneously from the same two states s<sub>1</sub>, s<sub>2</sub>, NeonSynth exposes four selectable filter modes: Low-Pass (LP), High-Pass (HP), Band-Pass (BP), and Notch (Band-Reject, LP + HP) (eq. \eqref{eq:svf}); a mode switch crossfades over 10 ms (§M8.2).
 
-- **Low-Pass (LP):** y<sub>LP</sub>
-- **High-Pass (HP):** y<sub>HP</sub>
-- **Band-Pass (BP):** y<sub>BP</sub>
-- **Notch (Band-Reject):** y<sub>LP</sub> + y<sub>HP</sub>
+The Resonance control maps percentages (0% to 100%) to the damping factor k = 1/Q; the mapping, with the values of k and Q at 0, 25, 50, 75, 90, 95, 98 and 100%, is the table of §M9. What each setting sounds like:
 
-When switching modes on an active voice, NeonSynth crossfades between the old and new mode outputs over 10 ms to prevent switching clicks.
-
-The Resonance control maps percentages (0% to 100%) to the damping factor k = 1/Q:
-
-| Resonance Control | Damping k = 1/Q | Quality Factor Q | Behavior |
-|---|---|---|---|
-| 0% | 1.4142 | 0.71 | Butterworth (maximally flat passband) |
-| 25% | 0.8398 | 1.19 | Gentle resonant emphasis |
-| 50% | 0.5000 | 2.00 | Classic resonant peak |
-| 75% | 0.2568 | 3.89 | Pronounced vocal/acid resonance |
-| 90% | 0.1000 | 10.0 | High-Q narrow peak |
-| 95% | 0.0393 | 25.5 | Near-threshold ringing |
-| 98% | 0.0000 | ∞ | Self-oscillation threshold |
-| 100% | −0.0275 | −36.4 | Active negative damping (driven self-oscillation) |
+| Resonance Control | Behavior |
+|---|---|
+| 0% | Butterworth (maximally flat passband) |
+| 25% | Gentle resonant emphasis |
+| 50% | Classic resonant peak |
+| 75% | Pronounced vocal/acid resonance |
+| 90% | High-Q narrow peak |
+| 95% | Near-threshold ringing |
+| 98% | Self-oscillation threshold |
+| 100% | Active negative damping (driven self-oscillation) |
 
 ### 12.3 Van der Pol self-oscillation limiter and envelope homogeneity
 
-When k ≤ 0 (Resonance ≥ 98%), linear poles cross onto or outside the unit circle, causing unbounded exponential growth unless stabilized by a nonlinear restoring mechanism. Rather than hard-clipping an internal state, `CytomicSvf` implements smooth, amplitude-dependent van der Pol damping:
+When k ≤ 0 (Resonance ≥ 98%), linear poles cross onto or outside the unit circle, causing unbounded exponential growth unless stabilized by a nonlinear restoring mechanism. Rather than hard-clipping an internal state, `CytomicSvf` implements smooth, amplitude-dependent van der Pol damping: the damping rises with the sensed amplitude A relative to a ceiling L (eq. \eqref{eq:amp}, eq. \eqref{eq:keff}).
 
-$$
-A^2 = \frac{s_1^2 + s_2^2}{4},\quad q = \frac{c A^2}{L^2},\quad k_{\mathrm{eff}} = k + \frac{B q}{B + q}
-$$
+- **Phase-ripple-free amplitude sensing:** near the resonant cutoff the two integrator states have equal amplitude and sit 90° apart in phase, so their squared sum measures the envelope without rippling at twice the oscillation frequency, which would cause second-harmonic distortion in the damping loop (§M9.1).
+- **Measured self-oscillation stability:** At 48 kHz, self-oscillation settles cleanly at a peak amplitude of approximately 1.05 L, level within 1 dB from 100 Hz to 5 kHz and falling towards Nyquist, and the ringing pitch tracks the cutoff f<sub>c</sub> closely (the measured levels and pitch error are in §M9.2).
+- **Envelope following through degree-1 homogeneity:** The limiter ceiling is tied dynamically to the voice's amplitude envelope (eq. \eqref{eq:ceiling}), so the damping depends only on the ratio A/L and the filter is homogeneous of degree 1 (eq. \eqref{eq:homog}). Consequently, the filter behaves acoustically as if the amplitude envelope were placed *after* the filter—self-oscillation swells during Attack, decays smoothly during Release, and terminates in true silence—while the physical signal path remains `envelope → drive → filter`, preserving bit-identity with v1.7.1 patches.
 
-with constants c = 0.1 and B = 2.
-
-- **Phase-ripple-free amplitude sensing:** Near the resonant cutoff frequency f<sub>c</sub>, the two integrator states s<sub>1</sub> and s<sub>2</sub> have equal amplitude and sit 90° (a quarter cycle) apart in phase. By the Pythagorean identity sin<sup>2</sup>θ + cos<sup>2</sup>θ = 1, their squared sum (s<sub>1</sub><sup>2</sup> + s<sub>2</sub><sup>2</sup>)/4 measures the instantaneous squared envelope A<sup>2</sup> without rippling at twice the carrier frequency, preventing second-harmonic distortion in the damping loop.
-- **Measured self-oscillation stability:** At 48 kHz, self-oscillation settles cleanly at a peak amplitude of approximately 1.05 L. Across frequency, the oscillation level remains within 1 dB from 100 Hz to 5 kHz, measuring −3.6 dB at 10 kHz and −5.6 dB at 15 kHz. The resulting ringing pitch tracks within 0.02% of the target cutoff frequency f<sub>c</sub>.
-- **Envelope following through degree-1 homogeneity:** The limiter ceiling is tied dynamically to the voice's amplitude envelope:
-
-    $$
-    L = \max(\mathrm{velocityLevel} \times \mathrm{ampEnvelope},\, 10^{-6})
-    $$
-
-    Because the effective damping k<sub>eff</sub> depends solely on the dimensionless ratio A/L, the filter equation is homogeneous of degree 1: scaling both the input signal x and the ceiling L by the same factor scales the output y identically. Consequently, the filter behaves acoustically as if the amplitude envelope were placed *after* the filter—self-oscillation swells during Attack, decays smoothly during Release, and terminates in true silence—while the physical signal path remains `envelope → drive → filter`, preserving bit-identity with v1.7.1 patches.
-
-> **What Was Tried: Design Dead Ends in Resonant Limiting**
->
-> Before arriving at quadrature-state van der Pol damping with pre-filter ADAA drive, three alternative limiter topologies were prototyped and rejected based on quantitative measurements:
->
-> 1. **Hard/soft clipping the band-pass state (s<sub>1</sub>):** Created severe odd-harmonic aliasing measured at −15 dB on a sawtooth wave, and caused the self-oscillation output level to climb by +13 dB as cutoff increased toward Nyquist.
-> 2. **Amplitude sensing from the previous band-pass sample alone (y<sub>BP</sub>[n−1]<sup>2</sup>):** Became numerically unstable and blew up near f<sub>c</sub> = F<sub>s</sub> / 4, where a sinusoid sampled at four points per cycle passes near zero on every alternate sample, momentarily fooling the limiter into thinking oscillation amplitude had collapsed.
-> 3. **Placing nonlinear drive inside the feedback loop:** Generated dense inharmonic intermodulation products at −25 dB to −40 dB that 2× oversampling failed to eliminate—because the inharmonic components were created by nonlinear feedback dynamics inside the resonant loop itself rather than simple frequency folding.
+Three alternative limiter topologies were prototyped and rejected on measurements before this one was chosen; they, with their figures, are in the box "What Was Tried" at the end of §M9.
 
 ### 12.4 Pre-filter ADAA drive
 
-Following dead-end measurement 3, nonlinear drive was placed *ahead* of the resonant filter loop rather than inside it. For a Drive setting of 0 to 20 dB (D = 10<sup>drive_dB/20</sup>) and ceiling L:
+Following dead-end measurement 3 (§M9), nonlinear drive was placed *ahead* of the resonant filter loop rather than inside it. A saturating curve scaled by the ceiling L shares the filter limiter's degree-1 homogeneity: a signal already at the ceiling keeps its exact peak, and quieter ones are boosted by up to +8.6 dB at full drive (20 dB) (eq. \eqref{eq:drive}).
 
-$$
-y = L \cdot \frac{\operatorname{sat}\!\left(\frac{D x}{4L}\right)}{\operatorname{sat}(D / 4)},\quad \operatorname{sat}(u) = \frac{u}{\sqrt{1 + u^2}}
-$$
+To suppress aliasing without oversampling the entire filter loop, NeonSynth evaluates the curve with **first-order Antiderivative Anti-Aliasing (ADAA)**: the average of the curve across each sample step, worked out from its antiderivative (eq. \eqref{eq:antideriv}, eq. \eqref{eq:adaa}). Two numerical details are critical, both stated in §M10.3: the antiderivative is evaluated in 64-bit `double`, with a midpoint fallback for nearly equal inputs (eq. \eqref{eq:midpoint}); and the first 5% of the Drive knob crossfades from the undelayed dry signal into the ADAA output, so that the half-sample group delay does not comb-filter a subtle drive.
 
-Normalizing by sat(D/4) ensures that a signal already sitting at the ceiling L maintains its exact peak amplitude, while quieter signals are boosted by up to +8.6 dB at full drive (20 dB). Because the denominator scales x by L, the drive stage shares the exact same degree-1 homogeneity as the filter limiter.
-
-To suppress aliasing without oversampling the entire filter loop, NeonSynth evaluates sat(u) using **first-order Antiderivative Anti-Aliasing (ADAA)**. The continuous antiderivative of sat(u) is:
-
-$$
-F_1(u) = \int \frac{u}{\sqrt{1 + u^2}}\, du = \sqrt{1 + u^2}
-$$
-
-Across a sample transition from u<sub>n−1</sub> to u<sub>n</sub>, the average continuous output is (F<sub>1</sub>(u<sub>n</sub>) − F<sub>1</sub>(u<sub>n−1</sub>)) / (u<sub>n</sub> − u<sub>n−1</sub>). Two numerical details are critical:
-
-- **Double-precision evaluation and midpoint fallback:** When u is small, √(1 + u<sup>2</sup>) is close to 1.0, so subtracting two nearly equal square roots in 32-bit float suffers catastrophic cancellation. `CytomicSvf` computes F<sub>1</sub>(u) in 64-bit `double`, and falls back directly to sat((u<sub>n</sub> + u<sub>n−1</sub>)/2) whenever |Δu| < 10<sup>−5</sup>.
-- **Half-sample latency crossfade:** First-order ADAA introduces an inherent half-sample (0.5 T<sub>s</sub>) group delay. To prevent phase cancellation or comb filtering when dialing drive in from zero, the first 5% of the Drive knob crossfades smoothly from the undelayed dry signal into the ADAA output.
-
-**Measured anti-aliasing performance:** At 100% drive on a PolyBLEP sawtooth, ADAA adds virtually zero measurable aliasing beyond the oscillator's own baseline (−32.4 dB vs. −32.7 dB), outperforming naive memoryless clipping by 11 to 17 dB.
+**Measured anti-aliasing performance:** at 100% drive on a PolyBLEP sawtooth, ADAA adds virtually zero measurable aliasing beyond the oscillator's own baseline and outperforms naive memoryless clipping (the figures are in §M10.3).
 
 ### 12.5 Cutoff modulation, smoothing, and computational cost
 
-Cutoff frequency is modulated exponentially in octaves by the filter envelope, note velocity, and (since v1.9.0) the LFO, clamped safely below Nyquist:
+Cutoff frequency is modulated exponentially in octaves by the filter envelope, note velocity, and (since v1.9.0) the LFO, clamped safely below Nyquist (eq. \eqref{eq:cutoff}, with the LFO's octaves from eq. \eqref{eq:modcutoff}). When the octave sum is exactly zero, f<sub>knob</sub> is returned untouched without the `log2`/`exp2` round trip, preserving bit-identity. The LFO term is read from the shared buffer at the sample being rendered (§11.3); when no LFO cutoff is set the buffer is null and nothing is added. The cutoff knob is smoothed multiplicatively over 20 ms (f[n] = f<sub>0</sub> (f<sub>1</sub> / f<sub>0</sub>)<sup>n/N</sup>), while ENV amount, VEL amount, Resonance, and Drive are smoothed linearly over 20 ms. The filter runs continuously while bypassed so its integrator states remain warm, and resets when the voice's amplitude envelope finishes.
 
-$$
-f_c = \operatorname{clamp}\!\left(f_{\mathrm{knob}} \times 2^{\mathrm{envAmount} \cdot \mathrm{envLevel} + \mathrm{velAmount} \cdot \mathrm{velocity} + \mathrm{lfoOctaves}[n]},\, 20\,\mathrm{Hz},\, 0.45\,F_s\right)
-$$
-
-When the octave sum is exactly zero (both `filterEnvOctaves` and `filterVelOctaves` at zero and no LFO cutoff this block), f<sub>knob</sub> is returned untouched without the `log2`/`exp2` round trip, preserving bit-identity. The LFO term lfoOctaves[n] = d · m[n] is read from the shared buffer at the sample being rendered (§11.3); when no LFO cutoff is set the buffer is null and nothing is added. The cutoff knob is smoothed multiplicatively over 20 ms (f[n] = f<sub>0</sub> (f<sub>1</sub> / f<sub>0</sub>)<sup>n/N</sup>), while ENV amount, VEL amount, Resonance, and Drive are smoothed linearly over 20 ms. The filter runs continuously while bypassed so its integrator states remain warm, and resets when the voice's amplitude envelope finishes.
-
-To minimize trigonometric (`tan`) overhead during sweeps, filter coefficients (g, R<sub>2</sub>, h) update once every **16 samples** while any parameter or envelope is moving, and are skipped completely when at rest. A non-null LFO cutoff buffer counts as moving, so the voice renders in its gliding version for that block and each update reads the LFO value of its own sample. The 16-sample counter persists across audio buffer boundaries so rendered audio is strictly independent of the host's buffer size.
+To minimize trigonometric (`tan`) overhead during sweeps, the filter coefficients update once every **16 samples** while any parameter or envelope is moving, and are skipped completely when at rest (§M8.1). A non-null LFO cutoff buffer counts as moving, so the voice renders in its gliding version for that block and each update reads the LFO value of its own sample. The 16-sample counter persists across audio buffer boundaries so rendered audio is strictly independent of the host's buffer size.
 
 - **Sweep benchmark (v1.8.0):** Rendering 16 voices sweeping cutoff over 60 seconds of audio takes 887 ms with 16-sample coefficient decimation, compared to 1498 ms when updating every sample.
 - **Load benchmark (v1.8.0):** Running 16 active voices at Resonance 90% and Drive 50% consumes 2.6% of a single CPU core, compared to 1.1% at default settings.
@@ -2286,164 +2123,60 @@ With all three amounts at 0 the stage does not run at all: the voice renders the
 
 ### 13.1 Model: a digital loop needs a delay
 
-An analog circuit can feed its output back to its input instantaneously: the voltage at every point of the loop settles together. A program computes one value after another, so an output that depends on itself in the same sample,
-
-$$
-y[n] = F(x[n], y[n])
-$$
-
-is an equation to solve, not a formula to evaluate. The filter of Chapter 12 solves its own loop exactly because the loop is linear: the TPT form rearranges it algebraically, which is what "zero-delay feedback" means (§12.1). NeonSynth's feedback loop instead runs through the whole voice: an oscillator read at a moving phase, a sine folder, the envelope, the drive's saturation and a filter whose damping depends on its level. No rearrangement solves that, and solving it numerically every sample (a few rounds of Newton's method, say) would cost many times the voice's own work, with no guarantee of a unique answer. The loop therefore takes the shortest delay a program can compute: the previous sample.
-
-$$
-y[n] = F(x[n], w[n - 1])
-$$
+An analog circuit can feed its output back to its input instantaneously: the voltage at every point of the loop settles together. A program computes one value after another, so an output that depends on itself in the same sample, y[n] = F(x[n], y[n]), is an equation to solve, not a formula to evaluate. The filter of Chapter 12 solves its own loop exactly because the loop is linear: the TPT form rearranges it algebraically, which is what "zero-delay feedback" means (§12.1). NeonSynth's feedback loop instead runs through the whole voice: an oscillator read at a moving phase, a sine folder, the envelope, the drive's saturation and a filter whose damping depends on its level. No rearrangement solves that, and solving it numerically every sample (a few rounds of Newton's method, say) would cost many times the voice's own work, with no guarantee of a unique answer. The loop therefore takes the shortest delay a program can compute: the previous sample, y[n] = F(x[n], w[n − 1]) (§M11.1).
 
 At 48 kHz one sample is 20.8 µs, far below anything heard as an echo, but it is not neutral. A delay of one sample turns the phase of a frequency ω (radians per sample) by −ω, so at Nyquist, ω = π, it inverts the signal: whatever the loop feeds back in phase at low frequencies, it feeds back inverted at the top of the band. A loop with enough gain at Nyquist therefore breaks into an oscillation whose sign flips every sample, the period-2 mode that §13.3 has to prevent. Every route of NeonSynth reads w[n − 1], the filter's output of the sample before, at the start of each sample, and the voice stores w[n] at its end (`FeedbackStage::push`).
 
 ### 13.2 Loop gain, and why tanh bounds it
 
-Going once round a loop multiplies a signal by the loop gain. For a linear loop with gain g and delay τ,
+Going once round a loop multiplies a signal by the loop gain. For a linear loop with gain g and delay τ, y[n] = x[n] + g y[n − τ], an input that stops leaves behind a signal multiplied by g on every trip: it decays when |g| < 1, holds when |g| = 1 and grows without bound when |g| > 1. A feedback amount near 100% sits right at that edge, and the gain of the rest of the voice (the filter's resonant peak, the drive, the velocity) can push it over. NeonSynth therefore puts a fixed soft clip at the head of every route, a tanh scaled to a voice's level at full velocity (`NeonSynthVoice::voiceGain`, eq. \eqref{eq:fbshape}), so a note at full level reads as tanh 1 = 0.76, whatever else the voice does. For large signals the clip's output never leaves ±1 and its gain falls as 1/|w|: a loop through it can only grow until the clip has brought the gain round the loop back to 1, and then it settles into a bounded oscillation, a limit cycle, instead of running away. That is the general rule for nonlinear feedback: the loop's small-signal gain decides whether it starts, and the saturation decides at what level it stops.
 
-$$
-y[n] = x[n] + g\,y[n - \tau]
-$$
-
-an input that stops leaves behind a signal multiplied by g on every trip: it decays when |g| < 1, holds when |g| = 1 and grows without bound when |g| > 1. A feedback amount near 100% sits right at that edge, and the gain of the rest of the voice (the filter's resonant peak, the drive, the velocity) can push it over. NeonSynth therefore puts a fixed soft clip at the head of every route:
-
-$$
-S(w) = \tanh\!\left(\frac{w}{0.25}\right)
-$$
-
-0.25 is a voice's level at full velocity (`NeonSynthVoice::voiceGain`), so a note at full level reads as tanh 1 = 0.76, whatever else the voice does. For small signals S(w) ≈ 4w and the route is linear; for large ones its output never leaves ±1, and its gain S(w)/w falls as 1/|w|. A loop through it can therefore grow only until the soft clip has brought the gain round the loop back to 1, and then it settles into a bounded oscillation, a limit cycle, instead of running away. That is the general rule for nonlinear feedback: the loop's small-signal gain decides whether it starts, and the saturation decides at what level it stops.
-
-Each route then removes its DC with a one-pole high-pass at about 10 Hz (§13.7), whose output is bounded by twice its input (the sum of the magnitudes of its impulse response is 2), and multiplies by its amount, which glides over 10 ms so turning a knob never zippers. The tanh itself is `FeedbackStage::softClip`, Lambert's continued fraction for tanh to x<sup>7</sup>/x<sup>6</sup>, clamped to ±1 beyond 4.97: odd, monotonic, within 10<sup>−4</sup> of tanh, and much cheaper than `std::tanh`.
-
-The bounds are concrete. → PITCH's phase offset at ±100% is 0.38 cycle (2.39 radians) with the tap at full level, where the soft clip reads tanh 1 = 0.76, and approaches its ceiling of 0.5 cycle (π radians) only when the tap is driven well past full level, by a ringing filter or comb. → FOLD's drive is clamped to the knob's own range, 1 to 10. → DELAY's return is scaled back to the voice's level, 0.25 × a<sub>D</sub> × the high-passed soft clip, so it never exceeds about twice a note's own level. And → DELAY's amount stops at 98%, so its small-signal gain round the comb, with the filter flat, is below 1 at every frequency and the comb always decays (§13.5).
+Each route then removes its DC with a one-pole high-pass at about 10 Hz (§13.7), whose output is bounded by twice its input, and multiplies by its amount, which glides over 10 ms so turning a knob never zippers. The tanh itself is `FeedbackStage::softClip`, an odd, monotonic rational approximation, much cheaper than `std::tanh`. The bounds on each route's output, and the reason → DELAY's amount stops at 98%, are in §M11.1.
 
 ### 13.3 → PITCH: self-FM, its noise and its aliasing
 
-**Model.** Phase modulation of an oscillator by its own output is feedback FM, the arrangement of the DX7's feedback operator:
+**Model.** Phase modulation of an oscillator by its own output is feedback FM, the arrangement of the DX7's feedback operator. At small feedback the sine gains a second harmonic, then the higher ones, odd and even alike, and as it rises the spectrum fills towards a sawtooth's 1/k series. Unlike FM by a separate carrier (Chapter 9) the modulator is always at the note's own frequency, so every product is a harmonic and the pitch stays put. NeonSynth's → PITCH is self-FM of the whole voice: the offset (eq. \eqref{eq:fbpitch}) is added to FM's phase offset in `PhaseModulation`, and the ceiling of the offset and the figures at full level and at velocity 100 are in §M11.2.
 
-$$
-y[n] = \sin(2\pi t[n] + \beta\,y[n - 1])
-$$
+Because the tap follows the amp envelope and the filter, the depth of → PITCH follows the note: a fading note loses its brightness with its level, and a lower CUTOFF feeds back fewer harmonics. INDEX, by contrast, has no envelope (§9.3).
 
-At small β the sine gains a second harmonic, then the higher ones, odd and even alike, and as β rises the spectrum fills towards a sawtooth's 1/k series. Unlike FM by a separate carrier (Chapter 9) the modulator is always at the note's own frequency, so every product is a harmonic and the pitch stays put. NeonSynth's → PITCH is self-FM of the whole voice: the offset is added to FM's phase offset in `PhaseModulation`, so the oscillator reads its wave at frac(t + I c / 2π + δ<sub>P</sub>), where
+**Noise: the period-2 mode.** Linearise the one-sample recursion around a running tone: a small error in the output comes back as an error in the phase, scaled each sample by β cos θ, which swings between +β and −β over every cycle (§M11.2). Where it is below −1 the error flips sign and grows each sample: the period-2 oscillation of §13.1, which turns self-FM from a bright tone into a rasp of noise once β is large. The remedy is the DX7's: feed back the mean of the last two outputs. The two-tap mean has a zero at Nyquist, so an error that alternates every sample cancels itself before it comes round, and that mode has no gain at all. The cost is half a sample more delay in the loop; NeonSynth's → PITCH reads its own output 1.5 samples late.
 
-$$
-\begin{aligned}
-m[n] &= \mathrm{LP}_{\mathrm{3k}}\!\left(\frac{S(w[n - 1]) + S(w[n - 2])}{2}\right) \\
-\delta_P[n] &= \max\!\left(a_P \cdot 0.5 \cdot \mathrm{DC}(m[n]),\, \delta_P[n - 1] - 0.9\,\Delta t\right) \quad \text{(cycles)}
-\end{aligned}
-$$
+**Aliasing.** FM's modulator is a sine; → PITCH's is the voice's own wave, which on a sawtooth or a square jumps at its edge. Read straight, the offset would jump within one sample and the edge's band-limiting would be fooled (the measured aliasing is in §M11.2). Two measures keep it band-limited:
 
-With the tap at full level (S = tanh 1 = 0.76) and a<sub>P</sub> = ±100%, δ<sub>P</sub> reaches 0.38 cycle, 2.39 radians, an FM index of about 2.4; its ceiling, 0.5 cycle or π radians, is approached only as S nears 1; at velocity 100 the soft clip reads tanh(100/127) = 0.66, a peak of 2.06 radians. Because the tap follows the amp envelope and the filter, the depth of → PITCH follows the note: a fading note loses its brightness with its level, and a lower CUTOFF feeds back fewer harmonics. INDEX, by contrast, has no envelope (§9.3).
-
-**Noise: the period-2 mode.** Linearise the one-sample recursion around a running tone: a small error e in the output comes back as an error in the phase, and
-
-$$
-e[n] \approx \beta \cos(\theta[n])\, e[n - 1]
-$$
-
-The factor β cos θ swings between +β and −β over every cycle. Where it is below −1 the error flips sign and grows each sample: the period-2 oscillation of §13.1, which turns self-FM from a bright tone into a rasp of noise once β is large (in NeonSynth's units, above about 40% without the remedy). The remedy is the DX7's: feed back the mean of the last two outputs. The two-tap mean has the response cos(ω/2) e<sup>−jω/2</sup>, which is zero at Nyquist, so an error that alternates every sample cancels itself before it comes round: e[n − 1] + e[n − 2] = 0 for the period-2 mode, and that mode has no gain at all. The cost is half a sample more delay in the loop; NeonSynth's → PITCH reads its own output 1.5 samples late.
-
-**Aliasing.** FM's modulator is a sine; → PITCH's is the voice's own wave, which on a sawtooth or a square jumps at its edge. Read straight, the offset would jump by up to a third of a cycle in one sample, the read point would run back across the edge it had just passed, and the edge's band-limiting would be fooled (measured during development: −12 dB of aliasing on a C3 sawtooth at 50%, against −43 dB for FM at the same deviation). Two measures keep it band-limited:
-
-- **A 3 kHz one-pole low-pass on the modulator**, after the two-tap mean. Below 3 kHz it changes little; above, it turns → PITCH down with the note's height: at C7 (2093 Hz) |H| = 1/√(1 + (2093/3000)<sup>2</sup>) = 0.82, −1.7 dB, with a 35° lag.
-- **The read point never moves backwards because of the feedback.** The offset may rise as fast as it likes, but it may fall by at most 0.9 of the oscillator's own step per sample, so t + δ<sub>P</sub> always advances by at least 0.1 Δt (`FeedbackStage::maxBackwardSlew`). FM's own offset may still move it backwards, as in v1.13.0.
+- **A 3 kHz one-pole low-pass on the modulator**, after the two-tap mean. Below 3 kHz it changes little; above, it turns → PITCH down with the note's height (the response at C7 is in §M11.2).
+- **The read point never moves backwards because of the feedback.** The offset may rise as fast as it likes, but it may fall by at most 0.9 of the oscillator's own step per sample, so the read point always advances (`FeedbackStage::maxBackwardSlew`, eq. \eqref{eq:fbpitch}). FM's own offset may still move it backwards, as in v1.13.0.
 
 The rest is FM's machinery: since the offset is added to FM's, `PhaseModulation::effectiveStep` gives the edges the read point's own step |Δt + Δδ| (§9.3), and CUSTOM chooses its table for the fastest the read point can move, with → PITCH's recent largest step, held and let go over about 10 ms (`pitchOffsetSlope`), added to FM's bound. When → PITCH starts again after resting, the oscillators forget their last offset, as they do for FM.
 
 ### 13.4 → FOLD: a drive that moves within each wave
 
-→ FOLD multiplies the fold's DRIVE (Chapter 6) by the tap:
-
-$$
-c[n] = \operatorname{clamp}\!\left(\mathrm{DRIVE} \times \left(1 + a_F \cdot \mathrm{DC}(S(w[n - 1]))\right),\, 1,\, 10\right)
-$$
-
-With a<sub>F</sub> > 0 the fold drives harder while the voice's output is positive and softer while it is negative, so the folding changes within each cycle, and from cycle to cycle with the voice's own output. The fold's output stays within ±1, so a harder fold adds harmonics, not level; those extra folds give the growl of Feedback Growl and the scream of Fold Scream. A negative amount reverses the pairing. The modulation is at the note's own frequency, so, like → PITCH, it makes only harmonics of the note; but the fold is no longer odd-symmetric within a cycle (its two halves are folded with different drives), so even harmonics appear beside the fold's usual odd ones, and DC with them (§13.7). The fold's two half-band filters delay the folded signal by 14.5 samples (§6.2–6.3), which adds to this loop, so → FOLD reacts to the output of roughly 15 samples before. With FOLD's MIX at 0 the fold is not engaged and → FOLD has nothing to act on.
+→ FOLD multiplies the fold's DRIVE (Chapter 6) by the tap, clamped to the knob's own range, 1 to 10 (§M11.2). With a<sub>F</sub> > 0 the fold drives harder while the voice's output is positive and softer while it is negative, so the folding changes within each cycle, and from cycle to cycle with the voice's own output. The fold's output stays within ±1, so a harder fold adds harmonics, not level; those extra folds give the growl of Feedback Growl and the scream of Fold Scream. A negative amount reverses the pairing. The modulation is at the note's own frequency, so, like → PITCH, it makes only harmonics of the note; but the fold is no longer odd-symmetric within a cycle (its two halves are folded with different drives), so even harmonics appear beside the fold's usual odd ones, and DC with them (§13.7). The fold's two half-band filters delay the folded signal by 14.5 samples (§6.2–6.3), which adds to this loop, so → FOLD reacts to the output of roughly 15 samples before. With FOLD's MIX at 0 the fold is not engaged and → FOLD has nothing to act on.
 
 ### 13.5 → DELAY: a comb filter and its poles
 
-**Model.** Start from the difference equation of Appendix A with one feedback term, a<sub>τ</sub> = −g:
+**Model.** Start from the difference equation of Appendix A with one feedback term, a<sub>τ</sub> = −g: a feedback comb, whose transfer function is eq. \eqref{eq:comb}. Its τ poles are spaced evenly round a circle of radius |g|<sup>1/τ</sup> (eq. \eqref{eq:combpoles}); each is a resonance at its angle, so the magnitude response is a row of peaks, a comb, between troughs (the heights are in §M11.3). With the delay one period of a note at f<sub>0</sub>, a positive amount puts a peak on every harmonic, k f<sub>0</sub>; a negative amount puts the peaks half-way between, at f<sub>0</sub>/2, 3f<sub>0</sub>/2, 5f<sub>0</sub>/2, …: an octave lower and on the odd harmonics only, the spectrum of a closed pipe or a clarinet. TUNE scales the delay, τ = period × TUNE, so the comb's lowest peak is f<sub>0</sub>/TUNE (positive) or f<sub>0</sub>/(2 TUNE) (negative): TUNE 2 rings an octave below the note, TUNE 0.5 an octave above, TUNE 1.5 at multiples of 2f<sub>0</sub>/3, which only partly coincide with the harmonics and sound metallic.
 
-$$
-y[n] = x[n] + g\,y[n - \tau],\quad H(z) = \frac{1}{1 - g z^{-\tau}}
-$$
-
-Its poles are the roots of z<sup>τ</sup> = g, τ of them spaced evenly round a circle of radius |g|<sup>1/τ</sup>:
-
-$$
-\begin{aligned}
-g > 0: \quad & z_k = g^{1/\tau} e^{j 2\pi k / \tau},\quad \text{peaks at } f = \frac{k F_s}{\tau} \quad \text{(every multiple of } 1/\mathrm{delay}\text{)} \\
-g < 0: \quad & z_k = |g|^{1/\tau} e^{j (2k + 1) \pi / \tau},\quad \text{peaks at } f = \frac{(2k + 1) F_s}{2\tau} \quad \text{(the odd multiples of } 1/(2\,\mathrm{delay})\text{)}
-\end{aligned}
-$$
-
-Each pole is a resonance at its angle: the magnitude response is a row of peaks, a comb, of height 1/(1 − |g|) between troughs of 1/(1 + |g|). At 95% that is +26.0 dB against −5.8 dB, at 98% +34.0 dB against −5.9 dB. With the delay one period of a note at f<sub>0</sub>, a positive amount puts a peak on every harmonic, k f<sub>0</sub>; a negative amount puts the peaks half-way between, at f<sub>0</sub>/2, 3f<sub>0</sub>/2, 5f<sub>0</sub>/2, …: an octave lower and on the odd harmonics only, the spectrum of a closed pipe or a clarinet. TUNE scales the delay, τ = period × TUNE, so the comb's lowest peak is f<sub>0</sub>/TUNE (positive) or f<sub>0</sub>/(2 TUNE) (negative): TUNE 2 rings an octave below the note, TUNE 0.5 an octave above, TUNE 1.5 at multiples of 2f<sub>0</sub>/3, which only partly coincide with the harmonics and sound metallic.
-
-What is heard depends on what drives the comb. A steady periodic note has energy only at its harmonics, so on a held note the comb only re-weights those: with a positive amount at TUNE 1 they all sit on peaks and are lifted, with a negative one they all sit in troughs and are lowered. The comb's own resonances, at every pole angle, are heard where something excites them: the attack, a short burst such as Tuned Comb Pluck's 40 ms click, Noise, the Random source, a moving pitch, and above all the ring that continues after the input stops, which is made of the poles alone. That free ring decays by |g| per trip round the loop, so its 60 dB decay time is
-
-$$
-T_{60} = \frac{\tau}{F_s} \cdot \frac{\ln 1000}{-\ln |g|} = 6.908 \cdot \frac{\text{delay in seconds}}{-\ln |g|}
-$$
-
-At 95% that is 134.7 trips, at 98% 341.9: 0.51 s and 1.31 s at C4 with TUNE 1, 2.06 s and 5.23 s at C2. The cap at 98% keeps every comb finite; without the filter's help it loses at least 0.18 dB a trip.
+What is heard depends on what drives the comb. A steady periodic note has energy only at its harmonics, so on a held note the comb only re-weights those: with a positive amount at TUNE 1 they all sit on peaks and are lifted, with a negative one they all sit in troughs and are lowered. The comb's own resonances, at every pole angle, are heard where something excites them: the attack, a short burst such as Tuned Comb Pluck's 40 ms click, Noise, the Random source, a moving pitch, and above all the ring that continues after the input stops, which is made of the poles alone. That free ring decays by |g| per trip round the loop (eq. \eqref{eq:t60}; the trip counts and the times at C4 and C2 are in §M11.3).
 
 The echo of v1.15.0 is this loop again at another length (§15.3). Its delay is a beat division or TIME, typically a few hundred milliseconds rather than one period of a note, so its peaks crowd a few hertz apart, far too close to be heard as a pitch, and the same poles are heard instead as separate repeats in time, each g times the last.
 
-**NeonSynth's comb.** The return is added to the voice after the amp envelope and before the drive, and the tap it reads is the filter's output, so the loop is
+**NeonSynth's comb.** The return is added to the voice after the amp envelope and before the drive, and the tap it reads is the filter's output; for small signals the loop is linear, with the transfer function of eq. \eqref{eq:comb}. The delay line is read at a fractional τ with one four-point, third-order Hermite (Catmull–Rom) interpolator (eq. \eqref{eq:horner}; the reasons for the choice, and its measured accuracy, are in §M11.3).
 
-$$
-u[n] = v[n] + a_D \cdot 0.25 \cdot \mathrm{DC}\!\left(S(w[n - \tau])\right),\quad w = F(\operatorname{drive}(u))
-$$
-
-where v[n] is the enveloped source. For small signals S(w) · 0.25 ≈ w, and the loop is linear:
-
-$$
-\frac{W(z)}{V(z)} = \frac{F(z)}{1 - a_D \cdot H_{\mathrm{DC}}(z) \cdot F(z) \cdot z^{-\tau}}
-$$
-
-The delay line is read at a fractional τ with one four-point, third-order Hermite (Catmull–Rom) interpolator, chosen against two alternatives. Linear interpolation at fraction t has the response (1 − t) + t e<sup>−jω</sup>, whose level at Nyquist is |1 − 2t|: its treble loss changes with the position, so a moving delay would flutter the ringing's brightness. An allpass interpolator is flat in level but rings when its delay is modulated. The Hermite read is flat enough at every position, continuous in slope as the read point moves, and costs four reads (the test delays a 750 Hz tone by 37.3 samples to within 0.03% of its level). The shortest delay is 3 samples, so all four points are already written; the longest is the buffer's 200 ms, a 20 Hz period at TUNE 4.
-
-**Tuning the peaks.** The phases of H<sub>DC</sub> and F shift the comb's peaks: at a peak the whole loop's phase must be a multiple of 2π (or of π, plus π, for a negative amount), and the DC blocker's phase lead makes the loop effectively shorter, the low-pass's lag longer. Left alone, a C4 comb would be noticeably out of tune. The voice therefore lengthens or shortens the delay so that the comb's lowest peak, ω<sub>1</sub> = 2π/(period × TUNE) for a positive amount and half that for a negative one, lands on the note (`NeonSynthVoice::updateFeedbackDelay`):
-
-$$
-\begin{aligned}
-\tau &= \mathrm{period} \times \mathrm{TUNE} + \frac{\varphi_{\mathrm{DC}}(\omega_1)}{\omega_1} - \frac{\varphi_{\mathrm{LP}}(\omega_1)}{\omega_1} - 0.5 \cdot \mathrm{blend} \\
-\varphi_{\mathrm{DC}}(\omega) &= \frac{\pi - \omega}{2} - \operatorname{atan2}(r \sin\omega,\, 1 - r \cos\omega) \quad \text{(the DC blocker's lead, } r = 1 - 2\pi \cdot 10 / F_s\text{)} \\
-\varphi_{\mathrm{LP}}(\omega) &= \operatorname{atan2}(k w,\, 1 - w^2),\quad w = \frac{\tan(\omega / 2)}{\tan(\pi f_c / F_s)} \quad \text{(the low-pass's lag, when it is on)}
-\end{aligned}
-$$
-
-and the drive's ADAA adds half a sample (§12.4), weighted by its crossfade, also counted with the low-pass on. The period is the pitch as it sounds now, glide, bend, vibrato and the LFO included; the correction, six transcendental functions, is worked out again only when something it depends on has moved, the target every 16 samples, and the delay follows the target through a 5 ms one-pole glide, so a moving pitch bends the comb instead of clicking. The correction is exact at the lowest peak; the test measures that peak within 3.87 cents over 65 cases (§13.9).
+**Tuning the peaks.** The phases of H<sub>DC</sub> and F shift the comb's peaks: at a peak the whole loop's phase must be a multiple of 2π (or of π, plus π, for a negative amount), and the DC blocker's phase lead makes the loop effectively shorter, the low-pass's lag longer. Left alone, a C4 comb would be noticeably out of tune. The voice therefore lengthens or shortens the delay so that the comb's lowest peak lands on the note (`NeonSynthVoice::updateFeedbackDelay`, eq. \eqref{eq:combtune}); the drive's ADAA adds half a sample (§12.4), weighted by its crossfade, also counted with the low-pass on. The period is the pitch as it sounds now, glide, bend, vibrato and the LFO included; the correction, six transcendental functions, is worked out again only when something it depends on has moved, the target every 16 samples, and the delay follows the target through a 5 ms one-pole glide, so a moving pitch bends the comb instead of clicking. The correction is exact at the lowest peak; the test measures it (§13.9).
 
 **After the key.** The comb rings on after the amp envelope has ended, and the voice stays alive for it. From that moment its return is multiplied by a gain falling 60 dB a second, on top of the comb's own decay, and the voice ends once the comb's output and the voice's have stayed under −90 dBFS for 10 ms (`FeedbackStage::tailHasEnded`). A new note on a voice whose loop still sounds fades the loop out over 2 ms, clears it, and fades the routes back in, so a new note does not inherit another's ringing. The exception is a LEGATO step or a sequencer slide: the same voice glides to the new pitch (`NeonSynthVoice::glideToNote`) and keeps its loop, so the ringing carries over into the next note.
 
 ### 13.6 The filter inside the loop: Karplus–Strong
 
-The voice's filter is inside the comb's loop, so every trip multiplies each frequency by F as well as by a<sub>D</sub>. Karplus and Strong's plucked string (1983) is this arrangement with a two-point average as the filter:
+The voice's filter is inside the comb's loop, so every trip multiplies each frequency by F as well as by a<sub>D</sub>. Karplus and Strong's plucked string (1983) is this arrangement with a two-point average as the filter (eq. \eqref{eq:ks}). A burst of noise is the pluck; the delay line is the string, one period long; the average is a low-pass, so the high harmonics lose more on every trip and die first, the way a real string's do. The average also delays by half a sample, so the string sounds at F<sub>s</sub>/(N + ½), not F<sub>s</sub>/N: the same detuning by a filter's phase that NeonSynth corrects in §13.5.
 
-$$
-y[n] = x[n] + \frac{1}{2}\left(y[n - N] + y[n - N - 1]\right)
-$$
-
-A burst of noise is the pluck; the delay line is the string, one period long; the average is a low-pass, so the high harmonics lose more on every trip and die first, the way a real string's do. The average also delays by half a sample, so the string sounds at F<sub>s</sub>/(N + ½), not F<sub>s</sub>/N: the same detuning by a filter's phase that NeonSynth corrects in §13.5.
-
-With the low-pass on, harmonic k decays with its own time
-
-$$
-T_{60}(k) = 6.908 \cdot \frac{\text{delay in seconds}}{-\ln\!\left(|a_D| \cdot |F(\omega_k)|\right)}
-$$
-
-For C3 (130.8 Hz) at 95% with CUTOFF at 2 kHz and RES 0, the fundamental, where |F| ≈ 1, rings for about 1.03 s, while a harmonic at the cutoff, where the Butterworth response is 1/√2 (−3 dB), keeps only 0.67 of itself per trip and lasts about 0.13 s: the ring darkens as it fades. Lowering CUTOFF shortens and darkens the ring; Breathing Drone moves the cutoff with a slow LFO, so the comb is damped and released every ten seconds.
+With the low-pass on, harmonic k decays with its own time (eq. \eqref{eq:t60}, §M11.4): at 95% with CUTOFF at 2 kHz and RES 0 the fundamental of a C3 rings for about a second, while a harmonic at the cutoff keeps only part of itself per trip and lasts a fraction of that, so the ring darkens as it fades (the figures are in §M11.4). Lowering CUTOFF shortens and darkens the ring; Breathing Drone moves the cutoff with a slow LFO, so the comb is damped and released every ten seconds.
 
 Resonance works the other way. With RES above 0 the filter's response peaks above 1 near the cutoff (by about Q, twice at RES 50%), so a comb peak there can have a gain above 1 round the loop even at an amount below 98%: the small-signal loop grows at that frequency, and the comb can stop decaying and sustain a tone near the cutoff while the key is held. The routes' soft clip and the filter's own limiter (§12.3), whose ceiling follows the amp envelope, bound it, and once the envelope has ended the limiter's ceiling falls to its floor and the tail fade takes the rest. This is the edge of instability that Lab 21 looks for.
 
 ### 13.7 DC in a nonlinear loop
 
-A linear loop with DC removed at its input stays free of DC. A nonlinear loop makes its own: the soft clip of a lopsided wave, an oscillator read at an offset that follows its own output 1.5 samples late (no longer symmetric; about −11 dB of DC at C7), a fold driven harder on one half-cycle than the other, and a resonant filter whose damping follows the level, which turns some of what the routes add into DC (measured up to −40 dBFS). DC in a loop is worse than DC at an output:
+A linear loop with DC removed at its input stays free of DC. A nonlinear loop makes its own: the soft clip of a lopsided wave, an oscillator read at an offset that follows its own output 1.5 samples late (no longer symmetric), a fold driven harder on one half-cycle than the other, and a resonant filter whose damping follows the level, which turns some of what the routes add into DC (the measured amounts are in §M11.1). DC in a loop is worse than DC at an output:
 
 - In **→ DELAY** a positive comb has a peak at 0 Hz too, k = 0, of gain 1/(1 − a<sub>D</sub>), 50 at 98%: DC would be amplified 34 dB and fill the headroom.
 - In **→ FOLD** a constant tap is a constant change of drive, which the knob did not ask for.
@@ -2460,7 +2193,7 @@ once per block:  on = a route on or gliding (→ PITCH, → FOLD: Oscillator and
 each sample, if on:
     advance the 10 ms glides (the three amounts, TUNE) and the 2 ms note-change fade
     if → PITCH or → FOLD runs:  s_prev = s;  s = S(w[n − 1])
-    → PITCH:  m += lp · ((s + s_prev)/2 − m);   δ = a_P · 0.5 · DC_P(m)
+    → PITCH:  μ += lp · ((s + s_prev)/2 − μ);   δ = a_P · 0.5 · DC_P(μ)
               δ = max(δ, δ_prev − 0.9 Δt)
               oscillator reads at frac(t + FM offset + δ)
     → FOLD:   fold drive = clamp(DRIVE × (1 + a_F · DC_F(s)), 1, 10)
@@ -2478,13 +2211,13 @@ The voice's render loop is a template on `steady` and `feedback`; the stage is c
 
 `tests/FeedbackTests.cpp` prints, on the Linux build machine (FeedbackTests at v1.14.0):
 
-- **The stage alone:** all amounts at 0 leave it inactive; TUNE alone does not switch it on; → PITCH is active on Oscillator and Random only, → DELAY on every source; DELAY is capped at 98%. The soft clip is odd, monotonic to 7 ulp, within ±1 and within 9.6 × 10<sup>−5</sup> of tanh. The Hermite tap delays a 750 Hz tone by 37.3 samples to within 2.7 × 10<sup>−6</sup> (0.03% of its level).
+- **The stage alone:** all amounts at 0 leave it inactive; TUNE alone does not switch it on; → PITCH is active on Oscillator and Random only, → DELAY on every source; DELAY is capped at 98%. The soft clip is odd, monotonic to 7 ulp, within ±1 and within the bound of §M11.1 of tanh. The Hermite tap delays a 750 Hz tone by 37.3 samples to within the figure of §M11.3.
 - **Amounts at 0:** on each of the four sources, amounts at 0 with TUNE moved render bit for bit as the defaults.
 - **Finite and DC-free:** 10 s per route at ±full (DELAY ±98%) with RES 100% and FOLD at DRIVE 10 and MIX 100%, at 44.1, 48, 96 and 192 kHz on every source: every sample finite in 96 of 96 cases, and the DC of the last 5 s under −60 dBFS in all of them (worst −72.1 dBFS).
 - **Level:** a held note at each route's full amount, on notes 36, 60 and 84 at the filter's defaults, peaks at −5.93 dBFS, and the soft clipper engages on at most 0.01% of samples. Released (C1 and C2, RELEASE 0.3 s), every source, route and sign, at RES 0 and 100%, the voice is silent at most 0.28 s after its release phase has ended.
-- **Comb tuning:** after a 5 ms sawtooth burst, with the low-pass on at 12 kHz so that its correction is in the loop, the comb's lowest peak lies within 3.87 cents of f<sub>0</sub>/TUNE (or half it, for a negative amount) in 65 cases, MIDI 36 to 96 every 6 semitones, TUNE 1, 2 and 0.5, DELAY ±95%.
+- **Comb tuning:** after a 5 ms sawtooth burst, with the low-pass on at 12 kHz so that its correction is in the loop, the comb's lowest peak lies within the bound of §M11.3 of f<sub>0</sub>/TUNE (or half it, for a negative amount) in 65 cases, MIDI 36 to 96 every 6 semitones, TUNE 1, 2 and 0.5, DELAY ±95%.
 - **No zipper:** turning each amount and TUNE while an A3 sawtooth sounds makes no step larger than 1.1 × the larger steady setting's own.
-- **Aliasing of → PITCH** (48 kHz, velocity 100, filter off; the energy away from the harmonics, which counts noise as well as aliases), against v1.13's FM at the same peak deviation: on a sine at MIDI 96 (C7), −92.6, −87.5, −50.7 and −35.4 dB at 25, 50, 75 and 100%, against FM's −22.8, −16.6, −13.8 and −14.6 dB; on a sawtooth at C7, −32.4 to −27.8 dB against FM's −25.8 to −18.0 dB. At MIDI 48 (C3) the sine stays at −89 dB up to 75% and −59.9 dB at 100%: self-FM there remains a clean, periodic tone.
+- **Aliasing of → PITCH** against v1.13's FM at the same peak deviation, on a sine and a sawtooth at C7 and C3, 25 to 100%: the figures are in §M11.2.
 
 `tests/RealtimeSafetyTests.cpp` moves all three routes through their range from the first block, and `processBlock` makes no allocations and no frees (0 and 0 over 3750 blocks).
 
@@ -2502,48 +2235,21 @@ CHARACTER (v1.13.0) is the one nonlinear stage that acts on the whole instrument
 
 ### 14.1 Model: a pruned Volterra series
 
-A memoryless nonlinearity, such as FOLD (Chapter 6) or the soft clipper (§16.3), bends every frequency alike. A **Volterra series** adds memory: it is the polynomial counterpart of a convolution, a linear filter plus filters acting on products of two, three or more past input samples:
-
-$$
-y[n] = \sum_i h_1[i]\, x[n - i] + \sum_i \sum_j h_2[i, j]\, x[n - i]\, x[n - j] + \sum_i \sum_j \sum_k h_3[i, j, k]\, x[n - i]\, x[n - j]\, x[n - k] + \ldots
-$$
-
-With 64 taps of memory the full second-order kernel has 64<sup>2</sup> = 4096 coefficients and the third-order one 64<sup>3</sup> = 262 144, far too many to design by hand or to run per sample. The pruned, or diagonal, series keeps only the terms with i = j = k, 64 coefficients per order. CHARACTER uses that form, with x|x| in place of x<sup>2</sup> in the second term:
-
-$$
-y[n] = \sum_{i=0}^{63} h_1[i]\, x[n - i] + \sum_{i=0}^{63} h_2[i]\, x[n - i]\,|x[n - i]| + \sum_{i=0}^{63} h_3[i]\, x[n - i]^3
-$$
-
-Read term by term, each is a memoryless nonlinearity, the identity, x|x| or x<sup>3</sup>, followed by its own 64-tap FIR filter: three parallel branches whose outputs are added. The harmonics x|x| creates are therefore coloured by the response of h<sub>2</sub>, those of x<sup>3</sup> by h<sub>3</sub>, while h<sub>1</sub> alone is a linear filter on the signal itself. This is what "the bending depends on frequency" means. The taps run at three times the sample rate (§14.3), so 64 taps are 0.44 ms of memory at 48 kHz, and a set's frequency features move with the sample rate: Glass Harmonic's h<sub>1</sub> has a tap every eighth sample, a comb whose teeth are 3F<sub>s</sub>/8 apart, 18 kHz at 48 kHz (its first dip is near 9 kHz) and 36 kHz at 96 kHz.
+A memoryless nonlinearity, such as FOLD (Chapter 6) or the soft clipper (§16.3), bends every frequency alike. A **Volterra series** adds memory: it is the polynomial counterpart of a convolution, a linear filter plus filters acting on products of two, three or more past input samples (eq. \eqref{eq:volterrafull}). The full kernels are far too many to design by hand or to run per sample, so CHARACTER uses the pruned, or diagonal, series with x|x| in place of x<sup>2</sup> in the second term (eq. \eqref{eq:volterra}): each term is a memoryless nonlinearity, the identity, x|x| or x<sup>3</sup>, followed by its own 64-tap FIR filter, three parallel branches whose outputs are added. This is what "the bending depends on frequency" means. The taps run at three times the sample rate (§14.3), so a set's frequency features move with the sample rate (§M6.5).
 
 Because the stage follows the sum, a chord is bent as one signal. That makes intermodulation products between its notes, which no per-voice stage makes, and it makes the result depend on how loud the sum is: more voices or higher velocities bend more, while the GAIN fader, which comes after it, changes the level of the result and not its character.
 
 ### 14.2 Odd functions make odd harmonics
 
-Both nonlinear terms are odd functions: (−x)|−x| = −x|x| and (−x)<sup>3</sup> = −x<sup>3</sup>. A sine has half-wave symmetry, x(t + T/2) = −x(t), and an odd function keeps it, since f(x(t + T/2)) = f(−x(t)) = −f(x(t)). A linear filter keeps it too, because a delayed copy of a half-wave-symmetric signal is half-wave-symmetric as well. A periodic signal with half-wave symmetry has only odd harmonics. So whatever the kernels, a sine through CHARACTER comes out with the 3rd, 5th and 7th harmonics and no 2nd, 4th or 6th: VolterraTests measures the even ones at −143 to −153 dB below the fundamental, the floor of single-precision arithmetic. In particular the set called "Sub Octave" (the name is VolterraFilter's, and a choice list is final once shipped) makes no sub-octave: a frequency below the input's needs a divider, a state that flips every cycle, and no polynomial of present and past samples has one.
+Both nonlinear terms are odd functions, and a sine has half-wave symmetry, which an odd function and a linear filter both keep; a periodic signal with half-wave symmetry has only odd harmonics (§M6.5). So whatever the kernels, a sine through CHARACTER comes out with the 3rd, 5th and 7th harmonics and no 2nd, 4th or 6th: VolterraTests measures the even ones at the floor of single-precision arithmetic. In particular the set called "Sub Octave" (the name is VolterraFilter's, and a choice list is final once shipped) makes no sub-octave: a frequency below the input's needs a divider, and no polynomial of present and past samples has one.
 
-For x = A sin θ the two terms expand as
-
-$$
-\begin{aligned}
-x^3 &= \frac{A^3}{4}\,(3 \sin\theta - \sin 3\theta) \\
-x|x| &= A^2 \sum_{n\ \mathrm{odd}} b_n \sin n\theta,\quad b_n = \frac{-8}{\pi n (n^2 - 4)}:\quad b_1 = \frac{8}{3\pi},\ b_3 = -\frac{8}{15\pi},\ b_5 = -\frac{8}{105\pi},\ b_7 = -\frac{8}{315\pi}
-\end{aligned}
-$$
-
-The cube makes the 3rd harmonic alone, x|x| every odd harmonic, falling as 1/n<sup>3</sup> (b<sub>3</sub>/b<sub>1</sub> = 1/5, −14 dB; b<sub>5</sub>/b<sub>1</sub> = 1/35, −31 dB; b<sub>7</sub>/b<sub>1</sub> = 1/105, −40 dB), because x|x| has a continuous slope but a jump in its curvature at every zero crossing. The levels grow at different rates: the harmonics of x|x| grow as A<sup>2</sup>, 12 dB for every 6 dB of input, and the cube's 3rd as A<sup>3</sup>, 18 dB per 6 dB; against the fundamental, which grows as A, that is 6 and 12 dB per 6 dB. Both terms also add to the fundamental (b<sub>1</sub> A<sup>2</sup> and 3A<sup>3</sup>/4, through h<sub>2</sub> and h<sub>3</sub>), so a set's gain at the fundamental depends a little on level: with positive kernels it expands (Metallic Klang is 1.5 dB above unity at −6 dBFS and 0.3 dB at −18), with a negative cubic kernel it compresses.
+The cube makes the 3rd harmonic alone, x|x| every odd harmonic, falling off steeply with the order (eq. \eqref{eq:cube}, eq. \eqref{eq:xabsx}). The levels grow at different rates with the input: the harmonics of x|x| faster than the fundamental, and the cube's 3rd faster still, so a louder input is brighter. Both terms also add to the fundamental, so a set's gain at the fundamental depends a little on level (§M6.5; the table of §14.5 gives each set's gain at two levels).
 
 ### 14.3 Why three times oversampling
 
-A cube multiplies frequencies: the product of three components at f<sub>1</sub>, f<sub>2</sub>, f<sub>3</sub> lies at f<sub>1</sub> ± f<sub>2</sub> ± f<sub>3</sub>, so a signal band-limited to B becomes one band-limited to 3B. Run at P times the sample rate, the cube makes nothing that folds when
+A cube multiplies frequencies, so a signal band-limited to B becomes one band-limited to 3B, and nothing folds at P times the sample rate when 3B ≤ P F<sub>s</sub>/2 (eq. \eqref{eq:os}). NeonSynth's up filter limits the input to 0.45 F<sub>s</sub>, so P = 3 suffices and the cubic term aliases nowhere, not even above the audio band. The x|x| term is not a polynomial and its harmonics never end, so no factor removes its aliasing completely; but they fall steeply, and at 3× only a high, and therefore weak, harmonic folds into the audio band (the worst measured alias is in §M6.6).
 
-$$
-3B \le \frac{P F_s}{2}
-$$
-
-and with B approaching F<sub>s</sub>/2 that needs P = 3. NeonSynth's up filter limits the input to 0.45 F<sub>s</sub>, so the cube reaches at most 1.35 F<sub>s</sub>, under the 1.5 F<sub>s</sub> Nyquist of the 3× rate: the cubic term aliases nowhere, not even above the audio band. (A weaker condition, that whatever folds lands above F<sub>s</sub>/2, where the down filter removes it, would allow P = 2; the strict one costs half as much again and leaves nothing to chance in the filter's transition band.) The x|x| term is not a polynomial and its harmonics never end, so no factor removes its aliasing completely; but they fall as 1/n<sup>3</sup>, and at 3× only a high, and therefore weak, harmonic folds into the audio band. For a 5 kHz sine at full level the worst alias of any set is −88.3 dB (Sub Octave, the strongest x|x|), and −90.5 to −121.5 dB for the others.
-
-The two filters around the sum are one Kaiser-windowed sinc of 181 taps (β = 9.5) with its cutoff at 0.15 of the 3× rate, 0.45 of the base rate: flat to 19.2 kHz at 48 kHz within 0.001 dB, −0.14 dB at 20 kHz, and at least 89 dB down from the base rate's Nyquist up. The 2× oversampling of FOLD (§6.2) uses half-band filters, whose cutoff at a quarter of their rate makes every second coefficient zero; a 3× filter needs its cutoff at a sixth of its rate, so it has no such zeros. Instead both are polyphase: interpolation inserts two zeros after each input sample, so each of the three high-rate outputs needs only every third tap (three phases of 61, 60 and 60 taps, scaled by 3 to restore the level), and decimation keeps one high-rate sample in three, so the 181-tap dot product runs once per output sample. With the sum's 3 × 3 × 64 multiply-adds that is about 960 per sample and channel (§1.4).
+The two filters around the sum are one Kaiser-windowed sinc of 181 taps, whose cutoff, flatness and rejection are in §M6.6. The 2× oversampling of FOLD (§6.2) uses half-band filters, whose cutoff at a quarter of their rate makes every second coefficient zero; a 3× filter needs its cutoff at a sixth of its rate, so it has no such zeros. Instead both are polyphase: interpolation inserts two zeros after each input sample, so each of the three high-rate outputs needs only every third tap (three phases of 61, 60 and 60 taps, scaled by 3 to restore the level), and decimation keeps one high-rate sample in three, so the 181-tap dot product runs once per output sample. With the sum's 3 × 3 × 64 multiply-adds that is about 960 per sample and channel (§M6.6, §1.4).
 
 ```text
 each base-rate sample x (per channel):
@@ -2560,11 +2266,11 @@ The sums run as eight interleaved partial sums in a fixed order, so the result i
 
 ### 14.4 Level matching, MIX and latency
 
-**Level matching.** VolterraFilter's sets differ greatly in linear gain: the sum of h<sub>1</sub>, their gain at DC, is 8.3 for Analog Warmth, 24 for Tape Slap, 3.1 for Glass Harmonic, 0.39 for Metallic Klang, 2.4 for Sub Octave and 2.5 for Bitecrusher. Unmatched, MIX would act mostly as a volume control, up to +27.6 dB. NeonSynth scales each set's three kernels by the same factor, 1 / Σ h<sub>1</sub>, so low frequencies pass at unity (`VolterraCharacters::levelScale`). One factor for all three scales the whole output by it at any input level, so a set bends a given input exactly as designed, and its harmonics stand at the designed levels relative to its fundamental.
+**Level matching.** VolterraFilter's sets differ greatly in linear gain, so, unmatched, MIX would act mostly as a volume control. NeonSynth scales each set's three kernels by the same factor, 1 / Σ h<sub>1</sub>, so low frequencies pass at unity (`VolterraCharacters::levelScale`; the factors and why one factor for all three keeps the sets as designed are in §M6.5).
 
 **MIX and the dry path.** The processed signal is 60 samples late (below). Mixing it with the undelayed dry signal would comb-filter, so the dry signal is taken 60 samples back from the same input history, and MIX blends two aligned signals. MIX glides over 10 ms; a CHARACTER change crossfades the kernels linearly over 10 ms, which, y being linear in the kernels, equals crossfading the two outputs for the cost of one sum. Switching the stage in or out (MIX leaving or reaching 0) crossfades over 10 ms between the undelayed input and the stage's output; on the way in the memory and the filters start from silence. A 10 Hz one-pole DC blocker on the processed path removes the offset that x|x| makes from an asymmetric wave, the input is limited to ±8 (+18 dBFS; sixteen loud voices reach about +12) so that the cube stays bounded, a NaN becomes 0, and a non-finite sum clears the memory rather than ringing on.
 
-**Latency.** Each linear-phase filter of 181 taps delays everything by (181 − 1)/2 = 90 high-rate samples; the two together delay by 180 high-rate samples, which is exactly 60 samples at the base rate, at any sample rate (`VolterraStage::latencySamples`). A host compensates for a plugin's latency by playing its track earlier, but only if it is told. The processor reports 60 samples while CHARACTER's MIX is above 0 and 0 otherwise. A VST3 host may restart the plugin to take a new latency, which must not happen on the audio thread, while MIX can be automated from it; so the report is made on the message thread, in `prepareToPlay`, after a session loads and from a 10 Hz timer (`updateLatency`), within about 100 ms of MIX crossing 0. At MIX 0 the processor does not call the stage at all: no delay, no change and no cost, and every session from an earlier version renders bit for bit as before.
+**Latency.** The two linear-phase filters together delay by 60 samples at the base rate, at any sample rate (eq. \eqref{eq:latency}; `VolterraStage::latencySamples`). A host compensates for a plugin's latency by playing its track earlier, but only if it is told. The processor reports 60 samples while CHARACTER's MIX is above 0 and 0 otherwise. A VST3 host may restart the plugin to take a new latency, which must not happen on the audio thread, while MIX can be automated from it; so the report is made on the message thread, in `prepareToPlay`, after a session loads and from a 10 Hz timer (`updateLatency`), within about 100 ms of MIX crossing 0. At MIX 0 the processor does not call the stage at all: no delay, no change and no cost, and every session from an earlier version renders bit for bit as before.
 
 ### 14.5 The six characters, and verified behavior
 
@@ -2597,7 +2303,7 @@ Volterra series are a standard tool for modelling weakly nonlinear systems with 
 Version 1.15.0 adds the first effects on the summed voices: a chorus, then an echo. Both are delay lines, one per side of the stereo pair, written with the signal and read back later; what differs is how far back they read, whether the read point moves, and whether the output goes round again. They sit after CHARACTER (Chapter 14) and the LFO's tremolo (§11.4) and before GAIN and the soft clipper (§16.2–16.3):
 
 ```text
-  sum of the voices --> CHARACTER --> tremolo × g[n]
+  sum of the voices --> CHARACTER --> tremolo × tr[n]
        --> chorus:  two copies at 15 ms ± DEPTH × 10 ms, swept in quadrature
                     out = dry + M_c (copy − dry)
        --> echo:    a feedback loop of T (a division at the tempo, or TIME)
@@ -2609,62 +2315,23 @@ Each stage is skipped while its MIX is 0: once a fade to 0 has ended, its `isAct
 
 ### 15.1 Model: reading a delay line at a moving, fractional point
 
-A delay line holds the last few thousand samples of a signal. Reading it d samples back gives x[n − d]; when d is not a whole number the value between two stored samples must be interpolated. NeonSynth's chorus and echo use the four-point, third-order Hermite (Catmull–Rom) interpolator that the feedback comb chose in §13.5, for the reasons given there: linear interpolation's treble loss, |1 − 2t| at Nyquist, changes with the fraction t, so a moving read point would flutter the copy's brightness, and an allpass interpolator, flat in level, rings when its delay moves. With the four samples x<sub>−1</sub> … x<sub>2</sub> around the point and t its fraction,
+A delay line holds the last few thousand samples of a signal. Reading it d samples back gives x[n − d]; when d is not a whole number the value between two stored samples must be interpolated. NeonSynth's chorus and echo use the four-point, third-order Hermite (Catmull–Rom) interpolator of eq. \eqref{eq:horner} that the feedback comb chose in §13.5, for the reasons given in §M11.3, with a gain of at most 1 at every frequency and every fraction; its small loss in the treble is in the introduction to Chapter M12.
 
-$$
-\begin{aligned}
-y(t) &= x_0 + c_1 t + c_2 t^2 + c_3 t^3 \\
-c_1 &= \frac{x_1 - x_{-1}}{2},\quad c_2 = x_{-1} - 2.5\,x_0 + 2\,x_1 - 0.5\,x_2,\quad c_3 = \frac{x_2 - x_{-1}}{2} + 1.5\,(x_0 - x_1)
-\end{aligned}
-$$
-
-Its gain is at most 1 at every frequency and every fraction (exactly 1 at t = 0, where it returns x<sub>0</sub>), and its slope is continuous as the read point crosses from one sample to the next. Its loss in the treble, averaged over the fractions a moving read point visits, is 0.02 dB at 5 kHz and 0.3 dB at 10 kHz at 48 kHz, growing towards Nyquist (ChorusTests, §15.8).
-
-**A moving delay shifts the pitch.** Let the delay vary, y(t) = x(t − d(t)), with d in seconds. For a sine x(t) = sin(2π f t) the output's phase is 2π f (t − d(t)), so its frequency is
-
-$$
-f_{\mathrm{out}}(t) = f \cdot (1 - d'(t))
-$$
-
-the Doppler shift of a source moving away (d′ > 0, the pitch falls) or towards the listener (d′ < 0, it rises). The shift is a ratio, the same in cents for every partial, so the copy keeps its timbre and is only detuned. A delay that moves at a steady speed transposes; one that sweeps back and forth detunes periodically, a vibrato on the copy. The echo's glide (§15.5) and Chapter 13's comb when the pitch moves are the same effect.
+**A moving delay shifts the pitch.** Let the delay vary, y(t) = x(t − d(t)), with d in seconds. Every partial of a sound is shifted by the same ratio, 1 − d′(t) (eq. \eqref{eq:doppler}): the Doppler shift of a source moving away (d′ > 0, the pitch falls) or towards the listener (d′ < 0, it rises). The shift is a ratio, the same in cents for every partial, so the copy keeps its timbre and is only detuned. A delay that moves at a steady speed transposes; one that sweeps back and forth detunes periodically, a vibrato on the copy. The echo's glide (§15.5) and Chapter 13's comb when the pitch moves are the same effect.
 
 ### 15.2 The chorus: two swept copies and a linear crossfade
 
-**The sweep.** Each side is copied into a delay line of its own and read back at
+**The sweep.** Each side is copied into a delay line of its own and read back at a delay that sweeps round 15 ms by DEPTH × 10 ms, the left side's following a sine of the rate and the right side's a cosine (eq. \eqref{eq:chorusdelay}). At DEPTH 100% each copy sweeps the whole range of delays and at DEPTH 0 both hold still; RATE runs from 0.05 to 5 Hz. By §15.1 the copies are detuned, by a little under two per cent at the defaults and by nearly a third at the extremes, where the chorus is a deep vibrato (the figures are in §M12.3).
 
-$$
-d_L(t) = 15\,\mathrm{ms} + \mathrm{DEPTH} \times 10\,\mathrm{ms} \times \sin(2\pi\,\mathrm{RATE}\,t),\quad d_R(t) = 15\,\mathrm{ms} + \mathrm{DEPTH} \times 10\,\mathrm{ms} \times \cos(2\pi\,\mathrm{RATE}\,t)
-$$
+**Quadrature.** One LFO drives both sides, 90° apart, so the two sides' pitch deviations, the derivatives, are 90° apart as well: when one copy is at its sharpest or flattest the other is in tune. The two sides therefore never carry the same copy, and a mono input (the voices at WIDTH 0) comes out wider the deeper the sweep, while at DEPTH 0 the two sides stay identical. ChorusTests measures the correlation of the two sides (§M12.3).
 
-so at DEPTH 100% each copy's delay sweeps the whole range from 5 to 25 ms, and at DEPTH 0 both hold at 15 ms. RATE runs from 0.05 to 5 Hz. By §15.1 the copies are detuned by up to
+The LFO is a unit phasor, turned every sample (eq. \eqref{eq:chorusdelay}): four multiplications in double instead of a sine and a cosine. The rotation's cosine and sine are computed again only while RATE glides, so the phase stays continuous whatever the rate does, and the phasor's length, which rounding moves slowly away from 1, is set back to 1 at the end of every block. After a reset the phase is 0, so the left copy starts at 15 ms and the right at its longest.
 
-$$
-\max |d'(t)| = 2\pi \times \mathrm{RATE} \times \mathrm{DEPTH} \times 10\,\mathrm{ms}
-$$
+**The crossfade.** MIX crossfades each side from the dry signal to its copy, eq. \eqref{eq:chorusmix}. At MIX 100% the output is the two copies alone. At any MIX the output is a weighted mean of two signals with weights that sum to 1, so it is never louder, sample by sample, than the louder of the two. With the copy a delayed dry signal, the sum is a feedforward comb (§A.3), whose peaks, notches and average power are in §M12.3: at MIX 50% the notches are complete and sweep as the delay does, the moving comb that gives a chorus its shimmer, and a broadband sound sits about 3 dB under its MIX 0 power.
 
-a ratio of 1 ± 0.019 (about ±33 cents) at the defaults, 0.6 Hz and 50%, and of 1 ± 0.31 at 5 Hz and 100%, where the copy swings from about 6.5 semitones down to 4.7 up and the chorus is a deep vibrato. Chorused Strings (0.5 Hz, 60%) detunes by the same ±1.9% as the defaults.
+An equal-power crossfade would hold that broadband power, but at the comb's peaks it would add dry and copy in phase 3 dB above the dry signal at MIX 50% (§M12.3), pushing the soft clipper harder whenever MIX moved. Julian chose the linear crossfade on 30 November 2026: the chorus is never louder than the louder input, and moving MIX never makes a step steeper than the two signals' own.
 
-**Quadrature.** One LFO drives both sides, the left copy's delay following its sine and the right copy's its cosine, 90° apart. Their pitch deviations, the derivatives, are 90° apart as well: when one copy is at its sharpest or flattest the other is in tune, at a turning point of its delay. The two sides therefore never carry the same copy, and a mono input (the voices at WIDTH 0) comes out wider the deeper the sweep, while at DEPTH 0 the two sides stay identical. ChorusTests measures the correlation of the two sides on noise low-passed at 50 Hz, at RATE 1 Hz: at MIX 100% it falls from 1 at DEPTH 0 to 0.75, 0.51, 0.29 and 0.18 at DEPTH 10, 25, 50 and 100%; at MIX 50%, where the dry signal is common to both sides, from 1 to 0.61.
-
-The LFO is a unit phasor, (cos θ, sin θ), turned by the angle 2π RATE / F<sub>s</sub> every sample: four multiplications in double instead of a sine and a cosine. The rotation's cosine and sine are computed again only while RATE glides, so the phase stays continuous whatever the rate does, and the phasor's length, which rounding moves slowly away from 1, is set back to 1 at the end of every block. After a reset the phase is 0, so the left copy starts at 15 ms and the right at its longest.
-
-**The crossfade.** MIX crossfades each side from the dry signal to its copy:
-
-$$
-\mathrm{out} = \mathrm{dry} + M_c\,(\mathrm{copy} - \mathrm{dry}) = (1 - M_c)\,\mathrm{dry} + M_c\,\mathrm{copy}
-$$
-
-At MIX 100% the output is the two copies alone. At any MIX the output is a weighted mean of two signals with weights that sum to 1, so it is never louder, sample by sample, than the louder of the two. With the copy a delayed dry signal, the sum is a feedforward comb (§A.3):
-
-$$
-H(e^{j\omega}) = (1 - M_c) + M_c e^{-j\omega d},\quad |H|^2 = (1 - M_c)^2 + M_c^2 + 2 M_c (1 - M_c) \cos\omega d
-$$
-
-Its peaks, at the multiples of 1/d, have gain exactly 1; its notches, half-way between, |1 − 2M<sub>c</sub>|, so at MIX 50% the notches are complete: at d = 15 ms they lie at 33, 100, 167 Hz and on, and as d sweeps they sweep, the moving comb that gives a chorus its shimmer. For a broadband sound, whose partials fall on peaks and notches alike, the comb averages out to a sum of powers, (1 − M<sub>c</sub>)<sup>2</sup> + M<sub>c</sub><sup>2</sup>, which is 1/2 at MIX 50%: such a sound sits about 3 dB under its MIX 0 power, while its peaks do not move.
-
-An equal-power crossfade, weights cos(π M<sub>c</sub>/2) and sin(π M<sub>c</sub>/2), would hold that broadband power at 1, but at the comb's peaks, where dry and copy add in phase, its gain is cos + sin = √2 at MIX 50%: 3 dB above the dry signal, pushing the soft clipper harder whenever MIX moved. Julian chose the linear crossfade on 30 November 2026: the chorus is never louder than the louder input, and moving MIX never makes a step steeper than the two signals' own.
-
-**Glides and priming.** Nothing steps: MIX glides over 20 ms, RATE over 50 ms and DEPTH over 200 ms, all as linear ramps (JUCE's `SmoothedValue`), so they end exactly on their targets. The slow DEPTH glide bounds the extra Doppler shift of a DEPTH change: the delay moves at most 10 ms in 200 ms, a 5% shift on top of the LFO's. While the stage is skipped nothing is written into its lines, which therefore hold old sound. When MIX leaves 0 again, and after `prepare` or `reset`, the lines are cleared and filled for 25 ms plus four samples with MIX held at 0, so the output is the dry signal exactly, and only then does MIX fade in: the copies never replay what was playing before the stage stopped, nor fade in from a cleared line.
+**Glides and priming.** Nothing steps: MIX glides over 20 ms, RATE over 50 ms and DEPTH over 200 ms, all as linear ramps (JUCE's `SmoothedValue`), so they end exactly on their targets. The slow DEPTH glide bounds the extra Doppler shift of a DEPTH change (§M12.3). While the stage is skipped nothing is written into its lines, which therefore hold old sound. When MIX leaves 0 again, and after `prepare` or `reset`, the lines are cleared and filled for 25 ms plus four samples with MIX held at 0, so the output is the dry signal exactly, and only then does MIX fade in: the copies never replay what was playing before the stage stopped, nor fade in from a cleared line.
 
 ### 15.3 The echo: a feedback comb many periods long
 
@@ -2678,55 +2345,23 @@ An equal-power crossfade, weights cos(π M<sub>c</sub>/2) and sin(π M<sub>c</su
   out = in + M_e · wet
 ```
 
-The dry signal passes at its own level whatever ECHO MIX is, so turning the echo on and off again renders the dry sound exactly, and MIX 100% plays the repeats at the level they have in the loop. Write g for FEEDBACK (0 to 95%) and D = T F<sub>s</sub> for the time T in samples. With the low-pass flat and the clipper below its knee, the loop is the feedback comb of §13.5 and §A.3:
+The dry signal passes at its own level whatever ECHO MIX is, so turning the echo on and off again renders the dry sound exactly, and MIX 100% plays the repeats at the level they have in the loop. Write g for FEEDBACK (0 to 95%) and N<sub>e</sub> = T F<sub>s</sub> for the time T in samples. With the low-pass flat and the clipper below its knee, the loop is the feedback comb of §13.5 and §A.3, written out in eqs. \eqref{eq:echoloop} and \eqref{eq:echocomb}.
 
-$$
-\begin{gathered}
-\mathrm{line}[n] = \mathrm{in}[n] + g \cdot \mathrm{wet}[n],\quad \mathrm{wet}[n] = \mathrm{line}[n - D] \\
-\frac{W(z)}{X(z)} = \frac{z^{-D}}{1 - g z^{-D}},\quad \mathrm{out} = \mathrm{in} + M_e \cdot \mathrm{wet} \\
-\mathrm{wet}[n] = \sum_{m \ge 1} g^{m-1}\, \mathrm{in}[n - mD]
-\end{gathered}
-$$
+The first repeat comes at T at the input's own level (less what TONE takes), and each later one is g times the one before. The poles are those of §13.5, with peaks at the multiples of 1/T (§M12.1). What differs from Chapter 13 is the length. The comb's delay is one period of a note, so its peaks are the note's harmonics and it is heard as a pitch. An echo of a few hundred milliseconds has its peaks a few hertz apart, far too close to be heard as pitches; it is heard in time instead, as the impulse response's separate repeats. At TIME of a few milliseconds the echo is a comb again (Lab 22).
 
-The first repeat comes at T at the input's own level (less what TONE takes), and each later one is g times the one before. The poles are those of §13.5, the D roots of z<sup>D</sup> = g on the circle of radius g<sup>1/D</sup>, with peaks at the multiples of F<sub>s</sub>/D = 1/T. What differs from Chapter 13 is the length. The comb's delay is one period of a note, so its peaks are the note's harmonics and it is heard as a pitch. An echo of 375 ms has its peaks 2.7 Hz apart, far too close to be heard as pitches; it is heard in time instead, as the impulse response's separate repeats. At TIME of a few milliseconds the echo is a comb again (Lab 22).
+**Decay per repeat, and why it always ends.** Every element of the loop has a gain of at most 1: the Hermite tap (§15.1), the one-pole low-pass at every frequency, and the soft clip, whose output is never larger than its input and whose slope is never above 1. Every pass round the loop is therefore quieter than the one before, whatever the input and the settings, by at least the amount given in §M12.2, and any echo dies away. FEEDBACK stops at 95% for that margin.
 
-**Decay per repeat, and why it always ends.** The repeats fall by −20 log<sub>10</sub> g dB each: 9.1 dB at the default 35%, 0.45 dB at 95%; they are 60 dB down after ln 1000 / (−ln g) repeats, 6.6 at 35% and 134.7 at 95%. Every element of the loop has a gain of at most 1: the Hermite tap at every frequency and fraction (§15.1), the one-pole low-pass at every frequency, and the soft clip, whose output is never larger than its input and whose slope is never above 1. With g at most 0.95, every pass round the loop is therefore at least 0.45 dB quieter than the one before, whatever the input and the settings, and any echo dies away. FEEDBACK stops at 95% for that margin.
+**The tail.** After the input stops, the wet signal is under 10<sup>−6</sup> (−120 dBFS) after a bounded number of repeats, which `Echo::tailSeconds` counts (eq. \eqref{eq:echotail}, with the examples in §M12.2); T, while SYNC is on, is taken at the slowest tempo, 40 BPM, so the figure holds whatever the tempo does. The processor reports to the host, as its tail (`getTailLengthSeconds`), RELEASE plus a 5 ms fade, the feedback comb's ring while → DELAY is on, and, while ECHO MIX is above 0, `tailSeconds` for the current settings, so a host rendering offline keeps the repeats. The plan capped the reported tail at 10 s; Julian replaced the cap with the formula on 30 November 2026, because at 95% a 10 s tail covers only the shortest echoes (§M12.2; EchoTests).
 
-**The tail.** After the input stops, no repeat is above the clipper's ceiling, 1, and each is at most g times the last, so the wet signal is under 10<sup>−6</sup> (−120 dBFS) after at most ln(10<sup>−6</sup>) / ln g further repeats. `Echo::tailSeconds` counts the first repeat, that many more rounded up, and two for the glide and rounding (`tailMarginRepeats`):
-
-$$
-\mathrm{tail} = \left(1 + 2 + \left\lceil \frac{\ln\!\left(10^{-6}\right)}{\ln g} \right\rceil\right) \times T
-$$
-
-with T, while SYNC is on, at the slowest tempo, 40 BPM, so the figure holds whatever the tempo does. At FEEDBACK 95% that is 270 + 3 = 273 repeats: 102 s for an echo of 375 ms (a 1/16 at 40 BPM) and 819 s for the longest, 3 s. At FEEDBACK 0 it is 3 repeats (1.05 s at 350 ms); at the defaults, 35% and a dotted 1/8, 17 repeats of 1.125 s at 40 BPM, 19.1 s. The processor reports to the host, as its tail (`getTailLengthSeconds`), RELEASE plus a 5 ms fade, the feedback comb's ring while → DELAY is on, and, while ECHO MIX is above 0, `tailSeconds` for the current settings, so a host rendering offline keeps the repeats. The plan capped the reported tail at 10 s; Julian replaced the cap with the formula on 30 November 2026, as at 95% a 10 s tail covers only echoes up to 36.6 ms (EchoTests). A real tail is usually shorter, as the repeats start below the ceiling and TONE takes more each pass.
-
-**PING-PONG.** With PING-PONG on the two sides are summed to mono, their mean, into the left line; the left line's repeats feed the right line, and the right line's feed the left:
-
-$$
-\mathrm{line}_L[n] = \frac{\mathrm{in}_L[n] + \mathrm{in}_R[n]}{2} + g \cdot \mathrm{wet}_R[n],\quad \mathrm{line}_R[n] = g \cdot \mathrm{wet}_L[n]
-$$
-
-The first repeat is on the left, the second on the right, and so on, each g times the last; each side's own loop now runs through both lines, 2T long with a gain of g<sup>2</sup>. Turning PING-PONG on or off crossfades the routing over 20 ms.
+**PING-PONG.** With PING-PONG on the two sides are summed to mono, their mean, into the left line; the left line's repeats feed the right line, and the right line's feed the left (§M12.1). The first repeat is on the left, the second on the right, and so on, each g times the last. Turning PING-PONG on or off crossfades the routing over 20 ms.
 
 ### 15.4 The low-pass and the clipper inside the loop
 
-**TONE.** Each pass goes through a one-pole low-pass, y += (1 − a)(x − y) with a = e<sup>−2π TONE / F<sub>s</sub></sup> (TONE 500 Hz to 20 kHz), so repeat m has passed through it m times and is darker than the one before, as on a tape or bucket-brigade echo. Its gain at frequency f multiplies g on every pass, so each frequency has its own decay, as in the Karplus–Strong comb of §13.6:
+**TONE.** Each pass goes through a one-pole low-pass, y += (1 − a)(x − y) with a = e<sup>−2π TONE / F<sub>s</sub></sup> (TONE 500 Hz to 20 kHz), so repeat m has passed through it m times and is darker than the one before, as on a tape or bucket-brigade echo. Its gain at frequency f multiplies g on every pass, so each frequency has its own decay, as in the Karplus–Strong comb of §13.6; the response, and what a pass costs at the default TONE and at Dub Chord's, are in §M12.1. At Dub Chord's TONE of 1.8 kHz the repeats lose their top within a few passes while the fundamentals of the chord ring on.
 
-$$
-|L(f)| = \frac{1 - a}{\left|1 - a e^{-j 2\pi f / F_s}\right|},\quad \text{repeats to } -60\,\mathrm{dB} \text{ at } f: \ \frac{\ln 1000}{-\ln\!\left(g\,|L(f)|\right)}
-$$
+**The low-pass's delay is taken out.** A one-pole low-pass delays the low frequencies by its group delay at DC, which grows as TONE falls and as the sample rate rises. Left alone, each pass would add that much, and the repeats would drift later and later. The tap therefore reads N<sub>e</sub> − a/(1 − a) samples back (§M12.1), so that the loop's delay at low frequencies is N<sub>e</sub> exactly and the repeats land on whole multiples of the time asked, at any TONE and any rate. EchoTests times the first four repeats of an impulse by their first moments, which for a linear filter move by exactly its group delay at DC: at 44.1, 48, 96 and 192 kHz, for every division at 60 to 180 BPM and for TIME from 1 to 2000 ms, the worst error prints as 0.00000 samples.
 
-At the default TONE, 6 kHz at 48 kHz, one pass costs 0.11 dB at 1 kHz, 0.91 dB at 3 kHz and 2.14 dB at 5 kHz; at Dub Chord's 1.8 kHz it costs 1.16, 5.72 and 9.25 dB, so its repeats lose their top within a few passes while the fundamentals of the chord ring on.
-
-**The low-pass's delay is taken out.** A one-pole low-pass delays the low frequencies by its group delay at DC, a / (1 − a) samples: 0.84 samples at 6 kHz and 48 kHz, but 14.8 at 500 Hz, and 60.6 at 500 Hz and 192 kHz. Left alone, each pass would add that much, and the repeats would drift later and later, 0.3 ms a pass at TONE 500 Hz and 48 kHz. The tap therefore reads D − a/(1 − a) samples back, so that the loop's delay at low frequencies is D exactly and the repeats land on whole multiples of the time asked, at any TONE and any rate. EchoTests times the first four repeats of an impulse by their first moments, which for a linear filter move by exactly its group delay at DC: at 44.1, 48, 96 and 192 kHz, for every division at 60 to 180 BPM and for TIME from 1 to 2000 ms, the worst error prints as 0.00000 samples.
-
-**The soft clip.** The loop's clipper is the output clipper's curve (§16.3) with its own knee and ceiling: linear up to 0.5 (−6 dBFS), then
-
-$$
-u = \min\!\left(\frac{|x| - 0.5}{0.5},\, 3\right),\quad y = \operatorname{sign}(x)\left[0.5 + 0.5 \cdot \frac{u\,(27 + u^2)}{27 + 9u^2}\right]
-$$
-
-reaching the ceiling of 1 (0 dBFS) with zero slope at |x| = 2 and holding it above. Its slope is 1 at the knee and never above 1, so it bounds the repeats without adding gain. Below −6 dBFS it does nothing, and a quiet echo is linear; a loud input, or a chord that sums high, is bent on its first pass and stays bounded on every later one. From a full-scale sine at 95% the highest repeat is 0.889, and from bursts 12 dB over full scale it is exactly the ceiling.
+**The soft clip.** The loop's clipper is the output clipper's curve (§16.3) with its own knee, 0.5 (−6 dBFS), and ceiling, 1 (0 dBFS), eq. \eqref{eq:echoclip}. Its slope is never above 1, so it bounds the repeats without adding gain. Below −6 dBFS it does nothing, and a quiet echo is linear; a loud input, or a chord that sums high, is bent on its first pass and stays bounded on every later one. From a full-scale sine at 95% the highest repeat is below the ceiling, and from bursts 12 dB over full scale it is exactly the ceiling (§M12.1).
 
 ### 15.5 Synced divisions, and the glide of the time
 
@@ -2743,13 +2378,7 @@ $$
 
 A dotted value is 1.5 times the plain one and a triplet 2/3 of it, so three triplet repeats fill the time of two plain ones; a dotted 1/8 against a beat of quarters falls between the beats, the galloping pattern familiar from dub and from rock guitar. A beat is a quarter note whatever the time signature. The tempo is held to 40 BPM and above, so no echo is longer than a 1/2 note at 40 BPM, 3 s, the length of the line. With SYNC off TIME sets T directly, from 1 to 2000 ms.
 
-**The glide.** When the tempo or the knob moves, the delay does not jump: a jump would cut each repeat in flight in two, a click. It follows its new length through a one-pole glide with a 50 ms time constant, never faster than one sample per sample:
-
-$$
-d[n + 1] = d[n] + \operatorname{clamp}\!\left((d_{\mathrm{target}} - d[n]) \cdot \left(1 - e^{-1 / (0.05 F_s)}\right),\, -1,\, +1\right)
-$$
-
-By §15.1 the repeats in flight are then read at a speed of 1 − Δd per sample, between 0 and 2: while the delay shortens they rise in pitch, by at most an octave, and while it lengthens they fall, at most to standing still, never backwards, as on a tape echo whose heads are moved. A small change settles in about 150 ms (three time constants); one of more than 50 ms of delay runs at the rate limit first, so going from 2 s to 100 ms takes about 1.9 s. FEEDBACK, TONE and MIX glide over 20 ms (TONE multiplicatively, in equal ratios), so turning them never zippers. EchoTests sweeps TIME from 300 to 420 ms and back over 1.5 s and changes the tempo from 120 to 90 to 140 BPM: the largest steps, 0.0130 and 0.0168, stay under their limits, 1.1 times the steady sound's step times 1 + the rate limit (0.0281 and 0.0276), where a hard switch would step 0.1036 and 0.0869.
+**The glide.** When the tempo or the knob moves, the delay does not jump: a jump would cut each repeat in flight in two, a click. It follows its new length through a one-pole glide with a 50 ms time constant, never faster than one sample per sample (§M12.2). By §15.1 the repeats in flight are then read at a speed other than 1: while the delay shortens they rise in pitch, while it lengthens they fall, never backwards, as on a tape echo whose heads are moved; the limits and the settling times are in §M12.2. FEEDBACK, TONE and MIX glide over 20 ms (TONE multiplicatively, in equal ratios), so turning them never zippers. EchoTests sweeps TIME from 300 to 420 ms and back over 1.5 s and changes the tempo from 120 to 90 to 140 BPM: the largest steps, 0.0130 and 0.0168, stay under their limits, 1.1 times the steady sound's step times 1 + the rate limit (0.0281 and 0.0276), where a hard switch would step 0.1036 and 0.0869.
 
 **Off and on.** Turning ECHO MIX to 0 fades the wet signal out over 20 ms, and `isActive()` stays true until the fade has ended. The lines then hold the old repeats; when MIX rises again the stage first clears the part of the lines that was written and starts every glide at its target, so the old repeats do not come back. The host's `reset()` clears both lines.
 
@@ -2767,7 +2396,7 @@ chorus, if active, each sample:
     out = dry + M_c (copy − dry)    (M_c held at 0 for 25 ms after a start)
 echo, if active, each sample:
     advance the FEEDBACK, TONE, MIX, PING-PONG glides
-    d ← glide towards D (at most 1 sample per sample)
+    d ← glide towards N_e (at most 1 sample per sample)
     wet = softClip(lowpass(Hermite read at d − a/(1 − a)))   (each side)
     line_L ← (1 − pp)(in_L + g wet_L) + pp (mean(in) + g wet_R)
     line_R ← (1 − pp)(in_R + g wet_R) + pp g wet_L          (pp: PING-PONG, 0..1)
@@ -2789,7 +2418,7 @@ Three presets are new in v1.15.1 (46 to 48), and all three use the reverb. Hall 
 
 - **The stage alone:** MIX 0 is inactive, and RATE and DEPTH alone do not switch it on; turned back to 0 it stays active while the fade runs and is skipped once it has ended, its last samples the dry signal exactly. At DEPTH 0 and MIX 100% an impulse comes back after exactly 15.000 ms on both sides at its full height and nothing else; starting at MIX 100% the first 25 ms are the dry signal exactly; a stage switched on again over silence never replays the sound from before the stop; after `reset()` it is dry while the lines fill again.
 - **Level at MIX 100%:** sines from 110 Hz to 5 kHz, a sawtooth chord and pink noise within 0.156 dB of the dry level at RATE 0.6 Hz with DEPTH 50%, 5 Hz with 100% and 1 Hz with 100% (the 5 kHz sine −0.019 dB); not gated, a 10 kHz sine at −0.27 dB and white noise at −0.89 dB, the Hermite tap's treble loss.
-- **Width:** the correlations of §15.2, falling at every step of DEPTH.
+- **Width:** the correlations of §M12.3, falling at every step of DEPTH.
 - **Every rate:** finite at the extremes at 44.1, 48, 96 and 192 kHz, DEPTH 0's delay 15 ms within a sample (14.989 ms at 44.1 kHz).
 - **Through the processor:** MIX 0 with RATE 4.5 Hz and DEPTH 100% is bit-identical to the untouched session on both sides; MIX, DEPTH and RATE turned while an A4 sine sounds make no step larger than the steady settings' own (0.0145, 0.0150 and 0.0167, against 0.0147, 0.0149 and 0.0167); 16 sawtooth notes at MIX and DEPTH 100% and RATE 5 Hz are finite at every rate.
 
@@ -2798,7 +2427,7 @@ Three presets are new in v1.15.1 (46 to 48), and all three use the reverb. Hall 
 - **Activity:** unprepared it leaves the audio alone; MIX 0 is skipped; turned to 0 it stays active while the wet signal fades, and the old repeats do not come back when MIX rises again; a division out of the list and a tempo under 40 BPM are held to the range.
 - **Timing:** the first moments of the first four repeats lie on k × T within 0.00000 samples at all four rates, for every division at 60, 97, 120 and 180 BPM and for TIME 1, 37.3, 350 and 2000 ms.
 - **PING-PONG:** a mono impulse's repeats go L, R, L, R, the other side −300 dB down; off, each side echoes only itself; a left-only impulse comes back first on the left at the two sides' mean.
-- **Decay** at FEEDBACK 95% and TONE 20 kHz, from full-scale and +12 dB sines and noise, with and without PING-PONG: 40 repeats, each lower than the last, the highest 0.889 from full scale and 1.000 from +12 dB, never above the ceiling, the 40th 19.0 to 20.3 dB down.
+- **Decay** at FEEDBACK 95% and TONE 20 kHz, from full-scale and +12 dB sines and noise, with and without PING-PONG: 40 repeats, each lower than the last, the highest as in §M12.1, never above the ceiling, the 40th 19.0 to 20.3 dB down.
 - **Tail:** at 95% the repeats are under −120 dBFS 13.30 s after the input at 50 ms (`tailSeconds` 13.65 s), 5.32 s at 20 ms and 192 kHz (5.46 s), and 22.16 s for a 1/16 at 180 BPM (102.38 s, counted at 40 BPM); 4.90 s at the defaults with TIME 350 ms (5.95 s). `maxTailSeconds`, 819 s, is the longest echo's `tailSeconds` and no less than any other's.
 - **Clicks:** the TIME sweep, the TIME jump and the tempo changes of §15.5 within their limits; MIX, FEEDBACK, TONE and PING-PONG turned while it sounds step 0.0197, under the steady 0.0319.
 - **Range:** at 192 kHz, TIME 1 ms and 2000 ms, TONE 500 Hz and 20 kHz, FEEDBACK 95% with PING-PONG and noise 18 dB over full scale: finite, the wet peak within 5 × 10<sup>−7</sup> of the ceiling; after `reset()`, 2 s of exact zeros.
@@ -2814,28 +2443,30 @@ The chorus is the electronic answer to the ensemble of real players slightly out
 
 ### 15.9 The reverb
 
-The reverb is a feedback delay network (FDN), the standard way to build a room from delays. Eight delay lines run side by side. Each line's output is fed into a mix made by the Hadamard matrix of order 8, scaled by 1/√8. That matrix is orthogonal: it keeps the energy and favours no line, so the loss in the room comes only from the decay gains, and the mixed signal is fed back into the inputs of all eight lines.
+The reverb is a feedback delay network (FDN), the standard way to build a room from delays; its mathematics is in §M12.5. Eight delay lines run side by side. Each line's output is fed into a mix made by the Hadamard matrix of order 8, scaled by 1/√8. That matrix is orthogonal: it keeps the energy and favours no line, so the loss in the room comes from the decay gains and the low-pass, which is also why the room cannot grow (§M12.5), and the mixed signal is fed back into the inputs of all eight lines.
 
-The line lengths are the base delays 29.7, 37.1, 41.1, 43.7, 47.3, 53.9, 59.3 and 67.1 ms, chosen so that their echoes do not line up, each scaled by s = 0.6 + 0.8 × SIZE. Inside each loop sits a one-pole low-pass, y = (1 − a)x + a·y₋₁, with a = e^(−2πf_c/f_s) and f_c = 18 kHz × (1.5/18)^DAMPING, so DAMPING moves the cutoff logarithmically from 18 kHz to 1.5 kHz. After the low-pass, each pass through the loop is multiplied by a decay gain g = 10^(−3d/T₆₀), where d is the line's length in seconds. A line therefore falls 60 dB in T₆₀ whatever its length, and T₆₀ = 0.4 s × 15^SIZE: 0.4 s at SIZE 0%, 6 s at 100%, on a logarithmic scale.
+The line lengths are eight base delays chosen so that their echoes do not line up, each scaled by SIZE (eq. \eqref{eq:fdnsize}). Inside each loop sits a one-pole low-pass, y = (1 − a)x + a·y₋₁, whose cutoff DAMPING moves logarithmically from 18 kHz to 1.5 kHz. After the low-pass, each pass through the loop is multiplied by a decay gain chosen from the line's length, so that a line falls 60 dB in T₆₀ whatever its length, and T₆₀ follows SIZE on a logarithmic scale, from 0.4 s at SIZE 0% to 6 s at 100%.
 
-The input is split across the lines: the even lines take the left channel and the odd lines the right, each at 0.35. The output sums the even lines into the left and the odd lines into the right, each at 0.6. The two sides are therefore built from different lines, and the tail is stereo even from a mono input. The taps are read with the 4-point Hermite interpolator of §15.2 and §15.3. SIZE glides over 50 ms, so the taps move with it and changing the room does not click; DAMPING and MIX glide over 20 ms. The decay gains and the cutoff are recomputed every 32 samples.
+The input is split across the lines: the even lines take the left channel and the odd lines the right, each at 0.35. The output sums the even lines into the left and the odd lines into the right, each at 0.6 (eq. \eqref{eq:fdn}). The two sides are therefore built from different lines, and the tail is stereo even from a mono input. The taps are read with the 4-point Hermite interpolator of eq. \eqref{eq:horner}. SIZE glides over 50 ms, so the taps move with it and changing the room does not click; DAMPING and MIX glide over 20 ms. The decay gains and the cutoff are recomputed every 32 samples.
 
 MIX is a linear crossfade, out = dry + MIX × room, as the chorus's is, so it never makes a step. At MIX 0 the stage is skipped and the output is v1.15.0's, sample for sample.
 
-The tail is the time the room needs to fall 120 dB after its input stops, which is 2·T₆₀ + 0.1 s: 0.9 s at SIZE 0% and 12.1 s at 100%.
+The tail is the time the room needs to fall 120 dB after its input stops (eq. \eqref{eq:fdntail}), and the processor adds it to the tail it reports while MIX is above 0.
 
-Decay is measured in the test by a least-squares fit to the late tail, the energy of 50 ms blocks between 0.5 and 2 T₆₀ in decibels, rather than by Schroeder's backward integral, which is biased by the noise floor of a finite run.
+Decay is measured in the test by a least-squares fit to the late tail (§M12.5), rather than by Schroeder's backward integral, which is biased by the noise floor of a finite run.
 
 `tests/ReverbTests.cpp` prints, on the Linux build machine:
 
-- **Decay:** T₆₀ of 0.39, 1.50 and 5.81 s at SIZE 0, 50 and 100%, against the targets of 0.40, 1.55 and 6.00 s, each within 10%.
-- **Damping:** with the input split at 3 kHz, the highs fall 28.7 dB over the measured window at DAMPING 100% against 12.6 dB for the lows, and 9.2 and 6.9 dB at DAMPING 0%; the highs die sooner at 100% than at 0%.
-- **Tail:** after `tailSeconds()` the wet sound is under −120 dBFS at every SIZE and DAMPING (worst −159.99 dBFS).
-- **Stability:** at 44.1 and 192 kHz, SIZE 100%, DAMPING 0 and MIX 100%, full-scale noise gives finite output with peaks of 8.71 and 6.12 dBFS, and the level falls below −60 dB over the last half second of a 10 s run.
-- **Stereo:** a left impulse reaches the right side; independent noise on the two sides correlates at −0.01; at MIX 100% the wet sound is −6.4 dB under the dry for SIZE 50%.
-- **Feedback matrix:** the Hadamard transform keeps energy: each basis vector has unit length after it.
-- **Clicks:** MIX and SIZE moved over noise step 0.8413, against 0.8302 for the steady sound, well within the 1.5 times allowed.
-- **Through the processor:** the three parameters exist, and `getTailLengthSeconds()` includes the room at MIX above 0 (12.1 s more at SIZE 100%).
+- **Decay:** T₆₀ at SIZE 0, 50 and 100% within 10% of its target.
+- **Damping:** with the input split at 3 kHz, the highs die sooner at DAMPING 100% than at 0%.
+- **Tail:** after `tailSeconds()` the wet sound is under −120 dBFS at every SIZE and DAMPING.
+- **Stability:** at 44.1 and 192 kHz, SIZE 100%, DAMPING 0 and MIX 100%, full-scale noise gives finite output, and the level falls below −60 dB over the last half second of a 10 s run.
+- **Stereo:** a left impulse reaches the right side, independent noise on the two sides stays uncorrelated, and the wet sound sits under the dry at MIX 100%.
+- **Feedback matrix:** the Hadamard transform keeps energy.
+- **Clicks:** MIX and SIZE moved over noise step no more than the 1.5 times the steady sound's step that is allowed.
+- **Through the processor:** the three parameters exist, and `getTailLengthSeconds()` includes the room at MIX above 0.
+
+The figures measured are in §M12.5.
 
 ## 16. Stereo and output protection
 
@@ -2845,7 +2476,7 @@ A pan law maps position to channel gains. Constant-power laws keep their squared
 
 $$
 \begin{gathered}
-p = \mathrm{width} \times \operatorname{clamp}\!\left(\frac{\mathrm{note} - 60}{24},\, -1,\, 1\right),\quad \mathrm{angle} = \frac{\pi (p + 1)}{4} \\
+q = \mathrm{width} \times \operatorname{clamp}\!\left(\frac{\mathrm{note} - 60}{24},\, -1,\, 1\right),\quad \mathrm{angle} = \frac{\pi (q + 1)}{4} \\
 \mathrm{leftGain} = \sqrt{2}\cos(\mathrm{angle}),\quad \mathrm{rightGain} = \sqrt{2}\sin(\mathrm{angle})
 \end{gathered}
 $$
@@ -2864,25 +2495,25 @@ $$
 
 dBFS references digital full scale. Headroom is the margin below a selected maximum. Summed voices can exceed that maximum even when each is individually safe.
 
-Since v1.9.0 the summed voices pass through the tremolo gain g[n] (§11.4) before the output gain G (the GAIN fader, −48 to +6 dB, smoothed over 20 ms) and the soft clipper:
+Since v1.9.0 the summed voices pass through the tremolo gain tr[n] (§11.4) before the output gain G (the GAIN fader, −48 to +6 dB, smoothed over 20 ms) and the soft clipper:
 
 $$
-y[n] = \operatorname{softClip}\!\left(G[n] \times E\!\left(g \times C\!\left(\sum_{\mathrm{voices}} v\right)\right)[n]\right)
+y[n] = \operatorname{softClip}\!\left(G[n] \times E\!\left(\mathrm{tr} \times C\!\left(\sum_{\mathrm{voices}} v\right)\right)[n]\right)
 $$
 
-Because g[n] ≤ 1, the tremolo can only lower the level reaching the clipper. C is CHARACTER (Chapter 14, v1.13.0), which acts on the sum before both; at its MIX 0 it is not run, C is the identity, and the equation is v1.9.0's. Its level matching keeps low frequencies at unity, but its harmonics and its level-dependent gain (up to +1.5 dB at −6 dBFS for Metallic Klang) can raise peaks a little before the clipper. E is the chorus followed by the echo (Chapter 15, v1.15.0), the identity while both MIX controls are 0. The chorus never raises a sample above the louder of its dry signal and its copy (§15.2); the echo adds its repeats to the dry signal, so a chord into a loud echo can reach the clipper where the dry chord did not (its own clip bounds each side's repeats at 0 dBFS, §15.4).
+Because tr[n] ≤ 1, the tremolo can only lower the level reaching the clipper. C is CHARACTER (Chapter 14, v1.13.0), which acts on the sum before both; at its MIX 0 it is not run, C is the identity, and the equation is v1.9.0's. Its level matching keeps low frequencies at unity, but its harmonics and its level-dependent gain (up to +1.5 dB at −6 dBFS for Metallic Klang) can raise peaks a little before the clipper. E is the chorus followed by the echo (Chapter 15, v1.15.0), the identity while both MIX controls are 0. The chorus never raises a sample above the louder of its dry signal and its copy (§15.2); the echo adds its repeats to the dry signal, so a chord into a loud echo can reach the clipper where the dry chord did not (its own clip bounds each side's repeats at 0 dBFS, §15.4).
 
 ### 16.3 Soft clipping
 
 Soft clipping bends large amplitudes toward a ceiling. The knee is where the curve begins departing from lower-level behavior.
 
-NeonSynth passes magnitudes below the knee a = 0.50118723 (−6 dBFS) unchanged and approaches the ceiling b = 0.89125094 (−1 dBFS). With normalized excursion u = min((|x| − a) / (b − a), 3):
+NeonSynth passes magnitudes below the knee a = 0.50118723 (−6 dBFS) unchanged and approaches the ceiling b = 0.89125094 (−1 dBFS). With normalized excursion ζ = min((|x| − a) / (b − a), 3):
 
 $$
-q(u) = \frac{u\,(27 + u^2)}{27 + 9u^2},\quad y = \operatorname{sign}(x)\left[a + (b - a)\,q(u)\right]
+\Phi(\zeta) = \frac{\zeta\,(27 + \zeta^2)}{27 + 9\zeta^2},\quad y = \operatorname{sign}(x)\left[a + (b - a)\,\Phi(\zeta)\right]
 $$
 
-Because u is capped at 3 (corresponding to an input level of roughly +4.5 dBFS), where q(3) = 1 and q'(3) = 0, the transfer curve reaches zero slope smoothly and stays completely flat above +4.5 dBFS. On MSVC, evaluating this rational polynomial takes approximately 4 ns per clipped sample, compared to roughly 16 ns for `std::tanh`.
+Because ζ is capped at 3 (corresponding to an input level of roughly +4.5 dBFS), where Φ(3) = 1 and Φ′(3) = 0, the transfer curve reaches zero slope smoothly and stays completely flat above +4.5 dBFS. On MSVC, evaluating this rational polynomial takes approximately 4 ns per clipped sample, compared to roughly 16 ns for `std::tanh`.
 
 There is no lookahead or time-varying detector, so it avoids compressor-style pumping but introduces harmonic distortion. It is not oversampled here.
 
@@ -2923,17 +2554,7 @@ $$
 
 while its time, and its swing, still come from k itself. Both facts matter. The index is derived from the song position, not counted, so a pattern stays in place after a loop or a locate and a LENGTH change takes effect at the next step without drift, like the timing of §17.1. Swing follows the beat grid, not the pattern: at an odd length a given pattern step is swung on one pass and straight on the next.
 
-A pattern of L<sub>p</sub> steps over bars of 16 is a polymeter. The two cycles realign after
-
-$$
-\begin{aligned}
-\operatorname{lcm}(L_p, 16) \text{ steps}: \quad & L_p = 12 \to 48 \text{ steps (3 bars of } 1/16\text{)} \\
-& L_p = 7 \to 112 \text{ steps (7 bars)} \\
-& L_p = 5 \to 80 \text{ steps (5 bars)}
-\end{aligned}
-$$
-
-which is why short odd lengths make a figure that seems to turn over against the beat for a long time before it comes home. With swing on, the pattern and the swing pair realign after lcm(L<sub>p</sub>, 2) steps. The steps beyond the length keep their contents, so making a pattern longer again brings them back.
+A pattern of L<sub>p</sub> steps over bars of 16 is a polymeter. The two cycles realign after the least common multiple of L<sub>p</sub> and 16 steps (eq. \eqref{eq:polymeter}), and the pattern and the swing pair after lcm(L<sub>p</sub>, 2) (§M13.4). That is why short odd lengths make a figure that seems to turn over against the beat for a long time before it comes home. The steps beyond the length keep their contents, so making a pattern longer again brings them back.
 
 ### 17.3 TIE and SLIDE: two timing rules
 
@@ -2991,16 +2612,7 @@ The TOOLS menu holds pure functions on the first L<sub>p</sub> steps of a patter
 
 Randomise draws a new pattern in the current scale: each step is on with probability 3/4, takes a note uniformly from the scale's members between MIDI 48 + key and 60 + key inclusive (C3 to C4 in C, with middle C as C4), and a velocity uniform in 64 to 127; ties and slides are cleared. Because both ends of that range are the key note, the key's pitch class is twice as likely as any other degree, which gives random lines a tonal centre.
 
-The generator is JUCE's `Random`, a 48-bit linear congruential generator:
-
-$$
-\begin{gathered}
-x_{k+1} = (x_k \times 25214903917 + 11) \bmod 2^{48},\quad \mathrm{value} = \left\lfloor \frac{x_{k+1}}{2^{16}} \right\rfloor \quad \text{(32 bits)} \\
-\operatorname{nextInt}(m) = \left\lfloor \frac{\mathrm{value} \times m}{2^{32}} \right\rfloor
-\end{gathered}
-$$
-
-The low bits of an LCG cycle with short periods, so taking the top 32 bits and reducing the range by a multiply and a shift, rather than a remainder, uses only its good bits; each outcome's probability differs from 1/m by less than 2<sup>−32</sup>. It is not the xorshift generator of the Random source (Chapter 3) and the grain cloud, which run on the audio thread per sample; here a few dozen draws happen per click. Each click seeds a new generator from the system's random source, so every click gives a new pattern, but the function itself is deterministic: the same seed always gives the same pattern, which is what `tests/StepSequencerTests.cpp` checks.
+The generator is JUCE's `Random`, a 48-bit linear congruential generator (eq. \eqref{eq:lcg}). The low bits of an LCG cycle with short periods, so taking the top 32 bits and reducing the range by a multiply and a shift, rather than a remainder, uses only its good bits; the bound on each outcome's probability is in §M14.3. It is not the xorshift generator of the Random source (Chapter 3) and the grain cloud, which run on the audio thread per sample; here a few dozen draws happen per click. Each click seeds a new generator from the system's random source, so every click gives a new pattern, but the function itself is deterministic: the same seed always gives the same pattern, which is what `tests/StepSequencerTests.cpp` checks.
 
 ### 17.6 Step entry
 
@@ -3008,33 +2620,11 @@ ENTER writes played notes into the pattern from a clicked step onwards: each not
 
 ### 17.7 The internal clock: a product, not a sum
 
-Without a host transport (the Standalone, or SYNC off) the sequencer runs on its own clock at TEMPO. Up to v1.10.1 that clock summed each block's duration in beats:
+Without a host transport (the Standalone, or SYNC off) the sequencer runs on its own clock at TEMPO. Up to v1.10.1 that clock summed each block's duration in beats, one rounded addition per block (eq. \eqref{eq:clocksum}). Since v1.11.0 it counts samples s since the last tempo change (an exact 64-bit integer) and works the beat out in one expression, the origin plus s × BPM / (60 F<sub>s</sub>) (eq. \eqref{eq:clockprod}).
 
-$$
-\mathrm{beat}_{N} = \mathrm{beat}_{N-1} + n_N \times \frac{\mathrm{BPM}}{60 F_s} \quad \text{(one rounded addition per block)}
-$$
+The difference is in how rounding errors accumulate, and §M13.2 has the bounds: the running sum's error grows with the number of blocks as well as with the position, while the product makes a fixed handful of roundings whatever the number of blocks is. With one-sample blocks the sum's error at a step on sample 216,000 at 192 kHz and 120 BPM exceeds the tolerance in the step offset of §17.1, and `tests/SweepTests.cpp` found exactly that: the step fired one sample late, so the same song rendered differently under different block sizes. With the product the error at the same point is some five orders smaller.
 
-Since v1.11.0 it counts samples s since the last tempo change (an exact 64-bit integer) and works the beat out in one expression:
-
-$$
-\mathrm{beat} = \mathrm{beat}_{\mathrm{origin}} + s \times \frac{\mathrm{BPM}}{60 F_s}
-$$
-
-The difference is in how rounding errors accumulate. Each IEEE-754 double operation rounds its result x to the nearest representable value, an error of at most half a unit in the last place, ½ ulp(x) ≤ u |x| with u = 2<sup>−53</sup>. A running sum of N blocks makes N such roundings, each of the size of the growing total, and nothing makes them cancel: the same addend in the same binade tends to round the same way every time. Its error is bounded only by
-
-$$
-|\varepsilon_{\mathrm{sum}}| \le \sum_{k=1}^{N} \tfrac{1}{2}\operatorname{ulp}(\mathrm{beat}_k) \le N \times u \times \mathrm{beat}_N
-$$
-
-which grows with the number of blocks as well as with the position. The product makes a fixed handful of roundings (a multiplication, a division, and the addition of the origin) whatever N is:
-
-$$
-|\varepsilon_{\mathrm{product}}| \lesssim 3u \times \mathrm{beat}
-$$
-
-Measured in samples (multiply by samplesPerBeat, so that beat × samplesPerBeat = s, the samples elapsed), the sum's bound is N u s and the product's 3 u s. With one-sample blocks N = s, and the sum's bound becomes u s<sup>2</sup>: at 192 kHz and 120 BPM, at the step on sample 216,000 (1.125 s in), u s<sup>2</sup> ≈ 5 × 10<sup>−6</sup> of a sample. That exceeds the 10<sup>−6</sup>-sample tolerance in the step offset of §17.1, and `tests/SweepTests.cpp` found exactly that: the step fired one sample late, so the same song rendered differently under different block sizes. With the product the error at the same point is about 7 × 10<sup>−11</sup> of a sample.
-
-The product still grows with position, but only to the floor that the sequencer's own subtraction stepBeat − blockStart already has for any clock, a host's included: 3 u s stays below 10<sup>−6</sup> for about 3 × 10<sup>9</sup> samples, some four hours at 192 kHz. Each tempo change folds the position so far into beat<sub>origin</sub> and adds one more rounding, so the error grows with the number of tempo changes, not with the number of blocks. The same reasoning is why §17.1 derives each step's position from the transport instead of accumulating step lengths, and why the grain engine of Chapter 8 steps in exact 32.32 integers.
+The product still grows with position, but only to the floor that the sequencer's own subtraction stepBeat − blockStart already has for any clock, a host's included (§M13.2). Each tempo change folds the position so far into beat<sub>origin</sub> and adds one more rounding, so the error grows with the number of tempo changes, not with the number of blocks. The same reasoning is why §17.1 derives each step's position from the transport instead of accumulating step lengths, and why the grain engine of Chapter 8 steps in exact 32.32 integers.
 
 Pigments, S-1, and MicroFreak offer sequencer relatives, including pattern lengths, ties, slides, and scale quantisation. Outside synthesis, the shared abstraction is timestamped scheduling against a reference clock, and the sum-versus-product lesson is a classic of numerical analysis: a simulation that advances time by repeatedly adding dt drifts, where one that computes t = n × dt does not.
 
@@ -3042,21 +2632,9 @@ Pigments, S-1, and MicroFreak offer sequencer relatives, including pattern lengt
 
 Each step has a chance c, 0 to 100, that it plays. Each time a step that is on and below 100 comes round, the sequencer takes a number d from 0 to 99 and plays the step if d < c, so a step plays with probability c/100, and a step at 100 or off takes no number. A computer gives numbers by a rule, and the rule is why the result can be repeated.
 
-**A xorshift generator.** The state is one 64-bit word x. A draw updates it by three shifts, each followed by an exclusive-or with the word it came from,
+**A xorshift generator.** The state is one 64-bit word x. A draw updates it by three shifts, each followed by an exclusive-or with the word it came from (eq. \eqref{eq:xorshift}): one word and a handful of instructions, which is why it can run on the audio thread. Its period, the zero seed it must avoid and the reduction of a draw to 0..99 are in §M14.3. It is the generator of the Random source and the grain cloud (Chapters 3 and 8), and not the 48-bit LCG that randomise draws from (§17.5), which is seeded from the system for each click.
 
-$$
-x \leftarrow x \oplus (x \ll 13);\quad x \leftarrow x \oplus (x \gg 7);\quad x \leftarrow x \oplus (x \ll 17)
-$$
-
-These are linear operations on the 64 bits taken as a vector over GF(2), so the update is a 64 × 64 matrix over GF(2). For the triple (13, 7, 17) its order is 2<sup>64</sup> − 1: the state goes through every non-zero word before it returns, which is why the generator needs no more than one word and a handful of instructions, and why it can run on the audio thread. The zero word is the one fixed point (0 maps to 0), so the seed must never be 0. Because the rule is linear the low bits are the weakest; the draw uses the top 32 bits and reduces them to 0..99 by a remainder, whose bias is below 10<sup>−7</sup> (2<sup>32</sup> is not a multiple of 100, so 96 of the values appear once more than the others, of 2<sup>32</sup>). It is the generator of the Random source and the grain cloud (Chapters 3 and 8), and not the 48-bit LCG that randomise draws from (§17.5), which is seeded from the system for each click.
-
-**Seeding.** Whenever playback starts or the transport jumps (the position is not where the last block ended, within a small tolerance), `StepSequencer::ChanceGenerator::seed` takes the transport's position in samples, s, and sets
-
-$$
-x_0 = \operatorname{splitmix64}(K \oplus s),\quad K = \mathrm{0x4e656f6e53796e74} \quad \text{(the bytes of ``NeonSynt'')}
-$$
-
-SplitMix64 is a mixing function: it adds a large odd constant and passes the sum through two multiply and shift-xor rounds, so that a change of one bit in the input changes about half the bits of the output. Starts one sample apart then give streams that have nothing to do with each other, which a linear generator seeded with s itself would not (its outputs for s and s + 1 are related by the same matrix). If the result is 0 the constant K is used.
+**Seeding.** Whenever playback starts or the transport jumps (the position is not where the last block ended, within a small tolerance), `StepSequencer::ChanceGenerator::seed` takes the transport's position in samples and mixes it with a constant through SplitMix64 (eq. \eqref{eq:seed}), so that starts one sample apart give streams that have nothing to do with each other (§M14.3).
 
 **Why from the transport's position.** Three choices were open, and two have a fault.
 
@@ -3749,43 +3327,15 @@ $$
 
 It is **FIR** (finite impulse response, §2.5) when every a<sub>k</sub> with k ≥ 1 is zero: each output is a weighted sum of recent inputs, and an impulse dies out after the last tap. It is **IIR** (infinite impulse response) when past outputs are fed back, so an impulse rings on, decaying for ever if the filter is stable. For the same amount of computation an IIR filter can reach a steeper slope; an FIR filter can have exactly linear phase.
 
-The frequency response follows by feeding in a complex exponential e<sup>jωn</sup>, where ω is the frequency in radians per sample (π is the Nyquist frequency):
-
-$$
-H(e^{j\omega}) = \sum_k h[k]\, e^{-j\omega k}
-$$
-
-Here h[k] is the impulse response, the output for a single unit impulse as input. |H| is the gain at ω, and the angle of H is the phase shift. §M1.6 gives the same response as H(z) on the unit circle, z = e<sup>jω</sup>.
+The frequency response follows by feeding in a complex exponential e<sup>jωn</sup>, where ω is the frequency in radians per sample (π is the Nyquist frequency), and is eq. \eqref{eq:freqresp} of §M1.6, where h[k] is the impulse response, the output for a single unit impulse as input. |H| is the gain at ω, and the angle of H is the phase shift; §M1.6 gives the same response as H(z) on the unit circle, z = e<sup>jω</sup>.
 
 ### A.1 Worked FIR example: treble compensation
 
-The treble compensation of §2.5 is a three-tap FIR filter:
-
-$$
-y[n] = (1 + 2a)\,x[n - 1] - a\,(x[n] + x[n - 2]),\quad a = 0.27
-$$
-
-Its taps are symmetric about the middle one, so its response factors into a pure one-sample delay and a real gain:
-
-$$
-H(e^{j\omega}) = e^{-j\omega}\left[(1 + 2a) - 2a \cos\omega\right]
-$$
-
-The bracket is never below 1, so every frequency is delayed by exactly one sample and no phase is distorted. With a = 0.27 the gain is:
-
-| Frequency | Gain | Gain in dB |
-|---|---|---|
-| 0 (DC) | 1.00 | 0.0 |
-| F<sub>s</sub> / 8 | 1.16 | +1.3 |
-| F<sub>s</sub> / 4 | 1.54 | +3.8 |
-| 3 F<sub>s</sub> / 8 | 1.92 | +5.7 |
-| F<sub>s</sub> / 2 (Nyquist) | 2.08 | +6.4 |
-
-The filter leaves low frequencies alone and lifts the top octave by up to 6.4 dB. This is the arithmetic behind the warning in §2.5 that restoring treble also amplifies any alias left near Nyquist, and the reason the sine (which has no edges to correct) and the Random source (whose steps run far above Nyquist at high notes) bypass it. NAIVE (§2.6) bypasses it along with the band-limiting.
+The treble compensation of §2.5 is a three-tap FIR filter, eq. \eqref{eq:treble}. Its taps are symmetric about the middle one, so its response factors into a pure one-sample delay and a real gain (eq. \eqref{eq:treblegain}); every frequency is delayed by exactly one sample and no phase is distorted, and the table of gains from DC to Nyquist is in §M2.1. The filter leaves low frequencies alone and lifts the top octave by up to 6.4 dB. This is the arithmetic behind the warning in §2.5 that restoring treble also amplifies any alias left near Nyquist, and the reason the sine (which has no edges to correct) and the Random source (whose steps run far above Nyquist at high notes) bypass it. NAIVE (§2.6) bypasses it along with the band-limiting.
 
 ### A.2 IIR examples in NeonSynth
 
-The one-pole smoother of §M1.6, y[n] = (1 − a) x[n] + a y[n − 1], is the smallest IIR filter: one feedback term, stable for |a| < 1 (M1.7), slow to respond when a is close to 1. The state-variable filter of Chapter 12 is a two-pole IIR filter whose feedback runs through two integrators with states s<sub>1</sub> and s<sub>2</sub>.
+The one-pole smoother of §M1.6 is the smallest IIR filter: one feedback term, stable for |a| < 1 (§M1.7), slow to respond when a is close to 1. The state-variable filter of Chapter 12 is a two-pole IIR filter whose feedback runs through two integrators with states s<sub>1</sub> and s<sub>2</sub>.
 
 ### A.3 Comb filters: one delayed term
 
@@ -3798,13 +3348,7 @@ y[n] = x[n] + g\,y[n - \tau]: \quad & H(z) = \frac{1}{1 - g z^{-\tau}} \qquad \t
 \end{aligned}
 $$
 
-In the notation above the feedback comb has a<sub>τ</sub> = −g and every other a<sub>k</sub> zero: an IIR filter with τ poles, evenly spaced round the circle of radius |g|<sup>1/τ</sup>, stable exactly when |g| < 1 (M1.7). On the unit circle
-
-$$
-|H(e^{j\omega})|^2 = \frac{1}{1 - 2g \cos\omega\tau + g^2}
-$$
-
-which is largest, 1/(1 − |g|)<sup>2</sup>, where g cos ωτ = |g|: at ωτ = 2πk for g > 0, and at ωτ = (2k + 1)π for g < 0. A positive g therefore puts peaks at every multiple of F<sub>s</sub>/τ, including 0 Hz; a negative g at the odd multiples of F<sub>s</sub>/(2τ), half-way between, with a trough at 0 Hz. The impulse response is g<sup>m</sup> at n = mτ and zero between, so a sound circulating in the loop loses −20 log<sub>10</sub>|g| dB per trip: 0.18 dB at g = 0.98, a 60 dB decay after 342 trips. NeonSynth's → DELAY is a feedback comb with τ one period of the note times TUNE, a fractional delay read by Hermite interpolation, and the voice's filter and a DC blocker inside the loop (§13.5–13.7).
+In the notation above the feedback comb has a<sub>τ</sub> = −g and every other a<sub>k</sub> zero: an IIR filter with τ poles, evenly spaced round the circle of radius |g|<sup>1/τ</sup> (eq. \eqref{eq:combpoles}), stable exactly when |g| < 1 (§M1.7). Its frequency response, eq. \eqref{eq:comb}, and the heights of its peaks and troughs are worked out in §M11.3. A positive g puts peaks at every multiple of F<sub>s</sub>/τ, including 0 Hz; a negative g at the odd multiples of F<sub>s</sub>/(2τ), half-way between, with a trough at 0 Hz. The impulse response is g<sup>m</sup> at n = mτ and zero between, so a sound circulating in the loop loses −20 log<sub>10</sub>|g| dB per trip, and the trips to a 60 dB decay are counted in §M11.3. NeonSynth's → DELAY is a feedback comb with τ one period of the note times TUNE, a fractional delay read by Hermite interpolation, and the voice's filter and a DC blocker inside the loop (§13.5–13.7).
 
 The effects of v1.15.0 are combs too. The echo is a feedback comb with g = FEEDBACK and τ the echo's time, thousands of samples rather than one period of a note, a one-pole low-pass and a soft clip inside its loop (§15.3–15.4). The chorus at MIX M<sub>c</sub> is a feedforward comb with the gains 1 − M<sub>c</sub> and M<sub>c</sub>, y[n] = (1 − M<sub>c</sub>) x[n] + M<sub>c</sub> x[n − τ], whose τ moves with the sweep, so its notches move (§15.2).
 
@@ -3812,32 +3356,13 @@ The effects of v1.15.0 are combs too. The echo is a feedback comb with g = FEEDB
 
 ## Appendix B. Modulation: sidebands, beats and FM
 
-Multiplying two sines produces their sum and difference frequencies:
-
-$$
-\cos a \cdot \cos b = \frac{1}{2}\left[\cos(a - b) + \cos(a + b)\right]
-$$
+Multiplying two sines produces their sum and difference frequencies (eq. \eqref{eq:p2s}, §M6.2): the product of two cosines is half the cosine of the difference plus half the cosine of the sum.
 
 ### B.1 Amplitude modulation, and why CHOP stays harmonic
 
-Multiplying a carrier of frequency f<sub>c</sub> by (1 + m cos 2π f<sub>m</sub> t) gives the carrier plus two sidebands, each with m/2 of the carrier's amplitude:
+Multiplying a carrier of frequency f<sub>c</sub> by (1 + m cos 2π f<sub>m</sub> t) gives the carrier plus two sidebands, each with m/2 of the carrier's amplitude (the expansion is in §M6.2). The LFO's tremolo (§11.4) is this case with a slow f<sub>m</sub>, so its sidebands sit close enough to each partial to be heard as movement, not as new tones.
 
-$$
-\begin{aligned}
-& (1 + m \cos 2\pi f_m t) \cos 2\pi f_c t \\
-& = \cos 2\pi f_c t + \frac{m}{2} \cos 2\pi (f_c - f_m) t + \frac{m}{2} \cos 2\pi (f_c + f_m) t
-\end{aligned}
-$$
-
-The LFO's tremolo (§11.4) is this case with a slow f<sub>m</sub>, so its sidebands sit close enough to each partial to be heard as movement, not as new tones.
-
-CHOP (Chapter 4) is also amplitude modulation, but its modulator is locked to the oscillator. The mask repeats C times per cycle (C = COMB), so it is periodic at C f<sub>0</sub>, and its own spectrum contains only multiples m C f<sub>0</sub>. Each harmonic k f<sub>0</sub> of the source therefore gains sidebands at
-
-$$
-(k \pm m C) f_0,\quad m = 1, 2, 3, \ldots
-$$
-
-which are again harmonics of f<sub>0</sub>. CHOP moves energy between harmonics (that is what "redistributes harmonics" in Chapter 4 means) and never adds an inharmonic tone: the pitch stays f<sub>0</sub> whatever the pattern. A modulator at a frequency unrelated to the note, such as a ring modulator whose ratio is not a whole number (§B.4, Chapter 9), is what makes sidebands fall between the harmonics and the sound clang.
+CHOP (Chapter 4) is also amplitude modulation, but its modulator is locked to the oscillator. The mask repeats C times per cycle (C = COMB), so it is periodic at C f<sub>0</sub>, and its own spectrum contains only multiples m C f<sub>0</sub>. Each harmonic k f<sub>0</sub> of the source therefore gains sidebands at (k ± m C) f<sub>0</sub>, m = 1, 2, 3, …, which are again harmonics of f<sub>0</sub> (§M6.4). CHOP moves energy between harmonics (that is what "redistributes harmonics" in Chapter 4 means) and never adds an inharmonic tone: the pitch stays f<sub>0</sub> whatever the pattern. A modulator at a frequency unrelated to the note, such as a ring modulator whose ratio is not a whole number (§B.4, Chapter 9), is what makes sidebands fall between the harmonics and the sound clang.
 
 ### B.2 Beats
 
@@ -3851,46 +3376,23 @@ For example, 440 Hz and 442 Hz beat twice a second. Two voices on the same pitch
 
 ### B.3 Frequency modulation: Carson's rule and proportional modulation
 
-Modulating a carrier's frequency with a sine at f<sub>m</sub> gives the carrier plus sidebands at f<sub>c</sub> ± k f<sub>m</sub>, for k = 1, 2, 3 and so on, with amplitudes given by Bessel functions of the modulation index β, the peak frequency deviation Δf over the modulating frequency. Carson's rule estimates the bandwidth that holds about 98% of the power:
+Modulating a carrier's frequency with a sine at f<sub>m</sub> gives the carrier plus sidebands at f<sub>c</sub> ± k f<sub>m</sub>, for k = 1, 2, 3 and so on, with amplitudes given by Bessel functions of the modulation index β, the peak frequency deviation Δf over the modulating frequency (§M6.3). Carson's rule, eq. \eqref{eq:carson}, estimates the bandwidth that holds about 98% of the power. The larger β is, the further out the sidebands carry significant energy.
 
-$$
-\begin{gathered}
-\beta = \frac{\Delta f}{f_m} \\
-\mathrm{BW} \approx 2\,(\Delta f + f_m)
-\end{gathered}
-$$
+**Worked example (NeonSynth's vibrato).** The mod wheel's default vibrato, ±30 cents at 5.5 Hz on A4 (§11.2), is worked out in §M7.2: β ≈ 1.4 and a bandwidth of about 26 Hz. That is about two of the Spectrum display's 11.72 Hz bins, with sidebands 5.5 Hz apart, which is why a vibrating note shows as a widened peak rather than separate lines (Chapter 18).
 
-The larger β is, the further out the sidebands carry significant energy.
-
-**Worked example (NeonSynth's vibrato).** The mod wheel's default vibrato, ±30 cents at 5.5 Hz on A4 (§11.2), moves the pitch by 440 × (2<sup>0.3/12</sup> − 1) ≈ 7.7 Hz, so β ≈ 1.4 and BW ≈ 2 (7.7 + 5.5) ≈ 26 Hz. That is about two of the Spectrum display's 11.72 Hz bins, with sidebands 5.5 Hz apart, which is why a vibrating note shows as a widened peak rather than separate lines (Chapter 18).
-
-**Proportional modulation.** NeonSynth's vibrato scales the pitch ratio of the whole sound (§11.2), so harmonic n moves by n times the deviation of the fundamental, at the same rate, and its index is β<sub>n</sub> = n β. In the example, β is 1.4 for the fundamental, 2.8 for the second harmonic and 4.2 for the third. Perception research lists this common, proportional movement among the cues that help the ear fuse harmonics into one sound.
+**Proportional modulation.** NeonSynth's vibrato scales the pitch ratio of the whole sound (§11.2), so harmonic n moves by n times the deviation of the fundamental, at the same rate, and its index is β<sub>n</sub> = n β (the figures are in §M7.2). Perception research lists this common, proportional movement among the cues that help the ear fuse harmonics into one sound.
 
 ### B.4 Ring modulation: amplitude modulation without the carrier
 
-Take the AM formula of §B.1 and remove the 1: the product of the carrier alone with the modulating sine keeps only the two sidebands.
+Take the AM formula of §B.1 and remove the 1: the product of the carrier alone with the modulating sine keeps only the two sidebands (eq. \eqref{eq:p2s}).
 
-$$
-\cos 2\pi f_m t \cdot \cos 2\pi f_c t = \frac{1}{2}\cos 2\pi (f_c - f_m) t + \frac{1}{2}\cos 2\pi (f_c + f_m) t
-$$
-
-This is ring modulation, named after the ring of four diodes that computed it in analog equipment; radio engineers call it double-sideband suppressed-carrier modulation. Applied to a note, the "carrier" is the note's every partial and the modulating sine is NeonSynth's carrier at f<sub>car</sub>, so each harmonic k f<sub>0</sub> becomes the pair k f<sub>0</sub> ± f<sub>car</sub>, each at half its amplitude, and the harmonic itself is gone (Chapter 9). With f<sub>car</sub> = R f<sub>0</sub> the pairs are (k ± R) f<sub>0</sub>. For a whole-number R these are harmonics again, as CHOP's sidebands are (§B.1). For any other R they fall between the harmonics, at a spacing that is still f<sub>0</sub>, but offset from its multiples: the sound has no common fundamental at f<sub>0</sub>, and the ear hears a clang, a bell or a metallic tone. At RATIO 1.41, for instance, A3 (220 Hz) with its carrier at 310.2 Hz gives 90, 130, 350, 570 … Hz from the lower sidebands and 530, 750, 970 … from the upper ones: two interleaved series, neither on a multiple of 220. NeonSynth's MIX blends the product with the dry note, (1 − M) x + M x c; at M below 100% the original partials remain, at 1 − M of their level, beside sidebands at M/2.
+This is ring modulation, named after the ring of four diodes that computed it in analog equipment; radio engineers call it double-sideband suppressed-carrier modulation. Applied to a note, the "carrier" is the note's every partial and the modulating sine is NeonSynth's carrier at f<sub>car</sub>, so each harmonic k f<sub>0</sub> becomes the pair k f<sub>0</sub> ± f<sub>car</sub>, each at half its amplitude, and the harmonic itself is gone (Chapter 9). With f<sub>car</sub> = R f<sub>0</sub> the pairs are (k ± R) f<sub>0</sub>. For a whole-number R these are harmonics again, as CHOP's sidebands are (§B.1). For any other R they fall between the harmonics, and the ear hears a clang, a bell or a metallic tone; the worked example at RATIO 1.41, and what MIX below 100% leaves of the original partials, are in §M6.2.
 
 ### B.5 Phase modulation and NeonSynth's FM
 
-Frequency modulation and phase modulation are two descriptions of one family of signals. Modulating the phase directly by a sine,
+Frequency modulation and phase modulation are two descriptions of one family of signals. Modulating the phase directly by a sine, y(t) = sin(2π f<sub>c</sub> t + I sin 2π f<sub>m</sub> t), gives an instantaneous frequency of f<sub>c</sub> + I f<sub>m</sub> cos 2π f<sub>m</sub> t: a frequency modulation with peak deviation Δf = I f<sub>m</sub>, so its index β = Δf / f<sub>m</sub> of §B.3 is I, and the sidebands follow the same Bessel functions, by the Jacobi–Anger expansion (eq. \eqref{eq:jacobi}, §M6.3).
 
-$$
-y(t) = \sin(2\pi f_c t + I \sin 2\pi f_m t)
-$$
-
-gives an instantaneous frequency f<sub>c</sub> + I f<sub>m</sub> cos 2π f<sub>m</sub> t: a frequency modulation with peak deviation Δf = I f<sub>m</sub>, so its index β = Δf / f<sub>m</sub> of §B.3 is I. The sidebands therefore follow the same Bessel functions, by the Jacobi–Anger expansion:
-
-$$
-\sin(\theta + \beta \sin\varphi) = \sum_{n=-\infty}^{\infty} J_n(\beta) \sin(\theta + n\varphi),\quad J_{-n}(\beta) = (-1)^n J_n(\beta)
-$$
-
-The difference between the two forms appears only when the modulator changes. In FM proper a fixed frequency deviation gives an index that falls as the modulator's frequency rises; in phase modulation the index is the depth itself, whatever the modulator's frequency, so a patch keeps its brightness across the keyboard when the modulator tracks the note. Yamaha's FM synthesizers compute phase modulation for that reason, and NeonSynth's FM does the same: INDEX is the peak phase deviation in radians (0 to 10) and β = INDEX (§9.3). Carson's rule (§B.3) then estimates about INDEX + 1 significant sidebands each side of every partial, and since the whole wave is read at one offset, harmonic k of the note is modulated with index k · INDEX, the proportional modulation of §B.3.
+The difference between the two forms appears only when the modulator changes, and is set out in §M6.3 (Yamaha's FM synthesizers compute phase modulation for the reason given there). NeonSynth's FM does the same: INDEX is the peak phase deviation in radians (0 to 10) and β = INDEX (§9.3). Carson's rule (§B.3) then estimates about INDEX + 1 significant sidebands each side of every partial, and since the whole wave is read at one offset, harmonic k of the note is modulated with index k · INDEX, the proportional modulation of §B.3.
 
 *Background reading: L. Gunther, The Physics of Music and Color (Springer, 2019), Chapter 8, Complex Waves.*
 
@@ -4098,11 +3600,11 @@ This summary table contrasts the ideal continuous-time mathematical model, the d
 |---|---|---|---|
 | **Oscillators (§2.1, §2.4)** | Continuous phase accumulator φ(t) with infinite-bandwidth discontinuities | 4-point cubic B-spline `Blep4` residuals (±2 samples); integral from d to 2 for BLEP (0.5 at edge, 0 at d=2), second integral for BLAMP (7/30 at corner, 1/120 at d=1); `setWaveform()` latched at phase wrap past 1.0 | Exact alias cancellation for phase increment ≤ 0.25 cycles/sample; bounded residual aliasing up to 0.49 cap; treble compensation filter retains state across waveform switches |
 | **NAIVE and aliasing (§2.3, §2.6)** | Sampling folds a partial at f to \|f − mF<sub>s</sub>\| | Textbook square/saw/triangle with no residuals or compensation; hard Random and CHOP edges; switched at the cycle boundary | Naive waves equal the formulas sample for sample; folded partials land where the formula predicts (`FourierDspTests`); the strongest alias at C#7 rises from −48.8 to −38.9 dBFS (Figure 12) |
-| **CUSTOM (§2.7–2.8)** | x(t) = (4/π) Σ<sub>k≤n</sub> a<sub>k</sub> sin(2πkt + φ<sub>k</sub>), band-limited below F<sub>s</sub>/2 | 32 cumulative 2048-point tables, Catmull-Rom reads; table min(HARMONICS, ⌈1/(2Δt)⌉ − 1); 5 ms table crossfade; 5 ms offset on a new spectrum; lock-free triple buffer | Presets match the textbook waves; Gibbs overshoot 8.96% of the jump at 32 harmonics; at C8 nothing folded within 165 dB; table and spectrum changes under the click threshold (`FourierTests`, `FourierDspTests`) |
+| **CUSTOM (§2.7–2.8)** | x(t) = (4/π) Σ<sub>k≤n</sub> a<sub>k</sub> sin(2πkt + φ<sub>k</sub>), band-limited below F<sub>s</sub>/2 | 32 cumulative 2048-point tables, Catmull-Rom reads; table min(HARMONICS, ⌈1/(2Δt)⌉ − 1); 5 ms table crossfade; 5 ms offset on a new spectrum; lock-free triple buffer | Presets match the textbook waves; Gibbs overshoot 8.97% of the jump at 32 harmonics; at C8 nothing folded within 165 dB; table and spectrum changes under the click threshold (`FourierTests`, `FourierDspTests`) |
 | **DRAW (§2.9)** | A periodic signal's Fourier coefficients | 256-point DFT, harmonics 1–32, DC dropped, levels scaled together to at most 1 | Harmonics 1–32 round-trip within 10<sup>−5</sup>; a drawn square gives the SQUARE levels (`CycleAnalysisTests`) |
 | **CHOP Modulation (§4)** | Instantaneous periodic masking x(t)(1 − o · d[k]/15), depths d[k] of 0 to 15 (binary p[k] = d[k]/15 up to v1.12.0) | 16 four-bit depths in one 64-bit atomic, latched with Comb at the cycle boundary; 10 ms smoothed Overtone; BLEP-scaled jumps with high-frequency fade = clamp((L − 2)/2, 0, 1) where L = 1/(Δt · 16 C), scaling every step's cut | Full depth for L ≥ 4 samples, linear fade between 4 and 2, zero for L ≤ 2 samples; depths 0..15 give levels 1 − k/15 (within 3%; exact with NAIVE); depths 0 and 15 bit-identical to the old off and on steps |
 | **Wavefolding (§6)** | Memoryless odd-symmetric sine folder F(x) = sin((π/2) drive · x) | 2× oversampled half-band FIR interpolation/decimation, DC blocker, and integer + first-order all-pass dry alignment | Substantially suppresses foldover aliasing; dry/wet alignment is a first-order group-delay approximation |
-| **Ring modulation (§9.1–9.2)** | Product with a sine: each partial f splits into f + f<sub>car</sub> and \|f − f<sub>car</sub>\| at half amplitude | One quadrature phasor per voice in double, renormalised once per block by a Newton step; carrier RATIO × pitch (glide, bend, vibrato, LFO) or HZ; y = (1 − M)x + Mxc after FOLD, before the amp envelope, all four sources; MIX glided over 10 ms | RATIO 2 on a sine: f<sub>0</sub> and 3f<sub>0</sub> at −6.02 dB, the rest at −149.8 dB; level within 2 × 10<sup>−14</sup> of 1 over a minute (2.5 × 10<sup>−12</sup> with vibrato); follows a bend (A3 up an octave rings at 880.00 Hz); MIX 0 bit-identical to v1.12.0 |
+| **Ring modulation (§9.1–9.2)** | Product with a sine: each partial f splits into f + f<sub>car</sub> and \|f − f<sub>car</sub>\| at half amplitude | One quadrature phasor per voice in double, renormalised once per block by a Newton step; carrier RATIO × pitch (glide, bend, vibrato, LFO) or HZ; y = (1 − M<sub>r</sub>)x + M<sub>r</sub>xc after FOLD, before the amp envelope, all four sources; MIX glided over 10 ms | RATIO 2 on a sine: f<sub>0</sub> and 3f<sub>0</sub> at −6.02 dB, the rest at −149.8 dB; level within 2 × 10<sup>−14</sup> of 1 over a minute (2.5 × 10<sup>−12</sup> with vibrato); follows a bend (A3 up an octave rings at 880.00 Hz); MIX 0 bit-identical to v1.12.0 |
 | **FM by phase (§9.3)** | sin(θ + I sin φ) = Σ J<sub>n</sub>(I) sin(θ + nφ), β = I | The wave read at frac(t + I c / 2π), Oscillator and Random (CUSTOM included); residuals and CHOP given \|Δt + Δoffset\|; CUSTOM's table chosen for Δt + I · step<sub>car</sub>; phase and cycle-boundary switches at the note's pitch; INDEX glided over 10 ms | Sidebands within 0.000 dB of \|J<sub>n</sub>(I)\| at I = 1, 2.4, 5 (sine and CUSTOM); INDEX 10 finite on Random and the saw; INDEX 0 bit-identical to v1.12.0 |
 | **Sample & Granular (§7–8)** | Continuous sinc reconstruction and unbounded overlapping grain summation | 3 prefiltered levels (95-tap Blackman FIR) + Catmull–Rom cubic read; 32.32 fixed-point granular engine with [4u(1 − u)]<sup>2</sup> window and SIMD (scalar/SSE2/AVX2) | Capped at 32 simultaneous grains; 1/√(max(1, overlap)) gain scaling; FMA contraction disabled for cross-ISA consistency |
 | **Envelopes & Smoothers (§10, §19)** | Piecewise-linear ADSR trajectories and exact exponential parameter glides | Linear per-sample step increments; amplitude envelope (`(source * level) * env`) + independent filter envelope (10/300/0.5/300 ms defaults) | v1.7.1 gliding smoother double-step bug (B6) fixed in v1.8.0; exact multiplication order preserved within 0 ULP of v1.7.1 |
@@ -4115,15 +3617,15 @@ This summary table contrasts the ideal continuous-time mathematical model, the d
 | **Pitch envelope (§11.9)** | p(t) = AMOUNT · e<sup>−t/τ<sub>p</sub></sup>, τ<sub>p</sub> = DECAY / ln 1000, multiplying the pitch ratio by 2<sup>p/12</sup> | Exact points every 8 samples (p kept in double, × e<sup>−8/(τ<sub>p</sub>F<sub>s</sub>)</sup>), straight lines in semitones between (one multiplication a sample); ends on exactly 1 under 10<sup>−4</sup> semitone; AMOUNT and DECAY read at note start, not on a legato step or slide; AMOUNT 0 never starts it | Points within 0.0004 cent; lines within 8 \|AMOUNT\| (ln 1000)<sup>2</sup> / (F<sub>s</sub> DECAY)<sup>2</sup> (8.85 cents at ±48, 10 ms, 44.1 kHz; 0.093 at 100 ms); every source within 2.11 cents of note + AMOUNT at the start; legato and SLIDE carry it on; AMOUNT 0 bit-identical to the defaults |
 | **Sequencer timing (§17.2–17.3, §17.7)** | Steps at exact beat positions; polymeter; tie and slide as gap rules | index = k mod L<sub>p</sub> with swing from k; held notes carried to the next step that fires; internal clock beat = origin + s · BPM / (60 F<sub>s</sub>) | Every length repeats after that many steps, each step on its sample; ties end with the gate of the last tied step; steps on the same sample for block sizes 1 to 4096 at 44.1–192 kHz, internal clock included |
 | **Scale lock (§17.4–17.5)** | Nearest member of a pitch-class set | 12-bit masks for 13 scales; search outward, below before above (ties to the lower note); a menu pick fills the 16 steps with the scale from 48 + key, one UNDO level (v1.13.0); randomise from a seeded 48-bit LCG | Snapped notes in scale and nearest, ties to the lower; the fill changes notes only; same seed, same pattern |
-| **Grain spreads and the stereo cloud (§8.1)** | Each grain's length Size × (1 + s(2u − 1)) and place clamp(p<sub>v</sub> + a(2w − 1)); constant-power gains keep L² + R² = 2 | The draws are made only while a spread is above 0; gains √2 cos and √2 sin of π(p + 1)/4; mid through the voice's own path, side through a copy of its gain and filter, only while PAN SPREAD is above 0 and the cloud sounds | The cloud's level within 0.5 dB at any PAN SPREAD (`GranularTests`), the voice's within 1.5 dB; the channels differ; no click when it is turned up under a held note; WIDTH moved under a held note renders alike in 4096- and 32-sample blocks; a voice taken for an Oscillator note gets its pan back without a click (`GrainMovementTests`); 4.62% of a core for 16 full clouds, 5.16% with the stereo cloud |
+| **Grain spreads and the stereo cloud (§8.1)** | Each grain's length Size × (1 + ξ<sub>Z</sub>(2υ − 1)) and place clamp(q<sub>v</sub> + ξ<sub>P</sub>(2υ<sub>j</sub> − 1)); constant-power gains keep g<sub>L</sub>² + g<sub>R</sub>² = 2 | The draws are made only while a spread is above 0; gains √2 cos and √2 sin of π(q + 1)/4; mid through the voice's own path, side through a copy of its gain and filter, only while PAN SPREAD is above 0 and the cloud sounds | The cloud's level within 0.5 dB at any PAN SPREAD (`GranularTests`), the voice's within 1.5 dB; the channels differ; no click when it is turned up under a held note; WIDTH moved under a held note renders alike in 4096- and 32-sample blocks; a voice taken for an Oscillator note gets its pan back without a click (`GrainMovementTests`); 4.62% of a core for 16 full clouds, 5.16% with the stereo cloud |
 | **Step chance (§17.8)** | A step plays with probability c/100, drawn independently each time it comes round | xorshift64 (13, 7, 17), top 32 bits mod 100, one draw per step that is on and below 100; seeded with splitmix64 of a constant mixed with the transport's start position in samples, at each start or jump | Each step's play rate within 1.5 points of its chance over 10,000 cycles; the same start repeats whatever the block sizes, a different start differs (`StepProbabilityTests`) |
 | **Multi-Mode Filter (§12)** | Continuous 2-pole state-variable prototype (12 dB/oct) with LP/HP/BP/Notch outputs | Trapezoidal TPT (`CytomicSvf.h`) matching JUCE operation order; 10 ms mode crossfade; 20 ms exponential cutoff smoothing; coefficients updated every 16 samples while moving | Bit-identical to JUCE `StateVariableTPTFilter` at Res 0%, Drive 0%; 16-sample counter persists across blocks (887 ms vs 1498 ms per 60 s sweep on 16 voices) |
-| **Filter Self-Oscillation & Drive (§12.3–12.4)** | Bounded limit-cycle oscillation and alias-free pre-filter saturation | Van der Pol damping k<sub>eff</sub> = k + Bq/(B+q) from quadrature states A<sup>2</sup> = (s<sub>1</sub><sup>2</sup> + s<sub>2</sub><sup>2</sup>)/4 scaled to L = max(vel · ampEnv, 10<sup>−6</sup>); double-precision 1st-order ADAA sat(u) = u/√(1+u<sup>2</sup>) with 5% dry crossfade | Self-oscillates at Res ≥ 98% (k ≤ 0), peak ≈ 1.05 L (±1 dB from 100 Hz to 5 kHz, −3.6 dB at 10 kHz, −5.6 dB at 15 kHz at 48 kHz), pitch within 0.02% of f<sub>c</sub>; Drive adds +8.6 dB boost to quiet signals with −32.4 dB vs −32.7 dB alias floor (11–17 dB cleaner than naive clipping) |
+| **Filter Self-Oscillation & Drive (§12.3–12.4)** | Bounded limit-cycle oscillation and alias-free pre-filter saturation | Van der Pol damping k<sub>eff</sub> = k + B<sub>V</sub>q/(B<sub>V</sub>+q) from quadrature states A<sup>2</sup> = (s<sub>1</sub><sup>2</sup> + s<sub>2</sub><sup>2</sup>)/4 scaled to L = max(vel · ampEnv, 10<sup>−6</sup>); double-precision 1st-order ADAA sat(ζ) = ζ/√(1+ζ<sup>2</sup>) with 5% dry crossfade | Self-oscillates at Res ≥ 98% (k ≤ 0), peak ≈ 1.05 L (±1 dB from 100 Hz to 5 kHz, −2.1 dB at 10 kHz, −5.1 dB at 15 kHz at 48 kHz), pitch within 0.02% of f<sub>c</sub>; Drive adds +8.6 dB boost to quiet signals with −32.4 dB vs −32.7 dB alias floor (11–17 dB cleaner than naive clipping) |
 | **Feedback (§13)** | Loops from the voice's output to its phase, its fold drive and a comb y = x + g y[n − τ] with poles at z<sup>τ</sup> = g, bounded by a saturating nonlinearity | Tap w[n − 1] after the filter; S = tanh(w/0.25), 10 Hz DC blocker and 10 ms amount per route; → PITCH: two-tap mean, 3 kHz low-pass, no backward read, added to FM's offset; → FOLD: DRIVE × (1 + a<sub>F</sub> ·), clamped 1–10; → DELAY: Hermite read at period × TUNE corrected for the loop's phase at the lowest peak, after the amp envelope, ≤ 98%; output DC blocker; tail fade 60 dB/s, end under −90 dBFS for 10 ms | 96/96 renders finite, DC ≤ −72.1 dBFS; held peak −5.93 dBFS, clipper on ≤ 0.01%; released silent within 0.28 s; comb within 3.87 cents (65 cases); C7 sine at 75%: −50.7 dB against FM's −13.8; no allocation; at amounts 0 the v1.13.0 loop runs, TUNE moved bit-identical; 5.6 points of a core for 16 voices |
 | **CHARACTER (§14)** | Pruned Volterra series: Σ h<sub>1</sub>x + Σ h<sub>2</sub>x\|x\| + Σ h<sub>3</sub>x<sup>3</sup> over 64 taps; odd, so odd harmonics only | On the summed voices before tremolo and GAIN; 3× polyphase oversampling between 181-tap Kaiser filters (flat to 19.2 kHz, −89 dB from F<sub>s</sub>/2); kernels × 1/Σh<sub>1</sub>; dry path delayed 60 samples; 10 ms MIX, kernel and in/out crossfades; 10 Hz DC blocker; latency 60 samples reported while MIX > 0 | Even harmonics −143 to −153 dB; x<sup>3</sup>'s 3rd +18.06 dB and x\|x\|'s +12.04 dB per 6 dB; worst alias −88.3 dB (5 kHz full scale); impulse 60 samples late; MIX 0 bit-identical to v1.12.0; about 1% of a core |
 | **Chorus (§15.1–15.2)** | Two copies x(t − d(t)), d = 15 ms ± DEPTH × 10 ms swept in quadrature; Doppler ratio 1 − d′(t); out = (1 − M<sub>c</sub>) dry + M<sub>c</sub> copy | Per side a power-of-two line, one Catmull–Rom read; one unit phasor rotated per sample (renormalised per block); MIX, RATE, DEPTH linear over 20, 50, 200 ms; 25 ms priming with MIX at 0; skipped at MIX 0 | Impulse back after exactly 15.000 ms at DEPTH 0; MIX 100% within 0.156 dB of the dry level (to 5 kHz, chords, pink noise); side correlation 1 → 0.18 as DEPTH rises (MIX 100%); MIX 0 bit-identical; no step above the steady sound's |
-| **Echo (§15.3–15.5)** | Feedback comb y = x + g y[n − D] with poles at z<sup>D</sup> = g, heard as repeats; −20 log<sub>10</sub> g dB per repeat | Hermite tap at D − a/(1 − a), one-pole TONE, soft clip (knee 0.5, ceiling 1), FEEDBACK ≤ 0.95; out = in + M<sub>e</sub> wet; ping-pong cross-feed; nine synced divisions at 40–999 BPM or TIME; one-pole 50 ms glide limited to 1 sample/sample; tail (3 + ⌈ln 10<sup>−6</sup> / ln g⌉) T reported to the host | Repeats on k T within 0.00000 samples at 44.1–192 kHz; L, R, L… in ping-pong; each repeat lower than the last, none above the ceiling; under −120 dBFS within `tailSeconds` (13.30 s against 13.65 s); 819 s the longest; no allocation |
-| **Output Soft Clipper (§16.3)** | Smooth static saturation curve bounding summed voice peaks | Rational polynomial q(u) = u(27+u<sup>2</sup>)/(27+9u<sup>2</sup>) between knee a = 0.50118723 (−6 dBFS) and ceiling b = 0.89125094 (−1 dBFS), capped at u = 3 (+4.5 dBFS) | Zero slope above +4.5 dBFS; ≈ 4 ns/sample vs ≈ 16 ns/sample for `std::tanh` (MSVC) |
+| **Echo (§15.3–15.5)** | Feedback comb y = x + g y[n − N<sub>e</sub>] with poles at z<sup>N<sub>e</sub></sup> = g, heard as repeats; −20 log<sub>10</sub> g dB per repeat | Hermite tap at N<sub>e</sub> − a/(1 − a), one-pole TONE, soft clip (knee 0.5, ceiling 1), FEEDBACK ≤ 0.95; out = in + M<sub>e</sub> wet; ping-pong cross-feed; nine synced divisions at 40–999 BPM or TIME; one-pole 50 ms glide limited to 1 sample/sample; tail (3 + ⌈ln 10<sup>−6</sup> / ln g⌉) T reported to the host | Repeats on k T within 0.00000 samples at 44.1–192 kHz; L, R, L… in ping-pong; each repeat lower than the last, none above the ceiling; under −120 dBFS within `tailSeconds` (13.30 s against 13.65 s); 819 s the longest; no allocation |
+| **Output Soft Clipper (§16.3)** | Smooth static saturation curve bounding summed voice peaks | Rational polynomial Φ(ζ) = ζ(27+ζ<sup>2</sup>)/(27+9ζ<sup>2</sup>) between knee a = 0.50118723 (−6 dBFS) and ceiling b = 0.89125094 (−1 dBFS), capped at ζ = 3 (+4.5 dBFS) | Zero slope above +4.5 dBFS; ≈ 4 ns/sample vs ≈ 16 ns/sample for `std::tanh` (MSVC) |
 
 ## Appendix F. MIDI messages
 
