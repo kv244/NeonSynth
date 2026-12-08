@@ -1,6 +1,6 @@
 # NeonSynth - Copyright (C) 2026 Razvan Julian Petrescu
 # SPDX-License-Identifier: AGPL-3.0-only
-"""Checks "The DSP Behind NeonSynth" against the source and prints it to PDF.
+r"""Checks "The DSP Behind NeonSynth" against the source and prints it to PDF.
 
     python docs/theory/build_book.py --check             # checks only
     python docs/theory/build_book.py                     # checks, then writes the PDF to docs/theory/
@@ -22,14 +22,15 @@ It is printed the way docs/build_manual.py prints the manual (Markdown -> HTML -
 Chromium through Playwright), and borrows that script's version, heading-anchor and
 slug functions; the page style is the book's own.
 
-Display equations are ```equation blocks: plain text, printed in the body font, where
-x^{...} and x_{...} (or x^2, f_c: one run of letters and digits) become superscripts
-and subscripts. Diagrams and pseudocode are ```text blocks, printed in monospace.
+Since v1.17.1 the book holds the Mathematical Compendium as its Part I, and all its maths is
+LaTeX, printed as MathML (see "Maths" below; the check also requires every \eqref to name a
+labelled equation, and no label to be used twice). Diagrams and pseudocode are ```text blocks,
+printed in monospace.
 
-Needs: pip install markdown playwright && playwright install chromium
+Needs: pip install -r docs/requirements-manual.txt (Markdown, Playwright, and pandoc through
+pypandoc_binary) && playwright install chromium
 """
 import argparse
-import html
 import os
 import pathlib
 import re
@@ -89,38 +90,119 @@ def check(md, version):
             found = anchors if path == BOOK else build_manual.heading_anchors(path.read_text(encoding="utf-8"))
             if fragment not in found:
                 problems.append(f"link to a missing section: {link}")
-    return problems
+    return problems + math_problems(md)
 
 
-# ---------------------------------------------------------------------------------------------
-# Equations
-
-EQUATION = re.compile(r"^([ \t]*)```equation[ \t]*\n(.*?)\n[ \t]*```[ \t]*$", re.S | re.M)
-SCRIPT = re.compile(r"([\^_])(?:\{([^{}]*)\}|([A-Za-z0-9]+))")
 MARKDOWN_SPECIAL = {"*": "&#42;", "_": "&#95;", "[": "&#91;", "]": "&#93;", "`": "&#96;", "\\": "&#92;"}
 
 
-def equation_html(text):
-    """Plain-text equation -> HTML: escaped, ^{..} / _{..} as <sup> / <sub>, lines kept."""
-    def script(m):
-        tag = "sup" if m.group(1) == "^" else "sub"
-        inner = m.group(2) if m.group(2) is not None else m.group(3)
-        return f"<{tag}>{SCRIPT.sub(script, inner)}</{tag}>"     # e^{j2π f n / F_s}: F_s inside
+# ---------------------------------------------------------------------------------------------
+# Maths: LaTeX in the Markdown, printed as MathML
+#
+# $...$ is inline maths and a $$ ... $$ block (on lines of its own) is display maths, both LaTeX.
+# pandoc --mathml turns them into MathML, which Chromium draws with the STIX Two Math font in
+# fonts/. A display block may carry a label, `$$ (eq:name)`, which numbers it within its chapter,
+# (M2.3) or (12.1); \eqref{eq:name} in the text prints that number as a link to the equation.
+# Code (``` blocks and `spans`) is left alone.
 
-    out = SCRIPT.sub(script, html.escape(text, quote=False))
-    # Markdown must leave the result alone: hide what it would read as emphasis or links.
-    out = "".join(MARKDOWN_SPECIAL.get(c, c) for c in out)
-    return "<br>".join(line.rstrip() for line in out.split("\n"))
+CODE = re.compile(r"^[ \t]*```.*?^[ \t]*```[ \t]*$|`[^`\n]+`", re.S | re.M)
+MATH = re.compile(r"^(?P<indent>[ \t]*)\$\$[ \t]*(?:\((?P<label>eq:[\w:-]+)\))?[ \t]*\n(?P<display>.*?)\n[ \t]*\$\$[ \t]*$"
+                  r"|(?<![\\$\w])\$(?P<inline>[^\s$][^$\n]*?(?<![\s\\]))\$(?![\w$])", re.S | re.M)
+EQREF = re.compile(r"\\eqref\{(eq:[\w:-]+)\}")
+CHAPTER = re.compile(r"^## (M\d+|\d+|Appendix [A-Z])\.", re.M)
 
 
-def equations_to_html(md):
-    """Each ```equation block becomes one line of inline HTML at the block's indentation, so it
-    works inside list items too (Python-Markdown only finds fenced blocks at the top level)."""
-    def block(m):
-        indent = m.group(1)
-        lines = [line[len(indent):] if line.startswith(indent) else line.lstrip() for line in m.group(2).split("\n")]
-        return f'{indent}<span class="eq">{equation_html(chr(10).join(lines))}</span>'
-    return EQUATION.sub(block, md)
+def outside_code(md, fn):
+    """md with fn applied to every stretch that is not code."""
+    out, last = [], 0
+    for m in CODE.finditer(md):
+        out += [fn(md[last:m.start()]), m.group(0)]
+        last = m.end()
+    return "".join(out + [fn(md[last:])])
+
+
+def math_matches(md):
+    found = []
+    outside_code(md, lambda text: found.extend(MATH.finditer(text)) or text)
+    return found
+
+
+def equation_numbers(md):
+    """({label: number}, [labels used twice]): labelled display blocks numbered within their chapter."""
+    chapters = [(m.start(), m.group(1).replace("Appendix ", "")) for m in CHAPTER.finditer(md)]
+    numbers, twice, counts = {}, [], {}
+    for m in DISPLAY_LABEL.finditer(md):
+        chapter = next((c for pos, c in reversed(chapters) if pos < m.start()), "0")
+        counts[chapter] = counts.get(chapter, 0) + 1
+        if m.group(1) in numbers:
+            twice.append(m.group(1))
+        numbers[m.group(1)] = f"{chapter}.{counts[chapter]}"
+    return numbers, twice
+
+
+DISPLAY_LABEL = re.compile(r"^[ \t]*\$\$[ \t]*\((eq:[\w:-]+)\)[ \t]*$", re.M)
+
+
+def math_problems(md):
+    numbers, twice = equation_numbers(md)
+    problems = [f"equation label {label} is used twice" for label in twice]
+    problems += [f"\\eqref{{{label}}} names no equation" for label in sorted(set(EQREF.findall(md)) - set(numbers))]
+    return problems
+
+
+def anchor(label):
+    return label.replace(":", "-")
+
+
+def mathml(expressions):
+    """[(latex, display)] -> [MathML], in one pandoc run."""
+    import subprocess
+    if not expressions:
+        return []
+    src = "\n\n".join(f"$${tex}$$" if display else f"${tex}$" for tex, display in expressions)
+    try:
+        import pypandoc                  # pypandoc_binary (docs/requirements-manual.txt) carries pandoc
+        pandoc = pypandoc.get_pandoc_path()
+    except (ImportError, OSError):
+        pandoc = "pandoc"                # else a pandoc on the PATH
+    out = subprocess.run([pandoc, "-f", "markdown", "-t", "html", "--mathml"], input=src,
+                         capture_output=True, text=True, encoding="utf-8", check=True).stdout
+    found = re.findall(r"<math\b.*?</math>", out, re.S)
+    if len(found) != len(expressions):
+        raise SystemExit(f"error: pandoc returned {len(found)} formulas for {len(expressions)}")
+
+    def lean(m):        # no TeX annotation; nothing Markdown would read as emphasis or links; one line
+        m = re.sub(r"<annotation\b.*?</annotation>|</?semantics>", "", m, flags=re.S)
+        # Brackets hug what they enclose, as in TeX; capital Greek stays upright, as in TeX.
+        m = re.sub(r'<mo stretchy="true" form="(?:prefix|postfix)">([()\[\]|])</mo>',
+                   r'<mo lspace="0em" rspace="0em">\1</mo>', m)
+        m = re.sub(r"<mo([^>]*)>([()\[\]])</mo>", r'<mo\1 lspace="0em" rspace="0em">\2</mo>', m)
+        m = re.sub(r'lspace="0em" rspace="0em" lspace="0em" rspace="0em"', 'lspace="0em" rspace="0em"', m)
+        m = re.sub(r"<mi>([Γ-Ω])</mi>", r'<mi mathvariant="normal">\1</mi>', m)
+        m = re.sub(r">([^<]+)<", lambda t: ">" + "".join(MARKDOWN_SPECIAL.get(c, c) for c in t.group(1)) + "<", m)
+        return " ".join(m.split())
+    return [lean(m) for m in found]
+
+
+def maths_to_html(md):
+    numbers, _ = equation_numbers(md)
+    rendered = iter(mathml([((m.group("display") or m.group("inline")).strip(), m.group("display") is not None)
+                            for m in math_matches(md)]))
+
+    def one(m):
+        body = next(rendered)
+        if m.group("display") is None:
+            return f"<span class=\"mi\">{body}</span>"     # a <math> opening a line would read as an HTML block
+        label = m.group("label")
+        if not label:
+            return f'{m.group("indent")}<span class="eq m">{body}</span>'
+        return (f'{m.group("indent")}<span class="eq m" id="{anchor(label)}">{body}'
+                f'<span class="eqno">({numbers[label]})</span></span>')
+
+    def stretch(text):
+        text = MATH.sub(one, text)
+        return EQREF.sub(lambda m: f'<a href="#{anchor(m.group(1))}">({numbers.get(m.group(1), "??")})</a>', text)
+    return outside_code(md, stretch)
 
 
 # ---------------------------------------------------------------------------------------------
@@ -155,9 +237,9 @@ h2 + h3 { margin-top: 2mm; }
 .titleblock p:last-child { font-size: 9.5pt; color: #4a5568; }
 
 /* Parts: a shaded band with a dark rule on the left */
-h1[id^="part-"] { font-size: 19pt; background: #eef2f7; border-left: 3.5pt solid var(--head);
+h1[id^="part-"], h1#appendices { font-size: 19pt; background: #eef2f7; border-left: 3.5pt solid var(--head);
                   padding: 2.6mm 5mm; margin: 4mm 0 5mm; }
-#glossary, #part-i--architecture-and-dsp, #part-iii--supporting-material { break-before: page; }
+#glossary, h1[id^="part-"], #appendices { break-before: page; }
 
 /* Contents */
 .contents { margin-bottom: 4mm; }
@@ -175,6 +257,12 @@ pre code { background: none; border: 0; padding: 0; font-size: 8.4pt; line-heigh
 .eq { display: block; white-space: pre-wrap; background: var(--panel); border: 0.5pt solid #e1e6ed;
       border-left: 3pt solid #26354a; padding: 2.4mm 4mm; margin: 0.5mm 0 0; break-inside: avoid; line-height: 1.6; }
 p:has(> .eq) { margin-bottom: 3.6mm; break-inside: avoid; }
+@font-face { font-family: 'STIX Two Math'; src: url('fonts/STIXTwoMath-Regular.woff2') format('woff2'); }
+math { font-family: 'STIX Two Math', math; font-size: 108%%; }
+.eq.m { display: flex; align-items: center; white-space: normal; line-height: 1.3; padding: 2mm 4mm; }
+.eq.m math { flex: 1; margin: 0; }
+mtd { padding: 0.1em 0; }
+.eqno { flex: none; margin-left: 4mm; font-size: 9.4pt; color: #4a5568; }
 .eq sub, .eq sup, p sub, p sup, li sub, li sup, td sub, td sup { font-size: 70%%; line-height: 0; }
 
 /* Tables */
@@ -195,7 +283,7 @@ blockquote p:first-child strong { font-size: 10.8pt; }
 def to_html(md, version):
     import markdown
     body = markdown.markdown(
-        equations_to_html(md), extensions=["tables", "fenced_code", "toc", "sane_lists", "md_in_html"],
+        maths_to_html(md), extensions=["tables", "fenced_code", "toc", "sane_lists", "md_in_html"],
         extension_configs={"toc": {"slugify": build_manual.github_slug}})
     css = CSS % {"title": TITLE, "version": version}
     return (f"<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\">"

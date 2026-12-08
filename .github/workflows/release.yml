@@ -14,10 +14,10 @@ name: Release
 # already exists, so a release is never overwritten. Pushing to master publishes
 # nothing. The manual is printed to PDF first (job manual); the installer carries that PDF in
 # the NeonSynth folder, and after the release is created attach-documents attaches the same file
-# and the two companion books (docs/theory: The DSP Behind NeonSynth and the Mathematical
-# Compendium). The books are attached as committed, and only their latest edition: the release
-# stops before publishing unless docs/theory holds exactly one PDF of each, named for the tag's own
-# version (v1.16.1 attaches the v1.16.1 books).
+# and the companion book (docs/theory: The DSP Behind NeonSynth, which since v1.17.1 holds the
+# Mathematical Compendium as its Part I). The book is attached as committed, and only its latest
+# edition: the release stops before publishing unless docs/theory holds exactly one PDF of it,
+# named for the tag's own version (v1.17.1 attaches the v1.17.1 book).
 
 on:
   push:
@@ -92,12 +92,11 @@ jobs:
       - name: Check the manual matches this release
         run: python docs/build_manual.py --check
 
-      - name: Check the companion books (one PDF of each, this minor version's edition)
+      - name: Check the companion book (one PDF, this release's edition)
         shell: bash
         run: |
           TAG_VERSION="${GITHUB_REF_NAME#v}"
-          MINOR="${TAG_VERSION%.*}"              # 1.13.1 -> 1.13
-          for book in The-DSP-Behind-NeonSynth Mathematical-Compendium; do
+          for book in The-DSP-Behind-NeonSynth; do
             shopt -s nullglob
             files=(docs/theory/$book-v*.pdf)
             if [[ ${#files[@]} -ne 1 ]]; then
@@ -105,7 +104,7 @@ jobs:
               exit 1
             fi
             if [[ "${files[0]}" != docs/theory/$book-v$TAG_VERSION.pdf ]]; then
-              echo "::error::${files[0]} is not the v$TAG_VERSION edition this release needs; rebuild the books (docs/theory/build_book.py, build_compendium.sh)"
+              echo "::error::${files[0]} is not the v$TAG_VERSION edition this release needs; rebuild the book (docs/theory/build_book.py)"
               exit 1
             fi
           done
@@ -196,9 +195,9 @@ jobs:
             `BasicSynth.vst3`; projects saved with BasicSynth open with NeonSynth.
 
             The user manual is attached as **NeonSynth-User-Manual-${{ steps.version.outputs.tag }}.pdf**
-            (also readable online in `docs/NeonSynth-User-Manual.md`), with the two companion books:
-            **The DSP Behind NeonSynth** and the **Mathematical Compendium** (PDFs, the latest edition;
-            the book's text is also in `docs/theory/DSP-Behind-NeonSynth.md`).
+            (also readable online in `docs/NeonSynth-User-Manual.md`), with the companion book,
+            **The DSP Behind NeonSynth**, which since v1.17.1 includes the Mathematical Compendium as
+            its Part I (PDF, the latest edition; its text is also in `docs/theory/DSP-Behind-NeonSynth.md`).
 
             ### Requirements
             - Windows 10 / 11 (64-bit)
@@ -208,8 +207,8 @@ jobs:
           files: NeonSynth-${{ steps.version.outputs.tag }}-Windows-Setup.exe
           generate_release_notes: true
 
-  # Attaches the manual PDF (the one inside the installer) and the two companion books' PDFs,
-  # as committed in docs/theory (build-installer checked there is one of each, the right edition),
+  # Attaches the manual PDF (the one inside the installer) and the companion book's PDF,
+  # as committed in docs/theory (build-installer checked there is one, the right edition),
   # to the release created above.
   attach-documents:
     needs: build-installer
@@ -225,10 +224,10 @@ jobs:
           name: NeonSynth-User-Manual
           path: build/manual
 
-      - name: Attach the manual and the books to the release
+      - name: Attach the manual and the book to the release
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
           gh release upload "$GITHUB_REF_NAME" build/manual/*.pdf \
-            docs/theory/The-DSP-Behind-NeonSynth-v*.pdf docs/theory/Mathematical-Compendium-v*.pdf --clobber
+            docs/theory/The-DSP-Behind-NeonSynth-v*.pdf --clobber

@@ -79,13 +79,15 @@ The **[user manual](docs/NeonSynth-User-Manual.md)** explains every control, wit
 sound-design starting points, troubleshooting and a tour of the C++ source. Each release also carries it
 as a PDF.
 
-For the theory behind it, two companion books live in [`docs/theory`](docs/theory):
+For the theory behind it, the companion book lives in [`docs/theory`](docs/theory):
 **[The DSP Behind NeonSynth](docs/theory/DSP-Behind-NeonSynth.md)**, a short textbook for musicians and
-programmers that connects each control to its mathematics, its code and its tests, with twenty-one listening
-laboratories; and the **[Mathematical Compendium](docs/theory/Mathematical-Compendium.tex)** (LaTeX,
-[PDF](docs/theory/Mathematical-Compendium-v1.17.0.pdf)), the derivations: band-limited edges, the
-zero-delay-feedback filter and its self-oscillation limiter, anti-aliased drive, granular synthesis,
-resampling, modulation, glide and the sequencer's clock, Fourier series and wavetables, ring modulation, FM, Volterra series, feedback loops, delay-based effects and the pitch envelope. Both are checked against the release they name, like the manual; an edition holds for every patch release of its version (the v1.15.0 editions hold for every v1.15.x).
+programmers. Its Part I, the Mathematical Compendium (a separate LaTeX book until v1.17.1), derives the
+mathematics: band-limited edges, the zero-delay-feedback filter and its self-oscillation limiter,
+anti-aliased drive, granular synthesis, resampling, modulation, glide and the sequencer's clock, Fourier
+series and wavetables, ring modulation, FM, Volterra series, feedback loops, delay-based effects and the
+pitch envelope. Part II connects each control to that mathematics, its code and its tests; Part III covers
+JUCE and development; Part IV holds twenty-two listening laboratories. Like the manual, it is checked
+against the release it names, and each release carries it as a PDF.
 
 ## Installation
 
@@ -235,3 +237,5 @@ The two fonts compiled into the plugin since v1.10.0 are under the SIL Open Font
 ([`fonts/OFL-VT323.txt`](fonts/OFL-VT323.txt)) and
 [IBM Plex Mono](https://github.com/IBM/plex) by IBM ([`fonts/OFL-IBMPlexMono.txt`](fonts/OFL-IBMPlexMono.txt)).
 The installer copies both licences next to the plugin.
+The companion book's maths is printed in [STIX Two Math](https://github.com/stipub/stixfonts) by the STIX Fonts
+Project, also under the SIL Open Font License 1.1 ([`docs/theory/fonts/OFL-STIXTwoMath.txt`](docs/theory/fonts/OFL-STIXTwoMath.txt)).
