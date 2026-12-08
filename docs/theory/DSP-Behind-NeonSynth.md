@@ -981,7 +981,7 @@ A loop through nonlinear stages, $y[n] = F(x[n], y[n])$, has no algebraic soluti
 
 $$ (eq:fbshape)
 S(w) = \tanh\frac{w}{0.25}, \qquad
-\mathrm{DC}:\ \text{the blocker of eq. \eqref{eq:dcblock}},\quad r_{\mathrm{dc}} = 1 - \frac{2\pi\cdot 10}{F_s}.
+\mathrm{DC}:\ \text{the DC blocker of §M1.7},\quad r_{\mathrm{dc}} = 1 - \frac{2\pi\cdot 10}{F_s}.
 $$
 
 $0.25$ is a voice's level at full velocity. $\lvert S\rvert < 1$ and $S(w)/w$ falls as $1/\lvert w\rvert$, so a loop of small-signal gain $G > 1$ grows only until its large-signal gain has fallen to 1: a bounded limit cycle. The blocker's impulse response, $1$ then $(r-1)r^{m-1}$, has $\sum\lvert h\rvert = 2$, so each route's output is bounded by $2\lvert a\rvert$. $S$ is computed as Lambert's continued fraction $t_c\,(135135 + 17325t_c^2 + 378t_c^4 + t_c^6)/(135135 + 62370t_c^2 + 3150t_c^4 + 28t_c^6)$ with $t_c = \operatorname{clamp}(w/0.25, \pm 4.97)$, then clamped to $\pm1$ (odd, monotonic and measured within $9.6\times10^{-5}$ of $\tanh$, much cheaper than `std::tanh`). For small signals $S(w) \approx 4w$ and the route is linear. The bounds are concrete: → FOLD's drive is clamped to the knob's own range, 1 to 10; → DELAY's return is scaled back to the voice's level, $0.25\,a_D$ times the blocker's output, so it never exceeds about twice a note's own level; and its amount stops at 98%, so its small-signal gain round the comb, with the filter flat, is below 1 at every frequency and the comb always decays (§M11.3). A nonlinear loop makes DC of its own (about $-11$ dB at C7 from → PITCH's offset that follows its own output late, up to $-40$ dBFS from the resonant filter, whose damping follows the level), which is why every route ends in the blocker.
