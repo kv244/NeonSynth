@@ -89,7 +89,7 @@ void NeonSynthProcessor::updateLatency()
 
 double NeonSynthProcessor::getTailLengthSeconds() const
 {
-    auto& echo = engine->echo;
+    const auto& echo = engine->echo;
     // See the declaration: RELEASE, the hard-stop fade, the comb's ring, the echo's repeats and the room.
     return (double) parameters.release->get() + NeonSynthVoice::hardStopFadeSeconds
          + (parameters.fbDelay->get() != 0.0f ? FeedbackStage::maxTailSeconds : 0.0)

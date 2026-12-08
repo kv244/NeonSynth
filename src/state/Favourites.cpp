@@ -40,12 +40,6 @@ Favourites::Favourites (const juce::File& f)
 {
 }
 
-void Favourites::setFolder (const juce::File& f)
-{
-    folder = f;
-    lines.clearQuick();
-}
-
 void Favourites::reload()
 {
     lines.clearQuick();

@@ -46,8 +46,6 @@ public:
     /** Nothing is read until it is needed. Tests give a folder of their own. */
     explicit Favourites (const juce::File& folder = defaultFolder());
 
-    void setFolder (const juce::File& folder);
-    juce::File getFolder() const   { return folder; }
     juce::File getFile() const     { return folder.getChildFile (fileName); }
 
     static juce::String factoryKey (const juce::String& presetName)   { return factoryPrefix + presetName; }

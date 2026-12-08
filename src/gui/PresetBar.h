@@ -49,8 +49,6 @@ public:
     /** < and >: every preset, or only the favourites (see Favourites::stepAmong). */
     void step (int delta);
 
-    /** The favourites the bar reads and writes (the tests point it at a folder of their own). */
-    Favourites& getFavourites()   { return favourites; }
 
     /** The favourites file's key of the current preset; empty if it can't be one (none loaded,
         or a file from outside the user folder). */
