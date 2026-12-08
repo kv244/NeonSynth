@@ -1169,7 +1169,7 @@ Measured, with $T_{60}$ taken from a least-squares fit to the late tail, the ene
 
 ## M13. Glide, the internal clock and bar length
 
-Three pieces of arithmetic new in v1.11.0: the path a glide takes, the position of the sequencer's internal clock, and the length of a bar under a time signature (in turn `beginGlide` in `NeonSynthVoice.cpp` with `advanceGlide` in `NeonSynthVoice.h`; `internalBeatAt` in `MidiRouter.h`; `divisionBeats` in `Lfo.h`).
+Four pieces of arithmetic new in v1.11.0: the path a glide takes, the position of the sequencer's internal clock, the length of a bar under a time signature, and the polymeter of a pattern against the bar (in turn `beginGlide` in `NeonSynthVoice.cpp` with `advanceGlide` in `NeonSynthVoice.h`; `internalBeatAt` in `MidiRouter.h`; `divisionBeats` in `Lfo.h`).
 
 ### M13.1 Glide: linear in octaves, exponential in frequency
 
@@ -1211,7 +1211,7 @@ $$ (eq:clockprod)
 |\hat b - b| \;\le\; \gamma_3\, b \;\approx\; 3u\,b \qquad \left(\gamma_k = \frac{ku}{1-ku}\right)
 $$
 
-(with $b_{\mathrm{origin}}$ exact; each tempo change folds the position into $b_{\mathrm{origin}}$ and adds one such term). In samples, multiplying by $S = 60F_s/\mathrm{bpm}$ with $b\,S = s$, the bounds are $N u s$ and $3us$. One-sample blocks ($N = s$) at 192 kHz and 120 bpm reach a step at $s = 216\,000$ with $u s^2 \approx 5.2\times10^{-6}$ samples, beyond the sequencer's $10^{-6}$-sample tolerance in $\lceil \cdot - 10^{-6}\rceil$ (so the step can fire one sample late); the product gives $3us \approx 7.2\times10^{-11}$, and stays below $10^{-6}$ until $s \approx 3\times10^{9}$ (about 4.3 hours at 192 kHz), the same floor as the sequencer's own subtraction $\mathrm{stepBeat} - \mathrm{blockStart}$ under any clock.
+(with $b_{\mathrm{origin}}$ exact; each tempo change folds the position into $b_{\mathrm{origin}}$ and adds one such term). The sum's bound is no pessimism: nothing makes the roundings cancel, the same addend in the same binade tending to round the same way every time. In samples, multiplying by $S = 60F_s/\mathrm{bpm}$ with $b\,S = s$, the bounds are $N u s$ and $3us$. One-sample blocks ($N = s$) at 192 kHz and 120 bpm reach a step at $s = 216\,000$ with $u s^2 \approx 5.2\times10^{-6}$ samples, beyond the sequencer's $10^{-6}$-sample tolerance in $\lceil \cdot - 10^{-6}\rceil$ (so the step can fire one sample late); the product gives $3us \approx 7.2\times10^{-11}$, and stays below $10^{-6}$ until $s \approx 3\times10^{9}$ (about 4.3 hours at 192 kHz), the same floor as the sequencer's own subtraction $\mathrm{stepBeat} - \mathrm{blockStart}$ under any clock.
 
 ### M13.3 Bar length under a time signature
 
@@ -1228,6 +1228,16 @@ c = \frac{\operatorname{round}(q_{\mathrm{bar}}/\beta) + (\mathrm{ppq} - q_{\mat
 $$
 
 which reduces to $\vartheta = \operatorname{frac}(\mathrm{ppq}/B_{n_{\mathrm{b}}})$ of eq. \eqref{eq:lfophase} when $q_{\mathrm{bar}}/\beta$ is an integer; for $n_{\mathrm{b}} = 1$ the phase is 0 at every bar line whatever the count. VST3 reports where the current bar began but not how many bars came before, so the whole-bar count is an estimate: it is steady within one stretch of a signature, which keeps 2- and 4-bar cycles in place there, but it cannot know the true bar number across several changes.
+
+### M13.4 A pattern against the bar: the polymeter
+
+A sequencer pattern of $L_p$ steps ($1 \le L_p \le 16$, LENGTH) played against bars of 16 steps repeats after $L_p$ steps while the bar repeats after 16. Step $k$ of the song plays pattern step $k \bmod L_p$, so the two cycles realign at the first $k$ that is a multiple of both:
+
+$$ (eq:polymeter)
+\operatorname{lcm}(L_p, 16)\ \text{steps} = \frac{16\,L_p}{\gcd(L_p, 16)}, \qquad L_p = 12 \to 48,\quad L_p = 7 \to 112,\quad L_p = 5 \to 80,
+$$
+
+that is 3, 7 and 5 bars of 1/16. A short odd length therefore turns over against the beat for a long time before it comes home. Swing delays the odd steps of the song, so the pattern and the swing pair realign after $\operatorname{lcm}(L_p, 2)$ steps; at an odd length $k$ and $k + L_p$ differ in parity, and a given pattern step is swung on one pass and straight on the next.
 
 > **Defaults Leave the Arithmetic Untouched.** At GLIDE 0, with LEGATO off and no slides in the pattern, the offset is $o \equiv 0$ and the voice never evaluates eq. \eqref{eq:glideratio}; in 4/4, $\beta = 4$ and eq. \eqref{eq:bar} gives the v1.10.1 lengths exactly. Sessions that do not use the new controls therefore render as they did in v1.10.1.
 
@@ -1262,6 +1272,32 @@ $$
 The test (`StepProbabilityTests.cpp`) plays $n = 10{,}000$ cycles of a pattern whose 16 steps carry the chances $0, 5, 10, 20, 25, 33, 40, 50, 60, 66, 75, 80, 90, 95, 99, 100$ per cent, and requires each rate to be within $\delta = 1.5$ points $= 0.015$ of its chance. At $n = 10{,}000$ the worst spread is $\sigma = 0.005$, at $p = \tfrac12$, so the bound is $3\sigma$ there: eq. \eqref{eq:tail} gives $0.27\%$ for that step; for the others it is further out ($3.06\sigma$ at 40 and 60%, $3.46\sigma$ at 25 and 75%, $5\sigma$ at 10 and 90%, $6.9\sigma$ at 5 and 95%). Added over the fourteen steps that are neither 0 nor 100, the chance that a correct generator would fail one of them is about $1.1\%$. The generator is seeded (see the DSP book, §17.8), so the test is not a lottery run afresh each time: it gives the same result on every run, and the figure says how likely a correct generator is to have passed by luck rather than by merit. The largest difference measured is $0.70$ points.
 
 The choice balances two things. A smaller $n$ widens the spread: at $n = 1000$ the worst $\sigma$ is $1.6$ points, so the bound would be under one standard deviation and the test would fail a correct generator about a third of the time. A larger $n$ lengthens the test for little: $n = 100{,}000$ gives $\sigma = 0.16$ points, and the 1.5-point bound would be $9\sigma$, much more than is needed. And the bound still has teeth: a generator that played a step at 50% three points too often would sit at $6\sigma$ from $p$, and fail with probability above $99.8\%$, while one that was a single point out would pass about $84\%$ of the time. The test finds a bias of a few points, not of a fraction of one.
+
+### M14.3 The generator and its seed
+
+Each draw updates one 64-bit word $x$ of a xorshift generator by three shifts, each followed by an exclusive-or with the word it came from:
+
+$$ (eq:xorshift)
+x \leftarrow x \oplus (x \ll 13);\quad x \leftarrow x \oplus (x \gg 7);\quad x \leftarrow x \oplus (x \ll 17).
+$$
+
+Each of the three is linear on the 64 bits taken as a vector over GF(2), so the update is a $64\times64$ matrix over GF(2). For the triple $(13, 7, 17)$ its order is $2^{64} - 1$: the state goes through every non-zero word before it returns, so one word and a handful of instructions are enough. The zero word is the one fixed point ($0 \mapsto 0$), so the seed must never be 0. Because the rule is linear the low bits are the weakest; the draw takes the top 32 bits and reduces them to $0, \dots, 99$ by a remainder. $2^{32}$ is not a multiple of 100, so 96 of the values appear once more than the others, out of $2^{32}$, which is the bias below $10^{-7}$ of the introduction to this chapter.
+
+Whenever playback starts or the transport jumps, the generator is seeded from the transport's position in samples, $s$, by
+
+$$ (eq:seed)
+x_0 = \operatorname{splitmix64}(K \oplus s), \qquad K = \mathrm{0x4e656f6e53796e74}\ \text{(the bytes of ``NeonSynt'')},
+$$
+
+and by $K$ itself if that is 0. SplitMix64 adds a large odd constant and passes the sum through two multiply and shift-xor rounds, so that a change of one bit in the input changes about half the bits of the output. Starts one sample apart then give streams that have nothing to do with each other, which a linear generator seeded with $s$ itself would not (its outputs for $s$ and $s + 1$ are related by the same matrix).
+
+The generator that randomise draws from is not this one but JUCE's `Random`, a 48-bit linear congruential generator:
+
+$$ (eq:lcg)
+x_{k+1} = (x_k \times 25214903917 + 11) \bmod 2^{48}, \qquad \mathrm{value} = \left\lfloor \frac{x_{k+1}}{2^{16}} \right\rfloor\ (32\ \text{bits}), \qquad \operatorname{nextInt}(m) = \left\lfloor \frac{\mathrm{value}\times m}{2^{32}} \right\rfloor.
+$$
+
+The low bits of an LCG cycle with short periods, so taking the top 32 bits and reducing the range by a multiply and a shift, rather than a remainder, uses only its good bits; each outcome's probability then differs from $1/m$ by less than $2^{-32}$.
 
 > **Chance Needs No Memory of the Last Cycle.** The draws are independent, so a step at 90% has missed twice running $1\%$ of the times it comes round, and a step at 50% plays seven in a row about $0.8\%$ of the time. Streaks are part of chance, not a fault in the generator. Steps at 100, and off, take no draw, so changing one step's chance to 100 shifts the stream: every later step meets different numbers.
 
@@ -2522,17 +2558,7 @@ $$
 
 while its time, and its swing, still come from k itself. Both facts matter. The index is derived from the song position, not counted, so a pattern stays in place after a loop or a locate and a LENGTH change takes effect at the next step without drift, like the timing of §17.1. Swing follows the beat grid, not the pattern: at an odd length a given pattern step is swung on one pass and straight on the next.
 
-A pattern of L<sub>p</sub> steps over bars of 16 is a polymeter. The two cycles realign after
-
-$$
-\begin{aligned}
-\operatorname{lcm}(L_p, 16) \text{ steps}: \quad & L_p = 12 \to 48 \text{ steps (3 bars of } 1/16\text{)} \\
-& L_p = 7 \to 112 \text{ steps (7 bars)} \\
-& L_p = 5 \to 80 \text{ steps (5 bars)}
-\end{aligned}
-$$
-
-which is why short odd lengths make a figure that seems to turn over against the beat for a long time before it comes home. With swing on, the pattern and the swing pair realign after lcm(L<sub>p</sub>, 2) steps. The steps beyond the length keep their contents, so making a pattern longer again brings them back.
+A pattern of L<sub>p</sub> steps over bars of 16 is a polymeter. The two cycles realign after the least common multiple of L<sub>p</sub> and 16 steps (eq. \eqref{eq:polymeter}), and the pattern and the swing pair after lcm(L<sub>p</sub>, 2) (§M13.4). That is why short odd lengths make a figure that seems to turn over against the beat for a long time before it comes home. The steps beyond the length keep their contents, so making a pattern longer again brings them back.
 
 ### 17.3 TIE and SLIDE: two timing rules
 
@@ -2590,16 +2616,7 @@ The TOOLS menu holds pure functions on the first L<sub>p</sub> steps of a patter
 
 Randomise draws a new pattern in the current scale: each step is on with probability 3/4, takes a note uniformly from the scale's members between MIDI 48 + key and 60 + key inclusive (C3 to C4 in C, with middle C as C4), and a velocity uniform in 64 to 127; ties and slides are cleared. Because both ends of that range are the key note, the key's pitch class is twice as likely as any other degree, which gives random lines a tonal centre.
 
-The generator is JUCE's `Random`, a 48-bit linear congruential generator:
-
-$$
-\begin{gathered}
-x_{k+1} = (x_k \times 25214903917 + 11) \bmod 2^{48},\quad \mathrm{value} = \left\lfloor \frac{x_{k+1}}{2^{16}} \right\rfloor \quad \text{(32 bits)} \\
-\operatorname{nextInt}(m) = \left\lfloor \frac{\mathrm{value} \times m}{2^{32}} \right\rfloor
-\end{gathered}
-$$
-
-The low bits of an LCG cycle with short periods, so taking the top 32 bits and reducing the range by a multiply and a shift, rather than a remainder, uses only its good bits; each outcome's probability differs from 1/m by less than 2<sup>−32</sup>. It is not the xorshift generator of the Random source (Chapter 3) and the grain cloud, which run on the audio thread per sample; here a few dozen draws happen per click. Each click seeds a new generator from the system's random source, so every click gives a new pattern, but the function itself is deterministic: the same seed always gives the same pattern, which is what `tests/StepSequencerTests.cpp` checks.
+The generator is JUCE's `Random`, a 48-bit linear congruential generator (eq. \eqref{eq:lcg}). The low bits of an LCG cycle with short periods, so taking the top 32 bits and reducing the range by a multiply and a shift, rather than a remainder, uses only its good bits; the bound on each outcome's probability is in §M14.3. It is not the xorshift generator of the Random source (Chapter 3) and the grain cloud, which run on the audio thread per sample; here a few dozen draws happen per click. Each click seeds a new generator from the system's random source, so every click gives a new pattern, but the function itself is deterministic: the same seed always gives the same pattern, which is what `tests/StepSequencerTests.cpp` checks.
 
 ### 17.6 Step entry
 
@@ -2607,33 +2624,11 @@ ENTER writes played notes into the pattern from a clicked step onwards: each not
 
 ### 17.7 The internal clock: a product, not a sum
 
-Without a host transport (the Standalone, or SYNC off) the sequencer runs on its own clock at TEMPO. Up to v1.10.1 that clock summed each block's duration in beats:
+Without a host transport (the Standalone, or SYNC off) the sequencer runs on its own clock at TEMPO. Up to v1.10.1 that clock summed each block's duration in beats, one rounded addition per block (eq. \eqref{eq:clocksum}). Since v1.11.0 it counts samples s since the last tempo change (an exact 64-bit integer) and works the beat out in one expression, the origin plus s × BPM / (60 F<sub>s</sub>) (eq. \eqref{eq:clockprod}).
 
-$$
-\mathrm{beat}_{N} = \mathrm{beat}_{N-1} + n_N \times \frac{\mathrm{BPM}}{60 F_s} \quad \text{(one rounded addition per block)}
-$$
+The difference is in how rounding errors accumulate, and §M13.2 has the bounds: the running sum's error grows with the number of blocks as well as with the position, while the product makes a fixed handful of roundings whatever the number of blocks is. With one-sample blocks the sum's error at a step on sample 216,000 at 192 kHz and 120 BPM exceeds the tolerance in the step offset of §17.1, and `tests/SweepTests.cpp` found exactly that: the step fired one sample late, so the same song rendered differently under different block sizes. With the product the error at the same point is some five orders smaller.
 
-Since v1.11.0 it counts samples s since the last tempo change (an exact 64-bit integer) and works the beat out in one expression:
-
-$$
-\mathrm{beat} = \mathrm{beat}_{\mathrm{origin}} + s \times \frac{\mathrm{BPM}}{60 F_s}
-$$
-
-The difference is in how rounding errors accumulate. Each IEEE-754 double operation rounds its result x to the nearest representable value, an error of at most half a unit in the last place, ½ ulp(x) ≤ u |x| with u = 2<sup>−53</sup>. A running sum of N blocks makes N such roundings, each of the size of the growing total, and nothing makes them cancel: the same addend in the same binade tends to round the same way every time. Its error is bounded only by
-
-$$
-|\varepsilon_{\mathrm{sum}}| \le \sum_{k=1}^{N} \tfrac{1}{2}\operatorname{ulp}(\mathrm{beat}_k) \le N \times u \times \mathrm{beat}_N
-$$
-
-which grows with the number of blocks as well as with the position. The product makes a fixed handful of roundings (a multiplication, a division, and the addition of the origin) whatever N is:
-
-$$
-|\varepsilon_{\mathrm{product}}| \lesssim 3u \times \mathrm{beat}
-$$
-
-Measured in samples (multiply by samplesPerBeat, so that beat × samplesPerBeat = s, the samples elapsed), the sum's bound is N u s and the product's 3 u s. With one-sample blocks N = s, and the sum's bound becomes u s<sup>2</sup>: at 192 kHz and 120 BPM, at the step on sample 216,000 (1.125 s in), u s<sup>2</sup> ≈ 5 × 10<sup>−6</sup> of a sample. That exceeds the 10<sup>−6</sup>-sample tolerance in the step offset of §17.1, and `tests/SweepTests.cpp` found exactly that: the step fired one sample late, so the same song rendered differently under different block sizes. With the product the error at the same point is about 7 × 10<sup>−11</sup> of a sample.
-
-The product still grows with position, but only to the floor that the sequencer's own subtraction stepBeat − blockStart already has for any clock, a host's included: 3 u s stays below 10<sup>−6</sup> for about 3 × 10<sup>9</sup> samples, some four hours at 192 kHz. Each tempo change folds the position so far into beat<sub>origin</sub> and adds one more rounding, so the error grows with the number of tempo changes, not with the number of blocks. The same reasoning is why §17.1 derives each step's position from the transport instead of accumulating step lengths, and why the grain engine of Chapter 8 steps in exact 32.32 integers.
+The product still grows with position, but only to the floor that the sequencer's own subtraction stepBeat − blockStart already has for any clock, a host's included (§M13.2). Each tempo change folds the position so far into beat<sub>origin</sub> and adds one more rounding, so the error grows with the number of tempo changes, not with the number of blocks. The same reasoning is why §17.1 derives each step's position from the transport instead of accumulating step lengths, and why the grain engine of Chapter 8 steps in exact 32.32 integers.
 
 Pigments, S-1, and MicroFreak offer sequencer relatives, including pattern lengths, ties, slides, and scale quantisation. Outside synthesis, the shared abstraction is timestamped scheduling against a reference clock, and the sum-versus-product lesson is a classic of numerical analysis: a simulation that advances time by repeatedly adding dt drifts, where one that computes t = n × dt does not.
 
@@ -2641,21 +2636,9 @@ Pigments, S-1, and MicroFreak offer sequencer relatives, including pattern lengt
 
 Each step has a chance c, 0 to 100, that it plays. Each time a step that is on and below 100 comes round, the sequencer takes a number d from 0 to 99 and plays the step if d < c, so a step plays with probability c/100, and a step at 100 or off takes no number. A computer gives numbers by a rule, and the rule is why the result can be repeated.
 
-**A xorshift generator.** The state is one 64-bit word x. A draw updates it by three shifts, each followed by an exclusive-or with the word it came from,
+**A xorshift generator.** The state is one 64-bit word x. A draw updates it by three shifts, each followed by an exclusive-or with the word it came from (eq. \eqref{eq:xorshift}): one word and a handful of instructions, which is why it can run on the audio thread. Its period, the zero seed it must avoid and the reduction of a draw to 0..99 are in §M14.3. It is the generator of the Random source and the grain cloud (Chapters 3 and 8), and not the 48-bit LCG that randomise draws from (§17.5), which is seeded from the system for each click.
 
-$$
-x \leftarrow x \oplus (x \ll 13);\quad x \leftarrow x \oplus (x \gg 7);\quad x \leftarrow x \oplus (x \ll 17)
-$$
-
-These are linear operations on the 64 bits taken as a vector over GF(2), so the update is a 64 × 64 matrix over GF(2). For the triple (13, 7, 17) its order is 2<sup>64</sup> − 1: the state goes through every non-zero word before it returns, which is why the generator needs no more than one word and a handful of instructions, and why it can run on the audio thread. The zero word is the one fixed point (0 maps to 0), so the seed must never be 0. Because the rule is linear the low bits are the weakest; the draw uses the top 32 bits and reduces them to 0..99 by a remainder, whose bias is below 10<sup>−7</sup> (2<sup>32</sup> is not a multiple of 100, so 96 of the values appear once more than the others, of 2<sup>32</sup>). It is the generator of the Random source and the grain cloud (Chapters 3 and 8), and not the 48-bit LCG that randomise draws from (§17.5), which is seeded from the system for each click.
-
-**Seeding.** Whenever playback starts or the transport jumps (the position is not where the last block ended, within a small tolerance), `StepSequencer::ChanceGenerator::seed` takes the transport's position in samples, s, and sets
-
-$$
-x_0 = \operatorname{splitmix64}(K \oplus s),\quad K = \mathrm{0x4e656f6e53796e74} \quad \text{(the bytes of ``NeonSynt'')}
-$$
-
-SplitMix64 is a mixing function: it adds a large odd constant and passes the sum through two multiply and shift-xor rounds, so that a change of one bit in the input changes about half the bits of the output. Starts one sample apart then give streams that have nothing to do with each other, which a linear generator seeded with s itself would not (its outputs for s and s + 1 are related by the same matrix). If the result is 0 the constant K is used.
+**Seeding.** Whenever playback starts or the transport jumps (the position is not where the last block ended, within a small tolerance), `StepSequencer::ChanceGenerator::seed` takes the transport's position in samples and mixes it with a constant through SplitMix64 (eq. \eqref{eq:seed}), so that starts one sample apart give streams that have nothing to do with each other (§M14.3).
 
 **Why from the transport's position.** Three choices were open, and two have a fault.
 
