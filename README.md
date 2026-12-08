@@ -41,10 +41,11 @@ and a final pitch bend. [`docs/demo/make_demo.py`](docs/demo/make_demo.py) rende
   soft, low and high differently. CHOP's 16 steps can each be drawn to their own depth.
 - **Feedback**: each voice can feed its own filtered output back into itself: into the oscillator's phase
   (self-FM), into the fold's drive, and round a delay tuned to the note (a comb that rings like a plucked
-  string), on a FEEDBACK page with a live picture of the loop. The window now has pages (PLAY, FEEDBACK, FX).
+  string), on a FEEDBACK page with a live picture of the loop. The window has pages (PLAY, FEEDBACK, FX, GRAIN).
 - **Space**: a chorus (two copies on moving delays, swinging in quadrature for width) and an echo (free or
   synced to nine note lengths, feedback darkened by a TONE filter in the loop, ping-pong) on the summed
-  voices, on an FX page; and a pitch envelope on every note (a drop of up to 48 semitones for kicks, toms
+  voices, and a reverb (eight delay lines in a feedback network, with SIZE, DAMPING and MIX), on an FX
+  page; and a pitch envelope on every note (a drop of up to 48 semitones for kicks, toms
   and lasers), on the ENVELOPE panel's PITCH tab.
 - **Envelope, filter and output**: an ADSR you can drag on its own graph; a state-variable filter with four
   modes, resonance up to self-oscillation, drive, its own envelope and velocity; up to 16 voices panned by
@@ -57,16 +58,21 @@ and a final pitch bend. [`docs/demo/make_demo.py`](docs/demo/make_demo.py) rende
   LFO division at the host tempo; each sequencer step has a chance to play (Alt + drag); and LFO FEEDBACK breathes the feedback routes.
 - **Playing**: HOLD keeps your keys sounding (and latches the key in Transpose mode), GLIDE slides each voice
   to its next note in every source, and LEGATO joins overlapping keys in mono without a new attack.
+  How hard you play can set the level and also the FM index, the fold, the pitch envelope and the feedback
+  (a VEL knob beside each). Aftertouch, channel or polyphonic, moves the cutoff, the level or a vibrato, on
+  the MODULATION panel's TOUCH tab. MIDI learn: right-click any control to tie it to a knob or fader on
+  your controller, with a ready map for the Arturia MiniLab 3.
 - **16-step sequencer**: sample-accurate, synced to the DAW or its own tempo, with swing, gate and three
   keyboard modes; a LENGTH of 1 to 16 steps, TIE and SLD (303-style slides) on every step, velocity as the
   accent, a KEY and SCALE lock with 13 scales (choosing one fills the steps with it), ENTER to fill steps from your keyboard, pattern TOOLS
-  (shift, octave, reverse, randomise in the scale, clear) and 32 levels of UNDO.
+  (shift, octave, reverse, randomise in the scale, clear) and 32 levels of UNDO. The computer keyboard
+  plays the steps (Q to I for steps 1-8, A to K for 9-16).
   CHORD turns one key into a chord (13 types; Diatonic follows the scale), and with STEPS lit the
   sequencer's steps and the step keys play chords too, sliding voice by voice from one to the next.
 - **Presets**: a preset bar with 100 factory presets in seven categories (also the DAW's program list), and
   SAVE for your own, as `.neonpreset` files you can send to someone.
 - **You see what you hear**: oscilloscope, spectrum with the filter curve (and NAIVE's folded harmonics in red), the harmonics as bars, envelope with a dot per voice,
-  the LFO's shape and position, the bend and mod-wheel positions, voice lights showing each voice's note and a stereo meter, a hint on every control, in a window that scales from 75% to 150%. It looks like an old
+  the LFO's shape and position, the bend and mod-wheel positions, voice lights showing each voice's note and a stereo meter, a hint on every control and a ? button that opens the manual, in a window that scales from 75% to 150%. It looks like an old
   phosphor monitor: glowing traces with a short afterglow, a bezel, and scanlines you can switch off.
 - **Sessions keep everything**: the sample, the sequencer pattern, CHOP's drawn depths and a custom wave are saved with the
   DAW project, along with the preset it came from, and every parameter can be automated.
