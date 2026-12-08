@@ -745,48 +745,58 @@ and the dry path is delayed by $N_{\mathrm{lat}}$ so that $y = x[n-N_{\mathrm{la
 
 ## M7. Modulation: the LFO, pitch bend and vibrato
 
-One LFO (`Lfo.h`) is rendered once per block into $\ell[n] \in [-1,1]$; `Modulation.h` adds the block's pitch bend and mod wheel (at their MIDI sample positions) and builds per-sample buffers shared by every voice.
+One LFO (`Lfo.h`) is rendered once per block into $m[n] \in [-1,1]$; `Modulation.h` adds the block's pitch bend and mod wheel (at their MIDI sample positions) and builds per-sample buffers shared by every voice.
 
 ### M7.1 LFO shapes, phase and click suppression
 
-On phase $p \in [0,1)$ (triangle pieces on $[0,\frac14)$, $[\frac14,\frac34)$, $[\frac34,1)$; $u_k$ uniform on $[-1,1)$ per cycle, PRNG reseeded by `reset()`):
+On phase $\vartheta \in [0,1)$ (the LFO's triangle starts at 0 and rises, like its sine, where the audio triangle of §2.1 starts at $-1$; triangle pieces on $[0,\frac14)$, $[\frac14,\frac34)$, $[\frac34,1)$; $u_k$ uniform on $[-1,1)$ per cycle, PRNG reseeded by `reset()`):
 
 $$ (eq:shapes)
-\ell_{\sin} = \sin 2\pi p, \quad
-\ell_{\mathrm{tri}} = \{4p,\ 2-4p,\ 4p-4\}, \quad
-\ell_{\mathrm{sq}} = 1 - 2\,[p \ge \tfrac12], \quad
-\ell_{\mathrm{saw}} = 2p - 1, \quad \ell_{\mathrm{rnd}} = u_k
+m_{\sin} = \sin 2\pi \vartheta, \quad
+m_{\mathrm{tri}} = \{4\vartheta,\ 2-4\vartheta,\ 4\vartheta-4\}, \quad
+m_{\mathrm{sq}} = 1 - 2\,[\vartheta \ge \tfrac12], \quad
+m_{\mathrm{saw}} = 2\vartheta - 1, \quad m_{\mathrm{rnd}} = u_k
 $$
 
 $$ (eq:lfophase)
-p[n+1] = \operatorname{frac}\!\left(p[n] + \rho/F_s\right), \quad
+\vartheta[n+1] = \operatorname{frac}\!\left(\vartheta[n] + \rho/F_s\right), \quad
 \rho = \operatorname{clamp}(\mathrm{rate},\, 0.02,\, 20) \ \text{or}\ \frac{\mathrm{bpm}}{60B}\ \text{(synced)}, \quad
-p[n_0] = \operatorname{frac}(\mathrm{ppq}/B)
+\vartheta[n_0] = \operatorname{frac}(\mathrm{ppq}/B)
 $$
 
-with $B \in \{16, 8, 4, 2, 1, \frac12, \frac14, \frac13, \frac16\}$ beats (4 bars … 1/16T; the bar lengths in 4/4, see eq. \eqref{eq:bar}); $p[n_0]$ at block start applies only when synced to a playing host. A rate limiter follows each shape; a shape change crossfades linearly over $K = \operatorname{round}(0.01F_s)$ samples:
+with $B \in \{16, 8, 4, 2, 1, \frac12, \frac14, \frac13, \frac16\}$ beats (4 bars … 1/16T; the bar lengths in 4/4, see eq. \eqref{eq:bar}); $\vartheta[n_0]$ at block start applies only when synced to a playing host. A rate limiter follows each shape; a shape change crossfades linearly over $K = \operatorname{round}(0.01F_s)$ samples:
 
 $$ (eq:slew)
 y[n] = y[n-1] + \operatorname{clamp}\!\left(x[n] - y[n-1],\, \pm\Delta\right), \quad \Delta = \frac{2}{0.002\,F_s}; \qquad
-\ell[n] = y_{\mathrm{old}}[n] + \tfrac{k}{K}\bigl(y_{\mathrm{new}}[n] - y_{\mathrm{old}}[n]\bigr)
+m[n] = y_{\mathrm{old}}[n] + \tfrac{k}{K}\bigl(y_{\mathrm{new}}[n] - y_{\mathrm{old}}[n]\bigr)
 $$
 
-so $|\Delta y| \le 1000/F_s$ per sample: sine, triangle and saw ramps ($\le 126$ s$^{-1}$ at 20 Hz) pass bit for bit.
+so $|\Delta y| \le 1000/F_s$ per sample: sine, triangle and saw ramps pass bit for bit (at 20 Hz the sine moves at most $2\pi \cdot 20 \approx 126$ s$^{-1}$, the triangle 80 and the saw 40, against a limit of 1000).
 
 ### M7.2 Pitch ratio, cutoff and tremolo
 
-Bend $b\in[-1,1]$ (14-bit, any channel) scaled by range $R \in 0..24$ st (default 2); wheel $w\in[0,1]$ (CC 1, 14-bit with CC 33; CC 121 resets); vibrato $c \in 0..100$ cents (default 30) at 5.5 Hz; LFO depths $d_p \in \pm 12$ st, $d_c \in \pm 5$ oct, $A\in[0,1]$:
+Bend $b\in[-1,1]$ (14-bit, any channel) scaled by range $R \in 0..24$ st (default 2); wheel $w\in[0,1]$ (CC 1, 14-bit with CC 33; CC 121 resets); vibrato $\chi \in 0..100$ cents (default 30) at 5.5 Hz; LFO depths $d_p \in \pm 12$ st, $d_c \in \pm 5$ oct, $A\in[0,1]$:
 
 $$ (eq:ratio)
-r[n] = 2^{\left(b[n]\,R \,+\, w[n]\,\frac{c}{100}\sin 2\pi\psi[n] \,+\, d_p[n]\,\ell[n]\right)/12}, \qquad \psi[n+1] = \operatorname{frac}\!\left(\psi[n] + 5.5/F_s\right)
+r[n] = 2^{\left(b[n]\,R \,+\, w[n]\,\frac{\chi}{100}\sin 2\pi\psi[n] \,+\, d_p[n]\,m[n]\right)/12}, \qquad \psi[n+1] = \operatorname{frac}\!\left(\psi[n] + 5.5/F_s\right)
 $$
 
 $$ (eq:modcutoff)
-f_c[n] = \operatorname{clamp}\!\left(f_{\mathrm{knob}} \cdot 2^{\,\mathrm{env} + \mathrm{vel} + d_c[n]\,\ell[n]},\, 20\,\mathrm{Hz},\, 0.45F_s\right), \qquad
-g[n] = 1 - A[n]\,\frac{1 - \ell[n]}{2} \;\in\; [1 - A,\, 1]
+f_c[n] = \operatorname{clamp}\!\left(f_{\mathrm{knob}} \cdot 2^{\,\mathrm{env} + \mathrm{vel} + d_c[n]\,m[n]},\, 20\,\mathrm{Hz},\, 0.45F_s\right), \qquad
+\mathrm{tr}[n] = 1 - A[n]\,\frac{1 - m[n]}{2} \;\in\; [1 - A,\, 1]
 $$
 
-where env $+$ vel is the exponent of eq. \eqref{eq:cutoff}. Bend glides by a linear ramp over 5 ms; $w$, $c$, $d_p$, $d_c$ and $A$ over 20 ms. A cutoff buffer forces the gliding path (eq. \eqref{eq:modcutoff} at every 16-sample update); $g$ scales the summed voices.
+where env $+$ vel is the exponent of eq. \eqref{eq:cutoff}. Bend glides by a linear ramp over 5 ms; $w$, $\chi$, $d_p$, $d_c$ and $A$ over 20 ms. A cutoff buffer forces the gliding path (eq. \eqref{eq:modcutoff} at every 16-sample update, 3000 updates per second at 48 kHz, 150 per cycle of the fastest LFO); $\mathrm{tr}$ scales the summed voices.
+
+Pitch bend arrives as a 14-bit value $v \in 0..16383$, centred at 8192, and is normalised so that both ends reach exactly $\pm1$ and the centre is exactly 0:
+
+$$ (eq:bend)
+b = \frac{v - 8192}{8191}\ \ (v \ge 8192), \qquad b = \frac{v - 8192}{8192}\ \ (v < 8192).
+$$
+
+Twelve semitones up doubles the frequency and twelve down halves it, so equal deviations are symmetrical in pitch, not in hertz; a negative depth turns an LFO shape upside down. The vibrato's phase $\psi$ runs freely whether the wheel is up or not, and separately from the LFO, so both can be used together. Because an oscillator's phase accumulates its frequency, pitch modulation is frequency modulation: a vibrato of $\pm30$ cents at 5.5 Hz on A4 swings the frequency by $440\,(2^{0.3/12} - 1) \approx 7.7$ Hz, an index $\beta = \Delta f / f_m \approx 1.4$, with sidebands spaced 5.5 Hz apart, finer than the Spectrum display's bins (Chapter 18, 11.72 Hz). Carson's rule (eq. \eqref{eq:carson}) gives a bandwidth of about $2\,(7.7 + 5.5) \approx 26$ Hz, two of those bins, which is why a vibrating note shows as a widened peak rather than separate lines. The vibrato scales the pitch ratio of the whole sound, so harmonic $n$ moves by $n$ times the deviation of the fundamental, at the same rate, with index $n\beta$ ($1.4$, $2.8$ and $4.2$ for the first three): the common, proportional movement that perception research lists among the cues that help the ear fuse harmonics into one sound.
+
+The tremolo gain $\mathrm{tr}[n]$ never exceeds 1, so turning AMP up cannot raise peaks into the soft clipper; for a sine LFO its mean is $1 - A/2$, so full depth averages about $-6$ dB. Writing $\mathrm{tr} = (1 - A/2) + (A/2)\,m$ shows the structure of amplitude modulation, a carrier plus sidebands: a sine LFO at $f_L$ adds components at $f \pm f_L$, each at $A/4$ of the input's amplitude. Square and Random shapes add more sidebands, softened by the slew of eq. \eqref{eq:slew}.
 
 ### M7.3 Per-source application
 
@@ -806,9 +816,9 @@ $$ (eq:grainstep)
 s_j' = \bigl\lfloor s_j \cdot r[n_0]/r_j \bigr\rfloor \quad (32.32;\ r_j\text{: the ratio at the grain's start; chunks of } m \le 32 \text{ samples})
 $$
 
-Copy changes crossfade linearly over 2 ms; a grain bent up so far that it would read past its copy ends there (v1.11.1; in v1.11.0 its step shrank to fit each block).
+Copy changes crossfade linearly over 2 ms; a grain bent up so far that it would read past its copy ends there (v1.11.1; in v1.11.0 its step shrank to fit each block, which made the result depend on the block size).
 
-> **Bit-Identity Condition.** A buffer reaches the voices as a null pointer when it is neutral for the whole block: pitch $\Leftrightarrow r[n] = 1\ \forall n$; cutoff $\Leftrightarrow d_c[n]\,\ell[n] = 0\ \forall n$; the tremolo is skipped while $A = 0$ and not gliding. With null buffers each voice runs v1.8.0's code path operation for operation, so default sessions render bit-identically to v1.8.0.
+> **Bit-Identity Condition.** A buffer reaches the voices as a null pointer when it is neutral for the whole block: pitch $\Leftrightarrow r[n] = 1\ \forall n$; cutoff $\Leftrightarrow d_c[n]\,m[n] = 0\ \forall n$; the tremolo is skipped while $A = 0$ and not gliding. With null buffers each voice runs v1.8.0's code path operation for operation, so default sessions render bit-identically to v1.8.0.
 
 ## M8. The TPT (zero-delay feedback) filter
 
@@ -1115,7 +1125,7 @@ f(t) = f_0 \left(\frac{f_1}{f_0}\right)^{t/T_g}, \qquad
 \frac{d}{dt}\log_2 f(t) = \frac{\log_2 (f_1/f_0)}{T_g}, \qquad f(T_g/2) = \sqrt{f_0 f_1}
 $$
 
-Equal times give equal musical intervals, and the midpoint in time is the geometric mean in frequency (A2 to A4: 220 Hz at $T_g/2$, where a path linear in hertz would be at 275 Hz). For comparison, an RC lag on a volt-per-octave control voltage (the TB-303 slide) gives $o(t) = o_\ast + (o_0 - o_\ast)\,e^{-t/\tau}$: also roughly constant in time, since reaching within a fixed fraction of the interval takes a time proportional to $\tau$ alone, but never exactly arriving.
+Equal times give equal musical intervals, and the midpoint in time is the geometric mean in frequency (A2 to A4: 220 Hz at $T_g/2$, where a path linear in hertz would be at 275 Hz, already $\log_2(275/110) = 1.32$ of the 2 octaves up). For comparison, an RC lag on a volt-per-octave control voltage (the TB-303 slide) gives $o(t) = o_\ast + (o_0 - o_\ast)\,e^{-t/\tau}$: also roughly constant in time, since reaching within a fixed fraction of the interval takes a time proportional to $\tau$ alone, but never exactly arriving.
 
 ### M13.2 The internal clock: error of a sum versus a product
 
@@ -1137,19 +1147,19 @@ $$
 
 ### M13.3 Bar length under a time signature
 
-Positions are in quarter-note beats. A signature $n/d$ holds $n$ notes of value $1/d$, each $4/d$ beats long, so for the LFO's bar divisions ($m \in \{4, 2, 1\}$ bars) and its period at tempo bpm:
+Positions are in quarter-note beats. A signature $n/d$ holds $n$ notes of value $1/d$, each $4/d$ beats long, so for the LFO's bar divisions ($n_{\mathrm{b}} \in \{4, 2, 1\}$ bars) and its period at tempo bpm:
 
 $$ (eq:bar)
-\beta = \frac{4n}{d}, \qquad B_m = m\,\beta, \qquad \rho = \frac{\mathrm{bpm}}{60\,B_m}
+\beta = \frac{4n}{d}, \qquad B_{n_{\mathrm{b}}} = n_{\mathrm{b}}\,\beta, \qquad \rho = \frac{\mathrm{bpm}}{60\,B_{n_{\mathrm{b}}}}
 $$
 
 ($\beta = 4$ in 4/4, giving $B = 16, 8, 4$ as before; 3 in 3/4 and 6/8; 3.5 in 7/8). Note lengths keep their beat values. A $\beta$ outside $[\tfrac1{16}, 64]$ is replaced by 4. When the host's last bar line $q_{\mathrm{bar}}$ is not a multiple of $\beta$ (the signature changed earlier), the position in cycles counts from it, with an estimated whole-bar count:
 
 $$ (eq:barpos)
-c = \frac{\operatorname{round}(q_{\mathrm{bar}}/\beta) + (\mathrm{ppq} - q_{\mathrm{bar}})/\beta}{m}, \qquad p = \operatorname{frac}(c)
+c = \frac{\operatorname{round}(q_{\mathrm{bar}}/\beta) + (\mathrm{ppq} - q_{\mathrm{bar}})/\beta}{n_{\mathrm{b}}}, \qquad \vartheta = \operatorname{frac}(c)
 $$
 
-which reduces to $p = \operatorname{frac}(\mathrm{ppq}/B_m)$ of eq. \eqref{eq:lfophase} when $q_{\mathrm{bar}}/\beta$ is an integer; for $m = 1$ the phase is 0 at every bar line whatever the count.
+which reduces to $\vartheta = \operatorname{frac}(\mathrm{ppq}/B_{n_{\mathrm{b}}})$ of eq. \eqref{eq:lfophase} when $q_{\mathrm{bar}}/\beta$ is an integer; for $n_{\mathrm{b}} = 1$ the phase is 0 at every bar line whatever the count. VST3 reports where the current bar began but not how many bars came before, so the whole-bar count is an estimate: it is steady within one stretch of a signature, which keeps 2- and 4-bar cycles in place there, but it cannot know the true bar number across several changes.
 
 > **Defaults Leave the Arithmetic Untouched.** At GLIDE 0, with LEGATO off and no slides in the pattern, the offset is $o \equiv 0$ and the voice never evaluates eq. \eqref{eq:glideratio}; in 4/4, $\beta = 4$ and eq. \eqref{eq:bar} gives the v1.10.1 lengths exactly. Sessions that do not use the new controls therefore render as they did in v1.10.1.
 
@@ -1204,7 +1214,7 @@ A voice is an independently evolving sound instance with its own pitch, envelope
                                  slides: CC 68)        |
                                                        v
   Shared, once per block:  pitch bend + mod-wheel vibrato + LFO
-    --> pitch ratio r[n] (every source), LFO cutoff (every filter), tremolo g[n] (sum)
+    --> pitch ratio r[n] (every source), LFO cutoff (every filter), tremolo tr[n] (sum)
   Per voice:  glide offset o[n] in octaves, pitch envelope p[n] in semitones
               --> r[n] × 2^o[n] × 2^(p[n]/12)
               sine carrier c[n] at RATIO × pitch (or HZ) --> FM (I) and ring (M)
@@ -1232,7 +1242,7 @@ A voice is an independently evolving sound instance with its own pitch, envelope
                                                         |
                                  CHARACTER (Volterra series, 3× oversampled, MIX)
                                                         |
-                                                 tremolo × g[n]
+                                                 tremolo × tr[n]
                                                         |
                           chorus (MIX) --> echo (MIX), each skipped at MIX 0
                                                         |
@@ -1737,94 +1747,31 @@ Envelopes appear in amsynth, Pigments, S-1, and MicroFreak. Outside music, the r
 
 Modulation means varying one parameter with another signal over time. A low-frequency oscillator, or LFO, is a periodic signal too slow to be heard as a pitch; it is used as a control signal, scaled into the units of whatever it moves. NeonSynth has one LFO for the whole instrument. Every voice reads the same values, so the notes of a chord move together, and a note that starts later joins the wave wherever it is.
 
-The LFO is a phase accumulator (§2.1) running at 0.02 to 20 Hz. Its phase p, from 0 to 1, becomes a bipolar value m from −1 to +1:
+The LFO is a phase accumulator (§2.1) running at 0.02 to 20 Hz. Its phase, from 0 to 1, becomes a bipolar value from −1 to +1 in one of five shapes: sine, triangle, square, a rising saw, and random (eq. \eqref{eq:shapes}). Random is sample-and-hold: one value is taken per cycle and held. Its source is a pseudorandom generator with a fixed seed, reseeded by `reset()`, so an offline render from a reset repeats exactly.
 
-```text
-sine:     sin(2π p)
-triangle: 4p below 1/4, 2 − 4p below 3/4, otherwise 4p − 4
-square:   +1 for p < 1/2, otherwise −1
-saw:      2p − 1 (rising)
-random:   a value drawn uniformly from −1..+1 at each new cycle, held until the next
-```
+With SYNC on, a note length of b beats replaces the rate: 4 bars, 2 bars, 1 bar, 1/2, 1/4, 1/8, 1/16, 1/8T, and 1/16T are 16, 8, 4, 2, 1, 1/2, 1/4, 1/3, and 1/6 beats. While a host transport plays, the phase comes from the song position at the first sample of each block (eq. \eqref{eq:lfophase}), so the LFO lands on the beat after a jump or a loop. With the transport stopped, and in the Standalone, it free-runs at the host's tempo, or else at the sequencer's TEMPO.
 
-The LFO's triangle starts at 0 and rises, like its sine; the audio triangle of §2.1 starts at −1. Random is sample-and-hold: one value is taken per cycle and held. Its source is a pseudorandom generator with a fixed seed, reseeded by `reset()`, so an offline render from a reset repeats exactly.
+**Bars under a time signature (v1.11.0).** Song position is counted in beats, which here are always quarter notes. A bar is 4n/d of them in a signature n/d (eq. \eqref{eq:bar}): in 4/4 the three bar divisions keep their old lengths of 16, 8, and 4 beats; in 3/4 a bar is 3 beats, in 6/8 also 3, and in 7/8 it is 3.5. The note-length divisions (1/2 to 1/16T) are durations, not fractions of a bar, so they stay in beats whatever the signature. Without a host, or with a signature outside 1/16 to 64 beats per bar (a host bug), the LFO counts 4/4. After a change of signature earlier in the song the bars are offset from the grid that the phase formula assumes, and the LFO then counts its bar divisions from the host's last bar line (eq. \eqref{eq:barpos}).
 
-With SYNC on, a note length of b beats replaces the rate: 4 bars, 2 bars, 1 bar, 1/2, 1/4, 1/8, 1/16, 1/8T, and 1/16T are 16, 8, 4, 2, 1, 1/2, 1/4, 1/3, and 1/6 beats. While a host transport plays, the phase comes from the song position at the first sample of each block:
-
-$$
-\mathrm{rate} = \frac{\mathrm{BPM} / 60}{b},\quad p = \operatorname{fractionalPart}\!\left(\frac{\mathrm{ppq}}{b}\right)
-$$
-
-so the LFO lands on the beat after a jump or a loop. With the transport stopped, and in the Standalone, it free-runs at the host's tempo, or else at the sequencer's TEMPO.
-
-**Bars under a time signature (v1.11.0).** Song position is counted in beats, which here are always quarter notes. A time signature n/d says a bar holds n notes of value 1/d, and a 1/d note lasts 4/d quarter notes, so:
-
-$$
-\mathrm{beatsPerBar} = \frac{4n}{d},\quad b_{\mathrm{bars}} = (\text{number of bars}) \times \frac{4n}{d}
-$$
-
-In 4/4 a bar is 4 beats and the three bar divisions keep their old lengths of 16, 8, and 4 beats; in 3/4 a bar is 3 beats, in 6/8 also 3, and in 7/8 it is 3.5. The note-length divisions (1/2 to 1/16T) are durations, not fractions of a bar, so they stay in beats whatever the signature. Without a host, or with a signature outside 1/16 to 64 beats per bar (a host bug), the LFO counts 4/4.
-
-The phase formula p = frac(ppq / b) assumes the bar lines sit on multiples of beatsPerBar counted from beat 0. That holds while one signature has been in force since the song began. After a change of signature earlier in the song the bars are offset, and the host's last bar line ppq<sub>bar</sub> is no longer on that grid. The LFO then counts its bar divisions from that bar line:
-
-$$
-\mathrm{cycles} = \frac{\operatorname{round}\!\left(\frac{\mathrm{ppq}_{\mathrm{bar}}}{\mathrm{beatsPerBar}}\right) + \frac{\mathrm{ppq} - \mathrm{ppq}_{\mathrm{bar}}}{\mathrm{beatsPerBar}}}{b / \mathrm{beatsPerBar}}
-$$
-
-VST3 reports where the current bar began but not how many bars came before, so the whole-bar count is an estimate: it is steady within one stretch of a signature, which keeps 2- and 4-bar cycles in place there, but it cannot know the true bar number across several changes. A 1-bar cycle is always right, since it only needs the bar line.
+VST3 reports where the current bar began but not how many bars came before, so the whole-bar count is an estimate (§M13.3); a 1-bar cycle is always right, since it only needs the bar line.
 
 ### 11.2 Pitch is exponential
 
-Equal musical intervals are equal frequency ratios. NeonSynth therefore adds every pitch modulation in semitones and converts the sum once:
+Equal musical intervals are equal frequency ratios. NeonSynth therefore adds every pitch modulation in semitones (bend, vibrato and the LFO's PITCH depth) and converts the sum once to the shared pitch ratio r[n] (eq. \eqref{eq:ratio}): twelve semitones up doubles the frequency, twelve down halves it. Equal deviations up and down are symmetrical in pitch, not in hertz. The LFO's PITCH depth runs from −12 to +12 semitones; a negative depth turns the shape upside down.
 
-$$
-\begin{aligned}
-\mathrm{semitones}[n] &= \mathrm{bend}[n] \times \mathrm{range} + \mathrm{vibrato}[n] + m[n] \times \mathrm{pitchDepth}[n] \\
-r[n] &= 2^{\mathrm{semitones}[n] / 12}
-\end{aligned}
-$$
+Pitch bend arrives as a 14-bit value from 0 to 16383, centred at 8192, normalised so that both ends reach exactly ±1 and the centre is exactly 0 (eq. \eqref{eq:bend}). The bend range runs from 0 to 24 semitones each way (default 2).
 
-Twelve semitones up doubles the frequency; twelve down halves it. Equal deviations up and down are symmetrical in pitch, not in hertz. The LFO's PITCH depth runs from −12 to +12 semitones; a negative depth turns the shape upside down.
+Vibrato is periodic pitch modulation. The mod wheel, from 0 to 1 (controller 1 alone as a 7-bit value, or with controller 33 as its fine part, 14 bits), scales a fixed 5.5 Hz sine whose depth at the wheel's top is the VIBRATO setting (0 to 100 cents, default 30). The vibrato's phase runs freely whether the wheel is up or not, and separately from the LFO, so both can be used together.
 
-Pitch bend arrives as a 14-bit value v from 0 to 16383, centred at 8192:
-
-$$
-\mathrm{bend} = \frac{v - 8192}{8191} \text{ for } v \ge 8192,\quad \frac{v - 8192}{8192} \text{ below}
-$$
-
-so both ends reach exactly ±1 and the centre is exactly 0. The bend range runs from 0 to 24 semitones each way (default 2).
-
-Vibrato is periodic pitch modulation. The mod wheel w, from 0 to 1 (controller 1 alone as a 7-bit value, or with controller 33 as its fine part, 14 bits), scales a fixed 5.5 Hz sine:
-
-$$
-\mathrm{vibrato}[n] = w[n] \times \frac{\mathrm{cents}}{100} \times \sin\!\left(2\pi \times 5.5\,\mathrm{Hz} \times \frac{n}{F_s}\right)
-$$
-
-with cents the VIBRATO depth at the wheel's top (0 to 100, default 30). The vibrato's phase runs freely whether the wheel is up or not, and separately from the LFO, so both can be used together.
-
-Because an oscillator's phase accumulates its frequency, pitch modulation is frequency modulation. A vibrato of ±30 cents at 5.5 Hz on A4 swings the frequency by about ±7.7 Hz, a modulation index β = Δf / f<sub>m</sub> ≈ 1.4, which spreads energy into sidebands spaced 5.5 Hz apart: finer than the Spectrum display's bins (Chapter 18).
+Because an oscillator's phase accumulates its frequency, pitch modulation is frequency modulation: a vibrato spreads energy into sidebands spaced 5.5 Hz apart, finer than the Spectrum display's bins (Chapter 18; the index and bandwidth are worked out in §M7.2).
 
 ### 11.3 Cutoff in octaves
 
-Cutoff modulation is exponential too. The LFO's CUTOFF depth d, from −5 to +5 octaves, joins the octave sum of §12.5:
-
-$$
-f_c = \operatorname{clamp}\!\left(f_{\mathrm{knob}} \times 2^{\mathrm{envAmount} \cdot \mathrm{envLevel} + \mathrm{velAmount} \cdot \mathrm{velocity} + d \cdot m[n]},\, 20\,\mathrm{Hz},\, 0.45\,F_s\right)
-$$
-
-A depth of +2 octaves swings an 800 Hz cutoff between 200 Hz and 3.2 kHz. The filter must be on to hear it.
+Cutoff modulation is exponential too. The LFO's CUTOFF depth, from −5 to +5 octaves, joins the octave sum of §12.5 (eq. \eqref{eq:modcutoff}). A depth of +2 octaves swings an 800 Hz cutoff between 200 Hz and 3.2 kHz. The filter must be on to hear it.
 
 ### 11.4 Tremolo: amplitude modulation that only dips
 
-Tremolo is periodic amplitude modulation. With AMP depth A from 0 to 1:
-
-$$
-g[n] = 1 - A \times \frac{1 - m[n]}{2}
-$$
-
-At the LFO's top (m = +1) the gain is 1; at its bottom (m = −1) it is 1 − A. The gain never exceeds unity, so turning AMP up cannot raise peaks into the soft clipper (§16.3). The price is level: for a sine LFO the mean gain is 1 − A / 2, so full depth averages about −6 dB.
-
-Writing g = (1 − A/2) + (A/2) m shows the structure of amplitude modulation: a carrier plus sidebands. Multiplication in time is convolution in frequency (Chapter 4), so a sine LFO at f<sub>L</sub> adds components at f ± f<sub>L</sub>, each at A/4 of the input's amplitude. Square and Random shapes add more sidebands, softened by the 2 ms slew described below.
+Tremolo is periodic amplitude modulation. With AMP depth A from 0 to 1 the gain dips from 1 at the LFO's top to 1 − A at its bottom (the second line of eq. \eqref{eq:modcutoff}). The gain never exceeds unity, so turning AMP up cannot raise peaks into the soft clipper (§16.3). The price is level: full depth averages about −6 dB for a sine LFO. A tremolo is amplitude modulation, a carrier plus sidebands, and multiplication in time is convolution in frequency (Chapter 4); the sideband levels are in §M7.2.
 
 The tremolo multiplies the sum of all voices once, after the synth renders and before the output gain. Because the same gain applies to every voice, this equals applying it to each voice, for one multiplication per channel and sample instead of one per voice.
 
@@ -1840,43 +1787,33 @@ once per block, before the voices:
         bend and wheel targets  = the latest event at or before n
         r[n]       = 2^((bend·range + wheel·depth·sin(2π·5.5·t) + m[n]·pitchDepth) / 12)
         octaves[n] = m[n] · cutoffDepth
-        g[n]       = 1 − ampDepth · (1 − m[n]) / 2
+        tr[n]      = 1 − ampDepth · (1 − m[n]) / 2
     a buffer at its neutral value for the whole block is handed on as null
 every voice:      source(pitch × r[n]) → ... → filter(cutoff + octaves[n]) → pan
-after the voices: sum × g[n] → output gain → soft clipper
+after the voices: sum × tr[n] → output gain → soft clipper
 ```
 
 The buffers are computed once per block for all voices, but their values are per sample, and a bend or wheel message takes effect on its own sample. The transcendental work, one sine for the vibrato and one `exp2` for the ratio, is paid once per sample for the whole instrument, not once per voice; each voice multiplies by the shared value. Buffers are allocated in `prepare()` for max(block size, 8192) samples; a longer block holds the last value beyond that while the LFO, the vibrato, and the glides still advance.
 
-Smoothing times differ by purpose. The bend glides linearly over 5 ms, so a controller that sends coarse steps does not sound stepped. The wheel, the vibrato depth, and the three LFO depths glide over 20 ms, so turning them does not zipper. After `prepare()` or `reset()` the depths snap to their settings, so a session that loads with an LFO depth set does not fade it in, and a render from a reset repeats.
+Smoothing times differ by purpose (§M7.2). The bend glides linearly over 5 ms, so a controller that sends coarse steps does not sound stepped. The wheel, the vibrato depth, and the three LFO depths glide over 20 ms, so turning them does not zipper. After `prepare()` or `reset()` the depths snap to their settings, so a session that loads with an LFO depth set does not fade it in, and a render from a reset repeats.
 
-The LFO itself is smoothed by a rate limiter rather than a filter:
+The LFO itself is smoothed by a rate limiter rather than a filter (eq. \eqref{eq:slew}): a full jump from −1 to +1 takes exactly 2 ms, and every slower signal passes untouched, bit for bit (§M7.1). In practice the limiter acts only on the Square's edges, Random's steps, the Saw's wrap, and the jump when a synced host loops or relocates. A shape change crossfades linearly over 10 ms, the old shape running on through its own limiter; another change during a fade starts a new fade from wherever the output is.
 
-$$
-|m[n] - m[n - 1]| \le \frac{2}{0.002 \times F_s}
-$$
+Null buffers keep default sessions bit-identical to v1.8.0. A buffer whose sources rest at their neutral values for the whole block (no events, bend centred and not gliding, wheel or vibrato depth at 0, PITCH or CUTOFF depth at 0) is not computed at all, and one that is computed but neutral everywhere is also handed on as a null pointer (the condition is stated in §M7.3). With a null pitch buffer every source runs its v1.8.0 code path, operation for operation. With a null cutoff buffer nothing is added to the octave sum, and an octave sum of exactly 0 returns the knob value without the `log2`/`exp2` round trip. With AMP at 0 and not fading, the tremolo is not applied.
 
-A full jump from −1 to +1 takes exactly 2 ms. A limiter leaves every slower signal untouched, bit for bit: the fastest sine (20 Hz) moves at most 2π × 20 ≈ 126 per second, the triangle 80, and the saw's ramp 40, against a limit of 1000 per second. In practice it acts only on the Square's edges, Random's steps, the Saw's wrap, and the jump when a synced host loops or relocates. A shape change crossfades linearly over 10 ms, the old shape running on through its own limiter; another change during a fade starts a new fade from wherever the output is.
-
-Null buffers keep default sessions bit-identical to v1.8.0. A buffer whose sources rest at their neutral values for the whole block (no events, bend centred and not gliding, wheel or vibrato depth at 0, PITCH or CUTOFF depth at 0) is not computed at all, and one that is computed but neutral everywhere is also handed on as a null pointer. With a null pitch buffer every source runs its v1.8.0 code path, operation for operation. With a null cutoff buffer nothing is added to the octave sum, and an octave sum of exactly 0 returns the knob value without the `log2`/`exp2` round trip. With AMP at 0 and not fading, the tremolo is not applied.
-
-A non-null cutoff buffer makes the voice render in its gliding version (§12.5): the filter coefficients are recomputed every 16 samples from the LFO value of that sample. At 48 kHz that is 3000 updates per second, 150 per cycle of the fastest LFO.
+A non-null cutoff buffer makes the voice render in its gliding version (§12.5): the filter coefficients are recomputed every 16 samples from the LFO value of that sample (§M7.2).
 
 ### 11.6 Pitch in each source
 
 The pitch ratio is applied where each source decides how fast to move through its material:
 
-- **Oscillator and Random:** the phase step becomes min(Δφ<sub>note</sub> × r[n], 0.49) (§2.1). Nothing is stored, so the next unmodulated sample is back at the note's own step. With TRACK on, the ring and FM carrier of Chapter 9 multiplies its own step by the same r[n] (and the glide), so it stays at RATIO times the sounding pitch.
-- **Sample:** the read increment becomes increment × r[n] (§7.1). The version (§7.3) can then be wrong for the new rate. When the rate rises past the current version's limit, the voice moves the note to the next smaller version; it moves back to a larger one only when the rate falls to 2<sup>2/12</sup> relative to that version, one semitone lower. That hysteresis stops vibrato hovering near a boundary from switching back and forth. Without pitch modulation the note returns to the version it started on.
-- **Granular:** new grains start at the note's rate times r, on the version that suits that rate. While the ratio moves, the cloud renders in chunks of at most 32 samples (0.67 ms at 48 kHz), each at the ratio of its first sample, and a grain that started at ratio r<sub>0</sub> steps by:
-
-    $$
-    \mathrm{step}' = \left\lfloor \frac{\mathrm{step}_0 \times r}{r_0} \right\rfloor \quad \text{(32.32 fixed point, worked out in double once per chunk)}
-    $$
+- **Oscillator and Random:** the phase step becomes the note's step times r[n], capped below Nyquist (§2.1, eq. \eqref{eq:oscstep}). Nothing is stored, so the next unmodulated sample is back at the note's own step. With TRACK on, the ring and FM carrier of Chapter 9 multiplies its own step by the same r[n] (and the glide), so it stays at RATIO times the sounding pitch.
+- **Sample:** the read increment becomes increment × r[n] (§7.1, eq. \eqref{eq:oscstep}). The version (§7.3) can then be wrong for the new rate. When the rate rises past the current version's limit, the voice moves the note to the next smaller version; it moves back to a larger one only when the rate has fallen one semitone below that limit (eq. \eqref{eq:levels}). That hysteresis stops vibrato hovering near a boundary from switching back and forth. Without pitch modulation the note returns to the version it started on.
+- **Granular:** new grains start at the note's rate times r, on the version that suits that rate. While the ratio moves, the cloud renders in chunks of at most 32 samples (0.67 ms at 48 kHz), each at the ratio of its first sample, and a grain that started at ratio r<sub>0</sub> rescales its 32.32 step once per chunk (eq. \eqref{eq:grainstep}, worked out in double).
 
 A move between sample versions copies the note into the voice's second reader (the one used for retrigger crossfades), then rescales the moving reader's position, loop points, crossfade, and increment by a power of two: sample n of a version sits at sample 2n of the version above, so both readers play the same point in the sound. The old version then fades out and the new one fades in over 2 ms. The crossfade is linear on purpose: the two signals are the same sound, fully correlated, so linear gains keep the amplitude constant, whereas the equal-power law of Chapter 5, meant for uncorrelated signals, would swell by 3 dB at its midpoint. A note that has not sounded yet moves without a fade; a move waits while a retrigger crossfade is still running. Switching rather than reading on keeps a bend up from aliasing and a bend down from losing its top end.
 
-For the grains, the scaled step is one integer computed before the grain loop, so the scalar, SSE2, and AVX2 loops all add the same value and stay bit-identical (§8). At r = r<sub>0</sub> the step is untouched, so at ratio 1 every grain steps exactly as in v1.8.0. If a bend up would carry a grain past the end of its version, the grain ends there (v1.11.1; in v1.11.0 its step shrank to fit each block instead, which made the result depend on the block size).
+For the grains, the scaled step is one integer computed before the grain loop, so the scalar, SSE2, and AVX2 loops all add the same value and stay bit-identical (§8). At r = r<sub>0</sub> the step is untouched, so at ratio 1 every grain steps exactly as in v1.8.0. If a bend up would carry a grain past the end of its version, the grain ends there (v1.11.1, §M7.3).
 
 ```text
 renderCloud(block):
@@ -1891,37 +1828,17 @@ renderCloud(block):
 
 Glide, or portamento, carries the pitch continuously from one note to the next. Two choices define one: the path between the pitches, and what is held fixed when the interval changes, the time or the speed.
 
-**The path.** Pitch is heard logarithmically (§11.2): equal steps in octaves sound like equal steps. A glide that moved in a straight line in hertz would spend most of its time near the upper note: from A2 (110 Hz) to A4 (440 Hz), the linear-Hz path is at 275 Hz halfway through, already 1.32 of its 2 octaves up. NeonSynth instead moves an offset o[n], in octaves, in a straight line, and turns it into a ratio once per sample:
+**The path.** Pitch is heard logarithmically (§11.2): equal steps in octaves sound like equal steps. A glide that moved in a straight line in hertz would spend most of its time near the upper note. NeonSynth instead moves an offset o[n], in octaves, in a straight line, and turns it into a ratio once per sample (eq. \eqref{eq:glidestep}, eq. \eqref{eq:glideratio}). A straight line in log-frequency is an exponential in frequency (eq. \eqref{eq:glidepath}), the same law as the cutoff knob's multiplicative smoothing in §12.5. Halfway through the A2-to-A4 glide the pitch is A3, where a path linear in hertz would be well above it (the figures are in §M13.1).
 
-$$
-\begin{aligned}
-o[n + 1] &= o[n] + \operatorname{sign}(o_{\mathrm{target}} - o[n]) \times \min\!\left(\Delta o,\, |o_{\mathrm{target}} - o[n]|\right) \\
-\Delta o &= \frac{|o_{\mathrm{target}} - o_{\mathrm{start}}|}{\max(1,\, T_g \times F_s)} \\
-g[n] &= 2^{o[n]},\quad f[n] = f_{\mathrm{base}} \times r[n] \times g[n]
-\end{aligned}
-$$
+**Constant time.** Every interval, a semitone or two octaves, takes exactly the GLIDE time (0 to 2000 ms; 0 is a jump), because the step is the whole distance divided by the number of samples in the time (§M13.1). The alternative, a constant speed in octaves per second, makes wide leaps slow and small ones abrupt. Constant time keeps a glide inside the rhythm a player or a pattern sets, which is what a sequenced bass line needs. The clamp in the update makes the last step land exactly on the target, so a glide never overshoots and ends with o = o<sub>target</sub> bit for bit.
 
-A straight line in log-frequency is an exponential in frequency: f(t) = f<sub>from</sub> (f<sub>to</sub> / f<sub>from</sub>)<sup>t / T<sub>g</sub></sup>, the same law as the cutoff knob's multiplicative smoothing in §12.5. Halfway through the A2-to-A4 glide the pitch is A3, 220 Hz.
+**Where it starts.** A keyboard note on a voice that has sounded before starts from where that voice's pitch is now, even in the middle of an earlier glide (the starting offset is in §M13.1). The voice's base note becomes the new note (the oscillators and the sample reader are set to its frequency), and the offset glides from the old pitch to 0. A voice's first note has nowhere to start from and begins on its pitch. With several voices each voice glides from the last note it played, so which note a polyphonic glide comes from depends on the voice allocation of §1.5; with Voices at 1 it is always the previous note. A legato step (§11.8) is the other way round: nothing restarts, the base note stays, and the offset glides to (new − base) / 12. The step size is worked out when a glide begins, so moving the GLIDE knob changes the next glide, not the one under way.
 
-**Constant time.** The step Δo is the whole distance divided by the number of samples in T<sub>g</sub>, so every interval, a semitone or two octaves, takes exactly the GLIDE time (0 to 2000 ms; 0 is a jump). The alternative, a constant speed in octaves per second, makes wide leaps slow and small ones abrupt. Constant time keeps a glide inside the rhythm a player or a pattern sets, which is what a sequenced bass line needs. The clamp in the update makes the last step land exactly on the target, so a glide never overshoots and ends with o = o<sub>target</sub> bit for bit.
-
-**Where it starts.** A keyboard note on a voice that has sounded before starts from where that voice's pitch is now, even in the middle of an earlier glide:
-
-$$
-o_{\mathrm{start}} = \frac{\mathrm{currentPitchNote} - \mathrm{note}}{12},\quad o_{\mathrm{target}} = 0
-$$
-
-The voice's base note becomes the new note (the oscillators and the sample reader are set to its frequency), and the offset glides from the old pitch to 0. A voice's first note has nowhere to start from and begins on its pitch. With several voices each voice glides from the last note it played, so which note a polyphonic glide comes from depends on the voice allocation of §1.5; with Voices at 1 it is always the previous note. A legato step (§11.8) is the other way round: nothing restarts, the base note stays, and the offset glides to (new − base) / 12. The step size is worked out when a glide begins, so moving the GLIDE knob changes the next glide, not the one under way.
-
-**One ratio for every source.** The glide does not touch any source directly. It multiplies the shared pitch ratio of Chapter 11, and every source already reads that ratio:
-
-$$
-\mathrm{ratio}[n] = r[n] \times 2^{o[n]} \qquad \text{(} r[n] = 1 \text{ when nothing modulates)}
-$$
+**One ratio for every source.** The glide does not touch any source directly. It multiplies the shared pitch ratio of Chapter 11, and every source already reads that ratio (eq. \eqref{eq:glideratio}; r[n] = 1 when nothing modulates).
 
 So the oscillators, Random, the sample reader, and the grain cloud all glide together, through the same code that serves pitch bend: the oscillator's 0.49 cap, the sample's move between prepared versions with its hysteresis (§11.6), and the grain cloud's per-chunk step rescaling, for which the voice computes the offset a few samples ahead (`glideOctavesAhead`). Folding the glide into r[n] costs one multiplication and, while the offset moves, one `exp2` per sample per gliding voice. At rest (o = 0 and no target), the voice takes its unmodulated path operation for operation, so with GLIDE at 0 and LEGATO off (and no slides in the pattern) it renders exactly as v1.10.1 did. A legato step at GLIDE 0 is a jump: the offset moves to its target at once and stays there, so that voice then reads the ratio path until it starts its next note.
 
-**Sequencer notes and the 303 slide.** Keyboard notes glide whenever GLIDE is above 0. The sequencer's notes do not: a step played normally keeps its attack on its own pitch, and a step glides only when the step before it is marked SLIDE. That is how the Roland TB-303 bass line works. On the 303 a slide step keeps its gate open into the next step, so the envelope is not triggered again, and the pitch control voltage passes through a lag circuit (a resistor and capacitor) that bends it towards the new note over a fixed short time; unslid steps jump. The lag is an exponential approach in volts per octave, so its duration is also roughly independent of the interval: constant time again, in a different curve.
+**Sequencer notes and the 303 slide.** Keyboard notes glide whenever GLIDE is above 0. The sequencer's notes do not: a step played normally keeps its attack on its own pitch, and a step glides only when the step before it is marked SLIDE. That is how the Roland TB-303 bass line works. On the 303 a slide step keeps its gate open into the next step, so the envelope is not triggered again, and the pitch control voltage passes through a lag circuit (a resistor and capacitor) that bends it towards the new note over a fixed short time; unslid steps jump. The lag is an exponential approach in volts per octave, so its duration is also roughly independent of the interval: constant time again, in a different curve (§M13.1).
 
 NeonSynth realises the slide with a contract between the sequencer (§17.3) and the voices, carried entirely in MIDI on channel 16 at a single sample:
 
@@ -2470,7 +2387,7 @@ Volterra series are a standard tool for modelling weakly nonlinear systems with 
 Version 1.15.0 adds the first effects on the summed voices: a chorus, then an echo. Both are delay lines, one per side of the stereo pair, written with the signal and read back later; what differs is how far back they read, whether the read point moves, and whether the output goes round again. They sit after CHARACTER (Chapter 14) and the LFO's tremolo (§11.4) and before GAIN and the soft clipper (§16.2–16.3):
 
 ```text
-  sum of the voices --> CHARACTER --> tremolo × g[n]
+  sum of the voices --> CHARACTER --> tremolo × tr[n]
        --> chorus:  two copies at 15 ms ± DEPTH × 10 ms, swept in quadrature
                     out = dry + M_c (copy − dry)
        --> echo:    a feedback loop of T (a division at the tempo, or TIME)
@@ -2737,13 +2654,13 @@ $$
 
 dBFS references digital full scale. Headroom is the margin below a selected maximum. Summed voices can exceed that maximum even when each is individually safe.
 
-Since v1.9.0 the summed voices pass through the tremolo gain g[n] (§11.4) before the output gain G (the GAIN fader, −48 to +6 dB, smoothed over 20 ms) and the soft clipper:
+Since v1.9.0 the summed voices pass through the tremolo gain tr[n] (§11.4) before the output gain G (the GAIN fader, −48 to +6 dB, smoothed over 20 ms) and the soft clipper:
 
 $$
 y[n] = \operatorname{softClip}\!\left(G[n] \times E\!\left(g \times C\!\left(\sum_{\mathrm{voices}} v\right)\right)[n]\right)
 $$
 
-Because g[n] ≤ 1, the tremolo can only lower the level reaching the clipper. C is CHARACTER (Chapter 14, v1.13.0), which acts on the sum before both; at its MIX 0 it is not run, C is the identity, and the equation is v1.9.0's. Its level matching keeps low frequencies at unity, but its harmonics and its level-dependent gain (up to +1.5 dB at −6 dBFS for Metallic Klang) can raise peaks a little before the clipper. E is the chorus followed by the echo (Chapter 15, v1.15.0), the identity while both MIX controls are 0. The chorus never raises a sample above the louder of its dry signal and its copy (§15.2); the echo adds its repeats to the dry signal, so a chord into a loud echo can reach the clipper where the dry chord did not (its own clip bounds each side's repeats at 0 dBFS, §15.4).
+Because tr[n] ≤ 1, the tremolo can only lower the level reaching the clipper. C is CHARACTER (Chapter 14, v1.13.0), which acts on the sum before both; at its MIX 0 it is not run, C is the identity, and the equation is v1.9.0's. Its level matching keeps low frequencies at unity, but its harmonics and its level-dependent gain (up to +1.5 dB at −6 dBFS for Metallic Klang) can raise peaks a little before the clipper. E is the chorus followed by the echo (Chapter 15, v1.15.0), the identity while both MIX controls are 0. The chorus never raises a sample above the louder of its dry signal and its copy (§15.2); the echo adds its repeats to the dry signal, so a chord into a loud echo can reach the clipper where the dry chord did not (its own clip bounds each side's repeats at 0 dBFS, §15.4).
 
 ### 16.3 Soft clipping
 
