@@ -41,10 +41,11 @@ and a final pitch bend. [`docs/demo/make_demo.py`](docs/demo/make_demo.py) rende
   soft, low and high differently. CHOP's 16 steps can each be drawn to their own depth.
 - **Feedback**: each voice can feed its own filtered output back into itself: into the oscillator's phase
   (self-FM), into the fold's drive, and round a delay tuned to the note (a comb that rings like a plucked
-  string), on a FEEDBACK page with a live picture of the loop. The window now has pages (PLAY, FEEDBACK, FX).
+  string), on a FEEDBACK page with a live picture of the loop. The window has pages (PLAY, FEEDBACK, FX, GRAIN).
 - **Space**: a chorus (two copies on moving delays, swinging in quadrature for width) and an echo (free or
   synced to nine note lengths, feedback darkened by a TONE filter in the loop, ping-pong) on the summed
-  voices, on an FX page; and a pitch envelope on every note (a drop of up to 48 semitones for kicks, toms
+  voices, and a reverb (eight delay lines in a feedback network, with SIZE, DAMPING and MIX), on an FX
+  page; and a pitch envelope on every note (a drop of up to 48 semitones for kicks, toms
   and lasers), on the ENVELOPE panel's PITCH tab.
 - **Envelope, filter and output**: an ADSR you can drag on its own graph; a state-variable filter with four
   modes, resonance up to self-oscillation, drive, its own envelope and velocity; up to 16 voices panned by
@@ -57,16 +58,21 @@ and a final pitch bend. [`docs/demo/make_demo.py`](docs/demo/make_demo.py) rende
   LFO division at the host tempo; each sequencer step has a chance to play (Alt + drag); and LFO FEEDBACK breathes the feedback routes.
 - **Playing**: HOLD keeps your keys sounding (and latches the key in Transpose mode), GLIDE slides each voice
   to its next note in every source, and LEGATO joins overlapping keys in mono without a new attack.
+  How hard you play can set the level and also the FM index, the fold, the pitch envelope and the feedback
+  (a VEL knob beside each). Aftertouch, channel or polyphonic, moves the cutoff, the level or a vibrato, on
+  the MODULATION panel's TOUCH tab. MIDI learn: right-click any control to tie it to a knob or fader on
+  your controller, with a ready map for the Arturia MiniLab 3.
 - **16-step sequencer**: sample-accurate, synced to the DAW or its own tempo, with swing, gate and three
   keyboard modes; a LENGTH of 1 to 16 steps, TIE and SLD (303-style slides) on every step, velocity as the
   accent, a KEY and SCALE lock with 13 scales (choosing one fills the steps with it), ENTER to fill steps from your keyboard, pattern TOOLS
-  (shift, octave, reverse, randomise in the scale, clear) and 32 levels of UNDO.
+  (shift, octave, reverse, randomise in the scale, clear) and 32 levels of UNDO. The computer keyboard
+  plays the steps (Q to I for steps 1-8, A to K for 9-16).
   CHORD turns one key into a chord (13 types; Diatonic follows the scale), and with STEPS lit the
   sequencer's steps and the step keys play chords too, sliding voice by voice from one to the next.
 - **Presets**: a preset bar with 100 factory presets in seven categories (also the DAW's program list), and
   SAVE for your own, as `.neonpreset` files you can send to someone.
 - **You see what you hear**: oscilloscope, spectrum with the filter curve (and NAIVE's folded harmonics in red), the harmonics as bars, envelope with a dot per voice,
-  the LFO's shape and position, the bend and mod-wheel positions, voice lights showing each voice's note and a stereo meter, a hint on every control, in a window that scales from 75% to 150%. It looks like an old
+  the LFO's shape and position, the bend and mod-wheel positions, voice lights showing each voice's note and a stereo meter, a hint on every control and a ? button that opens the manual, in a window that scales from 75% to 150%. It looks like an old
   phosphor monitor: glowing traces with a short afterglow, a bezel, and scanlines you can switch off.
 - **Sessions keep everything**: the sample, the sequencer pattern, CHOP's drawn depths and a custom wave are saved with the
   DAW project, along with the preset it came from, and every parameter can be automated.
@@ -136,6 +142,12 @@ MIDI logging and the layout of the source.
 
 | Version | Date | What changed |
 |---|---|---|
+| [v1.17.1](https://github.com/kv244/NeonSynth/releases/tag/v1.17.1) | 8 Dec 2026 | "Upkeep": the [?] help page gives way to the user manual (the ? button opens the installed PDF, else the manual on GitHub); The DSP Behind NeonSynth and the Mathematical Compendium merged into one companion book; the largest source files split. No change to the sound |
+| [v1.17.0](https://github.com/kv244/NeonSynth/releases/tag/v1.17.0) | 8 Dec 2026 | "The factory library": 41 new factory presets (the bank now holds 100), so almost every control and menu choice has a preset that makes it heard, with a coverage report that lists any control none does; CHORD STEPS makes every sequencer step a chord root; the GRAIN tab dims when the source is not Granular |
+| [v1.16.5](https://github.com/kv244/NeonSynth/releases/tag/v1.16.5) | 7 Dec 2026 | "Movement": a GRAIN page with SIZE SPREAD, PAN SPREAD, FREEZE and tempo-synced SCAN; a chance to play on every sequencer step; LFO FEEDBACK moves the feedback routes with the LFO; five new factory presets |
+| [v1.16.2](https://github.com/kv244/NeonSynth/releases/tag/v1.16.2) | 7 Dec 2026 | "Hands": aftertouch (channel and polyphonic) to cutoff, level and vibrato on a TOUCH tab; CHORD, thirteen chord types played from one key; MIDI learn on any control, with a map for the Arturia MiniLab 3; three new factory presets |
+| [v1.16.1](https://github.com/kv244/NeonSynth/releases/tag/v1.16.1) | 6 Dec 2026 | "Playing: velocity and step keys": VEL → AMP and four velocity routes to timbre (FM index, fold, pitch envelope, feedback); the computer keyboard plays the sequencer's steps; reviewer fixes for sample loading and the echo's tail; two new factory presets |
+| [v1.15.1](https://github.com/kv244/NeonSynth/releases/tag/v1.15.1) | 6 Dec 2026 | "Space: reverb": a reverb (a feedback delay network of eight lines) with SIZE, DAMPING and MIX, the third effect on the FX page; three new factory presets |
 | [v1.15.0](https://github.com/kv244/NeonSynth/releases/tag/v1.15.0) | 30 Nov 2026 | "Space": a chorus and an echo (free or synced, ping-pong, a darkening TONE in the loop) on the summed voices, on a new FX page; a pitch envelope per note on the ENVELOPE panel's PITCH tab; five new factory presets, and an echo or a chorus on three earlier ones; the reported tail now covers → DELAY's ringing and the echo's repeats |
 | [v1.14.0](https://github.com/kv244/NeonSynth/releases/tag/v1.14.0) | 30 Nov 2026 | "Feedback": each voice feeds its filtered output back into its oscillator's phase, its fold's drive and a comb tuned to the note; the window gains pages (PLAY / FEEDBACK) with a live picture of the loop; five new factory presets; the editor checked against reference screenshots in CI |
 | [v1.13.0](https://github.com/kv244/NeonSynth/releases/tag/v1.13.0) | 29 Nov 2026 | "Sidebands and memory": RING (a per-voice sine carrier on any source) and FM by phase from the same carrier, on a RING tab; CHARACTER, a Volterra stage with memory after the voices, six kernel sets from VolterraFilter; drawn CHOP depths; the scale lock fills the pattern; note names in the voice lights; a hint on every control; twelve new factory presets; message-thread code moved into .cpp files and much more checked in CI |

@@ -19,10 +19,9 @@ juce::File NeonSynthEditor::findInstalledManual() const
 
 void NeonSynthEditor::openManual()
 {
-    if (const auto pdf = findInstalledManual(); pdf != juce::File())
-        openUrl (juce::URL (pdf));
-    else
-        openUrl (juce::URL (manualOnGitHub));
+    if (const auto pdf = findInstalledManual(); pdf != juce::File() && openFile (pdf))
+        return;
+    openUrl (juce::URL (manualOnGitHub));
 }
 
 bool NeonSynthEditor::keyPressed (const juce::KeyPress& key)
