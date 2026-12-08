@@ -17,6 +17,8 @@ on:
       - '!docs/**'
       - '!site/**'
       - '!**.md'
+      - '!.github/workflows/manual.yml'   # the manual and book workflow builds no C++
+      - '!.github/workflows/pages.yml'    # the site builds no C++
       - 'docs/demo/**'   # run_demos.py runs these against the built VST3
   push:
     branches: [master, main, 'v[0-9]+']   # v17, not v17-p3: a PR's own branch is tested by pull_request alone
@@ -25,6 +27,8 @@ on:
       - '!docs/**'
       - '!site/**'
       - '!**.md'
+      - '!.github/workflows/manual.yml'   # the manual and book workflow builds no C++
+      - '!.github/workflows/pages.yml'    # the site builds no C++
       - 'docs/demo/**'   # run_demos.py runs these against the built VST3
 
 permissions:

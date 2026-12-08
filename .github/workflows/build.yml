@@ -8,6 +8,8 @@ on:
       - '!docs/**'
       - '!site/**'
       - '!**.md'
+      - '!.github/workflows/manual.yml'   # the manual and book workflow builds no C++
+      - '!.github/workflows/pages.yml'    # the site builds no C++
       - 'docs/demo/**'   # run_demos.py runs these against the built VST3
   pull_request:
     branches: [master, main, 'v[0-9]*']
@@ -16,6 +18,8 @@ on:
       - '!docs/**'
       - '!site/**'
       - '!**.md'
+      - '!.github/workflows/manual.yml'   # the manual and book workflow builds no C++
+      - '!.github/workflows/pages.yml'    # the site builds no C++
       - 'docs/demo/**'   # run_demos.py runs these against the built VST3
 
 permissions:

@@ -3,3 +3,5 @@
 # After changing a version here: pip-compile --generate-hashes --allow-unsafe --strip-extras --no-emit-index-url --output-file docs/requirements-manual.txt docs/requirements-manual.in
 markdown==3.11
 playwright==1.63.0
+# pandoc itself, for the maths in docs/theory/build_book.py (v1.17.1): the wheel carries the binary
+pypandoc_binary==1.17
