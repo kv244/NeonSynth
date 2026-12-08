@@ -525,6 +525,24 @@ namespace presettest
         check (unwritable.title == "Preset" && ! blocker.getChildFile ("Presets").exists(), "a save that fails shows a warning");
         presets.setUserFolder (folder);
 
+        // Escape at the replace question cancels it, as CANCEL does (JUCE 9.0.6+ binds Escape to the cancel role).
+        {
+            const auto before = nightBass.loadFileAsString();
+            bool closed = false;
+            if (saveThroughWindow (*saveButton, "Night Bass", "Lead", "SAVE"))
+            {
+                pumpMessages();
+                juce::Component::SafePointer<juce::AlertWindow> question (topModal<juce::AlertWindow>());
+                if (question != nullptr && question->getName() == "Replace preset?")
+                {
+                    static_cast<juce::Component&> (*question).keyPressed (juce::KeyPress (juce::KeyPress::escapeKey));   // protected in AlertWindow
+                    pumpMessages();
+                    closed = question == nullptr || ! question->isCurrentlyModal();
+                }
+            }
+            check (closed && nightBass.loadFileAsString() == before, "Escape at the replace question closes it and writes nothing");
+        }
+
         // A bar closed while it asks whether to replace: answering afterwards writes nothing (and does not crash).
         {
             auto second = std::make_unique<PresetBar> (presets, dir.getChildFile ("windows favourites"));
