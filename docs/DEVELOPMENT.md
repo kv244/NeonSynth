@@ -654,6 +654,7 @@ The plugin's sources are grouped by job under `src/` (v1.11.0); includes name th
 | `src/plugin/NeonSynthVoice.h`, `.cpp` | Voice and sound classes — sound source, glide, filter, envelope, pan; the per-sample render loop in the header, preparation, note start and stop and parameter plumbing in the `.cpp` (v1.11.1) |
 | `src/plugin/MidiLogger.h`, `.cpp` | Real-time-safe MIDI logging (lock-free FIFO + background writer thread); the `.cpp` finds the log path and names each instance's file |
 | `fonts/` | VT323 and IBM Plex Mono (SIL Open Font Licence, `OFL-*.txt`), compiled into the plugin as binary data |
+| `docs/theory/` | The companion book, The DSP Behind NeonSynth (`DSP-Behind-NeonSynth.md`, with the Mathematical Compendium as its Part I since v1.17.1), its PDF and `build_book.py`, which checks it and prints it (maths as LaTeX, printed as MathML through pandoc); `fonts/` holds STIX Two Math (SIL Open Font Licence; the Latin subset published by Fontsource, `@fontsource/stix-two-math` 5.3.1) |
 | `tests/StepSequencerTests.cpp` | Unit tests for the sequencer engine (`-DNEONSYNTH_BUILD_TESTS=ON`) |
 | `tests/VoiceEnvelopeTests.cpp` | Unit tests for the voice envelope |
 | `tests/OscillatorTests.cpp` | Unit tests for the oscillators, including Random |
@@ -701,7 +702,7 @@ The plugin's sources are grouped by job under `src/` (v1.11.0); includes name th
 | `.github/workflows/lint.yml` | CI — ruff lint of every Python file, and the code statistics report (lines of code, cyclomatic complexity per function) on the run's Summary page |
 | `.github/workflows/manual.yml` | CI — checks the manual against the version and builds its PDF |
 | `.github/workflows/integrity.yml` | CI — `tests/integrity.py`, cppcheck, and a Clang build with the integrity warnings plus clang-tidy on a pull request's changed files, on every push and pull request; weekly and on demand, clang-tidy on every file |
-| `.github/workflows/release.yml` | Release on a version tag — manual check, all tests, pluginval (strictness 10), installer, GitHub Release with the manual PDF and, since v1.14.0, the two companion books' PDFs: only their latest edition, as committed in `docs/theory` (the release stops unless there is exactly one PDF of each, the edition for the tag's minor version) |
+| `.github/workflows/release.yml` | Release on a version tag — manual check, all tests, pluginval (strictness 10), installer, GitHub Release with the manual PDF and the companion book's PDF (since v1.17.1 one book: The DSP Behind NeonSynth, with the Mathematical Compendium as its Part I; v1.14.0 to v1.17.0 attached two): only its latest edition, as committed in `docs/theory` (the release stops unless there is exactly one PDF, the edition for the tag's own version) |
 | `requirements-test.in`, `.txt` | Python dependencies for `test_midi.py` and the compare test: the top-level list and the hash-pinned file compiled from it |
 | `.github/dependabot.yml` | Monthly update proposals for the three Python requirement sets |
 | `installer.nsi` | NSIS installer script (VST3 + Standalone) |
