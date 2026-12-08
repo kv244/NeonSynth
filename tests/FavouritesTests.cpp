@@ -181,6 +181,17 @@ namespace
                "a file that can't be written: false, and nothing marked");
         Favourites nowhere { juce::File() };
         check (! nowhere.set ("factory:Gale", true), "no folder at all: false");
+
+        // A mark that would take the file past 64 KB is refused: written, it would hide every favourite.
+        juce::MemoryOutputStream full;
+        for (int i = 0; full.getDataSize() + 120 < (size_t) Favourites::maxFileBytes; ++i)
+            full << "user:" << juce::String (i).paddedLeft ('0', 6) << juce::String::repeatedString ("x", 100) << "\n";
+        writeBytes (f.getFile(), full.getMemoryBlock());
+        f.reload();
+        const auto before = f.getKeys().size();
+        check (! f.set ("user:" + juce::String::repeatedString ("y", 200), true) && f.getKeys().size() == before
+                   && f.getFile().getSize() <= Favourites::maxFileBytes,
+               "a mark past 64 KB: false, and the file keeps every favourite");
     }
 
     void testUnknownLines (const juce::File& dir)

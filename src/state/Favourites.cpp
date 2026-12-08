@@ -123,8 +123,12 @@ bool Favourites::write()
     const auto file = getFile();
     if (folder == juce::File() || ! folder.createDirectory())
         return false;
+    // Never write a file reload() would refuse: every favourite would vanish on the next read.
+    const auto text = lines.joinIntoString ("\n") + "\n";
+    if (text.getNumBytesAsUTF8() > (size_t) maxFileBytes)
+        return false;
     juce::TemporaryFile temp (file);
-    if (! temp.getFile().replaceWithText (lines.joinIntoString ("\n") + "\n", false, false, "\n"))
+    if (! temp.getFile().replaceWithText (text, false, false, "\n"))
         return false;
     return temp.overwriteTargetFileWithTemporary();
 }

@@ -180,11 +180,13 @@ void PresetBar::step (int delta)
     for (const auto& file : users)
         keys.add (Favourites::userKey (file.getFileNameWithoutExtension()));
 
-    // A user file that fails to load is passed over, as PresetManager::step does.
-    for (int at = keys.indexOf (currentKey()), tried = 0; tried < count; ++tried)
+    // A user file that fails to load is passed over, as PresetManager::step does. The preset
+    // already playing is never loaded again: as the only favourite, a reload would drop its edits.
+    const int current = keys.indexOf (currentKey());
+    for (int at = current, tried = 0; tried < count; ++tried)
     {
         at = Favourites::stepAmong (marked, at, delta);
-        if (at < 0)
+        if (at < 0 || at == current)
             break;
         juce::String error;
         if (at < PresetManager::numFactoryPresets ? presets.loadFactory (at)
