@@ -3004,7 +3004,7 @@ Test filenames above are under `tests/`. A processor-level check does not imply 
 | Event routing, parameters, state | `src/plugin/MidiRouter.cpp` (routing), `src/plugin/Parameters.cpp` (the layout), `src/state/SessionState.cpp` (saving and loading); `src/plugin/NeonSynthProcessor.cpp` calls them |
 | Bend and wheel input | `src/dsp/Modulation.h` (`handleMidi`) |
 | MIDI logging | `src/plugin/MidiLogger.h` |
-| Editor: header, SOURCE and its RING tab, OUTPUT with the GAIN fader and CHARACTER (v1.13.0) | `src/gui/NeonSynthEditor.h`, `src/gui/NeonSynthEditor.cpp` |
+| Editor: header, SOURCE and its RING tab, OUTPUT with the GAIN fader and CHARACTER (v1.13.0) | `src/gui/NeonSynthEditor.h`, `src/gui/NeonSynthEditor.cpp`, `src/gui/NeonSynthEditorLayout.cpp`, `src/gui/NeonSynthEditorEvents.cpp` |
 | Pages and their tabs (v1.14.0) | `src/gui/Page.h`, `src/gui/PageBar.h` and `src/gui/PageBar.cpp` |
 | PLAY page: ENVELOPE, FILTER, MODULATION, GLIDE and LEGATO (moved from the editor in v1.14.0) | `src/gui/PlayPage.h`, `src/gui/PlayPage.cpp` |
 | FEEDBACK page and the loop picture (v1.14.0) | `src/gui/FeedbackPage.h` and `src/gui/FeedbackPage.cpp`, `src/gui/LoopView.h` and `src/gui/LoopView.cpp` |

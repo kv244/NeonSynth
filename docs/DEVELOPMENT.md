@@ -616,6 +616,7 @@ The plugin's sources are grouped by job under `src/` (v1.11.0); includes name th
 | `src/gui/HarmonicsView.h`, `.cpp` | The HARMONICS view (v1.12.0): the 32 bars, phase rings, presets, BUILD and ZERO PHASE |
 | `src/gui/SampleView.h`, `.cpp` | The sample's waveform in the editor, with draggable markers and live playheads |
 | `src/gui/NeonSynthEditor.h`, `.cpp` | The editor — layout, controls, resizing, the 30 Hz timer that feeds the visualisers, the SCANLINES switch, the pages and their tabs (v1.14.0); the `.cpp` also defines `NeonSynthProcessor::createEditor()`, so the processor does not include the GUI |
+| `src/gui/NeonSynthEditorLayout.cpp`, `NeonSynthEditorEvents.cpp` | The rest of the editor's code, split from `NeonSynthEditor.cpp` in v1.17.1 (code moved unchanged): layout and painting (the window scale, knob rows, `layout()`, `paintContent()`); and events (the ? button's manual, keys, sample files, the page, view and source switches, the readouts, the timer). `NeonSynthEditor.cpp` keeps the constructor and destructor |
 | `src/gui/CrtTheme.h` | The retro CRT look's shared pieces (v1.10.0): palette, the embedded VT323 and IBM Plex Mono fonts, glow text, `CachedPainter` (draw once at the screen's pixel scale, then copy) and the scanline overlay |
 | `src/gui/CrtFrame.h` | The CRT frame: bezel, tube glass, panels and their titles, the GAIN fader's groove and dB marks |
 | `src/gui/CrtLookAndFeel.h`, `.cpp` | How every stock control is drawn in the CRT look: knobs, sliders, buttons, combo boxes and pop-up menus |

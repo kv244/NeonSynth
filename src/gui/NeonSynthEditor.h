@@ -104,6 +104,10 @@ private:
     static constexpr int baseWidth  = 1280;
     static constexpr int baseHeight = 860;
     static constexpr int timerHz    = 30;
+    // How a control that does nothing at the moment is drawn: dimmed, still readable. Shared by
+    // the constructor and updateRingControls() since the v1.17.1 split.
+    static constexpr float unusedAlpha = 0.45f;   // a source's controls while another source plays
+    static_assert (PageBar::dimmedAlpha == unusedAlpha, "a dimmed page tab looks like a dimmed control");
     static inline const juce::Identifier viewPropertyId { "view" };
     static inline const juce::Identifier drawPropertyId { "draw" };   // DRAW in the SHAPE strip
     static inline const juce::Identifier sourceTabPropertyId { "sourceTab" };  // 0 = the source's own knobs, 1 = RING

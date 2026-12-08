@@ -265,6 +265,8 @@ set(neonsynth_cpp_sources
     src/state/PresetManager.cpp
     src/sequencer/StepSequencer.cpp
     src/gui/NeonSynthEditor.cpp
+    src/gui/NeonSynthEditorLayout.cpp
+    src/gui/NeonSynthEditorEvents.cpp
     src/gui/CrtLookAndFeel.cpp
     src/gui/SpectrumView.cpp
     src/gui/HarmonicsView.cpp
@@ -337,6 +339,8 @@ target_sources(NeonSynth
         # src/gui
         src/gui/NeonSynthEditor.h
         src/gui/NeonSynthEditor.cpp
+        src/gui/NeonSynthEditorLayout.cpp
+        src/gui/NeonSynthEditorEvents.cpp
         src/gui/CrtTheme.h
         src/gui/CrtFrame.h
         src/gui/CrtLookAndFeel.h
