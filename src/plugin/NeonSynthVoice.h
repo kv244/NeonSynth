@@ -163,7 +163,7 @@ public:
         std::array<float, maxShownGrains> grainSizes {};       // v1.16.5: their lengths in seconds
         int numGrains = 0;
         float grainHead = -1.0f;         // v1.16.5: the scan head 0..1 while the cloud plays, else -1
-        bool playingRandom = false;      // the note plays the Random source
+        bool playingRandom = false;      // the note plays the Random source and is heard (as heardPitchHz)
         int  note = -1;                  // the MIDI note it plays (through its release), else -1
         std::array<float, RandomStepOscillator::numSteps> randomLevels {};   // its current 16 levels (for the shape view)
     };
@@ -320,7 +320,7 @@ private:
                 advanceFilterControls (advanceFilterEnvelope);
             }
 
-            const float tapPhase = heardTap != nullptr ? heardTapPhase() : -1.0f;   // v1.17.3, read only
+            const float tapPhase = heardTap != nullptr && heardPitchHz() > 0.0f ? heardTapPhase() : -1.0f;   // v1.17.3, read only; a muted voice never claims
             lastEnvelope    = adsr.getNextSample();
             const float levelNow = steady ? steadyLevel : level.getNextValue();
             [[maybe_unused]] const int cloudBefore = cloudRead;   // stereo: did this sample read the cloud?

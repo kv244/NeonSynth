@@ -19,6 +19,8 @@
       - a resonant low-pass on a saw changes the frame (the bright trace differs from the built one)
         and RING MIX 0 vs 100 changes it, while the strip's built cycle (the parameters) is the same;
       - Sample and Granular voices are never tapped.
+    Review cases: notes inside one block, comb tails, AT -> AMP muting (block choice, fallback claims
+    and the Random levels SHAPE draws).
 
     Build with CMake:  cmake -B build -DNEONSYNTH_BUILD_TESTS=ON
                        cmake --build build --target HeardCycleTests
@@ -332,6 +334,66 @@ namespace
                                            midi.addEvent (juce::MidiMessage::aftertouchChange (1, 60, 127), 0);
                                        }, 0.6, 256);
         check (! pressed.empty() && peakOf (pressed.back()) > 0.5f, "with AT -> AMP, the pressed higher key is shown, not the silent low one");
+
+        // AT -> AMP 100%, a key held with pressure that then lets go of it (and is released, the comb
+        // ringing on): the muted voice must not claim the tap in long blocks, so HEARD goes.
+        std::vector<juce::int64> mutedBlocks;
+        framesOf ([] (NeonSynthProcessor& p)
+                  {
+                      setParameter (p, "waveform", 3.0f);
+                      setParameter (p, "release", 0.01f);
+                      setParameter (p, "fbDelay", 95.0f);
+                      setParameter (p, "atAmp", 100.0f);
+                  },
+                  [] (juce::MidiBuffer& midi, juce::int64 start)
+                  {
+                      if (start == 0)
+                          midi.addEvent (juce::MidiMessage::noteOn (1, 57, (juce::uint8) 127), 0);
+                      midi.addEvent (juce::MidiMessage::aftertouchChange (1, 57, start < 2048 * 5 ? 127 : 0), 0);
+                      if (start == 2048 * 8)
+                          midi.addEvent (juce::MidiMessage::noteOff (1, 57), 0);
+                  }, 1.5, 2048, &mutedBlocks);
+        int whileMuted = 0, beforeMute = 0;
+        for (auto b : mutedBlocks)
+            (b < 2048 * 5 ? beforeMute : (b > 2048 * 7 ? whileMuted : beforeMute)) += 1;
+        check (beforeMute > 0, "with pressure, the key is shown in 2048-sample blocks");
+        check (whileMuted == 0, "once AT -> AMP mutes it (held, then its comb tail), a voice no longer claims the tap");
+
+        // Random, AT -> AMP 100%, C3 and C4 held, pressure on C4 only: the built SHAPE's random levels
+        // come from the voice HEARD shows (C4), not from the silent C3.
+        {
+            auto p = std::make_unique<NeonSynthProcessor>();
+            setParameter (*p, "sustain", 1.0f);
+            setParameter (*p, "source", 3.0f);
+            setParameter (*p, "atAmp", 100.0f);
+            p->setRateAndBufferSizeDetails (rate, 256);
+            p->prepareToPlay (rate, 256);
+            p->setHeardCycleWanted (true);
+            juce::AudioBuffer<float> buffer (2, 256);
+            juce::MidiBuffer midi;
+            for (int block = 0; block < 100; ++block)
+            {
+                midi.clear();
+                if (block == 0)
+                {
+                    midi.addEvent (juce::MidiMessage::noteOn (1, 48, (juce::uint8) 127), 0);
+                    midi.addEvent (juce::MidiMessage::noteOn (1, 60, (juce::uint8) 127), 0);
+                }
+                midi.addEvent (juce::MidiMessage::aftertouchChange (1, 60, 127), 0);
+                p->processBlock (buffer, midi);
+            }
+            int randomVoices = 0;
+            float shownHz = 0.0f;
+            for (const auto& v : p->getVoiceViews())
+                if (v.playingRandom.load())
+                {
+                    ++randomVoices;
+                    shownHz = v.frequencyHz.load();
+                }
+            check (randomVoices == 1 && std::abs (shownHz - 261.63f) < 5.0f,
+                   "Random with AT -> AMP: only the pressed C4 offers its levels to SHAPE, the voice HEARD shows");
+            p->releaseResources();
+        }
     }
 }
 

@@ -74,7 +74,7 @@ void ShapeView::refresh()
         for (const auto& v : processor.getVoiceViews())
         {
             const float hz = v.frequencyHz.load (std::memory_order_relaxed);
-            if (v.active.load (std::memory_order_relaxed) && v.playingRandom.load (std::memory_order_relaxed)
+            if (v.playingRandom.load (std::memory_order_relaxed)   // heard, as HEARD chooses: not muted by AT -> AMP, comb tails too
                 && hz > 0.0f && (lowestHz == 0.0f || hz < lowestHz))
             {
                 lowestHz = hz;
