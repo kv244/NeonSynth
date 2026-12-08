@@ -313,7 +313,12 @@ void CrtLookAndFeel::drawPopupMenuItem (juce::Graphics& g, const juce::Rectangle
                                         bool isHighlighted, bool isTicked, bool hasSubMenu, const juce::String& text,
                                         const juce::String& shortcutKeyText, const juce::Drawable* icon, const juce::Colour* textColourToUse)
 {
-    if (isSeparator || icon != nullptr || hasSubMenu || shortcutKeyText.isNotEmpty())
+    // v1.17.2: a path as the item's image is a marker (the preset menu's favourite heart), drawn
+    // at the row's right in its own fill colour; the row is otherwise drawn as any other. Such an
+    // item's shortcut text is blank: it only makes JUCE measure the item wider, for the marker.
+    const auto* marker = dynamic_cast<const juce::DrawablePath*> (icon);
+    if (isSeparator || (icon != nullptr && marker == nullptr) || hasSubMenu
+        || (shortcutKeyText.isNotEmpty() && marker == nullptr))
     {
         // Not used by the editor's menus; the stock drawing (in our colours) covers them.
         juce::LookAndFeel_V4::drawPopupMenuItem (g, area, isSeparator, isActive, isHighlighted, isTicked, hasSubMenu,
@@ -345,6 +350,21 @@ void CrtLookAndFeel::drawPopupMenuItem (juce::Graphics& g, const juce::Rectangle
     const auto prompt = r.removeFromLeft (juce::roundToInt (juce::GlyphArrangement::getStringWidth (font, "> ")));
     if (isTicked)
         drawGlowing (g, ">", prompt.toFloat(), colour, font, juce::Justification::centredLeft, lit ? 0.0f : 0.4f);
+
+    if (marker != nullptr)
+    {
+        // 11 x 10 at (right - 21, centre - 5); the item's ideal width leaves room for it after the text.
+        const auto box = juce::Rectangle<float> ((float) area.getRight() - 21.0f, (float) area.getCentreY() - 5.0f, 11.0f, 10.0f);
+        auto path = marker->getPath();
+        if (! path.isEmpty())
+        {
+            path.applyTransform (path.getTransformToScaleToFit (box, true));
+            const auto fill = lit ? colour : marker->getFill().colour.withMultipliedAlpha (isActive ? 1.0f : 0.5f);
+            g.setColour (fill);
+            g.fillPath (path);
+        }
+        r.removeFromRight (17);
+    }
 
     g.setColour (colour);
     g.setFont (font);
