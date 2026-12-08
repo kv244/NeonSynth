@@ -33,6 +33,8 @@ def runs(vst: str):
         ("render_phase_transitions", [str(DEMO / "render_phase_transitions.py"), "--vst", vst,
                                       "--preview", "--out", "{out}/pt"], "pt"),
         ("chord_demo", [str(DEMO / "chord_demo.py"), vst, "{out}/chord.wav", "--preview"], "chord.wav"),
+        ("movement_demo", [str(DEMO / "movement_demo.py"), vst, "{out}/movement.wav", "--preview"],
+         "movement.wav"),
     ]
 
 
