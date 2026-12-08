@@ -1472,7 +1472,7 @@ Favourites are kept in a plain text file, **Documents/NeonSynth/Favourites.txt**
 
 A damaged file does not stop NeonSynth: a file over 64 KB counts as empty, and otherwise lines that are not text (binary data, control characters, or more than 512 characters) are dropped and the rest are kept, including lines this version does not know, so they still work in a later one. If the file cannot be written, the preset bar says **Could not save the favourites in** followed by the file's path, and nothing changes.
 
-Favourites are not saved in a DAW project or in a preset file. They are matched by name, so a factory preset added in a later release never moves a mark. If you rename a user preset file outside NeonSynth, its heart is lost; rename the file back and the heart returns.
+Favourites are not saved in a DAW project or in a preset file. They are matched by name, so a factory preset added in a later release never moves a mark. If you rename a user preset file outside NeonSynth, its heart is lost; rename the file back and the heart returns. One case follows from matching by name: when you reopen a DAW project, NeonSynth knows only the name of the preset that was loaded, not the folder it came from. If that preset came from outside your preset folder and a preset with the same file name is in your preset folder, the heart shows the mark of the one in your folder, and clicking it marks or unmarks that one.
 
 ### Save your own
 
