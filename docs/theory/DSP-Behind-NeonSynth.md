@@ -3020,7 +3020,6 @@ Test filenames above are under `tests/`. A processor-level check does not imply 
 | Ideal-cycle/CHOP view, drawn depths | `src/gui/ShapeView.h`, `src/gui/ShapeView.cpp` |
 | Sample/grain view | `src/gui/SampleView.h`, `src/gui/SampleView.cpp` |
 | Step grid | `src/gui/SequencerView.h`, `src/gui/SequencerView.cpp` |
-| Help | `src/gui/HelpOverlay.h`, `src/gui/HelpOverlay.cpp` |
 | Build/settings | `CMakeLists.txt` |
 
 Integration checks include `ParameterLayoutTests`, `EditorTests`, `RealtimeSafetyTests`, `MidiModulationTests`, `PlayingTests`, `PresetTests`, `VoiceStealingTests`, `SweepTests`, `RingFmTests`, `VolterraTests`, `FeedbackTests`, `ChorusTests`, `EchoTests`, `PitchEnvelopeTests`, `PageTests`, `RenderBenchmark`, `test_midi.py`, and `tests/compare_versions.py`.
