@@ -32,10 +32,12 @@
    snake_case word, must appear in src/, tests/, the Python tools or CMakeLists.txt. juce:: and
    std:: names are left to their libraries. The generated parameter reference is left out: its
    pedalboard names are spelt by pedalboard, not by the code, and check 2 covers its IDs. A rename that leaves the documents behind fails here.
-7. File sizes (v1.14.0, Julian: files had grown past 100 KB again): no C++ or Python file under
-   src/ or tests/ (and CMakeLists.txt) may exceed SIZE_LIMIT; past SIZE_WARNING it is reported
-   as a warning (printed, does not fail) so it is split before it reaches the limit. The manual,
-   the books and other documents under docs/ are not checked: they stay single files (Julian,
+7. File sizes (v1.14.0, Julian: files had grown past 100 KB again; the roadmap's limit of 50 KB
+   since v1.17.1, set 6 Dec 2026): no C++ or Python file under src/ or tests/ (and CMakeLists.txt)
+   may exceed SIZE_LIMIT; past SIZE_WARNING it is reported as a warning (printed, does not fail),
+   flagged for review at the next release. Exempt (SIZE_EXEMPT): the per-sample DSP headers in
+   src/dsp/, which stay header-only, and data tables such as FactoryPresets.h. The manual, the
+   books and other documents under docs/ are not checked: they stay single files (Julian,
    29 Nov 2026). tests/screenshots and other binary files are not code and are not checked.
 
 With --cppcheck it runs cppcheck --enable=unusedFunction,style over src/ and tests/ instead
@@ -48,6 +50,7 @@ Python 3.9+, standard library only.
 
 import argparse
 import json
+import fnmatch
 import re
 import shutil
 import subprocess
@@ -534,8 +537,9 @@ def check_symbols():
 
 # ---------------------------------------------------------------------------------------------
 # 7. File sizes. Code only: docs/ (the manual, the books) stays as single files.
-SIZE_WARNING = 80 * 1024
-SIZE_LIMIT = 100 * 1024
+SIZE_WARNING = 40 * 1024
+SIZE_LIMIT = 50 * 1024
+SIZE_EXEMPT = ["src/dsp/*.h", "src/state/FactoryPresets.h"]   # per-sample DSP headers, data tables
 SIZE_PATTERNS = ["src/**/*.h", "src/**/*.cpp", "tests/**/*.h", "tests/**/*.cpp", "tests/**/*.py", "*.py",
                  "CMakeLists.txt"]
 
@@ -546,9 +550,12 @@ def check_sizes():
         for path in sorted(ROOT.glob(pattern)):
             if "build" in path.relative_to(ROOT).parts[0]:
                 continue
+            name = path.relative_to(ROOT).as_posix()
+            if any(fnmatch.fnmatch(name, p) for p in SIZE_EXEMPT):
+                note(f"{name}: exempt")
+                continue
             looked += 1
             size = path.stat().st_size
-            name = path.relative_to(ROOT).as_posix()
             if size > SIZE_LIMIT:
                 problem("sizes", f"{name} is {size // 1024} KB, over the {SIZE_LIMIT // 1024} KB limit: split it")
             elif size > SIZE_WARNING:
