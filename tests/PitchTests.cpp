@@ -23,6 +23,7 @@
     Run the resulting PitchTests executable; it exits non-zero on failure.
 */
 #include "plugin/NeonSynthProcessor.h"
+#include "plugin/NeonSynthVoice.h"
 #include <cmath>
 #include <cstdio>
 #include <vector>

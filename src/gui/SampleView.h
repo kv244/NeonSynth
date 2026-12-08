@@ -46,7 +46,7 @@ private:
     {
         float start = 0.0f, loopStart = 0.0f, loopEnd = 1.0f;
         int loopMode = 1;
-        NeonSynthVoice::Source source = NeonSynthVoice::Source::oscillator;
+        VoiceInfo::Source source = VoiceInfo::Source::oscillator;
         float grainPos = 0.5f, spray = 0.1f;
         bool operator== (const Markers& o) const noexcept
         {
@@ -77,7 +77,7 @@ private:
     std::vector<std::pair<float, float>> peaks = std::vector<std::pair<float, float>> ((size_t) numBuckets);
     Markers markers;
     std::array<float, NeonSynthProcessor::numVoices> playheads {};
-    static constexpr size_t numShownGrains = (size_t) NeonSynthProcessor::numVoices * NeonSynthVoice::Telemetry::maxShownGrains;
+    static constexpr size_t numShownGrains = (size_t) NeonSynthProcessor::numVoices * VoiceInfo::maxShownGrains;
     std::array<float, numShownGrains> grains {};
     juce::String dragging;
     neon::crt::CachedPainter waveform;   // the inset and the waveform

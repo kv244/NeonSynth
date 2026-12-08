@@ -472,7 +472,7 @@ namespace
             for (int i = perCycle; i < 4 * perCycle; ++i)   // from the first cycle boundary
             {
                 const float t = (float) (i % perCycle) / (float) perCycle;
-                const int segment = (int) (t * (float) Chop::stepsPerPattern);
+                const int segment = (int) (t * (float) ChopSettings::stepsPerPattern);
                 const float expected = (segment & 1) != 0 ? 0.0f : 2.0f * t - 1.0f;
                 hard = hard && a[(size_t) i] == expected;
             }

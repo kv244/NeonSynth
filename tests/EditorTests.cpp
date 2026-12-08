@@ -55,6 +55,7 @@
     On Linux it needs an X display (in CI: xvfb-run).
 */
 #include "EditorTestHelpers.h"
+#include "dsp/Oscillator.h"   // the waveforms' numbers
 #include "DesktopWindowSupport.h"   // v1.16.2: the MIDI learn menu opens a real window
 
 using namespace editortest;

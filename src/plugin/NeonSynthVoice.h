@@ -18,6 +18,7 @@
 #include "dsp/PitchEnvelope.h"
 #include "dsp/Aftertouch.h"
 #include "sequencer/StepSequencer.h"
+#include "plugin/VoiceInfo.h"
 
 class NeonSynthSound : public juce::SynthesiserSound
 {
@@ -84,12 +85,10 @@ public:
     static constexpr float maxFilterEnvOctaves = 5.0f;
     static constexpr float maxFilterVelOctaves = 4.0f;
 
-    /** Pan by pitch: C4 (note 60) in the centre, the edges two octaves either side. */
-    static constexpr int   panCentreNote = 60;
-    static constexpr float panSpreadSemitones = 24.0f;
-
-    /** Where a note's sound comes from (the Source parameter's order). */
-    enum class Source { oscillator = 0, sample = 1, granular = 2, random = 3 };
+    /** Pan by pitch, and where a note's sound comes from: see VoiceInfo.h. */
+    static constexpr int   panCentreNote = VoiceInfo::panCentreNote;
+    static constexpr float panSpreadSemitones = VoiceInfo::panSpreadSemitones;
+    using Source = VoiceInfo::Source;
 
     /** Parameter snapshot, read once per block on the audio thread. */
     struct Params
@@ -157,7 +156,7 @@ public:
         float secondsSinceOn = 0.0f;
         float secondsSinceOff = -1.0f;   // -1 while the key is held
         float samplePosition = -1.0f;    // read position 0..1 while playing the sample, else -1
-        static constexpr int maxShownGrains = 8;
+        static constexpr int maxShownGrains = VoiceInfo::maxShownGrains;
         std::array<float, maxShownGrains> grainPositions {};   // read positions 0..1 of up to 8 sounding grains
         std::array<float, maxShownGrains> grainPans {};        // v1.16.5: their places, -1..1
         std::array<float, maxShownGrains> grainSizes {};       // v1.16.5: their lengths in seconds

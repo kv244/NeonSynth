@@ -7,6 +7,7 @@
 
 #include "gui/PlayPage.h"
 #include "gui/CrtFrame.h"
+#include "dsp/Modulation.h"   // the LFO's and the wheel's positions (NeonSynthProcessor::getModulation)
 
 namespace
 {

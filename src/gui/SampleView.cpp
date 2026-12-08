@@ -3,6 +3,7 @@
 // Licensed under the GNU Affero General Public License v3; see LICENSE.
 
 #include "gui/SampleView.h"
+#include "dsp/SampleReader.h"   // its loop modes
 
 SampleView::SampleView (NeonSynthProcessor& p, juce::AudioProcessorValueTreeState& state)
     : processor (p), apvts (state)
@@ -56,7 +57,7 @@ void SampleView::refresh()
     });
 
     const Markers m { startValue->load(), loopStartValue->load(), loopEndValue->load(),
-                      (int) loopModeValue->load(), (NeonSynthVoice::Source) (int) sourceValue->load(),
+                      (int) loopModeValue->load(), (VoiceInfo::Source) (int) sourceValue->load(),
                       grainPosValue->load(), grainSprayValue->load() };
     if (! (m == markers)) { markers = m; changed = true; }
 
@@ -79,8 +80,8 @@ void SampleView::refresh()
 void SampleView::paint (juce::Graphics& g)
 {
     const auto bounds = getLocalBounds().toFloat();
-    const bool active = markers.source == NeonSynthVoice::Source::sample
-                     || markers.source == NeonSynthVoice::Source::granular;   // dimmed while the oscillator or Random plays
+    const bool active = markers.source == VoiceInfo::Source::sample
+                     || markers.source == VoiceInfo::Source::granular;   // dimmed while the oscillator or Random plays
     const float alpha = active ? 1.0f : 0.35f;
     const auto inner = bounds.reduced (4.0f, 3.0f);
     const float mid = inner.getCentreY(), halfHeight = inner.getHeight() * 0.5f;
@@ -111,7 +112,7 @@ void SampleView::paint (juce::Graphics& g)
         }
     });
 
-    const bool granular = markers.source == NeonSynthVoice::Source::granular;
+    const bool granular = markers.source == VoiceInfo::Source::granular;
 
     // Granular: the band Spray can reach around Position
     if (granular)
@@ -161,7 +162,7 @@ void SampleView::mouseDown (const juce::MouseEvent& e)
 {
     const float x = (float) e.x;
     const float grab = 8.0f;
-    const bool granular = markers.source == NeonSynthVoice::Source::granular;
+    const bool granular = markers.source == VoiceInfo::Source::granular;
     const bool loopShown = ! granular && markers.loopMode != SampleReader::oneShot;   // as paint() draws the brackets
 
     dragging = granular ? "grPos" : "smpStart";   // Granular: anywhere moves the cloud

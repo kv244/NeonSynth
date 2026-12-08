@@ -304,6 +304,7 @@ target_sources(NeonSynth
         src/dsp/Oscillator.h
         src/dsp/Blep4.h
         src/dsp/Chop.h
+        src/dsp/ChopSettings.h
         src/dsp/SampleReader.h
         src/dsp/GrainCloud.h
         src/dsp/GrainMovement.h
@@ -412,6 +413,7 @@ target_sources(NeonSynth
         src/plugin/PlayingSynthesiser.h
         src/plugin/VoiceAllocator.h
         src/plugin/NeonSynthVoice.h
+        src/plugin/VoiceInfo.h
         src/plugin/NeonSynthVoice.cpp
         src/plugin/MidiLogger.h
         src/plugin/MidiLogger.cpp

@@ -27,6 +27,7 @@
     Run the resulting RouterTests executable; it exits non-zero on failure.
 */
 #include "plugin/MidiRouter.h"
+#include "plugin/PlayingSynthesiser.h"
 #include <cstdio>
 #include <vector>
 

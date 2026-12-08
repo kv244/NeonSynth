@@ -311,7 +311,7 @@ float NeonSynthEditor::carrierHzNow (float lowestHz) const
 SpectrumView::AliasSource NeonSynthEditor::aliasSourceNow (float lowestHz) const
 {
     SpectrumView::AliasSource a;
-    const bool oscillatorPlays = lowestHz > 0.0f && juce::roundToInt (sourceValue->load()) == (int) NeonSynthVoice::Source::oscillator;
+    const bool oscillatorPlays = lowestHz > 0.0f && juce::roundToInt (sourceValue->load()) == (int) VoiceInfo::Source::oscillator;
     a.shown = naiveValue->load() >= 0.5f && oscillatorPlays;
     a.ringShown = ringMixValue->load() > 0.0f && oscillatorPlays;
     if (! a.shown && ! a.ringShown)

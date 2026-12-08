@@ -11,6 +11,10 @@
 
 #include "plugin/NeonSynthVoice.h"
 
+// VoiceInfo.h spells out Random's step count for the editor and the processor's voice views,
+// which do not include the oscillators (v1.17.2).
+static_assert (VoiceInfo::randomSteps == RandomStepOscillator::numSteps);
+
 namespace
 {
     // Multipliers that spread a voice index, note or note count over all 32 bits of a seed

@@ -3,6 +3,7 @@
 // Licensed under the GNU Affero General Public License v3; see LICENSE.
 
 #include "plugin/MidiRouter.h"
+#include "plugin/PlayingSynthesiser.h"
 #include <cstring>
 
 namespace
