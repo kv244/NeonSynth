@@ -89,6 +89,9 @@ struct PhaseModulation
 class PolyBlepOscillator
 {
 public:
+    /** Where the next sample will be read, 0..1 (v1.17.3: the SHAPE strip's HEARD trace bins by it). */
+    float currentPhase() const noexcept   { return phase; }
+
     enum Waveform { sine = 0, square = 1, triangle = 2, sawtooth = 3 };
 
     /**
@@ -472,6 +475,9 @@ private:
 class RandomStepOscillator
 {
 public:
+    /** Where the next sample will be read, 0..1 (v1.17.3: the SHAPE strip's HEARD trace bins by it). */
+    float currentPhase() const noexcept   { return phase; }
+
     static constexpr int numSteps = 16;
 
     /** The seed used for a seed of 0 (xorshift would stay at 0 for ever): 2^32 / golden ratio. */

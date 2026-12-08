@@ -182,6 +182,7 @@ void NeonSynthProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::M
     // Voices render straight into 'buffer', so any host block size is safe.
     // The synth plays the keyboard (filtered by the sequencer mode) plus the sequencer.
     const auto& playMidi = router.buildPlayMidi (midiMessages, numSamples, routerControls(), getPlayHead());
+    updateHeardTap();   // v1.17.3: read only, the audio is the same with or without it
     synth.renderNextBlock (buffer, playMidi, 0, numSamples);
 
     // CHARACTER, on the summed voices. At MIX 0 it is not run at all, so the output is
@@ -293,6 +294,33 @@ void NeonSynthProcessor::pushScope (const float* left, const float* right, int n
         scopeRing[2 * (size_t) index + 1] = right[i];
         ++i;
     });
+}
+
+void NeonSynthProcessor::updateHeardTap() noexcept
+{
+    int chosen = -1;
+    if (heardWanted.load (std::memory_order_relaxed))
+    {
+        float lowestHz = 0.0f;
+        for (size_t i = 0; i < voices.size(); ++i)
+        {
+            const float hz = voices[i]->heardPitchHz();
+            if (hz > 0.0f && (chosen < 0 || hz < lowestHz))
+            {
+                chosen = (int) i;
+                lowestHz = hz;
+            }
+        }
+    }
+
+    if (chosen == heardVoice)
+        return;
+    if (heardVoice >= 0)
+        voices[(size_t) heardVoice]->setHeardTap (nullptr);
+    heardCycle.restart();   // a cycle half from one voice and half from another means nothing
+    if (chosen >= 0)
+        voices[(size_t) chosen]->setHeardTap (&heardCycle);
+    heardVoice = chosen;
 }
 
 void NeonSynthProcessor::publishVoiceViews() noexcept

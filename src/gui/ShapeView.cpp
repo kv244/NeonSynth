@@ -25,6 +25,16 @@ ShapeView::ShapeView (NeonSynthProcessor& p, juce::AudioProcessorValueTreeState&
     refresh();   // reads CUSTOM's spectrum before the first paint
 }
 
+ShapeView::~ShapeView()
+{
+    processor.setHeardCycleWanted (false);
+}
+
+void ShapeView::visibilityChanged()
+{
+    processor.setHeardCycleWanted (isVisible());
+}
+
 void ShapeView::setDrawMode (bool on)
 {
     if (std::exchange (drawMode, on) != on)
@@ -72,6 +82,8 @@ void ShapeView::refresh()
         }
     }
 
+    const bool heardChanged = refreshHeard();
+
     if (now.overtone > 0.0f)
         choppedAtZeroOvertone = false;   // the chop is heard now; the hint goes (the change repaints)
 
@@ -92,6 +104,123 @@ void ShapeView::refresh()
             CycleAnalysis::resynthesise (spectrum, shown.harmonics, customWave.data(), (int) customWave.size(), scale);
         repaint();
     }
+    else if (heardChanged)
+    {
+        repaint();
+    }
+}
+
+bool ShapeView::refreshHeard()
+{
+    const double now = juce::Time::getMillisecondCounterHiRes();
+    const double elapsed = juce::jlimit (0.0, 100.0, now - lastRefreshMs);
+    lastRefreshMs = now;
+    bool changed = false;
+
+    if (processor.readHeardCycle (heardFrame) && ! drawMode)
+    {
+        if (heardShown)
+            heardGlow.push (heardPath, now);   // the last cycle fades behind the new one (a ring's beat smears)
+        heardPath = heardPathOf (heardFrame);
+        lastHeardMs = now;
+        changed = true;
+    }
+
+    const bool wanted = ! drawMode && now - lastHeardMs < heardHoldMs;
+    if (wanted != heardShown)
+    {
+        heardShown = wanted;
+        if (! heardShown && ! drawMode)
+            heardGlow.push (heardPath, now);   // the last note's cycle fades out
+        changed = true;
+    }
+    if (drawMode)
+        heardGlow.clear();   // a moving line under the pointer would fight the drawing
+    if (heardGlow.advance (now))
+        changed = true;
+
+    // The built cycle dims while HEARD shows, over 0.2 s, so short notes don't flash the strip.
+    const float target = heardShown ? shapeDimmedAlpha : 1.0f;
+    if (shapeAlpha != target)
+    {
+        const float step = (1.0f - shapeDimmedAlpha) * (float) (elapsed / shapeRampMs);
+        shapeAlpha = shapeAlpha < target ? juce::jmin (target, shapeAlpha + step) : juce::jmax (target, shapeAlpha - step);
+        changed = true;
+    }
+    return changed;
+}
+
+juce::Path ShapeView::heardPathOf (const HeardCycle::Frame& frame) const
+{
+    const auto inner = getLocalBounds().toFloat().reduced (4.0f, 3.0f);
+    const float mid = inner.getCentreY(), halfHeight = inner.getHeight() * 0.5f / 1.2f;   // as the built cycle
+    constexpr int n = HeardCycle::numBins;
+
+    // A period under 256 samples leaves bins empty: fill each from its filled neighbours, round the cycle.
+    std::array<float, (size_t) n> v = frame.values;
+    int firstFilled = -1;
+    for (int k = 0; k < n && firstFilled < 0; ++k)
+        if (std::isfinite (v[(size_t) k]))
+            firstFilled = k;
+    juce::Path path;
+    if (firstFilled < 0)
+        return path;
+    for (int k = firstFilled; k < firstFilled + n; )
+    {
+        int next = k + 1;
+        while (next < firstFilled + n && ! std::isfinite (v[(size_t) (next % n)]))
+            ++next;
+        const float a = v[(size_t) (k % n)], b = v[(size_t) (next % n)];
+        for (int j = k + 1; j < next; ++j)
+            v[(size_t) (j % n)] = juce::jmap ((float) (j - k) / (float) (next - k), a, b);
+        k = next;
+    }
+
+    for (int k = 0; k < n; ++k)
+    {
+        const float x = inner.getX() + inner.getWidth() * ((float) k + 0.5f) / (float) n;
+        const float y = mid - v[(size_t) k] * halfHeight;
+        if (k == 0) path.startNewSubPath (x, y);
+        else        path.lineTo (x, y);
+    }
+    return path;
+}
+
+void ShapeView::paintLegend (juce::Graphics& g, juce::Rectangle<float> inner) const
+{
+    const auto font = neon::font (11.0f);
+    const juce::String shapeWord (shapeLegend), heardWord (heardLegend);
+    const float shapeWidth = juce::GlyphArrangement::getStringWidth (font, shapeWord);
+    const float heardWidth = juce::GlyphArrangement::getStringWidth (font, heardWord);
+    const float width = 5.0f + 12.0f + 4.0f + shapeWidth + 8.0f + 12.0f + 4.0f + heardWidth + 5.0f;
+
+    float top = inner.getY() + 2.0f;
+    if (const auto* text = caption())   // the caption plate is on row 1: move down if they would meet
+    {
+        const float captionRight = inner.getX() + 2.0f + juce::GlyphArrangement::getStringWidth (neon::font (12.0f), juce::String (text)) + 10.0f;
+        if (captionRight + 6.0f > inner.getRight() - 2.0f - width)
+            top += 18.0f;
+    }
+    const auto plate = juce::Rectangle<float> (inner.getRight() - 2.0f - width, top, width, 16.0f);
+    g.setColour (neon::displayInset.withAlpha (0.85f));
+    g.fillRect (plate);
+
+    const float y = plate.getCentreY();
+    float x = plate.getX() + 5.0f;
+    g.setColour (neon::phosphorOf (neon::cyan).withAlpha (shapeDimmedAlpha));
+    g.drawLine (x, y, x + 12.0f, y, 1.5f);
+    x += 16.0f;
+    g.setColour (neon::phosphorOf (neon::cyan).withAlpha (0.6f));
+    g.setFont (font);
+    g.drawText (shapeWord, juce::Rectangle<float> (x, plate.getY(), shapeWidth + 1.0f, plate.getHeight()), juce::Justification::centredLeft, false);
+    x += shapeWidth + 8.0f;
+    juce::Path swatch;
+    swatch.startNewSubPath (x, y);
+    swatch.lineTo (x + 12.0f, y);
+    neon::strokeGlow (g, swatch, neon::cyan, 2.0f);
+    x += 16.0f;
+    neon::crt::drawGlowText (g, heardWord, juce::Rectangle<float> (x, plate.getY(), heardWidth + 1.0f, plate.getHeight()),
+                             neon::phosphorOf (neon::cyan), font, juce::Justification::centredLeft, 0.3f);
 }
 
 void ShapeView::paint (juce::Graphics& g)
@@ -154,7 +283,26 @@ void ShapeView::paint (juce::Graphics& g)
         if (i == 0) wave.startNewSubPath (x, y);
         else        wave.lineTo (x, y);
     }
-    neon::strokeGlow (g, wave, neon::cyan, 1.5f);
+    if (shapeAlpha < 1.0f)
+    {
+        g.beginTransparencyLayer (shapeAlpha);   // v1.17.3: faint under HEARD, the halo and the core alike
+        neon::strokeGlow (g, wave, neon::cyan, 1.5f);
+        g.endTransparencyLayer();
+    }
+    else
+    {
+        neon::strokeGlow (g, wave, neon::cyan, 1.5f);
+    }
+
+    // v1.17.3: what the lowest voice plays, after RING, the envelope, DRIVE and the FILTER, at the
+    // built cycle's scale; resonant overshoot past the strip is cut at its edge.
+    {
+        juce::Graphics::ScopedSaveState clip (g);
+        g.reduceClipRegion (inner.toNearestInt());
+        heardGlow.paint (g, neon::cyan, 2.0f);
+        if (heardShown && ! heardPath.isEmpty())
+            neon::strokeGlow (g, heardPath, neon::cyan, 2.0f);
+    }
 
     // While DRAW is on, say what drawing does (or what it needs); on Random, that
     // DRAW does nothing there, and after a chop at OVERTONE 0, why nothing changed.
@@ -170,6 +318,9 @@ void ShapeView::paint (juce::Graphics& g)
         neon::crt::drawGlowText (g, captionText, plate, neon::phosphorOf (neon::magenta).withAlpha (text == drawCaption ? 1.0f : 0.7f),
                                  font, juce::Justification::centred, 0.3f);
     }
+
+    if (heardShown)
+        paintLegend (g, inner);
 }
 
 const char* ShapeView::caption() const noexcept

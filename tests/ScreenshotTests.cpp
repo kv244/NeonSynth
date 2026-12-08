@@ -26,6 +26,8 @@
     v1.16.2: ScreenshotTests --figures DIR renders the v1.16.2 features at 200% into DIR (the
     LFO and TOUCH tabs with some pressure, a chord under the lights, MIDI learn's tags, an armed
     control and its menu), for review; it compares nothing.
+    v1.17.3: ScreenshotTests --heard DIR renders the SHAPE strip and the scope at 200% with a note
+    sounding (a resonant low-pass saw, a soft saw, a ring at RATIO 1.5, a high-passed square), for review.
     On Linux it needs an X display, as EditorTests does (in CI: xvfb-run).
 */
 #include "plugin/NeonSynthProcessor.h"
@@ -261,6 +263,60 @@ namespace
         return ok;
     }
 
+    /** --heard (v1.17.3): the SHAPE strip's two traces with a note sounding, at 200%, as PNGs in `dir`, for review. */
+    bool writeHeardFigures (const juce::File& dir)
+    {
+        struct Case { const char* name; std::vector<std::pair<const char*, float>> values; int note, velocity; };
+        const Case cases[] = {
+            { "heard-1-no-note", { { "waveform", 3.0f } }, -1, 0 },
+            { "heard-2-saw-lowpass-resonant", { { "waveform", 3.0f }, { "cutoff", 500.0f }, { "filterRes", 80.0f } }, 45, 127 },
+            { "heard-3-saw-open-soft", { { "waveform", 3.0f }, { "cutoff", 20000.0f }, { "sustain", 0.5f } }, 45, 60 },
+            { "heard-4-sine-ring-1.5", { { "waveform", 0.0f }, { "filterEnabled", 0.0f }, { "ringRatio", 1.5f }, { "ringMix", 60.0f } }, 45, 127 },
+            { "heard-5-square-highpass", { { "waveform", 1.0f }, { "filterMode", 1.0f }, { "cutoff", 400.0f } }, 45, 127 },
+        };
+        bool ok = true;
+        for (const auto& c : cases)
+        {
+            NeonSynthProcessor processor;
+            processor.setRateAndBufferSizeDetails (48000.0, 512);
+            processor.prepareToPlay (48000.0, 512);
+            auto& apvts = processor.getAPVTS();
+            for (const auto& [id, value] : c.values)
+                if (auto* p = apvts.getParameter (id))
+                    p->setValueNotifyingHost (p->convertTo0to1 (value));
+
+            std::unique_ptr<juce::AudioProcessorEditor> editor (processor.createEditorAndMakeActive());
+            if (editor == nullptr)
+                return false;
+            editor->setSize (baseWidth, baseHeight);
+            pump (200);
+            juce::AudioBuffer<float> buffer (2, 512);
+            for (int frame = 0; frame < 40; ++frame)   // about 1.3 s of sound, the editor's timer running between
+            {
+                for (int b = 0; b < 3; ++b)
+                {
+                    juce::MidiBuffer midi;
+                    if (frame == 0 && b == 0 && c.note >= 0)
+                        midi.addEvent (juce::MidiMessage::noteOn (1, c.note, (juce::uint8) c.velocity), 0);
+                    processor.processBlock (buffer, midi);
+                }
+                pump (34);
+            }
+            for (const auto& [area, suffix] : { std::pair { juce::Rectangle<int> (32, 218, 368, 290), "" },
+                                                std::pair { juce::Rectangle<int> (444, 128, 492, 204), "-scope" } })
+            {
+                const auto image = editor->createComponentSnapshot (area, true, 2.0f);
+                const bool written = writePng (image, dir.getChildFile (juce::String (c.name) + suffix + ".png"));
+                std::printf ("  %s  %s%s.png\n", written ? "WROTE" : "FAIL ", c.name, suffix);
+                ok = ok && written;
+            }
+            processor.editorBeingDeleted (editor.get());
+            editor.reset();
+            processor.releaseResources();
+        }
+        return ok;
+    }
+
     struct Comparison
     {
         int differing = 0, largest = 0;
@@ -319,9 +375,11 @@ int main (int argc, char** argv)
             outDir = juce::File::getCurrentWorkingDirectory().getChildFile (argv[++i]);
         else if (arg == "--figures" && i + 1 < argc)
             return writeFigures (juce::File::getCurrentWorkingDirectory().getChildFile (argv[++i])) ? 0 : 1;
+        else if (arg == "--heard" && i + 1 < argc)
+            return writeHeardFigures (juce::File::getCurrentWorkingDirectory().getChildFile (argv[++i])) ? 0 : 1;
         else
         {
-            std::printf ("usage: ScreenshotTests [--write] [--out DIR] [--figures DIR]\n");
+            std::printf ("usage: ScreenshotTests [--write] [--out DIR] [--figures DIR] [--heard DIR]\n");
             return 2;
         }
     }

@@ -88,6 +88,10 @@ public:
             const auto bounds = getLocalBounds().toFloat();
             neon::drawPanel (bg, bounds, neon::cyan);
             neon::drawGraticule (bg, bounds.reduced (traceInset), neon::cyan, 8, 4);
+            // v1.17.3: what this trace is, beside SHAPE's HEARD (one voice, before CHARACTER).
+            auto captionArea = bounds.reduced (traceInset).removeFromBottom (16.0f).withTrimmedLeft (2.0f);
+            neon::crt::drawGlowText (bg, outputCaption, captionArea, neon::phosphorOf (neon::cyan).withAlpha (0.55f),
+                                     neon::font (11.0f), juce::Justification::centredLeft, 0.2f);
         });
 
         auto area = traceArea();
@@ -103,6 +107,9 @@ public:
         neon::crt::drawGlowText (g, label, area.removeFromTop (16.0f), neon::phosphorOf (neon::cyan).withAlpha (0.8f),
                                  neon::font (12.0f), juce::Justification::topRight, 0.3f);
     }
+
+    /** v1.17.3: the caption under the trace. The scope is fed after CHARACTER, the tremolo, the effects and GAIN. */
+    static constexpr char outputCaption[] = "OUTPUT: all voices, after CHARACTER, FX and GAIN";
 
     /** How many times the graticule has been drawn (it should be once per size and scale). */
     const neon::crt::CachedPainter& getBackdrop() const noexcept { return backdrop; }

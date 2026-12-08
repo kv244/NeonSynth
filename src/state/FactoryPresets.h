@@ -767,6 +767,19 @@ namespace FactoryPresets
                 { "seqOn", 1.0f }, { "seqRate", 0.0f }, { "seqTempo", 90.0f }, { "seqGate", 0.9f }, { "seqLength", 4.0f },
                 { "width", 0.6f }, { "gain", -6.0f } },
               "C3:100 A2:100 F2:100/ G2:100 -C3 -C3 -C3 -C3 -C3 -C3 -C3 -C3 -C3 -C3 -C3 -C3" },
+
+            // v1.17.3: the SHAPE strip's HEARD line. Two sounds to watch there: the faint line is
+            // the saw you built, the bright one what the filter and the ring make of it.
+            { "Resonant Saw Sweep", "Lead", "A slow LFO sweeps a resonant low-pass over a saw: hold a low key and watch the SHAPE strip, where the bright HEARD line rounds off and rings while the faint saw stays put",
+              { { "waveform", 3.0f }, { "attack", 0.01f }, { "decay", 0.3f }, { "sustain", 0.9f }, { "release", 0.4f },
+                { "cutoff", 900.0f }, { "filterRes", 85.0f }, { "lfoShape", 1.0f }, { "lfoRate", 0.25f }, { "lfoCutoff", 2.0f },
+                { "width", 0.3f }, { "gain", -10.0f } } },
+
+            { "Ring Beat Organ", "Keys", "RING at RATIO 1.5 and MIX 60% on a sine: the cycle beats against the carrier, so the SHAPE strip's HEARD line changes from cycle to cycle while the built sine stands still",
+              { { "waveform", 0.0f }, { "ringRatio", 1.5f }, { "ringMix", 60.0f },
+                { "attack", 0.005f }, { "decay", 0.5f }, { "sustain", 0.8f }, { "release", 0.3f },
+                { "filterEnabled", 0.0f }, { "chorusMix", 20.0f },
+                { "width", 0.5f }, { "gain", -6.5f } } },
         };
         return presets;
     }

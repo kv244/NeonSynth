@@ -6,6 +6,7 @@
 #include <JuceHeader.h>
 #include <array>
 #include "plugin/NeonSynthVoice.h"
+#include "plugin/HeardCycle.h"
 #include "plugin/VoiceAllocator.h"
 #include "plugin/MidiRouter.h"
 #include "plugin/MidiLogger.h"
@@ -297,8 +298,26 @@ public:
     /** Message thread only. Copies up to maxFrames stereo frames; returns how many. */
     int drainScope (float* destLeft, float* destRight, int maxFrames) noexcept;
 
+    //==========================================================================
+    // v1.17.3: the SHAPE strip's HEARD trace, one cycle of the lowest sounding Oscillator or
+    // Random voice after RING, the envelope, DRIVE and the FILTER (HeardCycle.h).
+
+    /** Message thread: the editor turns the tap on while SHAPE is shown. Off, no voice taps. */
+    void setHeardCycleWanted (bool wanted) noexcept   { heardWanted.store (wanted, std::memory_order_relaxed); }
+
+    /** Message thread: copies the newest cycle into `dest` if one arrived; returns true then. */
+    bool readHeardCycle (HeardCycle::Frame& dest) noexcept   { return heardCycle.read (dest); }
+
 private:
     void pushScope (const float* left, const float* right, int numFrames) noexcept;
+
+    /** Audio thread, before the voices render: gives the HEARD tap to the lowest sounding
+        Oscillator or Random voice (as of the last block), or to none. */
+    void updateHeardTap() noexcept;
+
+    HeardCycle heardCycle;
+    std::atomic<bool> heardWanted { false };
+    int heardVoice = -1;   // audio thread: the voice holding the tap, or -1
 
     // Stereo frames, interleaved L/R: index i of the FIFO lives at 2i and 2i + 1.
     juce::AbstractFifo scopeFifo { scopeFifoSize };

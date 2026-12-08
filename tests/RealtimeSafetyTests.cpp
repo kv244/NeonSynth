@@ -208,6 +208,7 @@ int main()
     setParameter (processor, "seqTempo", 200.0f);
     processor.setRateAndBufferSizeDetails (testRate, testBlockSize);
     processor.prepareToPlay (testRate, testBlockSize);
+    processor.setHeardCycleWanted (true);   // v1.17.3: as with the editor open on SHAPE, so the HEARD tap runs too
 
     // v1.16.2 MIDI learn: the MiniLab 3 map, so the CCs below move parameters from the audio thread.
     processor.getMidiLearn().setDefaultFile ({});

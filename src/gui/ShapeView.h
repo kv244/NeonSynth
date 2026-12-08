@@ -45,6 +45,7 @@ class ShapeView : public juce::Component,
 {
 public:
     ShapeView (NeonSynthProcessor& p, juce::AudioProcessorValueTreeState& state);
+    ~ShapeView() override;
 
     /**
         DRAW (the editor's switch, saved with the editor's view): with DRAW on and
@@ -81,10 +82,24 @@ public:
     /** The caption shown on the strip, or nullptr for none (v1.12.0 DRAW's; v1.15.0 Random's and OVERTONE 0's). */
     const char* caption() const noexcept;
 
+    /** v1.17.3: the HEARD trace and its legend are on the strip (a voice sounds, DRAW is off). */
+    bool isHeardShown() const noexcept   { return heardShown; }
+
+    /** v1.17.3: the built cycle's brightness, 1 alone and 0.35 under the HEARD trace (it ramps between). */
+    float shapeTraceAlpha() const noexcept   { return shapeAlpha; }
+
+    /** v1.17.3: the legend's words, faint trace and bright trace. */
+    static constexpr char shapeLegend[] = "SHAPE";
+    static constexpr char heardLegend[] = "HEARD";
+
+    /** The editor turns the processor's HEARD tap on while the strip is shown, and off otherwise. */
+    void visibilityChanged() override;
+
 private:
     static_assert (CycleAnalysis::numPoints == FourierState::drawingPoints, "a drawing is one analysed cycle");
 
-    static constexpr const char* chopTooltip = "One cycle of the wave after CHOP and Fold. Click a step to chop it (or not); "
+    static constexpr const char* chopTooltip = "The faint line is the shape you built: one cycle after CHOP and Fold. The bright line is what "
+                                               "the lowest voice plays, after RING, the envelope, DRIVE and the FILTER. Click a step to chop it (or not); "
                                                "drag to draw each step's depth, the top fully chopped; double-click for every second step. "
                                                "OVERTONE sets how far the deepest steps are cut.";
     static constexpr const char* drawTooltip = "Draw one cycle; it plays as its first 32 harmonics. "
@@ -157,6 +172,27 @@ private:
     CycleAnalysis::Cycle pending {};
     bool dragging = false;
     DrawPoint lastPoint;
+
+    // v1.17.3: the HEARD trace (HeardCycle.h), one cycle of the lowest sounding voice at true scale.
+    static constexpr double heardHoldMs = 250.0;     // hidden once no cycle has arrived for this long
+    static constexpr double shapeRampMs = 200.0;     // the built cycle dims and comes back over this
+    static constexpr float  shapeDimmedAlpha = 0.35f;
+
+    /** The HEARD frame as a path across the strip, NaN bins (short periods) interpolated. */
+    juce::Path heardPathOf (const HeardCycle::Frame& frame) const;
+
+    /** Reads a new HEARD cycle if one came, and moves the trace, its afterglow and the dimming on. */
+    bool refreshHeard();
+
+    /** The small plate naming the two traces, top right (below a caption if they would meet). */
+    void paintLegend (juce::Graphics& g, juce::Rectangle<float> inner) const;
+
+    HeardCycle::Frame heardFrame;
+    juce::Path heardPath;
+    neon::Afterglow heardGlow;
+    double lastHeardMs = -1.0e9, lastRefreshMs = 0.0;
+    bool heardShown = false;
+    float shapeAlpha = 1.0f;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (ShapeView)
 };

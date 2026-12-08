@@ -10,7 +10,7 @@ For musicians, begin with one note and one waveform, without stacked oscillator 
 
 **Instrument:** NeonSynth by Razvan Julian Petrescu / AudioDSP  
 **Version:** NeonSynth v1.17, updated 8 December 2026 (what earlier versions of the manual added is listed under [Manual history](#manual-history))<br>
-**Applies to:** NeonSynth v1.17.1, source tag `v1.17.1`  
+**Applies to:** NeonSynth v1.17.3, source tag `v1.17.3`  
 **Formats:** VST3 instrument and standalone application; a Windows installer is supplied with each release ([latest release](https://github.com/kv244/NeonSynth/releases/latest)).
 
 ### About this manual
@@ -33,7 +33,7 @@ What the project's checks confirm on every build:
 
 - **The manual itself:** the manual check confirms that the manual names the version it ships with and that every link, image and section reference in it resolves; the integrity check confirms that every parameter is named in the manual and has a row in the [parameter reference](#parameter-reference), and that the factory bank table lists exactly the presets in the code.
 - **Old sounds stay the same:** each release starts its new controls at neutral settings, and the compare test renders a fixed set of sessions and the factory bank through the previous release and the new one and requires them to be identical sample for sample. For v1.17.1: nothing in the sound changed, and the sessions and the factory bank render bit-identically to v1.17.0. For v1.17.0: with STEPS unlit, the sessions and the 59 earlier factory presets render as v1.16.5 does, and the 41 new presets must render the same twice. New features have test programs of their own (for v1.17.0: CHORD on the sequencer's steps and the step keys, slides between chords included; for v1.16.5: the grain controls, the GRAIN page, the step chance, measured over 10,000 cycles, and LFO FEEDBACK; for v1.16.2: aftertouch, CHORD and MIDI learn).
-- **The factory bank:** each of the 100 factory presets loads, renders below −6 dBFS, under the output soft clipper, and ends in silence.
+- **The factory bank:** each of the 102 factory presets loads, renders below −6 dBFS, under the output soft clipper, and ends in silence.
 - **The recipes:** every recipe in the sound-design chapter was rendered through the plugin to confirm that it sounds, releases cleanly to silence and stays clear of the soft clipper: the first six through v1.6.0, the wind recipe through v1.9.0, and the later ones through the release that added them.
 - **The plugin:** the release workflow runs pluginval at strictness 10 on the VST3 before it publishes.
 
@@ -46,6 +46,16 @@ The sound-design settings are starting points to set by hand; most of them are a
 ## What's new in this version
 
 Each release adds its entry at the top of this section; the full history, fixes and internal changes included, is in the [CHANGELOG](https://github.com/kv244/NeonSynth/blob/master/CHANGELOG.md).
+
+### v1.17.3 "Heard"
+
+- **The SHAPE strip now draws two lines.** The faint one, named SHAPE in a small legend at the top right, is the cycle you built, as before. The bright one, named **HEARD**, is one cycle of what the lowest sounding voice actually plays: after RING (at its MIX), the envelope (times velocity), DRIVE and the FILTER (at its mix), and AT -> AMP, and before the voice's pan. It is drawn at true scale, so the envelope, velocity, drive and resonance show as real changes of size. See [The SHAPE strip](#the-shape-strip) and [Listening exercise: watch the heard line](#listening-exercise-watch-the-heard-line).
+- **It moves with the sound:** HEARD updates about 30 times a second, lined up by the oscillator's phase, so the same place along the strip is the same point of the cycle in both lines. With RING at a RATIO that is not a whole number, each cycle differs, and fading copies of the last few cycles show the beat.
+- **The scope has a caption:** "OUTPUT: all voices, after CHARACTER, FX and GAIN", because the scope shows everything HEARD leaves out. See [Scope, spectrum, voices, and meters](#scope-spectrum-voices-and-meters).
+- **Two new recipes** in [Sound-design starting points](#sound-design-starting-points): [Watch a filter sweep shape the cycle](#watch-a-filter-sweep-shape-the-cycle) and [See the ring's beat](#see-the-rings-beat).
+- **Not in this version:** HEARD does not include CHARACTER, the LFO's tremolo, the effects or GAIN, because they act on all voices added together, and it is not shown for the Sample and Granular sources.
+- **Two new factory presets** to watch it with: Resonant Saw Sweep (program 100) and Ring Beat Organ (101). See [The factory bank](#the-factory-bank).
+- **Nothing changes in the sound:** no new controls and nothing new in a saved session, and sessions and the existing presets render exactly as they did in v1.17.2.
 
 ### v1.17.1 "Upkeep"
 
@@ -195,6 +205,7 @@ Earlier versions: [CHANGELOG](https://github.com/kv244/NeonSynth/blob/master/CHA
   - [NOISE](#noise)
   - [FOLD and DRIVE](#fold-and-drive)
   - [Listening exercise: chop, fold, and add noise](#listening-exercise-chop-fold-and-add-noise)
+  - [Listening exercise: watch the HEARD line](#listening-exercise-watch-the-heard-line)
   - [Not in this version](#not-in-this-version)
   - [The RING tab: RATIO, HZ, TRACK, MIX and INDEX](#the-ring-tab-ratio-hz-track-mix-and-index)
 - [Fourier: hearing the harmonics](#fourier-hearing-the-harmonics)
@@ -493,7 +504,15 @@ Figure 3. The SOURCE panel with the SHAPE strip: a sawtooth, OVERTONE 100% and F
 
 ### The SHAPE strip
 
-While Oscillator or Random is selected, the sample strip becomes the **SHAPE** strip. Its drawing shows one cycle of the wave as it leaves the FOLD stage, with CHOP applied; noise is left out, because a single cycle of noise would mislead more than it shows. The drawing is the ideal shape rather than the exact samples, so the band-limited edges you hear are drawn as clean corners.
+While Oscillator or Random is selected, the sample strip becomes the **SHAPE** strip. It draws two lines, named in a small legend at the top right (v1.17.3).
+
+The faint line, **SHAPE**, is the cycle you built: one cycle of the wave as it leaves the FOLD stage, with CHOP applied. Noise is left out of it, because a single cycle of noise would mislead more than it shows. It is the ideal shape rather than the exact samples, so the band-limited edges you hear are drawn as clean corners.
+
+The bright line, **HEARD**, is one cycle of what the lowest sounding voice actually plays. It is taken after RING (at its MIX), the amp envelope (times velocity), DRIVE and the FILTER (at its mix), and AT -> AMP, and before the voice's pan. It is drawn at true scale, the same ±1 as the built cycle, so the envelope, velocity, drive and resonance show as real changes of size, and the difference between the two lines is what those stages do, each at its own mix. NOISE, FM and pitch modulation show in HEARD too, which the built cycle leaves out.
+
+HEARD updates about 30 times a second. It is lined up by the oscillator's phase, so a given place along the strip is the same point of the cycle in both lines; the filter's phase lag shows as a shift, which is part of what a filter does. With RING at a RATIO that is not a whole number, each cycle differs from the last, so fading copies of the last few cycles are drawn and show the beat. A very high note, with a period under 256 samples, is drawn from fewer points, joined by straight lines.
+
+HEARD leaves out CHARACTER, the LFO's tremolo, the effects and GAIN, because those act on all voices added together; the SCOPE shows them (see [Scope, spectrum, voices, and meters](#scope-spectrum-voices-and-meters)). With no voice sounding, only the built cycle shows, at full brightness; while HEARD shows, the built cycle dims to about a third over 0.2 s. With DRAW on, HEARD and the legend are hidden. For the Sample and Granular sources the strip is not the SHAPE strip, and nothing changes. HEARD adds no control and nothing to a saved session, and it does not change the sound.
 
 The cycle is divided into the steps of CHOP's pattern. A shaded step is chopped, and since v1.13.0 the shading rises as high as the step's depth; it stays faint while OVERTONE is 0%, because chopping then changes nothing.
 
@@ -567,9 +586,19 @@ Play C3 with the filter bypassed, the spectrum showing, and Source set to Oscill
 3. **Fold a sine.** Return OVERTONE to 0%, choose Sine, set FOLD to 100% and sweep DRIVE from 1 to 10. A sine folds into odd harmonics only (3rd, 5th, 7th …), climbing higher as DRIVE rises, much like a West Coast synthesizer's wavefolder.
 4. **Mix in noise.** Set FOLD back to 0% and turn NOISE up slowly. With a little noise the pitch stays clear with a breathy edge; by 100% it is gone.
 
+### Listening exercise: watch the HEARD line
+
+Play and hold C3 with the Sawtooth, the filter on and CUTOFF fully open, and look at the SHAPE strip. The two lines almost agree: HEARD is the built ramp, a little smaller while the envelope is still moving.
+
+1. **Close the filter.** Turn CUTOFF down. The bright line rounds off, the corners of the ramp soften, and the whole line shifts a little along the strip: that is the filter's phase lag. Now raise RES: the rounded line starts to ring after each jump, a small wave that dies away before the next one. The spectrum shows the same thing as a peak at the cutoff.
+2. **Ring it.** Return the filter to open, choose the RING tab, set RATIO to 2x and turn MIX from 0% to 100%. The bright line moves from the built cycle to a different one, and at 100% only the sum and difference partials are left. Then set RATIO to 1.5x: each cycle now differs from the last, and the fading copies show the beat.
+3. **Play soft and hard.** Release the key and play a soft note, then a hard one. HEARD is smaller for the soft note, because velocity scales it; the faint line stays the same size. Turn DRIVE up in the filter and the bright line grows denser and flatter on top.
+
+HEARD shows one voice. To see all of them together, with CHARACTER, the effects and GAIN, look at the SCOPE.
+
 ### Not in this version
 
-Every voice shares one chop pattern; there are no per-voice patterns. Pattern edits can't be undone, the noise is white only, and the three stages do not apply to Sample or Granular.
+Every voice shares one chop pattern; there are no per-voice patterns. Pattern edits can't be undone, the noise is white only, and the three stages do not apply to Sample or Granular. The SHAPE strip's HEARD line follows the lowest sounding voice only, and leaves out CHARACTER, the LFO's tremolo, the effects and GAIN.
 
 ### The RING tab: RATIO, HZ, TRACK, MIX and INDEX
 
@@ -1432,7 +1461,7 @@ Figure 15. The OUTPUT panel with CHARACTER and its MIX (v1.13.0 at 150%). *Actua
 
 ### Scope, spectrum, voices, and meters
 
-- **SCOPE:** Displays the output waveform and uses the lowest active note as its pitch reference.
+- **SCOPE:** Displays the output waveform and uses the lowest active note as its pitch reference. Since v1.17.3 it carries the caption "OUTPUT: all voices, after CHARACTER, FX and GAIN", to tell it from the SHAPE strip's HEARD line, which shows one voice before those stages.
 - **SPECTRUM:** Displays frequency content with the filter's response curve for the current mode, cutoff and resonance. When resonance raises a peak above the top of the display, the curve is lowered so the peak stays in view. With NAIVE on, red marks show where harmonics above Nyquist fold back to (see [NAIVE: hear aliasing](#naive-hear-aliasing)).
 - **HARMONICS:** CUSTOM's 32 harmonic levels and phases, its presets and BUILD (see [CUSTOM and the HARMONICS view](#custom-and-the-harmonics-view)).
 - **VOICES:** Provides one light per voice, with brightness following its envelope; a lit voice shows the note it plays, such as C#4 (middle C is C4; v1.13.0). The readout beside the lights says how many may play (16 V, or MONO). Click a light to set how many voices can play (see [Voices: from mono to 16](#voices-from-mono-to-16)); the lights above the limit are drawn as faint dots.
@@ -1578,6 +1607,8 @@ Each release adds its new factory presets after the others, so a preset's progra
 | 97 | Half-Diminished Pad | Pad | CHORD Min7b5: a diminished triad with a minor seventh, the jazz ii of a minor key, as a soft pad with an echo synced to 1/8T; hold single keys (v1.17.0). |
 | 98 | Silent Film Dim7 | Keys | CHORD Dim7: four notes a minor third apart, the villain's chord of silent films, with a fast Triangle tremolo (LFO AMP 50% at 7 Hz); strike single keys (v1.17.0). |
 | 99 | Sequenced Chord Progression | Sequence | CHORD Diatonic with STEPS lit: four steps play C, Am, F and G in C major, and F slides into G voice by voice; it starts on load, then try SCALE Dorian (v1.17.0; the recipe in [Sequenced chord progression](#sequenced-chord-progression)). |
+| 100 | Resonant Saw Sweep | Lead | A slow LFO sweeps a resonant low-pass over a saw: hold a low key and watch the SHAPE strip, where the bright HEARD line rounds off and rings while the faint saw stays put (v1.17.3; see [Watch a filter sweep shape the cycle](#watch-a-filter-sweep-shape-the-cycle)). |
+| 101 | Ring Beat Organ | Keys | RING at RATIO 1.5 and MIX 60% on a sine: the cycle beats against the carrier, so the HEARD line changes from cycle to cycle while the built sine stands still (v1.17.3; see [See the ring's beat](#see-the-rings-beat)). |
 
 The numbers are the DAW's program numbers. Presets 16 to 23 are new in v1.12.0, 24 to 35 in v1.13.0, 36 to 40 in v1.14.0 and 41 to 45 in v1.15.0, 46 to 48 in v1.15.1, 49 and 50 in v1.16.1, 51 to 53 in v1.16.2, 54 to 58 in v1.16.5 and 59 to 99 in v1.17.0; each release adds its presets after the others, so the earlier ones keep their numbers.
 
@@ -1916,6 +1947,25 @@ Play a low note softly, then the same note hard. The soft note is round, and the
 - **FX:** CHORUS MIX 30%. **Output:** WIDTH 60%; GAIN −6 dB (three voices a step, so a little lower than a single line).
 
 Press RUN. Four notes play a whole progression, C, Am, F and G, and the header names each chord as it comes. The change from F to G slides: each voice of F glides to its counterpart in G, on the same three voices. Change SCALE to Dorian and the same four steps play the mode's own chords, Cm, Adim, F and Gm; change CHORD to Maj7 and every step plays a major seventh, whatever the scale. Switch STEPS off to hear the bare line the chords stand on.
+
+### Watch a filter sweep shape the cycle
+
+- **Source:** Oscillator; Sawtooth.
+- **Envelope:** ATTACK 5 ms, DECAY 200 ms, SUSTAIN 90%, RELEASE 300 ms.
+- **Filter:** On; Low-pass; CUTOFF 8 kHz, RES 60%.
+- **Output:** WIDTH 0%; GAIN −8 dB.
+
+Hold C3 and look at the SHAPE strip while you turn CUTOFF slowly down from 8 kHz to 300 Hz. The bright HEARD line starts as the ramp, then its corners round off, it shifts along the strip with the filter's phase lag, and near the low end it becomes a wobbling sine-like wave, as the high partials go. The faint line does not move, so the gap between the two is what the filter takes away. Raise RES to 90% and the bright line rings after every jump. Switch the mode to High-pass for the opposite: the slow slope goes and the jumps stay. Release the key and the SHAPE strip shows only the built cycle again.
+
+### See the ring's beat
+
+- **Source:** Oscillator; Sine.
+- **Envelope:** ATTACK 5 ms, DECAY 200 ms, SUSTAIN 90%, RELEASE 300 ms.
+- **Filter:** Off.
+- **RING tab:** TRACK on, RATIO 2x, MIX 0%.
+- **Output:** WIDTH 0%; GAIN −10 dB.
+
+Hold C3 and turn MIX up to 100% at RATIO 2x. HEARD changes from the built sine to the product of two sines, the same shape every cycle, a ring at a whole ratio. Now set RATIO to 1.5x. Each cycle no longer matches the one before, so the bright line redraws differently every time and the fading copies of recent cycles spread into a band: that is the beat of the sum and difference partials against the note. Try 1.41x for the clangorous version, and drag MIX back to 0% to watch the bright line settle back onto the faint one.
 
 ## Troubleshooting
 
@@ -2311,6 +2361,7 @@ This manual is for v1.17. The manual carries the version of the release it ships
 
 | Release | What the manual added |
 |---|---|
+| v1.17.3 "Heard" | The SHAPE strip's second line, HEARD, with its legend, a listening exercise, two recipes, and the scope's caption |
 | v1.17.1 "Upkeep" | Quick help reduced to "? opens this manual"; the Esc row of the shortcuts table points to MIDI learn only; the header and Figure 1 captions name the ? button as opening the manual; the companion book is now one book, The DSP Behind NeonSynth |
 | v1.17 "The factory library" | The 41 new factory presets, CHORD STEPS and their sound-design recipes |
 | v1.16.5 "Movement" | The GRAIN page, step chance and LFO FEEDBACK; later a parameter reference, a signal-flow overview, a shortcuts table, an accessibility note, a fuller contents list, new captures of the window and the GRAIN page |
