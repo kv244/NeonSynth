@@ -28,6 +28,7 @@
     Run the resulting PlayingTests executable; it exits non-zero on failure.
 */
 #include "plugin/NeonSynthProcessor.h"
+#include "plugin/PlayingSynthesiser.h"   // SLIDE's voice side, on a synth of its own
 #include <cstdio>
 #include <cstring>
 #include <cmath>

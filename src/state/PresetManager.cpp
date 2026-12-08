@@ -100,7 +100,7 @@ std::unique_ptr<juce::XmlElement> PresetManager::createFactoryXml (int index) co
             const ChopSettings::Depths depths = *parsed;
             auto* chop = xml->createNewChildElement (StateFormat::chopId);
             juce::String pattern;
-            for (int k = 0; k < Chop::stepsPerPattern; ++k)
+            for (int k = 0; k < ChopSettings::stepsPerPattern; ++k)
                 pattern << (ChopSettings::depthOf (depths, k) >= 8 ? "1" : "0");
             chop->setAttribute (StateFormat::chopPatternId, pattern);
             chop->setAttribute (StateFormat::chopDepthsId, juce::String (preset.chopDepths).trim());
@@ -192,10 +192,10 @@ std::optional<ChopSettings::Depths> PresetManager::parseChopDepths (const char* 
     juce::StringArray parts;
     parts.addTokens (text, " ", "");
     parts.removeEmptyStrings();
-    if (parts.size() != Chop::stepsPerPattern)
+    if (parts.size() != ChopSettings::stepsPerPattern)
         return std::nullopt;
     ChopSettings::Depths depths = 0;
-    for (int k = 0; k < Chop::stepsPerPattern; ++k)
+    for (int k = 0; k < ChopSettings::stepsPerPattern; ++k)
     {
         if (! parts[k].containsOnly ("0123456789") || parts[k].length() > 2 || parts[k].getIntValue() > ChopSettings::maxDepth)
             return std::nullopt;

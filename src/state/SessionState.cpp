@@ -3,7 +3,7 @@
 // Licensed under the GNU Affero General Public License v3; see LICENSE.
 
 #include "state/SessionState.h"
-#include "dsp/Chop.h"   // CHOP's pattern: Chop::stepsPerPattern and the default (ChopSettings)
+#include "dsp/ChopSettings.h"   // CHOP's pattern: its steps and the default
 #include <cmath>
 
 namespace
@@ -27,17 +27,17 @@ namespace
     juce::String chopPatternToString (juce::uint16 pattern)
     {
         juce::String text;
-        for (int i = 0; i < Chop::stepsPerPattern; ++i)
+        for (int i = 0; i < ChopSettings::stepsPerPattern; ++i)
             text << (((pattern >> i) & 1u) != 0 ? "1" : "0");
         return text;
     }
 
     juce::uint16 chopPatternFromString (const juce::String& text, juce::uint16 fallback)
     {
-        if (text.length() != Chop::stepsPerPattern || ! text.containsOnly ("01"))
+        if (text.length() != ChopSettings::stepsPerPattern || ! text.containsOnly ("01"))
             return fallback;
         juce::uint16 pattern = 0;
-        for (int i = 0; i < Chop::stepsPerPattern; ++i)
+        for (int i = 0; i < ChopSettings::stepsPerPattern; ++i)
             if (text[i] == '1')
                 pattern = (juce::uint16) (pattern | (1u << i));
         return pattern;
@@ -46,7 +46,7 @@ namespace
     juce::String chopDepthsToString (ChopSettings::Depths depths)
     {
         juce::StringArray parts;
-        for (int i = 0; i < Chop::stepsPerPattern; ++i)
+        for (int i = 0; i < ChopSettings::stepsPerPattern; ++i)
             parts.add (juce::String (ChopSettings::depthOf (depths, i)));
         return parts.joinIntoString (" ");
     }
@@ -57,10 +57,10 @@ namespace
         juce::StringArray parts;
         parts.addTokens (text, " ", "");
         parts.removeEmptyStrings();
-        if (parts.size() != Chop::stepsPerPattern)
+        if (parts.size() != ChopSettings::stepsPerPattern)
             return fallback;
         ChopSettings::Depths depths = 0;
-        for (int i = 0; i < Chop::stepsPerPattern; ++i)
+        for (int i = 0; i < ChopSettings::stepsPerPattern; ++i)
         {
             if (! parts[i].containsOnly ("0123456789") || parts[i].length() > 2)
                 return fallback;

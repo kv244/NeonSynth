@@ -26,6 +26,7 @@
     Run the resulting SweepTests executable; it exits non-zero on failure.
 */
 #include "plugin/NeonSynthProcessor.h"
+#include "dsp/Modulation.h"   // the LFO's phase (getModulation)
 #include <cstdio>
 #include <cstring>
 #include <cmath>

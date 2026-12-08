@@ -267,7 +267,7 @@ NeonSynthEditor::NeonSynthEditor (NeonSynthProcessor& p)
         *apvts.getParameter ("source"),
         [this] (float value)
         {
-            using Source = NeonSynthVoice::Source;
+            using Source = VoiceInfo::Source;
             const auto source = (Source) juce::roundToInt (value);
             const auto mode = source == Source::sample ? StripMode::sample : source == Source::granular ? StripMode::granular : StripMode::shape;
             waveformCombo.setAlpha (source == Source::oscillator ? 1.0f : unusedAlpha);
@@ -358,8 +358,8 @@ NeonSynthEditor::NeonSynthEditor (NeonSynthProcessor& p)
     // CHARACTER, a menu like the LFO's in OUTPUT's cyan, and its MIX, a bar like WIDTH's.
     for (auto id : { juce::ComboBox::outlineColourId, juce::ComboBox::textColourId, juce::ComboBox::arrowColourId })
         characterCombo.setColour (id, neon::cyan);
-    for (const auto* name : VolterraCharacters::names)
-        characterCombo.addItem (name, characterCombo.getNumItems() + 1);   // same order as the parameter
+    if (auto* characterChoice = dynamic_cast<juce::AudioParameterChoice*> (apvts.getParameter ("characterType")))
+        characterCombo.addItemList (characterChoice->choices, 1);   // the parameter's names (VolterraCharacters::names), in its order
     characterCombo.setTooltip ("Character: colours the whole synth's sound, each frequency differently, "
                                "by bending it with a memory of the last moment. MIX sets how much");
     content.addAndMakeVisible (characterCombo);

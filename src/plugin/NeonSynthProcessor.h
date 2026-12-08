@@ -5,20 +5,25 @@
 #pragma once
 #include <JuceHeader.h>
 #include <array>
-#include "plugin/NeonSynthVoice.h"
+#include <memory>
+#include "plugin/VoiceInfo.h"
 #include "plugin/HeardCycle.h"
-#include "plugin/VoiceAllocator.h"
 #include "plugin/MidiRouter.h"
 #include "plugin/MidiLogger.h"
 #include "plugin/Parameters.h"
-#include "dsp/Volterra.h"
-#include "dsp/Chorus.h"
-#include "dsp/Echo.h"
-#include "dsp/Reverb.h"
+#include "dsp/ChopSettings.h"
 #include "sequencer/StepSequencer.h"
 #include "state/SessionState.h"
 #include "plugin/MidiLearn.h"
 #include "state/PresetManager.h"
+
+// The include firewall (v1.17.2): the voice, the modulation and the effects are only named here.
+// They live in NeonSynthProcessor::Engine, defined in NeonSynthProcessor.cpp, so a DSP header is
+// compiled by the files that render (and by the tests and views that include it themselves), not
+// by every file that includes the processor. A file that uses one of them includes its header.
+class Modulation;
+struct EchoSettings;
+struct ReverbSettings;
 
 /*
     The plugin's processor. v1.11.1 split it by job; it keeps processBlock, the voice views, the
@@ -27,6 +32,9 @@
       plugin/MidiRouter       the MIDI the synth plays: keyboard, sequencer modes, HOLD, ENTER, the clocks
       plugin/VoiceAllocator   LimitedSynthesiser, the Voices limit and voice stealing
       state/SessionState      saving and restoring the session, and the sample it carries
+    From v1.17.2 the voices and every DSP stage it owns are in Engine (NeonSynthProcessor.cpp), behind
+    one pointer that processBlock follows once per block; plugin/VoiceInfo.h is what the editor
+    knows about a voice.
 */
 
 class NeonSynthProcessor : public juce::AudioProcessor,
@@ -61,13 +69,7 @@ public:
     // SYNC on (Echo::tailSeconds(); up to Echo::maxTailSeconds, more than D8's 10 s at long
     // FEEDBACK settings, see Echo.h). From v1.16.1 it is what the loop holds now: the tail ends
     // when the echo is silent, and the bound is reported only before any audio has been processed.
-    double getTailLengthSeconds() const override
-    {
-        return (double) parameters.release->get() + NeonSynthVoice::hardStopFadeSeconds
-             + (parameters.fbDelay->get() != 0.0f ? FeedbackStage::maxTailSeconds : 0.0)
-             + (parameters.echoMix->get() > 0.0f ? Echo::tailSeconds (echoSettings(), echo.getEnvelopeLevel()) : 0.0)
-             + (parameters.reverbMix->get() > 0.0f ? FdnReverb::tailSeconds (reverbSettings()) : 0.0);
-    }
+    double getTailLengthSeconds() const override;
 
     // v1.11.0, region C (presets): the 46 factory presets are the host's program list. The current
     // program is the factory preset loaded last, remembered with the session (PresetManager.h, .cpp); 0
@@ -138,13 +140,13 @@ public:
         std::atomic<float> secondsSinceOn { 0.0f };
         std::atomic<float> secondsSinceOff { -1.0f };
         std::atomic<float> samplePosition { -1.0f };   // 0..1 while playing the sample, else -1
-        std::array<std::atomic<float>, NeonSynthVoice::Telemetry::maxShownGrains> grainPositions;   // 0..1 per sounding grain, else -1
-        std::array<std::atomic<float>, NeonSynthVoice::Telemetry::maxShownGrains> grainPans;    // v1.16.5: -1..1 per grain
-        std::array<std::atomic<float>, NeonSynthVoice::Telemetry::maxShownGrains> grainSizes;   // v1.16.5: seconds per grain
+        std::array<std::atomic<float>, VoiceInfo::maxShownGrains> grainPositions;   // 0..1 per sounding grain, else -1
+        std::array<std::atomic<float>, VoiceInfo::maxShownGrains> grainPans;    // v1.16.5: -1..1 per grain
+        std::array<std::atomic<float>, VoiceInfo::maxShownGrains> grainSizes;   // v1.16.5: seconds per grain
         std::atomic<float> grainHead { -1.0f };         // v1.16.5: the scan head 0..1 while a cloud plays, else -1
         std::atomic<bool>  playingRandom { false };
         std::atomic<int>   note { -1 };                 // the MIDI note it plays, else -1 (the voice lights)
-        std::array<std::atomic<float>, RandomStepOscillator::numSteps> randomLevels;   // valid while playingRandom
+        std::array<std::atomic<float>, VoiceInfo::randomSteps> randomLevels;   // valid while playingRandom
 
         VoiceView()
         {
@@ -192,15 +194,11 @@ public:
     int getSequencerPlayhead() const noexcept   { return sequencer.getCurrentStep(); }
 
     /** The modulation's state for the MODULATION panel: LFO phase and value, bend and wheel positions. Any thread. */
-    const Modulation& getModulation() const noexcept   { return modulation; }
+    const Modulation& getModulation() const noexcept;
 
     /** The echo's time in ms for the current settings (SYNC's division at the tempo the
         last block played at, or TIME), for the FX page's readout and repeats strip. Editor thread. */
-    float getEchoDelayMs() const noexcept
-    {
-        const double bpm = lastBlockBpm.load (std::memory_order_relaxed);
-        return (float) (Echo::delaySeconds (echoSettings(), bpm > 0.0 ? bpm : (double) parameters.seqTempo->get()) * 1000.0);
-    }
+    float getEchoDelayMs() const noexcept;
 
     /** Tempo the sequencer followed in the last block (host or internal), for display. */
     float getSequencerTempo() const noexcept    { return router.getSequencerTempo(); }
@@ -326,14 +324,16 @@ private:
     MidiLogger  midiLogger;
     juce::int64 samplesProcessed = 0;
 
-    LimitedSynthesiser synth;
-    std::vector<NeonSynthVoice*> voices;    // owned by synth; cached to avoid dynamic_cast per block
+    /** The synth and its voices, the modulation, CHARACTER and the effects (NeonSynthProcessor.cpp).
+        Made in the constructor, before the router that plays the synth. */
+    struct Engine;
+    std::unique_ptr<Engine> engine;
     std::array<VoiceView, numVoices> voiceViews;
 
     void publishVoiceViews() noexcept;
 
     StepSequencer sequencer;
-    MidiRouter    router { sequencer, synth };
+    MidiRouter    router;   // plays the sequencer and the engine's synth (set up in the constructor)
 
     /** The sequencer's and HOLD's parameters for the router, read once per block. Audio thread. */
     MidiRouter::Controls routerControls() const noexcept;
@@ -347,27 +347,16 @@ private:
     PresetManager presetManager { *this, apvts };   // after apvts, whose state it listens to
     MidiLearn     midiLearn { *this, apvts };       // after apvts, whose state keeps the mapping
 
-    /** The LFO, pitch bend and mod wheel, shared by all voices. */
-    Modulation modulation;
-
-    /** The musical time the LFO follows this block (host song position, or free-running). Audio thread. */
-    Lfo::Transport lfoTransport() const;
-
-    /** CHARACTER, the Volterra stage on the summed voices; skipped while its MIX is 0. */
-    VolterraStage character;
     static constexpr int latencyCheckHz = 10;   // how often the timer compares MIX with the reported latency
     void timerCallback() override   { updateLatency(); }
 
-    /** v1.15.0 "Space": the effects on the summed voices, chorus -> echo (decision D1), after the
-        tremolo and before GAIN; each skipped while its MIX is 0. */
-    Chorus chorus;
-    Echo echo;
-    FdnReverb reverb;   // v1.15.1: the last of the three, after the echo
+    /** v1.15.0 "Space": the effects on the summed voices (in Engine), chorus -> echo -> reverb, after
+        the tremolo and before GAIN; each skipped while its MIX is 0. */
     void updateEffects (double bpm) noexcept;
     EchoSettings echoSettings() const noexcept;   // the echo's parameters, as Echo takes them
     ReverbSettings reverbSettings() const noexcept;   // the reverb's parameters, as FdnReverb takes them
     std::atomic<double> lastBlockBpm { 0.0 };     // the tempo of the last block (0: none yet), see getEchoDelayMs()
-    bool effectsActive() const noexcept   { return chorus.isActive() || echo.isActive() || reverb.isActive(); }
+    bool effectsActive() const noexcept;
 
     /** The end of the chain: the effects (when on), GAIN and the soft clipper. A mono bus runs it
         on a stereo copy and is given the sum (decision D9), in chunks of effectsScratch's size. */

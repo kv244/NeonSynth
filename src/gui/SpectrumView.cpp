@@ -3,6 +3,10 @@
 // Licensed under the GNU Affero General Public License v3; see LICENSE.
 
 #include "gui/SpectrumView.h"
+#include "dsp/CytomicSvf.h"
+#include "dsp/Oscillator.h"
+
+static_assert (PolyBlepOscillator::sine == 0, "SpectrumView::AliasSource::waveform starts at the sine");
 
 SpectrumView::SpectrumView()
 {

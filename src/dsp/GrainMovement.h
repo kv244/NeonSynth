@@ -59,7 +59,7 @@ namespace GrainMovement
     }
 
     /** The musical time the cloud follows with SCAN SYNC on, set once per block: the LFO's own
-        transport (NeonSynthProcessor::lfoTransport()), so the head keeps the LFO's tempo (the host's
+        transport (lfoTransport() in NeonSynthProcessor.cpp), so the head keeps the LFO's tempo (the host's
         when it reports one, playing or not, else the Sequencer Tempo) and its bar lines. */
     using Clock = Lfo::Transport;
 

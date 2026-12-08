@@ -287,7 +287,7 @@ int main()
         check (problems.isEmpty(), where + ": [<] box [>] [SAVE] [HOLD] [SCANLINES] [PLAY] [FEEDBACK] [FX] [GRAIN] 16 V, the lights, [?] in order, "
                                            "none overlapping, inside the header" + (problems.isEmpty() ? juce::String() : " (" + problems.joinIntoString ("; ") + ")"));
 
-        // The preset bar's own four parts (<, the name, >, SAVE), in order inside it.
+        // The preset bar's own five parts (<, the heart, the name, >, SAVE), in order inside it.
         juce::StringArray barProblems;
         if (auto* bar = find (ed, "presetBar"))
         {
@@ -299,10 +299,10 @@ int main()
             for (int i = 0; i < parts.size(); ++i)
                 if (! bar->getLocalBounds().contains (parts[i]->getBounds()) || (i > 0 && parts[i]->getX() < parts[i - 1]->getRight()))
                     barProblems.add (parts[i]->getName());
-            if (parts.size() != 4)
+            if (parts.size() != 5)
                 barProblems.add (juce::String (parts.size()) + " parts");
         }
-        check (barProblems.isEmpty(), where + ": the preset bar's <, name, > and SAVE inside it, in order"
+        check (barProblems.isEmpty(), where + ": the preset bar's <, the heart, the name, > and SAVE inside it, in order"
                                               + (barProblems.isEmpty() ? juce::String() : " (" + barProblems.joinIntoString (", ") + ")"));
 
         // Not clipped: each header button's "[TEXT]" fits at the look's full size (the look shrinks

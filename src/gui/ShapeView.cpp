@@ -3,6 +3,8 @@
 // Licensed under the GNU Affero General Public License v3; see LICENSE.
 
 #include "gui/ShapeView.h"
+#include "dsp/Oscillator.h"   // the Random source's levels and the waveforms it draws
+#include "dsp/Sculpt.h"       // the fold it draws
 
 ShapeView::ShapeView (NeonSynthProcessor& p, juce::AudioProcessorValueTreeState& state)
     : processor (p)
@@ -47,13 +49,13 @@ void ShapeView::setDrawMode (bool on)
 bool ShapeView::isDrawing() const noexcept
 {
     return drawMode && customValue->load() >= 0.5f
-        && juce::roundToInt (sourceValue->load()) != (int) NeonSynthVoice::Source::random;
+        && juce::roundToInt (sourceValue->load()) != (int) VoiceInfo::Source::random;
 }
 
 void ShapeView::refresh()
 {
     Shown now;
-    now.random   = juce::roundToInt (sourceValue->load()) == (int) NeonSynthVoice::Source::random;
+    now.random   = juce::roundToInt (sourceValue->load()) == (int) VoiceInfo::Source::random;
     now.waveform = juce::roundToInt (waveformValue->load());
     now.overtone = overtoneValue->load() * 0.01f;
     now.comb     = juce::jlimit (1, ChopSettings::maxComb, juce::roundToInt (combValue->load()));
@@ -228,14 +230,14 @@ void ShapeView::paint (juce::Graphics& g)
     const auto bounds = getLocalBounds().toFloat();
     neon::drawPanel (g, bounds, neon::cyan);
     const auto inner = bounds.reduced (4.0f, 3.0f);
-    const int steps = Chop::stepsPerPattern * shown.comb;
+    const int steps = ChopSettings::stepsPerPattern * shown.comb;
     const float stepWidth = inner.getWidth() / (float) steps;
 
     // Chopped steps, shaded; step edges as faint lines (only where they are far enough apart to read).
     // Chopped steps also get an amber block along the bottom edge, like a lit step in a row of them.
     // A step shaded up to its depth, from the bottom, so the shading draws the depths.
     for (int s = 0; s < steps; ++s)
-        if (const int depth = ChopSettings::depthOf (shown.depths, s % Chop::stepsPerPattern); depth > 0)
+        if (const int depth = ChopSettings::depthOf (shown.depths, s % ChopSettings::stepsPerPattern); depth > 0)
         {
             const float strength = shown.overtone > 0.0f ? 1.0f : 0.4f;
             const float share = (float) depth / (float) ChopSettings::maxDepth;
@@ -464,8 +466,8 @@ float ShapeView::valueAt (float phase) const noexcept
         default:                           x = std::sin (juce::MathConstants<float>::twoPi * phase); break;
     }
 
-    const int segment = juce::jmin ((int) (phase * (float) (Chop::stepsPerPattern * shown.comb)), Chop::stepsPerPattern * shown.comb - 1);
-    if (const int depth = ChopSettings::depthOf (shown.depths, segment % Chop::stepsPerPattern); depth > 0)
+    const int segment = juce::jmin ((int) (phase * (float) (ChopSettings::stepsPerPattern * shown.comb)), ChopSettings::stepsPerPattern * shown.comb - 1);
+    if (const int depth = ChopSettings::depthOf (shown.depths, segment % ChopSettings::stepsPerPattern); depth > 0)
         x *= 1.0f - shown.overtone * (float) depth / (float) ChopSettings::maxDepth;
 
     if (shown.foldMix > 0.0f)
@@ -479,8 +481,8 @@ int ShapeView::stepAt (float x) const noexcept
     const float fraction = (x - inner.getX()) / juce::jmax (1.0f, inner.getWidth());
     if (fraction < 0.0f || fraction >= 1.0f)
         return -1;
-    const int steps = Chop::stepsPerPattern * shown.comb;
-    return juce::jmin ((int) (fraction * (float) steps), steps - 1) % Chop::stepsPerPattern;
+    const int steps = ChopSettings::stepsPerPattern * shown.comb;
+    return juce::jmin ((int) (fraction * (float) steps), steps - 1) % ChopSettings::stepsPerPattern;
 }
 
 int ShapeView::depthAt (float y) const noexcept

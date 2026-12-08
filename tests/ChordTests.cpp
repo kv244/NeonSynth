@@ -26,6 +26,7 @@
     Build with CMake:  cmake --build build --target ChordTests; run it, it exits non-zero on failure.
 */
 #include "plugin/MidiRouter.h"
+#include "plugin/PlayingSynthesiser.h"
 #include "plugin/NeonSynthProcessor.h"
 #include <cstdio>
 #include <map>

@@ -6,9 +6,10 @@
 #include <JuceHeader.h>
 #include <array>
 #include <atomic>
-#include "plugin/PlayingSynthesiser.h"
 #include "sequencer/StepSequencer.h"
 #include "plugin/Chord.h"
+
+class PlayingSynthesiser;   // MidiRouter.cpp includes it: the synth includes the voice (v1.17.2)
 
 /**
     Builds the MIDI the synth plays each block (moved out of NeonSynthProcessor):
