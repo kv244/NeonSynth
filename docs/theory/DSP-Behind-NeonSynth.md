@@ -293,10 +293,10 @@ Zeros are numerator roots and poles denominator roots. For a causal finite-order
 
 For the smoother, the pole is a, so |a| < 1. Near one, decay is slow. This fixed-coefficient criterion is not a complete proof for arbitrary time-varying coefficient sequences.
 
-For the DC blocker:
+For the DC blocker, with its pole $r_{\mathrm{dc}}$ just below 1:
 
-$$
-H(z) = \frac{1 - z^{-1}}{1 - r z^{-1}}
+$$ (eq:dcblock)
+y[n] = x[n] - x[n-1] + r_{\mathrm{dc}}\,y[n-1], \qquad H(z) = \frac{1 - z^{-1}}{1 - r_{\mathrm{dc}} z^{-1}}
 $$
 
 A zero at z = 1 rejects DC; a nearby pole controls the low-frequency transition.
@@ -331,15 +331,33 @@ $$ (eq:treble)
 y_{\mathrm{comp}}[n] = (1+2a)\,x[n-1] - a\bigl(x[n] + x[n-2]\bigr), \qquad a = 0.27
 $$
 
+Its taps are symmetric about the middle one, so its response factors into a pure one-sample delay and a real gain:
+
+$$ (eq:treblegain)
+H(e^{j\omega}) = e^{-j\omega}\left[(1 + 2a) - 2a \cos\omega\right]
+$$
+
+The bracket is never below 1, so every frequency is delayed by exactly one sample and no phase is distorted. With $a = 0.27$ the gain is:
+
+| Frequency | Gain | Gain in dB |
+|---|---|---|
+| 0 (DC) | 1.00 | 0.0 |
+| $F_s/8$ | 1.16 | +1.3 |
+| $F_s/4$ | 1.54 | +3.8 |
+| $3F_s/8$ | 1.92 | +5.7 |
+| $F_s/2$ (Nyquist) | 2.08 | +6.4 |
+
+The filter leaves low frequencies alone and lifts the top octave by up to 6.4 dB.
+
 ### M2.2 Residual formulation and boundary conditions
 
 Let $d \in [0,2]$ denote the unsigned fractional sample distance from a discontinuity, and let $s \in \{-1,+1\}$ indicate the pre-edge versus post-edge sign for step discontinuities. Because a BLEP step residual is odd-symmetric across an amplitude jump whereas a BLAMP ramp residual is even-symmetric across a slope corner, the corrected sample is formed by adding signed step residuals and unsigned corner residuals to the naive waveform:
 
 $$ (eq:residuals)
-y[n] = y_{\mathrm{naive}}[n] + \sum_{\text{edges}} s \cdot J \cdot R_{\mathrm{BLEP}}(d) + \sum_{\text{corners}} S \cdot R_{\mathrm{BLAMP}}(d)
+y[n] = y_{\mathrm{naive}}[n] + \sum_{\text{edges}} s \cdot J \cdot R_{\mathrm{BLEP}}(d) + \sum_{\text{corners}} \kappa \cdot R_{\mathrm{BLAMP}}(d)
 $$
 
-where $J$ is the amplitude jump height and $S$ is the slope change per sample.
+where $J$ is the amplitude jump height and $\kappa$ is the slope change per sample.
 
 -   **BLEP (Band-Limited Step):** The first integral of the 4-point cubic B-spline kernel:
 
@@ -364,10 +382,10 @@ Version 1.12.0 makes the harmonic description of a wave playable. CUSTOM sums a 
 With levels $a_k \in [0,1]$ and phases $\varphi_k \in [0, 2\pi)$, the custom wave over one cycle $t \in [0,1)$ is
 
 $$ (eq:series)
-x(t) = g \sum_{k=1}^{n} a_k \sin(2\pi k t + \varphi_k), \qquad g = \frac{4}{\pi},
+x(t) = g_h \sum_{k=1}^{n} a_k \sin(2\pi k t + \varphi_k), \qquad g_h = \frac{4}{\pi},
 $$
 
-so that $a_k = 1/k$ on odd $k$ gives the unit square wave. The presets are the classical series rewritten in this form:
+so that $a_k = 1/k$ on odd $k$ gives the unit square wave; the gain $g_h = 4/\pi$ makes a level of 1 the fundamental of a full-height square wave, so the presets reproduce the oscillator's waves at the same level (`HarmonicSpectrum` in `Wavetable.h`). The presets are the classical series rewritten in this form:
 
 $$ (eq:sq)
 \text{square:}\quad  \frac{4}{\pi}\sum_{k\ \mathrm{odd}} \frac{\sin 2\pi k t}{k} \qquad \Rightarrow a_k = \frac{1}{k},\ \varphi_k = 0
@@ -381,7 +399,7 @@ $$ (eq:tri)
 \text{triangle:}\quad  -\frac{8}{\pi^2}\sum_{k\ \mathrm{odd}} \frac{\cos 2\pi k t}{k^2} \qquad \Rightarrow a_k = \frac{2}{\pi k^2},\ \varphi_k = \tfrac{3\pi}{2}
 $$
 
-using $-\sin\theta = \sin(\theta+\pi)$ and $-\cos\theta = \sin(\theta + \tfrac{3\pi}{2})$; the sine preset is $a_1 = \pi/4$.
+using $-\sin\theta = \sin(\theta+\pi)$ and $-\cos\theta = \sin(\theta + \tfrac{3\pi}{2})$; the sine preset is $a_1 = \pi/4$ with $\varphi_1 = 0$, and the triangle rises from $-1$ at $t = 0$.
 
 ### M3.2 The Gibbs overshoot
 
@@ -395,21 +413,21 @@ an overshoot of $0.179$ on a plateau of 1, or $8.95\%$ of the jump of 2, indepen
 
 ### M3.3 Folding
 
-A sampled partial at $f$ cannot be told from one at $f - mF_s$ for integer $m$. The alias that appears in $[0, F_s/2]$ is
+A sampled partial at $f$ cannot be told from one at $f - mF_s$ for integer $m$ (§M1.3). The alias that appears in $[0, F_s/2]$ is
 
 $$ (eq:fold)
 f_{\mathrm{a}} = \bigl|\,k f_0 - m F_s\,\bigr|, \qquad m = \operatorname{round}\!\left(\frac{k f_0}{F_s}\right),
 $$
 
-so as $f_0$ rises with $k f_0$ just above $F_s/2$, $f_{\mathrm{a}} = F_s - k f_0$ falls. For $f_0 = 2217.46$ Hz at $F_s = 48$ kHz, $k = 11$ folds to $23\,607.9$ Hz and $k = 12$ to $21\,390.5$ Hz.
+so as $f_0$ rises with $k f_0$ just above $F_s/2$, $f_{\mathrm{a}} = F_s - k f_0$ falls. For $f_0 = 2217.46$ Hz (C#7) at $F_s = 48$ kHz a sawtooth has ten harmonics below Nyquist; $k = 11$ ($24.39$ kHz) folds to $23\,607.9$ Hz, $k = 12$ to $21\,390.5$ Hz and $k = 13$ to $19.17$ kHz: each step down by $f_0$, each between two of the note's own harmonics, because $48\,000 / 2217.46 = 21.65$ is not a whole number. Measured on that note (the manual's Figure 12, `render_plots.py`, `fig12-aliasing`), the strongest peak that is not a harmonic is $-38.9$ dBFS with NAIVE and $-48.8$ dBFS band-limited, where what remains comes from the few harmonics the 4-point residuals cannot fully remove near the top of the band.
 
 ### M3.4 Cumulative tables and band-limiting by selection
 
-The 32 tables of $L = 2048$ points hold the partial sums,
+The 32 tables of $N_{\mathrm{tab}} = 2048$ points hold the partial sums,
 
 $$ (eq:tables)
-T_n[i] = s \sum_{k=1}^{n} a_k \sin\!\left(\frac{2\pi k i}{L} + \varphi_k\right), \qquad
-s = \min\!\left(\frac{4}{\pi},\ \frac{2}{\max_i \lvert \sum_{k=1}^{32} a_k \sin(2\pi k i / L + \varphi_k) \rvert}\right),
+T_n[i] = s \sum_{k=1}^{n} a_k \sin\!\left(\frac{2\pi k i}{N_{\mathrm{tab}}} + \varphi_k\right), \qquad
+s = \min\!\left(\frac{4}{\pi},\ \frac{2}{\max_i \lvert \sum_{k=1}^{32} a_k \sin(2\pi k i / N_{\mathrm{tab}} + \varphi_k) \rvert}\right),
 $$
 
 and a voice with phase step $\Delta t$ cycles per sample plays
@@ -418,7 +436,7 @@ $$ (eq:nplay)
 n_{\mathrm{play}} = \min\!\left(H,\ \left\lceil \frac{1}{2\Delta t} \right\rceil - 1\right),
 $$
 
-where $H$ is HARMONICS (NAIVE: $n_{\mathrm{play}} = H$). Every harmonic $k \le n_{\mathrm{play}}$ then satisfies $k\,\Delta t < \tfrac12$, so the table is alias-free at that pitch; one set serves every pitch and sample rate. Table changes are crossfaded linearly over 5 ms; a new set is entered with the decaying offset $d\,(1 - n/N_{5\,\mathrm{ms}})$, $d = y_{\mathrm{last}} - T'_n(t)$, so the old set is never read again.
+where $H$ is HARMONICS (NAIVE: $n_{\mathrm{play}} = H$). Every harmonic $k \le n_{\mathrm{play}}$ then satisfies $k\,\Delta t < \tfrac12$, so the table is alias-free at that pitch; one set serves every pitch and sample rate, and a sample-rate change needs no rebuild. At C8 (4186 Hz) at 48 kHz the voice plays table 5, and nothing folded comes within 165 dB of the fundamental (`FourierDspTests`). One scale $s$ serves all 32 tables: $4/\pi$ unless the full wave would peak above 2 (twice a full-height wave), so adding harmonics never changes the level of those already there. Table changes are crossfaded linearly over 5 ms; a new set is entered with the decaying offset $d\,(1 - n/N_{5\,\mathrm{ms}})$, $d = y_{\mathrm{last}} - T'_n(t)$, so the old set is never read again.
 
 ### M3.5 Catmull–Rom reads
 
@@ -428,22 +446,32 @@ $$ (eq:cr)
 y(f) = y_1 + \tfrac12(y_2 - y_0)f + \bigl(y_0 - \tfrac52 y_1 + 2y_2 - \tfrac12 y_3\bigr)f^2 + \bigl(\tfrac12(y_3 - y_0) + \tfrac32(y_1 - y_2)\bigr)f^3 .
 $$
 
-For a sinusoid sampled at $P$ points per cycle its error falls as $P^{-4}$: harmonic 32 of a 2048-point table has $P = 64$ and a worst error of $1.5\times10^{-5}$ of its amplitude ($-96$ dB), the fundamental ($P = 2048$) below $-180$ dB.
+For a sinusoid sampled at $P$ points per cycle its error falls as $P^{-4}$: harmonic 32 of a 2048-point table has $P = 64$ and a worst error of $1.5\times10^{-5}$ of its amplitude ($-96$ dB), the fundamental ($P = 2048$) below $-180$ dB (measured by evaluating the interpolator against the exact sine).
 
 ### M3.6 Analysing a drawn cycle
 
-For a drawn cycle $x[i]$, $i = 0,\dots,M-1$, $M = 256$:
+For a drawn cycle $x[i]$, $i = 0,\dots,N_{\mathrm{cyc}}-1$, $N_{\mathrm{cyc}} = 256$:
 
 $$ (eq:dft)
-c_k = \frac{2}{M}\sum_{i} x[i]\cos\frac{2\pi k i}{M}, \quad s_k = \frac{2}{M}\sum_{i} x[i]\sin\frac{2\pi k i}{M}, \quad
+c_k = \frac{2}{N_{\mathrm{cyc}}}\sum_{i} x[i]\cos\frac{2\pi k i}{N_{\mathrm{cyc}}}, \quad s_k = \frac{2}{N_{\mathrm{cyc}}}\sum_{i} x[i]\sin\frac{2\pi k i}{N_{\mathrm{cyc}}}, \quad
 A_k = \sqrt{c_k^2 + s_k^2}, \quad \varphi_k = \operatorname{atan2}(c_k, s_k),
 $$
 
-so that $c_k\cos\theta + s_k\sin\theta = A_k\sin(\theta+\varphi_k)$, and $a_k = A_k / g$ for $k = 1,\dots,32$, all scaled by $1/\max_k a_k$ if that exceeds 1. The mean ($k = 0$) is dropped. A cycle made of harmonics $1,\dots,32$ alone is recovered within $10^{-5}$ (`CycleAnalysisTests`).
+so that $c_k\cos\theta + s_k\sin\theta = A_k\sin(\theta+\varphi_k)$, and $a_k = A_k / g_h$ for $k = 1,\dots,32$, all scaled by $1/\max_k a_k$ if that exceeds 1. The mean ($k = 0$) is dropped. A cycle made of harmonics $1,\dots,32$ alone is recovered within $10^{-5}$ (`CycleAnalysisTests`), and a drawn square returns the square levels (eq. \eqref{eq:sq}) on the odd harmonics.
 
 > **Phase Deafness and its Limit.** Steady harmonics are heard by their levels $a_k$, not their phases: ZERO PHASE sets every $\varphi_k = 0$ and changes the drawn cycle but not the sound, because $s$ in eq. \eqref{eq:tables} depends on the phases only when a wave would peak above 2. A nonlinearity after the oscillator (FOLD, DRIVE, the soft clipper) responds to the waveform itself, so there the phases matter again.
 
 > **Defaults Leave the Arithmetic Untouched.** With NAIVE and CUSTOM off the oscillator runs its v1.11 code path, and sessions without `<Harmonics>` or `<Drawing>` render exactly as before.
+
+### M3.7 The sine folder
+
+FOLD (`Sculpt.h`) bends large excursions back instead of flattening them. With drive $c$ and MIX $\mu$ the folded wave is
+
+$$ (eq:folder)
+F(x) = \sin\!\left(\frac{\pi}{2}\,c\,x\right), \qquad y = (1 - \mu)\,x + \mu\,F(x).
+$$
+
+Drive 1 is not transparent ($F(x) = \sin\frac{\pi}{2}x$ already bends $x$); MIX 0 is the neutral setting. The sine's power series contains cubic and higher powers, which generate harmonics; $F$ is odd, so for a symmetric input the generated harmonics are odd, by the symmetry argument of Chapter M6 (§M6.5), but the components newly generated can exceed Nyquist and fold by eq. \eqref{eq:fold}.
 
 ## M4. Sample resampling and interpolation
 
@@ -858,7 +886,7 @@ A loop through nonlinear stages, $y[n] = F(x[n], y[n])$, has no algebraic soluti
 
 $$ (eq:fbshape)
 S(w) = \tanh\frac{w}{0.25}, \qquad
-\mathrm{DC}:\ y[n] = x[n] - x[n-1] + r\,y[n-1],\quad r = 1 - \frac{2\pi\cdot 10}{F_s}.
+\mathrm{DC}:\ \text{the blocker of eq. \eqref{eq:dcblock}},\quad r_{\mathrm{dc}} = 1 - \frac{2\pi\cdot 10}{F_s}.
 $$
 
 $0.25$ is a voice's level at full velocity. $\lvert S\rvert < 1$ and $S(w)/w$ falls as $1/\lvert w\rvert$, so a loop of small-signal gain $G > 1$ grows only until its large-signal gain has fallen to 1: a bounded limit cycle. The blocker's impulse response, $1$ then $(r-1)r^{m-1}$, has $\sum\lvert h\rvert = 2$, so each route's output is bounded by $2\lvert a\rvert$. $S$ is computed as Lambert's continued fraction $c\,(135135 + 17325c^2 + 378c^4 + c^6)/(135135 + 62370c^2 + 3150c^4 + 28c^6)$ with $c = \operatorname{clamp}(u, \pm 4.97)$, then clamped to $\pm1$ (measured within $9.6\times10^{-5}$ of $\tanh$).
@@ -909,7 +937,7 @@ for harmonic $k$ with the low-pass in the loop (Karplus–Strong): 134.7 trips a
 $$ (eq:combtune)
 \tau = \frac{F_s T}{f_0} + \frac{\varphi_{\mathrm{DC}}(\omega_1) - \varphi_{\mathrm{LP}}(\omega_1)}{\omega_1} - \frac{b}{2},\qquad
 \begin{aligned}
-\varphi_{\mathrm{DC}}(\omega) &= \frac{\pi - \omega}{2} - \operatorname{atan2}(r\sin\omega,\ 1 - r\cos\omega),\\
+\varphi_{\mathrm{DC}}(\omega) &= \frac{\pi - \omega}{2} - \operatorname{atan2}(r_{\mathrm{dc}}\sin\omega,\ 1 - r_{\mathrm{dc}}\cos\omega),\\
 \varphi_{\mathrm{LP}}(\omega) &= \operatorname{atan2}(k\,u,\ 1 - u^2),
 \end{aligned}
 $$
@@ -1234,11 +1262,7 @@ The search is O(N) per note-on and runs under the synth's lock on the audio thre
 
 ### 2.1 Phase accumulation
 
-Frequency is repetition rate; phase is position within a cycle. A phase accumulator stores that position and advances it each sample, the same basic principle used by numerically controlled oscillators.
-
-$$
-\mathrm{phase}[n + 1] = \operatorname{fractionalPart}\!\left(\mathrm{phase}[n] + \frac{\mathrm{frequency}}{\mathrm{sampleRate}}\right)
-$$
+Frequency is repetition rate; phase is position within a cycle. A phase accumulator stores that position and advances it each sample by frequency / sampleRate, wrapping at 1 (eq. \eqref{eq:phase}), the same basic principle used by numerically controlled oscillators.
 
 Different functions turn phase into amplitude:
 
@@ -1249,15 +1273,9 @@ square:   +1 for phase < 0.5, otherwise −1
 triangle: 4 phase − 1 below 0.5, otherwise 3 − 4 phase
 ```
 
-NeonSynth retains phase across notes and caps the phase increment at 0.49 cycles per sample (just below Nyquist). Calling `setWaveform()` only stores a pending waveform shape; it is applied unconditionally when the phase wraps past 1.0 (at the start of the next cycle). Across this waveform switch, the treble-compensation filter retains its state history. Boundary latching prevents mid-cycle discontinuities, though it is an update policy rather than a guarantee that every waveform pair shares identical boundary amplitude.
+NeonSynth retains phase across notes and caps the phase increment just below Nyquist (eq. \eqref{eq:phase}). Calling `setWaveform()` only stores a pending waveform shape; it is applied unconditionally when the phase wraps past 1.0 (at the start of the next cycle). Across this waveform switch, the treble-compensation filter retains its state history. Boundary latching prevents mid-cycle discontinuities, though it is an update policy rather than a guarantee that every waveform pair shares identical boundary amplitude.
 
-Since v1.9.0 the increment can also be multiplied, sample by sample, by the shared pitch ratio r[n] of Chapter 11:
-
-$$
-\Delta\mathrm{phase}[n] = \min\!\left(r[n] \times \frac{\mathrm{frequency}}{\mathrm{sampleRate}},\, 0.49\right)
-$$
-
-The cap applies to the modulated increment, so a bend far up stays below Nyquist. The note's own increment is kept, so when the modulation ends the oscillator is back on it exactly. The Random source (Chapter 3) follows the same rule.
+Since v1.9.0 the increment can also be multiplied, sample by sample, by the shared pitch ratio r[n] of Chapter 11 (eq. \eqref{eq:oscstep}). The cap applies to the modulated increment, so a bend far up stays below Nyquist. The note's own increment is kept, so when the modulation ends the oscillator is back on it exactly. The Random source (Chapter 3) follows the same rule.
 
 ### 2.2 Harmonics and timbre
 
@@ -1275,14 +1293,9 @@ Anti-aliasing reduces unwanted frequency folding. Band-limiting restricts freque
 
 BLEP means band-limited step: a smoothed substitute for an instantaneous amplitude jump. A residual is the correction added to the naive waveform rather than a complete replacement waveform. BLAMP means band-limited ramp and corrects a change of slope. It is appropriate for triangle corners rather than saw resets.
 
-$$
-\mathrm{corrected} = \mathrm{naive} + \mathrm{jumpHeight} \times \mathrm{stepResidual} + \mathrm{slopeChangePerSample} \times \mathrm{cornerResidual}
-$$
+The corrected sample is the naive one plus the jump height times the step residual plus the slope change times the corner residual (eq. \eqref{eq:residuals}).
 
-PolyBLEP approximates corrections with short polynomials. NeonSynth's `PolyBlepOscillator` name is historical: the implementation (`Blep4`) uses four-point residuals derived from a cubic B-spline kernel spanning 4 samples (±2 samples around the discontinuity). Specifically:
-
-- **BLEP residual:** The integral of the cubic B-spline kernel from fractional distance d to 2, yielding 0.5 at the edge (d = 0) and 0 at d = 2.
-- **BLAMP residual:** The second integral of the cubic B-spline kernel, yielding 7/30 at the corner (d = 0) and 1/120 at d = 1.
+PolyBLEP approximates corrections with short polynomials. NeonSynth's `PolyBlepOscillator` name is historical: the implementation (`Blep4`) uses four-point residuals derived from a cubic B-spline kernel spanning 4 samples (±2 samples around the discontinuity), the step residual of eq. \eqref{eq:blep} and the corner residual of eq. \eqref{eq:blamp}.
 
 These residuals are exact while the phase step per sample is ≤ 0.25 (ensuring adjacent 4-sample correction windows do not collide). Above 0.25 up to the 0.49 phase-increment cap, some aliasing returns, though the output remains strictly bounded. A step of 0.25 is 12 kHz at 48 kHz; bending a high note upward can carry it across that point.
 
@@ -1301,89 +1314,40 @@ The implementation challenge is overlapping corrections and keeping edge assumpt
 
 An FIR, or finite impulse response, filter sums a finite number of weighted input samples. The positions are taps; their weights are coefficients.
 
-NeonSynth partly restores treble softened by the 4-point B-spline correction:
-
-$$
-y[n] = (1 + 2a)\,x[n - 1] - a\,(x[n] + x[n - 2]),\quad a = 0.27
-$$
-
-The sine bypasses compensation. Restoring desired harmonics can also amplify residual aliases.
+NeonSynth partly restores treble softened by the 4-point B-spline correction, with the three-tap filter of eq. \eqref{eq:treble} (its gain, +6.4 dB at Nyquist, is worked out in eq. \eqref{eq:treblegain}). The sine bypasses compensation. Restoring desired harmonics can also amplify residual aliases.
 
 ### 2.6 NAIVE: the waveforms without band-limiting (v1.12.0)
 
 The NAIVE switch removes everything §2.4 and §2.5 add. With it on, `PolyBlepOscillator` returns the textbook square, saw and triangle: no BLEP or BLAMP residual and no treble compensation. Random's steps (Chapter 3) and CHOP's cuts (Chapter 4, `Chop::setHardEdges`) become hard edges too. The sine has no discontinuity to correct, so it is unchanged. The switch takes effect at the next cycle boundary, like a waveform change, so switching never produces a step of its own; and because the naive and the corrected waves share their level, an A/B comparison isolates the aliasing.
 
-What NAIVE lets you hear is the folding formula. A partial at frequency f, sampled at F<sub>s</sub>, is indistinguishable from one at |f − mF<sub>s</sub>| for any integer m, and the alias that appears is the one inside 0 … F<sub>s</sub>/2:
-
-$$
-f_{\mathrm{alias}} = |k f_0 - m F_s|,\quad m \text{ chosen so that } 0 \le f_{\mathrm{alias}} \le F_s / 2
-$$
-
-A sawtooth at C#7 (f<sub>0</sub> = 2217.46 Hz) at 48 kHz has ten harmonics below Nyquist. Harmonic 11 (24.39 kHz) lands at 23.61 kHz, harmonic 12 at 21.39 kHz, harmonic 13 at 19.17 kHz: each step down by f<sub>0</sub>, each between two of the note's own harmonics, because 48 000 / 2217.46 = 21.65 is not a whole number. The manual's Figure 12 renders both versions of that note: the strongest peak that is not a harmonic is −38.9 dBFS with NAIVE and −48.8 dBFS band-limited, where what remains comes from the few harmonics the 4-point residuals cannot fully remove near the top of the band (`render_plots.py`, `fig12-aliasing`). The aliases move against the note: as f<sub>0</sub> rises, F<sub>s</sub> − kf<sub>0</sub> falls, which is why a rising run with NAIVE on carries a falling whistle. The SPECTRUM marks each folded partial of the lowest sounding note in red, at the folded frequency and at the level the harmonic would have had (1/k for the saw and square, 1/k² for the triangle; `SpectrumView::aliasMarks`, checked in `EditorTests`: 25 kHz folds to 23 kHz at 48 kHz).
+What NAIVE lets you hear is the folding formula, eq. \eqref{eq:fold}: a partial above Nyquist is indistinguishable from the one inside 0 … F<sub>s</sub>/2 that it folds to. A sawtooth at C#7 at 48 kHz has ten harmonics below Nyquist, and the 11th, 12th and 13th land between the note's own harmonics (the worked figures, and the manual's Figure 12 with its measured peaks, are in §M3.3). The aliases move against the note: as f<sub>0</sub> rises, F<sub>s</sub> − kf<sub>0</sub> falls, which is why a rising run with NAIVE on carries a falling whistle. The SPECTRUM marks each folded partial of the lowest sounding note in red, at the folded frequency and at the level the harmonic would have had (1/k for the saw and square, 1/k² for the triangle; `SpectrumView::aliasMarks`, checked in `EditorTests`: 25 kHz folds to 23 kHz at 48 kHz).
 
 ### 2.7 The Fourier series and the Gibbs phenomenon (v1.12.0)
 
-A periodic wave is a sum of sines at whole multiples of its fundamental. CUSTOM (§2.8) builds its wave from that sum directly, up to 32 terms, with a level a<sub>k</sub> (0 to 1) and a phase φ<sub>k</sub> for each:
-
-$$
-x(t) = g \cdot \sum_{k=1}^{n} a_k \sin(2\pi k t + \varphi_k),\quad 0 \le t < 1 \text{ (one cycle)},\quad g = \frac{4}{\pi}
-$$
-
-The gain g = 4/π makes a level of 1 the fundamental of a full-height square wave, so the presets reproduce the oscillator's waves at the same level (`HarmonicSpectrum` in `Wavetable.h`):
-
-| Preset | Levels a<sub>k</sub> | Phases φ<sub>k</sub> | The series it sums |
-|---|---|---|---|
-| SINE | a<sub>1</sub> = π/4 | 0 | sin 2πt |
-| SAW | 1/(2k), every k | π | 2t − 1 = −(2/π) Σ sin(2πkt)/k |
-| SQUARE | 1/k, odd k | 0 | (4/π) Σ<sub>odd</sub> sin(2πkt)/k |
-| TRIANGLE | 2/(πk²), odd k | 3π/2 | −(8/π²) Σ<sub>odd</sub> cos(2πkt)/k², rising from −1 at t = 0 |
+A periodic wave is a sum of sines at whole multiples of its fundamental. CUSTOM (§2.8) builds its wave from that sum directly, up to 32 terms, with a level a<sub>k</sub> (0 to 1) and a phase φ<sub>k</sub> for each (eq. \eqref{eq:series}). The four presets are the classical series written in that form, at the oscillator's own level: the levels and phases of SINE, SAW, SQUARE and TRIANGLE are eqs. \eqref{eq:sq}, \eqref{eq:saw} and \eqref{eq:tri} (`HarmonicSpectrum` in `Wavetable.h`).
 
 A truncated series converges to a smooth wave, but not uniformly to one with a jump. Beside each jump the partial sum overshoots by about 9% of the jump, and adding terms only narrows the ripple, never lowers it: the Gibbs phenomenon. With the SQUARE set at 32 harmonics the peak is 1.1793 against the plateau of 1, an overshoot of 0.179, which is 8.96% of the jump of 2 (`FourierTests`). This is why a band-limited sawtooth or square is never perfectly straight next to its edge, and why BUILD (which steps the number of terms from 1 to 32) shows the ripple tightening without shrinking.
 
-The ear does not hear the phases of steady harmonics, only their levels. ZERO PHASE sets every φ<sub>k</sub> to 0: the cycle drawn in the SHAPE strip changes completely, while the spectrum, and the sound, do not. The level stays the same as well, because the tables' scale (§2.8) depends on the phases only when a wave would peak above twice full scale.
+The ear does not hear the phases of steady harmonics, only their levels. ZERO PHASE sets every φ<sub>k</sub> to 0: the cycle drawn in the SHAPE strip changes completely, while the spectrum, and the sound, do not (the reason, and its limit, are in §M3.6).
 
 ### 2.8 Wavetables: CUSTOM at any pitch (v1.12.0)
 
-Summing 32 sines per voice per sample would cost 512 sine evaluations per sample with 16 voices. CUSTOM instead plays from tables. `WavetableSet::build` sums the series into 32 tables of 2048 points each, table n holding harmonics 1 … n, cumulatively:
+Summing 32 sines per voice per sample would cost 512 sine evaluations per sample with 16 voices. CUSTOM instead plays from tables. `WavetableSet::build` sums the series into 32 tables of 2048 points each, table n holding harmonics 1 … n, cumulatively (eq. \eqref{eq:tables}, with the one scale that serves all 32 of them). Building a set is 65 536 sine evaluations, well under a millisecond, on the message thread; a set is about 256 KB.
 
-$$
-\begin{aligned}
-T_n[i] &= s \cdot \sum_{k=1}^{n} a_k \sin\!\left(\frac{2\pi k i}{2048} + \varphi_k\right),\quad n = 1 \ldots 32 \\
-s &= \min\!\left(\frac{4}{\pi},\, \frac{2}{\max_i \left|\sum_{k=1}^{32} a_k \sin\!\left(\frac{2\pi k i}{2048} + \varphi_k\right)\right|}\right)
-\end{aligned}
-$$
+The cumulative tables make band-limiting a lookup rather than a design problem. A voice whose phase step is Δt (cycles per sample, glide, bend, vibrato and the LFO included) can play harmonics up to k < 1/(2Δt), so it reads the table of eq. \eqref{eq:nplay}, and no harmonic it plays is at or above Nyquist. (Under FM, v1.13.0, Δt is widened by the most the read point's offset can move in a sample, so the rule holds for the modulated wave too: §9.3.) Octave-band tables, the usual design, are not needed: the 32 cumulative tables already are the band-limited versions, one per count, at every sample rate.
 
-One scale s serves all 32 tables: 4/π unless the full wave would peak above 2 (twice a full-height wave), so adding harmonics never changes the level of those already there. Building a set is 65 536 sine evaluations, well under a millisecond, on the message thread; a set is about 256 KB.
-
-The cumulative tables make band-limiting a lookup rather than a design problem. A voice whose phase step is Δt (cycles per sample, glide, bend, vibrato and the LFO included) can play harmonics up to k < 1/(2Δt), so it reads table
-
-$$
-n_{\mathrm{play}} = \min\!\left(\mathrm{HARMONICS},\, \left\lceil \frac{1}{2\Delta t} \right\rceil - 1\right) \qquad \text{(NAIVE: } n_{\mathrm{play}} = \mathrm{HARMONICS}\text{)}
-$$
-
-and no harmonic it plays is at or above Nyquist. (Under FM, v1.13.0, Δt is widened by the most the read point's offset can move in a sample, so the rule holds for the modulated wave too: §9.3.) Octave-band tables, the usual design, are not needed: the 32 cumulative tables already are the band-limited versions, one per count, at every sample rate, so a sample-rate change needs no rebuild. At C8 (4186 Hz) at 48 kHz the voice plays table 5, and nothing folded comes within 165 dB of the fundamental (`FourierDspTests`).
-
-Reads use cubic (Catmull-Rom) interpolation between table points, with three guard points copied after the end so the four-point stencil never wraps. Its error falls with the fourth power of the points per cycle: for the 32nd harmonic, 64 points per cycle, the worst error is 1.5 × 10<sup>−5</sup> of that harmonic's amplitude (−96 dB), and for the fundamental it is below −180 dB (measured by evaluating the interpolator against the exact sine).
+Reads use cubic (Catmull-Rom) interpolation between table points (eq. \eqref{eq:cr}, whose error for the 32nd harmonic and for the fundamental is given there), with three guard points copied after the end so the four-point stencil never wraps.
 
 Two changes would otherwise click:
 
-- **A different table.** When n<sub>play</sub> changes (HARMONICS automated, BUILD, or the pitch carrying a harmonic across Nyquist during a glide), the voice crossfades linearly from the old table to the new over 5 ms (240 samples at 48 kHz). A change back to the table it is leaving reverses the fade; any other change waits for it to finish, so a harmonic stays above Nyquist for at most about 10 ms in a fast glide.
-- **A new spectrum.** When new levels or phases arrive (§19), the voice never reads the old set again, because the builder may already be rewriting it. Instead it takes the step at its current phase, d = y<sub>last</sub> − T′(t), and adds an offset that decays linearly from d to 0 over 5 ms.
+- **A different table.** When n<sub>play</sub> changes (HARMONICS automated, BUILD, or the pitch carrying a harmonic across Nyquist during a glide), the voice crossfades linearly from the old table to the new over 5 ms (240 samples at 48 kHz; §M3.4). A change back to the table it is leaving reverses the fade; any other change waits for it to finish, so a harmonic stays above Nyquist for at most about 10 ms in a fast glide.
+- **A new spectrum.** When new levels or phases arrive (§19), the voice never reads the old set again, because the builder may already be rewriting it. Instead it takes the step at its current phase and adds an offset that decays linearly to 0 over 5 ms (§M3.4).
 
 In `FourierDspTests` both stay under the click threshold the other tests use (1.1 times the largest step of a steady note): the largest step while moving HARMONICS is 0.29 against 0.32, where switching tables outright steps 0.63; a new spectrum mid-note steps 0.29 against 0.32, where switching outright steps 1.47. The custom oscillator costs about 1.3 times the band-limited saw on its own, and 1.06 to 1.11 times in a 16-voice render (`RenderBenchmark --custom`, best of 7). Switching CUSTOM itself on or off takes effect at a cycle boundary and may step there, as a WAVEFORM change does.
 
 ### 2.9 Drawing a cycle: the DFT (v1.12.0)
 
-DRAW turns a drawn cycle of 256 points x[i] into the 32 levels and phases above (`CycleAnalysis::analyse`). The discrete Fourier transform at harmonic k gives the cosine and sine parts,
-
-$$
-\begin{gathered}
-c_k = \frac{2}{256} \sum_i x[i] \cos\frac{2\pi k i}{256},\quad s_k = \frac{2}{256} \sum_i x[i] \sin\frac{2\pi k i}{256} \\
-A_k = \sqrt{c_k^2 + s_k^2},\quad \varphi_k = \operatorname{atan2}(c_k, s_k),\quad a_k = \frac{A_k}{4/\pi}
-\end{gathered}
-$$
-
-so that x ≈ Σ A<sub>k</sub> sin(2πkt + φ<sub>k</sub>). The mean (k = 0) is dropped, since a DC offset would only shift the wave; if any a<sub>k</sub> exceeds 1, all are scaled down together so the shape is kept. A naive DFT of 32 × 256 terms is cheap on the message thread. What plays is the 32-harmonic resynthesis, so a drawn corner returns rounded and a drawn fall returns with Gibbs ripple beside it (the manual's Figure 13). A drawing made only of harmonics 1 … 32 returns its levels and phases within 10<sup>−5</sup>, and a drawn square returns the SQUARE levels on the odd harmonics (`CycleAnalysisTests`).
+DRAW turns a drawn cycle of 256 points x[i] into the 32 levels and phases above (`CycleAnalysis::analyse`). The discrete Fourier transform at harmonic k gives the cosine and sine parts, and from them the level and phase of each harmonic (eq. \eqref{eq:dft}). The mean (k = 0) is dropped, since a DC offset would only shift the wave; if any level exceeds 1, all are scaled down together so the shape is kept. A naive DFT of 32 × 256 terms is cheap on the message thread. What plays is the 32-harmonic resynthesis, so a drawn corner returns rounded and a drawn fall returns with Gibbs ripple beside it (the manual's Figure 13). A drawing made only of harmonics 1 … 32 returns its levels and phases within the bound of §M3.6, and a drawn square returns the SQUARE levels on the odd harmonics (`CycleAnalysisTests`).
 
 ### 2.10 Relatives and other domains
 
@@ -1481,13 +1445,7 @@ Pigments, amsynth, S-1, and Quantum offer noise-related generation. Outside synt
 
 Waveshaping maps input amplitude through a function. Wavefolding bends large excursions back instead of flattening them; see the [Stanford wavefolder explanation](https://ccrma.stanford.edu/~jatin/ComplexNonlinearities/Wavefolder.html).
 
-NeonSynth uses:
-
-$$
-F(x) = \sin\!\left(\frac{\pi}{2} \cdot \mathrm{drive} \cdot x\right),\quad y = (1 - \mathrm{mix})\,x + \mathrm{mix}\,F(x)
-$$
-
-Drive 1 is not transparent; Mix zero is the neutral setting. The sine power series contains cubic and higher powers, which generate harmonics. A symmetric sine and odd-symmetric transfer function ideally produce odd harmonics, but newly generated components can exceed Nyquist.
+NeonSynth folds with a sine, blended with the dry signal by Mix (eq. \eqref{eq:folder}). Drive 1 is not transparent; Mix zero is the neutral setting. The sine's cubic and higher powers generate harmonics, ideally odd ones for a symmetric input, but newly generated components can exceed Nyquist (§M3.7).
 
 ### 6.2 Oversampling
 
@@ -1506,11 +1464,7 @@ Latency is processing delay. Mixing delayed and undelayed paths can create frequ
 
 A fractional delay approximates a non-integer sample shift. NeonSynth uses an integer delay plus a first-order all-pass. An all-pass preserves magnitude but changes phase; its group delay describes the frequency-dependent timing effect. This is approximate alignment, not a perfect broadband half-sample shift.
 
-DC offset is a nonzero average. A DC blocker removes it with a low-cutoff high-pass:
-
-$$
-y[n] = x[n] - x[n - 1] + r\,y[n - 1]
-$$
+DC offset is a nonzero average. A DC blocker removes it with a low-cutoff high-pass, a zero at z = 1 and a pole just inside it (eq. \eqref{eq:dcblock}).
 
 ### 6.4 Complexity and comparisons
 
