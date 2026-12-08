@@ -9,7 +9,7 @@ NeonSynth is a learning synthesizer: a place to hear what a waveform sounds like
 For musicians, begin with one note and one waveform, without stacked oscillator layers obscuring what you are hearing. For coders, follow the same sound into the C++ implementation, from waveform generation through envelope, filter, and output; the interface and the code become two views of the same instrument ([voice architecture](https://github.com/kv244/NeonSynth/blob/v1.15.0/src/plugin/NeonSynthVoice.h)).
 
 **Instrument:** NeonSynth by Razvan Julian Petrescu / AudioDSP  
-**Edition:** 8.0 for NeonSynth v1.17.0, updated 8 December 2026 (earlier editions are listed under [Editions](#editions))<br>
+**Version:** NeonSynth v1.17, updated 8 December 2026 (what earlier versions of the manual added is listed under [Manual history](#manual-history))<br>
 **Applies to:** NeonSynth v1.17.0, source tag `v1.17.0`  
 **Formats:** VST3 instrument and standalone application; a Windows installer is supplied with each release ([latest release](https://github.com/kv244/NeonSynth/releases/latest)).
 
@@ -306,7 +306,7 @@ Earlier versions: [CHANGELOG](https://github.com/kv244/NeonSynth/blob/master/CHA
   - [Optional MIDI diagnostics](#optional-midi-diagnostics)
   - [Building from source](#building-from-source)
   - [Reporting a reproducible problem](#reporting-a-reproducible-problem)
-  - [Editions](#editions)
+  - [Manual history](#manual-history)
 
 ## Getting started
 
@@ -2297,21 +2297,20 @@ Record the application version, operating system, standalone/DAW context, audio 
 
 Keep a copy of the project and source sample before experimenting with a workaround. A small reproducible example is more useful than a screenshot of unexplained silence.
 
-### Editions
+### Manual history
 
-This is edition 8.0, for v1.17.0. Each edition follows the release it names; the full history of changes is in the [CHANGELOG](https://github.com/kv244/NeonSynth/blob/master/CHANGELOG.md).
+This manual is for v1.17. The manual carries the version of the release it ships with, with no separate edition number; the full history of changes is in the [CHANGELOG](https://github.com/kv244/NeonSynth/blob/master/CHANGELOG.md).
 
-| Edition | Release | What it added |
-|---|---|---|
-| 8.0 | v1.17.0 "The factory library" | The 41 new factory presets, CHORD STEPS and their sound-design recipes |
-| 7.2 | v1.16.5 | A parameter reference, a signal-flow overview, a shortcuts table, an accessibility note, a fuller contents list, new captures of the window and the GRAIN page |
-| 7.1 | v1.16.5 "Movement" | The GRAIN page, step chance and LFO FEEDBACK |
-| 7.0 | v1.15.1 to v1.16.2 | The reverb (v1.15.1); velocity and the step keys (v1.16.1); aftertouch, CHORD and MIDI learn (v1.16.2) |
-| 6.0 | v1.15.0 "Space" | The chorus and the echo on the FX page, and the pitch envelope |
-| 5.0 | v1.14.0 "Feedback" | The feedback loop and the FEEDBACK page |
-| 4.0 | v1.13.0 "Sidebands and memory" | RING, FM and CHARACTER |
-| 3.0 | v1.12.0 "Fourier" | CUSTOM, NAIVE, DRAW and the HARMONICS view |
-| 2.0 | v1.11.0 "Playing" | Presets, HOLD, GLIDE, LEGATO and the pattern row |
+| Release | What the manual added |
+|---|---|
+| v1.17 "The factory library" | The 41 new factory presets, CHORD STEPS and their sound-design recipes |
+| v1.16.5 "Movement" | The GRAIN page, step chance and LFO FEEDBACK; later a parameter reference, a signal-flow overview, a shortcuts table, an accessibility note, a fuller contents list, new captures of the window and the GRAIN page |
+| v1.15.1 to v1.16.2 | The reverb (v1.15.1); velocity and the step keys (v1.16.1); aftertouch, CHORD and MIDI learn (v1.16.2) |
+| v1.15.0 "Space" | The chorus and the echo on the FX page, and the pitch envelope |
+| v1.14.0 "Feedback" | The feedback loop and the FEEDBACK page |
+| v1.13.0 "Sidebands and memory" | RING, FM and CHARACTER |
+| v1.12.0 "Fourier" | CUSTOM, NAIVE, DRAW and the HARMONICS view |
+| v1.11.0 "Playing" | Presets, HOLD, GLIDE, LEGATO and the pattern row |
 
 <p class="fineprint"><strong>Licence.</strong> Copyright © 2026 Razvan Julian Petrescu. NeonSynth is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License, version 3 only (SPDX: AGPL-3.0-only), as published by the Free Software Foundation (<a href="https://github.com/kv244/NeonSynth/blob/v1.11.1/LICENSE">LICENSE</a>). This manual is part of the NeonSynth source repository and is distributed under the same licence. If you distribute NeonSynth or a program built from it, the licence requires you to make its complete corresponding source available under the same terms; the repository at the release's tag is that source for the official releases. NeonSynth is built on <a href="https://juce.com">JUCE</a>, used under JUCE's AGPLv3 option. The two fonts compiled into the plugin, VT323 and IBM Plex Mono, are under the SIL Open Font License 1.1; their licences are installed next to the plugin. Releases up to and including v1.3.0 were published under the MIT license; from v1.4.0 the project is licensed under the AGPLv3.</p>
 

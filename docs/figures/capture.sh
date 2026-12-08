@@ -4,7 +4,7 @@
 # Captures the Standalone's plugin area (1920 x 1290, the window at 150%) under Xvfb.
 #   docs/figures/capture.sh STANDALONE SETTINGS OUTDIR [FRAMES]
 # SETTINGS comes from capture_state.py. Needs Xvfb, xdotool, ImageMagick, and PulseAudio with a
-# null sink plus libasound2-plugins (see README.md, edition 7.2): set PULSE_SERVER to its socket.
+# null sink plus libasound2-plugins (see README.md, v1.16.5 captures): set PULSE_SERVER to its socket.
 set -e
 SA=$1; SETTINGS=$2; OUT=$3; FRAMES=${4:-1}
 H=$(mktemp -d); PID=; XPID=

@@ -86,7 +86,7 @@ def px(box):
 
 # ---------------------------------------------------------------- figure 1
 FIG1_REGIONS = [                     # number, box (design px), marker (design px): on a corner or edge
-    # Retaken for v1.16.5 (manual edition 7.2): the header is NeonSynthEditor::layout()'s since
+    # Retaken for v1.16.5: the header is NeonSynthEditor::layout()'s since
     # v1.16.5 (preset bar 228-470, HOLD 474-526, SCANLINES 530-614, page tabs 618-858, voice
     # lights 860-1228 with the chord line under them, help 1230-1264); the header markers sit
     # just under the header's rule, between it and the panels.

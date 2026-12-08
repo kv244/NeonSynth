@@ -9,7 +9,7 @@ PAGE is the page shown (0 PLAY, 1 FEEDBACK, 2 FX, 3 GRAIN). Each name=value sets
 its pedalboard name (see the manual's parameter reference); @name=value sets an attribute of the
 session's root element (sourceTab=1 shows the RING tab); stepN.attr=value sets an attribute of
 step N of the pattern (step3.tie=1, step8.slide=1). Copy OUT.settings to
-~/.config/NeonSynth.settings before starting the Standalone (see README.md, edition 7.2).
+~/.config/NeonSynth.settings before starting the Standalone (see README.md, v1.16.5 captures).
 """
 import re
 import struct
