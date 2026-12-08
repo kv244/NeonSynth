@@ -454,7 +454,7 @@ namespace presettest
         name->triggerClick();
         pumpMessages();
         auto* menu = juce::Desktop::getInstance().getNumComponents() > windowsBefore
-                         ? juce::Desktop::getInstance().getComponent (juce::Desktop::getInstance().getNumComponents() - 1) : nullptr;
+                         ? juce::Component::getCurrentlyModalComponent() : nullptr;   // the menu, not its shadow window (JUCE 9.0.6+, Windows)
         check (menu != nullptr, "clicking the name opens the preset menu");
         if (menu != nullptr)
         {

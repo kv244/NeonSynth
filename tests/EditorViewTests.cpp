@@ -318,7 +318,7 @@ int main()
                 pump();
                 tools->triggerClick();
                 pump();
-                return desktop.getNumComponents() > windowsBefore ? desktop.getComponent (desktop.getNumComponents() - 1) : nullptr;
+                return desktop.getNumComponents() > windowsBefore ? juce::Component::getCurrentlyModalComponent() : nullptr;   // the menu, not its shadow window (JUCE 9.0.6+, Windows)
             };
             if (auto* menu = openToolsMenu())
             {
@@ -347,7 +347,7 @@ int main()
                 pump();
                 box.showPopup();
                 pump();
-                return desktop.getNumComponents() > windowsBefore ? desktop.getComponent (desktop.getNumComponents() - 1) : nullptr;
+                return desktop.getNumComponents() > windowsBefore ? juce::Component::getCurrentlyModalComponent() : nullptr;   // the menu, not its shadow window (JUCE 9.0.6+, Windows)
             };
             const auto pickWithKeys = [&openPopup] (juce::ComboBox& box, int downs)
             {
