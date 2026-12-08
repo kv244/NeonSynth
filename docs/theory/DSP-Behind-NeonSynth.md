@@ -1048,43 +1048,47 @@ A burst of noise is the pluck, the delay line is the string, one period long, an
 
 ## M12. Space: the echo, the chorus and the pitch envelope
 
-Version 1.15.0 (`Chorus.h`, `Echo.h`, `PitchEnvelope.h`, `NeonSynthVoice.h`) adds two stages on the summed voices, after CHARACTER and the tremolo and before GAIN and the soft clipper, the chorus and then the echo, each skipped while its MIX is 0 (the processor then runs v1.14's output stage), and a pitch envelope in every voice. Both effects read their delay lines at a fractional point with the Catmull–Rom cubic of eq. \eqref{eq:horner}, whose gain is at most 1 at every frequency and fraction.
+Version 1.15.0 (`Chorus.h`, `Echo.h`, `PitchEnvelope.h`, `NeonSynthVoice.h`) adds two stages on the summed voices, after CHARACTER and the tremolo and before GAIN and the soft clipper, the chorus and then the echo, each skipped while its MIX is 0 (the processor then runs v1.14's output stage), and a pitch envelope in every voice. Both effects read their delay lines at a fractional point with the Catmull–Rom cubic of eq. \eqref{eq:horner}, whose gain is at most 1 at every frequency and fraction. Averaged over the fractions a moving read point visits, its loss in the treble is $0.02$ dB at 5 kHz and $0.3$ dB at 10 kHz at 48 kHz, growing towards Nyquist; the reasons for choosing it over linear and allpass interpolation are in §M11.3.
 
 ### M12.1 The echo as a feedback comb
 
-Let $g \in [0, 0.95]$ be FEEDBACK, $T$ the time (a division at the tempo or TIME), $D = TF_s$ samples, and $L(z) = (1-a)/(1 - a z^{-1})$ with $a = e^{-2\pi f_T/F_s}$ the TONE low-pass. Each side's loop is
+Let $g \in [0, 0.95]$ be FEEDBACK, $T$ the time (a division at the tempo or TIME), $N_e = TF_s$ samples, and $H_T(z) = (1-a)/(1 - a z^{-1})$ with $a = e^{-2\pi f_T/F_s}$ the TONE low-pass ($f_T$ from 500 Hz to 20 kHz). Each side's loop is
 
 $$ (eq:echoloop)
-\ell[n] = x[n] + g\,w[n], \qquad w[n] = c\bigl(L * \ell\,[\,n - D + \delta\,]\bigr), \qquad y[n] = x[n] + M_e\,w[n], \qquad \delta = \frac{a}{1-a},
+\ell_e[n] = x[n] + g\,w[n], \qquad w[n] = \mathrm{clip}_e\bigl(H_T * \ell_e\,[\,n - N_e + \delta\,]\bigr), \qquad y[n] = x[n] + M_e\,w[n], \qquad \delta = \frac{a}{1-a},
 $$
 
-with $c$ the soft clip below and $M_e$ ECHO MIX. Below the clip's knee, and with $L = 1$, it is the feedback comb of eq. \eqref{eq:comb} with $\tau = D$:
+with $\mathrm{clip}_e$ the soft clip below and $M_e$ ECHO MIX. Below the clip's knee, and with $H_T = 1$, it is the feedback comb of eq. \eqref{eq:comb} with $\tau = N_e$:
 
 $$ (eq:echocomb)
-\frac{W(z)}{X(z)} = \frac{z^{-D}}{1 - g\,z^{-D}}, \qquad w[n] = \sum_{m\ge1} g^{\,m-1}\,x[n - mD], \qquad z_k = g^{1/D}e^{\,j2\pi k/D},
+\frac{W(z)}{X(z)} = \frac{z^{-N_e}}{1 - g\,z^{-N_e}}, \qquad w[n] = \sum_{m\ge1} g^{\,m-1}\,x[n - mN_e], \qquad z_k = g^{1/N_e}e^{\,j2\pi k/N_e},
 $$
 
-poles as in eq. \eqref{eq:combpoles}, but with peaks $1/T$ apart (2.7 Hz at 375 ms): heard as repeats, not as a pitch. The low-pass's phase is $-\arctan\bigl(a\sin\omega/(1 - a\cos\omega)\bigr)$, whose slope at $\omega = 0$ gives its group delay $a/(1-a)$ samples; reading $\delta$ samples sooner makes the loop's low-frequency delay exactly $D$, so the repeats' first moments lie on $kD$ (measured: within $0.00000$ samples at 44.1–192 kHz). Repeat $m$ at frequency $\omega$ has the gain $g^{\,m-1}\lvert L(e^{j\omega})\rvert^m$, with $\lvert L\rvert^2 = (1-a)^2/(1 - 2a\cos\omega + a^2)$. With PING-PONG the left line takes the mean of the inputs and the right line's repeats, the right line the left's: $\ell_L = \tfrac12(x_L + x_R) + g\,w_R$, $\ell_R = g\,w_L$, so the repeats alternate L, R, L…
+poles as in eq. \eqref{eq:combpoles}, but with peaks $1/T$ apart (2.7 Hz at 375 ms): heard as repeats, not as a pitch. The low-pass's phase is $-\arctan\bigl(a\sin\omega/(1 - a\cos\omega)\bigr)$, whose slope at $\omega = 0$ gives its group delay $a/(1-a)$ samples; reading $\delta$ samples sooner makes the loop's low-frequency delay exactly $N_e$, so the repeats' first moments lie on $kN_e$ (measured: within $0.00000$ samples at 44.1–192 kHz). The delay is $a/(1-a)$ samples: $0.84$ at 6 kHz and 48 kHz, $14.8$ at 500 Hz and $60.6$ at 500 Hz and 192 kHz. Left uncorrected, each pass would add it and the repeats would drift later, by $0.3$ ms a pass at TONE 500 Hz and 48 kHz.
 
-**The soft clip.** Linear to $\tfrac12$ ($-6$ dBFS), then with $u = \min(2\lvert x\rvert - 1,\ 3)$
+Repeat $m$ at frequency $\omega$ has the gain $g^{\,m-1}\lvert H_T(e^{j\omega})\rvert^m$, with $\lvert H_T\rvert^2 = (1-a)^2/(1 - 2a\cos\omega + a^2)$, so each repeat is darker than the one before and each frequency has its own decay, $60$ dB down after $\ln 1000/\bigl(-\ln(g\lvert H_T\rvert)\bigr)$ repeats, as in the Karplus–Strong loop of §M11.4. At the default TONE, 6 kHz at 48 kHz, one pass costs $0.11$ dB at 1 kHz, $0.91$ dB at 3 kHz and $2.14$ dB at 5 kHz; at Dub Chord's 1.8 kHz it costs $1.16$, $5.72$ and $9.25$ dB.
+
+With PING-PONG the left line takes the mean of the inputs and the right line's repeats, the right line the left's: $\ell_{e,L} = \tfrac12(x_L + x_R) + g\,w_R$, $\ell_{e,R} = g\,w_L$, so the repeats alternate L, R, L… and each side's own loop runs through both lines, $2T$ long with a gain of $g^2$.
+
+**The soft clip.** Linear to $\tfrac12$ ($-6$ dBFS), then with $\zeta = \min(2\lvert x\rvert - 1,\ 3)$
 
 $$ (eq:echoclip)
-c(x) = \operatorname{sign}(x)\left[\tfrac12 + \tfrac12\,\frac{u\,(27 + u^2)}{27 + 9u^2}\right], \qquad \lvert c(x)\rvert \le \min(\lvert x\rvert, 1),\quad 0 \le c'(x) \le 1,
+\mathrm{clip}_e(x) = \operatorname{sign}(x)\left[\tfrac12 + \tfrac12\,\frac{\zeta\,(27 + \zeta^2)}{27 + 9\zeta^2}\right], \qquad \lvert c(x)\rvert \le \min(\lvert x\rvert, 1),\quad 0 \le \mathrm{clip}_e'(x) \le 1,
 $$
 
-the output clipper's curve with knee $\tfrac12$ and ceiling 1, reached with zero slope at $\lvert x\rvert = 2$.
+the output clipper's curve with knee $\tfrac12$ and ceiling 1, reached with zero slope at $\lvert x\rvert = 2$. Below $-6$ dBFS it does nothing and a quiet echo is linear; a loud input is bent on its first pass and stays bounded on every later one. From a full-scale sine at $g = 0.95$ the highest repeat is $0.889$, and from bursts 12 dB over full scale it is exactly the ceiling.
 
 ### M12.2 Decay per repeat and the $-120$ dB tail
 
-Every element of the loop is non-expansive: $\lvert L\rvert \le 1$, the cubic's gain $\le 1$, and $c$ by eq. \eqref{eq:echoclip}. Each pass is therefore at least $-20\log_{10} g$ dB quieter than the last, $0.45$ dB at $g = 0.95$ and $9.1$ dB at the default $0.35$, and the repeats are $60$ dB down after $\ln 1000/(-\ln g)$ of them ($134.7$ and $6.6$). After the input stops no repeat exceeds the ceiling 1, so the wet signal is under $10^{-6}$ after at most $\ln 10^{-6}/\ln g$ more. `Echo::tailSeconds` reports, with $T$ at 40 BPM while SYNC is on,
+Every element of the loop is non-expansive: $\lvert H_T\rvert \le 1$, the cubic's gain $\le 1$, and $\mathrm{clip}_e$ by eq. \eqref{eq:echoclip}. FEEDBACK stops at 95% for that margin. Each pass is therefore at least $-20\log_{10} g$ dB quieter than the last, $0.45$ dB at $g = 0.95$ and $9.1$ dB at the default $0.35$, and the repeats are $60$ dB down after $\ln 1000/(-\ln g)$ of them ($134.7$ and $6.6$). After the input stops no repeat exceeds the ceiling 1, so the wet signal is under $10^{-6}$ after at most $\ln 10^{-6}/\ln g$ more. `Echo::tailSeconds` reports, with $T$ at 40 BPM while SYNC is on,
 
 $$ (eq:echotail)
 T_{\mathrm{tail}} = \left(3 + \left\lceil \frac{\ln 10^{-6}}{\ln g} \right\rceil\right)\,T, \qquad g = 0.95:\ (3 + 270)\,T = 819\,\mathrm{s\ at\ } T = 3\,\mathrm{s},
 $$
 
-the first repeat and two for the glide and rounding included; the host is told it while ECHO MIX $> 0$. Measured at $g = 0.95$, $T = 50$ ms: under $-120$ dBFS after 13.30 s against $T_{\mathrm{tail}} = 13.65$ s.
+the first repeat and two for the glide and rounding included; the host is told it while ECHO MIX $> 0$. At $g = 0.95$ that is 273 repeats: $102$ s for an echo of 375 ms (a 1/16 at 40 BPM) and $819$ s for the longest, 3 s. At FEEDBACK 0 it is 3 repeats ($1.05$ s at 350 ms); at the defaults, 35% and a dotted 1/8, 17 repeats of $1.125$ s at 40 BPM, $19.1$ s. A cap of 10 s on the reported tail would cover only echoes up to $36.6$ ms at 95%. A real tail is usually shorter, as the repeats start below the ceiling and TONE takes more each pass. Measured at $g = 0.95$, $T = 50$ ms: under $-120$ dBFS after 13.30 s against $T_{\mathrm{tail}} = 13.65$ s.
 
-**The glide.** When $T$ changes the delay follows $d[n+1] = d[n] + \operatorname{clamp}\bigl((D - d[n])(1 - e^{-1/(0.05\,F_s)}),\ -1,\ 1\bigr)$, so the line is read at a speed $1 - \Delta d \in [0, 2]$: by eq. \eqref{eq:doppler} below, the repeats in flight bend by at most an octave up and never run backwards.
+**The glide.** When $T$ changes the delay follows $d[n+1] = d[n] + \operatorname{clamp}\bigl((D - d[n])(1 - e^{-1/(0.05\,F_s)}),\ -1,\ 1\bigr)$, so the line is read at a speed $1 - \Delta d \in [0, 2]$: by eq. \eqref{eq:doppler} below, the repeats in flight bend by at most an octave up while the delay shortens, fall at most to standing still while it lengthens, and never run backwards. A small change settles in about 150 ms (three time constants); one of more than 50 ms of delay runs at the rate limit first, so going from 2 s to 100 ms takes about 1.9 s.
 
 ### M12.3 The chorus: a time-varying delay
 
@@ -1100,13 +1104,13 @@ $$ (eq:chorusdelay)
 d_L(t) = d_0 + W\sin\theta(t), \quad d_R(t) = d_0 + W\cos\theta(t), \quad \theta = 2\pi R\,t, \quad d_0 = 15\,\mathrm{ms},\ W = \mathrm{DEPTH}\times 10\,\mathrm{ms},
 $$
 
-so $\lvert d'\rvert \le 2\pi R W$: a ratio of $1 \pm 0.0188$ at the defaults ($R = 0.6$ Hz, DEPTH $50\%$) and $1 \pm 0.314$ at 5 Hz and $100\%$. The two deviations are in quadrature too, so the sides never carry the same copy. $(\cos\theta, \sin\theta)$ is a unit phasor rotated by $\varphi = 2\pi R/F_s$ each sample and renormalised once per block. Each side's output is the linear crossfade
+so each copy's delay sweeps from 5 to 25 ms at DEPTH 100% and holds at 15 ms at DEPTH 0, $R$ runs from 0.05 to 5 Hz, and $\lvert d'\rvert \le 2\pi R W$: a ratio of $1 \pm 0.0188$ (about $\pm33$ cents) at the defaults ($R = 0.6$ Hz, DEPTH $50\%$) and $1 \pm 0.314$ at 5 Hz and $100\%$, where the copy swings from about 6.5 semitones down to 4.7 up; Chorused Strings ($0.5$ Hz, $60\%$) detunes by the same $\pm1.9\%$ as the defaults. The deviations, the derivatives, are in quadrature too: when one copy is at its sharpest or flattest the other is in tune, at a turning point of its delay. So the sides never carry the same copy, and a mono input comes out wider the deeper the sweep. Measured on noise low-passed at 50 Hz, at $R = 1$ Hz, the correlation of the two sides at MIX $100\%$ falls from 1 at DEPTH 0 to $0.75$, $0.51$, $0.29$ and $0.18$ at DEPTH 10, 25, 50 and $100\%$; at MIX $50\%$, where the dry signal is common to both sides, from 1 to $0.61$. A change of DEPTH moves the delay by at most 10 ms over its 200 ms glide, a $5\%$ shift on top of the sweep's. $(\cos\theta, \sin\theta)$ is a unit phasor rotated by $\varphi = 2\pi R/F_s$ each sample and renormalised once per block. Each side's output is the linear crossfade
 
 $$ (eq:chorusmix)
 y = (1 - M_c)\,x + M_c\,x_d, \qquad d \text{ frozen: } \lvert H\rvert^2 = (1-M_c)^2 + M_c^2 + 2M_c(1-M_c)\cos\omega d \in \bigl[(1 - 2M_c)^2,\ 1\bigr],
 $$
 
-never above the louder input; for a broadband input the comb averages to $(1-M_c)^2 + M_c^2$, $-3.01$ dB at $M_c = \tfrac12$, while an equal-power fade ($\cos$, $\sin$ of $\tfrac{\pi}{2}M_c$) would reach $\sqrt2$, $+3.01$ dB, at the comb's peaks.
+never above the louder input. Its peaks, at the multiples of $1/d$, have gain exactly 1 and its notches, half-way between, $\lvert 1 - 2M_c\rvert$, so at $M_c = \tfrac12$ the notches are complete: at $d = 15$ ms they lie at 33, 100 and 167 Hz and on, and as $d$ sweeps they sweep, the moving comb that gives a chorus its shimmer. For a broadband input the comb averages to $(1-M_c)^2 + M_c^2$, $-3.01$ dB at $M_c = \tfrac12$, while an equal-power fade ($\cos$, $\sin$ of $\tfrac{\pi}{2}M_c$) would reach $\sqrt2$, $+3.01$ dB, at the comb's peaks.
 
 ### M12.4 The pitch envelope and its interpolation error
 
@@ -1116,15 +1120,52 @@ $$ (eq:pitchenv)
 p(t) = A\,e^{-t/\tau_p}, \qquad \tau_p = \frac{\mathrm{DECAY}}{\ln 1000}, \qquad A = \mathrm{AMOUNT} \in [-48, 48],\ \mathrm{DECAY} \in [1\,\mathrm{ms}, 5\,\mathrm{s}],
 $$
 
-$60$ dB down at DECAY. It is exact at every $N = 8$ samples, $p_j = A k^j$ with $k = e^{-N/(\tau_pF_s)}$ (in double), and linear in semitones between: the ratio is multiplied each sample by $2^{(p_{j+1} - p_j)/(12N)}$. For linear interpolation over $h = N/F_s$ seconds the error is at most $\tfrac{h^2}{8}\max\lvert p''\rvert$, and $\lvert p''\rvert = \lvert p\rvert/\tau_p^2$ is largest at $t = 0$:
+$60$ dB down at DECAY: the offset is a thousandth of AMOUNT then, under 5 cents at $\pm48$. In hertz the drop is the exponential of an exponential, $f(t) = f_{\mathrm{note}}\,e^{(\ln 2/12)\,p(t)}$. It is exact at every $N = 8$ samples, $p_j = A k^j$ with $k = e^{-N/(\tau_pF_s)}$ (in double, so that 45 000 multiplications, DECAY 5 s at 192 kHz, do not drift), and linear in semitones between: the ratio is multiplied each sample by $2^{(p_{j+1} - p_j)/(12N)}$. For linear interpolation over $h = N/F_s$ seconds the error is at most $\tfrac{h^2}{8}\max\lvert p''\rvert$, and $\lvert p''\rvert = \lvert p\rvert/\tau_p^2$ is largest at $t = 0$:
 
 $$ (eq:pitchenverr)
 \bigl\lvert p(t) - \hat p(t)\bigr\rvert \le \frac{N^2\,\lvert A\rvert}{8\,F_s^2\,\tau_p^2} = \frac{8\,\lvert A\rvert\,(\ln 1000)^2}{F_s^2\,\mathrm{DECAY}^2}\ \text{semitones},
 $$
 
-$p$ being convex, the chord lies on one side of it. At $\lvert A\rvert = 48$ and 44.1 kHz: $0.094$ cent at 100 ms and $9.4$ cents at 10 ms (measured $0.093$ and $8.85$); $0.50$ cent at 10 ms and 192 kHz (measured $0.49$). It ends on exactly 1 once $\lvert p\rvert < 10^{-4}$, at $t = \mathrm{DECAY}\,\ln(\lvert A\rvert/10^{-4})/\ln 1000$, and restarts with every note but a legato step or a slide.
+$p$ being convex, the chord lies on one side of it. At $\lvert A\rvert = 48$ and 44.1 kHz: $0.094$ cent at 100 ms and $9.4$ cents at 10 ms (measured $0.093$ and $8.85$); $0.50$ cent at 10 ms and 192 kHz (measured $0.49$); the bound falls as $1/\mathrm{DECAY}^2$ and as $1/F_s^2$, and shrinks with the offset itself, so only the first stretches come near it. At DECAY 1 ms the drop is 60 dB down within 44 samples at 44.1 kHz, about five stretches: a click of pitch rather than a sweep, where the bound means nothing and only the points are exact. It ends on exactly 1 once $\lvert p\rvert < 10^{-4}$, at $t = \mathrm{DECAY}\,\ln(\lvert A\rvert/10^{-4})/\ln 1000$ ($1.89\,\mathrm{DECAY}$ at $\pm48$), and restarts with every note but a legato step or a slide. It multiplies the same shared ratio as the glide, eq. \eqref{eq:glideratio}:
+
+$$ (eq:pitchratio)
+f[n] = f_{\mathrm{base}}\; r[n]\; 2^{\,o[n]}\; 2^{\,p[n]/12},
+$$
+
+and `ratioAhead` gives the ratio a number of samples ahead, as `glideOctavesAhead` does for the glide, for the grain cloud.
 
 > **Defaults Leave the Arithmetic Untouched.** With CHORUS MIX and ECHO MIX at 0 neither stage is called and the output stage is v1.14's; with AMOUNT at 0 the envelope never starts and the voice runs v1.14's code. Moving the other controls at those settings renders bit for bit as the defaults.
+
+### M12.5 The reverb as a feedback delay network
+
+Version 1.15.1 (`Reverb.h`) adds a room: a feedback delay network of eight lines. Line $i$ has the length $\tau_i = s\,b_i$ with the base lengths $b_i = 29.7,\ 37.1,\ 41.1,\ 43.7,\ 47.3,\ 53.9,\ 59.3,\ 67.1$ ms, chosen so that their echoes do not line up, and the scale $s$ set by SIZE. A one-pole low-pass sits in each loop, $a_d = e^{-2\pi f_d/F_s}$ with the cutoff moved logarithmically by DAMPING, and a decay gain $g_i$ makes every line fall 60 dB in $T_{60}$ whatever its length:
+
+$$ (eq:fdnsize)
+s = 0.6 + 0.8\,\mathrm{SIZE}, \qquad T_{60} = 0.4\ \mathrm{s}\times 15^{\mathrm{SIZE}}, \qquad g_i = 10^{-3\tau_i/T_{60}}, \qquad f_d = 18\ \mathrm{kHz}\times\left(\frac{1.5}{18}\right)^{\mathrm{DAMPING}},
+$$
+
+$T_{60}$ being $0.4$ s at SIZE 0 and $6$ s at 100%, and $f_d$ running from 18 kHz to 1.5 kHz. A pass through a line takes $\tau_i$ seconds and multiplies by $g_i$, that is by $-60\,\tau_i/T_{60}$ dB, so after $T_{60}$ seconds the level has fallen 60 dB. With $p_i[n]$ the Catmull–Rom read of line $i$ at $\tau_iF_s$ samples (eq. \eqref{eq:horner}), $q_i$ the value written into it, $x_i$ the input channel the line takes (the left for the even lines, the right for the odd) and $\mathbf{A} = \mathbf{H}_8/\sqrt8$ with $\mathbf{H}_8$ the Hadamard matrix of order 8,
+
+$$ (eq:fdn)
+q_i[n] = 0.35\,x_i[n] + \bigl(\mathbf{A}\,\mathbf{r}[n]\bigr)_i, \quad r_i[n] = g_i\,u_i[n], \quad u_i[n] = (1 - a_d)\,p_i[n] + a_d\,u_i[n-1], \qquad y_L = 0.6\sum_{i\ \mathrm{even}} p_i, \quad y_R = 0.6\sum_{i\ \mathrm{odd}} p_i,
+$$
+
+the output of the stage being $\mathrm{dry} + M_r\,y$ with $M_r$ the reverb's MIX, a linear crossfade like the chorus's. $\mathbf{A}$ is orthogonal, $\mathbf{A}\mathbf{A}^{\mathsf T} = \mathbf{I}$, so mixing neither adds nor removes energy and favours no line: the loss in the room comes only from the decay gains and the low-pass. The two sides are built from different lines, so the tail is stereo even from a mono input. After the input stops the room needs $2\,T_{60}$ to fall 120 dB, to which the stage adds $0.1$ s:
+
+$$ (eq:fdntail)
+T_{\mathrm{tail}} = 2\,T_{60} + 0.1\ \mathrm{s}, \qquad 0.9\ \mathrm{s}\ \text{at SIZE } 0, \quad 12.1\ \mathrm{s}\ \text{at } 100\%.
+$$
+
+Measured, with $T_{60}$ taken from a least-squares fit to the late tail, the energy of 50 ms blocks between $0.5$ and $2\,T_{60}$ in decibels, rather than from Schroeder's backward integral, which the noise floor of a finite run biases:
+
+- **Decay.** $T_{60}$ of $0.39$, $1.50$ and $5.81$ s at SIZE 0, 50 and 100%, against the targets $0.40$, $1.55$ and $6.00$ s, each within 10%.
+- **Damping.** With the input split at 3 kHz, the highs fall $28.7$ dB over the measured window at DAMPING 100% against $12.6$ dB for the lows, and $9.2$ and $6.9$ dB at DAMPING 0: the highs die sooner at 100% than at 0.
+- **Tail.** After $T_{\mathrm{tail}}$ the wet sound is under $-120$ dBFS at every SIZE and DAMPING (worst $-159.99$ dBFS).
+- **Stability.** At 44.1 and 192 kHz, SIZE 100%, DAMPING 0 and MIX 100%, full-scale noise gives finite output with peaks of $8.71$ and $6.12$ dBFS, and the level falls below $-60$ dB over the last half second of a 10 s run.
+- **Stereo.** Independent noise on the two sides correlates at $-0.01$ after the room; at MIX 100% and SIZE 50% the wet sound is $-6.4$ dB under the dry.
+- **Matrix.** Each basis vector has unit length after $\mathbf{A}$.
+- **Clicks.** MIX and SIZE moved over noise step $0.8413$, against $0.8302$ for the steady sound, well within the 1.5 times allowed.
+
 
 ## M13. Glide, the internal clock and bar length
 
@@ -1902,42 +1943,15 @@ HOLD is simpler: a sustain pedal for the keyboard, applied before the MIDI reach
 
 ### 11.9 The pitch envelope (v1.15.0)
 
-**Model.** A pitch envelope moves a note's pitch during the note. NeonSynth's is decay-only: each note starts AMOUNT semitones (−48 to +48) away from its pitch and falls back exponentially,
+**Model.** A pitch envelope moves a note's pitch during the note. NeonSynth's is decay-only: each note starts AMOUNT semitones (−48 to +48) away from its pitch and falls back exponentially (eq. \eqref{eq:pitchenv}), so when DECAY (1 ms to 5 s) has passed the offset is a thousandth of AMOUNT, 60 dB down. The drop is exponential in semitones, fast at first and then ever slower. A short DECAY with a large AMOUNT is the falling thump of an electronic kick or tom (Analog Kick drops 36 semitones with DECAY 60 ms, Pitch-Drop Tom 12 with 180 ms); a long one is a slow fall into the note.
 
-$$
-p(t) = \mathrm{AMOUNT} \cdot e^{-t / \tau_p},\quad \tau_p = \frac{\mathrm{DECAY}}{\ln 1000},\quad \mathrm{ratio}(t) = 2^{p(t) / 12}
-$$
+**Where it acts.** The envelope does not touch any source. Like the glide (§11.7), it multiplies the voice's shared pitch ratio (eq. \eqref{eq:pitchratio}), so everything that already follows the pitch follows the drop: the four sources (the grain cloud through `ratioAhead`), with TRACK on the carrier of the ring and FM (Chapter 9), and the feedback comb's length (§13.5), which the voice retunes as the pitch moves.
 
-so when DECAY (1 ms to 5 s) has passed the offset is a thousandth of AMOUNT, 60 dB down: under 5 cents at AMOUNT ±48. The drop is exponential in semitones, fast at first and then ever slower, and in hertz it is the exponential of an exponential, f(t) = f<sub>note</sub> · e<sup>(ln 2 / 12) p(t)</sup>. A short DECAY with a large AMOUNT is the falling thump of an electronic kick or tom (Analog Kick drops 36 semitones with DECAY 60 ms, Pitch-Drop Tom 12 with 180 ms); a long one is a slow fall into the note.
+**Algorithm: exact points, straight lines between.** Evaluating an exponential inside 2<sup>p/12</sup> every sample would cost two transcendental functions per voice and sample. The envelope instead works the offset out exactly every eight samples (`updateInterval`), by multiplying it by one constant, and runs in a straight line in semitones between those points (eq. \eqref{eq:pitchenv}). At each point it computes the ratio there and the factor 2<sup>(p<sub>j+1</sub> − p<sub>j</sub>)/96</sup>, two `exp2`; between points the ratio is multiplied by that factor once a sample, which is a straight line in semitones. The filter's coefficients are updated every 16 samples for the same reason (§12.5). The points stay exact over long drops because p<sub>j</sub> is kept in double (§M12.4).
 
-**Where it acts.** The envelope does not touch any source. Like the glide (§11.7), it multiplies the voice's shared pitch ratio:
+**The error bound.** The straight line between two points of a smooth curve strays from it by a bounded amount, which falls as 1/DECAY<sup>2</sup> and as 1/F<sub>s</sub><sup>2</sup> and is derived, with its figures and what it means at DECAY 1 ms, in §M12.4 (eq. \eqref{eq:pitchenverr}); the curve is convex, so the line is always on the same side of it.
 
-$$
-\mathrm{ratio}[n] = r[n] \times 2^{o[n]} \times 2^{p[n] / 12}
-$$
-
-so everything that already follows the pitch follows the drop: the four sources (the grain cloud through `ratioAhead`, which gives the ratio a number of samples ahead, as `glideOctavesAhead` does for the glide), with TRACK on the carrier of the ring and FM (Chapter 9), and the feedback comb's length (§13.5), which the voice retunes as the pitch moves.
-
-**Algorithm: exact points, straight lines between.** Evaluating an exponential inside 2<sup>p/12</sup> every sample would cost two transcendental functions per voice and sample. The envelope instead works the offset out exactly every eight samples (`updateInterval`), by multiplying it by one constant, and runs in a straight line in semitones between those points:
-
-$$
-\begin{gathered}
-p_j = \mathrm{AMOUNT} \cdot k^j,\quad k = e^{-8 / (\tau_p F_s)} \qquad \text{(the exact points, kept in double)} \\
-p[8j + i] = p_j + \frac{i}{8}\,(p_{j+1} - p_j),\quad i = 0 \ldots 7 \qquad \text{(a straight line in semitones)}
-\end{gathered}
-$$
-
-At each point it computes the ratio there and the factor 2<sup>(p<sub>j+1</sub> − p<sub>j</sub>)/96</sup>, two `exp2`; between points the ratio is multiplied by that factor once a sample, which is a straight line in semitones. The filter's coefficients are updated every 16 samples for the same reason (§12.5). The points stay exact over long drops because p<sub>j</sub> is kept in double: 45 000 multiplications by k (DECAY 5 s at 192 kHz) do not drift.
-
-**The error bound.** The straight line between two points of a smooth curve strays from it by at most h<sup>2</sup>/8 times the curve's largest second derivative over the stretch, h being the stretch's length. Here h = 8/F<sub>s</sub> seconds, and |p″| = |p| / τ<sub>p</sub><sup>2</sup> is largest at the start, |AMOUNT| / τ<sub>p</sub><sup>2</sup>:
-
-$$
-|\mathrm{error}| \le \frac{h^2}{8} \cdot \frac{|\mathrm{AMOUNT}|}{\tau_p^2} = \frac{8\,|\mathrm{AMOUNT}|\,(\ln 1000)^2}{F_s^2 \cdot \mathrm{DECAY}^2} \quad \text{semitones}
-$$
-
-The curve is convex (p″ has the sign of AMOUNT), so the line is always on the same side of it, and the error shrinks with the offset itself, so only the first stretches come near the bound. At AMOUNT ±48 and 44.1 kHz the bound is 0.094 cent at DECAY 100 ms and 9.4 cents at 10 ms; at 192 kHz it is 0.50 cent at 10 ms. It falls as 1/DECAY<sup>2</sup> and as 1/F<sub>s</sub><sup>2</sup>. At DECAY 1 ms the drop is 60 dB down within 44 samples at 44.1 kHz, about five stretches: that is a click of pitch rather than a sweep, the bound means nothing there, and only the points are exact.
-
-**The end, and the default path.** When |p| falls under 10<sup>−4</sup> semitone (a hundredth of a cent), the last stretch runs to a ratio of exactly 1 and the envelope stops; from then on the voice no longer reads it. That happens after DECAY · ln(|AMOUNT| / 10<sup>−4</sup>) / ln 1000, 1.89 DECAY at ±48. With AMOUNT at 0 the envelope never starts and the voice runs v1.14's code, operation for operation.
+**The end, and the default path.** When |p| falls under 10<sup>−4</sup> semitone (a hundredth of a cent), the last stretch runs to a ratio of exactly 1 and the envelope stops (§M12.4); from then on the voice no longer reads it. With AMOUNT at 0 the envelope never starts and the voice runs v1.14's code, operation for operation.
 
 **Which notes start it.** AMOUNT and DECAY are read when a note starts and hold for that note, so turning either knob never moves a sounding note's pitch in a step; the next note uses the new values. Every note that starts restarts the drop from AMOUNT, a retrigger or a steal included. A legato step (LEGATO with one voice, or a sequencer step after SLIDE, §11.8) does not: the envelope runs on, and the new pitch carries on with whatever is left of the drop, as the feedback comb's ring carries over (§13.5). A note at AMOUNT 0 ends a drop still running from the note before.
 
@@ -2269,62 +2283,23 @@ Each stage is skipped while its MIX is 0: once a fade to 0 has ended, its `isAct
 
 ### 15.1 Model: reading a delay line at a moving, fractional point
 
-A delay line holds the last few thousand samples of a signal. Reading it d samples back gives x[n − d]; when d is not a whole number the value between two stored samples must be interpolated. NeonSynth's chorus and echo use the four-point, third-order Hermite (Catmull–Rom) interpolator that the feedback comb chose in §13.5, for the reasons given there: linear interpolation's treble loss, |1 − 2t| at Nyquist, changes with the fraction t, so a moving read point would flutter the copy's brightness, and an allpass interpolator, flat in level, rings when its delay moves. With the four samples x<sub>−1</sub> … x<sub>2</sub> around the point and t its fraction,
+A delay line holds the last few thousand samples of a signal. Reading it d samples back gives x[n − d]; when d is not a whole number the value between two stored samples must be interpolated. NeonSynth's chorus and echo use the four-point, third-order Hermite (Catmull–Rom) interpolator of eq. \eqref{eq:horner} that the feedback comb chose in §13.5, for the reasons given in §M11.3, with a gain of at most 1 at every frequency and every fraction; its small loss in the treble is in the introduction to Chapter M12.
 
-$$
-\begin{aligned}
-y(t) &= x_0 + c_1 t + c_2 t^2 + c_3 t^3 \\
-c_1 &= \frac{x_1 - x_{-1}}{2},\quad c_2 = x_{-1} - 2.5\,x_0 + 2\,x_1 - 0.5\,x_2,\quad c_3 = \frac{x_2 - x_{-1}}{2} + 1.5\,(x_0 - x_1)
-\end{aligned}
-$$
-
-Its gain is at most 1 at every frequency and every fraction (exactly 1 at t = 0, where it returns x<sub>0</sub>), and its slope is continuous as the read point crosses from one sample to the next. Its loss in the treble, averaged over the fractions a moving read point visits, is 0.02 dB at 5 kHz and 0.3 dB at 10 kHz at 48 kHz, growing towards Nyquist (ChorusTests, §15.8).
-
-**A moving delay shifts the pitch.** Let the delay vary, y(t) = x(t − d(t)), with d in seconds. For a sine x(t) = sin(2π f t) the output's phase is 2π f (t − d(t)), so its frequency is
-
-$$
-f_{\mathrm{out}}(t) = f \cdot (1 - d'(t))
-$$
-
-the Doppler shift of a source moving away (d′ > 0, the pitch falls) or towards the listener (d′ < 0, it rises). The shift is a ratio, the same in cents for every partial, so the copy keeps its timbre and is only detuned. A delay that moves at a steady speed transposes; one that sweeps back and forth detunes periodically, a vibrato on the copy. The echo's glide (§15.5) and Chapter 13's comb when the pitch moves are the same effect.
+**A moving delay shifts the pitch.** Let the delay vary, y(t) = x(t − d(t)), with d in seconds. Every partial of a sound is shifted by the same ratio, 1 − d′(t) (eq. \eqref{eq:doppler}): the Doppler shift of a source moving away (d′ > 0, the pitch falls) or towards the listener (d′ < 0, it rises). The shift is a ratio, the same in cents for every partial, so the copy keeps its timbre and is only detuned. A delay that moves at a steady speed transposes; one that sweeps back and forth detunes periodically, a vibrato on the copy. The echo's glide (§15.5) and Chapter 13's comb when the pitch moves are the same effect.
 
 ### 15.2 The chorus: two swept copies and a linear crossfade
 
-**The sweep.** Each side is copied into a delay line of its own and read back at
+**The sweep.** Each side is copied into a delay line of its own and read back at a delay that sweeps round 15 ms by DEPTH × 10 ms, the left side's following a sine of the rate and the right side's a cosine (eq. \eqref{eq:chorusdelay}). At DEPTH 100% each copy sweeps the whole range of delays and at DEPTH 0 both hold still; RATE runs from 0.05 to 5 Hz. By §15.1 the copies are detuned, by a little under two per cent at the defaults and by nearly a third at the extremes, where the chorus is a deep vibrato (the figures are in §M12.3).
 
-$$
-d_L(t) = 15\,\mathrm{ms} + \mathrm{DEPTH} \times 10\,\mathrm{ms} \times \sin(2\pi\,\mathrm{RATE}\,t),\quad d_R(t) = 15\,\mathrm{ms} + \mathrm{DEPTH} \times 10\,\mathrm{ms} \times \cos(2\pi\,\mathrm{RATE}\,t)
-$$
+**Quadrature.** One LFO drives both sides, 90° apart, so the two sides' pitch deviations, the derivatives, are 90° apart as well: when one copy is at its sharpest or flattest the other is in tune. The two sides therefore never carry the same copy, and a mono input (the voices at WIDTH 0) comes out wider the deeper the sweep, while at DEPTH 0 the two sides stay identical. ChorusTests measures the correlation of the two sides (§M12.3).
 
-so at DEPTH 100% each copy's delay sweeps the whole range from 5 to 25 ms, and at DEPTH 0 both hold at 15 ms. RATE runs from 0.05 to 5 Hz. By §15.1 the copies are detuned by up to
+The LFO is a unit phasor, turned every sample (eq. \eqref{eq:chorusdelay}): four multiplications in double instead of a sine and a cosine. The rotation's cosine and sine are computed again only while RATE glides, so the phase stays continuous whatever the rate does, and the phasor's length, which rounding moves slowly away from 1, is set back to 1 at the end of every block. After a reset the phase is 0, so the left copy starts at 15 ms and the right at its longest.
 
-$$
-\max |d'(t)| = 2\pi \times \mathrm{RATE} \times \mathrm{DEPTH} \times 10\,\mathrm{ms}
-$$
+**The crossfade.** MIX crossfades each side from the dry signal to its copy, eq. \eqref{eq:chorusmix}. At MIX 100% the output is the two copies alone. At any MIX the output is a weighted mean of two signals with weights that sum to 1, so it is never louder, sample by sample, than the louder of the two. With the copy a delayed dry signal, the sum is a feedforward comb (§A.3), whose peaks, notches and average power are in §M12.3: at MIX 50% the notches are complete and sweep as the delay does, the moving comb that gives a chorus its shimmer, and a broadband sound sits about 3 dB under its MIX 0 power.
 
-a ratio of 1 ± 0.019 (about ±33 cents) at the defaults, 0.6 Hz and 50%, and of 1 ± 0.31 at 5 Hz and 100%, where the copy swings from about 6.5 semitones down to 4.7 up and the chorus is a deep vibrato. Chorused Strings (0.5 Hz, 60%) detunes by the same ±1.9% as the defaults.
+An equal-power crossfade would hold that broadband power, but at the comb's peaks it would add dry and copy in phase 3 dB above the dry signal at MIX 50% (§M12.3), pushing the soft clipper harder whenever MIX moved. Julian chose the linear crossfade on 30 November 2026: the chorus is never louder than the louder input, and moving MIX never makes a step steeper than the two signals' own.
 
-**Quadrature.** One LFO drives both sides, the left copy's delay following its sine and the right copy's its cosine, 90° apart. Their pitch deviations, the derivatives, are 90° apart as well: when one copy is at its sharpest or flattest the other is in tune, at a turning point of its delay. The two sides therefore never carry the same copy, and a mono input (the voices at WIDTH 0) comes out wider the deeper the sweep, while at DEPTH 0 the two sides stay identical. ChorusTests measures the correlation of the two sides on noise low-passed at 50 Hz, at RATE 1 Hz: at MIX 100% it falls from 1 at DEPTH 0 to 0.75, 0.51, 0.29 and 0.18 at DEPTH 10, 25, 50 and 100%; at MIX 50%, where the dry signal is common to both sides, from 1 to 0.61.
-
-The LFO is a unit phasor, (cos θ, sin θ), turned by the angle 2π RATE / F<sub>s</sub> every sample: four multiplications in double instead of a sine and a cosine. The rotation's cosine and sine are computed again only while RATE glides, so the phase stays continuous whatever the rate does, and the phasor's length, which rounding moves slowly away from 1, is set back to 1 at the end of every block. After a reset the phase is 0, so the left copy starts at 15 ms and the right at its longest.
-
-**The crossfade.** MIX crossfades each side from the dry signal to its copy:
-
-$$
-\mathrm{out} = \mathrm{dry} + M_c\,(\mathrm{copy} - \mathrm{dry}) = (1 - M_c)\,\mathrm{dry} + M_c\,\mathrm{copy}
-$$
-
-At MIX 100% the output is the two copies alone. At any MIX the output is a weighted mean of two signals with weights that sum to 1, so it is never louder, sample by sample, than the louder of the two. With the copy a delayed dry signal, the sum is a feedforward comb (§A.3):
-
-$$
-H(e^{j\omega}) = (1 - M_c) + M_c e^{-j\omega d},\quad |H|^2 = (1 - M_c)^2 + M_c^2 + 2 M_c (1 - M_c) \cos\omega d
-$$
-
-Its peaks, at the multiples of 1/d, have gain exactly 1; its notches, half-way between, |1 − 2M<sub>c</sub>|, so at MIX 50% the notches are complete: at d = 15 ms they lie at 33, 100, 167 Hz and on, and as d sweeps they sweep, the moving comb that gives a chorus its shimmer. For a broadband sound, whose partials fall on peaks and notches alike, the comb averages out to a sum of powers, (1 − M<sub>c</sub>)<sup>2</sup> + M<sub>c</sub><sup>2</sup>, which is 1/2 at MIX 50%: such a sound sits about 3 dB under its MIX 0 power, while its peaks do not move.
-
-An equal-power crossfade, weights cos(π M<sub>c</sub>/2) and sin(π M<sub>c</sub>/2), would hold that broadband power at 1, but at the comb's peaks, where dry and copy add in phase, its gain is cos + sin = √2 at MIX 50%: 3 dB above the dry signal, pushing the soft clipper harder whenever MIX moved. Julian chose the linear crossfade on 30 November 2026: the chorus is never louder than the louder input, and moving MIX never makes a step steeper than the two signals' own.
-
-**Glides and priming.** Nothing steps: MIX glides over 20 ms, RATE over 50 ms and DEPTH over 200 ms, all as linear ramps (JUCE's `SmoothedValue`), so they end exactly on their targets. The slow DEPTH glide bounds the extra Doppler shift of a DEPTH change: the delay moves at most 10 ms in 200 ms, a 5% shift on top of the LFO's. While the stage is skipped nothing is written into its lines, which therefore hold old sound. When MIX leaves 0 again, and after `prepare` or `reset`, the lines are cleared and filled for 25 ms plus four samples with MIX held at 0, so the output is the dry signal exactly, and only then does MIX fade in: the copies never replay what was playing before the stage stopped, nor fade in from a cleared line.
+**Glides and priming.** Nothing steps: MIX glides over 20 ms, RATE over 50 ms and DEPTH over 200 ms, all as linear ramps (JUCE's `SmoothedValue`), so they end exactly on their targets. The slow DEPTH glide bounds the extra Doppler shift of a DEPTH change (§M12.3). While the stage is skipped nothing is written into its lines, which therefore hold old sound. When MIX leaves 0 again, and after `prepare` or `reset`, the lines are cleared and filled for 25 ms plus four samples with MIX held at 0, so the output is the dry signal exactly, and only then does MIX fade in: the copies never replay what was playing before the stage stopped, nor fade in from a cleared line.
 
 ### 15.3 The echo: a feedback comb many periods long
 
@@ -2338,55 +2313,23 @@ An equal-power crossfade, weights cos(π M<sub>c</sub>/2) and sin(π M<sub>c</su
   out = in + M_e · wet
 ```
 
-The dry signal passes at its own level whatever ECHO MIX is, so turning the echo on and off again renders the dry sound exactly, and MIX 100% plays the repeats at the level they have in the loop. Write g for FEEDBACK (0 to 95%) and D = T F<sub>s</sub> for the time T in samples. With the low-pass flat and the clipper below its knee, the loop is the feedback comb of §13.5 and §A.3:
+The dry signal passes at its own level whatever ECHO MIX is, so turning the echo on and off again renders the dry sound exactly, and MIX 100% plays the repeats at the level they have in the loop. Write g for FEEDBACK (0 to 95%) and N<sub>e</sub> = T F<sub>s</sub> for the time T in samples. With the low-pass flat and the clipper below its knee, the loop is the feedback comb of §13.5 and §A.3, written out in eqs. \eqref{eq:echoloop} and \eqref{eq:echocomb}.
 
-$$
-\begin{gathered}
-\mathrm{line}[n] = \mathrm{in}[n] + g \cdot \mathrm{wet}[n],\quad \mathrm{wet}[n] = \mathrm{line}[n - D] \\
-\frac{W(z)}{X(z)} = \frac{z^{-D}}{1 - g z^{-D}},\quad \mathrm{out} = \mathrm{in} + M_e \cdot \mathrm{wet} \\
-\mathrm{wet}[n] = \sum_{m \ge 1} g^{m-1}\, \mathrm{in}[n - mD]
-\end{gathered}
-$$
+The first repeat comes at T at the input's own level (less what TONE takes), and each later one is g times the one before. The poles are those of §13.5, with peaks at the multiples of 1/T (§M12.1). What differs from Chapter 13 is the length. The comb's delay is one period of a note, so its peaks are the note's harmonics and it is heard as a pitch. An echo of a few hundred milliseconds has its peaks a few hertz apart, far too close to be heard as pitches; it is heard in time instead, as the impulse response's separate repeats. At TIME of a few milliseconds the echo is a comb again (Lab 22).
 
-The first repeat comes at T at the input's own level (less what TONE takes), and each later one is g times the one before. The poles are those of §13.5, the D roots of z<sup>D</sup> = g on the circle of radius g<sup>1/D</sup>, with peaks at the multiples of F<sub>s</sub>/D = 1/T. What differs from Chapter 13 is the length. The comb's delay is one period of a note, so its peaks are the note's harmonics and it is heard as a pitch. An echo of 375 ms has its peaks 2.7 Hz apart, far too close to be heard as pitches; it is heard in time instead, as the impulse response's separate repeats. At TIME of a few milliseconds the echo is a comb again (Lab 22).
+**Decay per repeat, and why it always ends.** Every element of the loop has a gain of at most 1: the Hermite tap (§15.1), the one-pole low-pass at every frequency, and the soft clip, whose output is never larger than its input and whose slope is never above 1. Every pass round the loop is therefore quieter than the one before, whatever the input and the settings, by at least the amount given in §M12.2, and any echo dies away. FEEDBACK stops at 95% for that margin.
 
-**Decay per repeat, and why it always ends.** The repeats fall by −20 log<sub>10</sub> g dB each: 9.1 dB at the default 35%, 0.45 dB at 95%; they are 60 dB down after ln 1000 / (−ln g) repeats, 6.6 at 35% and 134.7 at 95%. Every element of the loop has a gain of at most 1: the Hermite tap at every frequency and fraction (§15.1), the one-pole low-pass at every frequency, and the soft clip, whose output is never larger than its input and whose slope is never above 1. With g at most 0.95, every pass round the loop is therefore at least 0.45 dB quieter than the one before, whatever the input and the settings, and any echo dies away. FEEDBACK stops at 95% for that margin.
+**The tail.** After the input stops, the wet signal is under 10<sup>−6</sup> (−120 dBFS) after a bounded number of repeats, which `Echo::tailSeconds` counts (eq. \eqref{eq:echotail}, with the examples in §M12.2); T, while SYNC is on, is taken at the slowest tempo, 40 BPM, so the figure holds whatever the tempo does. The processor reports to the host, as its tail (`getTailLengthSeconds`), RELEASE plus a 5 ms fade, the feedback comb's ring while → DELAY is on, and, while ECHO MIX is above 0, `tailSeconds` for the current settings, so a host rendering offline keeps the repeats. The plan capped the reported tail at 10 s; Julian replaced the cap with the formula on 30 November 2026, because at 95% a 10 s tail covers only the shortest echoes (§M12.2; EchoTests).
 
-**The tail.** After the input stops, no repeat is above the clipper's ceiling, 1, and each is at most g times the last, so the wet signal is under 10<sup>−6</sup> (−120 dBFS) after at most ln(10<sup>−6</sup>) / ln g further repeats. `Echo::tailSeconds` counts the first repeat, that many more rounded up, and two for the glide and rounding (`tailMarginRepeats`):
-
-$$
-\mathrm{tail} = \left(1 + 2 + \left\lceil \frac{\ln\!\left(10^{-6}\right)}{\ln g} \right\rceil\right) \times T
-$$
-
-with T, while SYNC is on, at the slowest tempo, 40 BPM, so the figure holds whatever the tempo does. At FEEDBACK 95% that is 270 + 3 = 273 repeats: 102 s for an echo of 375 ms (a 1/16 at 40 BPM) and 819 s for the longest, 3 s. At FEEDBACK 0 it is 3 repeats (1.05 s at 350 ms); at the defaults, 35% and a dotted 1/8, 17 repeats of 1.125 s at 40 BPM, 19.1 s. The processor reports to the host, as its tail (`getTailLengthSeconds`), RELEASE plus a 5 ms fade, the feedback comb's ring while → DELAY is on, and, while ECHO MIX is above 0, `tailSeconds` for the current settings, so a host rendering offline keeps the repeats. The plan capped the reported tail at 10 s; Julian replaced the cap with the formula on 30 November 2026, as at 95% a 10 s tail covers only echoes up to 36.6 ms (EchoTests). A real tail is usually shorter, as the repeats start below the ceiling and TONE takes more each pass.
-
-**PING-PONG.** With PING-PONG on the two sides are summed to mono, their mean, into the left line; the left line's repeats feed the right line, and the right line's feed the left:
-
-$$
-\mathrm{line}_L[n] = \frac{\mathrm{in}_L[n] + \mathrm{in}_R[n]}{2} + g \cdot \mathrm{wet}_R[n],\quad \mathrm{line}_R[n] = g \cdot \mathrm{wet}_L[n]
-$$
-
-The first repeat is on the left, the second on the right, and so on, each g times the last; each side's own loop now runs through both lines, 2T long with a gain of g<sup>2</sup>. Turning PING-PONG on or off crossfades the routing over 20 ms.
+**PING-PONG.** With PING-PONG on the two sides are summed to mono, their mean, into the left line; the left line's repeats feed the right line, and the right line's feed the left (§M12.1). The first repeat is on the left, the second on the right, and so on, each g times the last. Turning PING-PONG on or off crossfades the routing over 20 ms.
 
 ### 15.4 The low-pass and the clipper inside the loop
 
-**TONE.** Each pass goes through a one-pole low-pass, y += (1 − a)(x − y) with a = e<sup>−2π TONE / F<sub>s</sub></sup> (TONE 500 Hz to 20 kHz), so repeat m has passed through it m times and is darker than the one before, as on a tape or bucket-brigade echo. Its gain at frequency f multiplies g on every pass, so each frequency has its own decay, as in the Karplus–Strong comb of §13.6:
+**TONE.** Each pass goes through a one-pole low-pass, y += (1 − a)(x − y) with a = e<sup>−2π TONE / F<sub>s</sub></sup> (TONE 500 Hz to 20 kHz), so repeat m has passed through it m times and is darker than the one before, as on a tape or bucket-brigade echo. Its gain at frequency f multiplies g on every pass, so each frequency has its own decay, as in the Karplus–Strong comb of §13.6; the response, and what a pass costs at the default TONE and at Dub Chord's, are in §M12.1. At Dub Chord's TONE of 1.8 kHz the repeats lose their top within a few passes while the fundamentals of the chord ring on.
 
-$$
-|L(f)| = \frac{1 - a}{\left|1 - a e^{-j 2\pi f / F_s}\right|},\quad \text{repeats to } -60\,\mathrm{dB} \text{ at } f: \ \frac{\ln 1000}{-\ln\!\left(g\,|L(f)|\right)}
-$$
+**The low-pass's delay is taken out.** A one-pole low-pass delays the low frequencies by its group delay at DC, which grows as TONE falls and as the sample rate rises. Left alone, each pass would add that much, and the repeats would drift later and later. The tap therefore reads N<sub>e</sub> − a/(1 − a) samples back (§M12.1), so that the loop's delay at low frequencies is N<sub>e</sub> exactly and the repeats land on whole multiples of the time asked, at any TONE and any rate. EchoTests times the first four repeats of an impulse by their first moments, which for a linear filter move by exactly its group delay at DC: at 44.1, 48, 96 and 192 kHz, for every division at 60 to 180 BPM and for TIME from 1 to 2000 ms, the worst error prints as 0.00000 samples.
 
-At the default TONE, 6 kHz at 48 kHz, one pass costs 0.11 dB at 1 kHz, 0.91 dB at 3 kHz and 2.14 dB at 5 kHz; at Dub Chord's 1.8 kHz it costs 1.16, 5.72 and 9.25 dB, so its repeats lose their top within a few passes while the fundamentals of the chord ring on.
-
-**The low-pass's delay is taken out.** A one-pole low-pass delays the low frequencies by its group delay at DC, a / (1 − a) samples: 0.84 samples at 6 kHz and 48 kHz, but 14.8 at 500 Hz, and 60.6 at 500 Hz and 192 kHz. Left alone, each pass would add that much, and the repeats would drift later and later, 0.3 ms a pass at TONE 500 Hz and 48 kHz. The tap therefore reads D − a/(1 − a) samples back, so that the loop's delay at low frequencies is D exactly and the repeats land on whole multiples of the time asked, at any TONE and any rate. EchoTests times the first four repeats of an impulse by their first moments, which for a linear filter move by exactly its group delay at DC: at 44.1, 48, 96 and 192 kHz, for every division at 60 to 180 BPM and for TIME from 1 to 2000 ms, the worst error prints as 0.00000 samples.
-
-**The soft clip.** The loop's clipper is the output clipper's curve (§16.3) with its own knee and ceiling: linear up to 0.5 (−6 dBFS), then
-
-$$
-u = \min\!\left(\frac{|x| - 0.5}{0.5},\, 3\right),\quad y = \operatorname{sign}(x)\left[0.5 + 0.5 \cdot \frac{u\,(27 + u^2)}{27 + 9u^2}\right]
-$$
-
-reaching the ceiling of 1 (0 dBFS) with zero slope at |x| = 2 and holding it above. Its slope is 1 at the knee and never above 1, so it bounds the repeats without adding gain. Below −6 dBFS it does nothing, and a quiet echo is linear; a loud input, or a chord that sums high, is bent on its first pass and stays bounded on every later one. From a full-scale sine at 95% the highest repeat is 0.889, and from bursts 12 dB over full scale it is exactly the ceiling.
+**The soft clip.** The loop's clipper is the output clipper's curve (§16.3) with its own knee, 0.5 (−6 dBFS), and ceiling, 1 (0 dBFS), eq. \eqref{eq:echoclip}. Its slope is never above 1, so it bounds the repeats without adding gain. Below −6 dBFS it does nothing, and a quiet echo is linear; a loud input, or a chord that sums high, is bent on its first pass and stays bounded on every later one. From a full-scale sine at 95% the highest repeat is below the ceiling, and from bursts 12 dB over full scale it is exactly the ceiling (§M12.1).
 
 ### 15.5 Synced divisions, and the glide of the time
 
@@ -2403,13 +2346,7 @@ $$
 
 A dotted value is 1.5 times the plain one and a triplet 2/3 of it, so three triplet repeats fill the time of two plain ones; a dotted 1/8 against a beat of quarters falls between the beats, the galloping pattern familiar from dub and from rock guitar. A beat is a quarter note whatever the time signature. The tempo is held to 40 BPM and above, so no echo is longer than a 1/2 note at 40 BPM, 3 s, the length of the line. With SYNC off TIME sets T directly, from 1 to 2000 ms.
 
-**The glide.** When the tempo or the knob moves, the delay does not jump: a jump would cut each repeat in flight in two, a click. It follows its new length through a one-pole glide with a 50 ms time constant, never faster than one sample per sample:
-
-$$
-d[n + 1] = d[n] + \operatorname{clamp}\!\left((d_{\mathrm{target}} - d[n]) \cdot \left(1 - e^{-1 / (0.05 F_s)}\right),\, -1,\, +1\right)
-$$
-
-By §15.1 the repeats in flight are then read at a speed of 1 − Δd per sample, between 0 and 2: while the delay shortens they rise in pitch, by at most an octave, and while it lengthens they fall, at most to standing still, never backwards, as on a tape echo whose heads are moved. A small change settles in about 150 ms (three time constants); one of more than 50 ms of delay runs at the rate limit first, so going from 2 s to 100 ms takes about 1.9 s. FEEDBACK, TONE and MIX glide over 20 ms (TONE multiplicatively, in equal ratios), so turning them never zippers. EchoTests sweeps TIME from 300 to 420 ms and back over 1.5 s and changes the tempo from 120 to 90 to 140 BPM: the largest steps, 0.0130 and 0.0168, stay under their limits, 1.1 times the steady sound's step times 1 + the rate limit (0.0281 and 0.0276), where a hard switch would step 0.1036 and 0.0869.
+**The glide.** When the tempo or the knob moves, the delay does not jump: a jump would cut each repeat in flight in two, a click. It follows its new length through a one-pole glide with a 50 ms time constant, never faster than one sample per sample (§M12.2). By §15.1 the repeats in flight are then read at a speed other than 1: while the delay shortens they rise in pitch, while it lengthens they fall, never backwards, as on a tape echo whose heads are moved; the limits and the settling times are in §M12.2. FEEDBACK, TONE and MIX glide over 20 ms (TONE multiplicatively, in equal ratios), so turning them never zippers. EchoTests sweeps TIME from 300 to 420 ms and back over 1.5 s and changes the tempo from 120 to 90 to 140 BPM: the largest steps, 0.0130 and 0.0168, stay under their limits, 1.1 times the steady sound's step times 1 + the rate limit (0.0281 and 0.0276), where a hard switch would step 0.1036 and 0.0869.
 
 **Off and on.** Turning ECHO MIX to 0 fades the wet signal out over 20 ms, and `isActive()` stays true until the fade has ended. The lines then hold the old repeats; when MIX rises again the stage first clears the part of the lines that was written and starts every glide at its target, so the old repeats do not come back. The host's `reset()` clears both lines.
 
@@ -2449,7 +2386,7 @@ Three presets are new in v1.15.1 (46 to 48), and all three use the reverb. Hall 
 
 - **The stage alone:** MIX 0 is inactive, and RATE and DEPTH alone do not switch it on; turned back to 0 it stays active while the fade runs and is skipped once it has ended, its last samples the dry signal exactly. At DEPTH 0 and MIX 100% an impulse comes back after exactly 15.000 ms on both sides at its full height and nothing else; starting at MIX 100% the first 25 ms are the dry signal exactly; a stage switched on again over silence never replays the sound from before the stop; after `reset()` it is dry while the lines fill again.
 - **Level at MIX 100%:** sines from 110 Hz to 5 kHz, a sawtooth chord and pink noise within 0.156 dB of the dry level at RATE 0.6 Hz with DEPTH 50%, 5 Hz with 100% and 1 Hz with 100% (the 5 kHz sine −0.019 dB); not gated, a 10 kHz sine at −0.27 dB and white noise at −0.89 dB, the Hermite tap's treble loss.
-- **Width:** the correlations of §15.2, falling at every step of DEPTH.
+- **Width:** the correlations of §M12.3, falling at every step of DEPTH.
 - **Every rate:** finite at the extremes at 44.1, 48, 96 and 192 kHz, DEPTH 0's delay 15 ms within a sample (14.989 ms at 44.1 kHz).
 - **Through the processor:** MIX 0 with RATE 4.5 Hz and DEPTH 100% is bit-identical to the untouched session on both sides; MIX, DEPTH and RATE turned while an A4 sine sounds make no step larger than the steady settings' own (0.0145, 0.0150 and 0.0167, against 0.0147, 0.0149 and 0.0167); 16 sawtooth notes at MIX and DEPTH 100% and RATE 5 Hz are finite at every rate.
 
@@ -2458,7 +2395,7 @@ Three presets are new in v1.15.1 (46 to 48), and all three use the reverb. Hall 
 - **Activity:** unprepared it leaves the audio alone; MIX 0 is skipped; turned to 0 it stays active while the wet signal fades, and the old repeats do not come back when MIX rises again; a division out of the list and a tempo under 40 BPM are held to the range.
 - **Timing:** the first moments of the first four repeats lie on k × T within 0.00000 samples at all four rates, for every division at 60, 97, 120 and 180 BPM and for TIME 1, 37.3, 350 and 2000 ms.
 - **PING-PONG:** a mono impulse's repeats go L, R, L, R, the other side −300 dB down; off, each side echoes only itself; a left-only impulse comes back first on the left at the two sides' mean.
-- **Decay** at FEEDBACK 95% and TONE 20 kHz, from full-scale and +12 dB sines and noise, with and without PING-PONG: 40 repeats, each lower than the last, the highest 0.889 from full scale and 1.000 from +12 dB, never above the ceiling, the 40th 19.0 to 20.3 dB down.
+- **Decay** at FEEDBACK 95% and TONE 20 kHz, from full-scale and +12 dB sines and noise, with and without PING-PONG: 40 repeats, each lower than the last, the highest as in §M12.1, never above the ceiling, the 40th 19.0 to 20.3 dB down.
 - **Tail:** at 95% the repeats are under −120 dBFS 13.30 s after the input at 50 ms (`tailSeconds` 13.65 s), 5.32 s at 20 ms and 192 kHz (5.46 s), and 22.16 s for a 1/16 at 180 BPM (102.38 s, counted at 40 BPM); 4.90 s at the defaults with TIME 350 ms (5.95 s). `maxTailSeconds`, 819 s, is the longest echo's `tailSeconds` and no less than any other's.
 - **Clicks:** the TIME sweep, the TIME jump and the tempo changes of §15.5 within their limits; MIX, FEEDBACK, TONE and PING-PONG turned while it sounds step 0.0197, under the steady 0.0319.
 - **Range:** at 192 kHz, TIME 1 ms and 2000 ms, TONE 500 Hz and 20 kHz, FEEDBACK 95% with PING-PONG and noise 18 dB over full scale: finite, the wet peak within 5 × 10<sup>−7</sup> of the ceiling; after `reset()`, 2 s of exact zeros.
@@ -2474,28 +2411,30 @@ The chorus is the electronic answer to the ensemble of real players slightly out
 
 ### 15.9 The reverb
 
-The reverb is a feedback delay network (FDN), the standard way to build a room from delays. Eight delay lines run side by side. Each line's output is fed into a mix made by the Hadamard matrix of order 8, scaled by 1/√8. That matrix is orthogonal: it keeps the energy and favours no line, so the loss in the room comes only from the decay gains, and the mixed signal is fed back into the inputs of all eight lines.
+The reverb is a feedback delay network (FDN), the standard way to build a room from delays; its mathematics is in §M12.5. Eight delay lines run side by side. Each line's output is fed into a mix made by the Hadamard matrix of order 8, scaled by 1/√8. That matrix is orthogonal: it keeps the energy and favours no line, so the loss in the room comes only from the decay gains, and the mixed signal is fed back into the inputs of all eight lines.
 
-The line lengths are the base delays 29.7, 37.1, 41.1, 43.7, 47.3, 53.9, 59.3 and 67.1 ms, chosen so that their echoes do not line up, each scaled by s = 0.6 + 0.8 × SIZE. Inside each loop sits a one-pole low-pass, y = (1 − a)x + a·y₋₁, with a = e^(−2πf_c/f_s) and f_c = 18 kHz × (1.5/18)^DAMPING, so DAMPING moves the cutoff logarithmically from 18 kHz to 1.5 kHz. After the low-pass, each pass through the loop is multiplied by a decay gain g = 10^(−3d/T₆₀), where d is the line's length in seconds. A line therefore falls 60 dB in T₆₀ whatever its length, and T₆₀ = 0.4 s × 15^SIZE: 0.4 s at SIZE 0%, 6 s at 100%, on a logarithmic scale.
+The line lengths are eight base delays chosen so that their echoes do not line up, each scaled by SIZE (eq. \eqref{eq:fdnsize}). Inside each loop sits a one-pole low-pass, y = (1 − a)x + a·y₋₁, whose cutoff DAMPING moves logarithmically from 18 kHz to 1.5 kHz. After the low-pass, each pass through the loop is multiplied by a decay gain chosen from the line's length, so that a line falls 60 dB in T₆₀ whatever its length, and T₆₀ follows SIZE on a logarithmic scale, from 0.4 s at SIZE 0% to 6 s at 100%.
 
-The input is split across the lines: the even lines take the left channel and the odd lines the right, each at 0.35. The output sums the even lines into the left and the odd lines into the right, each at 0.6. The two sides are therefore built from different lines, and the tail is stereo even from a mono input. The taps are read with the 4-point Hermite interpolator of §15.2 and §15.3. SIZE glides over 50 ms, so the taps move with it and changing the room does not click; DAMPING and MIX glide over 20 ms. The decay gains and the cutoff are recomputed every 32 samples.
+The input is split across the lines: the even lines take the left channel and the odd lines the right, each at 0.35. The output sums the even lines into the left and the odd lines into the right, each at 0.6 (eq. \eqref{eq:fdn}). The two sides are therefore built from different lines, and the tail is stereo even from a mono input. The taps are read with the 4-point Hermite interpolator of eq. \eqref{eq:horner}. SIZE glides over 50 ms, so the taps move with it and changing the room does not click; DAMPING and MIX glide over 20 ms. The decay gains and the cutoff are recomputed every 32 samples.
 
 MIX is a linear crossfade, out = dry + MIX × room, as the chorus's is, so it never makes a step. At MIX 0 the stage is skipped and the output is v1.15.0's, sample for sample.
 
-The tail is the time the room needs to fall 120 dB after its input stops, which is 2·T₆₀ + 0.1 s: 0.9 s at SIZE 0% and 12.1 s at 100%.
+The tail is the time the room needs to fall 120 dB after its input stops (eq. \eqref{eq:fdntail}), and the processor adds it to the tail it reports while MIX is above 0.
 
-Decay is measured in the test by a least-squares fit to the late tail, the energy of 50 ms blocks between 0.5 and 2 T₆₀ in decibels, rather than by Schroeder's backward integral, which is biased by the noise floor of a finite run.
+Decay is measured in the test by a least-squares fit to the late tail (§M12.5), rather than by Schroeder's backward integral, which is biased by the noise floor of a finite run.
 
 `tests/ReverbTests.cpp` prints, on the Linux build machine:
 
-- **Decay:** T₆₀ of 0.39, 1.50 and 5.81 s at SIZE 0, 50 and 100%, against the targets of 0.40, 1.55 and 6.00 s, each within 10%.
-- **Damping:** with the input split at 3 kHz, the highs fall 28.7 dB over the measured window at DAMPING 100% against 12.6 dB for the lows, and 9.2 and 6.9 dB at DAMPING 0%; the highs die sooner at 100% than at 0%.
-- **Tail:** after `tailSeconds()` the wet sound is under −120 dBFS at every SIZE and DAMPING (worst −159.99 dBFS).
-- **Stability:** at 44.1 and 192 kHz, SIZE 100%, DAMPING 0 and MIX 100%, full-scale noise gives finite output with peaks of 8.71 and 6.12 dBFS, and the level falls below −60 dB over the last half second of a 10 s run.
-- **Stereo:** a left impulse reaches the right side; independent noise on the two sides correlates at −0.01; at MIX 100% the wet sound is −6.4 dB under the dry for SIZE 50%.
-- **Feedback matrix:** the Hadamard transform keeps energy: each basis vector has unit length after it.
-- **Clicks:** MIX and SIZE moved over noise step 0.8413, against 0.8302 for the steady sound, well within the 1.5 times allowed.
-- **Through the processor:** the three parameters exist, and `getTailLengthSeconds()` includes the room at MIX above 0 (12.1 s more at SIZE 100%).
+- **Decay:** T₆₀ at SIZE 0, 50 and 100% within 10% of its target.
+- **Damping:** with the input split at 3 kHz, the highs die sooner at DAMPING 100% than at 0%.
+- **Tail:** after `tailSeconds()` the wet sound is under −120 dBFS at every SIZE and DAMPING.
+- **Stability:** at 44.1 and 192 kHz, SIZE 100%, DAMPING 0 and MIX 100%, full-scale noise gives finite output, and the level falls below −60 dB over the last half second of a 10 s run.
+- **Stereo:** a left impulse reaches the right side, independent noise on the two sides stays uncorrelated, and the wet sound sits under the dry at MIX 100%.
+- **Feedback matrix:** the Hadamard transform keeps energy.
+- **Clicks:** MIX and SIZE moved over noise step no more than the 1.5 times the steady sound's step that is allowed.
+- **Through the processor:** the three parameters exist, and `getTailLengthSeconds()` includes the room at MIX above 0.
+
+The figures measured are in §M12.5.
 
 ## 16. Stereo and output protection
 
