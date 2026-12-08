@@ -309,11 +309,11 @@ namespace
                                     [] (juce::MidiBuffer& midi, juce::int64 start)
                                     {
                                         if (start == 0)   midi.addEvent (juce::MidiMessage::noteOn (1, 45, (juce::uint8) 127), 0);
-                                        if (start == 256 * 40) midi.addEvent (juce::MidiMessage::noteOff (1, 45), 0);
+                                        if (start == 256LL * 40) midi.addEvent (juce::MidiMessage::noteOff (1, 45), 0);
                                     }, 1.0, 256, &blocks);
         int afterRelease = 0;
         for (auto b : blocks)
-            if (b > 256 * 40 + 4800)   // 0.1 s after the key, long after the 10 ms release
+            if (b > 256LL * 40 + 4800)   // 0.1 s after the key, long after the 10 ms release
                 ++afterRelease;
         check (afterRelease > 5, "a feedback comb's tail after the amp release keeps feeding HEARD");
 
@@ -349,13 +349,13 @@ namespace
                   {
                       if (start == 0)
                           midi.addEvent (juce::MidiMessage::noteOn (1, 57, (juce::uint8) 127), 0);
-                      midi.addEvent (juce::MidiMessage::aftertouchChange (1, 57, start < 2048 * 5 ? 127 : 0), 0);
-                      if (start == 2048 * 8)
+                      midi.addEvent (juce::MidiMessage::aftertouchChange (1, 57, start < 2048LL * 5 ? 127 : 0), 0);
+                      if (start == 2048LL * 8)
                           midi.addEvent (juce::MidiMessage::noteOff (1, 57), 0);
                   }, 1.5, 2048, &mutedBlocks);
         int whileMuted = 0, beforeMute = 0;
         for (auto b : mutedBlocks)
-            (b < 2048 * 5 ? beforeMute : (b > 2048 * 7 ? whileMuted : beforeMute)) += 1;
+            (b < 2048LL * 5 ? beforeMute : (b > 2048LL * 7 ? whileMuted : beforeMute)) += 1;
         check (beforeMute > 0, "with pressure, the key is shown in 2048-sample blocks");
         check (whileMuted == 0, "once AT -> AMP mutes it (held, then its comb tail), a voice no longer claims the tap");
 
