@@ -1480,13 +1480,7 @@ Outside synthesis, [oversampling/interpolation](https://www.analog.com/media/en/
 
 ### 7.1 Pitch as read rate
 
-Resampling reconstructs a signal at new time positions. A sample player changes pitch by changing its progress through a recording:
-
-$$
-\mathrm{rate} = 2^{(\mathrm{note} - \mathrm{root}) / 12} \times \frac{\mathrm{fileSampleRate}}{\mathrm{hostSampleRate}},\quad \mathrm{positionNext} = \mathrm{position} + \mathrm{rate}
-$$
-
-A semitone has ratio 2<sup>1/12</sup>; an octave doubles rate. ROOT identifies the key for original-rate playback. It does not analyze pitch. Ordinary rate-based playback changes duration and pitch together.
+Resampling reconstructs a signal at new time positions. A sample player changes pitch by changing its progress through a recording, by the rate of eq. \eqref{eq:rate}: each sample the position advances by the note's interval from ROOT, as a frequency ratio, times the ratio of the file's rate to the host's. ROOT identifies the key for original-rate playback. It does not analyze pitch. Ordinary rate-based playback changes duration and pitch together.
 
 Pitch modulation (Chapter 11) multiplies the read rate per sample, positionNext = position + rate × r[n], which bends duration together with pitch, as a tape speed change would.
 
@@ -1494,11 +1488,7 @@ Pitch modulation (Chapter 11) multiplies the read rate per sample, positionNext 
 
 Interpolation estimates between stored values. Catmull–Rom uses four neighbors to construct a cubic that passes through the central samples; it is smooth and efficient, but can overshoot and is not ideal reconstruction.
 
-$$
-y(t) = c_0 + c_1 t + c_2 t^2 + c_3 t^3
-$$
-
-Horner form evaluates it with nested multiplication:
+The cubic's four coefficients are given in eq. \eqref{eq:horner}. Horner form evaluates it with nested multiplication:
 
 ```text
 value = ((c3 × fraction + c2) × fraction + c1) × fraction + c0
@@ -1508,11 +1498,11 @@ Padding makes nearby reads safe at buffer boundaries. Interpolation alone is not
 
 ### 7.3 Prefiltered levels
 
-Decimation reduces sample rate after filtering frequencies that would alias. NeonSynth stores original-, half-, and quarter-rate sample versions, selecting one at note-on so that the read increment stays at or below 2<sup>3/12</sup> ≈ 1.19 (three semitones above unity). Since v1.9.0, pitch modulation can move a sounding note to another version, with a crossfade and one semitone of hysteresis (§11.6).
+Decimation reduces sample rate after filtering frequencies that would alias. NeonSynth stores original-, half-, and quarter-rate sample versions, selecting one at note-on so that the read increment stays at or below the bound of §M4.3. Since v1.9.0, pitch modulation can move a sounding note to another version, with a crossfade and one semitone of hysteresis (§11.6).
 
-The sinc function underlies ideal band-limited reconstruction. A windowed-sinc FIR truncates and tapers that infinite ideal response. NeonSynth prepares its reduced versions with a 95-tap Blackman-windowed filter. A Blackman window is a cosine-sum taper that trades a wider central response for lower sidelobes.
+The sinc function underlies ideal band-limited reconstruction. A windowed-sinc FIR truncates and tapers that infinite ideal response. NeonSynth prepares its reduced versions with a Blackman-windowed filter (eq. \eqref{eq:blackman}). A Blackman window is a cosine-sum taper that trades a wider central response for lower sidelobes.
 
-Only three levels exist. Extreme upward transposition can still exceed the preferred read increment, so this is a bounded compromise, not an unlimited resampler.
+Only three levels exist, so this is a bounded compromise, not an unlimited resampler; the limit of the three-tier table is stated in §M4.3.
 
 ### 7.4 Preparation and persistence
 
