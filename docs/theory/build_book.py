@@ -107,7 +107,7 @@ MARKDOWN_SPECIAL = {"*": "&#42;", "_": "&#95;", "[": "&#91;", "]": "&#93;", "`":
 
 CODE = re.compile(r"^[ \t]*```.*?^[ \t]*```[ \t]*$|`[^`\n]+`", re.S | re.M)
 MATH = re.compile(r"^(?P<indent>[ \t]*)\$\$[ \t]*(?:\((?P<label>eq:[\w:-]+)\))?[ \t]*\n(?P<display>.*?)\n[ \t]*\$\$[ \t]*$"
-                  r"|(?<![\\$\w])\$(?P<inline>[^\s$][^$\n]*?(?<![\s\\]))\$(?![\w$])", re.S | re.M)
+                  r"|(?<![\\$])\$(?P<inline>[^\s$][^$\n]*?(?<![\s\\]))\$(?![\w$])", re.S | re.M)
 EQREF = re.compile(r"\\eqref\{(eq:[\w:-]+)\}")
 CHAPTER = re.compile(r"^## (M\d+|\d+|Appendix [A-Z])\.", re.M)
 
