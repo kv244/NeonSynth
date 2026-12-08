@@ -546,19 +546,70 @@ $$
 
 This scaling assumes roughly uncorrelated grains. Onset intervals are jittered by $\pm 30\%$ around the nominal period to avoid periodic ringing, and pitch jitter of $\delta$ cents scales per-grain playback rate by $2^{\delta/1200}$. Active grains are capped at 32 simultaneous voices; when all 32 slots are occupied, new grain onsets are skipped rather than truncating active grains.
 
-Since v1.12.0 the size $S$ and density $\rho$ in eq. \eqref{eq:gscale} glide linearly over $T = 20$ ms when changed during a note, and the gain follows them sample by sample: from $G_0 = G(S_0,\rho_0)$ at the block's start to $G_1 = G(S_1,\rho_1)$ at its end,
+Since v1.12.0 the size $Z$ and density $\rho$ in eq. \eqref{eq:gscale} glide linearly over $T_{\mathrm{gl}} = 20$ ms when changed during a note, and the onsets, the grain lengths and the gain follow the glide sample by sample: from $G_0 = G(Z_0,\rho_0)$ at the block's start to $G_1 = G(Z_1,\rho_1)$ at its end,
 
 $$ (eq:gglide)
 G[n] = G_0 + \frac{n}{N}\,(G_1 - G_0), \qquad 0 \le n < N,
 $$
 
-while with neither moving the constant gain of eq. \eqref{eq:gscale} is used unchanged. The prefiltered copy (Chapter M4) is chosen from the grain's rate *including* its jitter, $r = r_{\mathrm{note}}\,r_{\mathrm{pitch}}\,2^{\delta/1200}$, so that $r/2^{\ell} \le 2^{3/12}$ on copy $\ell$ for every grain; a grain whose jitter does not change $\ell$ keeps the pre-v1.12 arithmetic.
+while with neither moving the constant gain of eq. \eqref{eq:gscale} is used unchanged. Jumping density from 10 to 200 grains per second (an overlap gain from 1 to 0.25), the level just after the change is 1.000 of its old value and about 0.35 ten milliseconds later, halfway through the glide (`GranularTests`). The prefiltered copy (Chapter M4) is chosen from the grain's rate *including* its jitter, $r = r_{\mathrm{note}}\,r_{\mathrm{pitch}}\,2^{\delta/1200}$, so that $r/2^{\ell} \le 2^{3/12}$ on copy $\ell$ for every grain; a grain whose jitter does not change $\ell$ keeps the pre-v1.12 arithmetic. Up to v1.11.1 the copy was chosen for the note's rate alone and the jitter applied afterwards, so a grain jittered up could read the full-rate copy faster than the limit and alias (with the note 2.5 semitones up and 100 cents of jitter, at a step of up to $2^{3.5/12} \approx 1.224$); the highest step any grain now takes is $1.1889$ (`GranularTests`).
 
 ### M5.3 Fixed-point position stepping and SIMD consistency
 
 Grain read positions advance using 32.32 fixed-point arithmetic (32 integer bits and 32 fractional bits in a 64-bit integer representation), enabling fast, drift-free fractional increments across long playback spans. Rendering loops target scalar, SSE2, and AVX2 execution paths with fused multiply-add (FMA) contraction disabled so numerical rounding remains consistent across CPU instruction sets. Under pitch modulation (v1.9.0) the voice renders the cloud in chunks of at most 32 samples, each at the pitch ratio of its first sample: new grains start at that pitch on the copy that suits it, and running grains rescale their integer step once per chunk (eq. \eqref{eq:grainstep}), before the inner loop, so the three paths stay bit-identical; at an unchanged ratio the step is untouched.
 
 > **Decoupled Scan vs. Per-Grain Playback.** Source selection (`Position` + `Scan` + `Spray`) is sampled only at each grain's onset. Freezing `Scan` halts cursor movement across the source buffer while active grains continue playing to completion; negative `Scan` moves the selection cursor backward through the buffer without reversing audio inside individual grains.
+
+### M5.4 Size spread, pan spread and the constant-power laws
+
+Version 1.16.5 gives each grain two more random properties, drawn when the grain starts: its length and its place between the speakers. With both knobs at 0 the generator is not called and the cloud is v1.16.2's.
+
+**Size.** With SIZE SPREAD $\xi_Z \in [0,1]$ and a uniform draw $\upsilon \in [0,1)$, a grain's length is
+
+$$ (eq:sizespread)
+\mathrm{duration} = \operatorname{clamp}\!\left(\mathrm{Size} \times \bigl(1 + \xi_Z\,(2\upsilon - 1)\bigr),\ 5\,\mathrm{ms},\ 500\,\mathrm{ms}\right),
+$$
+
+so the lengths lie within $\mathrm{Size} \times (1 \pm \xi_Z)$, as far as the cloud's limits allow.
+
+**Pan laws.** A pan law maps a position $q \in [-1, 1]$ to two gains $g_L, g_R$. Two laws serve as the comparison, and the difference is what happens to the power, the squared sum of the channels, as a source moves:
+
+$$ (eq:panlaws)
+\begin{aligned}
+\text{linear:} \quad & g_L = \frac{1 - q}{2},\quad g_R = \frac{1 + q}{2},\quad g_L + g_R = 1,\quad g_L^2 + g_R^2 = \frac{1 + q^2}{2} \\
+\text{constant power:} \quad & g_L = \cos\theta,\quad g_R = \sin\theta,\quad g_L^2 + g_R^2 = 1,\quad \theta = \frac{\pi (q + 1)}{4}
+\end{aligned}
+$$
+
+The linear law keeps the sum of the amplitudes constant and lets the power fall to half at the centre, 3 dB below the edges. The constant-power law keeps $g_L^2 + g_R^2$ the same everywhere, which is the right thing when the source's energy should not depend on where it is. NeonSynth's law (§16.1) is the second multiplied by $\sqrt2$, so that $g_L^2 + g_R^2 = 2$ at every position and a centred voice has gain 1 in each channel, as it had before panning existed.
+
+Each grain $j$ takes a place $q_j = \operatorname{clamp}\bigl(q_v + \xi_P\,(2w_j - 1),\ -1,\ 1\bigr)$, where $q_v$ is the voice's own place (§16.1, from the note and WIDTH), $\xi_P$ is PAN SPREAD and $w_j$ a uniform draw. The clamp piles up the offsets that would leave the field at its edges: a voice near the right edge puts a share of its grains exactly at $q = 1$. Its two gains are `GrainMovement::panGains`. If the grains are uncorrelated their powers add, and the cloud's total power is
+
+$$ (eq:cloudpower)
+\mathrm{E}\bigl[y_L^2 + y_R^2\bigr] = \sum_j \bigl(g_L(q_j)^2 + g_R(q_j)^2\bigr)\,P_j = 2 \sum_j P_j
+$$
+
+whatever the places $q_j$ are, $P_j$ being grain $j$'s own power. The spread therefore moves power between the channels and not out of the sum. Grains that overlap in time and read the same part of the sample are correlated, not uncorrelated, so the identity is only approximate; `GranularTests` requires the cloud's level to stay within 0.5 dB at any PAN SPREAD from 10 to 100%, and `GrainMovementTests`, through the whole voice, within 1.5 dB of the level at 0.
+
+### M5.5 Mid and side
+
+The voice after the cloud is mono (an amplitude envelope, drive, ring, the filter and the feedback tap, all in one signal), and v1.16.5 keeps that path unchanged for the mid, $u_{\mathrm M} = (y_L + y_R)/2$, and sends the side, $u_{\mathrm S} = (y_L - y_R)/2$, through a copy of the gain and the filter with a state of its own (`StereoCloud`); the voice then writes $y_L = u_{\mathrm M} + u_{\mathrm S}$ and $y_R = u_{\mathrm M} - u_{\mathrm S}$. The linear part of the filter treats the two alike, but its drive and its resonance's saturation are nonlinear and act on $u_{\mathrm M}$ and $u_{\mathrm S}$ separately, a close approximation and not the result of filtering $y_L$ and $y_R$ one by one; the choice keeps the mid exactly the mono cloud's path. Whatever the voice adds that is not the cloud (the → DELAY comb's return, a Sample note fading out) goes to the mid only, so it sits in the centre while the stereo path runs. The path runs only from the first block in which PAN SPREAD is above 0 until the cloud has ended, and when it starts the filter's state is divided between $u_{\mathrm M}$ and $u_{\mathrm S}$ in the proportions the grains then sounding have. The grains carry the voice's pan $q_v$, so while $q_v$ glides (WIDTH, 20 ms) the cloud is rendered in 32-sample chunks, each at the glide's value at its middle sample. When the cloud ends (its last grains after a note, or the retiring grains of a voice taken for another source) the routing returns to the voice's pan over the same 20 ms: with $\nu$ running from 1 to 0,
+
+$$ (eq:panreturn)
+y_L = u_{\mathrm M}\bigl(\nu + (1 - \nu)\,g_L\bigr) + \nu\,u_{\mathrm S}, \qquad y_R = u_{\mathrm M}\bigl(\nu + (1 - \nu)\,g_R\bigr) - \nu\,u_{\mathrm S},
+$$
+
+so the new note is placed by its pan again and the side's ring fades out without a step.
+
+### M5.6 Scan sync
+
+With SCAN SYNC on, SCAN's size picks one of nine divisions (the LFO's, eq. \eqref{eq:lfophase}, ordered by length, with 1/8T before 1/16 because a third of a beat is longer than a quarter of one) by cutting its range into nine bands, $j = \lfloor 9\,\lvert\mathrm{SCAN}\rvert / 2 \rfloor$. If the division is $b_{\mathrm{div}}$ beats at a tempo of $\mathrm{bpm}$ beats a minute, the head crosses the sample in $T_{\mathrm{scan}} = 60\,b_{\mathrm{div}}/\mathrm{bpm}$ seconds, so its offset advances by
+
+$$ (eq:scansync)
+\Delta\mathrm{offset} = \pm \frac{1}{T_{\mathrm{scan}} F_s} \quad \text{sample lengths per output sample (+ for positive SCAN)}
+$$
+
+and with a host playing the offset returns to 0 at the start of each cycle of $\max(\text{bar}, b_{\mathrm{div}})$ beats, counted as the LFO counts its bar divisions: from beat 0, or, after a change of time signature, from the host's last bar line (eq. \eqref{eq:barpos}). The tempo is the LFO's too: the host's whenever it reports one, playing or stopped, else the sequencer's TEMPO. The crossing time is exact at any tempo, which is a consequence of working in musical time and not of any measurement.
 
 ## M6. Sidebands and memory: ring modulation, FM, CHOP and CHARACTER
 
@@ -1530,22 +1581,9 @@ Pigments and [FluidSynth](https://github.com/FluidSynth/fluidsynth) provide soft
 
 *The mathematics of this chapter, in full: [Chapter M5](#m5-granular-synthesis).*
 
-A grain is a short excerpt multiplied by an amplitude window. Granular synthesis overlaps grains so source selection can evolve separately from playback inside each fragment.
+A grain is a short excerpt multiplied by an amplitude window. Granular synthesis overlaps grains so source selection can evolve separately from playback inside each fragment. Each grain is a window of the sample read from its own start at its own rate, and the cloud is their sum (eq. \eqref{eq:grain}).
 
-$$
-\begin{aligned}
-\mathrm{grain}_j[n] &= \mathrm{gain}_j \times w\!\left(\frac{n - \mathrm{onset}_j}{\mathrm{duration}_j}\right) \times \mathrm{sample}\!\left(\mathrm{start}_j + \mathrm{rate}_j\,(n - \mathrm{onset}_j)\right) \\
-\mathrm{output}[n] &= \sum_j \mathrm{grain}_j[n]
-\end{aligned}
-$$
-
-A window is a finite weighting shape that softens boundaries. Hann is a raised cosine. NeonSynth instead uses the Hann-like polynomial:
-
-$$
-w(u) = \left[4u(1 - u)\right]^2,\quad 0 \le u \le 1
-$$
-
-It has zero value and slope at the endpoints and is cheap to evaluate, but is not exactly Hann.
+A window is a finite weighting shape that softens boundaries. Hann is a raised cosine. NeonSynth instead uses a Hann-like polynomial (eq. \eqref{eq:window}), which has zero value and slope at the endpoints and is cheap to evaluate, but is not exactly Hann.
 
 | Control | Meaning |
 |---|---|
@@ -1556,62 +1594,32 @@ It has zero value and slope at the endpoints and is cheap to evaluate, but is no
 | Spray | Random selection displacement |
 | Pitch Jitter | Random rate variation |
 
-A cent is one hundredth of a semitone: a change of δ cents multiplies rate by 2<sup>δ/1200</sup>. Frozen Scan does not freeze individual grain audio. Negative Scan moves selection backward, not playback within each grain.
+A cent is one hundredth of a semitone. Frozen Scan does not freeze individual grain audio, and negative Scan moves the selection backward, not playback within each grain (§M5.3).
 
-Expected overlap is approximately density times duration. The engine scales by 1 / √(max(1, overlap)), assuming roughly uncorrelated grains; correlated grains behave differently. A 32-grain cap bounds resources, and full pools skip starts rather than truncate existing grains. Scheduling varies intervals by ±30% around nominal.
+Expected overlap is approximately density times duration, and the engine scales the level down as the overlap grows (eq. \eqref{eq:gscale}); the scaling assumes roughly uncorrelated grains, and correlated grains behave differently. A cap on simultaneous grains bounds resources, and a full pool skips starts rather than truncates existing grains; onset intervals are jittered around the nominal period (§M5.2).
 
-Fixed-point arithmetic places integer and fractional portions in one integer representation. NeonSynth uses 32.32 positions for inexpensive stepping. SIMD performs one operation on several values at once; scalar, SSE2, and AVX2 loops cover different CPUs and block tails. Fused multiply-add rounds a·b+c once instead of twice, so contraction is disabled to help align alternate paths.
+Fixed-point arithmetic places integer and fractional portions in one integer representation; NeonSynth uses it for inexpensive, drift-free stepping of the read positions (§M5.3). SIMD performs one operation on several values at once; scalar, SSE2, and AVX2 loops cover different CPUs and block tails. Fused multiply-add rounds a·b+c once instead of twice, so it is switched off to keep the paths aligned.
 
-Pitch modulation (Chapter 11) reaches the cloud in two ways. A grain that starts takes the note's rate times the current pitch ratio, read from the version that suits that rate. Grains already sounding follow too: their 32.32 step is scaled by the ratio's change since they started, once per render chunk of at most 32 samples, so every SIMD lane still adds the same integer (§11.6).
+Pitch modulation (Chapter 11) reaches the cloud in two ways. A grain that starts takes the note's rate times the current pitch ratio, read from the version that suits that rate. Grains already sounding follow too: their step is rescaled once per render chunk, so every SIMD lane still adds the same integer (eq. \eqref{eq:grainstep}, §11.6).
 
 Two fixes in v1.12.0 make the cloud follow its own rules more closely:
 
-- **The copy follows Jitter.** Each grain reads the band-limited copy of the sample that suits its rate (Chapter 7: a step of at most 2<sup>3/12</sup> ≈ 1.1892 on the copy it reads). Up to v1.11.1 the copy was chosen for the note's rate alone, and Jitter was applied afterwards, so a grain jittered up could read the full-rate copy faster than that limit and alias (with the note 2.5 semitones up and 100 cents of jitter, at a step of up to 2<sup>3.5/12</sup> ≈ 1.224). The copy is now chosen for the grain's rate including its jitter; a grain whose jitter does not move it to another copy is computed exactly as before, so most renders are unchanged. In that case the highest step any grain now takes is 1.1889 (`GranularTests`).
-- **Size and Density glide.** The overlap gain 1/√(max(1, overlap)) was worked out from the knobs once per block, so turning Size or Density, or automating them, stepped the level at block edges. Both now glide linearly over 20 ms, and the onsets, the grain lengths and the gain follow the glide sample by sample; with nothing moving, the old arithmetic runs unchanged. Jumping Density from 10 to 200 grains per second (an overlap gain from 1 to 0.25), the level just after the change is 1.000 of its old value and about 0.35 ten milliseconds later, halfway through the glide (`GranularTests`).
+- **The copy follows Jitter.** Each grain reads the band-limited copy of the sample that suits its rate (Chapter 7). Up to v1.11.1 the copy was chosen for the note's rate alone, and Jitter was applied afterwards, so a grain jittered up could read the full-rate copy too fast and alias. The copy is now chosen for the grain's rate including its jitter; a grain whose jitter does not move it to another copy is computed exactly as before, so most renders are unchanged. The bound and the measured highest step are in §M5.2 (`GranularTests`).
+- **Size and Density glide.** The overlap gain was worked out from the knobs once per block, so turning Size or Density, or automating them, stepped the level at block edges. Both now glide linearly over 20 ms, with the onsets, the grain lengths and the gain following the glide sample by sample; with nothing moving, the old arithmetic runs unchanged. The glide and the measured level through a density jump are in §M5.2 (eq. \eqref{eq:gglide}).
 
 ### 8.1 Spreads, the constant-power laws and the stereo cloud (v1.16.5)
 
 Version 1.16.5 gives each grain two more random properties, drawn when the grain starts: its length and its place between the speakers. With both knobs at 0 the generator is not called and the cloud is v1.16.2's.
 
-**Size.** With SIZE SPREAD s (0 to 1) and a uniform draw u in [0, 1), a grain's length is
+**Size.** SIZE SPREAD draws each grain's length within Size × (1 ± spread), as far as the cloud's limits (5 ms to 500 ms) allow (eq. \eqref{eq:sizespread}).
 
-$$
-\mathrm{duration} = \operatorname{clamp}\!\left(\mathrm{Size} \times (1 + s\,(2u - 1)),\, 5\,\mathrm{ms},\, 500\,\mathrm{ms}\right)
-$$
+**Pan.** A pan law maps a position to two gains, and the laws differ in what happens to the power as a source moves: the linear law lets it fall 3 dB at the centre, the constant-power laws keep it level, and NeonSynth's (§16.1) is constant-power scaled so that a centred voice has gain 1 in each channel (eq. \eqref{eq:panlaws}). Each grain takes a place around the voice's own, spread by PAN SPREAD and clamped to the field, so a voice near an edge puts a share of its grains exactly at the edge. If the grains are uncorrelated their powers add, and the spread moves power between the channels and not out of the sum (eq. \eqref{eq:cloudpower}); grains that overlap in time and read the same part of the sample are correlated, so the identity is approximate, and the tests hold the cloud's level within bounds (`GranularTests`, `GrainMovementTests`).
 
-so the lengths lie within Size × (1 ± s), as far as the cloud's limits allow.
+**Mid and side.** The voice after the cloud is mono, so v1.16.5 keeps that path unchanged for the mid and sends the side through a copy of the gain and the filter with a state of its own (`StereoCloud`); the voice then adds and subtracts them for the two channels. Because the filter's drive and saturation are nonlinear, this is a close approximation to filtering the two channels one by one, and the choice keeps the mid exactly the mono cloud's path. What the voice adds that is not the cloud goes to the mid only, so it stays in the centre. The path runs only while PAN SPREAD is above 0 and the cloud sounds; when the cloud ends, the routing returns to the voice's pan over 20 ms (eq. \eqref{eq:panreturn}), so the new note is placed by its pan again and the side's ring fades out without a step. The decomposition and the return are in §M5.5.
 
-**Pan.** A pan law maps a position p in [−1, 1] to two gains. Three laws are in use, and the difference is what happens to the power, the squared sum of the channels, as a source moves:
+**Cost.** Measured with
 
-$$
-\begin{aligned}
-\text{linear:} \quad & L = \frac{1 - p}{2},\quad R = \frac{1 + p}{2},\quad L + R = 1,\quad L^2 + R^2 = \frac{1 + p^2}{2} \\
-\text{constant power:} \quad & L = \cos\theta,\quad R = \sin\theta,\quad L^2 + R^2 = 1,\quad \theta = \frac{\pi (p + 1)}{4} \\
-\text{NeonSynth (§16.1):} \quad & L = \sqrt{2}\cos\theta,\quad R = \sqrt{2}\sin\theta,\quad L^2 + R^2 = 2,\quad \text{unity per channel at } p = 0
-\end{aligned}
-$$
-
-The linear law keeps the sum of the amplitudes constant and lets the power fall to half at the centre, 3 dB below the edges, for a source that has been moved there. The constant-power laws keep L² + R² the same everywhere, which is the right thing when the source's energy should not depend on where it is. NeonSynth's is the second law multiplied by √2, so that a centred voice has gain 1 in each channel, as it had before panning existed.
-
-Each grain j takes a place p<sub>j</sub> = clamp(p<sub>v</sub> + a (2w<sub>j</sub> − 1), −1, 1), where p<sub>v</sub> is the voice's own place (§16.1, from the note and WIDTH), a is PAN SPREAD and w<sub>j</sub> a uniform draw. The clamp piles up the offsets that would leave the field at its edges: a voice near the right edge puts a share of its grains exactly at p = 1. Its two gains are `GrainMovement::panGains`. If the grains are uncorrelated their powers add, and the cloud's total power is
-
-$$
-E[L^2 + R^2] = \sum_j \left(g_L(p_j)^2 + g_R(p_j)^2\right) P_j = 2 \sum_j P_j
-$$
-
-whatever the places p<sub>j</sub> are, P<sub>j</sub> being grain j's own power. The spread therefore moves power between the channels and not out of the sum. Grains that overlap in time and read the same part of the sample are correlated, not uncorrelated, so the identity is only approximate; `GranularTests` requires the cloud's level to stay within 0.5 dB at any PAN SPREAD from 10 to 100%, and `GrainMovementTests`, through the whole voice, within 1.5 dB of the level at 0.
-
-**Mid and side.** The voice after the cloud is mono (an amplitude envelope, drive, ring, the filter and the feedback tap, all in one signal), and v1.16.5 keeps that path unchanged for the mid, m = (L + R)/2, and sends the side, s = (L − R)/2, through a copy of the gain and the filter with a state of its own (`StereoCloud`); the voice then writes L = m + s and R = m − s. The linear part of the filter treats the two alike, but its drive and its resonance's saturation are nonlinear and act on m and s separately, a close approximation and not the result of filtering L and R one by one; the choice keeps the mid exactly the mono cloud's path. Whatever the voice adds that is not the cloud (the → DELAY comb's return, a Sample note fading out) goes to the mid only, so it sits in the centre while the stereo path runs. The path runs only from the first block in which PAN SPREAD is above 0 until the cloud has ended, and when it starts the filter's state is divided between m and s in the proportions the grains then sounding have. The grains carry the voice's pan p<sub>v</sub>, so while p<sub>v</sub> glides (WIDTH, 20 ms) the cloud is rendered in 32-sample chunks, each at the glide's value at its middle sample. When the cloud ends (its last grains after a note, or the retiring grains of a voice taken for another source) the routing returns to the voice's pan over the same 20 ms: with a running from 1 to 0, L = m(a + (1 − a)g<sub>L</sub>) + a s and R = m(a + (1 − a)g<sub>R</sub>) − a s, so the new note is placed by its pan again and the side's ring fades out without a step.
-
-**Cost.** Measured with `RenderBenchmark --granular`, 16 voices at 32 grains each took 4.62% of a core with PAN SPREAD at 0 and 5.16% at 100%, an increase of 12%, against 100% for a second complete cloud. That fits the structure of the cost (§8, and the table in DEVELOPMENT.md): the grain loop is bound by its reads, and a grain is read once and added to two accumulators; what is added is a second accumulation and the side channel's gain and filter.
-
-**FREEZE and SCAN SYNC.** FREEZE stops the head's scan offset. It does not touch the position POS adds to the offset, so the head still moves when POS does, and when FREEZE is released the offset carries on from where it stopped. With SCAN SYNC on, SCAN's size picks one of nine divisions (the LFO's, Chapter 11, ordered by length, with 1/8T before 1/16 because a third of a beat is longer than a quarter of one) by cutting its range into nine bands, k = ⌊9 |SCAN| / 2⌋. If the division is D beats at tempo B beats a minute, the head crosses the sample in T = 60 D / B seconds, so its offset advances by
-
-$$
-\Delta\mathrm{offset} = \pm \frac{1}{T F_s} \quad \text{sample lengths per output sample (+ for positive SCAN)}
-$$
-
-and with a host playing the offset returns to 0 at the start of each cycle of max(bar, D) beats, counted as the LFO counts its bar divisions: from beat 0, or, after a change of time signature, from the host's last bar line (Chapter 11). B is the LFO's tempo too: the host's whenever it reports one, playing or stopped, else the sequencer's TEMPO. The crossing time is exact at any tempo, which is a consequence of working in musical time and not of any measurement.
+**FREEZE and SCAN SYNC.** FREEZE stops the head's scan offset. It does not touch the position POS adds to the offset, so the head still moves when POS does, and when FREEZE is released the offset carries on from where it stopped. With SCAN SYNC on, SCAN's size picks one of nine divisions (the LFO's, Chapter 11), so the head crosses the sample in a fixed number of beats at the host's or the sequencer's tempo (§M5.6, eq. \eqref{eq:scansync}).
 
 Pigments, Iridium, and Quantum offer granular relatives. Outside synthesis, windowing also supports radar sidelobe suppression, but windowed measurement is not granular synthesis.
 
@@ -2789,7 +2797,7 @@ A pan law maps position to channel gains. Constant-power laws keep their squared
 
 $$
 \begin{gathered}
-p = \mathrm{width} \times \operatorname{clamp}\!\left(\frac{\mathrm{note} - 60}{24},\, -1,\, 1\right),\quad \mathrm{angle} = \frac{\pi (p + 1)}{4} \\
+q = \mathrm{width} \times \operatorname{clamp}\!\left(\frac{\mathrm{note} - 60}{24},\, -1,\, 1\right),\quad \mathrm{angle} = \frac{\pi (q + 1)}{4} \\
 \mathrm{leftGain} = \sqrt{2}\cos(\mathrm{angle}),\quad \mathrm{rightGain} = \sqrt{2}\sin(\mathrm{angle})
 \end{gathered}
 $$
