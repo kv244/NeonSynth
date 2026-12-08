@@ -272,6 +272,7 @@ Earlier versions: [CHANGELOG](https://github.com/kv244/NeonSynth/blob/master/CHA
   - [Scope, spectrum, voices, and meters](#scope-spectrum-voices-and-meters)
 - [Presets](#presets)
   - [The preset bar](#the-preset-bar)
+  - [Favourites](#favourites)
   - [Save your own](#save-your-own)
   - [Presets in a DAW](#presets-in-a-daw)
   - [The factory bank](#the-factory-bank)
@@ -417,7 +418,7 @@ The window looks like an old computer monitor: glowing phosphor text and traces 
 | FILTER | Switch the filter in with ON, set its CUTOFF and mode, and the RES, DRIVE, ENV and VEL knobs. |
 | OUTPUT | Set WIDTH, colour the whole sound with CHARACTER and its MIX, raise or lower the volume with the GAIN fader beside the meters, and watch the left and right levels. |
 | MODULATION | Set the LFO (shape, rate, sync) and how far it moves the pitch, cutoff and level; set the pitch-bend range and the mod wheel's vibrato; set **GLIDE** and switch **LEGATO**. The **TOUCH** tab (v1.16.2) swaps the LFO for the aftertouch controls. |
-| Header | The name, NeonSynth, with the version you are running in small type under it (the same number as in the installer and the manual, so a question or a screenshot says which release it is). Choose, step through and save presets in the preset bar; latch your keys with **HOLD**; switch between the **PLAY**, **FEEDBACK**, **FX** and **GRAIN** pages; see which of the 16 voices are sounding, click a light to set how many voices can play, switch the scanlines with **SCANLINES**, and open this manual with **?**. While a chord plays, a line under the voice lights names it. |
+| Header | The name, NeonSynth, with the version you are running in small type under it (the same number as in the installer and the manual, so a question or a screenshot says which release it is). Choose, step through and save presets in the preset bar, and mark favourites with its heart; latch your keys with **HOLD**; switch between the **PLAY**, **FEEDBACK**, **FX** and **GRAIN** pages; see which of the 16 voices are sounding, click a light to set how many voices can play, switch the scanlines with **SCANLINES**, and open this manual with **?**. While a chord plays, a line under the voice lights names it. |
 | SEQUENCER | Start a pattern, edit its steps, and set timing and keyboard interaction. The pattern row above the grid sets the pattern's **LENGTH**, its **KEY** and **SCALE**, and holds **TOOLS**, **ENTER** and **UNDO**, and the **CHORD** menu (v1.16.2) with **STEPS** beside it, which lets the pattern and the step keys play chords too. |
 
 ### The signal flow at a glance
@@ -1447,8 +1448,11 @@ The output soft clipper leaves signals below −6 dBFS unchanged and constrains 
 
 ### The preset bar
 
-The preset bar in the header (region 11 in Figure 1) shows the current preset and its category. **<** and **>** step through the factory presets, then your own, and wrap around. Click the name for the menu:
+The preset bar in the header (region 11 in Figure 1) shows the current preset and, when the whole name fits, its category. **<** and **>** step through the factory presets, then your own, and wrap around (or, with **Favourites only** on, through your favourites: see [Favourites](#favourites)). Between **<** and the name is a heart: click it to mark the current preset as a favourite, or to unmark it. A filled magenta heart means a favourite, an outline means not. The heart is disabled until a preset is loaded, while the name box shows **DEFAULT**.
 
+The name box is narrow, so a long name is cut off with two dots (**..**), and the category is left out when the name does not fit beside it. Click the name for the menu:
+
+- **FAVOURITES**: the presets you have marked, at the top of the menu, each with a heart, and the **Favourites only** item;
 - **FACTORY**: the factory bank, grouped by category;
 - **USER**: your presets, sorted by name;
 - **Load a preset file...**: a preset from anywhere on your computer;
@@ -1457,6 +1461,16 @@ The preset bar in the header (region 11 in Figure 1) shows the current preset an
 A new instance, or a session saved before v1.11.0, shows **DEFAULT**: no preset has been loaded.
 
 A preset changes the sound, not the window: loading one never changes SCOPE or SPECTRUM, the envelope tab or SCANLINES. It sets every parameter, the pattern, CHOP's pattern and CUSTOM's harmonics (the SAW set for a preset that does not use CUSTOM); a parameter a factory preset does not list goes to its initial value, so each preset sounds the same whatever was loaded before it. One exception, since v1.17.0: KEY and SCALE. If you have chosen a scale and the preset brings none of its own (its SCALE is off, as in most factory presets), your KEY and SCALE stay, so you can try preset after preset in your scale; the preset's pattern still plays its own notes. A preset that has a scale (Broken Radio, Dorian Organ Chords, Generative Bells and the CHORD Diatonic presets) sets its KEY and SCALE, because it needs them to sound as designed. A project or session your DAW reopens gets back exactly the KEY and SCALE it was saved with. Factory presets use the built-in pad, so loading one replaces a sample you had loaded; the Sequence and Percussion presets switch RUN on, and the others switch it off.
+
+### Favourites
+
+A favourite is a preset you come back to often. Load it, then click the heart in the preset bar. Click the heart again to take it out of your favourites. The **FAVOURITES** section at the top of the preset menu lists them, the factory presets first in their bank order and then your own by name, and each one has a heart beside it.
+
+**Favourites only** is the item below that section. Choose it to hide every preset that is not a favourite: the menu then lists only favourites, and **<** and **>** step through the favourites alone, wrapping round. If the current preset is not a favourite, **>** goes to the next favourite after it, and **<** to the one before. Choose the item again to show every preset. With no favourites marked, nothing is hidden, and **<** and **>** step through all presets as they do otherwise.
+
+Favourites are kept in a plain text file, **Documents/NeonSynth/Favourites.txt**, beside **MIDI learn.txt**. It has one line for each favourite: `factory:` and the preset's name, or `user:` and the preset file's name. Every instance of NeonSynth and every DAW shares the file, and the **Favourites only** setting is kept in it too. Copying the NeonSynth folder backs up your presets and your favourites together.
+
+Favourites are not saved in a DAW project or in a preset file. They are matched by name, so a factory preset added in a later release never moves a mark. If you rename a user preset file outside NeonSynth, its heart is lost; rename the file back and the heart returns.
 
 ### Save your own
 
@@ -1468,7 +1482,7 @@ A preset file is an ordinary NeonSynth session, so you can send one to someone, 
 
 ### Presets in a DAW
 
-The factory presets are also the DAW's program list, so a host's program menu can choose them. A saved project remembers which preset it came from and shows it in the preset bar when it opens; whatever you changed after loading the preset is kept, because the project saves the sound itself.
+The factory presets are also the DAW's program list, so a host's program menu can choose them. A saved project remembers which preset it came from and shows it in the preset bar when it opens; whatever you changed after loading the preset is kept, because the project saves the sound itself. Favourites are not part of the project either: they are kept in the shared **Favourites.txt** file (see [Favourites](#favourites)).
 
 On a fresh instance, choosing program 0 (Glass Bell) from a DAW's program list does nothing until another program has been chosen: the VST3 plugin wrapper ignores a change to the program it takes to be current already. Use the preset bar instead, or choose another program first.
 
@@ -2255,6 +2269,7 @@ Keys held with Ctrl, Alt or Cmd do not play steps, and while a text field has th
 | Mouse wheel over a knob or slider | Nudges its value. | |
 | Right-click any control | Opens its MIDI learn menu: LEARN, FORGET, Load MiniLab 3 map and Forget all. | [MIDI learn](#midi-learn-map-a-knob-to-a-control) |
 | Double-click the GAIN fader | Returns it to 0 dB. | [Gain and stereo width](#gain-and-stereo-width) |
+| Click the heart in the preset bar | Marks or unmarks the current preset as a favourite. Disabled until a preset is loaded. | [Favourites](#favourites) |
 | Double-click a knob that has a neutral setting | Returns it there: each VEL knob (AMP VEL to 100%, the others to 0), the PITCH tab's AMOUNT (0), the three AT knobs (0), the GRAIN page's knobs (0), LFO FEEDBACK (0) and TUNE (1). Other knobs have no double-click. | |
 | Drag the resize corner | Sets the window from 75% to 150%. | [Window size](#window-size) |
 
@@ -2311,6 +2326,7 @@ This manual is for v1.17. The manual carries the version of the release it ships
 
 | Release | What the manual added |
 |---|---|
+| v1.17.2 | Favourite presets: the heart in the preset bar, the FAVOURITES menu section and Favourites only |
 | v1.17.1 "Upkeep" | Quick help reduced to "? opens this manual"; the Esc row of the shortcuts table points to MIDI learn only; the header and Figure 1 captions name the ? button as opening the manual; the companion book is now one book, The DSP Behind NeonSynth |
 | v1.17 "The factory library" | The 41 new factory presets, CHORD STEPS and their sound-design recipes |
 | v1.16.5 "Movement" | The GRAIN page, step chance and LFO FEEDBACK; later a parameter reference, a signal-flow overview, a shortcuts table, an accessibility note, a fuller contents list, new captures of the window and the GRAIN page |
