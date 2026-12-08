@@ -826,10 +826,16 @@ NeonSynth v1.17 implements a 2-pole (12 dB/oct) multi-mode state-variable filt
 
 ### M8.1 Continuous-to-discrete mapping and cutoff modulation
 
-The continuous integrator $1/s$ is mapped to discrete time via the bilinear transform with frequency pre-warping at cutoff $f_c$ (evaluated in 64-bit `double` precision and cast to `float`):
+The analog state-variable prototype expresses low-pass, band-pass and high-pass responses simultaneously from two coupled integrator stages, with $\omega_c = 2\pi f_c$:
+
+$$ (eq:svfcont)
+H_{\mathrm{LP}}(s) = \frac{\omega_c^2}{s^2 + (\omega_c / Q)s + \omega_c^2},\quad H_{\mathrm{BP}}(s) = \frac{(\omega_c / Q)s}{s^2 + (\omega_c / Q)s + \omega_c^2},\quad H_{\mathrm{HP}}(s) = \frac{s^2}{s^2 + (\omega_c / Q)s + \omega_c^2}
+$$
+
+a second-order filter with 12 dB/octave asymptotic slopes. The continuous integrator $1/s$ is mapped to discrete time via the bilinear transform with frequency pre-warping at cutoff $f_c$ (evaluated in 64-bit `double` precision and cast to `float`):
 
 $$ (eq:tpt)
-g = \tan\!\left(\pi\,\frac{f_c}{F_s}\right), \qquad R_2 = k_{\mathrm{eff}}, \qquad h = \frac{1}{1 + R_2\,g + g^2}
+g_f = \tan\!\left(\pi\,\frac{f_c}{F_s}\right), \qquad R_2 = k_{\mathrm{eff}}, \qquad h = \frac{1}{1 + R_2\,g_f + g_f^2}
 $$
 
 At neutral settings (0% resonance, $Q = 1/\sqrt{2}$ Butterworth, and 0% drive), $R_2 = k = 1/Q = \sqrt{2}$ and $h$ is evaluated in `double`, as JUCE does. At any resonance above 0% the voice runs the nonlinear step, in which $R_2$ is the amplitude-limited effective damping $k_{\mathrm{eff}}$ of Chapter M9, re-evaluated every sample (with $h$ in `float`).
@@ -840,7 +846,7 @@ $$ (eq:cutoff)
 f_c = \operatorname{clamp}\!\left(f_{\mathrm{knob}} \cdot 2^{\,\mathrm{envAmount}\cdot\mathrm{envLevel} + \mathrm{velAmount}\cdot\mathrm{velocity}},\; 20\ \mathrm{Hz},\; 0.45F_s\right)
 $$
 
-with envAmount $\in[-5,5]$ octaves, velAmount $\in[0,4]$ octaves and velocity $\in[0,1]$; v1.9.0 adds the LFO's cutoff octaves to the exponent (eq. \eqref{eq:modcutoff}). When the summed exponent is exactly zero, $f_{\mathrm{knob}}$ is returned untouched without evaluating $2^0$. To reduce trigonometric overhead during sweeps, coefficients $(g, R_2, h)$ update every 16 samples while parameters, envelopes or the LFO are moving (persisting the 16-sample counter across buffer boundaries for block-size independence) and are skipped at rest.
+with envAmount $\in[-5,5]$ octaves, velAmount $\in[0,4]$ octaves and velocity $\in[0,1]$; v1.9.0 adds the LFO's cutoff octaves to the exponent (eq. \eqref{eq:modcutoff}). When the summed exponent is exactly zero, $f_{\mathrm{knob}}$ is returned untouched without evaluating $2^0$. To reduce trigonometric overhead during sweeps, coefficients $(g_f, R_2, h)$ update every 16 samples while parameters, envelopes or the LFO are moving (persisting the 16-sample counter across buffer boundaries for block-size independence) and are skipped at rest.
 
 ### M8.2 Sample-step difference equations and filter modes
 
@@ -848,11 +854,11 @@ For an input sample $x$ and previous integrator states $s_1, s_2$, the zero-dela
 
 $$ (eq:svf)
 \begin{aligned}
-y_{\mathrm{HP}} &= h \cdot \bigl(x - s_1(g + R_2) - s_2\bigr)\\
-y_{\mathrm{BP}} &= g \cdot y_{\mathrm{HP}} + s_1\\
-s_1 &\leftarrow g \cdot y_{\mathrm{HP}} + y_{\mathrm{BP}}\\
-y_{\mathrm{LP}} &= g \cdot y_{\mathrm{BP}} + s_2\\
-s_2 &\leftarrow g \cdot y_{\mathrm{BP}} + y_{\mathrm{LP}}
+y_{\mathrm{HP}} &= h \cdot \bigl(x - s_1(g_f + R_2) - s_2\bigr)\\
+y_{\mathrm{BP}} &= g_f \cdot y_{\mathrm{HP}} + s_1\\
+s_1 &\leftarrow g_f \cdot y_{\mathrm{HP}} + y_{\mathrm{BP}}\\
+y_{\mathrm{LP}} &= g_f \cdot y_{\mathrm{BP}} + s_2\\
+s_2 &\leftarrow g_f \cdot y_{\mathrm{BP}} + y_{\mathrm{LP}}
 \end{aligned}
 $$
 
@@ -873,7 +879,7 @@ The Resonance control maps percentages (0% to 100%) to the linear damping factor
 
 ### M9.1 Quadrature amplitude sensing
 
-Near the cutoff frequency $f_c$, the two integrator states $s_1$ and $s_2$ have equal magnitude and sit approximately $90^\circ$ (a quarter cycle) out of phase. Their squared sum provides a phase-ripple-free measure of the instantaneous squared envelope $A^2$, avoiding second-harmonic distortion inside the damping loop and remaining stable near $f_c = F_s/4$:
+Near the cutoff frequency $f_c$, the two integrator states $s_1$ and $s_2$ have equal magnitude and sit approximately $90^\circ$ (a quarter cycle) out of phase. Their squared sum provides a phase-ripple-free measure of the instantaneous squared envelope $A^2$: for states $A\sin\theta$ and $A\cos\theta$ it is $A^2(\sin^2\theta + \cos^2\theta) = A^2$ at every phase, so there is no ripple at twice the oscillation frequency, which would otherwise cause second-harmonic distortion inside the damping loop. It also remains stable near $f_c = F_s/4$:
 
 $$ (eq:amp)
 A^2 = \frac{s_1^2 + s_2^2}{4}
@@ -888,7 +894,7 @@ L = \max\!\left(\mathrm{velocityLevel} \times \mathrm{ampEnv},\; 10^{-6}\right),
 $$
 
 $$ (eq:keff)
-q = c\,\frac{A^2}{L^2}, \qquad k_{\mathrm{eff}} = k + \frac{B \cdot q}{B + q}, \qquad (c = 0.1,\ B = 2)
+q = c_V\,\frac{A^2}{L^2}, \qquad k_{\mathrm{eff}} = k + \frac{B_V \cdot q}{B_V + q}, \qquad (c_V = 0.1,\ B_V = 2)
 $$
 
 As $A$ approaches $L$, $k_{\mathrm{eff}}$ rises through zero and becomes positive, stabilizing self-oscillation into a limit cycle. At $F_s = 48$ kHz, the oscillation settles at a peak of approximately $1.05L$ (staying within $\pm 1$ dB from 100 Hz to 5 kHz, $-2.1$ dB at 10 kHz, and $-5.1$ dB at 15 kHz), while tracking cutoff pitch within 0.1%.
@@ -902,6 +908,14 @@ f(\alpha x, \alpha L) = \alpha\, f(x, L) \qquad (\alpha > 0,\ \alpha L \ge 10^{-
 $$
 
 Consequently, self-oscillation tracks the amplitude envelope—swelling during Attack and decaying smoothly to silence during Release—while preserving the physical voice signal chain (amplitude envelope → drive → filter).
+
+> **What Was Tried: Design Dead Ends in Resonant Limiting**
+>
+> Before arriving at quadrature-state van der Pol damping with pre-filter ADAA drive, three alternative limiter topologies were prototyped and rejected based on quantitative measurements:
+>
+> 1. **Hard/soft clipping the band-pass state (s<sub>1</sub>):** Created severe odd-harmonic aliasing measured at −15 dB on a sawtooth wave, and caused the self-oscillation output level to climb by +13 dB as cutoff increased toward Nyquist.
+> 2. **Amplitude sensing from the previous band-pass sample alone (y<sub>BP</sub>[n−1]<sup>2</sup>):** Became numerically unstable and blew up near f<sub>c</sub> = F<sub>s</sub> / 4, where a sinusoid sampled at four points per cycle passes near zero on every alternate sample, momentarily fooling the limiter into thinking oscillation amplitude had collapsed.
+> 3. **Placing nonlinear drive inside the feedback loop:** Generated dense inharmonic intermodulation products at −25 dB to −40 dB that 2× oversampling failed to eliminate—because the inharmonic components were created by nonlinear feedback dynamics inside the resonant loop itself rather than simple frequency folding.
 
 ## M10. ADAA drive
 
@@ -1949,16 +1963,9 @@ Pigments, MicroFreak, and the S-1 offer LFO, vibrato, and tempo-synced relatives
 
 ### 12.1 Topology-preserving state-variable filter (TPT / ZDF)
 
-A second-order filter provides 12 dB/octave asymptotic attenuation slopes and shapes the frequency spectrum around a characteristic cutoff frequency f<sub>c</sub>. In continuous time, the analog state-variable prototype expresses low-pass, band-pass, and high-pass responses simultaneously from two coupled integrator stages:
+A second-order filter provides 12 dB/octave asymptotic attenuation slopes and shapes the frequency spectrum around a characteristic cutoff frequency f<sub>c</sub>. The analog state-variable prototype (eq. \eqref{eq:svfcont}) gives low-pass, band-pass, and high-pass responses simultaneously from two coupled integrator stages.
 
-$$
-\begin{gathered}
-H_{\mathrm{LP}}(s) = \frac{\omega_c^2}{s^2 + (\omega_c / Q)s + \omega_c^2},\quad H_{\mathrm{BP}}(s) = \frac{(\omega_c / Q)s}{s^2 + (\omega_c / Q)s + \omega_c^2}, \\
-H_{\mathrm{HP}}(s) = \frac{s^2}{s^2 + (\omega_c / Q)s + \omega_c^2}
-\end{gathered}
-$$
-
-To discretize this analog network without inserting artificial unit delays in the feedback path, NeonSynth (since v1.8.0) implements a two-pole trapezoidal-integrator state-variable filter (`CytomicSvf.h`), one per voice. Using pre-warped integrator gain g = tan(π f<sub>c</sub> / F<sub>s</sub>) computed in double precision, damping R<sub>2</sub> = 1/Q, and loop normalization h = 1 / (1 + R<sub>2</sub> g + g<sup>2</sup>), each sample updates the two integrator states s<sub>1</sub>, s<sub>2</sub> algebraically:
+To discretize this analog network without inserting artificial unit delays in the feedback path, NeonSynth (since v1.8.0) implements a two-pole trapezoidal-integrator state-variable filter (`CytomicSvf.h`), one per voice. With the pre-warped gain, damping and loop normalization of eq. \eqref{eq:tpt}, each sample updates the two integrator states s<sub>1</sub>, s<sub>2</sub> algebraically, in the order of eq. \eqref{eq:svf}:
 
 ```text
 g = (float) tan(pi * fc / fs)   // computed in double
@@ -1972,94 +1979,48 @@ yLP = g * yBP + s2
 s2  = g * yBP + yLP
 ```
 
-**Floating-point associativity and bit-identity:** At resonance 0% (Q = 1/√2, Butterworth) and drive 0%, `CytomicSvf` reproduces JUCE's `StateVariableTPTFilter` bit for bit. Andrew Simper's literal Cytomic equations describe the exact same transfer function, but arrange additions and multiplications in a different order. Because IEEE-754 floating-point arithmetic is not associative ((a + b) + c ≠ a + (b + c)), using the literal Cytomic operation order would alter the least significant bits of every legacy v1.7.1 preset. Copying JUCE's exact arithmetic sequence guarantees bit-identical backward compatibility when resonance and drive are at their neutral defaults.
+**Floating-point associativity and bit-identity:** At resonance 0% and drive 0%, `CytomicSvf` reproduces JUCE's `StateVariableTPTFilter` bit for bit, because it keeps JUCE's operation order rather than Andrew Simper's algebraically equivalent one; the reason is in §M8.2.
 
 ### 12.2 Filter modes and resonance mapping
 
-Because y<sub>HP</sub>, y<sub>BP</sub>, and y<sub>LP</sub> are computed simultaneously from the same two states s<sub>1</sub>, s<sub>2</sub>, NeonSynth exposes four selectable filter modes:
+Because the high-pass, band-pass, and low-pass outputs are computed simultaneously from the same two states s<sub>1</sub>, s<sub>2</sub>, NeonSynth exposes four selectable filter modes: Low-Pass (LP), High-Pass (HP), Band-Pass (BP), and Notch (Band-Reject, LP + HP) (eq. \eqref{eq:svf}); a mode switch crossfades over 10 ms (§M8.2).
 
-- **Low-Pass (LP):** y<sub>LP</sub>
-- **High-Pass (HP):** y<sub>HP</sub>
-- **Band-Pass (BP):** y<sub>BP</sub>
-- **Notch (Band-Reject):** y<sub>LP</sub> + y<sub>HP</sub>
+The Resonance control maps percentages (0% to 100%) to the damping factor k = 1/Q; the mapping, with the values of k and Q at 0, 25, 50, 75, 90, 95, 98 and 100%, is the table of §M9. What each setting sounds like:
 
-When switching modes on an active voice, NeonSynth crossfades between the old and new mode outputs over 10 ms to prevent switching clicks.
-
-The Resonance control maps percentages (0% to 100%) to the damping factor k = 1/Q:
-
-| Resonance Control | Damping k = 1/Q | Quality Factor Q | Behavior |
-|---|---|---|---|
-| 0% | 1.4142 | 0.71 | Butterworth (maximally flat passband) |
-| 25% | 0.8398 | 1.19 | Gentle resonant emphasis |
-| 50% | 0.5000 | 2.00 | Classic resonant peak |
-| 75% | 0.2568 | 3.89 | Pronounced vocal/acid resonance |
-| 90% | 0.1000 | 10.0 | High-Q narrow peak |
-| 95% | 0.0393 | 25.5 | Near-threshold ringing |
-| 98% | 0.0000 | ∞ | Self-oscillation threshold |
-| 100% | −0.0275 | −36.4 | Active negative damping (driven self-oscillation) |
+| Resonance Control | Behavior |
+|---|---|
+| 0% | Butterworth (maximally flat passband) |
+| 25% | Gentle resonant emphasis |
+| 50% | Classic resonant peak |
+| 75% | Pronounced vocal/acid resonance |
+| 90% | High-Q narrow peak |
+| 95% | Near-threshold ringing |
+| 98% | Self-oscillation threshold |
+| 100% | Active negative damping (driven self-oscillation) |
 
 ### 12.3 Van der Pol self-oscillation limiter and envelope homogeneity
 
-When k ≤ 0 (Resonance ≥ 98%), linear poles cross onto or outside the unit circle, causing unbounded exponential growth unless stabilized by a nonlinear restoring mechanism. Rather than hard-clipping an internal state, `CytomicSvf` implements smooth, amplitude-dependent van der Pol damping:
+When k ≤ 0 (Resonance ≥ 98%), linear poles cross onto or outside the unit circle, causing unbounded exponential growth unless stabilized by a nonlinear restoring mechanism. Rather than hard-clipping an internal state, `CytomicSvf` implements smooth, amplitude-dependent van der Pol damping: the damping rises with the sensed amplitude A relative to a ceiling L (eq. \eqref{eq:amp}, eq. \eqref{eq:keff}).
 
-$$
-A^2 = \frac{s_1^2 + s_2^2}{4},\quad q = \frac{c A^2}{L^2},\quad k_{\mathrm{eff}} = k + \frac{B q}{B + q}
-$$
-
-with constants c = 0.1 and B = 2.
-
-- **Phase-ripple-free amplitude sensing:** Near the resonant cutoff frequency f<sub>c</sub>, the two integrator states s<sub>1</sub> and s<sub>2</sub> have equal amplitude and sit 90° (a quarter cycle) apart in phase. By the Pythagorean identity sin<sup>2</sup>θ + cos<sup>2</sup>θ = 1, their squared sum (s<sub>1</sub><sup>2</sup> + s<sub>2</sub><sup>2</sup>)/4 measures the instantaneous squared envelope A<sup>2</sup> without rippling at twice the carrier frequency, preventing second-harmonic distortion in the damping loop.
+- **Phase-ripple-free amplitude sensing:** near the resonant cutoff the two integrator states have equal amplitude and sit 90° apart in phase, so their squared sum measures the envelope without rippling at twice the oscillation frequency, which would cause second-harmonic distortion in the damping loop (§M9.1).
 - **Measured self-oscillation stability:** At 48 kHz, self-oscillation settles cleanly at a peak amplitude of approximately 1.05 L. Across frequency, the oscillation level remains within 1 dB from 100 Hz to 5 kHz, measuring −3.6 dB at 10 kHz and −5.6 dB at 15 kHz. The resulting ringing pitch tracks within 0.02% of the target cutoff frequency f<sub>c</sub>.
-- **Envelope following through degree-1 homogeneity:** The limiter ceiling is tied dynamically to the voice's amplitude envelope:
+- **Envelope following through degree-1 homogeneity:** The limiter ceiling is tied dynamically to the voice's amplitude envelope (eq. \eqref{eq:ceiling}), so the damping depends only on the ratio A/L and the filter is homogeneous of degree 1 (eq. \eqref{eq:homog}). Consequently, the filter behaves acoustically as if the amplitude envelope were placed *after* the filter—self-oscillation swells during Attack, decays smoothly during Release, and terminates in true silence—while the physical signal path remains `envelope → drive → filter`, preserving bit-identity with v1.7.1 patches.
 
-    $$
-    L = \max(\mathrm{velocityLevel} \times \mathrm{ampEnvelope},\, 10^{-6})
-    $$
-
-    Because the effective damping k<sub>eff</sub> depends solely on the dimensionless ratio A/L, the filter equation is homogeneous of degree 1: scaling both the input signal x and the ceiling L by the same factor scales the output y identically. Consequently, the filter behaves acoustically as if the amplitude envelope were placed *after* the filter—self-oscillation swells during Attack, decays smoothly during Release, and terminates in true silence—while the physical signal path remains `envelope → drive → filter`, preserving bit-identity with v1.7.1 patches.
-
-> **What Was Tried: Design Dead Ends in Resonant Limiting**
->
-> Before arriving at quadrature-state van der Pol damping with pre-filter ADAA drive, three alternative limiter topologies were prototyped and rejected based on quantitative measurements:
->
-> 1. **Hard/soft clipping the band-pass state (s<sub>1</sub>):** Created severe odd-harmonic aliasing measured at −15 dB on a sawtooth wave, and caused the self-oscillation output level to climb by +13 dB as cutoff increased toward Nyquist.
-> 2. **Amplitude sensing from the previous band-pass sample alone (y<sub>BP</sub>[n−1]<sup>2</sup>):** Became numerically unstable and blew up near f<sub>c</sub> = F<sub>s</sub> / 4, where a sinusoid sampled at four points per cycle passes near zero on every alternate sample, momentarily fooling the limiter into thinking oscillation amplitude had collapsed.
-> 3. **Placing nonlinear drive inside the feedback loop:** Generated dense inharmonic intermodulation products at −25 dB to −40 dB that 2× oversampling failed to eliminate—because the inharmonic components were created by nonlinear feedback dynamics inside the resonant loop itself rather than simple frequency folding.
+Three alternative limiter topologies were prototyped and rejected on measurements before this one was chosen; they, with their figures, are in the box "What Was Tried" at the end of §M9.
 
 ### 12.4 Pre-filter ADAA drive
 
-Following dead-end measurement 3, nonlinear drive was placed *ahead* of the resonant filter loop rather than inside it. For a Drive setting of 0 to 20 dB (D = 10<sup>drive_dB/20</sup>) and ceiling L:
+Following dead-end measurement 3 (§M9), nonlinear drive was placed *ahead* of the resonant filter loop rather than inside it. A saturating curve scaled by the ceiling L shares the filter limiter's degree-1 homogeneity: a signal already at the ceiling keeps its exact peak, and quieter ones are boosted by up to +8.6 dB at full drive (20 dB) (eq. \eqref{eq:drive}).
 
-$$
-y = L \cdot \frac{\operatorname{sat}\!\left(\frac{D x}{4L}\right)}{\operatorname{sat}(D / 4)},\quad \operatorname{sat}(u) = \frac{u}{\sqrt{1 + u^2}}
-$$
+To suppress aliasing without oversampling the entire filter loop, NeonSynth evaluates the curve with **first-order Antiderivative Anti-Aliasing (ADAA)**: the average of the curve across each sample step, worked out from its antiderivative (eq. \eqref{eq:antideriv}, eq. \eqref{eq:adaa}). Two numerical details are critical, both stated in §M10.3: the antiderivative is evaluated in 64-bit `double`, with a midpoint fallback for nearly equal inputs (eq. \eqref{eq:midpoint}); and the first 5% of the Drive knob crossfades from the undelayed dry signal into the ADAA output, so that the half-sample group delay does not comb-filter a subtle drive.
 
-Normalizing by sat(D/4) ensures that a signal already sitting at the ceiling L maintains its exact peak amplitude, while quieter signals are boosted by up to +8.6 dB at full drive (20 dB). Because the denominator scales x by L, the drive stage shares the exact same degree-1 homogeneity as the filter limiter.
-
-To suppress aliasing without oversampling the entire filter loop, NeonSynth evaluates sat(u) using **first-order Antiderivative Anti-Aliasing (ADAA)**. The continuous antiderivative of sat(u) is:
-
-$$
-F_1(u) = \int \frac{u}{\sqrt{1 + u^2}}\, du = \sqrt{1 + u^2}
-$$
-
-Across a sample transition from u<sub>n−1</sub> to u<sub>n</sub>, the average continuous output is (F<sub>1</sub>(u<sub>n</sub>) − F<sub>1</sub>(u<sub>n−1</sub>)) / (u<sub>n</sub> − u<sub>n−1</sub>). Two numerical details are critical:
-
-- **Double-precision evaluation and midpoint fallback:** When u is small, √(1 + u<sup>2</sup>) is close to 1.0, so subtracting two nearly equal square roots in 32-bit float suffers catastrophic cancellation. `CytomicSvf` computes F<sub>1</sub>(u) in 64-bit `double`, and falls back directly to sat((u<sub>n</sub> + u<sub>n−1</sub>)/2) whenever |Δu| < 10<sup>−5</sup>.
-- **Half-sample latency crossfade:** First-order ADAA introduces an inherent half-sample (0.5 T<sub>s</sub>) group delay. To prevent phase cancellation or comb filtering when dialing drive in from zero, the first 5% of the Drive knob crossfades smoothly from the undelayed dry signal into the ADAA output.
-
-**Measured anti-aliasing performance:** At 100% drive on a PolyBLEP sawtooth, ADAA adds virtually zero measurable aliasing beyond the oscillator's own baseline (−32.4 dB vs. −32.7 dB), outperforming naive memoryless clipping by 11 to 17 dB.
+**Measured anti-aliasing performance:** at 100% drive on a PolyBLEP sawtooth, ADAA adds virtually zero measurable aliasing beyond the oscillator's own baseline and outperforms naive memoryless clipping (the figures are in §M10.3).
 
 ### 12.5 Cutoff modulation, smoothing, and computational cost
 
-Cutoff frequency is modulated exponentially in octaves by the filter envelope, note velocity, and (since v1.9.0) the LFO, clamped safely below Nyquist:
+Cutoff frequency is modulated exponentially in octaves by the filter envelope, note velocity, and (since v1.9.0) the LFO, clamped safely below Nyquist (eq. \eqref{eq:cutoff}, with the LFO's octaves from eq. \eqref{eq:modcutoff}). When the octave sum is exactly zero, f<sub>knob</sub> is returned untouched without the `log2`/`exp2` round trip, preserving bit-identity. The LFO term is read from the shared buffer at the sample being rendered (§11.3); when no LFO cutoff is set the buffer is null and nothing is added. The cutoff knob is smoothed multiplicatively over 20 ms (f[n] = f<sub>0</sub> (f<sub>1</sub> / f<sub>0</sub>)<sup>n/N</sup>), while ENV amount, VEL amount, Resonance, and Drive are smoothed linearly over 20 ms. The filter runs continuously while bypassed so its integrator states remain warm, and resets when the voice's amplitude envelope finishes.
 
-$$
-f_c = \operatorname{clamp}\!\left(f_{\mathrm{knob}} \times 2^{\mathrm{envAmount} \cdot \mathrm{envLevel} + \mathrm{velAmount} \cdot \mathrm{velocity} + \mathrm{lfoOctaves}[n]},\, 20\,\mathrm{Hz},\, 0.45\,F_s\right)
-$$
-
-When the octave sum is exactly zero (both `filterEnvOctaves` and `filterVelOctaves` at zero and no LFO cutoff this block), f<sub>knob</sub> is returned untouched without the `log2`/`exp2` round trip, preserving bit-identity. The LFO term lfoOctaves[n] = d · m[n] is read from the shared buffer at the sample being rendered (§11.3); when no LFO cutoff is set the buffer is null and nothing is added. The cutoff knob is smoothed multiplicatively over 20 ms (f[n] = f<sub>0</sub> (f<sub>1</sub> / f<sub>0</sub>)<sup>n/N</sup>), while ENV amount, VEL amount, Resonance, and Drive are smoothed linearly over 20 ms. The filter runs continuously while bypassed so its integrator states remain warm, and resets when the voice's amplitude envelope finishes.
-
-To minimize trigonometric (`tan`) overhead during sweeps, filter coefficients (g, R<sub>2</sub>, h) update once every **16 samples** while any parameter or envelope is moving, and are skipped completely when at rest. A non-null LFO cutoff buffer counts as moving, so the voice renders in its gliding version for that block and each update reads the LFO value of its own sample. The 16-sample counter persists across audio buffer boundaries so rendered audio is strictly independent of the host's buffer size.
+To minimize trigonometric (`tan`) overhead during sweeps, the filter coefficients update once every **16 samples** while any parameter or envelope is moving, and are skipped completely when at rest (§M8.1). A non-null LFO cutoff buffer counts as moving, so the voice renders in its gliding version for that block and each update reads the LFO value of its own sample. The 16-sample counter persists across audio buffer boundaries so rendered audio is strictly independent of the host's buffer size.
 
 - **Sweep benchmark (v1.8.0):** Rendering 16 voices sweeping cutoff over 60 seconds of audio takes 887 ms with 16-sample coefficient decimation, compared to 1498 ms when updating every sample.
 - **Load benchmark (v1.8.0):** Running 16 active voices at Resonance 90% and Drive 50% consumes 2.6% of a single CPU core, compared to 1.1% at default settings.
