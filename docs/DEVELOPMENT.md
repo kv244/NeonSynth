@@ -65,6 +65,15 @@ v1.11.1 rebuilt the CMake file for speed; nothing that ships changed.
   | — rebuild after editing one DSP header | 210 s | 162 s |
 
   A cold build is mostly JUCE's own module sources, which no option here touches. A Release build is mostly the LTO links of the Standalone and the VST3 (two minutes or more each, both shipped), so for day-to-day work configure with `-DNEONSYNTH_LTO=OFF`.
+- **The include firewall (v1.17.2).** The processor's header no longer pulls in the voice and the effects, so editing one DSP header recompiles only the files that use it (see [Project Structure](#project-structure)). Measured on a different machine from the table above (4 cores, cloud, development build, ccache off, all targets), after a one-line edit to the header:
+
+  | header edited | before: objects, time | after: objects, time |
+  |---|---|---|
+  | `Chop.h` | 89, 58.7 s | 22, 17.9 s |
+  | `Reverb.h` | 75, 55.2 s | 5, 5.9 s |
+  | `NeonSynthVoice.h` | 78, 55.1 s | 11, 10.8 s |
+
+  Not covered yet: `Wavetable.h` still recompiles about 90 objects, because `FourierState` holds the wavetables by value, and `Lfo.h` recompiles 44 (through `LfoView.h`). The numbers are from a different machine than the 2-core table, so do not compare the two directly. RenderBenchmark is unchanged within noise (Callgrind: +0.014% instructions; `NeonSynthVoice.o` is byte-identical).
 - **Windows CI has no compile cache.** sccache cannot cache MSVC files that use a precompiled header, and the release build, which has no cache either way, uses the precompiled header; giving the Windows check a cache would mean building it differently from the release it guards.
 - **JUCE by FetchContent** when no `JUCE_DIR` is given (see [Steps](#steps)).
 - **Python dependencies with hashes.** Each `requirements*.txt` (`requirements-test.txt`, `docs/requirements-manual.txt`, `docs/figures/requirements.txt`) is compiled by pip-compile (pip-tools) from the `.in` file beside it, which lists only the top-level packages; every package in the `.txt`, dependencies included, is pinned with its hashes, so `pip install -r` refuses a file that differs. To change a version, edit the `.in` and recompile the `.txt`; the command is in the `.in` file's header, for example:
@@ -103,7 +112,7 @@ cmake --build build --config Release --target unit_tests RenderBenchmark
 ctest --test-dir build -C Release --output-on-failure
 ```
 
-There are 47 programs. `ctest` knows 46 of them: the 13 unit tests in `NEONSYNTH_UNIT_TESTS`, which link only JUCE, and the 33 in `NEONSYNTH_ENGINE_TESTS`, which link the engine (every program in the table below except `RenderBenchmark`, which is run by hand). A new test needs only its name in one of the two lists.
+There are 48 programs. `ctest` knows 47 of them: the 13 unit tests in `NEONSYNTH_UNIT_TESTS`, which link only JUCE, and the 34 in `NEONSYNTH_ENGINE_TESTS`, which link the engine (every program in the table below except `RenderBenchmark`, which is run by hand). A new test needs only its name in one of the two lists.
 
 CI also configures with `-DNEONSYNTH_WARNINGS_AS_ERRORS=ON`, so a compiler warning in NeonSynth's own code fails the build. It is off by default, so a newer compiler cannot stop anyone from building locally. One warning is switched off for the project, `-Wfloat-equal` (GCC and Clang), because the code compares floats exactly on purpose; the CMake file says why.
 
@@ -155,6 +164,7 @@ CI also configures with `-DNEONSYNTH_WARNINGS_AS_ERRORS=ON`, so a compiler warni
 | `EditorMovementTests` | v1.16.5, compiled into the `EditorTests` program (`tests/EditorMovementTests.cpp`, so that `EditorTests.cpp` stays under 50 KB): Alt-drag and Ctrl-drag set a step's chance in one gesture (one UNDO step), Alt + wheel moves it by 5, Alt + click without a drag does nothing, the tag and the fill; and the LFO FEEDBACK knob on the FEEDBACK page with its readout and the tag on the loop picture |
 | `PresetBarTests` | v1.17.1, compiled into the `PresetTests` program (`tests/PresetBarTests.cpp`, with the shared helpers in `tests/PresetTestHelpers.h`, so that `PresetTests.cpp` stays under 50 KB): the preset bar, its menu and stepping, and with a display its windows (SAVE, the replace question, the warnings, Load a preset file...) |
 | `CycleAnalysisTests` | v1.12.0, DRAW's analysis: known harmonics come back within 1e-5, DC is dropped, a drawn square gives the SQUARE levels, levels above 1 are scaled down together, phases stay in range, the resynthesis matches the tables |
+| `FavouritesTests` | v1.17.2, the favourites file (`src/state/Favourites.h`, `.cpp`) in a temporary folder, never the real Documents/NeonSynth: toggling marks and unmarking them, with `factory:` and `user:` keys kept apart and unusable keys refused; the file round trip (one line per entry, the "Favourites only" switch as its own line, no temporary file left); two instances sharing the file, each re-reading before a change; damaged files (binary, bad UTF-8, control characters, overlong lines, a BOM and CRLF) and a file over 64 KB taken as empty, a file that cannot be written; unknown lines kept in their places; marks kept after presets are appended to the bank; stepping through only the favourites, including with one and with none |
 | `MidiLoggerTests` | v1.15.0, the MIDI logger alone (`src/plugin/MidiLogger.h`, `.cpp`): one line per event in the format `log_to_midi.py` reads, timed from the sample counter (a rate of 0 counts as 1 Hz); SysEx over 16 bytes cut and marked; nothing logged before `start()` or after `stop()`, `start()` truncating the file and failing on one that cannot be opened; the writer thread writing while logging goes on; a full FIFO's dropped events counted, none lost uncounted; the log path from `NEONSYNTH_MIDILOG`, `BASICSYNTH_MIDILOG` and the Standalone's `--midilog`, and the -2, -3 suffixes of later instances |
 | `RenderBenchmark` | Times `processBlock` directly (no host) for idle, one note, 16 voices, 16 voices on each of the Sample, Random and Granular sources, 16 sculpted voices (CHOP, Noise and Fold all on), the LFO on the cutoff, the mod wheel's vibrato and a moving bend on the granular source (all on 16 voices), 16 sawtooth voices through the ring modulator and through FM (v1.13.0), `sculpt 16` with all three feedback routes at 50% (`feedback 16`, v1.14.0), `sculpt 16` through the chorus, the echo and both at MIX 50% (`chorus`, `echo`, `effects`, v1.15.0), 16 notes with a +24 semitone pitch drop retriggered every 250 ms (`pitch drop 16`, v1.15.0), a dense sequencer + chords load, aftertouch on 16 voices (`touch 16`, v1.16.2) and CHORD Maj7 played by four keys in turn (`chord maj7`, v1.16.2). `RenderBenchmark --grains [rounds]` (v1.11.1) times only the granular loads on each grain loop (see [Performance](#performance)) |
 
@@ -583,6 +593,8 @@ The source files are listed in [Project Structure](#project-structure).
 
 The plugin's sources are grouped by job under `src/` (v1.11.0); includes name the folder, as in `#include "dsp/Oscillator.h"`. Code that runs for every sample is header-only, so the compiler sees it inline; setup, per-note and per-block work and the GUI are in `.cpp` files (v1.11.1; v1.13.0 moved the views, the look and feel, the sequencer's per-block code, the preset manager and the rest of the voice's per-note code out of their headers too, so editing a method body recompiles one file). The list is `neonsynth_cpp_sources` in `CMakeLists.txt`; the plugin, the tests' engine library and the integrity build all compile it.
 
+The include rule (v1.17.2): `src/plugin/NeonSynthProcessor.h` includes no header of a voice or an effect. The processor holds the synth, the voices, modulation, CHARACTER, the chorus, the echo and the reverb in `NeonSynthProcessor::Engine`, which is defined in `NeonSynthProcessor.cpp` and made in the constructor, so the header only forward-declares them. Its DSP-directory includes are `dsp/ChopSettings.h` (CHOP's settings, no per-sample code) and, through `state/FourierState.h`, `dsp/Wavetable.h` (the wavetables, which is why that header is not yet covered by the firewall). Any other file that uses a DSP header includes it itself. `getTailLengthSeconds`, `getEchoDelayMs`, `getModulation` and `effectsActive` are in `NeonSynthProcessor.cpp`.
+
 | Folder | What lives there |
 |---|---|
 | `src/dsp` | Signal processing: oscillators, CHOP and the sculpt stages, sample playback, grains, the filter, the envelope, the LFO and modulation |
@@ -595,7 +607,8 @@ The plugin's sources are grouped by job under `src/` (v1.11.0); includes name th
 |---|---|
 | `src/dsp/Oscillator.h` | The band-limited oscillators (sine, square, triangle, sawtooth) with 4-point band-limited steps and corners, and the Random source's step wave; it includes `Chop.h` and `Blep4.h`, so code that includes it sees all three |
 | `src/dsp/Blep4.h` | The 4-point band-limited step and corner residuals the oscillators and CHOP share (v1.11.1, moved from `Oscillator.h`) |
-| `src/dsp/Chop.h` | CHOP (`ChopSettings`, `Chop`): the 16-step chopper with OVERTONE and COMB (v1.11.1, moved from `Oscillator.h`) |
+| `src/dsp/Chop.h` | CHOP (`Chop`): the 16-step chopper with OVERTONE and COMB (v1.11.1, moved from `Oscillator.h`; `ChopSettings` moved out in v1.17.2) |
+| `src/dsp/ChopSettings.h` | CHOP's settings on their own (v1.17.2): `ChopSettings` and `ChopSettings::stepsPerPattern` (formerly `Chop::stepsPerPattern`), the depths and the pattern, so the session, the presets and the processor hold them without the per-sample CHOP |
 | `src/dsp/Sculpt.h` | Noise and Fold: white-noise crossfade and a 2× oversampled sine wavefolder |
 | `src/dsp/RingFm.h` | The ring modulator and FM (v1.13.0): `RingFmSettings` and `RingFmCarrier`, one quadrature sine carrier per voice that multiplies the voice (MIX) and gives the oscillators their phase offset (INDEX, through `PhaseModulation` in `Oscillator.h`) |
 | `src/dsp/Wavetable.h` | CUSTOM (v1.12.0): `HarmonicSpectrum` (32 levels and phases, the textbook presets), `WavetableSet` (32 tables, table n = harmonics 1..n, cubic reads) and `WavetableBank` (the lock-free hand-off) |
@@ -655,6 +668,8 @@ The plugin's sources are grouped by job under `src/` (v1.11.0); includes name th
 | `src/plugin/VoiceAllocator.h` | `LimitedSynthesiser`: the voice limit and the stealing order below 16 voices (v1.11.1, moved from the processor's header, unchanged) |
 | `src/plugin/PlayingSynthesiser.h` | `juce::Synthesiser` with LEGATO (mono, overlapping keys) and the sequencer's slides (v1.11.0) |
 | `src/plugin/NeonSynthVoice.h`, `.cpp` | Voice and sound classes — sound source, glide, filter, envelope, pan; the per-sample render loop in the header, preparation, note start and stop and parameter plumbing in the `.cpp` (v1.11.1) |
+| `src/plugin/VoiceInfo.h` | What the processor's header and the editor know about a voice without including it (v1.17.2): the source enum, the pan centre, the number of grains the telemetry shows |
+| `src/state/Favourites.h`, `.cpp` | Favourite presets (v1.17.2): the favourites store, one line per entry in `Documents/NeonSynth/Favourites.txt`, and the "Favourites only" switch. Message thread only; owned by `PresetBar`, its folder injectable for tests |
 | `src/plugin/MidiLogger.h`, `.cpp` | Real-time-safe MIDI logging (lock-free FIFO + background writer thread); the `.cpp` finds the log path and names each instance's file |
 | `fonts/` | VT323 and IBM Plex Mono (SIL Open Font Licence, `OFL-*.txt`), compiled into the plugin as binary data |
 | `docs/theory/` | The companion book, The DSP Behind NeonSynth (`DSP-Behind-NeonSynth.md`, with the Mathematical Compendium as its Part I since v1.17.1), its PDF and `build_book.py`, which checks it and prints it (maths as LaTeX, printed as MathML through pandoc); `fonts/` holds STIX Two Math (SIL Open Font Licence; the Latin subset published by Fontsource, `@fontsource/stix-two-math` 5.3.1) |
