@@ -239,6 +239,100 @@ namespace
         check (all && distance (open.frames.back(), closed.frames.back()) > 0.3f, "a resonant low-pass changes the HEARD cycle of a saw");
         check (all && distance (open.frames.back(), ringed.frames.back()) > 0.3f, "RING MIX 100 changes it too");
     }
+
+    /** Frames from a fresh processor fed `events (midi, blockStart)` per block, with the tap wanted. */
+    std::vector<HeardCycle::Frame> framesOf (const std::function<void (NeonSynthProcessor&)>& configure,
+                                             const std::function<void (juce::MidiBuffer&, juce::int64)>& events,
+                                             double seconds, int blockSize, std::vector<juce::int64>* frameBlocks = nullptr)
+    {
+        auto p = std::make_unique<NeonSynthProcessor>();
+        setParameter (*p, "sustain", 1.0f);
+        configure (*p);
+        p->setRateAndBufferSizeDetails (rate, blockSize);
+        p->prepareToPlay (rate, blockSize);
+        p->setHeardCycleWanted (true);
+        juce::AudioBuffer<float> buffer (2, blockSize);
+        juce::MidiBuffer midi;
+        HeardCycle::Frame frame;
+        std::vector<HeardCycle::Frame> frames;
+        for (juce::int64 start = 0; start < (juce::int64) (seconds * rate); start += blockSize)
+        {
+            midi.clear();
+            events (midi, start);
+            p->processBlock (buffer, midi);
+            if (p->readHeardCycle (frame))
+            {
+                frames.push_back (frame);
+                if (frameBlocks != nullptr)
+                    frameBlocks->push_back (start);
+            }
+        }
+        p->releaseResources();
+        return frames;
+    }
+
+    float peakOf (const HeardCycle::Frame& f)
+    {
+        float most = 0.0f;
+        for (float v : f.values)
+            if (std::isfinite (v))
+                most = std::max (most, std::abs (v));
+        return most;
+    }
+
+    void reviewCases()
+    {
+        std::printf ("Edge cases (Devin's review of PR 107)\n");
+
+        // A 25 ms note with a 5 ms release, on and off inside one 2048-sample block, no voice before it.
+        const auto shortNote = framesOf ([] (NeonSynthProcessor& p) { setParameter (p, "waveform", 0.0f); setParameter (p, "release", 0.005f); },
+                                         [] (juce::MidiBuffer& midi, juce::int64 start)
+                                         {
+                                             if (start == 2048)
+                                             {
+                                                 midi.addEvent (juce::MidiMessage::noteOn (1, 69, (juce::uint8) 127), 0);
+                                                 midi.addEvent (juce::MidiMessage::noteOff (1, 69), 1200);
+                                             }
+                                         }, 0.2, 2048);
+        check (! shortNote.empty(), "a note that starts and ends inside one host block is shown (it claims the tap)");
+
+        // The comb rings on after the amp envelope: HEARD follows the tail instead of freezing.
+        std::vector<juce::int64> blocks;
+        const auto tail = framesOf ([] (NeonSynthProcessor& p)
+                                    {
+                                        setParameter (p, "waveform", 3.0f);
+                                        setParameter (p, "release", 0.01f);
+                                        setParameter (p, "fbDelay", 95.0f);
+                                    },
+                                    [] (juce::MidiBuffer& midi, juce::int64 start)
+                                    {
+                                        if (start == 0)   midi.addEvent (juce::MidiMessage::noteOn (1, 45, (juce::uint8) 127), 0);
+                                        if (start == 256 * 40) midi.addEvent (juce::MidiMessage::noteOff (1, 45), 0);
+                                    }, 1.0, 256, &blocks);
+        int afterRelease = 0;
+        for (auto b : blocks)
+            if (b > 256 * 40 + 4800)   // 0.1 s after the key, long after the 10 ms release
+                ++afterRelease;
+        check (afterRelease > 5, "a feedback comb's tail after the amp release keeps feeding HEARD");
+
+        // AT -> AMP 100%: a held low key without pressure is silent, so the pressed higher key is shown.
+        const auto pressed = framesOf ([] (NeonSynthProcessor& p)
+                                       {
+                                           setParameter (p, "waveform", 0.0f);
+                                           setParameter (p, "filterEnabled", 0.0f);
+                                           setParameter (p, "atAmp", 100.0f);
+                                       },
+                                       [] (juce::MidiBuffer& midi, juce::int64 start)
+                                       {
+                                           if (start == 0)
+                                           {
+                                               midi.addEvent (juce::MidiMessage::noteOn (1, 48, (juce::uint8) 127), 0);
+                                               midi.addEvent (juce::MidiMessage::noteOn (1, 60, (juce::uint8) 127), 0);
+                                           }
+                                           midi.addEvent (juce::MidiMessage::aftertouchChange (1, 60, 127), 0);
+                                       }, 0.6, 256);
+        check (! pressed.empty() && peakOf (pressed.back()) > 0.5f, "with AT -> AMP, the pressed higher key is shown, not the silent low one");
+    }
 }
 
 int main()
@@ -246,6 +340,7 @@ int main()
     juce::ScopedJuceInitialiser_GUI juceInit;   // the processor's message-thread parts
     tapAlone();
     throughProcessor();
+    reviewCases();
     std::printf (failures == 0 ? "All HeardCycle tests passed.\n" : "%d HeardCycle test(s) FAILED.\n", failures);
     return failures == 0 ? 0 : 1;
 }

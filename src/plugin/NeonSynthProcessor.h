@@ -311,13 +311,13 @@ public:
 private:
     void pushScope (const float* left, const float* right, int numFrames) noexcept;
 
-    /** Audio thread, before the voices render: gives the HEARD tap to the lowest sounding
-        Oscillator or Random voice (as of the last block), or to none. */
+    /** Audio thread, before the voices render: names the lowest sounding Oscillator or Random
+        voice as the HEARD tap's owner, or none (then a voice starting in the block claims it). */
     void updateHeardTap() noexcept;
 
     HeardCycle heardCycle;
     std::atomic<bool> heardWanted { false };
-    int heardVoice = -1;   // audio thread: the voice holding the tap, or -1
+    bool heardTapGiven = false;   // audio thread: the voices hold the tap
 
     // Stereo frames, interleaved L/R: index i of the FIFO lives at 2i and 2i + 1.
     juce::AbstractFifo scopeFifo { scopeFifoSize };

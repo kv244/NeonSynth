@@ -273,15 +273,18 @@ public:
 
     /**
         v1.17.3: hand this voice's output to `tap` (the SHAPE strip's HEARD trace), or stop with
-        nullptr. Audio thread, between blocks; the processor gives it to one voice at a time.
-        The tap only reads: the voice's output is the same either way.
+        nullptr. Audio thread, between blocks. Every voice holds it while the editor shows SHAPE;
+        only the tap's owner (HeardCycle::ownedBy) writes. The tap only reads: the voice's output
+        is the same either way.
     */
     void setHeardTap (HeardCycle* tap) noexcept   { heardTap = tap; }
 
     /** The pitch SHAPE would show this voice at, or 0 when it is silent or plays Sample or Granular. */
     float heardPitchHz() const noexcept
     {
-        return adsr.isActive() && (source == Source::oscillator || source == Source::random) ? frequencyHz * shownPitchRatio : 0.0f;
+        const bool sounding = (adsr.isActive() || feedbackTail)            // a comb ringing on after the envelope sounds too
+                           && ! (touch.ampActive() && touch.gain() <= 1.0e-4f);   // AT -> AMP holding it silent does not
+        return sounding && (source == Source::oscillator || source == Source::random) ? frequencyHz * shownPitchRatio : 0.0f;
     }
 
 private:
@@ -371,7 +374,7 @@ private:
                     sentSide *= touch.gain();
             }
 
-            if (tapPhase >= 0.0f)
+            if (tapPhase >= 0.0f && heardTap->ownedBy (voiceIndex))
                 heardTap->write (sent * (1.0f / voiceGain), tapPhase);   // v1.17.3: HEARD, before the pan, at true scale
 
             if constexpr (! steady)

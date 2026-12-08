@@ -50,6 +50,28 @@ public:
     }
 
     /**
+        Which voice feeds the tap: the processor names the lowest sounding one at each block, or
+        -1 for none. With none, the first voice to render an Oscillator or Random sample in the
+        block claims it, so a short note that starts and ends inside one host block is shown too.
+    */
+    void setOwner (int voice) noexcept
+    {
+        if (voice != owner)
+        {
+            owner = voice;
+            restart();   // a cycle half from one voice and half from another means nothing
+        }
+    }
+
+    /** Called by a voice before it writes: true if it is the owner (claiming the tap if no one is). */
+    bool ownedBy (int voice) noexcept
+    {
+        if (owner < 0)
+            setOwner (voice);
+        return owner == voice;
+    }
+
+    /**
         One sample `value`, read at oscillator phase `phase` (0..1). A phase lower than the last
         one means the oscillator wrapped: the cycle so far is published (if it began at a wrap) and
         a new one starts with this sample.
@@ -103,6 +125,7 @@ private:
     std::array<float, numBins> sums {};
     std::array<int, numBins> counts {};
     float lastPhase = 2.0f;   // above any phase: the next sample counts as a wrap
+    int owner = -1;
     bool inProgress = false;
     std::uint32_t serial = 0;
     int back = 0;

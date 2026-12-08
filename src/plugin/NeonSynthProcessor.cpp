@@ -298,29 +298,33 @@ void NeonSynthProcessor::pushScope (const float* left, const float* right, int n
 
 void NeonSynthProcessor::updateHeardTap() noexcept
 {
-    int chosen = -1;
-    if (heardWanted.load (std::memory_order_relaxed))
+    const bool wanted = heardWanted.load (std::memory_order_relaxed);
+    if (wanted != heardTapGiven)
     {
-        float lowestHz = 0.0f;
-        for (size_t i = 0; i < voices.size(); ++i)
-        {
-            const float hz = voices[i]->heardPitchHz();
-            if (hz > 0.0f && (chosen < 0 || hz < lowestHz))
-            {
-                chosen = (int) i;
-                lowestHz = hz;
-            }
-        }
+        for (auto* v : voices)
+            v->setHeardTap (wanted ? &heardCycle : nullptr);
+        heardTapGiven = wanted;
+    }
+    if (! wanted)
+    {
+        heardCycle.setOwner (-1);
+        return;
     }
 
-    if (chosen == heardVoice)
-        return;
-    if (heardVoice >= 0)
-        voices[(size_t) heardVoice]->setHeardTap (nullptr);
-    heardCycle.restart();   // a cycle half from one voice and half from another means nothing
-    if (chosen >= 0)
-        voices[(size_t) chosen]->setHeardTap (&heardCycle);
-    heardVoice = chosen;
+    // The lowest sounding Oscillator or Random voice as the block starts; with none, the first
+    // such voice to render in the block claims the tap (a note that starts in this block).
+    int chosen = -1;
+    float lowestHz = 0.0f;
+    for (size_t i = 0; i < voices.size(); ++i)
+    {
+        const float hz = voices[i]->heardPitchHz();
+        if (hz > 0.0f && (chosen < 0 || hz < lowestHz))
+        {
+            chosen = (int) i;
+            lowestHz = hz;
+        }
+    }
+    heardCycle.setOwner (chosen);
 }
 
 void NeonSynthProcessor::publishVoiceViews() noexcept

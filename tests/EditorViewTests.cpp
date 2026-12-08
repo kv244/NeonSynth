@@ -510,6 +510,50 @@ int main()
             view->setDrawMode (false);
             set (processor, "source", 0.0f);
             view->refresh();
+
+            // v1.17.3: the HEARD line and its legend show while a voice sounds, and DRAW hides them.
+            check (! view->isHeardShown() && view->shapeTraceAlpha() == 1.0f, "no voice: no HEARD line, the built cycle at full brightness");
+            set (processor, "release", 0.05f);   // earlier tests may have moved it
+            set (processor, "hold", 0.0f);
+            set (processor, "seqOn", 0.0f);
+            juce::AudioBuffer<float> audio (2, 512);
+            const auto render = [&processor, &audio] (const juce::MidiMessage* message)
+            {
+                juce::MidiBuffer midi;
+                if (message != nullptr)
+                    midi.addEvent (*message, 0);
+                processor.processBlock (audio, midi);
+            };
+            const auto on = juce::MidiMessage::noteOn (1, 45, (juce::uint8) 127), off = juce::MidiMessage::noteOff (1, 45);
+            for (int channel = 1; channel <= 16; ++channel)   // earlier tests leave keys held
+            {
+                const auto quiet = juce::MidiMessage::allNotesOff (channel);
+                render (&quiet);
+            }
+            for (int block = 0; block < 20; ++block)
+                render (nullptr);
+            render (&on);
+            for (int frame = 0; frame < 10; ++frame)
+            {
+                render (nullptr);
+                juce::Thread::sleep (34);
+                view->refresh();
+            }
+            check (view->isHeardShown() && view->shapeTraceAlpha() < 1.0f, "a note sounding: HEARD shows and the built cycle dims");
+            view->setDrawMode (true);
+            render (nullptr);
+            view->refresh();
+            check (! view->isHeardShown(), "DRAW hides HEARD");
+            view->setDrawMode (false);
+            render (&off);
+            for (int frame = 0; frame < 30; ++frame)   // 1 s of sound and of time: the 0.3 s release, the hold, the ramp
+            {
+                for (int block = 0; block < 3; ++block)
+                    render (nullptr);
+                juce::Thread::sleep (34);
+                view->refresh();
+            }
+            check (! view->isHeardShown() && view->shapeTraceAlpha() == 1.0f, "after the note: HEARD goes and the built cycle comes back");
         }
         else check (false, "the strip is a ShapeView");
     }
