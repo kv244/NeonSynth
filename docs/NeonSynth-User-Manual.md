@@ -10,7 +10,7 @@ For musicians, begin with one note and one waveform, without stacked oscillator 
 
 **Instrument:** NeonSynth by Razvan Julian Petrescu / AudioDSP  
 **Version:** NeonSynth v1.17, updated 8 December 2026 (what earlier versions of the manual added is listed under [Manual history](#manual-history))<br>
-**Applies to:** NeonSynth v1.17.0, source tag `v1.17.0`  
+**Applies to:** NeonSynth v1.17.1, source tag `v1.17.1`  
 **Formats:** VST3 instrument and standalone application; a Windows installer is supplied with each release ([latest release](https://github.com/kv244/NeonSynth/releases/latest)).
 
 ### About this manual
@@ -19,8 +19,9 @@ Each chapter was checked against the source code of a release, and is checked ag
 
 | Last checked against | Chapters |
 |---|---|
+| v1.17.1 | [Finding your way around](#finding-your-way-around) (Figure 1 and [Quick help](#quick-help)), [Keyboard and mouse shortcuts](#keyboard-and-mouse-shortcuts) (Esc) |
 | v1.17.0 | [Step sequencer](#step-sequencer) (CHORD STEPS), [Presets](#presets), [Sound-design starting points](#sound-design-starting-points), [Troubleshooting](#troubleshooting) (CHORD) |
-| v1.16.5 | [Getting started](#getting-started), [Finding your way around](#finding-your-way-around), [Feedback](#feedback-a-sound-that-plays-itself) (LFO FEEDBACK), [Movement: sounds that change by themselves](#movement-sounds-that-change-by-themselves), [Technical reference](#technical-reference), including the [parameter reference](#parameter-reference) and [keyboard and mouse shortcuts](#keyboard-and-mouse-shortcuts) |
+| v1.16.5 | [Getting started](#getting-started), [Finding your way around](#finding-your-way-around) (apart from Figure 1 and Quick help), [Feedback](#feedback-a-sound-that-plays-itself) (LFO FEEDBACK), [Movement: sounds that change by themselves](#movement-sounds-that-change-by-themselves), [Technical reference](#technical-reference), including the [parameter reference](#parameter-reference) and [keyboard and mouse shortcuts](#keyboard-and-mouse-shortcuts) |
 | v1.16.2 | [Movement: LFO, pitch bend and mod wheel](#movement-lfo-pitch-bend-and-mod-wheel) (aftertouch), [Step sequencer](#step-sequencer) (CHORD on the keys; the step keys since v1.16.1), [Saving, automation, and MIDI](#saving-automation-and-midi) (MIDI learn) |
 | v1.16.1 | [Playing: HOLD, GLIDE and LEGATO](#playing-hold-glide-and-legato) (velocity) |
 | v1.15.1 | [Space: chorus and echo](#space-chorus-and-echo) (the reverb; the chorus and echo since v1.15.0) |
@@ -31,7 +32,7 @@ Each chapter was checked against the source code of a release, and is checked ag
 What the project's checks confirm on every build:
 
 - **The manual itself:** the manual check confirms that the manual names the version it ships with and that every link, image and section reference in it resolves; the integrity check confirms that every parameter is named in the manual and has a row in the [parameter reference](#parameter-reference), and that the factory bank table lists exactly the presets in the code.
-- **Old sounds stay the same:** each release starts its new controls at neutral settings, and the compare test renders a fixed set of sessions and the factory bank through the previous release and the new one and requires them to be identical sample for sample. For v1.17.0: with STEPS unlit, the sessions and the 59 earlier factory presets render as v1.16.5 does, and the 41 new presets must render the same twice. New features have test programs of their own (for v1.17.0: CHORD on the sequencer's steps and the step keys, slides between chords included; for v1.16.5: the grain controls, the GRAIN page, the step chance, measured over 10,000 cycles, and LFO FEEDBACK; for v1.16.2: aftertouch, CHORD and MIDI learn).
+- **Old sounds stay the same:** each release starts its new controls at neutral settings, and the compare test renders a fixed set of sessions and the factory bank through the previous release and the new one and requires them to be identical sample for sample. For v1.17.1: nothing in the sound changed, and the sessions and the factory bank render bit-identically to v1.17.0. For v1.17.0: with STEPS unlit, the sessions and the 59 earlier factory presets render as v1.16.5 does, and the 41 new presets must render the same twice. New features have test programs of their own (for v1.17.0: CHORD on the sequencer's steps and the step keys, slides between chords included; for v1.16.5: the grain controls, the GRAIN page, the step chance, measured over 10,000 cycles, and LFO FEEDBACK; for v1.16.2: aftertouch, CHORD and MIDI learn).
 - **The factory bank:** each of the 100 factory presets loads, renders below −6 dBFS, under the output soft clipper, and ends in silence.
 - **The recipes:** every recipe in the sound-design chapter was rendered through the plugin to confirm that it sounds, releases cleanly to silence and stays clear of the soft clipper: the first six through v1.6.0, the wind recipe through v1.9.0, and the later ones through the release that added them.
 - **The plugin:** the release workflow runs pluginval at strictness 10 on the VST3 before it publishes.
@@ -45,6 +46,13 @@ The sound-design settings are starting points to set by hand; most of them are a
 ## What's new in this version
 
 Each release adds its entry at the top of this section; the full history, fixes and internal changes included, is in the [CHANGELOG](https://github.com/kv244/NeonSynth/blob/master/CHANGELOG.md).
+
+### v1.17.1 "Upkeep"
+
+- **The ? button now opens this manual.** The separate help page is gone. NeonSynth opens the PDF installed beside the Standalone when it finds one, and the manual on GitHub when it does not. See [Quick help](#quick-help).
+- **Hints stay:** every control still shows its hint when you rest the pointer on it, and **Esc** still cancels a MIDI learn that is waiting.
+- **One companion book:** the DSP book and the Mathematical Compendium are now one book, The DSP Behind NeonSynth, with the mathematics as its Part I. There is no separate Compendium PDF any more.
+- **Nothing changes in the sound:** no new controls, presets or sounds, and sessions render exactly as they did in v1.17.0.
 
 ### v1.17.0 "The factory library"
 
@@ -2234,7 +2242,7 @@ Every shortcut and gesture in one place, gathered from the chapters that explain
 | Ctrl+Z | Undo the last pattern edit (up to 32). Some DAWs keep Ctrl+Z for their own undo; use **UNDO** there. | [Pattern tools and UNDO](#pattern-tools-and-undo) |
 | Q W E R T Y U I | While held, play steps 1 to 8 at their note and velocity. | [Step keys](#try-the-steps-on-the-computer-keyboard-step-keys) |
 | A S D F G H J K | While held, play steps 9 to 16. | [Step keys](#try-the-steps-on-the-computer-keyboard-step-keys) |
-| Esc | Cancel a MIDI learn that is waiting for a controller. | [Quick help](#quick-help), [MIDI learn](#midi-learn-map-a-knob-to-a-control) |
+| Esc | Cancel a MIDI learn that is waiting for a controller. | [MIDI learn](#midi-learn-map-a-knob-to-a-control) |
 | Enter / Esc | In the preset SAVE window: save, or cancel. | [Save your own](#save-your-own) |
 
 Keys held with Ctrl, Alt or Cmd do not play steps, and while a text field has the keyboard (a preset name) letters go into it.
@@ -2303,6 +2311,7 @@ This manual is for v1.17. The manual carries the version of the release it ships
 
 | Release | What the manual added |
 |---|---|
+| v1.17.1 "Upkeep" | Quick help reduced to "? opens this manual"; the Esc row of the shortcuts table points to MIDI learn only; the header and Figure 1 captions name the ? button as opening the manual; the companion book is now one book, The DSP Behind NeonSynth |
 | v1.17 "The factory library" | The 41 new factory presets, CHORD STEPS and their sound-design recipes |
 | v1.16.5 "Movement" | The GRAIN page, step chance and LFO FEEDBACK; later a parameter reference, a signal-flow overview, a shortcuts table, an accessibility note, a fuller contents list, new captures of the window and the GRAIN page |
 | v1.15.1 to v1.16.2 | The reverb (v1.15.1); velocity and the step keys (v1.16.1); aftertouch, CHORD and MIDI learn (v1.16.2) |
