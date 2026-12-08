@@ -152,7 +152,7 @@ juce::String PresetBar::currentKey() const
 std::vector<bool> PresetBar::markedPresets (const juce::Array<juce::File>& users, int& count) const
 {
     std::vector<bool> marked;
-    marked.reserve ((size_t) (PresetManager::numFactoryPresets + users.size()));
+    marked.reserve ((size_t) PresetManager::numFactoryPresets + (size_t) users.size());
     for (int i = 0; i < PresetManager::numFactoryPresets; ++i)
         marked.push_back (favourites.contains (Favourites::factoryKey (PresetManager::getFactoryName (i))));
     for (const auto& file : users)
@@ -228,7 +228,7 @@ juce::PopupMenu PresetBar::createMenu()
     {
         const auto name = userFiles[k].getFileNameWithoutExtension();
         return item (userItemBase + k, name, Favourites::userKey (name) == key,
-                     marked[(size_t) (PresetManager::numFactoryPresets + k)]);
+                     marked[(size_t) PresetManager::numFactoryPresets + (size_t) k]);
     };
 
     // v1.17.2: the favourites first, factory in bank order then the user's by name, and the switch.
@@ -237,7 +237,7 @@ juce::PopupMenu PresetBar::createMenu()
         if (marked[(size_t) i])
             menu.addItem (factoryItem (i));
     for (int k = 0; k < userFiles.size(); ++k)
-        if (marked[(size_t) (PresetManager::numFactoryPresets + k)])
+        if (marked[(size_t) PresetManager::numFactoryPresets + (size_t) k])
             menu.addItem (userItem (k));
     if (count == 0)
         menu.addItem (-1, only ? "(none yet: all presets show)" : "(none yet: click the heart in the bar)", false);
@@ -257,7 +257,7 @@ juce::PopupMenu PresetBar::createMenu()
 
     menu.addSectionHeader ("USER");
     for (int k = 0; k < userFiles.size(); ++k)
-        if (! filter || marked[(size_t) (PresetManager::numFactoryPresets + k)])
+        if (! filter || marked[(size_t) PresetManager::numFactoryPresets + (size_t) k])
             menu.addItem (userItem (k));
     if (userFiles.isEmpty() && ! filter)
         menu.addItem (-1, "(none yet: SAVE adds one)", false);

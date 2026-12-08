@@ -34,7 +34,7 @@ class Favourites
 {
 public:
     static constexpr const char* fileName = "Favourites.txt";
-    static constexpr juce::int64 maxFileBytes = 64 * 1024;
+    static constexpr juce::int64 maxFileBytes = juce::int64 { 64 } * 1024;
     static constexpr int maxLineLength = 512;
 
     static inline const juce::String factoryPrefix { "factory:" }, userPrefix { "user:" };
