@@ -51,7 +51,7 @@ public:
     juce::File getFile() const     { return folder.getChildFile (fileName); }
 
     static juce::String factoryKey (const juce::String& presetName)   { return factoryPrefix + presetName; }
-    static juce::String userKey (const juce::String& fileName)        { return userPrefix + fileName; }
+    static juce::String userKey (const juce::String& presetFile)      { return userPrefix + presetFile; }
 
     /** Reads the file again (it is at most 64 KB). A missing file is no favourites. */
     void reload();
