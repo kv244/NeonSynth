@@ -1,4 +1,4 @@
-# Neon Synth
+# NeonSynth
 
 [![Test](https://github.com/kv244/NeonSynth/actions/workflows/test.yml/badge.svg)](https://github.com/kv244/NeonSynth/actions/workflows/test.yml)
 [![Build](https://github.com/kv244/NeonSynth/actions/workflows/build.yml/badge.svg)](https://github.com/kv244/NeonSynth/actions/workflows/build.yml)
@@ -97,8 +97,8 @@ Windows 10 or 11, 64-bit. Download `NeonSynth-x.y.z-Windows-Setup.exe` from the
 | Installed | Where |
 |---|---|
 | VST3 instrument | `C:\Program Files\Common Files\VST3\NeonSynth.vst3` |
-| Standalone application (optional) | `C:\Program Files\AudioDSP\Neon Synth\NeonSynth.exe` |
-| User manual as a PDF (optional) | `C:\Program Files\AudioDSP\Neon Synth\NeonSynth-User-Manual-x.y.z.pdf`, with a Start menu shortcut |
+| Standalone application (optional) | `C:\Program Files\AudioDSP\NeonSynth\NeonSynth.exe` |
+| User manual as a PDF (optional) | `C:\Program Files\AudioDSP\NeonSynth\NeonSynth-User-Manual-x.y.z.pdf`, with a Start menu shortcut |
 
 In a DAW, rescan your VST3 plugins and look for **NeonSynth** under the manufacturer **AudioDSP**. In the
 Standalone, choose your audio output and MIDI input under **Options → Audio/MIDI Settings**; with no MIDI
