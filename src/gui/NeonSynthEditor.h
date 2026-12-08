@@ -87,7 +87,7 @@ public:
     void paint (juce::Graphics& g) override;
 
     /** How the manual is opened; the real call by default, a stub in the tests (nothing opens a browser there). */
-    std::function<void (const juce::URL&)> openUrl;
+    std::function<void (const juce::URL&)> openUrl = [] (const juce::URL& url) { url.launchInDefaultBrowser(); };   // a PDF opens in the PDF viewer
     /** The folders searched for the installed PDF, in order (tests point it at a temporary folder). */
     juce::Array<juce::File> manualFolders;
     static inline const juce::String manualOnGitHub { "https://github.com/kv244/NeonSynth/blob/master/docs/NeonSynth-User-Manual.md" };

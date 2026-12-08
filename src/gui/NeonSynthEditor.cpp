@@ -15,7 +15,6 @@ NeonSynthEditor::NeonSynthEditor (NeonSynthProcessor& p)
     : AudioProcessorEditor (&p), synthProcessor (p), apvts (p.getAPVTS()), harmonicsView (p, p.getAPVTS()),
       sampleView (p, p.getAPVTS()), shapeView (p, p.getAPVTS()), stepGrid (p)
 {
-    openUrl = [] (const juce::URL& url) { url.launchInDefaultBrowser(); };   // a PDF opens in the PDF viewer
     // Where the installer puts the manual: beside the Standalone (also the folder of this module in a
     // standalone build), and the install folder from the uninstall key (the VST3 sits in Common Files).
     manualFolders.add (juce::File::getSpecialLocation (juce::File::currentExecutableFile).getParentDirectory());
