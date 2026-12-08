@@ -10,7 +10,7 @@
 namespace
 {
     constexpr float unusedAlpha = 0.45f;   // as FeedbackPage dims what the source ignores
-    constexpr int granularSource = (int) NeonSynthVoice::Source::granular;
+    constexpr int granularSource = (int) VoiceInfo::Source::granular;
 
     const char* const sizeSpreadHint = "SIZE SPREAD: how far each grain's length may differ from SIZE, up to this share, "
                                        "longer or shorter. 0 = every grain the same";
@@ -47,7 +47,7 @@ GrainPage::GrainPage (NeonSynthProcessor& processor, juce::AudioProcessorValueTr
     sizeValue       = apvts.getRawParameterValue ("grSize");
     sprayValue      = apvts.getRawParameterValue ("grSpray");
     widthValue      = apvts.getRawParameterValue ("width");
-    snapshot.grains.reserve ((size_t) NeonSynthProcessor::numVoices * NeonSynthVoice::Telemetry::maxShownGrains);
+    snapshot.grains.reserve ((size_t) NeonSynthProcessor::numVoices * VoiceInfo::maxShownGrains);
 
     grainView.setComponentID ("grainView");
     grainField.setComponentID ("grainField");
@@ -189,7 +189,7 @@ void GrainPage::gather()
             s.headLive = true;
             s.head = head;
             const int note = v.note.load (std::memory_order_relaxed);
-            const float notePan = juce::jlimit (-1.0f, 1.0f, (float) (note - NeonSynthVoice::panCentreNote) / NeonSynthVoice::panSpreadSemitones);
+            const float notePan = juce::jlimit (-1.0f, 1.0f, (float) (note - VoiceInfo::panCentreNote) / VoiceInfo::panSpreadSemitones);
             s.voicePan = note >= 0 ? notePan * widthValue->load() : 0.0f;
         }
         for (size_t g = 0; g < v.grainPositions.size(); ++g)

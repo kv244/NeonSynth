@@ -3,11 +3,52 @@
 // Licensed under the GNU Affero General Public License v3; see LICENSE.
 
 #include "plugin/NeonSynthProcessor.h"
+#include "plugin/NeonSynthVoice.h"
+#include "plugin/VoiceAllocator.h"
+#include "dsp/Modulation.h"
+#include "dsp/Volterra.h"
+#include "dsp/Chorus.h"
+#include "dsp/Echo.h"
+#include "dsp/Reverb.h"
+#include "dsp/Chop.h"
+
+/** What the processor renders with, behind the include firewall (v1.17.2): made once, in the
+    constructor, so nothing here is allocated on the audio thread; processBlock follows the pointer
+    to it once per block, and the per-sample loops are inlined as before. */
+struct NeonSynthProcessor::Engine
+{
+    LimitedSynthesiser synth;
+    std::vector<NeonSynthVoice*> voices;    // owned by synth; cached to avoid dynamic_cast per block
+
+    /** The LFO, pitch bend and mod wheel, shared by all voices. */
+    Modulation modulation;
+
+    /** CHARACTER, the Volterra stage on the summed voices; skipped while its MIX is 0. */
+    VolterraStage character;
+
+    /** v1.15.0 "Space": chorus -> echo (decision D1), then the reverb (v1.15.1). */
+    Chorus chorus;
+    Echo echo;
+    FdnReverb reverb;
+};
+
+static_assert (std::tuple_size_v<decltype (NeonSynthProcessor::VoiceView::grainPositions)> == (size_t) NeonSynthVoice::Telemetry::maxShownGrains);
+static_assert (std::tuple_size_v<decltype (NeonSynthProcessor::VoiceView::randomLevels)> == (size_t) RandomStepOscillator::numSteps);
+
+namespace
+{
+    /** The musical time the LFO follows this block (host song position, or free-running). Audio thread. */
+    Lfo::Transport lfoTransport (const Parameters& parameters, juce::AudioPlayHead* hostPlayHead);
+}
 
 NeonSynthProcessor::NeonSynthProcessor()
     : AudioProcessor (BusesProperties().withOutput ("Output", juce::AudioChannelSet::stereo(), true)),
+      engine (std::make_unique<Engine>()),
+      router (sequencer, engine->synth),
       apvts (*this, nullptr, "Parameters", Parameters::createParameterLayout())
 {
+    auto& synth = engine->synth;
+    auto& voices = engine->voices;
     for (int i = 0; i < numVoices; ++i)
     {
         voices.push_back (static_cast<NeonSynthVoice*> (synth.addVoice (new NeonSynthVoice())));
@@ -46,8 +87,36 @@ void NeonSynthProcessor::updateLatency()
     setLatencySamples (parameters.characterMix->get() > 0.0f ? VolterraStage::latencySamples : 0);
 }
 
+double NeonSynthProcessor::getTailLengthSeconds() const
+{
+    const auto& echo = engine->echo;
+    // See the declaration: RELEASE, the hard-stop fade, the comb's ring, the echo's repeats and the room.
+    return (double) parameters.release->get() + NeonSynthVoice::hardStopFadeSeconds
+         + (parameters.fbDelay->get() != 0.0f ? FeedbackStage::maxTailSeconds : 0.0)
+         + (parameters.echoMix->get() > 0.0f ? Echo::tailSeconds (echoSettings(), echo.getEnvelopeLevel()) : 0.0)
+         + (parameters.reverbMix->get() > 0.0f ? FdnReverb::tailSeconds (reverbSettings()) : 0.0);
+}
+
+const Modulation& NeonSynthProcessor::getModulation() const noexcept
+{
+    return engine->modulation;
+}
+
+float NeonSynthProcessor::getEchoDelayMs() const noexcept
+{
+    const double bpm = lastBlockBpm.load (std::memory_order_relaxed);
+    return (float) (Echo::delaySeconds (echoSettings(), bpm > 0.0 ? bpm : (double) parameters.seqTempo->get()) * 1000.0);
+}
+
 void NeonSynthProcessor::reset()
 {
+    auto& synth = engine->synth;
+    auto& voices = engine->voices;
+    auto& modulation = engine->modulation;
+    auto& character = engine->character;
+    auto& chorus = engine->chorus;
+    auto& echo = engine->echo;
+    auto& reverb = engine->reverb;
     // Repeating a render from here gives the same grains (hosts call this before offline renders).
     for (auto* v : voices)
         v->resetSeeds();
@@ -66,6 +135,13 @@ void NeonSynthProcessor::releaseResources()
 
 void NeonSynthProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
 {
+    auto& synth = engine->synth;
+    auto& voices = engine->voices;
+    auto& modulation = engine->modulation;
+    auto& character = engine->character;
+    auto& chorus = engine->chorus;
+    auto& echo = engine->echo;
+    auto& reverb = engine->reverb;
     synth.setCurrentPlaybackSampleRate (sampleRate);
 
     for (auto* v : voices)
@@ -95,6 +171,10 @@ void NeonSynthProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
 
 void NeonSynthProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midiMessages)
 {
+    auto& synth = engine->synth;
+    auto& voices = engine->voices;
+    auto& modulation = engine->modulation;
+    auto& character = engine->character;
     juce::ScopedNoDenormals noDenormals;
     const int numSamples = buffer.getNumSamples();
 
@@ -164,7 +244,7 @@ void NeonSynthProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::M
     synth.setVoiceLimit (parameters.voiceCount->get());   // new notes use only the first N voices
     synth.setMonoLegato (parameters.legato->get() && parameters.voiceCount->get() == 1);   // LEGATO is MONO only
     modulation.handleMidi (midiMessages, numSamples);
-    const auto transport = lfoTransport();
+    const auto transport = lfoTransport (parameters, getPlayHead());
     const auto modulationBlock = modulation.render (numSamples, transport);
     params.grainClock = transport;   // SCAN SYNC: the LFO's tempo and bar lines
 
@@ -208,6 +288,9 @@ void NeonSynthProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::M
 
 void NeonSynthProcessor::updateEffects (double bpm) noexcept
 {
+    auto& chorus = engine->chorus;
+    auto& echo = engine->echo;
+    auto& reverb = engine->reverb;
     chorus.setSettings ({ parameters.chorusRate->get(), parameters.chorusDepth->get() * 0.01f, parameters.chorusMix->get() * 0.01f });
     echo.setSettings (echoSettings(), bpm);
     reverb.setSettings (reverbSettings());
@@ -226,6 +309,12 @@ EchoSettings NeonSynthProcessor::echoSettings() const noexcept
              parameters.echoMix->get() * 0.01f };
 }
 
+bool NeonSynthProcessor::effectsActive() const noexcept
+{
+    const auto& e = *engine;
+    return e.chorus.isActive() || e.echo.isActive() || e.reverb.isActive();
+}
+
 void NeonSynthProcessor::renderOutputStage (juce::AudioBuffer<float>& buffer, int numSamples) noexcept
 {
     if (! effectsActive())
@@ -236,7 +325,10 @@ void NeonSynthProcessor::renderOutputStage (juce::AudioBuffer<float>& buffer, in
         return;
     }
 
-    const auto runEffects = [this] (float* left, float* right, int n)
+    auto& chorus = engine->chorus;
+    auto& echo = engine->echo;
+    auto& reverb = engine->reverb;
+    const auto runEffects = [&chorus, &echo, &reverb] (float* left, float* right, int n)
     {
         if (chorus.isActive())
             chorus.process (left, right, n);
@@ -297,6 +389,7 @@ void NeonSynthProcessor::pushScope (const float* left, const float* right, int n
 
 void NeonSynthProcessor::publishVoiceViews() noexcept
 {
+    auto& voices = engine->voices;
     for (size_t i = 0; i < voices.size() && i < voiceViews.size(); ++i)
     {
         const auto t = voices[i]->getTelemetry();
@@ -368,14 +461,16 @@ void NeonSynthProcessor::setSequencerPattern (const StepSequencer::Pattern& patt
         updateHostDisplay (ChangeDetails().withNonParameterStateChanged (true));
 }
 
-Lfo::Transport NeonSynthProcessor::lfoTransport() const
+namespace
+{
+Lfo::Transport lfoTransport (const Parameters& parameters, juce::AudioPlayHead* hostPlayHead)
 {
     // A playing host sets the LFO's phase from its song position (when SYNC is on); otherwise the
     // LFO free-runs, at the host's tempo when there is one, else at the Sequencer Tempo parameter.
     Lfo::Transport transport;
     transport.bpm = (double) parameters.seqTempo->get();
 
-    if (auto* hostPlayHead = getPlayHead())
+    if (hostPlayHead != nullptr)
     {
         if (const auto position = hostPlayHead->getPosition(); position.hasValue())
         {
@@ -401,6 +496,7 @@ Lfo::Transport NeonSynthProcessor::lfoTransport() const
         }
     }
     return transport;
+}
 }
 
 MidiRouter::Controls NeonSynthProcessor::routerControls() const noexcept
@@ -429,7 +525,7 @@ MidiRouter::Controls NeonSynthProcessor::routerControls() const noexcept
 
 void NeonSynthProcessor::setChopDepth (int step, int depth) noexcept
 {
-    if (step < 0 || step >= Chop::stepsPerPattern)
+    if (step < 0 || step >= ChopSettings::stepsPerPattern)
         return;
     auto current = chopDepths.load();
     while (! chopDepths.compare_exchange_weak (current, ChopSettings::withDepth (current, step, depth)))

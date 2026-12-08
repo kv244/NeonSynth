@@ -19,6 +19,7 @@
     Build with CMake:  cmake --build build --target AftertouchTests; run it, it exits non-zero on failure.
 */
 #include "plugin/NeonSynthProcessor.h"
+#include "dsp/Modulation.h"   // the pressure the modulation shows (getModulation)
 #include <cmath>
 #include <cstdio>
 #include <functional>

@@ -5,6 +5,7 @@
 #include "gui/FeedbackPage.h"
 #include "gui/CrtFrame.h"
 #include "gui/NeonStyle.h"
+#include "dsp/Modulation.h"   // the LFO's and the wheel's positions (NeonSynthProcessor::getModulation)
 
 namespace
 {

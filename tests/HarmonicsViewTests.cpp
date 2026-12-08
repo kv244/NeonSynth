@@ -9,6 +9,7 @@
     EditorTestHelpers.h. On Linux it needs an X display (in CI: xvfb-run).
 */
 #include "EditorTestHelpers.h"
+#include "dsp/Oscillator.h"   // the waveforms' numbers
 
 using namespace editortest;
 

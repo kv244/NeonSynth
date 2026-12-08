@@ -7,7 +7,7 @@
 #include <optional>
 #include "state/FactoryPresets.h"
 #include "state/FourierState.h"
-#include "dsp/Chop.h"   // ChopSettings::Depths
+#include "dsp/ChopSettings.h"   // ChopSettings::Depths
 #include "state/StateFormat.h"
 
 /**

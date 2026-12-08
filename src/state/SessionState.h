@@ -11,7 +11,7 @@
 #include "state/SampleLoader.h"
 #include "state/StateFormat.h"
 #include "state/FourierState.h"
-#include "dsp/Chop.h"   // ChopSettings::Depths
+#include "dsp/ChopSettings.h"   // ChopSettings::Depths
 
 /**
     The saved session (moved out of NeonSynthProcessor): writing and reading the

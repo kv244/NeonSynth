@@ -5,7 +5,6 @@
 #pragma once
 #include <JuceHeader.h>
 #include "plugin/NeonSynthProcessor.h"
-#include "dsp/Sculpt.h"
 #include "dsp/CycleAnalysis.h"
 #include "gui/NeonStyle.h"
 
@@ -108,7 +107,7 @@ private:
         int waveform = 0, comb = 1;
         float overtone = 0.0f, drive = 3.0f, foldMix = 0.0f;
         ChopSettings::Depths depths = 0;   // step k's depth 0..15 (was an on/off pattern)
-        std::array<float, RandomStepOscillator::numSteps> levels {};
+        std::array<float, VoiceInfo::randomSteps> levels {};
         bool custom = false, drawing = false;
         int harmonics = HarmonicSpectrum::numHarmonics;
         int fourierVersion = -1;                   // -1: not read yet
@@ -140,7 +139,7 @@ private:
     std::atomic<float>* customValue = nullptr;
     std::atomic<float>* harmonicsValue = nullptr;
 
-    std::array<float, RandomStepOscillator::numSteps> exampleLevels {};
+    std::array<float, VoiceInfo::randomSteps> exampleLevels {};
     Shown shown;
     bool paintChopped = true;
     int  lastStep = -1;

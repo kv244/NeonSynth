@@ -41,6 +41,7 @@
     Run the resulting PitchEnvelopeTests executable; it exits non-zero on failure.
 */
 #include "plugin/NeonSynthProcessor.h"
+#include "plugin/PlayingSynthesiser.h"   // the voice, and a synth of its own for LEGATO
 #include "dsp/PitchEnvelope.h"
 #include <algorithm>
 #include <cmath>
