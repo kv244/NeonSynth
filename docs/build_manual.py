@@ -12,8 +12,8 @@ The check fails (exit 1) when the manual does not match the code it ships with:
     a #section (in the manual or another Markdown file) at a heading that exists;
   * the cover (docs/images/cover.json) must have been redrawn for that version.
 The manual in the repository is never changed. The PDF is built from a copy that
-gets a line stating the version, the commit and the build date (the edition
-number and date at the top of the manual are still written by hand).
+gets a line stating the version, the commit and the build date (the Version line
+and date at the top of the manual are still written by hand).
 
 Needs: pip install markdown playwright && playwright install chromium
 """
@@ -47,7 +47,7 @@ def check(md, version):
         for found in m.groups():
             if found != version:
                 problems.append(f"the manual says v{found} but CMakeLists.txt says v{version}: "
-                                f"update 'Applies to' (and the edition) for this release")
+                                f"update 'Applies to' (and the Version line) for this release")
                 break
     for link in re.findall(r"\]\(([^)\s]+)\)", md):
         if re.match(r"[a-z]+:", link):

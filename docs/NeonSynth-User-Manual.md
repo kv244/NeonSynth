@@ -9,8 +9,8 @@ NeonSynth is a learning synthesizer: a place to hear what a waveform sounds like
 For musicians, begin with one note and one waveform, without stacked oscillator layers obscuring what you are hearing. For coders, follow the same sound into the C++ implementation, from waveform generation through envelope, filter, and output; the interface and the code become two views of the same instrument ([voice architecture](https://github.com/kv244/NeonSynth/blob/v1.15.0/src/plugin/NeonSynthVoice.h)).
 
 **Instrument:** NeonSynth by Razvan Julian Petrescu / AudioDSP  
-**Edition:** 7.2 for NeonSynth v1.16.5, updated 7 December 2026 (earlier editions are listed under [Editions](#editions))<br>
-**Applies to:** NeonSynth v1.16.5, source tag `v1.16.5`  
+**Version:** NeonSynth v1.17, updated 8 December 2026 (what earlier versions of the manual added is listed under [Manual history](#manual-history))<br>
+**Applies to:** NeonSynth v1.17.0, source tag `v1.17.0`  
 **Formats:** VST3 instrument and standalone application; a Windows installer is supplied with each release ([latest release](https://github.com/kv244/NeonSynth/releases/latest)).
 
 ### About this manual
@@ -19,8 +19,9 @@ Each chapter was checked against the source code of a release, and is checked ag
 
 | Last checked against | Chapters |
 |---|---|
-| v1.16.5 | [Getting started](#getting-started), [Finding your way around](#finding-your-way-around), [Feedback](#feedback-a-sound-that-plays-itself) (LFO FEEDBACK), [Movement: sounds that change by themselves](#movement-sounds-that-change-by-themselves), [Presets](#presets), [Sound-design starting points](#sound-design-starting-points), [Technical reference](#technical-reference), including the [parameter reference](#parameter-reference) and [keyboard and mouse shortcuts](#keyboard-and-mouse-shortcuts) |
-| v1.16.2 | [Movement: LFO, pitch bend and mod wheel](#movement-lfo-pitch-bend-and-mod-wheel) (aftertouch), [Step sequencer](#step-sequencer) (CHORD; the step keys since v1.16.1), [Saving, automation, and MIDI](#saving-automation-and-midi) (MIDI learn) |
+| v1.17.0 | [Step sequencer](#step-sequencer) (CHORD STEPS), [Presets](#presets), [Sound-design starting points](#sound-design-starting-points), [Troubleshooting](#troubleshooting) (CHORD) |
+| v1.16.5 | [Getting started](#getting-started), [Finding your way around](#finding-your-way-around), [Feedback](#feedback-a-sound-that-plays-itself) (LFO FEEDBACK), [Movement: sounds that change by themselves](#movement-sounds-that-change-by-themselves), [Technical reference](#technical-reference), including the [parameter reference](#parameter-reference) and [keyboard and mouse shortcuts](#keyboard-and-mouse-shortcuts) |
+| v1.16.2 | [Movement: LFO, pitch bend and mod wheel](#movement-lfo-pitch-bend-and-mod-wheel) (aftertouch), [Step sequencer](#step-sequencer) (CHORD on the keys; the step keys since v1.16.1), [Saving, automation, and MIDI](#saving-automation-and-midi) (MIDI learn) |
 | v1.16.1 | [Playing: HOLD, GLIDE and LEGATO](#playing-hold-glide-and-legato) (velocity) |
 | v1.15.1 | [Space: chorus and echo](#space-chorus-and-echo) (the reverb; the chorus and echo since v1.15.0) |
 | v1.15.0 | [Shaping a sound](#shaping-a-sound) (the PITCH tab) |
@@ -30,8 +31,8 @@ Each chapter was checked against the source code of a release, and is checked ag
 What the project's checks confirm on every build:
 
 - **The manual itself:** the manual check confirms that the manual names the version it ships with and that every link, image and section reference in it resolves; the integrity check confirms that every parameter is named in the manual and has a row in the [parameter reference](#parameter-reference), and that the factory bank table lists exactly the presets in the code.
-- **Old sounds stay the same:** each release starts its new controls at neutral settings, and the compare test renders a fixed set of sessions and the factory bank through the previous release and the new one and requires them to be identical sample for sample. For v1.16.5: with SIZE SPREAD, PAN SPREAD and LFO FEEDBACK at 0, FREEZE and SCAN SYNC off and every step at 100%, the sessions and the 54 earlier factory presets render as v1.16.2 does, and the five new presets must render the same twice. New features have test programs of their own (for v1.16.5: the grain controls, the GRAIN page, the step chance, measured over 10,000 cycles, and LFO FEEDBACK; for v1.16.2: aftertouch, CHORD and MIDI learn).
-- **The factory bank:** each of the 59 factory presets loads, renders below −6 dBFS, under the output soft clipper, and ends in silence.
+- **Old sounds stay the same:** each release starts its new controls at neutral settings, and the compare test renders a fixed set of sessions and the factory bank through the previous release and the new one and requires them to be identical sample for sample. For v1.17.0: with STEPS unlit, the sessions and the 59 earlier factory presets render as v1.16.5 does, and the 41 new presets must render the same twice. New features have test programs of their own (for v1.17.0: CHORD on the sequencer's steps and the step keys, slides between chords included; for v1.16.5: the grain controls, the GRAIN page, the step chance, measured over 10,000 cycles, and LFO FEEDBACK; for v1.16.2: aftertouch, CHORD and MIDI learn).
+- **The factory bank:** each of the 100 factory presets loads, renders below −6 dBFS, under the output soft clipper, and ends in silence.
 - **The recipes:** every recipe in the sound-design chapter was rendered through the plugin to confirm that it sounds, releases cleanly to silence and stays clear of the soft clipper: the first six through v1.6.0, the wind recipe through v1.9.0, and the later ones through the release that added them.
 - **The plugin:** the release workflow runs pluginval at strictness 10 on the VST3 before it publishes.
 
@@ -44,6 +45,16 @@ The sound-design settings are starting points to set by hand; most of them are a
 ## What's new in this version
 
 Each release adds its entry at the top of this section; the full history, fixes and internal changes included, is in the [CHANGELOG](https://github.com/kv244/NeonSynth/blob/master/CHANGELOG.md).
+
+### v1.17.0 "The factory library"
+
+- **41 new factory presets** (programs 59 to 99), so the bank now holds 100. Almost every control and menu choice now has a preset that makes it heard: the CHORD types, the LFO's Square, Saw and Random shapes and all its synced divisions, the PITCH envelope rising, slow and as a click, the sequencer's rates, SWING, its own TEMPO, the Replace and Transpose modes with HOLD and seven more scales, the sample's loop modes, the Notch filter, the four remaining CHARACTER sets, the echo on its own clock and the VEL beside FEEDBACK. See [The factory bank](#the-factory-bank).
+- **CHORD STEPS:** a **STEPS** button beside the CHORD menu. Lit, every step of the pattern and every step key (Q to I, A to K) plays the chord with its own note as the root, and a slide moves each voice of one chord to its counterpart in the next; the header names the pattern's chord. Unlit, the default, CHORD acts on the MIDI keyboard only, as in v1.16.2. See [CHORD](#chord-one-key-plays-a-chord).
+- **New recipes** in [Sound-design starting points](#sound-design-starting-points), from [One finger, many harmonies: CHORD](#one-finger-many-harmonies-chord) to [Sequenced chord progression](#sequenced-chord-progression), each the settings of one of the new presets written out by hand.
+- **The [GRAIN] tab** dims while the source is not Granular, like the other controls that belong to one source; it still opens the page.
+- **A fix:** in Transpose mode with HOLD on, a seventeenth latched key now replaces the oldest one instead of being ignored.
+- **Not in this version:** favourite presets (planned for v1.17.2), and CHORD inversions and voicings.
+- **Everything else sounds as it did:** with STEPS unlit, sessions and presets from v1.16.5 render identically.
 
 ### v1.16.5 "Movement"
 
@@ -295,7 +306,7 @@ Earlier versions: [CHANGELOG](https://github.com/kv244/NeonSynth/blob/master/CHA
   - [Optional MIDI diagnostics](#optional-midi-diagnostics)
   - [Building from source](#building-from-source)
   - [Reporting a reproducible problem](#reporting-a-reproducible-problem)
-  - [Editions](#editions)
+  - [Manual history](#manual-history)
 
 ## Getting started
 
@@ -1622,7 +1633,7 @@ The DAW can also choose a factory preset through its program list (see [Presets 
 
 ## Sound-design starting points
 
-These are suggested settings to make by hand, so you can hear what each control adds. The factory presets now include these recipes, some with a v1.11.0 control added (see [The factory bank](#the-factory-bank)): Rounded Bass, Sampled Pad, Frozen Cloud, Drifting Cloud, Random Pluck, Chopped Lead and Wind Sweep. A preset's level and details can differ a little from the recipe here: Rounded Bass adds two slides and GLIDE, Chopped Lead plays mono with LEGATO and GLIDE, and Wind Sweep opens further, with more resonance, than the gusting wind below. Each recipe was rendered with GAIN at 0 dB (the first six through NeonSynth v1.6.0, the wind through v1.9.0): all of them peak between about −20 and −10 dBFS, below the point where the output soft clipper starts to act, so leave GAIN at 0 dB, keep your monitors modest, and adjust each sound to the recording, notes, and mix you are using. The five recipes added in v1.16.5, from [Frozen choir](#frozen-choir) to [Breathing feedback](#breathing-feedback), are the settings of the five new factory presets (programs 54 to 58) written out for you to set by hand; it is those presets that the project's preset test renders, below −6 dBFS and ending in silence, and the hand-set versions here were not rendered separately. Each uses a feature that is new in that release. The three recipes added in v1.17.0, [One finger, many harmonies: CHORD](#one-finger-many-harmonies-chord), [Chords over a pulse](#chords-over-a-pulse) and [A chord you press into](#a-chord-you-press-into), are the settings of the factory presets Major Key Progression (program 61), Harmonic Minor Pulse (62) and Pressure Chord Swell (63), written out for you to set by hand; the hand-set versions here were not rendered separately. The four recipes added in v1.17.0 for the LFO's shapes and the PITCH envelope, [A gate from a square wave](#a-gate-from-a-square-wave), [A filter that ramps and snaps](#a-filter-that-ramps-and-snaps), [Sample and hold](#sample-and-hold) and [A pitch that rises into the note](#a-pitch-that-rises-into-the-note), are the settings of the factory presets Square Trance Gate (program 66), Saw Ramp Wah (67), Sample-and-Hold Burble (69) and Rising Chirp (74), written out for you to set by hand; the hand-set versions here were not rendered separately. The three recipes added in v1.17.0 for the sequencer, [A shuffle from SWING](#a-shuffle-from-swing), [A sequence on its own clock](#a-sequence-on-its-own-clock) and [Play the riff from any key](#play-the-riff-from-any-key), are the settings of the factory presets Swung Blues Bass (program 77), Locrian Clock (81) and Latched Transpose (83), written out for you to set by hand; the hand-set versions here were not rendered separately. The four recipes added in v1.17.0 for the sample's loop modes, the Notch filter, the echo's own clock and velocity on FEEDBACK, [A loop that lets go](#a-loop-that-lets-go), [A hole in the spectrum](#a-hole-in-the-spectrum), [Slapback: an echo on its own clock](#slapback-an-echo-on-its-own-clock) and [Play harder, growl more](#play-harder-growl-more), are the settings of the factory presets Pad Release Tail (program 85), Notch Sweep (86), Tape Slap Keys (87) and Velocity Growl (91), written out for you to set by hand; the hand-set versions here were not rendered separately.
+These are suggested settings to make by hand, so you can hear what each control adds. The factory presets now include these recipes, some with a v1.11.0 control added (see [The factory bank](#the-factory-bank)): Rounded Bass, Sampled Pad, Frozen Cloud, Drifting Cloud, Random Pluck, Chopped Lead and Wind Sweep. A preset's level and details can differ a little from the recipe here: Rounded Bass adds two slides and GLIDE, Chopped Lead plays mono with LEGATO and GLIDE, and Wind Sweep opens further, with more resonance, than the gusting wind below. Each recipe was rendered with GAIN at 0 dB (the first six through NeonSynth v1.6.0, the wind through v1.9.0): all of them peak between about −20 and −10 dBFS, below the point where the output soft clipper starts to act, so leave GAIN at 0 dB, keep your monitors modest, and adjust each sound to the recording, notes, and mix you are using. The five recipes added in v1.16.5, from [Frozen choir](#frozen-choir) to [Breathing feedback](#breathing-feedback), are the settings of the five new factory presets (programs 54 to 58) written out for you to set by hand; it is those presets that the project's preset test renders, below −6 dBFS and ending in silence, and the hand-set versions here were not rendered separately. Each uses a feature that is new in that release. The three recipes added in v1.17.0, [One finger, many harmonies: CHORD](#one-finger-many-harmonies-chord), [Chords over a pulse](#chords-over-a-pulse) and [A chord you press into](#a-chord-you-press-into), are the settings of the factory presets Major Key Progression (program 61), Harmonic Minor Pulse (62) and Pressure Chord Swell (63), written out for you to set by hand; the hand-set versions here were not rendered separately. The four recipes added in v1.17.0 for the LFO's shapes and the PITCH envelope, [A gate from a square wave](#a-gate-from-a-square-wave), [A filter that ramps and snaps](#a-filter-that-ramps-and-snaps), [Sample and hold](#sample-and-hold) and [A pitch that rises into the note](#a-pitch-that-rises-into-the-note), are the settings of the factory presets Square Trance Gate (program 66), Saw Ramp Wah (67), Sample-and-Hold Burble (69) and Rising Chirp (74), written out for you to set by hand; the hand-set versions here were not rendered separately. The three recipes added in v1.17.0 for the sequencer, [A shuffle from SWING](#a-shuffle-from-swing), [A sequence on its own clock](#a-sequence-on-its-own-clock) and [Play the riff from any key](#play-the-riff-from-any-key), are the settings of the factory presets Swung Blues Bass (program 77), Locrian Clock (81) and Latched Transpose (83), written out for you to set by hand; the hand-set versions here were not rendered separately. The four recipes added in v1.17.0 for the sample's loop modes, the Notch filter, the echo's own clock and velocity on FEEDBACK, [A loop that lets go](#a-loop-that-lets-go), [A hole in the spectrum](#a-hole-in-the-spectrum), [Slapback: an echo on its own clock](#slapback-an-echo-on-its-own-clock) and [Play harder, growl more](#play-harder-growl-more), are the settings of the factory presets Pad Release Tail (program 85), Notch Sweep (86), Tape Slap Keys (87) and Velocity Growl (91), written out for you to set by hand; the hand-set versions here were not rendered separately. The last recipe, [Sequenced chord progression](#sequenced-chord-progression), uses CHORD STEPS (v1.17.0) and is the factory preset Sequenced Chord Progression (program 99).
 
 ### Rounded sequencer bass
 
@@ -2286,20 +2297,20 @@ Record the application version, operating system, standalone/DAW context, audio 
 
 Keep a copy of the project and source sample before experimenting with a workaround. A small reproducible example is more useful than a screenshot of unexplained silence.
 
-### Editions
+### Manual history
 
-This is edition 7.2, for v1.16.5. Each edition follows the release it names; the full history of changes is in the [CHANGELOG](https://github.com/kv244/NeonSynth/blob/master/CHANGELOG.md).
+This manual is for v1.17. The manual carries the version of the release it ships with, with no separate edition number; the full history of changes is in the [CHANGELOG](https://github.com/kv244/NeonSynth/blob/master/CHANGELOG.md).
 
-| Edition | Release | What it added |
-|---|---|---|
-| 7.2 | v1.16.5 | A parameter reference, a signal-flow overview, a shortcuts table, an accessibility note, a fuller contents list, new captures of the window and the GRAIN page |
-| 7.1 | v1.16.5 "Movement" | The GRAIN page, step chance and LFO FEEDBACK |
-| 7.0 | v1.15.1 to v1.16.2 | The reverb (v1.15.1); velocity and the step keys (v1.16.1); aftertouch, CHORD and MIDI learn (v1.16.2) |
-| 6.0 | v1.15.0 "Space" | The chorus and the echo on the FX page, and the pitch envelope |
-| 5.0 | v1.14.0 "Feedback" | The feedback loop and the FEEDBACK page |
-| 4.0 | v1.13.0 "Sidebands and memory" | RING, FM and CHARACTER |
-| 3.0 | v1.12.0 "Fourier" | CUSTOM, NAIVE, DRAW and the HARMONICS view |
-| 2.0 | v1.11.0 "Playing" | Presets, HOLD, GLIDE, LEGATO and the pattern row |
+| Release | What the manual added |
+|---|---|
+| v1.17 "The factory library" | The 41 new factory presets, CHORD STEPS and their sound-design recipes |
+| v1.16.5 "Movement" | The GRAIN page, step chance and LFO FEEDBACK; later a parameter reference, a signal-flow overview, a shortcuts table, an accessibility note, a fuller contents list, new captures of the window and the GRAIN page |
+| v1.15.1 to v1.16.2 | The reverb (v1.15.1); velocity and the step keys (v1.16.1); aftertouch, CHORD and MIDI learn (v1.16.2) |
+| v1.15.0 "Space" | The chorus and the echo on the FX page, and the pitch envelope |
+| v1.14.0 "Feedback" | The feedback loop and the FEEDBACK page |
+| v1.13.0 "Sidebands and memory" | RING, FM and CHARACTER |
+| v1.12.0 "Fourier" | CUSTOM, NAIVE, DRAW and the HARMONICS view |
+| v1.11.0 "Playing" | Presets, HOLD, GLIDE, LEGATO and the pattern row |
 
 <p class="fineprint"><strong>Licence.</strong> Copyright © 2026 Razvan Julian Petrescu. NeonSynth is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License, version 3 only (SPDX: AGPL-3.0-only), as published by the Free Software Foundation (<a href="https://github.com/kv244/NeonSynth/blob/v1.11.1/LICENSE">LICENSE</a>). This manual is part of the NeonSynth source repository and is distributed under the same licence. If you distribute NeonSynth or a program built from it, the licence requires you to make its complete corresponding source available under the same terms; the repository at the release's tag is that source for the official releases. NeonSynth is built on <a href="https://juce.com">JUCE</a>, used under JUCE's AGPLv3 option. The two fonts compiled into the plugin, VT323 and IBM Plex Mono, are under the SIL Open Font License 1.1; their licences are installed next to the plugin. Releases up to and including v1.3.0 were published under the MIT license; from v1.4.0 the project is licensed under the AGPLv3.</p>
 

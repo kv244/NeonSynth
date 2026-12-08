@@ -1,7 +1,7 @@
 # NeonSynth - Copyright (C) 2026 Razvan Julian Petrescu
 # SPDX-License-Identifier: AGPL-3.0-only
 # Licensed under the GNU Affero General Public License v3; see LICENSE.
-"""Figure 20: the signal flow at a glance (explanatory schematic, v1.16.5, manual edition 7.2).
+"""Figure 20: the signal flow at a glance (explanatory schematic, v1.16.5).
 
 A one-page overview for "Finding your way around": the stages a note passes through, in the
 order the code runs them, and where each source of movement acts. Figure 10 (signal_flow.py)

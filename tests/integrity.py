@@ -16,7 +16,7 @@
    the help page (HelpOverlay.cpp's text), by the label it has in the window. PARAMETER_TERMS
    below says which words count for each; a new parameter needs a line there. The manual's
    parameter reference (Technical reference, written by docs/build_parameter_reference.py)
-   has exactly one row for each, in layout order (v1.16.5 manual edition 7.2).
+   has exactly one row for each, in layout order (manual for v1.16.5).
 3. Links: every local path the manual, README, DEVELOPMENT.md and the companion books
    (docs/theory/*.md) link to exists, and so does every repository path they quote in
    backticks (`src/dsp/Oscillator.h`). Links into this repository on GitHub are checked too
