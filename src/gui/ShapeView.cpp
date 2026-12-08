@@ -4,6 +4,7 @@
 
 #include "gui/ShapeView.h"
 #include "dsp/Oscillator.h"   // the Random source's levels and the waveforms it draws
+#include "dsp/Sculpt.h"       // the fold it draws
 
 ShapeView::ShapeView (NeonSynthProcessor& p, juce::AudioProcessorValueTreeState& state)
     : processor (p)

@@ -4,9 +4,7 @@
 
 #pragma once
 #include <JuceHeader.h>
-#include "dsp/CytomicSvf.h"
-#include "dsp/Oscillator.h"
-#include "dsp/Wavetable.h"
+#include "dsp/Wavetable.h"   // HarmonicSpectrum; the filter and the oscillator are SpectrumView.cpp's (v1.17.2)
 #include <vector>
 #include "gui/NeonStyle.h"
 #include "gui/SignalHistory.h"
@@ -48,7 +46,7 @@ public:
     {
         bool  shown = false;          ///< NAIVE on, the Oscillator source, and a note sounding
         bool  custom = false;         ///< CUSTOM: the harmonics below, else WAVEFORM's series
-        int   waveform = PolyBlepOscillator::sine;
+        int   waveform = 0;               ///< PolyBlepOscillator::Waveform: 0 the sine (SpectrumView.cpp checks)
         int   harmonics = HarmonicSpectrum::numHarmonics;   ///< CUSTOM's count
         float fundamentalHz = 0.0f;   ///< the lowest sounding note
         std::array<float, HarmonicSpectrum::numHarmonics> levels {};   ///< CUSTOM's levels

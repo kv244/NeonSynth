@@ -5,7 +5,6 @@
 #pragma once
 #include <JuceHeader.h>
 #include "plugin/NeonSynthProcessor.h"
-#include "dsp/Sculpt.h"
 #include "dsp/CycleAnalysis.h"
 #include "gui/NeonStyle.h"
 
