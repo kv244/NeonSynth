@@ -12,8 +12,8 @@
    "Applies to" line, the newest entry of its "What's new in this version" section (v1.11.1),
    the cover (docs/images/cover.json, written by docs/figures/cover.py) and the newest
    CHANGELOG row.
-2. Parameters: every parameter in tests/parameter-layout.txt is named in the user manual and on
-   the help page (HelpOverlay.cpp's text), by the label it has in the window. PARAMETER_TERMS
+2. Parameters: every parameter in tests/parameter-layout.txt is named in the user manual, by
+   the label it has in the window (v1.17.1: the help page is gone). PARAMETER_TERMS
    below says which words count for each; a new parameter needs a line there. The manual's
    parameter reference (Technical reference, written by docs/build_parameter_reference.py)
    has exactly one row for each, in layout order (manual for v1.16.5).
@@ -32,10 +32,12 @@
    snake_case word, must appear in src/, tests/, the Python tools or CMakeLists.txt. juce:: and
    std:: names are left to their libraries. The generated parameter reference is left out: its
    pedalboard names are spelt by pedalboard, not by the code, and check 2 covers its IDs. A rename that leaves the documents behind fails here.
-7. File sizes (v1.14.0, Julian: files had grown past 100 KB again): no C++ or Python file under
-   src/ or tests/ (and CMakeLists.txt) may exceed SIZE_LIMIT; past SIZE_WARNING it is reported
-   as a warning (printed, does not fail) so it is split before it reaches the limit. The manual,
-   the books and other documents under docs/ are not checked: they stay single files (Julian,
+7. File sizes (v1.14.0, Julian: files had grown past 100 KB again; the roadmap's limit of 50 KB
+   since v1.17.1, set 6 Dec 2026): no C++ or Python file under src/ or tests/ (and CMakeLists.txt)
+   may exceed SIZE_LIMIT; past SIZE_WARNING it is reported as a warning (printed, does not fail),
+   flagged for review at the next release. Exempt (SIZE_EXEMPT): the per-sample DSP headers in
+   src/dsp/, which stay header-only, and data tables such as FactoryPresets.h. The manual, the
+   books and other documents under docs/ are not checked: they stay single files (Julian,
    29 Nov 2026). tests/screenshots and other binary files are not code and are not checked.
 
 With --cppcheck it runs cppcheck --enable=unusedFunction,style over src/ and tests/ instead
@@ -48,6 +50,7 @@ Python 3.9+, standard library only.
 
 import argparse
 import json
+import fnmatch
 import re
 import shutil
 import subprocess
@@ -56,14 +59,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 MANUAL = ROOT / "docs" / "NeonSynth-User-Manual.md"
-HELP = ROOT / "src" / "gui" / "HelpOverlay.cpp"   # buildColumns() moved here in v1.13.0
 LAYOUT = ROOT / "tests" / "parameter-layout.txt"
 # The manual's parameter reference, between these markers (docs/build_parameter_reference.py).
 REFERENCE_BLOCK = re.compile(r"<!-- parameter-reference:start.*?-->(.*?)<!-- parameter-reference:end -->", re.S)
 REPO_URL = "https://github.com/kv244/NeonSynth/"
 
 # ---------------------------------------------------------------------------------------------
-# 2. How each parameter is named in the window, and so in the manual and on the help page.
+# 2. How each parameter is named in the window, and so in the manual.
 # Each entry is a list of regular expressions; any one found counts. An all-capitals word is a
 # control's label and must match exactly; (?i) makes a phrase case-insensitive.
 PARAMETER_TERMS = {
@@ -177,9 +179,9 @@ PARAMETER_TERMS = {
     "lfoFeedback":   [r"\bLFO FEEDBACK\b"],
 }
 
-# Parameters appended before the manual and the help page describe them (while a release is in
+# Parameters appended before the manual describes them (while a release is in
 # progress): reported, but they do not fail the check. Empty at every release.
-PENDING_DOCS = {"reverbSize", "reverbDamping", "reverbMix"}   # v1.15.1 REVERB: the help page has no text for them yet
+PENDING_DOCS: set[str] = set()
 
 # ---------------------------------------------------------------------------------------------
 # 4. Tuning constants that must be defined once. "name": a C++ name that may be defined (const
@@ -278,17 +280,9 @@ def check_version():
 
 
 # ---------------------------------------------------------------------------------------------
-def help_page_text():
-    """The help page's text: the string literals in HelpOverlay.cpp's buildColumns()."""
-    source = read(HELP)
-    start = source.find("void HelpOverlay::buildColumns()")
-    body = source[start:] if start >= 0 else source
-    return "\n".join(m.group(1) for m in re.finditer(r'"((?:[^"\\]|\\.)*)"', body))
-
-
 def check_parameters():
     ids = [line.split()[1] for line in read(LAYOUT).splitlines() if line.strip()]
-    texts = {"the manual": read(MANUAL), "the help page": help_page_text()}
+    texts = {"the manual": read(MANUAL)}
     for pid in ids:
         terms = PARAMETER_TERMS.get(pid)
         if terms is None:
@@ -543,8 +537,9 @@ def check_symbols():
 
 # ---------------------------------------------------------------------------------------------
 # 7. File sizes. Code only: docs/ (the manual, the books) stays as single files.
-SIZE_WARNING = 80 * 1024
-SIZE_LIMIT = 100 * 1024
+SIZE_WARNING = 40 * 1024
+SIZE_LIMIT = 50 * 1024
+SIZE_EXEMPT = ["src/dsp/*.h", "src/state/FactoryPresets.h"]   # per-sample DSP headers, data tables
 SIZE_PATTERNS = ["src/**/*.h", "src/**/*.cpp", "tests/**/*.h", "tests/**/*.cpp", "tests/**/*.py", "*.py",
                  "CMakeLists.txt"]
 
@@ -555,9 +550,12 @@ def check_sizes():
         for path in sorted(ROOT.glob(pattern)):
             if "build" in path.relative_to(ROOT).parts[0]:
                 continue
+            name = path.relative_to(ROOT).as_posix()
+            if any(fnmatch.fnmatch(name, p) for p in SIZE_EXEMPT):
+                note(f"{name}: exempt")
+                continue
             looked += 1
             size = path.stat().st_size
-            name = path.relative_to(ROOT).as_posix()
             if size > SIZE_LIMIT:
                 problem("sizes", f"{name} is {size // 1024} KB, over the {SIZE_LIMIT // 1024} KB limit: split it")
             elif size > SIZE_WARNING:

@@ -344,18 +344,6 @@ int main()
     }
 
     //==========================================================================
-    std::printf ("\nThe help page (with its PAGES section) still fits\n");
-    if (auto* help = dynamic_cast<HelpOverlay*> (find (ed, "helpOverlay")))
-        for (size_t column = 0; column < 2; ++column)
-        {
-            // The last line's descent (its trailing gap) may reach the frame; the text itself must not.
-            const float bottom = help->getColumnBottom (column), frame = help->getFrameBottom();
-            check (bottom <= frame, juce::String (column == 0 ? "left" : "right") + " column: the text ends at y " + juce::String (bottom, 1)
-                                        + ", inside the frame (" + juce::String (frame, 1) + ")");
-        }
-    else check (false, "the help page found");
-
-    //==========================================================================
     std::printf ("\nThe page is kept with the session\n");
     {
         feedbackTab->triggerClick();

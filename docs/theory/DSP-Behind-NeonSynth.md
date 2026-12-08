@@ -13,7 +13,7 @@
 
 *A companion mini textbook for musicians and programmers, with the Mathematical Compendium*
 
-Twelfth edition • 8 December 2026 • Target instrument: NeonSynth v1.17.0
+Twelfth edition • 8 December 2026 • Target instrument: NeonSynth v1.17.1
 
 </div>
 
@@ -21,7 +21,7 @@ Twelfth edition • 8 December 2026 • Target instrument: NeonSynth v1.17.0
 
 This book connects NeonSynth's controls, sounds, mathematics, implementation, and tests. It covers the four sources, waveform sculpting, ring modulation and FM, envelopes and the pitch envelope, modulation by the LFO, pitch bend and the mod wheel, glide, legato and hold, resonant multi-mode filtering with drive, the voice's feedback loops, the CHARACTER stage, the chorus and the echo, stereo placement, output protection, voice allocation, sequencing (with pattern length, ties, slides and the scale lock), presets, visualizers, and the JUCE development workflow.
 
-The twelfth edition merges the two companion books (Julian, 8 December 2026). The Mathematical Compendium, until now a separate LaTeX document with ten editions of its own, becomes Part I, "Mathematics", ahead of the chapters it underpins: the old Appendix A, the mathematics primer, is its first chapter (M1, "Foundations"), and the Compendium's thirteen sections follow as Chapters M2 to M14, in the order the signal meets them. Part II, "Architecture and DSP", keeps Chapters 1 to 19 as they were, each pointing to its Part I chapters; the JUCE and development chapter follows as Part III (Chapter 20, was 24), ahead of the listening laboratories, now Part IV (Chapters 21 to 24, were 20 to 23); the reference appendices close the book as A to F (they were B to G). All maths is now set as maths, in one notation: the display equations that were plain text, and the Compendium's, are typeset the same way, and Part I's equations are numbered by chapter, (M2.1). The edition notes below keep the numbers of their own time. The programming manual joins the book in v1.18.
+The twelfth edition merges the two companion books (Julian, 8 December 2026). The Mathematical Compendium, until now a separate LaTeX document with ten editions of its own, becomes Part I, "Mathematics", ahead of the chapters it underpins: the old Appendix A, the mathematics primer, is its first chapter (M1, "Foundations"), and the Compendium's thirteen sections follow as Chapters M2 to M14, in the order the signal meets them. Part II, "Architecture and DSP", keeps Chapters 1 to 19 as they were, each pointing to its Part I chapters; the JUCE and development chapter follows as Part III (Chapter 20, was 24), ahead of the listening laboratories, now Part IV (Chapters 21 to 24, were 20 to 23); the reference appendices close the book as A to F (they were B to G). All maths is now set as maths, in one notation: the display equations that were plain text, and the Compendium's, are typeset the same way, and Part I's equations are numbered by chapter, (M2.1). The edition notes below keep the numbers of their own time. The programming manual joins the book in v1.18. The twelfth edition follows v1.17.1, "Upkeep", whose other changes (the ? button opening the user manual instead of a help page, the editor's code split into three files) add no mathematics; repository links stay at the v1.17.0 tags.
 
 The eleventh edition follows v1.17.0, "The factory library". It adds no new mathematics and no chapter: the release grows the factory bank to 100 presets, each built from techniques the chapters already describe, and lets the sequencer's steps and the step keys play CHORD's chords (CHORD STEPS), which changes which notes start, not how a voice sounds (the user manual describes both). The text is as in the tenth edition, revised for v1.16.5; every repository link now points at v1.17.0.
 
@@ -4005,7 +4005,7 @@ Include the smallest render/test that reproduces the problem. Preserve an unproc
 
 ### D.1 Scope
 
-This index targets release tag `v1.15.0` ([kv244/NeonSynth at v1.15.0](https://github.com/kv244/NeonSynth/tree/v1.17.0)). Paths are relative to the repository root; class names are more durable than line numbers. Since v1.11.0 the source is in five folders: `src/dsp` (sources, filter, envelopes, LFO and modulation), `src/sequencer`, `src/state` (samples, presets), `src/gui`, and `src/plugin` (the processor, the voice, and the synthesiser classes). The former `Visualisers.h` is split into `NeonStyle.h`, `SignalHistory.h`, `ScopeView.h`, `SpectrumView.h`, `LevelMeter.h`, `AdsrView.h`, and `VoiceLights.h`. Since v1.13.0 the per-sample DSP stays in headers (`src/dsp/*.h`, and the voice's sample loop in `NeonSynthVoice.h`), while message-thread code is in `.cpp` files beside them; where a feature spans both, the rows name both.
+This index targets release tag `v1.17.0` ([kv244/NeonSynth at v1.17.0](https://github.com/kv244/NeonSynth/tree/v1.17.0)). Paths are relative to the repository root; class names are more durable than line numbers. Since v1.11.0 the source is in five folders: `src/dsp` (sources, filter, envelopes, LFO and modulation), `src/sequencer`, `src/state` (samples, presets), `src/gui`, and `src/plugin` (the processor, the voice, and the synthesiser classes). The former `Visualisers.h` is split into `NeonStyle.h`, `SignalHistory.h`, `ScopeView.h`, `SpectrumView.h`, `LevelMeter.h`, `AdsrView.h`, and `VoiceLights.h`. Since v1.13.0 the per-sample DSP stays in headers (`src/dsp/*.h`, and the voice's sample loop in `NeonSynthVoice.h`), while message-thread code is in `.cpp` files beside them; where a feature spans both, the rows name both.
 
 ### D.2 DSP and sources
 
@@ -4064,7 +4064,7 @@ Test filenames above are under `tests/`. A processor-level check does not imply 
 | Event routing, parameters, state | `src/plugin/MidiRouter.cpp` (routing), `src/plugin/Parameters.cpp` (the layout), `src/state/SessionState.cpp` (saving and loading); `src/plugin/NeonSynthProcessor.cpp` calls them |
 | Bend and wheel input | `src/dsp/Modulation.h` (`handleMidi`) |
 | MIDI logging | `src/plugin/MidiLogger.h` |
-| Editor: header, SOURCE and its RING tab, OUTPUT with the GAIN fader and CHARACTER (v1.13.0) | `src/gui/NeonSynthEditor.h`, `src/gui/NeonSynthEditor.cpp` |
+| Editor: header, SOURCE and its RING tab, OUTPUT with the GAIN fader and CHARACTER (v1.13.0) | `src/gui/NeonSynthEditor.h`, `src/gui/NeonSynthEditor.cpp`, `src/gui/NeonSynthEditorLayout.cpp`, `src/gui/NeonSynthEditorEvents.cpp` |
 | Pages and their tabs (v1.14.0) | `src/gui/Page.h`, `src/gui/PageBar.h` and `src/gui/PageBar.cpp` |
 | PLAY page: ENVELOPE, FILTER, MODULATION, GLIDE and LEGATO (moved from the editor in v1.14.0) | `src/gui/PlayPage.h`, `src/gui/PlayPage.cpp` |
 | FEEDBACK page and the loop picture (v1.14.0) | `src/gui/FeedbackPage.h` and `src/gui/FeedbackPage.cpp`, `src/gui/LoopView.h` and `src/gui/LoopView.cpp` |
@@ -4080,7 +4080,6 @@ Test filenames above are under `tests/`. A processor-level check does not imply 
 | Ideal-cycle/CHOP view, drawn depths | `src/gui/ShapeView.h`, `src/gui/ShapeView.cpp` |
 | Sample/grain view | `src/gui/SampleView.h`, `src/gui/SampleView.cpp` |
 | Step grid | `src/gui/SequencerView.h`, `src/gui/SequencerView.cpp` |
-| Help | `src/gui/HelpOverlay.h`, `src/gui/HelpOverlay.cpp` |
 | Build/settings | `CMakeLists.txt` |
 
 Integration checks include `ParameterLayoutTests`, `EditorTests`, `RealtimeSafetyTests`, `MidiModulationTests`, `PlayingTests`, `PresetTests`, `VoiceStealingTests`, `SweepTests`, `RingFmTests`, `VolterraTests`, `FeedbackTests`, `ChorusTests`, `EchoTests`, `PitchEnvelopeTests`, `PageTests`, `RenderBenchmark`, `test_midi.py`, and `tests/compare_versions.py`.

@@ -3,7 +3,7 @@
 // Licensed under the GNU Affero General Public License v3; see LICENSE.
 
 /*
-    How the window looks: the view buttons and help page, SCANLINES, the CRT look, every view painting at every size, and what is kept with the plugin's state.
+    How the window looks: the view buttons and the ? button, SCANLINES, the CRT look, every view painting at every size, and what is kept with the plugin's state.
 
     Part of the offscreen editor tests (see EditorTests.cpp for how they work); shares
     EditorTestHelpers.h. On Linux it needs an X display (in CI: xvfb-run).
@@ -24,16 +24,17 @@ int main()
     [[maybe_unused]] auto& mouse = fixture.mouse;
 
     //==========================================================================
-    std::printf ("\nView buttons and help page\n");
+    std::printf ("\nView buttons and the ? button\n");
     {
         auto* scope = find (ed, "scopeView");
         auto* spectrum = find (ed, "spectrumView");
         auto* scopeButton = dynamic_cast<juce::Button*> (find (ed, "scopeButton"));
         auto* spectrumButton = dynamic_cast<juce::Button*> (find (ed, "spectrumButton"));
-        auto* help = find (ed, "helpOverlay");
         auto* helpButton = dynamic_cast<juce::Button*> (find (ed, "helpButton"));
 
-        if (scope && spectrum && scopeButton && spectrumButton && help && helpButton)
+        auto* crt = dynamic_cast<NeonSynthEditor*> (&ed);
+
+        if (scope && spectrum && scopeButton && spectrumButton && helpButton && crt)
         {
             spectrumButton->triggerClick();
             pump();
@@ -42,63 +43,39 @@ int main()
             pump();
             check (showing (*scope, ed) && ! showing (*spectrum, ed), "SCOPE shows the scope again");
 
+            // v1.17.1: ? opens the user manual, through a stub so that no test opens a viewer or a browser.
+            auto& crtEd = *crt;
+            juce::Array<juce::String> opened;
+            crtEd.openUrl = [&opened] (const juce::URL& url) { opened.add (url.toString (false)); };
+            check (helpButton->getTooltip() == "Open the user manual", "? says \"Open the user manual\"");
+
+            const auto folder = juce::File::getSpecialLocation (juce::File::tempDirectory).getChildFile ("neonsynth-manual-test");
+            folder.deleteRecursively();
+            folder.createDirectory();
+            crtEd.manualFolders = { folder };
             helpButton->triggerClick();
             pump();
-            check (showing (*help, ed), "? opens the help page");
+            check (opened.size() == 1 && opened[0] == "https://github.com/kv244/NeonSynth/blob/master/docs/NeonSynth-User-Manual.md",
+                   "? opens the manual on GitHub when no PDF is installed");
+
+            const auto pdf = folder.getChildFile ("NeonSynth-User-Manual-" + juce::String (NEONSYNTH_VERSION_STRING) + ".pdf");
+            pdf.replaceWithText ("%PDF-1.4");
+            opened.clear();
             helpButton->triggerClick();
             pump();
-            check (! showing (*help, ed), "? again closes it");
+            check (opened.size() == 1 && juce::URL (opened[0]).getLocalFile() == pdf, "? opens the installed PDF when it is found, named for this version");
 
-            // Escape from a knob: the host may leave focus there. Deliver the key the way a
-            // window does, to the component and then up through its parents until one takes it.
-            auto sendKey = [] (juce::Component* from, const juce::KeyPress& key)
-            {
-                for (auto* c = from; c != nullptr; c = c->getParentComponent())
-                    if (c->keyPressed (key))
-                        return true;
-                return false;
-            };
-            const juce::KeyPress escape (juce::KeyPress::escapeKey);
-            auto* knob = find (ed, "attack");
+            folder.getChildFile ("NeonSynth-User-Manual-0.0.1.pdf").replaceWithText ("%PDF-1.4");
+            pdf.deleteFile();
+            opened.clear();
             helpButton->triggerClick();
             pump();
-            const bool taken = knob != nullptr && sendKey (knob, escape);
-            pump();
-            check (taken && ! showing (*help, ed) && ! helpButton->getToggleState(),
-                   "Esc on a knob closes the help page and releases ?");
-            check (knob != nullptr && ! sendKey (knob, escape), "Esc with the help page closed is left for the host");
-
-            // v1.11.0: a host that keeps the key from every component. The overlay reads the
-            // key's state instead; here a stand-in for the system's key state.
-            if (auto* overlay = dynamic_cast<HelpOverlay*> (help))
-            {
-                bool escapeDown = true;   // held as the page opens: that press doesn't count
-                overlay->isEscapeHeldInFront = [&escapeDown] { return escapeDown; };
-                helpButton->triggerClick();
-                pump();
-                overlay->pollEscapeKey();
-                const bool stayedOpen = showing (*help, ed);
-                escapeDown = false;
-                overlay->pollEscapeKey();
-                escapeDown = true;   // a fresh press, which no component was sent
-                overlay->pollEscapeKey();
-                pump();
-                check (stayedOpen && ! showing (*help, ed) && ! helpButton->getToggleState(),
-                       "Esc the host keeps to itself still closes the help page (a fresh press only) and releases ?");
-
-                // Through the timer, as in a host: open, press, wait a few ticks.
-                escapeDown = false;
-                helpButton->triggerClick();
-                pump();
-                escapeDown = true;
-                for (int i = 0; i < 20 && showing (*help, ed); ++i)
-                    juce::MessageManager::getInstance()->runDispatchLoopUntil (10);
-                check (! showing (*help, ed) && ! helpButton->getToggleState(), "the key's state is read on a timer while the page is open");
-                overlay->isEscapeHeldInFront = [] { return false; };
-            }
-            else check (false, "the help page is a HelpOverlay");
+            check (opened.size() == 1 && opened[0].startsWith ("https://github.com/"), "a PDF of another version is not the one opened");
+            folder.deleteRecursively();
+            crtEd.manualFolders.clear();
+            crtEd.openUrl = [] (const juce::URL&) {};   // nothing opens from here on
         }
-        else check (false, "view buttons, views and help page found");
+        else check (false, "view buttons, views and ? found");
     }
 
     //==========================================================================
@@ -143,9 +120,7 @@ int main()
         auto* crtEditor = dynamic_cast<NeonSynthEditor*> (&ed);
         auto* scope = dynamic_cast<OscilloscopeView*> (find (ed, "scopeView"));
         auto* meter = dynamic_cast<LevelMeter*> (find (ed, "meter"));
-        auto* help = dynamic_cast<HelpOverlay*> (find (ed, "helpOverlay"));
-        auto* helpButton = dynamic_cast<juce::Button*> (find (ed, "helpButton"));
-        if (crtEditor != nullptr && scope != nullptr && meter != nullptr && help != nullptr && helpButton != nullptr)
+        if (crtEditor != nullptr && scope != nullptr && meter != nullptr)
         {
             // Two frames of a playing synth, some timer ticks apart: the backdrop, the scope's
             // graticule and the meter's scale are drawn for the first and only copied for the second.
@@ -169,21 +144,8 @@ int main()
             check (counts()[0] == second[0] + 1, "a new window size draws the backdrop again, once, at the new size");
             ed.setSize (baseWidth, baseHeight);
             (void) ed.createComponentSnapshot (ed.getLocalBounds(), true, 1.0f);
-
-            helpButton->triggerClick();
-            pump();
-            (void) ed.createComponentSnapshot (ed.getLocalBounds(), true, 1.0f);
-            const int pageDraws = help->getPageCache().getRedrawCount();
-            play (processor, true);
-            pump (140);
-            (void) ed.createComponentSnapshot (ed.getLocalBounds(), true, 1.0f);
-            play (processor, false);
-            check (pageDraws >= 1 && help->getPageCache().getRedrawCount() == pageDraws,
-                   "the help page is drawn once while the views under it keep moving");
-            helpButton->triggerClick();
-            pump();
         }
-        else check (false, "editor, scope, meter and help page found");
+        else check (false, "editor, scope and meter found");
 
         // States the size sweep below does not show, saved for a look (NEONSYNTH_SNAPSHOT_DIR).
         set (processor, "seqOn", 1.0f);
@@ -224,7 +186,6 @@ int main()
     {
         auto* spectrumButton = dynamic_cast<juce::Button*> (find (ed, "spectrumButton"));
         auto* scopeButton = dynamic_cast<juce::Button*> (find (ed, "scopeButton"));
-        auto* helpButton = dynamic_cast<juce::Button*> (find (ed, "helpButton"));
         int painted = 0, blank = 0;
         juce::StringArray problems;
 
@@ -238,14 +199,11 @@ int main()
                 for (int view = 0; view < 2; ++view)
                 {
                     (view == 0 ? scopeButton : spectrumButton)->triggerClick();
-                    for (const bool withHelp : { false, true })
                     {
-                        if (helpButton->getToggleState() != withHelp)
-                            helpButton->triggerClick();
                         pump (70);   // two timer ticks: views refresh from the voices
 
-                        // The FILTER envelope tab too, once per size and source (with the scope, without help).
-                        const int tabs = view == 0 && ! withHelp ? 2 : 1;
+                        // The FILTER envelope tab too, once per size and source (with the scope).
+                        const int tabs = view == 0 ? 2 : 1;
                         for (int tab = 0; tab < tabs; ++tab)
                         {
                             if (tab == 1)
@@ -259,7 +217,7 @@ int main()
                                 {
                                     // FileOutputStream appends to an existing file: start each image afresh.
                                     const auto file = juce::File (dir).getChildFile (juce::String (juce::roundToInt (scale * 100)) + "-" + sourceNames[source]
-                                                                                     + (view == 0 ? "-scope" : "-spectrum") + (withHelp ? "-help" : "")
+                                                                                     + (view == 0 ? "-scope" : "-spectrum")
                                                                                      + (tab == 1 ? "-filterenv" : "") + ".png");
                                     file.deleteFile();
                                     if (juce::FileOutputStream out (file); out.openedOk())
@@ -286,10 +244,8 @@ int main()
                 play (processor, false);
             }
         }
-        if (helpButton->getToggleState())
-            helpButton->triggerClick();
 
-        check (problems.isEmpty(), juce::String (painted) + " snapshots (3 sizes x 4 sources x 2 views x help off/on, plus the FILTER envelope tab) painted at the window's size"
+        check (problems.isEmpty(), juce::String (painted) + " snapshots (3 sizes x 4 sources x 2 views, plus the FILTER envelope tab) painted at the window's size"
                                        + (problems.isEmpty() ? juce::String() : " (failed: " + problems.joinIntoString (", ") + ")"));
         check (blank == 0, "none of them is a blank image");
     }

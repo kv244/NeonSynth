@@ -62,7 +62,7 @@ namespace editortest
         return ed.getLocalArea (&c, c.getLocalBounds());
     }
 
-    /** The shown, named components under the editor, without the help page and the scanlines. */
+    /** The shown, named components under the editor, without the scanlines. */
     inline juce::Array<juce::Component*> shownNamed (juce::Component& ed)
     {
         juce::Array<juce::Component*> shown;
@@ -70,8 +70,7 @@ namespace editortest
         {
             for (auto* child : c.getChildren())
             {
-                if (child->getComponentID().isNotEmpty() && child->getComponentID() != "helpOverlay"
-                    && child->getComponentID() != "scanlines" && showing (*child, ed))
+                if (child->getComponentID().isNotEmpty() && child->getComponentID() != "scanlines" && showing (*child, ed))
                     shown.add (child);
                 collect (*child);
             }

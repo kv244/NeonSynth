@@ -27,18 +27,18 @@
         on every source (the layout checks run on both); HZ dims with TRACK on and RATIO with it
         off, INDEX for Sample and Granular, with a hint saying why; the tab is kept like the
         envelope's; the SPECTRUM marks the carrier, and the ring's products above Nyquist in red;
-      - SCOPE / SPECTRUM and the help page switch what is shown;
+      - SCOPE / SPECTRUM switch what is shown, and ? opens the manual;
       - the VOICES lights: clicking light N sets Voices to N (one gesture), with its readout;
       - the right-hand column: OUTPUT on top and MODULATION below, each control inside
         its own panel; LFO SYNC swaps the rate in Hz for the note length; the readouts;
         the green LFO band under CUTOFF appears only while LFO CUTOFF is not 0; GAIN is a
         vertical fader beside the meter that a double-click returns to 0 dB;
-      - every view paints at 75%, 100% and 150% for every source, with and without
-        the help page, while notes play;
+      - every view paints at 75%, 100% and 150% for every source, while notes
+        play;
       - v1.16.2: MODULATION's TOUCH tab (aftertouch) in the LFO's places, kept with the session;
         CHORD's menu and the chord under the lights (dropped notes, Diatonic's key); MIDI learn:
-        a right-click on a control opens the learn menu and moves nothing, the step grid and the
-        help page keep their clicks, LEARN / Esc / a CC / the MiniLab map / FORGET.
+        a right-click on a control opens the learn menu and moves nothing, the step grid
+        keeps its clicks, LEARN / Esc / a CC / the MiniLab map / FORGET.
 
     Controls are found by component ID only (a parameter's control carries the
     parameter's ID), so the tests don't depend on the layout and carry over to a
@@ -46,7 +46,7 @@
 
     v1.14.0: split in four for size; this program keeps the controls. The others:
     EditorViewTests (step grid, CHOP strip, sample view, envelopes), EditorLookTests (view
-    buttons, help, SCANLINES, the CRT look, painting, state) and HarmonicsViewTests (HARMONICS,
+    buttons, ?, SCANLINES, the CRT look, painting, state) and HarmonicsViewTests (HARMONICS,
     the aliasing marks, DRAW). The list above covers all four.
 
     Build with CMake:  cmake -B build -DJUCE_DIR=... -DNEONSYNTH_BUILD_TESTS=ON
@@ -87,7 +87,7 @@ int main()
 
         for (const auto* id : { "stepGrid", "sampleView", "shapeView", "adsrView", "filterAdsrView", "scopeView", "spectrumView",
                                 "scopeButton", "spectrumButton", "ampEnvButton", "filterEnvButton",
-                                "loadButton", "padButton", "helpButton", "helpOverlay", "meter", "lfoView", "bendBar", "wheelBar",
+                                "loadButton", "padButton", "helpButton", "meter", "lfoView", "bendBar", "wheelBar",
                                 "scanlinesButton", "scanlines", "sourceTabButton", "ringTabButton" })
             check (find (ed, id) != nullptr, juce::String ("a component with ID ") + id);
     }
@@ -154,14 +154,13 @@ int main()
             const auto where = juce::String (sourceNames[source]) + (tab % 2 == 0 ? ", AMP tab" : ", FILTER tab") + ((tab / 2) % 2 == 0 ? "" : ", RING tab")
                              + (tab / 4 == 0 ? "" : ", TOUCH tab");
 
-            // Overlaps among the shown, named controls (the help page covers everything on purpose).
+            // Overlaps among the shown, named controls.
             juce::Array<juce::Component*> shown;
             std::function<void (juce::Component&)> collect = [&] (juce::Component& c)
             {
                 for (auto* child : c.getChildren())
                 {
-                    if (child->getComponentID().isNotEmpty() && child->getComponentID() != "helpOverlay"
-                        && child->getComponentID() != "scanlines" && showing (*child, ed))
+                    if (child->getComponentID().isNotEmpty() && child->getComponentID() != "scanlines" && showing (*child, ed))
                         shown.add (child);
                     collect (*child);
                 }
@@ -722,15 +721,6 @@ int main()
             overlay->perform (MidiLearnOverlay::forgetAllItem, index);
             check (learn.getController (indexOf (processor, "cutoff")) < 0, "Forget all removes every CC");
 
-            // The help page sits above the overlay: any click there, right-clicks included, closes it.
-            if (auto* help = dynamic_cast<juce::Button*> (find (ed, "helpButton")))
-            {
-                help->triggerClick();
-                pump();
-                check (under (*drive, right) == find (ed, "helpOverlay"), "with the help page open a right-click reaches the help page");
-                help->triggerClick();
-                pump();
-            }
         }
         else check (false, "DRIVE, CUTOFF and the step grid found");
     }

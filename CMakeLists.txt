@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)   # JUCE 9.0.0 needs 3.22
-project(NeonSynth VERSION 1.17.0 LANGUAGES C CXX)
+project(NeonSynth VERSION 1.17.1 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -13,7 +13,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 # and no transitive ones, FetchContent needs no extra tool.
 set(NEONSYNTH_JUCE_VERSION "9.0.0")
 
-# v1.15.0: the version as a string for the code (the help page's title), in every target,
+# v1.15.0: the version as a string for the code (the title bar), in every target,
 # including the engine library the tests link, which does not get JUCE's JucePlugin_ macros.
 add_compile_definitions(NEONSYNTH_VERSION_STRING="${PROJECT_VERSION}")
 set(NEONSYNTH_JUCE_COMMIT "f8f8864172464b9adf9eba6101e1f784838d1597")   # tag 9.0.0
@@ -228,7 +228,7 @@ if(NEONSYNTH_SPLIT_DWARF AND CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_CXX_CO
 endif()
 
 juce_add_plugin(NeonSynth
-    VERSION                     1.17.0
+    VERSION                     1.17.1
     COMPANY_NAME                "AudioDSP"
     COMPANY_WEBSITE             "https://github.com/kv244/NeonSynth"   # until a company site is decided (A12)
     BUNDLE_ID                   "com.audiodsp.neonsynth"
@@ -265,6 +265,8 @@ set(neonsynth_cpp_sources
     src/state/PresetManager.cpp
     src/sequencer/StepSequencer.cpp
     src/gui/NeonSynthEditor.cpp
+    src/gui/NeonSynthEditorLayout.cpp
+    src/gui/NeonSynthEditorEvents.cpp
     src/gui/CrtLookAndFeel.cpp
     src/gui/SpectrumView.cpp
     src/gui/HarmonicsView.cpp
@@ -275,7 +277,6 @@ set(neonsynth_cpp_sources
     src/gui/PatternRow.cpp
     src/gui/StepKeys.cpp
     src/gui/PresetBar.cpp
-    src/gui/HelpOverlay.cpp
     src/gui/SampleView.cpp
     src/gui/PageBar.cpp
     src/gui/PlayPage.cpp
@@ -338,6 +339,8 @@ target_sources(NeonSynth
         # src/gui
         src/gui/NeonSynthEditor.h
         src/gui/NeonSynthEditor.cpp
+        src/gui/NeonSynthEditorLayout.cpp
+        src/gui/NeonSynthEditorEvents.cpp
         src/gui/CrtTheme.h
         src/gui/CrtFrame.h
         src/gui/CrtLookAndFeel.h
@@ -366,8 +369,6 @@ target_sources(NeonSynth
         src/gui/PatternRow.cpp
         src/gui/StepKeys.h
         src/gui/StepKeys.cpp
-        src/gui/HelpOverlay.h
-        src/gui/HelpOverlay.cpp
         src/gui/PresetBar.h
         src/gui/PresetBar.cpp
         src/gui/Page.h
@@ -560,7 +561,7 @@ if(NEONSYNTH_BUILD_TESTS)
     #                         MODULATION (on Linux the editor tests need an X display, e.g. xvfb-run)
     #   EditorViewTests       v1.14.0, split from EditorTests: the step grid, the CHOP strip, the sample view,
     #                         sample loading, the envelope view and its tabs
-    #   EditorLookTests       v1.14.0, split from EditorTests: view buttons and help, SCANLINES, the CRT look,
+    #   EditorLookTests       v1.14.0, split from EditorTests: view buttons and the ? button, SCANLINES, the CRT look,
     #                         every view painting at every size, what is kept with the state
     #   HarmonicsViewTests    v1.14.0, split from EditorTests: HARMONICS, the aliasing marks, DRAW
     #   PitchTests, MidiModulationTests, PlayingTests, PresetTests, VoiceStealingTests, SweepTests
@@ -612,6 +613,7 @@ if(NEONSYNTH_BUILD_TESTS)
     # Unit tests whose class has a .cpp of its own (v1.13.0) compile it in, still without the engine.
     target_sources(StepSequencerTests PRIVATE src/sequencer/StepSequencer.cpp tests/StepProbabilityTests.cpp)   # v1.16.5: probability, its own file
     target_sources(EditorTests PRIVATE tests/EditorMovementTests.cpp)   # v1.16.5: step probability and LFO FEEDBACK, its own file
+    target_sources(PresetTests PRIVATE tests/PresetBarTests.cpp)   # v1.17.1: the preset bar and its windows, its own file
     target_sources(MidiLoggerTests PRIVATE src/plugin/MidiLogger.cpp)
 
     # One precompiled header for all the test programs, built by this small target with the
