@@ -60,13 +60,7 @@ public:
     // SYNC on (Echo::tailSeconds(); up to Echo::maxTailSeconds, more than D8's 10 s at long
     // FEEDBACK settings, see Echo.h). From v1.16.1 it is what the loop holds now: the tail ends
     // when the echo is silent, and the bound is reported only before any audio has been processed.
-    double getTailLengthSeconds() const override
-    {
-        return (double) parameters.release->get() + NeonSynthVoice::hardStopFadeSeconds
-             + (parameters.fbDelay->get() != 0.0f ? FeedbackStage::maxTailSeconds : 0.0)
-             + (parameters.echoMix->get() > 0.0f ? Echo::tailSeconds (echoSettings(), echo.getEnvelopeLevel()) : 0.0)
-             + (parameters.reverbMix->get() > 0.0f ? FdnReverb::tailSeconds (reverbSettings()) : 0.0);
-    }
+    double getTailLengthSeconds() const override;
 
     // v1.11.0, region C (presets): the 46 factory presets are the host's program list. The current
     // program is the factory preset loaded last, remembered with the session (PresetManager.h, .cpp); 0
@@ -191,15 +185,11 @@ public:
     int getSequencerPlayhead() const noexcept   { return sequencer.getCurrentStep(); }
 
     /** The modulation's state for the MODULATION panel: LFO phase and value, bend and wheel positions. Any thread. */
-    const Modulation& getModulation() const noexcept   { return modulation; }
+    const Modulation& getModulation() const noexcept;
 
     /** The echo's time in ms for the current settings (SYNC's division at the tempo the
         last block played at, or TIME), for the FX page's readout and repeats strip. Editor thread. */
-    float getEchoDelayMs() const noexcept
-    {
-        const double bpm = lastBlockBpm.load (std::memory_order_relaxed);
-        return (float) (Echo::delaySeconds (echoSettings(), bpm > 0.0 ? bpm : (double) parameters.seqTempo->get()) * 1000.0);
-    }
+    float getEchoDelayMs() const noexcept;
 
     /** Tempo the sequencer followed in the last block (host or internal), for display. */
     float getSequencerTempo() const noexcept    { return router.getSequencerTempo(); }
@@ -348,7 +338,7 @@ private:
     EchoSettings echoSettings() const noexcept;   // the echo's parameters, as Echo takes them
     ReverbSettings reverbSettings() const noexcept;   // the reverb's parameters, as FdnReverb takes them
     std::atomic<double> lastBlockBpm { 0.0 };     // the tempo of the last block (0: none yet), see getEchoDelayMs()
-    bool effectsActive() const noexcept   { return chorus.isActive() || echo.isActive() || reverb.isActive(); }
+    bool effectsActive() const noexcept;
 
     /** The end of the chain: the effects (when on), GAIN and the soft clipper. A mono bus runs it
         on a stereo copy and is given the sum (decision D9), in chunks of effectsScratch's size. */

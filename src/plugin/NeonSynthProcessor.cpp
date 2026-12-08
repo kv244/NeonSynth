@@ -46,6 +46,26 @@ void NeonSynthProcessor::updateLatency()
     setLatencySamples (parameters.characterMix->get() > 0.0f ? VolterraStage::latencySamples : 0);
 }
 
+double NeonSynthProcessor::getTailLengthSeconds() const
+{
+    // See the declaration: RELEASE, the hard-stop fade, the comb's ring, the echo's repeats and the room.
+    return (double) parameters.release->get() + NeonSynthVoice::hardStopFadeSeconds
+         + (parameters.fbDelay->get() != 0.0f ? FeedbackStage::maxTailSeconds : 0.0)
+         + (parameters.echoMix->get() > 0.0f ? Echo::tailSeconds (echoSettings(), echo.getEnvelopeLevel()) : 0.0)
+         + (parameters.reverbMix->get() > 0.0f ? FdnReverb::tailSeconds (reverbSettings()) : 0.0);
+}
+
+const Modulation& NeonSynthProcessor::getModulation() const noexcept
+{
+    return modulation;
+}
+
+float NeonSynthProcessor::getEchoDelayMs() const noexcept
+{
+    const double bpm = lastBlockBpm.load (std::memory_order_relaxed);
+    return (float) (Echo::delaySeconds (echoSettings(), bpm > 0.0 ? bpm : (double) parameters.seqTempo->get()) * 1000.0);
+}
+
 void NeonSynthProcessor::reset()
 {
     // Repeating a render from here gives the same grains (hosts call this before offline renders).
@@ -224,6 +244,11 @@ EchoSettings NeonSynthProcessor::echoSettings() const noexcept
     return { parameters.echoSync->get(), parameters.echoDivision->getIndex(), parameters.echoTime->get(),
              parameters.echoFeedback->get() * 0.01f, parameters.echoTone->get(), parameters.echoPingPong->get(),
              parameters.echoMix->get() * 0.01f };
+}
+
+bool NeonSynthProcessor::effectsActive() const noexcept
+{
+    return chorus.isActive() || echo.isActive() || reverb.isActive();
 }
 
 void NeonSynthProcessor::renderOutputStage (juce::AudioBuffer<float>& buffer, int numSamples) noexcept
