@@ -10,7 +10,8 @@ control alone:
 
   1. Grain spread     Frozen Choir: SIZE SPREAD and PAN SPREAD 0, then 70 %  (mono cloud -> wide cloud)
   2. Grain freeze     Frozen Choir: SCAN running, then FREEZE on (the scan head stops, the cloud holds)
-  3. Aftertouch       Pressure Swell: no pressure, then a pressure ramp through AT -> CUTOFF and AMP
+  3. Aftertouch       Pressure Swell: the same pressure ramp with the AT routes at 0, then the preset's
+                      routes (AT AMP 75 %, CUTOFF +2 oct, VIBRATO 35 cents)
   4. Chord steps      Sequenced Chord Progression: CHORD STEPS off (single notes), then on (chords)
   5. LFO feedback     Breathing Feedback: LFO FEEDBACK 0, then +80 % (the loops breathe with the LFO)
   6. Space            Hall Pad: dry, then REVERB and ECHO added
@@ -49,11 +50,11 @@ PASSES = [
      [("scan running", {"Grain Freeze": False}),
       ("freeze on", {"Grain Freeze": True})], "pad"),
     ("3. Aftertouch", "Pressure Swell",
-     [("no pressure", {}),
-      ("pressure ramp", {"AT Cutoff": 2.0, "AT Amp": 60.0})], "pressure"),
+     [("aftertouch routes off", {"AT Cutoff": 0.0, "AT Amp": 0.0, "AT Vibrato": 0.0}),
+      ("aftertouch routes on", {})], "pressure"),
     ("4. Chord steps", "Sequenced Chord Progression",
-     [("chord steps off", {"Chord Steps": False, "Sequencer On": True}),
-      ("chord steps on", {"Chord Steps": True, "Sequencer On": True})], "seq"),
+     [("chord steps off", {"Chord Steps": False, "Sequencer Sync": False}),
+      ("chord steps on", {"Chord Steps": True, "Sequencer Sync": False})], "seq"),
     ("5. LFO feedback", "Breathing Feedback",
      [("LFO feedback 0 %", {"LFO Feedback": 0.0}),
       ("LFO feedback +80 %", {"LFO Feedback": 80.0})], "pad"),
@@ -110,9 +111,8 @@ def load(plugin, name: str) -> None:
 def events_for(kind: str) -> list:
     msgs = []
     if kind == "seq":
-        # The sequencer plays by itself; one held key starts the pattern in Layer mode.
-        msgs.append(mido.Message("note_on", note=48, velocity=90, time=0.0))
-        msgs.append(mido.Message("note_off", note=48, velocity=0, time=BARS * 4 * BEAT - 0.1))
+        # The preset's pattern plays by itself on the internal clock (SYNC off: a render has no
+        # running host transport); no keys, so only the steps are heard.
         return msgs
     chords = [[48, 55, 60, 64], [45, 52, 57, 60], [41, 48, 53, 57], [43, 50, 55, 59]]
     for bar, notes in enumerate(chords * (BARS // 4 or 1)):
