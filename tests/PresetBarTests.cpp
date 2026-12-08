@@ -95,6 +95,8 @@ namespace presettest
     // v1.15.0: the preset bar's windows (an X display on Linux, like the editor tests): the menu
     // opened from the name, SAVE's window and the replace question, the warnings, the file chooser.
 
+    namespace   // the windows' helpers, this file's own
+    {
     /** The topmost modal window, if it is a `Type`. */
     template <typename Type>
     Type* topModal()
@@ -169,6 +171,8 @@ namespace presettest
         const auto xml = juce::parseXML (file);
         return xml != nullptr ? xml->getStringAttribute ("category") : juce::String ("(unreadable)");
     }
+
+    }   // the windows' helpers
 
     void testPresetBarWindows (const juce::File& dir)
     {
