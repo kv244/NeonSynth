@@ -47,6 +47,9 @@ int main()
             auto& crtEd = *crt;
             juce::Array<juce::String> opened;
             crtEd.openUrl = [&opened] (const juce::URL& url) { opened.add (url.toString (false)); };
+            juce::Array<juce::File> openedFiles;
+            bool viewerOpens = true;   // false: no program could open the PDF
+            crtEd.openFile = [&openedFiles, &viewerOpens] (const juce::File& file) { openedFiles.add (file); return viewerOpens; };
             check (helpButton->getTooltip() == "Open the user manual", "? says \"Open the user manual\"");
 
             const auto folder = juce::File::getSpecialLocation (juce::File::tempDirectory).getChildFile ("neonsynth-manual-test");
@@ -63,7 +66,16 @@ int main()
             opened.clear();
             helpButton->triggerClick();
             pump();
-            check (opened.size() == 1 && juce::URL (opened[0]).getLocalFile() == pdf, "? opens the installed PDF when it is found, named for this version");
+            check (openedFiles.size() == 1 && openedFiles[0] == pdf && opened.isEmpty(),
+                   "? opens the installed PDF by its path when it is found, named for this version");
+
+            viewerOpens = false;
+            openedFiles.clear();
+            helpButton->triggerClick();
+            pump();
+            check (openedFiles.size() == 1 && opened.size() == 1 && opened[0].startsWith ("https://github.com/"),
+                   "when nothing can open the PDF, ? opens the manual on GitHub instead");
+            viewerOpens = true;
 
             folder.getChildFile ("NeonSynth-User-Manual-0.0.1.pdf").replaceWithText ("%PDF-1.4");
             pdf.deleteFile();
@@ -74,6 +86,7 @@ int main()
             folder.deleteRecursively();
             crtEd.manualFolders.clear();
             crtEd.openUrl = [] (const juce::URL&) {};   // nothing opens from here on
+            crtEd.openFile = [] (const juce::File&) { return true; };
         }
         else check (false, "view buttons, views and ? found");
     }

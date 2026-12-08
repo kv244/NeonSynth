@@ -86,14 +86,18 @@ public:
 
     void paint (juce::Graphics& g) override;
 
-    /** How the manual is opened; the real call by default, a stub in the tests (nothing opens a browser there). */
-    std::function<void (const juce::URL&)> openUrl = [] (const juce::URL& url) { url.launchInDefaultBrowser(); };   // a PDF opens in the PDF viewer
+    /** How the manual is opened; the real calls by default, stubs in the tests (nothing opens there).
+        The PDF goes to the system's viewer by its path (File::startAsProcess): a file:// URL made by
+        juce::URL (File) loses the drive letter on Windows, so ShellExecute did nothing (v1.17.1).
+        openFile returns false when nothing could open it, and the manual on GitHub opens instead. */
+    std::function<bool (const juce::File&)> openFile = [] (const juce::File& file) { return file.startAsProcess(); };
+    std::function<void (const juce::URL&)>  openUrl  = [] (const juce::URL& url) { url.launchInDefaultBrowser(); };
     /** The folders searched for the installed PDF, in order (tests point it at a temporary folder). */
     juce::Array<juce::File> manualFolders;
     static inline const juce::String manualOnGitHub { "https://github.com/kv244/NeonSynth/blob/master/docs/NeonSynth-User-Manual.md" };
     /** The installed NeonSynth-User-Manual-<version>.pdf, or a default File when none is in manualFolders. */
     juce::File findInstalledManual() const;
-    /** What "?" does: the PDF when found, else the manual on GitHub, through openUrl. */
+    /** What "?" does: the PDF when found and it opens (openFile), else the manual on GitHub (openUrl). */
     void openManual();
 
 private:
