@@ -11,8 +11,7 @@
     FORGET, Load MiniLab 3 map, Forget all), the CC tags on learnt controls and the blinking
     outline on the control waiting for a controller.
 
-    One transparent component over the whole content, above the pages and controls and below
-    the help page, so no control's own code changes. Its hitTest() says yes only to a popup
+    One transparent component over the whole content, above the pages and controls, so no control's own code changes. Its hitTest() says yes only to a popup
     click (right button, or Ctrl-click on macOS) over a control that carries a parameter's ID:
     hover, left clicks, wheels and the right-drags of the step grid and the views go straight
     to what is under it. The native peer sets ModifierKeys::currentModifiers before it

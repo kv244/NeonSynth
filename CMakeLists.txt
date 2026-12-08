@@ -13,7 +13,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 # and no transitive ones, FetchContent needs no extra tool.
 set(NEONSYNTH_JUCE_VERSION "9.0.0")
 
-# v1.15.0: the version as a string for the code (the help page's title), in every target,
+# v1.15.0: the version as a string for the code (the title bar), in every target,
 # including the engine library the tests link, which does not get JUCE's JucePlugin_ macros.
 add_compile_definitions(NEONSYNTH_VERSION_STRING="${PROJECT_VERSION}")
 set(NEONSYNTH_JUCE_COMMIT "f8f8864172464b9adf9eba6101e1f784838d1597")   # tag 9.0.0
@@ -275,7 +275,6 @@ set(neonsynth_cpp_sources
     src/gui/PatternRow.cpp
     src/gui/StepKeys.cpp
     src/gui/PresetBar.cpp
-    src/gui/HelpOverlay.cpp
     src/gui/SampleView.cpp
     src/gui/PageBar.cpp
     src/gui/PlayPage.cpp
@@ -366,8 +365,6 @@ target_sources(NeonSynth
         src/gui/PatternRow.cpp
         src/gui/StepKeys.h
         src/gui/StepKeys.cpp
-        src/gui/HelpOverlay.h
-        src/gui/HelpOverlay.cpp
         src/gui/PresetBar.h
         src/gui/PresetBar.cpp
         src/gui/Page.h
@@ -560,7 +557,7 @@ if(NEONSYNTH_BUILD_TESTS)
     #                         MODULATION (on Linux the editor tests need an X display, e.g. xvfb-run)
     #   EditorViewTests       v1.14.0, split from EditorTests: the step grid, the CHOP strip, the sample view,
     #                         sample loading, the envelope view and its tabs
-    #   EditorLookTests       v1.14.0, split from EditorTests: view buttons and help, SCANLINES, the CRT look,
+    #   EditorLookTests       v1.14.0, split from EditorTests: view buttons and the ? button, SCANLINES, the CRT look,
     #                         every view painting at every size, what is kept with the state
     #   HarmonicsViewTests    v1.14.0, split from EditorTests: HARMONICS, the aliasing marks, DRAW
     #   PitchTests, MidiModulationTests, PlayingTests, PresetTests, VoiceStealingTests, SweepTests

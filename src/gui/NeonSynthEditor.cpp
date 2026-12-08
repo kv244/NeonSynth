@@ -23,6 +23,15 @@ NeonSynthEditor::NeonSynthEditor (NeonSynthProcessor& p)
     : AudioProcessorEditor (&p), synthProcessor (p), apvts (p.getAPVTS()), harmonicsView (p, p.getAPVTS()),
       sampleView (p, p.getAPVTS()), shapeView (p, p.getAPVTS()), stepGrid (p)
 {
+    openUrl = [] (const juce::URL& url) { url.launchInDefaultBrowser(); };   // a PDF opens in the PDF viewer
+    // Where the installer puts the manual: beside the Standalone (also the folder of this module in a
+    // standalone build), and the install folder from the uninstall key (the VST3 sits in Common Files).
+    manualFolders.add (juce::File::getSpecialLocation (juce::File::currentExecutableFile).getParentDirectory());
+   #if JUCE_WINDOWS
+    if (const auto where = juce::WindowsRegistry::getValue ("HKEY_LOCAL_MACHINE\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\NeonSynth\\InstallLocation");
+        where.isNotEmpty())
+        manualFolders.add (juce::File (where));
+   #endif
     addAndMakeVisible (content);
     setWantsKeyboardFocus (true);   // the step keys; a click anywhere in the window gives it the keyboard
     content.setLookAndFeel (&crtLook);   // every control inherits the CRT look
@@ -435,20 +444,16 @@ NeonSynthEditor::NeonSynthEditor (NeonSynthProcessor& p)
     seqTempoSlider.setTooltip ("Tempo of the sequencer (and of a synced LFO) when it does not follow the host: "
                                "SYNC off, or the Standalone");
 
-    // Help: "?" toggles the overlay; the overlay un-toggles the button when it closes itself.
-    helpButton.setClickingTogglesState (true);
-    helpButton.setTooltip ("Quick help");
+    // "?" opens the user manual (v1.17.1; it opened the quick-help page before): the installed PDF when
+    // it is found, else the manual on GitHub. v1.18 "Show me the code" will need a new home for its
+    // links: the manual's control entries or the hover hints.
+    helpButton.setTooltip ("Open the user manual");
     helpButton.setColour (juce::TextButton::buttonColourId,   juce::Colours::transparentBlack);
     helpButton.setColour (juce::TextButton::buttonOnColourId, neon::cyan.withAlpha (0.25f));
     helpButton.setColour (juce::TextButton::textColourOffId,  neon::cyan);
     helpButton.setColour (juce::TextButton::textColourOnId,   neon::cyan);
     helpButton.setColour (juce::ComboBox::outlineColourId,    neon::cyan.withAlpha (0.6f));
-    helpButton.onClick = [this]
-    {
-        if (helpButton.getToggleState()) helpOverlay.show();
-        else                             helpOverlay.setVisible (false);
-    };
-    helpOverlay.onClose = [this] { helpButton.setToggleState (false, juce::dontSendNotification); };
+    helpButton.onClick = [this] { openManual(); };
     content.addAndMakeVisible (helpButton);
 
     // SCANLINES: a view setting saved with the session, like SCOPE / SPECTRUM.
@@ -509,8 +514,7 @@ NeonSynthEditor::NeonSynthEditor (NeonSynthProcessor& p)
     pageBar.onChoose = [this] (int page) { setPage (page); };
     content.addAndMakeVisible (pageBar);
 
-    content.addAndMakeVisible (midiLearnOverlay);   // over the controls (right-clicks only), under the help page
-    content.addChildComponent (helpOverlay);   // above every control
+    content.addAndMakeVisible (midiLearnOverlay);   // over the controls (right-clicks only)
     content.addChildComponent (scanlines);     // added last, over everything; clicks pass through it
 
     // Component IDs: a control attached to a parameter carries that parameter's ID, and the
@@ -535,7 +539,7 @@ NeonSynthEditor::NeonSynthEditor (NeonSynthProcessor& p)
         { &harmonicsButton, "harmonicsButton" }, { &harmonicsView, "harmonicsView" },
         { &customButton, "custom" }, { &naiveButton, "naive" }, { &drawButton, "drawButton" },
         { &loadButton, "loadButton" }, { &padButton, "padButton" },
-        { &voiceLeds, "voiceCount" }, { &helpButton, "helpButton" }, { &helpOverlay, "helpOverlay" },
+        { &voiceLeds, "voiceCount" }, { &helpButton, "helpButton" },
         { &scanlinesButton, "scanlinesButton" }, { &scanlines, "scanlines" },
         { &presetBar, "presetBar" }, { &holdButton, "hold" },
         { &ringRatioKnob, "ringRatio" }, { &ringHzKnob, "ringHz" }, { &ringTrackButton, "ringTrack" },
@@ -571,6 +575,23 @@ NeonSynthEditor::NeonSynthEditor (NeonSynthProcessor& p)
     startTimerHz (timerHz);
 }
 
+juce::File NeonSynthEditor::findInstalledManual() const
+{
+    const auto name = "NeonSynth-User-Manual-" + juce::String (NEONSYNTH_VERSION_STRING) + ".pdf";
+    for (const auto& folder : manualFolders)
+        if (const auto file = folder.getChildFile (name); file.existsAsFile())
+            return file;
+    return {};
+}
+
+void NeonSynthEditor::openManual()
+{
+    if (const auto pdf = findInstalledManual(); pdf != juce::File())
+        openUrl (juce::URL (pdf));
+    else
+        openUrl (juce::URL (manualOnGitHub));
+}
+
 NeonSynthEditor::~NeonSynthEditor()
 {
     stopTimer();   // the Timer base outlives our members; make sure no tick can arrive mid-teardown
@@ -586,7 +607,7 @@ void NeonSynthEditor::resized()
 
 bool NeonSynthEditor::keyPressed (const juce::KeyPress& key)
 {
-    if (key == juce::KeyPress::escapeKey && (helpOverlay.dismiss() || midiLearnOverlay.cancelArm()))
+    if (key == juce::KeyPress::escapeKey && midiLearnOverlay.cancelArm())
         return true;
     if (patternRow.handleUndoKey (key)) return true;   // Ctrl+Z, pattern undo
     // Ctrl+1 .. Ctrl+4 show PLAY, FEEDBACK, FX, GRAIN.
@@ -784,7 +805,6 @@ void NeonSynthEditor::layout()
     if (auto& page = pages[(size_t) shownPage]; page != nullptr)
         page->layoutPage();   // only the page shown (a page is laid out when it is shown)
 
-    helpOverlay.setBounds (0, 0, baseWidth, baseHeight);
     scanlines.setBounds (0, 0, baseWidth, baseHeight);
     midiLearnOverlay.setBounds (0, 0, baseWidth, baseHeight);
     backdrop.invalidate();   // the fader's dB marks follow the fader

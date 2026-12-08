@@ -4,7 +4,7 @@ name: Integrity
 # and fields, unreachable code and every kind of shadowing (a Clang build with those warnings as
 # errors); cppcheck's unused-function and style checks; clang-tidy on the files a pull request
 # changes; and tests/integrity.py, for the consistency no compiler can see (versions, the manual
-# and help page against the parameters, links after the folder move, constants defined once,
+# against the parameters, links after the folder move, constants defined once,
 # and from v1.13.0 the manual's preset table and the code names the documents quote).
 # v1.13.0: a weekly run (Mondays, and on demand from the Actions tab) also runs clang-tidy over
 # every file, so findings in files no pull request touches are not left to build up.
@@ -37,7 +37,7 @@ jobs:
         with:
           python-version: '3.14'
 
-      - name: Versions, parameters in the manual and help page, links, constants
+      - name: Versions, parameters in the manual, links, constants
         run: python tests/integrity.py --list
 
       - name: The manual's parameter reference matches the parameter layout

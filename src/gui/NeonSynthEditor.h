@@ -16,7 +16,6 @@
 #include "gui/SequencerView.h"
 #include "gui/PatternRow.h"
 #include "gui/StepKeys.h"
-#include "gui/HelpOverlay.h"
 #include "gui/SampleView.h"
 #include "gui/ShapeView.h"
 #include "gui/HarmonicsView.h"
@@ -51,8 +50,8 @@
     GRAIN (GrainPage, v1.16.5) the grain cloud.
     SEQUENCER panel: run / sync / rate / mode / tempo / swing / gate, then the 16 steps.
 
-    The "?" button in the top-right corner opens HelpOverlay, a quick-reference
-    page drawn over the whole editor.
+    The "?" button in the top-right corner opens the user manual: the installed
+    NeonSynth-User-Manual-<version>.pdf when it is found, else the manual on GitHub.
 
     A 30 Hz timer drains the processor's lock-free scope FIFO and reads the
     per-voice atomics; it is the only path from audio to GUI. Each view repaints
@@ -74,9 +73,9 @@ public:
 
     void resized() override;
 
-    /** Escape closes the help overlay from any control. A key goes to the focused component
+    /** Escape cancels an armed MIDI learn from any control. A key goes to the focused component
         first and then up through its parents to here, so this catches it even when the host
-        left focus on a knob or menu rather than on the overlay. */
+        left focus on a knob or menu. */
     bool keyPressed (const juce::KeyPress& key) override;
 
     /** Step keys (StepKeys.h): a key that comes up ends its step's note. */
@@ -86,6 +85,16 @@ public:
     StepKeys& getStepKeys() noexcept   { return stepKeys; }
 
     void paint (juce::Graphics& g) override;
+
+    /** How the manual is opened; the real call by default, a stub in the tests (nothing opens a browser there). */
+    std::function<void (const juce::URL&)> openUrl;
+    /** The folders searched for the installed PDF, in order (tests point it at a temporary folder). */
+    juce::Array<juce::File> manualFolders;
+    static inline const juce::String manualOnGitHub { "https://github.com/kv244/NeonSynth/blob/master/docs/NeonSynth-User-Manual.md" };
+    /** The installed NeonSynth-User-Manual-<version>.pdf, or a default File when none is in manualFolders. */
+    juce::File findInstalledManual() const;
+    /** What "?" does: the PDF when found, else the manual on GitHub, through openUrl. */
+    void openManual();
 
 private:
     using SliderAttachment   = juce::AudioProcessorValueTreeState::SliderAttachment;
@@ -298,7 +307,7 @@ private:
     void updateStepKeys();   // timer: releases keys that went up unseen, lights the held steps
 
     // v1.16.2: CHORD in the pattern row, the chord (or MIDI learn's status) under the lights, and
-    // MIDI learn's right-click menu and marks over every control (below the help page).
+    // MIDI learn's right-click menu and marks over every control (over every control).
     ChordBox           chordBox { apvts };
     ChordStepsButton   chordStepsButton { apvts };   // v1.17.0: CHORD on the steps too
     ChordReadout       chordReadout { synthProcessor, voiceLeds };
@@ -323,9 +332,8 @@ private:
     /** The carrier's frequency for the SPECTRUM's mark (RATIO x the lowest note, or HZ); 0 with both stages off. */
     float carrierHzNow (float lowestHz) const;
 
-    // Help
+    // "?": opens the user manual (openManual)
     juce::TextButton helpButton { "?" };
-    HelpOverlay      helpOverlay { baseWidth, baseHeight };
     juce::TextButton scanlinesButton { "SCANLINES" };
     neon::crt::ScanlineOverlay scanlines;
 
