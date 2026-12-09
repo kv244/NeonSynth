@@ -317,22 +317,19 @@ int main()
                 tools->grabKeyboardFocus();   // an open menu closes itself while no window of the program has the focus
                 pump();
                 tools->triggerClick();
-                pump();
-                return desktop.getNumComponents() > windowsBefore ? juce::Component::getCurrentlyModalComponent() : nullptr;   // the menu, not its shadow window (JUCE 9.0.6+, Windows)
+                return waitForMenu (windowsBefore);
             };
             if (auto* menu = openToolsMenu())
             {
                 for (int i = 0; i < 5; ++i)
                     menu->keyPressed (juce::KeyPress (juce::KeyPress::downKey));
-                menu->keyPressed (juce::KeyPress (juce::KeyPress::returnKey));
-                pump();
+                pressAndClose (*menu, juce::KeyPress (juce::KeyPress::returnKey));
                 check (patternNow() == reversedOnce && row->canUndo(), "TOOLS opens its menu; choosing Reverse in it reverses the pattern, with an undo level");
             }
             else check (false, "TOOLS opens its menu");
             if (auto* menu = openToolsMenu())
             {
-                menu->keyPressed (juce::KeyPress (juce::KeyPress::escapeKey));
-                pump();
+                pressAndClose (*menu, juce::KeyPress (juce::KeyPress::escapeKey));
                 check (patternNow() == reversedOnce && ! juce::PopupMenu::dismissAllActiveMenus(), "Esc closes it again with nothing changed");
             }
             else check (false, "TOOLS opens its menu a second time");
@@ -346,8 +343,7 @@ int main()
                 box.grabKeyboardFocus();   // an open menu closes itself while no window of the program has the focus
                 pump();
                 box.showPopup();
-                pump();
-                return desktop.getNumComponents() > windowsBefore ? juce::Component::getCurrentlyModalComponent() : nullptr;   // the menu, not its shadow window (JUCE 9.0.6+, Windows)
+                return waitForMenu (windowsBefore);
             };
             const auto pickWithKeys = [&openPopup] (juce::ComboBox& box, int downs)
             {
@@ -356,8 +352,7 @@ int main()
                     return false;
                 for (int k = 0; k < downs; ++k)
                     menu->keyPressed (juce::KeyPress (juce::KeyPress::downKey));
-                menu->keyPressed (juce::KeyPress (juce::KeyPress::returnKey));
-                pump();
+                pressAndClose (*menu, juce::KeyPress (juce::KeyPress::returnKey));
                 return true;
             };
             emptyHistory();

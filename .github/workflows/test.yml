@@ -90,7 +90,7 @@ jobs:
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830        # v4.3.0
         with:
           path: reference
-          key: neonsynth-${{ steps.reference.outputs.version }}-vst3-${{ steps.reference.outputs.image }}-juce-9.0.7
+          key: neonsynth-${{ steps.reference.outputs.version }}-vst3-${{ steps.reference.outputs.image }}-its-own-juce
 
       - name: Build the reference VST3
         if: steps.cache-reference.outputs.cache-hit != 'true'
@@ -99,7 +99,13 @@ jobs:
           $tag = '${{ steps.reference.outputs.version }}'
           git fetch --depth=1 origin "refs/tags/${tag}:refs/tags/${tag}"
           git worktree add ..\reference-src $tag
-          cmake -S ..\reference-src -B ..\reference-build -DJUCE_DIR="C:/JUCE"
+          # The reference builds with the JUCE its own CMakeLists.txt pins, not this branch's: a
+          # JUCE update can change the API (9.0.6's withButton), and the compare then also checks
+          # that the new JUCE renders the same as the release's.
+          $juce = (Select-String -Path ..\reference-src\CMakeLists.txt -Pattern 'NEONSYNTH_JUCE_VERSION "([0-9.]+)"').Matches[0].Groups[1].Value
+          Write-Host "reference $tag builds with JUCE $juce"
+          git clone --depth=1 --branch $juce https://github.com/juce-framework/JUCE.git ..\reference-juce
+          cmake -S ..\reference-src -B ..\reference-build -DJUCE_DIR="$((Resolve-Path ..\reference-juce).Path -replace '\\','/')"
           cmake --build ..\reference-build --config Release --parallel --target NeonSynth_VST3
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           New-Item -ItemType Directory reference | Out-Null
