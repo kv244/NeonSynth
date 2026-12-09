@@ -412,6 +412,22 @@ python docs/demo/render_phase_transitions.py --vst build/NeonSynth_artefacts/Rel
 
 All three need numpy, mido and pedalboard for audio, and render with the v1.11 and v1.12 VST3s.
 
+### The demos folder (v1.17.2)
+
+`demos/` holds what the GitHub page plays: a 128 kbps MP3 of every demo piece (with its cue list where
+the script writes one), a clip of every factory preset in `demos/presets/`, and `demos/README.md`, an
+index written by the render. Re-render it all after a release that changes the sound or adds a demo:
+
+```bash
+python docs/demo/render_all.py build/NeonSynth_artefacts/Release/VST3/NeonSynth.vst3 --zip
+```
+
+`render_all.py` runs every script in `docs/demo` at full length (about 15 minutes), turns each master
+into an MP3 in `demos/`, and renders the presets with `render_presets.py` (one phrase per category).
+The 24-bit WAVs stay in `build/demo-wav`, out of git; with `--zip` they are packed into
+`NeonSynth-demos-v<version>-wav.zip`, which is attached to the release. A new demo script gets a row in
+`DEMOS` at the top of `render_all.py`.
+
 ### MIDI Logging
 
 You can enable logging of all received MIDI messages to a text file by passing the `--midilog <file>` option. Timestamps are in seconds of audio time since the plugin started processing, so they stay correct in offline renders that run faster than real time:
@@ -708,7 +724,8 @@ The include rule (v1.17.2): `src/plugin/NeonSynthProcessor.h` includes no header
 | `log_to_midi.py` | Converts a captured `midi.log` into a Standard MIDI File |
 | `docs/NeonSynth-User-Manual.md` | The user manual |
 | `docs/DEVELOPMENT.md` | This file |
-| `docs/demo/` | The demo piece and the script that renders it from the VST3; three longer compositions and their renderers; `kosmische_suite.py` (writes a 5-track MIDI piece and renders it); `everything_at_once.py` (a two-pass, 15-part v1.16.2 render, one instance per part; `--dry-run` prints the score without a plug-in); `chord_demo.py` (the same four keys through five CHORD settings, with a cue list; v1.17.0) |
+| `docs/demo/` | The demo piece and the script that renders it from the VST3; three longer compositions and their renderers; `kosmische_suite.py` (writes a 5-track MIDI piece and renders it); `everything_at_once.py` (a two-pass, 15-part v1.16.2 render, one instance per part; `--dry-run` prints the score without a plug-in); `chord_demo.py` (the same four keys through five CHORD settings, with a cue list; v1.17.0); `movement_demo.py` (A/B passes through the v1.15-v1.17 features); `render_presets.py` (a clip of every factory preset) and `render_all.py` (renders everything into `demos/`; v1.17.2) |
+| `demos/` | MP3s of every demo piece and factory preset for the GitHub page, with cue lists and a generated `README.md` index (v1.17.2); the WAVs go on the release |
 | `docs/utilities/` | `analyze.py` (level, stereo and spectrum report for a WAV) and `testvst3.py` (lists the VST3's parameters) |
 | `docs/build_manual.py` | Checks the manual against the release (version, cover, links) and prints it to PDF |
 | `docs/figures/` | Scripts that draw the manual's figures and cover, with a README on remaking them |
