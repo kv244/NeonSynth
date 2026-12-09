@@ -10,7 +10,7 @@ For musicians, begin with one note and one waveform, without stacked oscillator 
 
 **Instrument:** NeonSynth by Razvan Julian Petrescu / AudioDSP  
 **Version:** NeonSynth v1.17, updated 8 December 2026 (what earlier versions of the manual added is listed under [Manual history](#manual-history))<br>
-**Applies to:** NeonSynth v1.17.1, source tag `v1.17.1`  
+**Applies to:** NeonSynth v1.17.2, source tag `v1.17.2`  
 **Formats:** VST3 instrument and standalone application; a Windows installer is supplied with each release ([latest release](https://github.com/kv244/NeonSynth/releases/latest)).
 
 ### About this manual
@@ -46,6 +46,11 @@ The sound-design settings are starting points to set by hand; most of them are a
 ## What's new in this version
 
 Each release adds its entry at the top of this section; the full history, fixes and internal changes included, is in the [CHANGELOG](https://github.com/kv244/NeonSynth/blob/master/CHANGELOG.md).
+
+### v1.17.2 "Favourites"
+
+- **Favourite presets.** A heart on the preset bar marks the current preset as a favourite; the preset menu lists FAVOURITES at the top, and the **Favourites only** switch makes **<** and **>** step through favourites only. The list is kept in a text file shared by every copy of NeonSynth, so a favourite is the same in every instance and DAW. See [Favourites](#favourites).
+- **Nothing changes in the sound:** sessions and presets render exactly as they did in v1.17.1.
 
 ### v1.17.1 "Upkeep"
 
