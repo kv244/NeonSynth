@@ -387,7 +387,7 @@ HEARD_PANELS = [
 
 def fig22(cap, out):
     import matplotlib.patheffects as pe
-    n, gap, wp = 3, 3.0, (160 - 6.0) / 3
+    gap, wp = 3.0, (160 - 6.0) / 3
     imgs = [np.asarray(Image.open(cap / f"{p[0]}.png").convert("RGB")) for p in HEARD_PANELS]
     hp = wp * imgs[0].shape[0] / imgs[0].shape[1]
     top, text_h = 12.5, 16.0
