@@ -1,5 +1,10 @@
+<<<<<<< HEAD
 cmake_minimum_required(VERSION 3.22)   # JUCE 9.0.0 needs 3.22
 project(NeonSynth VERSION 1.17.2 LANGUAGES C CXX)
+=======
+cmake_minimum_required(VERSION 3.22)   # JUCE 9.0.7 needs 3.22
+project(NeonSynth VERSION 1.17.1 LANGUAGES C CXX)
+>>>>>>> origin/master
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -7,16 +12,16 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 # JUCE, the only C++ dependency (FLAC comes inside it). Three ways, first match wins:
 #   -DJUCE_DIR=<path>   a JUCE checkout of your own (CI's cached copy, an offline machine);
 #   ./JUCE              a checkout inside the project tree;
-#   otherwise           CMake downloads it (v1.11.1), pinned to the 9.0.0 release's commit
+#   otherwise           CMake downloads it (v1.11.1), pinned to the 9.0.7 release's commit
 #                       rather than its tag, so what we build against can never move.
 # The JUCE team recommends fetching it from GitHub over package managers; with one dependency
 # and no transitive ones, FetchContent needs no extra tool.
-set(NEONSYNTH_JUCE_VERSION "9.0.0")
+set(NEONSYNTH_JUCE_VERSION "9.0.7")
 
 # v1.15.0: the version as a string for the code (the title bar), in every target,
 # including the engine library the tests link, which does not get JUCE's JucePlugin_ macros.
 add_compile_definitions(NEONSYNTH_VERSION_STRING="${PROJECT_VERSION}")
-set(NEONSYNTH_JUCE_COMMIT "f8f8864172464b9adf9eba6101e1f784838d1597")   # tag 9.0.0
+set(NEONSYNTH_JUCE_COMMIT "ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a")   # tag 9.0.7
 if(NOT DEFINED JUCE_DIR AND EXISTS "${CMAKE_CURRENT_LIST_DIR}/JUCE/CMakeLists.txt")
     set(JUCE_DIR "${CMAKE_CURRENT_LIST_DIR}/JUCE")
 endif()

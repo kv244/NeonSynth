@@ -114,8 +114,8 @@ may ask you to confirm. The manual's first chapters cover setup in detail.
 ## Building
 
 You need CMake 3.22 or newer, a C++20 compiler (MSVC 2022, Clang 10 or GCC 10 or newer) and git.
-[JUCE 9.0.0](https://github.com/juce-framework/JUCE/releases/tag/9.0.0) comes by itself: the first
-configure downloads it (CMake's FetchContent, pinned to the 9.0.0 commit) into the build folder.
+[JUCE 9.0.7](https://github.com/juce-framework/JUCE/releases/tag/9.0.7) comes by itself: the first
+configure downloads it (CMake's FetchContent, pinned to the 9.0.7 commit) into the build folder.
 
 ```bash
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
@@ -161,7 +161,7 @@ Every release is in the **[changelog](CHANGELOG.md)**, linked to its GitHub rele
 JUCE and Qt are both C++ frameworks that can draw a window, but they are built for different jobs. JUCE is an
 audio framework that includes a GUI; Qt is a general application framework with no audio-plugin support.
 NeonSynth uses JUCE. This section says when each one is the right choice and why NeonSynth chose as it did.
-It compares JUCE 9.0.0, which NeonSynth builds with, and Qt 6.12, the current Qt release in November 2026.
+It compares JUCE 9.0.7, which NeonSynth builds with, and Qt 6.12, the current Qt release in November 2026.
 
 ### When JUCE is the right choice
 
