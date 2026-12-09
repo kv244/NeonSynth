@@ -1,10 +1,5 @@
-<<<<<<< HEAD
-cmake_minimum_required(VERSION 3.22)   # JUCE 9.0.0 needs 3.22
-project(NeonSynth VERSION 1.17.2 LANGUAGES C CXX)
-=======
 cmake_minimum_required(VERSION 3.22)   # JUCE 9.0.7 needs 3.22
-project(NeonSynth VERSION 1.17.1 LANGUAGES C CXX)
->>>>>>> origin/master
+project(NeonSynth VERSION 1.17.2 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
