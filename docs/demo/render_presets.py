@@ -100,6 +100,8 @@ def phrase(category: str, chord: bool) -> tuple:
     if chord:   # one finger at a time: CHORD builds the chord on each key
         for i, root in enumerate([48, 45, 41, 43]):
             events += note(root, i * 4 * BEAT, i * 4 * BEAT + 3.6 * BEAT, 100)
+            if category == "Pad":   # pads swell under pressure, as in the chord phrase below
+                events += swell(i * 4 * BEAT, 3 * BEAT)
         return events, 16 * BEAT
     if category == "Pad":
         for i, chord_notes in enumerate([[48, 52, 55, 59], [45, 52, 55, 60]]):

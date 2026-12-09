@@ -92,8 +92,9 @@ def main() -> int:
         return 2
     wav_dir = Path("build/demo-wav")
     if "--wav-dir" in sys.argv:
-        wav_dir = Path(sys.argv[sys.argv.index("--wav-dir") + 1])
-        args.remove(str(wav_dir))
+        given = sys.argv[sys.argv.index("--wav-dir") + 1]
+        args.remove(given)
+        wav_dir = Path(given)
     only = []
     if "--only" in sys.argv:
         only = [a for a in sys.argv[sys.argv.index("--only") + 1:] if not a.startswith("--")]
