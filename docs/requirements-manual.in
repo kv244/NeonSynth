@@ -5,3 +5,5 @@ markdown==3.11
 playwright==1.63.0
 # pandoc itself, for the maths in docs/theory/build_book.py (v1.17.1): the wheel carries the binary
 pypandoc_binary==1.17
+# reads the first print of the manual back, to find each heading's page (v1.17.2 print layout)
+pypdf==7.3.1
