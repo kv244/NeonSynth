@@ -13,13 +13,15 @@
 
 *A companion mini textbook for musicians and programmers, with the Mathematical Compendium*
 
-Twelfth edition • 8 December 2026 • Target instrument: NeonSynth v1.17.1
+Thirteenth edition • 9 December 2026 • Target instrument: NeonSynth v1.17.2
 
 </div>
 
 ## Scope and verification
 
 This book connects NeonSynth's controls, sounds, mathematics, implementation, and tests. It covers the four sources, waveform sculpting, ring modulation and FM, envelopes and the pitch envelope, modulation by the LFO, pitch bend and the mod wheel, glide, legato and hold, resonant multi-mode filtering with drive, the voice's feedback loops, the CHARACTER stage, the chorus and the echo, stereo placement, output protection, voice allocation, sequencing (with pattern length, ties, slides and the scale lock), presets, visualizers, and the JUCE development workflow.
+
+The thirteenth edition follows v1.17.2, "Favourites". The release adds favourite presets and a faster build (an include firewall), and the ? button opens the installed manual on Windows; none of these changes how a voice sounds, and the edition adds no chapter. The book itself is deduplicated: Part II cites Part I's derivations instead of restating them (157 passages moved or removed, 123 to 95 pages), and the edition carries two reviewers' errata and notation fixes. Repository links stay at the v1.17.0 tags.
 
 The twelfth edition merges the two companion books (Julian, 8 December 2026). The Mathematical Compendium, until now a separate LaTeX document with ten editions of its own, becomes Part I, "Mathematics", ahead of the chapters it underpins: the old Appendix A, the mathematics primer, is its first chapter (M1, "Foundations"), and the Compendium's thirteen sections follow as Chapters M2 to M14, in the order the signal meets them. Part II, "Architecture and DSP", keeps Chapters 1 to 19 as they were, each pointing to its Part I chapters; the JUCE and development chapter follows as Part III (Chapter 20, was 24), ahead of the listening laboratories, now Part IV (Chapters 21 to 24, were 20 to 23); the reference appendices close the book as A to F (they were B to G). All maths is now set as maths, in one notation: the display equations that were plain text, and the Compendium's, are typeset the same way, and Part I's equations are numbered by chapter, (M2.1). The edition notes below cite chapters and sections by their present numbers, and appendices by the eighth edition's letters with today's beside them; where a note tells how its own edition renumbered the book, the numbers of that time are marked "then". The programming manual joins the book in v1.18. The twelfth edition follows v1.17.1, "Upkeep", whose other changes (the ? button opening the user manual instead of a help page, the editor's code split into three files) add no mathematics; repository links stay at the v1.17.0 tags.
 
