@@ -241,7 +241,7 @@ namespace
         // closes itself on the next timer tick while no window of the program has it.
         if (desktop.getNumComponents() > windowsBefore)
         {
-            auto* menu = desktop.getComponent (desktop.getNumComponents() - 1);
+            auto* menu = juce::Component::getCurrentlyModalComponent();   // the menu, not its shadow window (JUCE 9.0.6+, Windows)
             const auto image = menu->createComponentSnapshot (menu->getLocalBounds(), true, 2.0f);
             ok = writePng (image, dir.getChildFile ("12-learn-menu.png")) && ok;
             std::printf ("  WROTE  12-learn-menu.png (%d x %d)\n", image.getWidth(), image.getHeight());
