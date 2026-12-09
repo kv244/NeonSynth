@@ -2333,7 +2333,7 @@ This manual is for v1.17. The manual carries the version of the release it ships
 
 | Release | What the manual added |
 |---|---|
-| v1.17.2 | Favourite presets: the heart in the preset bar, the FAVOURITES menu section and Favourites only |
+| v1.17.2 | Favourite presets: the heart in the preset bar, the FAVOURITES menu section and Favourites only; a print layout for the PDF: each chapter starts on a new right-hand page, and the Contents give page numbers |
 | v1.17.1 "Upkeep" | Quick help reduced to "? opens this manual"; the Esc row of the shortcuts table points to MIDI learn only; the header and Figure 1 captions name the ? button as opening the manual; the companion book is now one book, The DSP Behind NeonSynth |
 | v1.17 "The factory library" | The 41 new factory presets, CHORD STEPS and their sound-design recipes |
 | v1.16.5 "Movement" | The GRAIN page, step chance and LFO FEEDBACK; later a parameter reference, a signal-flow overview, a shortcuts table, an accessibility note, a fuller contents list, new captures of the window and the GRAIN page |
