@@ -14,6 +14,7 @@ Writes (SVG + 300 dpi PNG):
     fig03-shape-strip          the SOURCE panel with the SHAPE strip
     fig06-sample-granular-ui   the Sample and Granular control strips
     fig08-sequencer            the step grid with a gesture key
+    fig22-heard                the SHAPE strip's two lines, SHAPE and HEARD, in three states
 """
 import argparse
 import pathlib
@@ -363,6 +364,54 @@ def fig08(cap, out):
     return fs.save(fig, out, "fig08-sequencer")
 
 
+# ---------------------------------------------------------------- figure 22 (v1.17.3)
+# Three captures of the SHAPE strip while a note sounds (ScreenshotTests --heard):
+# each is 736 x 580 px, the strip at 200%. Labels sit on the dark glass in empty
+# places, with a short arrow to the line they name; the text is in the panel
+# captions below, never over a trace.
+HEARD_PANELS = [
+    ("ui-heard-open-soft", "Open saw, soft note",
+     "Sawtooth, CUTOFF 20 kHz,\nSUSTAIN 50%, velocity 60",
+     "HEARD is a flatter ramp: velocity and the sustain level make it smaller.",
+     ("SHAPE", (150, 290), (205, 405)), ("HEARD", (470, 440), (520, 262))),
+    ("ui-heard-resonant", "Resonant low-pass",
+     "Sawtooth, CUTOFF 500 Hz,\nRES 80%, velocity 127",
+     "HEARD rings around the built ramp: the filter's resonance and its phase lag.",
+     ("SHAPE", (480, 70), (560, 160)), ("HEARD", (480, 450), (405, 325))),
+    ("ui-heard-ring", "Sine through RING",
+     "Sine, filter off,\nRING RATIO 1.5x, MIX 60%",
+     "The cycles differ, so fading ghosts of earlier cycles show the beat.",
+     ("SHAPE", (570, 110), (330, 190)), ("HEARD", (120, 470), (140, 322))),
+]
+
+
+def fig22(cap, out):
+    import matplotlib.patheffects as pe
+    gap, wp = 3.0, (160 - 6.0) / 3
+    imgs = [np.asarray(Image.open(cap / f"{p[0]}.png").convert("RGB")) for p in HEARD_PANELS]
+    hp = wp * imgs[0].shape[0] / imgs[0].shape[1]
+    top, text_h = 12.5, 16.0
+    H = top + hp + text_h
+    fig = fs.figure(H)
+    halo = [pe.withStroke(linewidth=2.6, foreground="black")]
+    for i, (img, (_, title, settings, note, shape, heard)) in enumerate(zip(imgs, HEARD_PANELS)):
+        left = i * (wp + gap)
+        ax = fig.add_axes([left / 160, 1 - (top + hp) / H, wp / 160, hp / H])
+        ax.imshow(img, interpolation="none", aspect="auto")
+        ax.axis("off")
+        for label, (tx, ty), (ax_, ay_) in (shape, heard):
+            col = "#cfd8d8" if label == "SHAPE" else "#7ff4ff"
+            ax.annotate(label, xy=(ax_, ay_), xytext=(tx, ty), color=col, fontsize=8.5,
+                        fontweight="bold", ha="center", va="center", path_effects=halo,
+                        arrowprops=dict(arrowstyle="-|>", color=col, lw=1.2,
+                                        shrinkA=4, shrinkB=1, path_effects=halo[:0]))
+        fig.text(left / 160, 1 - 1.0 / H, title, fontsize=9, fontweight="bold", va="top")
+        fig.text(left / 160, 1 - 5.0 / H, settings, fontsize=8, va="top", linespacing=1.15)
+        fig.text(left / 160, 1 - (top + hp + 1.6) / H, textwrap.fill(note, 34), fontsize=8,
+                 va="top", linespacing=1.15)
+    return fs.save(fig, out, "fig22-heard")
+
+
 def main():
     here = pathlib.Path(__file__).resolve().parent
     ap = argparse.ArgumentParser()
@@ -371,7 +420,7 @@ def main():
     ap.add_argument("--only", nargs="*", help="figure functions to build (fig01 ...); default all")
     a = ap.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
-    for fn in (fig01, fig03, fig06a, fig08, fig11, fig13):
+    for fn in (fig01, fig03, fig06a, fig08, fig11, fig13, fig22):
         if a.only and fn.__name__ not in a.only:
             continue
         print(fn.__name__, [p.name for p in fn(a.captures, a.out)])

@@ -43,7 +43,7 @@ NeonSynthVoice::Telemetry NeonSynthVoice::getTelemetry() const noexcept
     if (t.numGrains > 0)
         cloud.getGrainPansAndSizes (t.grainPans.data(), t.grainSizes.data(), Telemetry::maxShownGrains);
     t.grainHead       = t.active && cloud.isActive() ? cloud.getHeadPosition() : -1.0f;
-    t.playingRandom   = t.active && source == Source::random;
+    t.playingRandom   = source == Source::random && heardPitchHz() > 0.0f;   // v1.17.3: the voices HEARD can show, comb tails too
     t.note            = t.active ? getCurrentlyPlayingNote() : -1;
     if (t.playingRandom)
         t.randomLevels = randomOscillator.getLevels();
