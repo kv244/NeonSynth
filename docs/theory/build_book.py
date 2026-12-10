@@ -226,7 +226,15 @@ def maths_to_html(md):
 # ---------------------------------------------------------------------------------------------
 # Page (v1.17.2): the manual's print layout, in the book's own type
 
-RECTO = True  # Parts and the Contents open on a right-hand page; chapters on a new page
+# Where Parts and chapters open (decided 10 December 2026, for a double-sided, bound print).
+# Parts and the Contents open on a right-hand page, the print convention for a book's major
+# divisions; chapters only start a new page. The book's chapters are short (two to four pages),
+# so opening each on a right-hand page put a blank in front of about half of them: 33 blank
+# pages in 155. With chapters on a new page the v1.17.2 edition is 126 pages with 4 blank.
+# The manual keeps right-hand chapters (docs/build_manual.py): its chapters are longer, and it
+# loses only 5 pages in 103 to them. RECTO = False drops right-hand starts altogether (for a
+# PDF read on screen or printed one-sided); which kinds open on the right is is_recto's choice.
+RECTO = True
 NEW_PAGE = {"glossary", "notation-table", "contents"}      # front sections that start a page
 FOOT = ("font: 8pt Georgia, Lora, 'DejaVu Serif', serif; color: #4a5568; vertical-align: top; "
         "padding-top: 2.5mm; border-top: 0.5pt solid #d5dce5;")
@@ -258,6 +266,8 @@ h2 { font-size: 15.5pt; margin: 6mm 0 2.4mm; padding-bottom: 1mm; border-bottom:
 h3 { font-size: 11.6pt; margin: 5mm 0 1.8mm; }
 h4 { font-size: 10.4pt; margin: 3.5mm 0 1mm; }
 h2 + h3 { margin-top: 2mm; }
+/* The first pass's page markers (print_book). Ligatures off: Chromium draws "fi" and "fl" as
+   one glyph, which reads back from the PDF as U+FB01 and U+FB02, and the id no longer matches. */
 .mark { position: absolute; font-size: 1pt; color: transparent; font-variant-ligatures: none; }
 
 /* Title page */
@@ -351,7 +361,10 @@ def split_blocks(body):
 
 
 def is_recto(kind, sid):
-    return kind == "part" or sid == "contents"     # chapters only start a new page
+    """True for the blocks that open on a right-hand page when RECTO is set: the Parts (and the
+    Appendices, which split_blocks counts as a Part) and the Contents. Chapters are left out on
+    purpose (see RECTO): they open on a new page, the CSS's break-before, whichever side it is."""
+    return kind == "part" or sid == "contents"
 
 
 def chapter_page_css(chapters):
@@ -457,7 +470,10 @@ def print_book(md, edition, pdf_path):
     print_pdf(layout(body, edition, markers=True), pdf_path)
     found = {}
     for i, text in enumerate(page_texts(pdf_path), start=1):
-        # NFKC undoes ligatures (an "fi" in an id can come back as U+FB01), so the ids match
+        # NFKC undoes ligatures, a second guard beside the .mark CSS: an id with "fi" or
+        # "fl" in it, such as scope-and-verification, can come back with U+FB01 or U+FB02 in
+        # place of the two letters. Without either guard the eight such ids were not found and
+        # the Manual workflow failed on every push from 573bb9a to 9d8a5ec (fixed in d0eac9e).
         for anchor_id in re.findall(r"@@([^@\s]+)@@", unicodedata.normalize("NFKC", text)):
             found.setdefault(anchor_id, i)
     order = [(kind, sid, plain(title)) for kind, sid, title, _ in split_blocks(body)[1:]]
