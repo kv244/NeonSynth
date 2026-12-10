@@ -14,27 +14,39 @@ The check fails (exit 1) when the book does not match the code it ships with:
     name a tag of that minor version, no newer than CMakeLists.txt (the files it names
     exist at that tag; a patch release may have moved them since);
   * every relative link and image must point at a file that exists, and a link to
-    a #section (in the book or another Markdown file) at a heading that exists.
+    a #section (in the book or another Markdown file) at a heading that exists;
+  * every \eqref must name a labelled equation, and no label may be used twice;
+  * the cover (docs/theory/images/cover.json), when there is one, must have been drawn
+    for the edition's version (see below).
 The book in the repository is never changed; the PDF is built from it as it is, and is
 named and footed with the edition's own version (the "Target instrument" line).
 
-It is printed the way docs/build_manual.py prints the manual (Markdown -> HTML ->
-Chromium through Playwright), and borrows that script's version, heading-anchor and
-slug functions; the page style is the book's own.
+The PDF is laid out for print (v1.17.2), as docs/build_manual.py lays out the manual: A4,
+mirrored margins for binding, a full-page cover when docs/theory/images/cover.svg exists,
+every Part and every chapter (## M1., ## 1., ## Appendix A.) on a new right-hand page,
+page numbers in the outside corner, the chapter in the footer, and a Contents with page
+numbers. It is printed twice: the first print finds each heading's page (pypdf reads it
+back), the second is the book; the build checks that each chapter is where the Contents
+says. Set RECTO = False for new-page-only starts.
 
-Since v1.17.1 the book holds the Mathematical Compendium as its Part I, and all its maths is
-LaTeX, printed as MathML (see "Maths" below; the check also requires every \eqref to name a
-labelled equation, and no label to be used twice). Diagrams and pseudocode are ```text blocks,
-printed in monospace.
+The cover is the manual's artwork with the book's title:
+    python docs/figures/cover.py --out docs/theory/images --version X.Y.Z --date "<date>" \
+        --title "THE DSP BEHIND NEONSYNTH" --subtitle "The mathematics and signal processing inside the instrument"
 
-Needs: pip install -r docs/requirements-manual.txt (Markdown, Playwright, and pandoc through
-pypandoc_binary) && playwright install chromium
+Maths: all of it is LaTeX, printed as MathML (see "Maths" below). Diagrams and pseudocode
+are ```text blocks, printed in monospace.
+
+Needs: pip install -r docs/requirements-manual.txt (Markdown, Playwright, pypdf, and pandoc
+through pypandoc_binary) && playwright install chromium
 """
 import argparse
+import html
+import json
 import os
 import pathlib
 import re
 import sys
+import unicodedata
 
 HERE = pathlib.Path(__file__).resolve().parent
 DOCS = HERE.parent
@@ -81,15 +93,21 @@ def check(md, version):
     for link in re.findall(r"\]\(([^)\s]+)\)", md):
         if re.match(r"[a-z]+:", link):
             continue
-        target, _, fragment = link.partition("#")
-        path = (BOOK.parent / target).resolve() if target else BOOK
-        if target and not path.exists():
+        target_path, _, fragment = link.partition("#")
+        path = (BOOK.parent / target_path).resolve() if target_path else BOOK
+        if target_path and not path.exists():
             problems.append(f"broken relative link: {link}")
             continue
         if fragment and path.suffix == ".md":
             found = anchors if path == BOOK else build_manual.heading_anchors(path.read_text(encoding="utf-8"))
             if fragment not in found:
                 problems.append(f"link to a missing section: {link}")
+    cover = HERE / "images" / "cover.json"
+    if cover.exists() and target:
+        drawn = json.loads(cover.read_text(encoding="utf-8")).get("version")
+        if drawn != target:
+            problems.append(f"the cover says v{drawn} but the edition targets v{target}: redraw it with "
+                            f"docs/figures/cover.py (the command is in this script's docstring)")
     return problems + math_problems(md)
 
 
@@ -206,14 +224,26 @@ def maths_to_html(md):
 
 
 # ---------------------------------------------------------------------------------------------
-# Page
+# Page (v1.17.2): the manual's print layout, in the book's own type
 
+RECTO = True                 # Parts, chapters and the Contents open on a right-hand page
+NEW_PAGE = {"glossary", "notation-table", "contents"}      # front sections that start a page
+FOOT = ("font: 8pt Georgia, Lora, 'DejaVu Serif', serif; color: #4a5568; vertical-align: top; "
+        "padding-top: 2.5mm; border-top: 0.5pt solid #d5dce5;")
 CSS = """
-@page { size: A4; margin: 17mm 18mm 20mm 18mm;
-  @bottom-left  { content: "%(title)s (v%(version)s)"; vertical-align: top; padding-top: 2.5mm;
-                  border-top: 0.5pt solid #d5dce5; font: 8pt Georgia, Lora, 'DejaVu Serif', serif; color: #4a5568; }
-  @bottom-right { content: "Page " counter(page) " of " counter(pages); vertical-align: top; padding-top: 2.5mm;
-                  border-top: 0.5pt solid #d5dce5; font: 8pt Georgia, Lora, 'DejaVu Serif', serif; color: #4a5568; } }
+@page { size: A4; margin: 22mm 18mm 24mm 24mm; }
+@page :left { margin: 22mm 24mm 24mm 18mm; }
+@page :right { @bottom-right { content: counter(page); @FOOT@ }
+               @bottom-left { content: "@TITLE@"; @FOOT@ } }
+@page :left { @bottom-left { content: counter(page); @FOOT@ }
+              @bottom-right { content: "@TITLE@  ·  v@VERSION@"; @FOOT@ } }
+@page cover { margin: 0; @bottom-left { content: none; } @bottom-right { content: none; } }
+@page blank { @bottom-left { content: none; } @bottom-right { content: none; } }
+@CHAPTERS@
+.cover { page: cover; width: 210mm; height: 297mm; break-after: page; }
+.cover img { width: 210mm; height: 297mm; margin: 0; display: block; }
+.blank { page: blank; break-before: page; height: 1px; }
+
 :root { --ink: #1f2933; --head: #142236; --rule: #d5dce5; --panel: #f6f8fb; --blue: #1b8bd0; --link: #0b79b8; }
 html { font-family: Georgia, Lora, 'TeX Gyre Pagella', 'DejaVu Serif', serif; font-size: 10.2pt; line-height: 1.48;
        color: var(--ink); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -225,28 +255,36 @@ a { color: var(--link); text-decoration: none; }
 strong { color: var(--head); }
 h1, h2, h3, h4 { color: var(--head); break-after: avoid; font-weight: 700; }
 h2 { font-size: 15.5pt; margin: 6mm 0 2.4mm; padding-bottom: 1mm; border-bottom: 0.6pt solid var(--rule); }
-h3 { font-size: 11.6pt; margin: 4.5mm 0 1.6mm; }
+h3 { font-size: 11.6pt; margin: 5mm 0 1.8mm; }
+h4 { font-size: 10.4pt; margin: 3.5mm 0 1mm; }
 h2 + h3 { margin-top: 2mm; }
+.mark { position: absolute; font-size: 1pt; color: transparent; }
 
-/* Title block (page 1) */
-.titleblock { border-bottom: 1.6pt solid var(--head); margin-bottom: 4mm; padding-bottom: 1mm; }
-.titleblock img { display: block; width: 100%%; height: auto; margin: 0 0 6mm; }
-.titleblock h1 { font-size: 24pt; margin: 0 0 1mm; }
+/* Title page */
+.titlepage { break-after: page; }
+.titleblock { margin-bottom: 4mm; padding-bottom: 1mm; border-bottom: 1.6pt solid var(--head); }
+.titleblock img { display: block; width: 100%; height: auto; margin: 0 0 8mm; }
+.titleblock h1 { font-size: 26pt; margin: 0 0 1.5mm; }
 .titleblock p { margin: 0 0 1.5mm; }
 .titleblock p:has(em) { font-size: 13pt; color: #3b4a5c; }
 .titleblock p:last-child { font-size: 9.5pt; color: #4a5568; }
 
-/* Parts: a shaded band with a dark rule on the left */
-h1[id^="part-"], h1#appendices { font-size: 19pt; background: #eef2f7; border-left: 3.5pt solid var(--head);
-                  padding: 2.6mm 5mm; margin: 4mm 0 5mm; }
-#glossary, h1[id^="part-"], #appendices { break-before: page; }
+/* Front sections, Parts and chapters */
+section.newpage, section.chapter, section.part { break-before: page; }
+section.part h1 { font-size: 24pt; background: #eef2f7; border-left: 3.5pt solid var(--head);
+                  padding: 4mm 6mm; margin: 70mm 0 8mm; }
+.opener { margin: 12mm 0 8mm; break-after: avoid; break-inside: avoid; }
+.opener .kicker { font: bold 8.5pt 'Liberation Sans', 'DejaVu Sans', sans-serif; letter-spacing: 2.2pt;
+                  text-transform: uppercase; color: var(--blue); margin: 0 0 2mm; }
+.opener h2 { font-size: 21pt; line-height: 1.15; margin: 0; padding: 0 0 3mm; border-bottom: 2.2pt solid var(--blue); }
 
-/* Contents */
-.contents { margin-bottom: 4mm; }
-.contents p { margin: 0; padding: 0.9mm 1.5mm; background: #f2f5f9; border-bottom: 0.5pt dotted #b9c3cf; }
-.contents ul { list-style: none; padding: 0; margin: 0 0 1mm; }
-.contents li { margin: 0; padding: 0.45mm 1.5mm; border-bottom: 0.5pt dotted #c9d1db; font-size: 9.6pt; }
-.contents a { color: var(--ink); }
+/* Contents: dot leaders and page numbers */
+.contents .row { display: flex; align-items: baseline; margin: 0; padding: 0.5mm 1.5mm; break-inside: avoid;
+                 font-size: 9.6pt; }
+.contents .row.chap { margin-top: 3mm; padding: 1mm 1.5mm; background: #f2f5f9; font-weight: 700; }
+.contents .row a { color: var(--ink); }
+.contents .dots { flex: 1; border-bottom: 0.6pt dotted #9aa5b1; margin: 0 1.5mm; transform: translateY(-0.8mm); }
+.contents .pg { flex: none; min-width: 7mm; text-align: right; }
 
 /* Code, diagrams, equations */
 code { font-family: 'Liberation Mono', Consolas, 'DejaVu Sans Mono', monospace; font-size: 8.6pt;
@@ -258,15 +296,15 @@ pre code { background: none; border: 0; padding: 0; font-size: 8.4pt; line-heigh
       border-left: 3pt solid #26354a; padding: 2.4mm 4mm; margin: 0.5mm 0 0; break-inside: avoid; line-height: 1.6; }
 p:has(> .eq) { margin-bottom: 3.6mm; break-inside: avoid; }
 @font-face { font-family: 'STIX Two Math'; src: url('fonts/STIXTwoMath-Regular.woff2') format('woff2'); }
-math { font-family: 'STIX Two Math', math; font-size: 108%%; }
+math { font-family: 'STIX Two Math', math; font-size: 108%; }
 .eq.m { display: flex; align-items: center; white-space: normal; line-height: 1.3; padding: 2mm 4mm; }
 .eq.m math { flex: 1; margin: 0; }
 mtd { padding: 0.1em 0; }
 .eqno { flex: none; margin-left: 4mm; font-size: 9.4pt; color: #4a5568; }
-.eq sub, .eq sup, p sub, p sup, li sub, li sup, td sub, td sup { font-size: 70%%; line-height: 0; }
+.eq sub, .eq sup, p sub, p sup, li sub, li sup, td sub, td sup { font-size: 70%; line-height: 0; }
 
 /* Tables */
-table { border-collapse: collapse; width: 100%%; margin: 1mm 0 4mm; font-size: 8.9pt; line-height: 1.35; }
+table { border-collapse: collapse; width: 100%; margin: 1mm 0 4mm; font-size: 8.9pt; line-height: 1.35; }
 thead { display: table-header-group; }
 tr { break-inside: avoid; }
 th, td { border: 0.5pt solid #d3dbe5; padding: 1.3mm 2mm; vertical-align: top; text-align: left; }
@@ -275,19 +313,111 @@ td code { font-size: 8.2pt; }
 
 /* "What was tried" and other asides */
 blockquote { margin: 1mm 0 4mm; padding: 3mm 4.5mm 0.5mm; background: var(--panel); border: 0.5pt solid var(--rule);
-             border-left: 3pt solid var(--blue); }
+             border-left: 3pt solid var(--blue); break-inside: avoid; }
 blockquote p:first-child strong { font-size: 10.8pt; }
+img { max-width: 100%; }
 """
 
+HEAD = re.compile(r'<h([12]) id="([^"]+)">(.*?)</h\1>', re.S)
+NUMBERED = re.compile(r"^(M\d+|\d+|Appendix [A-Z])\.")
 
-def to_html(md, version):
+
+def plain(text):
+    return html.unescape(re.sub(r"<[^>]+>", "", text)).strip()
+
+
+def render_body(md):
     import markdown
-    body = markdown.markdown(
+    return markdown.markdown(
         maths_to_html(md), extensions=["tables", "fenced_code", "toc", "sane_lists", "md_in_html"],
         extension_configs={"toc": {"slugify": build_manual.github_slug}})
-    css = CSS % {"title": TITLE, "version": version}
+
+
+def split_blocks(body):
+    """[(kind, id, title html, html)]: kind 'pre' (cover text before the first heading), 'part'
+    (a # Part or # Appendices), 'chapter' (a numbered ##) or 'front' (any other ##)."""
+    marks = []
+    for m in HEAD.finditer(body):
+        level, sid, title = m.group(1), m.group(2), m.group(3)
+        if level == "1" and not (sid.startswith("part-") or sid == "appendices"):
+            continue                                     # the book's own title
+        kind = "part" if level == "1" else ("chapter" if NUMBERED.match(plain(title)) else "front")
+        marks.append((m.start(), kind, sid, title))
+    blocks = [("pre", None, None, body[:marks[0][0]] if marks else body)]
+    for i, (start, kind, sid, title) in enumerate(marks):
+        end = marks[i + 1][0] if i + 1 < len(marks) else len(body)
+        blocks.append((kind, sid, title, body[start:end]))
+    return blocks
+
+
+def is_recto(kind, sid):
+    return kind in ("part", "chapter") or sid == "contents"
+
+
+def chapter_page_css(chapters):
+    """One named page per chapter, so its right-hand pages carry its title in the footer."""
+    rules = []
+    for n, label in chapters:
+        if len(label) > 72:
+            label = label[:71].rstrip() + "…"
+        label = label.replace("\\", "\\\\").replace('"', '\\"')
+        rules.append(f'@page ch{n}:right {{ @bottom-left {{ content: "{label}"; {FOOT} }} }}')
+    return "\n".join(rules)
+
+
+def contents_html(section, pages, part_ids):
+    """The Contents list with dot leaders and page numbers; the bold Part lines become rows too."""
+    def row(anchor_id, text, cls=""):
+        label = f'<a href="#{anchor_id}">{text}</a>' if anchor_id else f"<span>{text}</span>"
+        number = pages.get(anchor_id, "000") if anchor_id else ""
+        return (f'<p class="row {cls}">{label}<span class="dots"></span><span class="pg">{number}</span></p>')
+
+    section = re.sub(r'<li>\s*<a href="#([^"]+)">(.*?)</a>\s*</li>',
+                     lambda m: row(m.group(1), m.group(2)), section, flags=re.S)
+    section = re.sub(r"</?ul>", "", section)
+    return re.sub(r"<p><strong>(.*?)</strong></p>",
+                  lambda m: row(part_ids.get(plain(m.group(1))), m.group(1), "chap"), section, flags=re.S)
+
+
+def layout(body, edition, pages=None, blanks=(), markers=False):
+    """The page layout: cover, title page, then every Part and chapter as its own <section>.
+    pages maps heading ids to page numbers for the Contents; blanks lists the ids that get a
+    blank page in front (so that they open on a right-hand page); markers puts an invisible
+    @@id@@ token in every Part and chapter so a first pass can find their pages."""
+    pages = pages or {}
+    blocks = split_blocks(body)
+    part_ids = {plain(title): sid for kind, sid, title, _ in blocks if kind == "part"}
+    out, chapters, part_name = [], [], ""
+    if (HERE / "images" / "cover.svg").exists():
+        out.append(f'<div class="cover"><img src="images/cover.svg" alt="{TITLE}: cover"></div>')
+        if RECTO:
+            out.append('<div class="blank"></div>')              # inside of the cover
+    for kind, sid, title, part in blocks:
+        if kind == "pre":
+            out.append(f'<section class="titlepage">{part}</section>')
+            continue
+        if markers:
+            part = part.replace(f'id="{sid}">', f'id="{sid}"><span class="mark">@@{sid}@@</span>', 1)
+        if sid in blanks:
+            out.append('<div class="blank"></div>')
+        if kind == "part":
+            part_name = plain(title)
+            out.append(f'<section class="part" id="sec-{sid}">{part}</section>')
+        elif kind == "chapter":
+            n = len(chapters) + 1
+            chapters.append((n, plain(title)))
+            part = HEAD.sub(lambda m: f'<header class="opener"><p class="kicker">{html.escape(part_name) or "&nbsp;"}</p>'
+                                      f'{m.group(0)}</header>', part, count=1)
+            out.append(f'<section class="chapter" id="sec-{sid}" style="page: ch{n}">{part}</section>')
+        else:
+            if sid == "contents":
+                part = contents_html(part, pages, part_ids)
+            cls = "frontsec newpage" if sid in NEW_PAGE or sid == "contents" else "frontsec"
+            out.append(f'<section class="{cls}" id="sec-{sid}">{part}</section>')
+    css = (CSS.replace("@FOOT@", FOOT).replace("@TITLE@", TITLE).replace("@VERSION@", edition)
+           .replace("@CHAPTERS@", chapter_page_css(chapters)))
     return (f"<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\">"
-            f"<title>{TITLE} (v{version})</title><style>{css}</style></head><body>{body}</body></html>")
+            f"<title>{TITLE} (v{edition})</title><style>{css}</style></head><body>{''.join(out)}</body></html>")
 
 
 def print_pdf(html_text, pdf_path):
@@ -301,10 +431,56 @@ def print_pdf(html_text, pdf_path):
             page.goto(page_html.as_uri())
             page.wait_for_load_state("networkidle")
             page.evaluate("Promise.all(Array.from(document.images).map(i => i.decode().catch(() => null)))")
-            page.pdf(path=str(pdf_path), prefer_css_page_size=True, print_background=True)
+            page.pdf(path=str(pdf_path), prefer_css_page_size=True, print_background=True,
+                     outline=True, tagged=True)
             browser.close()
     finally:
         page_html.unlink(missing_ok=True)
+
+
+def page_texts(pdf_path):
+    from pypdf import PdfReader
+    return [pg.extract_text() or "" for pg in PdfReader(str(pdf_path)).pages]
+
+
+def squeeze(text):
+    """Letters and digits only, ligatures undone: for finding a heading in a page's text."""
+    return re.sub(r"\W+", "", unicodedata.normalize("NFKD", text)).lower()
+
+
+def print_book(md, edition, pdf_path):
+    """Two passes. The first prints with invisible markers to find the page of every Part and
+    chapter; from those, the blank pages that put each on a right-hand page and the Contents
+    page numbers are worked out (a chapter's length does not depend on the side it starts on:
+    the mirrored margins keep the text width), and the second pass prints the book."""
+    body = render_body(md)
+    print_pdf(layout(body, edition, markers=True), pdf_path)
+    found = {}
+    for i, text in enumerate(page_texts(pdf_path), start=1):
+        for anchor_id in re.findall(r"@@([^@\s]+)@@", text):
+            found.setdefault(anchor_id, i)
+    order = [(kind, sid, plain(title)) for kind, sid, title, _ in split_blocks(body)[1:]]
+    missing = [sid for _, sid, _ in order if sid not in found]
+    if missing:
+        raise SystemExit(f"layout pass did not find the page of: {', '.join(missing)}")
+    blanks, shift, pages = set(), 0, {}
+    for kind, sid, _ in order:
+        if RECTO and is_recto(kind, sid) and (found[sid] + shift) % 2 == 0:
+            blanks.add(sid)
+            shift += 1
+        pages[sid] = found[sid] + shift
+    print_pdf(layout(body, edition, pages=pages, blanks=blanks), pdf_path)
+    texts = page_texts(pdf_path)
+    problems = []
+    for kind, sid, title in order:
+        page = pages[sid]
+        if page > len(texts) or squeeze(title)[:20] not in squeeze(texts[page - 1]):
+            problems.append(f"'{title}' is not on page {page}")
+        elif RECTO and is_recto(kind, sid) and page % 2 == 0:
+            problems.append(f"'{title}' starts on a left-hand page ({page})")
+    if problems:
+        raise SystemExit("layout check failed (the PDF was written): " + "; ".join(problems))
+    return len(texts), len(blanks)
 
 
 def main():
@@ -327,8 +503,8 @@ def main():
 
     a.out.mkdir(parents=True, exist_ok=True)
     pdf = a.out / f"The-DSP-Behind-NeonSynth-v{edition}.pdf"
-    print_pdf(to_html(md, edition), pdf)
-    print(f"wrote {pdf} ({pdf.stat().st_size // 1024} KiB)")
+    count, blanks = print_book(md, edition, pdf)
+    print(f"wrote {pdf} ({pdf.stat().st_size // 1024} KiB, {count} pages, {blanks} blank)")
     return 0
 
 

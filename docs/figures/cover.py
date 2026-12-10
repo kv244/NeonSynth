@@ -10,6 +10,15 @@ are written to cover.json, and docs/build_manual.py --check fails when that
 version is not the one in CMakeLists.txt, so REDRAW THE COVER ON EVERY VERSION
 BUMP, with the new release date.
 
+The book's cover is the same picture with its own title (v1.17.2):
+
+    python docs/figures/cover.py --out docs/theory/images --version 1.17.2 --date "<date>" \
+        --title "THE DSP BEHIND NEONSYNTH" --subtitle "The mathematics and signal processing inside the instrument"
+
+--title is the line after the prompt (upper case), --subtitle the grey line under it, and
+--version overrides the version read from CMakeLists.txt (the book's cover shows its
+edition). Without them the cover is the manual's.
+
 The picture is the instrument's idea in one image, shown the way the v1.10
 editor looks: a CRT terminal. A warm grey casing and bezel frame a dark green
 tube; on its glass, a stack of single-cycle waves morphs from sine through
@@ -102,7 +111,8 @@ def spaced(text):
     return " ".join(text)          # wide, technical letter-spacing
 
 
-def draw(out_dir, version, date):
+def draw(out_dir, version, date, title="USER MANUAL",
+         subtitle="A learning synthesizer: hear a waveform, see it, shape it"):
     fig = plt.figure(figsize=(W_MM / 25.4, H_MM / 25.4))
     ax = fig.add_axes([0, 0, 1, 1])
     ax.set_xlim(0, W_MM)
@@ -150,8 +160,8 @@ def draw(out_dir, version, date):
     # title block: the editor's header and a terminal prompt
     glow_text(ax, cx, 247, "NEON_SYNTH", PHOSPHOR, 76, VT323, ha="center", va="center")
     glow(ax, [gl[0] + 18, gl[2] - 18], [231.5, 231.5], PHOSPHOR_GLOW, lw=0.5, alpha=0.7, zorder=40, clip=clip)
-    glow_text(ax, gl[0] + 18, 222, "> USER MANUAL", CYAN, 26, VT323, halo=CYAN, ha="left", va="center")
-    glow_text(ax, gl[0] + 18, 211.5, "A learning synthesizer: hear a waveform, see it, shape it",
+    glow_text(ax, gl[0] + 18, 222, f"> {title}", CYAN, 26, VT323, halo=CYAN, ha="left", va="center")
+    glow_text(ax, gl[0] + 18, 211.5, subtitle,
               PHOSPHOR_DIM, 9.0, PLEX, halo=PHOSPHOR_GLOW, ha="left", va="center")
 
     # the stack: sine -> triangle -> square -> sawtooth, cyan through magenta to amber
@@ -239,9 +249,13 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", type=pathlib.Path, default=HERE.parent / "images")
     ap.add_argument("--date", help='release date as printed, e.g. "10 November 2026"')
+    ap.add_argument("--title", default="USER MANUAL", help="the line after the prompt, upper case")
+    ap.add_argument("--subtitle", default="A learning synthesizer: hear a waveform, see it, shape it",
+                    help="the grey line under the title")
+    ap.add_argument("--version", help="version to print (default: the one in CMakeLists.txt)")
     a = ap.parse_args()
     cmake = (HERE.parent.parent / "CMakeLists.txt").read_text(encoding="utf-8")
-    version = re.search(r"project\(NeonSynth VERSION\s+(\d+\.\d+\.\d+)", cmake).group(1)
+    version = a.version or re.search(r"project\(NeonSynth VERSION\s+(\d+\.\d+\.\d+)", cmake).group(1)
     info = a.out / "cover.json"
     date = a.date
     if not date and info.exists():
@@ -249,6 +263,6 @@ if __name__ == "__main__":
         date = old["release_date"] if old.get("version") == version else None
     if not date:
         sys.exit(f"cover: give the release date of v{version} with --date")
-    draw(a.out, version, date)
+    draw(a.out, version, date, a.title, a.subtitle)
     info.write_text(json.dumps({"version": version, "release_date": date}, indent=2) + "\n", encoding="utf-8")
     print(f"wrote cover.svg, cover.png and cover.json (v{version}, {date})")
