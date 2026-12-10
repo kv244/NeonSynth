@@ -258,7 +258,7 @@ h2 { font-size: 15.5pt; margin: 6mm 0 2.4mm; padding-bottom: 1mm; border-bottom:
 h3 { font-size: 11.6pt; margin: 5mm 0 1.8mm; }
 h4 { font-size: 10.4pt; margin: 3.5mm 0 1mm; }
 h2 + h3 { margin-top: 2mm; }
-.mark { position: absolute; font-size: 1pt; color: transparent; }
+.mark { position: absolute; font-size: 1pt; color: transparent; font-variant-ligatures: none; }
 
 /* Title page */
 .titlepage { break-after: page; }
@@ -457,7 +457,8 @@ def print_book(md, edition, pdf_path):
     print_pdf(layout(body, edition, markers=True), pdf_path)
     found = {}
     for i, text in enumerate(page_texts(pdf_path), start=1):
-        for anchor_id in re.findall(r"@@([^@\s]+)@@", text):
+        # NFKC undoes ligatures (an "fi" in an id can come back as U+FB01), so the ids match
+        for anchor_id in re.findall(r"@@([^@\s]+)@@", unicodedata.normalize("NFKC", text)):
             found.setdefault(anchor_id, i)
     order = [(kind, sid, plain(title)) for kind, sid, title, _ in split_blocks(body)[1:]]
     missing = [sid for _, sid, _ in order if sid not in found]
