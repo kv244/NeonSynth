@@ -23,11 +23,11 @@ named and footed with the edition's own version (the "Target instrument" line).
 
 The PDF is laid out for print (v1.17.2), as docs/build_manual.py lays out the manual: A4,
 mirrored margins for binding, a full-page cover when docs/theory/images/cover.svg exists,
-every Part and every chapter (## M1., ## 1., ## Appendix A.) on a new right-hand page,
+every Part on a new right-hand page and every chapter (## M1., ## 1., ## Appendix A.) on a new page,
 page numbers in the outside corner, the chapter in the footer, and a Contents with page
 numbers. It is printed twice: the first print finds each heading's page (pypdf reads it
 back), the second is the book; the build checks that each chapter is where the Contents
-says. Set RECTO = False for new-page-only starts.
+says. Set RECTO = False for new-page-only starts, Parts included.
 
 The cover is the manual's artwork with the book's title:
     python docs/figures/cover.py --out docs/theory/images --version X.Y.Z --date "<date>" \
@@ -226,7 +226,7 @@ def maths_to_html(md):
 # ---------------------------------------------------------------------------------------------
 # Page (v1.17.2): the manual's print layout, in the book's own type
 
-RECTO = True                 # Parts, chapters and the Contents open on a right-hand page
+RECTO = True  # Parts and the Contents open on a right-hand page; chapters on a new page
 NEW_PAGE = {"glossary", "notation-table", "contents"}      # front sections that start a page
 FOOT = ("font: 8pt Georgia, Lora, 'DejaVu Serif', serif; color: #4a5568; vertical-align: top; "
         "padding-top: 2.5mm; border-top: 0.5pt solid #d5dce5;")
@@ -351,7 +351,7 @@ def split_blocks(body):
 
 
 def is_recto(kind, sid):
-    return kind in ("part", "chapter") or sid == "contents"
+    return kind == "part" or sid == "contents"     # chapters only start a new page
 
 
 def chapter_page_css(chapters):
@@ -450,7 +450,7 @@ def squeeze(text):
 
 def print_book(md, edition, pdf_path):
     """Two passes. The first prints with invisible markers to find the page of every Part and
-    chapter; from those, the blank pages that put each on a right-hand page and the Contents
+    chapter; from those, the blank pages that put each Part on a right-hand page and the Contents
     page numbers are worked out (a chapter's length does not depend on the side it starts on:
     the mirrored margins keep the text width), and the second pass prints the book."""
     body = render_body(md)
