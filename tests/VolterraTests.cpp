@@ -7,7 +7,8 @@
       - the six kernel sets are VolterraFilter's, in its order, and the stage's sum matches a
         plain double-precision sum within 1e-5;
       - a sine's harmonics grow with level as x|x| and x^3 predict (and only odd ones appear);
-      - a 5 kHz sine at full level aliases below -80 dB;
+      - a 5 kHz sine at full level aliases below -80 dB, and an 8011 Hz sine below -80 dB at
+        -6 dBFS and below -75 dB at 0 dBFS;
       - a minute of loud noise gives no NaN and no DC;
       - the latency is 60 samples, the dry path is delayed to match, and the processor reports it
         only while MIX is above 0;
@@ -315,6 +316,43 @@ int main()
             check (dB (worst / fundamental) < -80.0, juce::String (VolterraCharacters::names[(size_t) c]) + ": the worst alias is "
                                                          + juce::String (dB (worst / fundamental), 1) + " dB, at " + juce::String (worstHz / 1000) + " kHz (under -80)");
         }
+    }
+
+    std::printf ("\nAliasing: an 8011 Hz sine at -6 and 0 dBFS\n");
+    {
+        // x|x| is not band-limited: a high tone's 17th and 19th harmonics fold at the 3x rate
+        // (144 kHz) back into the audio band, where the decimator cannot remove them. 8011 Hz
+        // divides neither 48000 nor 144000, so no folded product lands on a harmonic, as they
+        // do for 1, 3 or 8 kHz. Every product of the stage lies at +-k * 8011 Hz modulo
+        // 48 kHz; one second gives 1 Hz bins and whole cycles of each. Harmonics fall as n^-3,
+        // so k up to 63 covers everything above about -110 dB. Measured worst (Sub Octave, the
+        // strongest x|x|): -82.4 dB at -6 dBFS and -77.1 dB at 0 dBFS, at 7813 Hz (k = 17).
+        constexpr double f0 = 8011.0;
+        constexpr size_t settle = 4800, length = 48000;
+        struct Case { double dBFS, limit; };
+        for (const Case level : { Case { -6.0, -80.0 }, Case { 0.0, -75.0 } })
+            for (int c = 0; c < VolterraCharacters::count; ++c)
+            {
+                auto stage = makeStage (c, 1.0f);
+                const auto out = run (*stage, sine (f0, settle + length, std::pow (10.0, level.dBFS / 20.0)));
+                const double fundamental = amplitudeAt (out, settle, length, f0);
+                double worst = 0.0;
+                int worstHz = 0;
+                for (int k = 3; k <= 63; ++k)   // k = 1 and 2 are the harmonics below Nyquist
+                {
+                    const int folded = (int) std::lround (std::fmod ((double) k * f0, rate));
+                    const int hz = folded <= (int) rate / 2 ? folded : (int) rate - folded;
+                    if (const double a = amplitudeAt (out, settle, length, (double) hz); a > worst)
+                    {
+                        worst = a;
+                        worstHz = hz;
+                    }
+                }
+                check (dB (worst / fundamental) < level.limit,
+                       juce::String (VolterraCharacters::names[(size_t) c]) + " at " + juce::String (level.dBFS, 0)
+                           + " dBFS: the worst alias is " + juce::String (dB (worst / fundamental), 1) + " dB, at "
+                           + juce::String (worstHz) + " Hz (under " + juce::String (level.limit, 0) + ")");
+            }
     }
 
     std::printf ("\nA minute of loud noise: no NaN, no DC\n");
