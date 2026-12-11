@@ -195,6 +195,50 @@
         </details>
         <p class="muted"><a href="https://drive.google.com/file/d/1WDwUjggb457ZRZLEXlJ2wlwYLekhaLOm/view">Deschide clipul cu preseturile noi în Google Drive</a> dacă playerul nu se încarcă.</p>
       </article>
+
+      <h3 style="margin-top: 2rem;">Nou în v1.17.2: trei randări demo</h3>
+      <p class="muted">Randate de scripturile demo din <code>docs/demo</code>, cu versiunea Linux a VST3 construită în CI, câte un acord ținut pe preset (nu pluginul Windows livrat). Sunt dezvoltatorul; sunt randările mele, nu un test de ascultare. Clipurile se încarcă abia când apeși play.</p>
+
+      <div class="grid-3">
+        <article class="card">
+          <span class="tag tag-magenta">VELOCITATE</span>
+          <h3>Velocitatea ca reglaj de timbru</h3>
+          <p>Touch FM Keys cântat la velocitatea 25, 55, 90 și 127, apoi Accent Fold Bass redându-și propria secvență la volum egal, așa că accentele vin de la wavefolder.</p>
+          <audio controls preload="none" aria-label="Demo audio: velocitatea ca reglaj de timbru">
+            <source src="../assets/velocity-demo.mp3" type="audio/mpeg">
+          </audio>
+          <details class="preset-list">
+            <summary>Lista de repere</summary>
+            <ul class="clean-list">
+              <li>0.0 s: Touch FM Keys, velocitate 25</li>
+              <li>3.1 s: velocitate 55</li>
+              <li>6.2 s: velocitate 90</li>
+              <li>9.3 s: velocitate 127</li>
+              <li>13.9 s: Accent Fold Bass, doar secvența</li>
+            </ul>
+          </details>
+        </article>
+
+        <article class="card">
+          <span class="tag tag-magenta">BIBLIOTECA DE FABRICĂ</span>
+          <h3>Turul bibliotecii de fabrică</h3>
+          <p>Cele 41 de preseturi adăugate în v1.17.0 (programele 59–99), fiecare cântat pe același acord ținut. Preseturile cu secvență proprie o redau și pe aceasta, deci nivelurile diferă. Două preseturi, Whole-Tone Dream și Latched Transpose, se randează silențios în acest build, deci clipul are circa 7,6 s de liniște în jurul secundei 87; cauza nu a fost încă investigată.</p>
+          <audio controls preload="none" aria-label="Demo audio: turul bibliotecii de fabrică">
+            <source src="../assets/factory-library-tour.mp3" type="audio/mpeg">
+          </audio>
+          <p class="muted"><a href="../assets/factory-library-tour.txt">Lista de repere cu timpii de start și nivelurile de vârf (text)</a></p>
+        </article>
+
+        <article class="card">
+          <span class="tag tag-magenta">FAVORITE</span>
+          <h3>Colajul favoritelor</h3>
+          <p>O listă-exemplu de patru preseturi (Touch FM Keys, Warm Sub, Glass Bell, Pressure Swell), redate unul după altul pe același acord ținut, așa cum face scriptul cu preseturile marcate cu inimioară (o funcție din v1.17.2). Preseturile utilizatorului sunt omise.</p>
+          <audio controls preload="none" aria-label="Demo audio: colajul favoritelor">
+            <source src="../assets/favourites-reel.mp3" type="audio/mpeg">
+          </audio>
+          <p class="muted"><a href="../assets/favourites-reel.txt">Lista de repere (text)</a></p>
+        </article>
+      </div>
     </section>
 
     <section id="source" class="section container">
