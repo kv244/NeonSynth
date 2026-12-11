@@ -35,6 +35,8 @@ def runs(vst: str):
         ("chord_demo", [str(DEMO / "chord_demo.py"), vst, "{out}/chord.wav", "--preview"], "chord.wav"),
         ("movement_demo", [str(DEMO / "movement_demo.py"), vst, "{out}/movement.wav", "--preview"],
          "movement.wav"),
+        ("render_presets", [str(DEMO / "render_presets.py"), vst, "{out}/presets",
+                            "--only", "Hall Pad", "Sequenced Chord Progression", "Laser Zap"], "presets"),
     ]
 
 

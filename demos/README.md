@@ -1,0 +1,128 @@
+# NeonSynth demos
+
+Rendered from NeonSynth v1.17.1 by `python docs/demo/render_all.py path/to/NeonSynth.vst3`;
+do not edit by hand. Each piece is a 128 kbps MP3 made by the script named beside it, from the
+VST3 alone (no other instruments or effects). The full-quality 24-bit WAVs are attached to the
+release on GitHub. A cue list (.txt) gives the start time of each part where the piece has parts.
+
+## Pieces
+
+| Listen | Length | Script | What it is |
+|---|---|---|---|
+| [Hear it in action](neonsynth-demo.mp3) | 0:42 | [make_demo.py](../docs/demo/make_demo.py) | The README's demo piece: six parts, one VST3 instance each, from a Random-source bass to a granular cloud |
+| [One finger, many harmonies](chord-demo.mp3) ([cues](chord-demo.txt)) | 0:58 | [chord_demo.py](../docs/demo/chord_demo.py) | The same four keys through five CHORD settings, from single notes to Diatonic in C major and C Dorian |
+| [Movement, pressure and chords](movement-demo.mp3) ([cues](movement-demo.txt)) | 3:05 | [movement_demo.py](../docs/demo/movement_demo.py) | Six A/B passes: grain spread, grain freeze, aftertouch, CHORD STEPS, LFO FEEDBACK, reverb and echo |
+| [A Machine Remembers](a-machine-remembers.mp3) | 8:50 | [render_machine_remembers.py](../docs/demo/render_machine_remembers.py) | A composition by Julian, one instance per part, with its MIDI score |
+| [A Machine Remembers (stereo edition)](a-machine-remembers-stereo.mp3) | 8:50 | [render_machine_remembers_stereo.py](../docs/demo/render_machine_remembers_stereo.py) | The same piece with LFO tremolo, vibrato, a moving stereo balance and stereo cross-delays |
+| [Phase Transitions](phase-transitions.mp3) | 6:08 | [render_phase_transitions.py](../docs/demo/render_phase_transitions.py) | Six minutes in three stages, from Random dust and a chopped square to samples and grain clouds made from the earlier stages |
+| [Everything at Once](everything-at-once.mp3) | 2:32 | [everything_at_once.py](../docs/demo/everything_at_once.py) | Two passes, 15 parts, every family of features playing at the same time |
+| [Kosmische Suite](kosmische-suite.mp3) | 3:21 | [kosmische_suite.py](../docs/demo/kosmische_suite.py) | A five-track suite in the Berlin-school style: sequencer, pad, bass, lead and percussion |
+
+## Factory presets
+
+One clip per preset, numbered as in the preset menu, played with a phrase that suits its
+category ([render_presets.py](../docs/demo/render_presets.py) says which). Each clip is
+normalised to -1 dBFS, so the clips are equally loud side by side.
+
+| # | Preset | Category | Length |
+|---|---|---|---|
+| 1 | [Glass Bell](presets/001-glass-bell.mp3) | Keys | 0:07 |
+| 2 | [Comb Chime](presets/002-comb-chime.mp3) | Keys | 0:06 |
+| 3 | [Marimba Chop](presets/003-marimba-chop.mp3) | Keys | 0:05 |
+| 4 | [Warm Sub](presets/004-warm-sub.mp3) | Bass | 0:06 |
+| 5 | [Folded Growl](presets/005-folded-growl.mp3) | Bass | 0:05 |
+| 6 | [Chopped Lead](presets/006-chopped-lead.mp3) | Lead | 0:05 |
+| 7 | [Sampled Pad](presets/007-sampled-pad.mp3) | Pad | 0:12 |
+| 8 | [Shimmer Cloud](presets/008-shimmer-cloud.mp3) | Pad | 0:12 |
+| 9 | [Frozen Cloud](presets/009-frozen-cloud.mp3) | Pad | 0:12 |
+| 10 | [Rounded Bass](presets/010-rounded-bass.mp3) | Sequence | 0:09 |
+| 11 | [Random Pluck](presets/011-random-pluck.mp3) | Sequence | 0:09 |
+| 12 | [Broken Radio](presets/012-broken-radio.mp3) | Sequence | 0:09 |
+| 13 | [Closed Hat Loop](presets/013-closed-hat-loop.mp3) | Percussion | 0:09 |
+| 14 | [Wind Sweep](presets/014-wind-sweep.mp3) | FX | 0:07 |
+| 15 | [Gale](presets/015-gale.mp3) | FX | 0:07 |
+| 16 | [Drifting Cloud](presets/016-drifting-cloud.mp3) | FX | 0:06 |
+| 17 | [Drawbar Organ](presets/017-drawbar-organ.mp3) | Keys | 0:05 |
+| 18 | [Square Ladder](presets/018-square-ladder.mp3) | Keys | 0:07 |
+| 19 | [Octave Stack](presets/019-octave-stack.mp3) | Bass | 0:05 |
+| 20 | [Hollow Reed](presets/020-hollow-reed.mp3) | Lead | 0:05 |
+| 21 | [Phase Matters](presets/021-phase-matters.mp3) | Lead | 0:05 |
+| 22 | [Aliased Arcade](presets/022-aliased-arcade.mp3) | Lead | 0:05 |
+| 23 | [Vowel Ah](presets/023-vowel-ah.mp3) | Pad | 0:12 |
+| 24 | [Fold-back Siren](presets/024-fold-back-siren.mp3) | FX | 0:06 |
+| 25 | [Tubular Bells](presets/025-tubular-bells.mp3) | Keys | 0:08 |
+| 26 | [Acid Line](presets/026-acid-line.mp3) | Sequence | 0:09 |
+| 27 | [Orchestra Hit](presets/027-orchestra-hit.mp3) | Keys | 0:05 |
+| 28 | [Swelling Brass Pad](presets/028-swelling-brass-pad.mp3) | Pad | 0:12 |
+| 29 | [Ring Clang](presets/029-ring-clang.mp3) | Percussion | 0:03 |
+| 30 | [Fixed Robot](presets/030-fixed-robot.mp3) | FX | 0:04 |
+| 31 | [FM Electric Piano](presets/031-fm-electric-piano.mp3) | Keys | 0:06 |
+| 32 | [FM Bass](presets/032-fm-bass.mp3) | Bass | 0:05 |
+| 33 | [FM Brass](presets/033-fm-brass.mp3) | Lead | 0:05 |
+| 34 | [Warm Console](presets/034-warm-console.mp3) | Pad | 0:12 |
+| 35 | [Glass Choir](presets/035-glass-choir.mp3) | Pad | 0:12 |
+| 36 | [Gated Ramp](presets/036-gated-ramp.mp3) | Sequence | 0:09 |
+| 37 | [Self-Oscillating Bell](presets/037-self-oscillating-bell.mp3) | Keys | 0:07 |
+| 38 | [Feedback Growl](presets/038-feedback-growl.mp3) | Bass | 0:06 |
+| 39 | [Tuned Comb Pluck](presets/039-tuned-comb-pluck.mp3) | Keys | 0:05 |
+| 40 | [Fold Scream](presets/040-fold-scream.mp3) | Lead | 0:05 |
+| 41 | [Breathing Drone](presets/041-breathing-drone.mp3) | Pad | 0:13 |
+| 42 | [Analog Kick](presets/042-analog-kick.mp3) | Percussion | 0:03 |
+| 43 | [Laser Zap](presets/043-laser-zap.mp3) | FX | 0:04 |
+| 44 | [Dub Chord](presets/044-dub-chord.mp3) | Keys | 0:08 |
+| 45 | [Chorused Strings](presets/045-chorused-strings.mp3) | Pad | 0:12 |
+| 46 | [Pitch-Drop Tom](presets/046-pitch-drop-tom.mp3) | Percussion | 0:04 |
+| 47 | [Hall Pad](presets/047-hall-pad.mp3) | Pad | 0:14 |
+| 48 | [Damped Room Keys](presets/048-damped-room-keys.mp3) | Keys | 0:06 |
+| 49 | [Swell Echo Wash](presets/049-swell-echo-wash.mp3) | FX | 0:08 |
+| 50 | [Touch FM Keys](presets/050-touch-fm-keys.mp3) | Keys | 0:06 |
+| 51 | [Accent Fold Bass](presets/051-accent-fold-bass.mp3) | Sequence | 0:09 |
+| 52 | [Pressure Swell](presets/052-pressure-swell.mp3) | Pad | 0:11 |
+| 53 | [Minor Seventh Stabs](presets/053-minor-seventh-stabs.mp3) | Keys | 0:10 |
+| 54 | [Dorian Organ Chords](presets/054-dorian-organ-chords.mp3) | Keys | 0:10 |
+| 55 | [Frozen Choir](presets/055-frozen-choir.mp3) | Pad | 0:14 |
+| 56 | [Tempo Cloud](presets/056-tempo-cloud.mp3) | FX | 0:06 |
+| 57 | [Generative Bells](presets/057-generative-bells.mp3) | Sequence | 0:11 |
+| 58 | [Broken Arp](presets/058-broken-arp.mp3) | Sequence | 0:09 |
+| 59 | [Breathing Feedback](presets/059-breathing-feedback.mp3) | FX | 0:05 |
+| 60 | [One-Finger Strings](presets/060-one-finger-strings.mp3) | Pad | 0:13 |
+| 61 | [Rave Minor Stab](presets/061-rave-minor-stab.mp3) | Keys | 0:09 |
+| 62 | [Major Key Progression](presets/062-major-key-progression.mp3) | Keys | 0:11 |
+| 63 | [Harmonic Minor Pulse](presets/063-harmonic-minor-pulse.mp3) | Sequence | 0:10 |
+| 64 | [Pressure Chord Swell](presets/064-pressure-chord-swell.mp3) | Pad | 0:12 |
+| 65 | [Grain Chord Cloud](presets/065-grain-chord-cloud.mp3) | Pad | 0:14 |
+| 66 | [Square Octave Flip](presets/066-square-octave-flip.mp3) | Lead | 0:05 |
+| 67 | [Square Trance Gate](presets/067-square-trance-gate.mp3) | Pad | 0:11 |
+| 68 | [Saw Ramp Wah](presets/068-saw-ramp-wah.mp3) | Keys | 0:06 |
+| 69 | [Backwards Swell](presets/069-backwards-swell.mp3) | Pad | 0:11 |
+| 70 | [Sample-and-Hold Burble](presets/070-sample-and-hold-burble.mp3) | Bass | 0:05 |
+| 71 | [Computer Bleeps](presets/071-computer-bleeps.mp3) | FX | 0:04 |
+| 72 | [Saw Siren](presets/072-saw-siren.mp3) | FX | 0:04 |
+| 73 | [Random Drift Pad](presets/073-random-drift-pad.mp3) | Pad | 0:12 |
+| 74 | [Four-Bar Tide](presets/074-four-bar-tide.mp3) | Pad | 0:13 |
+| 75 | [Rising Chirp](presets/075-rising-chirp.mp3) | FX | 0:03 |
+| 76 | [Swoop-Up Lead](presets/076-swoop-up-lead.mp3) | Lead | 0:05 |
+| 77 | [Pitch-Click Pluck](presets/077-pitch-click-pluck.mp3) | Keys | 0:05 |
+| 78 | [Swung Blues Bass](presets/078-swung-blues-bass.mp3) | Sequence | 0:09 |
+| 79 | [Phrygian Triplets](presets/079-phrygian-triplets.mp3) | Sequence | 0:10 |
+| 80 | [Lydian Rolls](presets/080-lydian-rolls.mp3) | Sequence | 0:10 |
+| 81 | [Mixolydian Shuffle](presets/081-mixolydian-shuffle.mp3) | Sequence | 0:09 |
+| 82 | [Locrian Clock](presets/082-locrian-clock.mp3) | Sequence | 0:13 |
+| 83 | [Whole-Tone Dream](presets/083-whole-tone-dream.mp3) | Sequence | 0:10 |
+| 84 | [Latched Transpose](presets/084-latched-transpose.mp3) | Sequence | 0:09 |
+| 85 | [Pad One-Shot](presets/085-pad-one-shot.mp3) | Keys | 0:06 |
+| 86 | [Pad Release Tail](presets/086-pad-release-tail.mp3) | Pad | 0:13 |
+| 87 | [Notch Sweep](presets/087-notch-sweep.mp3) | Pad | 0:11 |
+| 88 | [Tape Slap Keys](presets/088-tape-slap-keys.mp3) | Keys | 0:06 |
+| 89 | [Klang Brass](presets/089-klang-brass.mp3) | Lead | 0:05 |
+| 90 | [Sub Octave Saturator](presets/090-sub-octave-saturator.mp3) | Bass | 0:06 |
+| 91 | [Bitecrushed Lead](presets/091-bitecrushed-lead.mp3) | Lead | 0:05 |
+| 92 | [Velocity Growl](presets/092-velocity-growl.mp3) | Bass | 0:05 |
+| 93 | [Major Triad Brass](presets/093-major-triad-brass.mp3) | Keys | 0:12 |
+| 94 | [Diminished Tension](presets/094-diminished-tension.mp3) | Keys | 0:12 |
+| 95 | [Augmented Dream](presets/095-augmented-dream.mp3) | Pad | 0:14 |
+| 96 | [Sus2 Pluck](presets/096-sus2-pluck.mp3) | Keys | 0:09 |
+| 97 | [Dominant Seventh Keys](presets/097-dominant-seventh-keys.mp3) | Keys | 0:13 |
+| 98 | [Half-Diminished Pad](presets/098-half-diminished-pad.mp3) | Pad | 0:12 |
+| 99 | [Silent Film Dim7](presets/099-silent-film-dim7.mp3) | Keys | 0:11 |
+| 100 | [Sequenced Chord Progression](presets/100-sequenced-chord-progression.mp3) | Sequence | 0:12 |
