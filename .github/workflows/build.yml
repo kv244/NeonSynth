@@ -108,6 +108,27 @@ jobs:
       - name: Demo scripts render
         run: xvfb-run -a python tests/run_demos.py build/NeonSynth_artefacts/Release/VST3/NeonSynth.vst3
 
+      # TEMPORARY, for PR #117 only (remove before merging): the three v1.17.2 demos in full, on the
+      # Linux VST3, kept as the "demo-wavs" artifact so they can be heard. Not the shipped Windows build.
+      - name: Demo scripts, full renders (PR #117 only)
+        if: github.head_ref == 'demo-scripts-v1.17.2'
+        run: |
+          VST=build/NeonSynth_artefacts/Release/VST3/NeonSynth.vst3
+          mkdir -p demo-wavs
+          printf 'factory:Touch FM Keys\nfactory:Warm Sub\nfactory:Glass Bell\nfactory:Pressure Swell\nsetting:favourites-only\n' > demo-wavs/Favourites.txt
+          xvfb-run -a python docs/demo/velocity_demo.py "$VST" demo-wavs/velocity.wav
+          xvfb-run -a python docs/demo/factory_library_tour.py "$VST" demo-wavs/tour.wav
+          xvfb-run -a python docs/demo/favourites_reel.py "$VST" demo-wavs/favourites.wav --file demo-wavs/Favourites.txt
+
+      - name: Keep the demo renders (PR #117 only)
+        if: always() && github.head_ref == 'demo-scripts-v1.17.2'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02   # v4.6.2
+        with:
+          name: demo-wavs
+          path: demo-wavs/
+          retention-days: 14
+          if-no-files-found: ignore
+
       - name: pluginval (Linux, strictness 10)
         run: |
           # GitHub's download servers sometimes answer 5xx, so retry (as test.yml does).
