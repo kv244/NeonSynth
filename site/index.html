@@ -193,6 +193,50 @@
         </details>
         <p class="muted"><a href="https://drive.google.com/file/d/1WDwUjggb457ZRZLEXlJ2wlwYLekhaLOm/view">Open the new-presets clip in Google Drive</a> if the player does not load.</p>
       </article>
+
+      <h3 style="margin-top: 2rem;">New in v1.17.2: three demo renders</h3>
+      <p class="muted">Rendered by the demo scripts in <code>docs/demo</code> from the Linux VST3 build in CI, one held chord per preset (not the shipped Windows plugin). I'm the developer; these are my own renders, not a listening test. Clips load only when you press play.</p>
+
+      <div class="grid-3">
+        <article class="card">
+          <span class="tag tag-magenta">VELOCITY</span>
+          <h3>Velocity as a Tone Control</h3>
+          <p>Touch FM Keys played at velocity 25, 55, 90 and 127, then Accent Fold Bass playing its own sequence at equal loudness, so the accents come from the wavefolder.</p>
+          <audio controls preload="none" aria-label="Velocity as a Tone Control audio demo">
+            <source src="./assets/velocity-demo.mp3" type="audio/mpeg">
+          </audio>
+          <details class="preset-list">
+            <summary>Cue list</summary>
+            <ul class="clean-list">
+              <li>0.0 s: Touch FM Keys, velocity 25</li>
+              <li>3.1 s: velocity 55</li>
+              <li>6.2 s: velocity 90</li>
+              <li>9.3 s: velocity 127</li>
+              <li>13.9 s: Accent Fold Bass, sequence alone</li>
+            </ul>
+          </details>
+        </article>
+
+        <article class="card">
+          <span class="tag tag-magenta">FACTORY LIBRARY</span>
+          <h3>Factory Library Tour</h3>
+          <p>The 41 presets added in v1.17.0 (programs 59 to 99), each played on the same held chord. Presets with their own sequence also play it, so levels differ. Two presets, Whole-Tone Dream and Latched Transpose, render silent in this build, so the clip has about 7.6 s of silence around 87 s; the cause isn't investigated yet.</p>
+          <audio controls preload="none" aria-label="Factory Library Tour audio demo">
+            <source src="./assets/factory-library-tour.mp3" type="audio/mpeg">
+          </audio>
+          <p class="muted"><a href="./assets/factory-library-tour.txt">Cue list with start times and peak levels (text)</a></p>
+        </article>
+
+        <article class="card">
+          <span class="tag tag-magenta">FAVOURITES</span>
+          <h3>Favourites Reel</h3>
+          <p>A sample favourites list of four presets (Touch FM Keys, Warm Sub, Glass Bell, Pressure Swell), played one after another on the same held chord, as the script does for the presets marked with the heart (a v1.17.2 feature). User presets are skipped.</p>
+          <audio controls preload="none" aria-label="Favourites Reel audio demo">
+            <source src="./assets/favourites-reel.mp3" type="audio/mpeg">
+          </audio>
+          <p class="muted"><a href="./assets/favourites-reel.txt">Cue list (text)</a></p>
+        </article>
+      </div>
     </section>
 
     <section id="source" class="section container">
