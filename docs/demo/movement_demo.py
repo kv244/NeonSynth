@@ -38,7 +38,8 @@ SR = 48000
 BPM = 100.0
 BEAT = 60.0 / BPM
 BARS = 4
-TAIL = 2.0
+TAIL = 5.0   # after the last bar: the pads' 3 s releases and the reverb ring out
+FADE = 0.3   # a short fade at the very end of each half, so nothing still sounding is cut
 GAP = 0.6
 
 # (title, preset, [(label, {parameter: value}), (label, {...})], events kind)
@@ -138,7 +139,8 @@ def main() -> int:
     out.parent.mkdir(parents=True, exist_ok=True)
     plugin = pedalboard.load_plugin(plugin_path(args[0]))
 
-    seconds = BARS * 4 * BEAT + TAIL
+    play = BARS * 4 * BEAT
+    fade = np.cos(np.linspace(0.0, np.pi / 2, int(FADE * SR))) ** 2
     pieces, cues, t = [], [], 0.0
     for index in (PREVIEW if preview else range(len(PASSES))):
         title, preset, halves, kind = PASSES[index]
@@ -147,7 +149,12 @@ def main() -> int:
             load(plugin, preset)
             for name, value in settings.items():
                 set_param(plugin, name, value)
-            audio = plugin(events, duration=seconds, sample_rate=SR, num_channels=2, reset=True)
+            audio = plugin(events, duration=play, sample_rate=SR, num_channels=2, reset=True)
+            if kind == "seq":
+                set_param(plugin, "Sequencer On", False)   # the pattern stops; its last step releases
+            tail = plugin([], duration=TAIL, sample_rate=SR, num_channels=2, reset=False)
+            audio = np.concatenate([audio, tail], axis=1)
+            audio[:, -fade.size:] *= fade
             pieces += [audio, np.zeros((2, int(GAP * SR)), dtype=np.float32)]
             cues.append(f"{t:6.1f} s  {title}: {label}   ({preset})")
             t += audio.shape[1] / SR + GAP
