@@ -1,0 +1,50 @@
+name: Feature Request
+description: Suggest a new synthesis feature, workflow improvement, or preset/UI enhancement
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for suggesting an improvement to NeonSynth!
+        Note: NeonSynth preserves bit-identical rendering for existing sessions, so new parameters generally start at a neutral default.
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Oscillator / Source (Waveform, Custom, Sample, Granular, Random)
+        - Sculpt / Ring / FM / Character
+        - Filter / Envelopes / LFO / Aftertouch
+        - Feedback
+        - FX (Chorus, Echo, Reverb)
+        - Step Sequencer / Chord / MIDI Learn
+        - GUI / Presets / CRT Theme
+        - Build / Tests / Documentation
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or Musical Use Case
+      description: What are you trying to do musically or in your workflow that is currently difficult or missing?
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Solution
+      description: Describe how you envision the control, behavior, or UI working.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives / Additional Context
+      description: Any workarounds, reference hardware/synths, or compatibility considerations.
+    validations:
+      required: false

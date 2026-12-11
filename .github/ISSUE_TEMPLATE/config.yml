@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security Vulnerability
+    url: https://github.com/kv244/NeonSynth/security
+    about: Please report crashes or hangs from malformed sessions, presets, or sample files privately via Security Advisories (see SECURITY.md).
+  - name: User Manual & Documentation
+    url: https://github.com/kv244/NeonSynth/blob/master/docs/NeonSynth-User-Manual.md
+    about: Check the user manual and sound-design recipes before opening an issue.
