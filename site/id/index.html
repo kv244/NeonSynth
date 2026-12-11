@@ -195,6 +195,50 @@
         </details>
         <p class="muted"><a href="https://drive.google.com/file/d/1WDwUjggb457ZRZLEXlJ2wlwYLekhaLOm/view">Buka klip preset baru di Google Drive</a> jika pemutar tidak termuat.</p>
       </article>
+
+      <h3 style="margin-top: 2rem;">Baru di v1.17.2: tiga render demo</h3>
+      <p class="muted">Dirender oleh skrip demo di <code>docs/demo</code> dari build VST3 Linux di CI, satu akor tahan per preset (bukan plugin Windows yang dirilis). Saya pengembangnya; ini render saya sendiri, bukan uji dengar. Klip baru dimuat saat Anda menekan play.</p>
+
+      <div class="grid-3">
+        <article class="card">
+          <span class="tag tag-magenta">VELOCITY</span>
+          <h3>Velocity sebagai kontrol nada</h3>
+          <p>Touch FM Keys dimainkan pada velocity 25, 55, 90 dan 127, lalu Accent Fold Bass memainkan sekuens miliknya dengan volume sama, sehingga aksennya berasal dari wavefolder.</p>
+          <audio controls preload="none" aria-label="Demo audio: velocity sebagai kontrol nada">
+            <source src="../assets/velocity-demo.mp3" type="audio/mpeg">
+          </audio>
+          <details class="preset-list">
+            <summary>Daftar penanda waktu</summary>
+            <ul class="clean-list">
+              <li>0.0 s: Touch FM Keys, velocity 25</li>
+              <li>3.1 s: velocity 55</li>
+              <li>6.2 s: velocity 90</li>
+              <li>9.3 s: velocity 127</li>
+              <li>13.9 s: Accent Fold Bass, hanya sekuens</li>
+            </ul>
+          </details>
+        </article>
+
+        <article class="card">
+          <span class="tag tag-magenta">PRESET BAWAAN</span>
+          <h3>Tur perpustakaan preset bawaan</h3>
+          <p>41 preset yang ditambahkan di v1.17.0 (program 59 sampai 99), masing-masing dimainkan dengan akor tahan yang sama. Preset yang punya sekuens sendiri juga memainkannya, jadi levelnya berbeda. Dua preset, Whole-Tone Dream dan Latched Transpose, dirender senyap pada build ini, sehingga klip memiliki sekitar 7,6 s hening di sekitar detik ke-87; penyebabnya belum diselidiki.</p>
+          <audio controls preload="none" aria-label="Demo audio: tur perpustakaan preset bawaan">
+            <source src="../assets/factory-library-tour.mp3" type="audio/mpeg">
+          </audio>
+          <p class="muted"><a href="../assets/factory-library-tour.txt">Daftar penanda dengan waktu mulai dan level puncak (teks)</a></p>
+        </article>
+
+        <article class="card">
+          <span class="tag tag-magenta">FAVORIT</span>
+          <h3>Rangkaian favorit</h3>
+          <p>Daftar favorit contoh berisi empat preset (Touch FM Keys, Warm Sub, Glass Bell, Pressure Swell), dimainkan berurutan dengan akor tahan yang sama, seperti yang dilakukan skrip pada preset bertanda hati (fitur v1.17.2). Preset pengguna dilewati.</p>
+          <audio controls preload="none" aria-label="Demo audio: rangkaian favorit">
+            <source src="../assets/favourites-reel.mp3" type="audio/mpeg">
+          </audio>
+          <p class="muted"><a href="../assets/favourites-reel.txt">Daftar penanda waktu (teks)</a></p>
+        </article>
+      </div>
     </section>
 
     <section id="source" class="section container">
