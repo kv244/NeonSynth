@@ -11,8 +11,8 @@ Paths in this file are relative to the repository root.
 
 | Tool | Version |
 |---|---|
-| CMake | 3.22+ (JUCE 9.0.0 needs it) |
-| JUCE | 9.0.0: fetched by CMake when no `JUCE_DIR` is given (v1.11.1), or a checkout of your own |
+| CMake | 3.22+ (JUCE 9.0.7 needs it) |
+| JUCE | 9.0.7: fetched by CMake when no `JUCE_DIR` is given (v1.11.1), or a checkout of your own |
 | git | any recent version (CMake uses it to fetch JUCE) |
 | C++ compiler | MSVC 2022 / Clang 10+ / GCC 10+ with C++20 |
 
@@ -31,9 +31,9 @@ CMake finds JUCE in one of three ways, the first that applies:
 |---|---|
 | `-DJUCE_DIR="/path/to/JUCE"` | A checkout of your own: offline, shared between several build folders, or CI's cached copy |
 | `./JUCE` | A checkout inside the project folder (it is not in `.gitignore`, so keep it out of your commits) |
-| Fetched (FetchContent) | Neither of the above: the first configure clones JUCE into `build/_deps/`, pinned to the commit of the 9.0.0 release (`f8f8864`) rather than the tag, so what NeonSynth builds against cannot move. Later configures reuse it |
+| Fetched (FetchContent) | Neither of the above: the first configure clones JUCE into `build/_deps/`, pinned to the commit of the 9.0.7 release (`ae9ad0d`) rather than the tag, so what NeonSynth builds against cannot move. Later configures reuse it |
 
-With your own checkout, use JUCE 9.0.0 (`git clone --depth=1 --branch 9.0.0 https://github.com/juce-framework/JUCE.git`).
+With your own checkout, use JUCE 9.0.7 (`git clone --depth=1 --branch 9.0.7 https://github.com/juce-framework/JUCE.git`).
 
 ### Build outputs
 

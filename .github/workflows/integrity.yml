@@ -99,11 +99,11 @@ jobs:
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830        # v4.3.0
         with:
           path: /tmp/JUCE
-          key: juce-${{ runner.os }}-9.0.0
+          key: juce-${{ runner.os }}-9.0.7
 
       - name: Clone JUCE
         if: steps.cache-juce.outputs.cache-hit != 'true'
-        run: git clone --depth=1 --branch 9.0.0 https://github.com/juce-framework/JUCE.git /tmp/JUCE
+        run: git clone --depth=1 --branch 9.0.7 https://github.com/juce-framework/JUCE.git /tmp/JUCE
 
       # v1.11.1: a compile cache. JUCE and most sources do not change between runs, so a run
       # only compiles what a pull request touched. Restored from the newest cache of this job.
@@ -116,8 +116,8 @@ jobs:
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830        # v4.3.0
         with:
           path: ~/.cache/ccache
-          key: ccache-clang-${{ runner.os }}-juce-9.0.0-${{ github.sha }}
-          restore-keys: ccache-clang-${{ runner.os }}-juce-9.0.0-
+          key: ccache-clang-${{ runner.os }}-juce-9.0.7-${{ github.sha }}
+          restore-keys: ccache-clang-${{ runner.os }}-juce-9.0.7-
 
       - name: Configure (Clang, integrity warnings as errors)
         run: |

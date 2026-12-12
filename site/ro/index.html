@@ -36,10 +36,10 @@
     "inLanguage": "ro",
     "applicationCategory": "MultimediaApplication",
     "operatingSystem": "Windows 10, Windows 11",
-    "softwareVersion": "1.15.0",
+    "softwareVersion": "1.17.2",
     "description": "Un sintetizator gratuit, open-source, în C++20/JUCE 9 (VST3 și Standalone), cu osciloscop și analizor de spectru în timp real, cod DSP lizibil și manuale gratuite.",
     "url": "https://kv244.github.io/NeonSynth/ro/",
-    "downloadUrl": "https://github.com/kv244/NeonSynth/releases/tag/v1.15.0",
+    "downloadUrl": "https://github.com/kv244/NeonSynth/releases/tag/v1.17.2",
     "license": "https://www.gnu.org/licenses/agpl-3.0.html",
     "isAccessibleForFree": true,
     "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
@@ -67,7 +67,7 @@
       <a href="#top" class="brand">
         <span class="brand-dot" aria-hidden="true"></span>
         <span>NEON_SYNTH</span>
-        <span class="badge badge-green">v1.15</span>
+        <span class="badge badge-green">v1.17</span>
       </a>
 
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Comută navigarea">
@@ -83,7 +83,7 @@
         <a href="#ios">iOS</a>
         <a href="#news">Noutăți</a>
         <button id="scanlines-btn" class="btn-scanlines" type="button" aria-pressed="true">[SCANLINES]</button>
-        <a href="https://github.com/kv244/NeonSynth/releases/tag/v1.15.0" class="btn btn-cyan btn-sm">Descarcă gratuit</a>
+        <a href="https://github.com/kv244/NeonSynth/releases/tag/v1.17.2" class="btn btn-cyan btn-sm">Descarcă gratuit</a>
       </nav>
     </div>
   </header>
@@ -98,7 +98,7 @@
           Gratuit și open source, cu manuale de DSP incluse.
         </p>
         <div class="hero-actions">
-          <a href="https://github.com/kv244/NeonSynth/releases/tag/v1.15.0" class="btn btn-cyan">Descarcă gratuit (Windows v1.15.0)</a>
+          <a href="https://github.com/kv244/NeonSynth/releases/tag/v1.17.2" class="btn btn-cyan">Descarcă gratuit (Windows v1.17.2)</a>
           <a href="#sounds" class="btn btn-outline">Ascultă demo-urile</a>
         </div>
         <p class="meta-line">VST3 &amp; Standalone &middot; AGPL-3.0-only &middot; Fără cont</p>
@@ -195,6 +195,49 @@
         </details>
         <p class="muted"><a href="https://drive.google.com/file/d/1WDwUjggb457ZRZLEXlJ2wlwYLekhaLOm/view">Deschide clipul cu preseturile noi în Google Drive</a> dacă playerul nu se încarcă.</p>
       </article>
+
+      <h3 style="margin-top: 2rem;">Nou în v1.17.2: trei randări demo</h3>
+      <p class="muted">Randate de scripturile demo din <code>docs/demo</code>, cu versiunea Linux a VST3 construită în CI, câte un acord ținut pe preset (nu pluginul Windows livrat). Sunt dezvoltatorul; sunt randările mele, nu un test de ascultare. Clipurile se încarcă abia când apeși play.</p>
+
+      <div class="grid-3">
+        <article class="card">
+          <span class="tag tag-magenta">VELOCITATE</span>
+          <h3>Velocitatea ca reglaj de timbru</h3>
+          <p>Touch FM Keys cântat la velocitatea 25, 55, 90 și 127, apoi Accent Fold Bass redându-și propria secvență la volum egal, așa că accentele vin de la wavefolder.</p>
+          <audio controls preload="none" aria-label="Demo audio: velocitatea ca reglaj de timbru">
+            <source src="../assets/velocity-demo.mp3" type="audio/mpeg">
+          </audio>
+          <details class="preset-list">
+            <summary>Lista de repere</summary>
+            <ul class="clean-list">
+              <li>0.0 s: Touch FM Keys, velocitate 25</li>
+              <li>3.1 s: velocitate 55</li>
+              <li>6.2 s: velocitate 90</li>
+              <li>9.3 s: velocitate 127</li>
+              <li>13.9 s: Accent Fold Bass, doar secvența</li>
+            </ul>
+          </details>
+        </article>
+
+        <article class="card">
+          <span class="tag tag-magenta">BIBLIOTECA DE FABRICĂ</span>
+          <h3>Turul bibliotecii de fabrică</h3>
+          <audio controls preload="none" aria-label="Demo audio: turul bibliotecii de fabrică">
+            <source src="../assets/factory-library-tour.mp3" type="audio/mpeg">
+          </audio>
+          <p class="muted"><a href="../assets/factory-library-tour.txt">Lista de repere cu timpii de start și nivelurile de vârf (text)</a></p>
+        </article>
+
+        <article class="card">
+          <span class="tag tag-magenta">FAVORITE</span>
+          <h3>Colajul favoritelor</h3>
+          <p>O listă-exemplu de patru preseturi (Touch FM Keys, Warm Sub, Glass Bell, Pressure Swell), redate unul după altul pe același acord ținut, așa cum face scriptul cu preseturile marcate cu inimioară (o funcție din v1.17.2). Preseturile utilizatorului sunt omise.</p>
+          <audio controls preload="none" aria-label="Demo audio: colajul favoritelor">
+            <source src="../assets/favourites-reel.mp3" type="audio/mpeg">
+          </audio>
+          <p class="muted"><a href="../assets/favourites-reel.txt">Lista de repere (text)</a></p>
+        </article>
+      </div>
     </section>
 
     <section id="source" class="section container">
@@ -213,7 +256,7 @@
             <li>Secvențiator cu 16 pași, blocare pe tonalitate/scară, ligații, slide-uri și undo</li>
             <li>Saturație Volterra CHARACTER, Chorus și Echo ping-pong sincronizat</li>
           </ul>
-          <a href="https://github.com/kv244/NeonSynth/releases/tag/v1.15.0" class="btn btn-outline">Descarcă installer-ul v1.15.0</a>
+          <a href="https://github.com/kv244/NeonSynth/releases/tag/v1.17.2" class="btn btn-outline">Descarcă installer-ul v1.17.2</a>
         </article>
 
         <article class="card card-green">
@@ -246,7 +289,7 @@
           <p>Exerciții de ascultare ghidate, referință a controalelor și rețete de sound design verificate pe audio randat.</p>
           <div class="inline-actions">
             <a href="https://github.com/kv244/NeonSynth/blob/master/docs/NeonSynth-User-Manual.md" class="btn btn-outline btn-sm">Citește gratuit (EN)</a>
-            <a href="https://github.com/kv244/NeonSynth/releases/download/v1.15.0/NeonSynth-User-Manual-1.15.0.pdf" class="btn btn-outline btn-sm">PDF (EN)</a>
+            <a href="https://github.com/kv244/NeonSynth/releases/download/v1.17.2/NeonSynth-User-Manual-1.17.2.pdf" class="btn btn-outline btn-sm">PDF (EN)</a>
           </div>
         </article>
 
@@ -263,9 +306,9 @@
         <article class="card card-amber">
           <span class="tag tag-amber">REFERINȚĂ</span>
           <h3>Compendiu matematic</h3>
-          <p>Demonstrații, identități ale benzilor laterale Bessel, nuclee Volterra și ecuațiile din spatele fiecărei etape.</p>
+          <p>Demonstrații, identități ale benzilor laterale Bessel, nuclee Volterra și ecuațiile din spatele fiecărei etape. Din v1.17.1 este Partea I a cărții DSP-ul din spatele NeonSynth; PDF-ul deschide acea carte.</p>
           <div class="inline-actions">
-            <a href="https://github.com/kv244/NeonSynth/releases/download/v1.15.0/Mathematical-Compendium-v1.15.0.pdf" class="btn btn-outline btn-sm">PDF (EN)</a>
+            <a href="https://github.com/kv244/NeonSynth/releases/download/v1.17.2/The-DSP-Behind-NeonSynth-v1.17.2.pdf" class="btn btn-outline btn-sm">PDF (EN)</a>
             <button type="button" class="btn btn-disabled btn-sm" disabled>Kindle — în curând</button>
           </div>
         </article>
@@ -284,7 +327,7 @@
             <strong>Windows 10 / 11 (64 de biți)</strong>
             <span class="muted">Installer VST3 &amp; Standalone (testat în Ableton Live și Renoise)</span>
           </div>
-          <a href="https://github.com/kv244/NeonSynth/releases/download/v1.15.0/NeonSynth-1.15.0-Windows-Setup.exe" class="btn btn-cyan btn-sm">Descarcă v1.15.0</a>
+          <a href="https://github.com/kv244/NeonSynth/releases/download/v1.17.2/NeonSynth-1.17.2-Windows-Setup.exe" class="btn btn-cyan btn-sm">Descarcă v1.17.2</a>
         </div>
         <div class="matrix-row">
           <div>
@@ -352,7 +395,7 @@
       <p>NeonSynth de Razvan Julian Petrescu / AudioDSP &middot; Licențiat sub AGPL-3.0-only</p>
       <nav aria-label="Subsol">
         <a href="https://github.com/kv244/NeonSynth">GitHub</a>
-        <a href="https://github.com/kv244/NeonSynth/releases/tag/v1.15.0">Versiunea v1.15.0</a>
+        <a href="https://github.com/kv244/NeonSynth/releases/tag/v1.17.2">Versiunea v1.17.2</a>
         <a href="https://github.com/kv244/NeonSynth/blob/master/CHANGELOG.md">Changelog</a>
         <a href="https://github.com/kv244/NeonSynth/issues">Issue-uri</a>
       </nav>

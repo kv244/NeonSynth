@@ -15,7 +15,13 @@ The manual in the repository is never changed. The PDF is built from a copy that
 gets a line stating the version, the commit and the build date (the Version line
 and date at the top of the manual are still written by hand).
 
-Needs: pip install markdown playwright && playwright install chromium
+The PDF is laid out for print (v1.17.2): A4, mirrored margins, every ## section on a new
+right-hand page (numbered "Chapter N" from Getting started on), page numbers in the outside
+corner, the chapter in the footer, and a Contents with page numbers. It is printed twice: the
+first print finds each heading's page (pypdf reads it back), the second is the manual; the build
+fails if a chapter is not where the Contents says. Set RECTO = False for new-page-only starts.
+
+Needs: pip install -r docs/requirements-manual.txt && playwright install chromium
 """
 import argparse
 import datetime
@@ -93,38 +99,76 @@ def github_slug(value, separator="-"):
     return value.replace(" ", separator)
 
 
+# Print layout (v1.17.2): A4, mirrored margins for binding (inner 24 mm, outer 18 mm), page number
+# in the outside corner, running footer with the chapter on right-hand pages. Every chapter (each
+# ## heading) opens on a new page, on a right-hand page when RECTO is set; Contents gets page numbers.
+RECTO = True
+FRONT_MATTER = {"whats-new-in-this-version", "contents"}   # ## sections that get no chapter number
+FOOT = "font-family: 'Liberation Sans', 'DejaVu Sans', sans-serif; font-size: 7.5pt; color: #555;"
 CSS = """
-@page { size: A4; margin: 25mm 25mm 22mm 25mm;
-  @bottom-center { content: "NeonSynth User Manual – page " counter(page) " of " counter(pages);
-                   font-family: 'Liberation Sans', 'DejaVu Sans', sans-serif; font-size: 8pt; color: #444; } }
-@page cover { margin: 0; @bottom-center { content: none; } }
+@page { size: A4; margin: 22mm 18mm 22mm 24mm; }
+@page :left { margin: 22mm 24mm 22mm 18mm; }
+@page :right { @bottom-right { content: counter(page); %(foot)s }
+               @bottom-left { content: "NeonSynth User Manual"; %(foot)s } }
+@page :left { @bottom-left { content: counter(page); %(foot)s }
+              @bottom-right { content: "NeonSynth User Manual  ·  v%(short)s"; %(foot)s } }
+@page cover { margin: 0; @bottom-left { content: none; } @bottom-right { content: none; } }
+@page blank { @bottom-left { content: none; } @bottom-right { content: none; } }
+%(chapter_pages)s
 .cover { page: cover; width: 210mm; height: 297mm; break-after: page; }
 .cover img { width: 210mm; height: 297mm; margin: 0; display: block; }
-html { font-family: 'Liberation Sans', 'DejaVu Sans', Arial, sans-serif; font-size: 10pt; line-height: 1.42; color: #111; }
+.blank { page: blank; break-before: page; height: 1px; }
+section.chapter { break-before: page; }
+html { font-family: 'Liberation Sans', 'DejaVu Sans', Arial, sans-serif; font-size: 10pt; line-height: 1.45; color: #111; }
 body { margin: 0; }
-h1 { font-size: 24pt; margin: 0 0 6mm; }
-h2 { font-size: 16pt; margin: 9mm 0 3mm; break-after: avoid; border-bottom: 0.4pt solid #888; padding-bottom: 1mm; }
-h3 { font-size: 12.5pt; margin: 6mm 0 2mm; break-after: avoid; }
+h1 { font-size: 28pt; margin: 18mm 0 8mm; letter-spacing: -0.3pt; }
+.opener { margin: 14mm 0 9mm; break-after: avoid; break-inside: avoid; }
+.opener .kicker { font-size: 9pt; font-weight: bold; letter-spacing: 2.5pt; text-transform: uppercase;
+                  color: #0a7f8f; margin: 0 0 2mm; }
+.opener h2 { font-size: 24pt; line-height: 1.15; margin: 0; padding: 0 0 3mm; border-bottom: 2.2pt solid #0a7f8f; }
+h3 { font-size: 13pt; margin: 7mm 0 2mm; break-after: avoid; color: #0a3f4f; }
 h4 { font-size: 10.5pt; margin: 4mm 0 1mm; break-after: avoid; }
+h3 + p, h4 + p, h3 + ul, h4 + ul, h3 + ol { break-before: avoid; }
 p, li { orphans: 3; widows: 3; }
 a { color: #0a4f66; text-decoration: none; }
-img { max-width: 100%; height: auto; display: block; margin: 3mm auto 1.5mm; }
+img { max-width: 100%%; max-height: 185mm; width: auto; height: auto; display: block; margin: 3mm auto 1.5mm; }
 p:has(> img) { break-after: avoid; break-inside: avoid; margin: 0; }
-p:has(> img) + p { font-size: 9pt; break-before: avoid; }
-table { border-collapse: collapse; width: 100%; margin: 3mm 0; font-size: 9pt; break-inside: avoid; }
-th, td { border: 0.4pt solid #777; padding: 1.2mm 2mm; vertical-align: top; text-align: left; }
-th { background: #e6e6e6; }
+p:has(> img) + p { font-size: 9pt; break-before: avoid; color: #333; }
+table { border-collapse: collapse; width: 100%%; margin: 3mm 0; font-size: 9pt; }
+table.short { break-inside: avoid; }
+thead { display: table-header-group; }
+tr { break-inside: avoid; }
+th, td { border: 0.4pt solid #8a8a8a; padding: 1.2mm 2mm; vertical-align: top; text-align: left; }
+th { background: #dcebee; }
 code { font-family: 'Liberation Mono', 'DejaVu Sans Mono', monospace; font-size: 9pt; }
 pre { font-size: 9pt; background: #f2f2f2; padding: 2mm; break-inside: avoid; white-space: pre-wrap; }
 .eq { display: block; white-space: pre-wrap; background: #f2f2f2; border-left: 2.5pt solid #333; padding: 2mm 3mm; margin: 2mm 0 3.5mm; line-height: 1.7; break-inside: avoid; }
-sub, sup { font-size: 70%; line-height: 0; }
+sub, sup { font-size: 70%%; line-height: 0; }
 .sum { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1.05; margin: 0 0.3mm; }
-.sum .lim { font-size: 70%; }
+.sum .lim { font-size: 70%%; }
 hr { border: 0; border-top: 0.4pt solid #888; margin: 5mm 0; }
+.toc .row { display: flex; align-items: baseline; margin: 0; break-inside: avoid; }
+.toc .chap { font-weight: bold; margin-top: 2.6mm; break-after: avoid; }
+.toc .sub { margin-top: 0.6mm; font-size: 9.5pt; }
+.toc .sub .num { width: 15mm; }
+.toc .num { width: 9mm; flex: none; color: #0a7f8f; }
+.toc .row a { color: #111; }
+.toc .dots { flex: 1; border-bottom: 0.6pt dotted #999; margin: 0 1.5mm; transform: translateY(-0.8mm); }
+.toc .pg { flex: none; min-width: 7mm; text-align: right; }
+.mark { position: absolute; font-size: 1pt; color: transparent; }
 .buildinfo { font-size: 8.5pt; color: #444; margin-top: 8mm; }
 .fineprint { font-size: 7.5pt; line-height: 1.35; color: #444; margin-top: 10mm; padding-top: 3mm; border-top: 0.4pt solid #999; text-align: justify; }
 .fineprint + .buildinfo { margin-top: 3mm; }
 """
+
+
+def chapter_page_css(chapters):
+    """One named page per numbered chapter, so its right-hand pages carry its title in the footer."""
+    rules = []
+    for num, title in chapters:
+        label = f"{num}  ·  {html.unescape(re.sub(r'<[^>]+>', '', title))}".replace('"', '\\\\"')
+        rules.append(f'@page ch{num}:right {{ @bottom-left {{ content: "{label}"; {FOOT} }} }}')
+    return "\n".join(rules)
 
 
 GITHUB_COVER = re.compile(r"<!-- github-cover.*?<!-- /github-cover -->\s*", re.S)
@@ -160,19 +204,98 @@ def equations_to_html(md):
     return EQUATION.sub(block, md)
 
 
-def to_html(md, version, sha):
+def render_body(md, version, sha):
+    """Markdown -> HTML body (cover, title block, then the ## sections), before page layout."""
     import markdown
     md = GITHUB_COVER.sub("", md)          # the cover shown on GitHub; the PDF has its own full page
     built = datetime.date.today().isoformat()
     md = md.rstrip() + (f"\n\n<p class=\"buildinfo\">PDF built {built} from NeonSynth v{version}"
                         f"{f', commit {sha}' if sha else ''}.</p>\n")
-    cover = '<div class="cover"><img src="images/cover.svg" alt="NeonSynth User Manual cover"></div>\n' \
-        if (HERE / "images" / "cover.svg").exists() else ""
-    body = cover + markdown.markdown(
+    return markdown.markdown(
         equations_to_html(md), extensions=["tables", "fenced_code", "toc", "sane_lists"],
         extension_configs={"toc": {"slugify": github_slug}})
+
+
+H2 = re.compile(r'<h2 id="([^"]+)">(.*?)</h2>', re.S)
+HEADING = re.compile(r'<h([23]) id="([^"]+)">')
+
+
+def split_sections(body):
+    """[(id, title, html)] for each ## section; the part before the first ## has id None."""
+    starts = [m.start() for m in H2.finditer(body)]
+    parts = [(None, None, body[:starts[0]] if starts else body)]
+    for a, b in zip(starts, starts[1:] + [len(body)]):
+        m = H2.match(body, a)
+        parts.append((m.group(1), m.group(2), body[a:b]))
+    return parts
+
+
+def mark_short_tables(section_html):
+    """Tables of up to 14 rows stay on one page; longer ones split between rows, header repeated."""
+    def one(m):
+        rows = m.group(0).count("<tr")
+        return m.group(0).replace("<table>", '<table class="short">', 1) if rows <= 14 else m.group(0)
+    return re.sub(r"<table>.*?</table>", one, section_html, flags=re.S)
+
+
+def contents_html(section_html, numbers, pages):
+    """The Contents list as a table of contents: chapter numbers, dot leaders and page numbers."""
+    m = re.search(r"<ul>.*</ul>", section_html, re.S)
+    if not m:
+        return section_html
+    rows = []
+    for anchor, text in re.findall(r'<a href="#([^"]+)">(.*?)</a>', m.group(0)):
+        # (Python-Markdown reads the two-space-indented list as flat: the level comes from the anchor.)
+        level = "chap" if anchor in numbers or anchor in FRONT_MATTER else "sub"
+        num = numbers.get(anchor)
+        rows.append(f'<p class="row {level}"><span class="num">{num or ""}</span><a href="#{anchor}">{text}</a>'
+                    f'<span class="dots"></span><span class="pg">{pages.get(anchor, "000")}</span></p>')
+    return section_html[:m.start()] + f'<div class="toc">{"".join(rows)}</div>' + section_html[m.end():]
+
+
+def layout(body, version, pages=None, blanks=(), markers=False):
+    """The page layout: cover, title pages, then each ## section in its own <section>, numbered
+    chapters with an opener. pages maps heading ids to page numbers for the Contents; blanks lists
+    the section ids that get a blank page in front (so that they open on a right-hand page);
+    markers puts an invisible @@id@@ token in every ## and ### so a first pass can find their pages."""
+    sections = split_sections(body)
+    numbers, chapters, n = {}, [], 0
+    for sid, title, _ in sections[1:]:
+        if sid not in FRONT_MATTER:
+            n += 1
+            numbers[sid] = n
+            chapters.append((n, title))
+    out = []
+    if (HERE / "images" / "cover.svg").exists():
+        out.append('<div class="cover"><img src="images/cover.svg" alt="NeonSynth User Manual cover"></div>')
+        if RECTO:
+            out.append('<div class="blank"></div>')              # inside of the cover
+    for sid, title, part in sections:
+        if markers:
+            part = HEADING.sub(lambda m: f'{m.group(0)}<span class="mark">@@{m.group(2)}@@</span>', part)
+        part = mark_short_tables(part)
+        if sid is None:
+            out.append(f'<section class="front">{part}</section>')
+            continue
+        if sid == "contents":
+            part = contents_html(part, numbers, pages or {})
+        num = numbers.get(sid)
+        kicker = f"Chapter {num}" if num else ""
+        part = H2.sub(lambda m: f'<header class="opener"><p class="kicker">{kicker or "&nbsp;"}</p>'
+                                f'{m.group(0)}</header>', part, count=1)
+        if sid in blanks:
+            out.append('<div class="blank"></div>')
+        style = f' style="page: ch{num}"' if num else ""
+        out.append(f'<section class="chapter" id="sec-{sid}"{style}>{part}</section>')
+    css = CSS % {"foot": FOOT, "short": ".".join(version.split(".")[:2]),
+                 "chapter_pages": chapter_page_css(chapters)}
     return (f"<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\">"
-            f"<title>NeonSynth User Manual</title><style>{CSS}</style></head><body>{body}</body></html>")
+            f"<title>NeonSynth User Manual</title><style>{css}</style></head><body>{''.join(out)}</body></html>")
+
+
+def to_html(md, version, sha):
+    """Single-pass HTML (no Contents page numbers); print_manual does the full two-pass layout."""
+    return layout(render_body(md, version, sha), version)
 
 
 def print_pdf(html_text, pdf_path):
@@ -186,10 +309,59 @@ def print_pdf(html_text, pdf_path):
             page.goto(page_html.as_uri())
             page.wait_for_load_state("networkidle")
             page.evaluate("Promise.all(Array.from(document.images).map(i => i.decode().catch(() => null)))")
-            page.pdf(path=str(pdf_path), prefer_css_page_size=True, print_background=True)
+            page.pdf(path=str(pdf_path), prefer_css_page_size=True, print_background=True,
+                     outline=True, tagged=True)
             browser.close()
     finally:
         page_html.unlink(missing_ok=True)
+
+
+def page_texts(pdf_path):
+    from pypdf import PdfReader
+    return [pg.extract_text() or "" for pg in PdfReader(str(pdf_path)).pages]
+
+
+def print_manual(md, version, sha, pdf_path):
+    """Two passes. The first prints with invisible markers to find the page of every ## and ###
+    heading; from those, the blank pages that put each chapter on a right-hand page and the
+    Contents page numbers are worked out (a chapter's own length does not depend on the side it
+    starts on: the mirrored margins keep the text width), and the second pass prints the manual."""
+    body = render_body(md, version, sha)
+    print_pdf(layout(body, version, markers=True), pdf_path)
+    found = {}
+    for i, text in enumerate(page_texts(pdf_path), start=1):
+        for anchor in re.findall(r"@@([^@\s]+)@@", text):
+            found.setdefault(anchor, i)
+    sections = [sid for sid, _, _ in split_sections(body)[1:]]
+    missing = [s for s in sections if s not in found]
+    if missing:
+        raise SystemExit(f"layout pass did not find the page of: {', '.join(missing)}")
+    blanks, shift, section_shift = set(), 0, {}
+    for sid in sections:
+        if RECTO and (found[sid] + shift) % 2 == 0:
+            blanks.add(sid)
+            shift += 1
+        section_shift[sid] = shift
+    pages, current = {}, 0
+    order = sorted(found.items(), key=lambda kv: kv[1])
+    for anchor, page in order:
+        if anchor in section_shift:
+            current = section_shift[anchor]
+        pages[anchor] = page + current
+    print_pdf(layout(body, version, pages=pages, blanks=blanks), pdf_path)
+    # Check the result: each chapter opener is on the page the Contents gives (and on a right-hand page).
+    texts = page_texts(pdf_path)
+    problems = []
+    for n, sid in enumerate([s for s in sections if s not in FRONT_MATTER], start=1):
+        page = pages[sid]
+        text = re.sub(r"\s+", "", texts[page - 1]).lower() if page <= len(texts) else ""
+        if not re.search(rf"chapter{n}(?!\d)", text):       # the kicker is letter-spaced
+            problems.append(f"chapter {n} ({sid}) is not on page {page}")
+        if RECTO and page % 2 == 0:
+            problems.append(f"chapter {n} ({sid}) starts on a left-hand page ({page})")
+    if problems:
+        raise SystemExit("layout check failed: " + "; ".join(problems))
+    return len(texts), len(blanks)
 
 
 def main():
@@ -216,8 +388,8 @@ def main():
         sha = ""
     a.out.mkdir(parents=True, exist_ok=True)
     pdf = a.out / f"NeonSynth-User-Manual-{version}.pdf"
-    print_pdf(to_html(md, version, sha), pdf)
-    print(f"wrote {pdf} ({pdf.stat().st_size // 1024} KiB)")
+    count, blanks = print_manual(md, version, sha, pdf)
+    print(f"wrote {pdf} ({pdf.stat().st_size // 1024} KiB, {count} pages, {blanks} blank)")
     return 0
 
 

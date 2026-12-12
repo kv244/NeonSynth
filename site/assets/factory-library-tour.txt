@@ -1,0 +1,41 @@
+   0.0 s  One-Finger Strings   peak  -19.9 dBFS
+   3.8 s  Rave Minor Stab   peak  -16.4 dBFS
+   7.6 s  Major Key Progression   peak  -17.5 dBFS
+  11.4 s  Harmonic Minor Pulse   peak  -15.4 dBFS
+  15.2 s  Pressure Chord Swell   peak  -27.9 dBFS
+  19.0 s  Grain Chord Cloud   peak  -14.2 dBFS
+  22.8 s  Square Octave Flip   peak   -9.3 dBFS
+  26.6 s  Square Trance Gate   peak  -19.8 dBFS
+  30.4 s  Saw Ramp Wah   peak  -14.2 dBFS
+  34.2 s  Backwards Swell   peak  -20.0 dBFS
+  38.0 s  Sample-and-Hold Burble   peak  -11.2 dBFS
+  41.8 s  Computer Bleeps   peak   -8.3 dBFS
+  45.6 s  Saw Siren   peak   -7.3 dBFS
+  49.4 s  Random Drift Pad   peak  -19.8 dBFS
+  53.2 s  Four-Bar Tide   peak  -19.7 dBFS
+  57.0 s  Rising Chirp   peak   -9.3 dBFS
+  60.8 s  Swoop-Up Lead   peak   -7.8 dBFS
+  64.6 s  Pitch-Click Pluck   peak  -13.8 dBFS
+  68.4 s  Swung Blues Bass   peak  -11.4 dBFS
+  72.2 s  Phrygian Triplets   peak  -12.6 dBFS
+  76.0 s  Lydian Rolls   peak  -13.7 dBFS
+  79.8 s  Mixolydian Shuffle   peak  -12.0 dBFS
+  83.6 s  Locrian Clock   peak  -15.6 dBFS
+  87.4 s  Whole-Tone Dream   peak   -inf dBFS  SILENT
+  91.2 s  Latched Transpose   peak   -inf dBFS  SILENT
+  95.0 s  Pad One-Shot   peak  -15.6 dBFS
+  98.8 s  Pad Release Tail   peak  -15.9 dBFS
+ 102.6 s  Notch Sweep   peak  -15.6 dBFS
+ 106.4 s  Tape Slap Keys   peak  -14.5 dBFS
+ 110.2 s  Klang Brass   peak   -9.8 dBFS
+ 114.0 s  Sub Octave Saturator   peak   -7.2 dBFS
+ 117.8 s  Bitecrushed Lead   peak   -9.3 dBFS
+ 121.6 s  Velocity Growl   peak  -11.2 dBFS
+ 125.4 s  Major Triad Brass   peak  -19.8 dBFS
+ 129.2 s  Diminished Tension   peak  -19.2 dBFS
+ 133.0 s  Augmented Dream   peak  -18.8 dBFS
+ 136.8 s  Sus2 Pluck   peak  -17.1 dBFS
+ 140.6 s  Dominant Seventh Keys   peak  -15.2 dBFS
+ 144.4 s  Half-Diminished Pad   peak  -17.9 dBFS
+ 148.2 s  Silent Film Dim7   peak  -17.7 dBFS
+ 152.0 s  Sequenced Chord Progression   peak  -11.8 dBFS

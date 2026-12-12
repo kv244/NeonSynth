@@ -25,6 +25,37 @@ namespace editortest
         juce::MessageManager::getInstance()->runDispatchLoopUntil (milliseconds);
     }
 
+    /**
+        The popup menu opened since the desktop held `windowsBefore` windows, or nullptr if none
+        opens within `maxMilliseconds`. A click reaches its button through the message queue, so a
+        slow build (sanitizers, Debug) can need more than one pump; the menu is the modal component,
+        not the newest desktop window, which since JUCE 9.0.6 can be its shadow (Windows).
+    */
+    inline juce::Component* waitForMenu (int windowsBefore, int maxMilliseconds = 3000)
+    {
+        auto& desktop = juce::Desktop::getInstance();
+        for (int waited = 0; waited < maxMilliseconds; waited += 10)
+        {
+            if (desktop.getNumComponents() > windowsBefore)
+                if (auto* modal = juce::Component::getCurrentlyModalComponent())
+                    return modal;
+            pump (10);
+        }
+        return nullptr;
+    }
+
+    /** Presses `key` on an open menu and lets it close: its result reaches the menu's callback only
+        when the window is deleted, through the message queue, which a slow build may not reach in
+        one pump. */
+    inline void pressAndClose (juce::Component& menu, const juce::KeyPress& key, int maxMilliseconds = 3000)
+    {
+        juce::Component::SafePointer<juce::Component> open (&menu);
+        menu.keyPressed (key);
+        for (int waited = 0; open != nullptr && waited < maxMilliseconds; waited += 10)
+            pump (10);
+        pump();
+    }
+
     inline juce::Component* find (juce::Component& root, const juce::String& id)
     {
         if (root.getComponentID() == id)
