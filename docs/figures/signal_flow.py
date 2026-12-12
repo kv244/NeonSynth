@@ -56,6 +56,12 @@ def label(ax, x, y, text, color=fs.GREY, ha="left", size=SMALL, style="normal", 
     ax.text(x, y, text, ha=ha, va="center", fontsize=size, color=color, style=style, fontweight=weight)
 
 
+def tap_marker(ax, x, y):
+    """A small black diamond: where a display reads the sound (v1.17.3)."""
+    ax.add_patch(mp.RegularPolygon((x, y), 4, radius=1.3, orientation=0, facecolor=fs.INK,
+                                   edgecolor="white", linewidth=0.4, zorder=7))
+
+
 def draw():
     fig = fs.figure(H)
     ax = fig.add_axes([0, 0, 1, 1])
@@ -149,6 +155,13 @@ def draw():
     arrow(ax, [(95, 30.6), (node[0], 30.6), (node[0], 44.1)], color=FB)
     label(ax, 133.6, 53.2, "tap", color=FB)
 
+    # v1.17.3: HEARD (the SHAPE strip's bright line) reads the lowest sounding Oscillator or Random
+    # voice after the filter and AT -> AMP, before the pan; the SCOPE and SPECTRUM read the output.
+    tap_marker(ax, 134.0, 49.0)
+    label(ax, 157.5, 56.4, "HEARD", color=fs.INK, ha="right", weight="bold")
+    label(ax, 157.5, 53.6, "(SHAPE strip)", color=fs.INK, ha="right", weight="bold")
+    ax.plot([135.0, 142.0], [49.6, 53.0], color=fs.INK, lw=0.5)
+
     # --- Bottom: the mix ---------------------------------------------------------------------
     box(ax, 2, 10, 14, 11, "Sum", ["all voices"])
     # v1.13.0: CHARACTER, the Volterra stage on the summed voices (skipped at MIX 0).
@@ -171,6 +184,8 @@ def draw():
     arrow(ax, [(125, 18.5), (128, 18.5)])
     arrow(ax, [(125, 12.5), (126.5, 12.5), (126.5, 6.5), (128, 6.5)])
     label(ax, 122.5, 4.0, "lock-free FIFO", ha="right")
+    tap_marker(ax, 126.5, 12.5)
+    label(ax, 124.5, 7.2, "SCOPE, SPECTRUM", color=fs.INK, ha="right", weight="bold")
     arrow(ax, [(158, 95), (159.3, 95), (159.3, 24.5), (46, 24.5), (46, 21)], color=MOD, dashed=True)
     label(ax, 104, 22.8, "tremolo", color=MOD)
     return fig

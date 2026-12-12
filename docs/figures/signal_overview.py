@@ -57,6 +57,12 @@ def arrow(ax, pts, color=fs.INK, dashed=False):
         ax.plot(xs, ys, color=color, lw=0.8, linestyle=ls)
 
 
+def tap_marker(ax, x, y):
+    """A small black diamond: where a display reads the sound (v1.17.3)."""
+    ax.add_patch(mp.RegularPolygon((x, y), 4, radius=1.3, orientation=0, facecolor=fs.INK,
+                                   edgecolor="white", linewidth=0.4, zorder=7))
+
+
 def tags(ax, x, y, items):
     """Who moves a stage: one short line per item, in that item's colour, top down from y."""
     for i, (text, color) in enumerate(items):
@@ -95,6 +101,12 @@ def draw():
     ax.text(73, 68.2, "feedback from after the filter: → PITCH (source phase), → FOLD, → DELAY (into AMP's output);"
             " amounts × VEL and LFO FEEDBACK", ha="center", fontsize=SMALL, color=FB, va="top")
 
+    # v1.17.3: where the SHAPE strip's HEARD line reads (after the filter and AT -> AMP, before the pan).
+    tap_marker(ax, 135.0, y + h / 2 + 2.4)
+    ax.plot([135.0, 135.0], [y + h / 2 + 2.4, y + h + 2.5], color=fs.INK, lw=0.5)
+    ax.text(156.0, y + h + 3.4, "HEARD (SHAPE strip)", ha="right", va="center", fontsize=SMALL, color=fs.INK,
+            fontweight="bold")
+
     # Who moves each voice stage.
     top = 64.5
     tags(ax, 16, top, [("pitch: GLIDE, PITCH env.,", VEL), ("LFO PITCH, bend,", MOD),
@@ -103,7 +115,7 @@ def draw():
     tags(ax, 71, top, [("INDEX + VEL", VEL), ("(FM, Oscillator", VEL), ("and Random)", VEL)])
     tags(ax, 96, top, [("AMP VEL", VEL)])
     tags(ax, 122, top, [("filter env., VEL,", VEL), ("LFO CUTOFF,", MOD), ("AT → CUTOFF", MOD)])
-    tags(ax, 146.5, top, [("AT → AMP", MOD), ("(after the tap)", MOD)])
+    tags(ax, 146.5, top, [("AT → AMP", MOD), ("(after the feedback", MOD), ("tap, before HEARD)", MOD)])
 
     # --- The mix: once for all voices ---------------------------------------------------------
     ax.text(15, 44.0, "All voices together", fontsize=BODY, fontweight="bold", color=fs.INK, va="center")
@@ -120,6 +132,10 @@ def draw():
     arrow(ax, [(156, y + h / 2), (158.8, y + h / 2), (158.8, 47.5), (3 + w2 / 2, 47.5), (3 + w2 / 2, y2 + h2)])
     box(ax, xs[-1] - 2, 6, w2 + 4, 10, "OUTPUT", ["and displays"], fill=fs.LIGHT)
     arrow(ax, [(xs[-1] + w2 / 2, y2), (xs[-1] + w2 / 2, 16)])
+    # v1.17.3: the SCOPE and SPECTRUM read the output, after CHARACTER, tremolo, the effects, GAIN and the clipper.
+    tap_marker(ax, xs[-1] + w2 / 2, 21.5)
+    ax.text(xs[-1] + w2 / 2 - 2.2, 21.5, "SCOPE, SPECTRUM", ha="right", va="center", fontsize=SMALL, color=fs.INK,
+            fontweight="bold")
 
     # Legend.
     for i, (text, color) in enumerate([("velocity, envelopes", VEL), ("LFO, wheels, aftertouch", MOD),

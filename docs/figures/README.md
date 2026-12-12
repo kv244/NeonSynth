@@ -20,6 +20,18 @@ Figures 3, 8, 14, 16 and 17 were retaken the same way, so every capture of a pan
 
 The window was sized to 1924 × 1324 with `xdotool` and the plugin area grabbed with ImageMagick's `import -crop 1920x1290+4+30`, in a burst; `ui-oscillator-running` is the frame with the playhead on step 9.
 
+## v1.17.3 figures
+
+Figure 22 is new. Figures 10 and 20 were redrawn with two small black diamonds: **HEARD (SHAPE strip)**, in the voice after the filter and before the pan, and **SCOPE, SPECTRUM**, at the output after the clipper. Nothing else in them changed (Figure 10 still shows the v1.15.0 chain).
+
+The captures for Figure 22 are not Standalone grabs. They come from the editor itself, rendered off screen by the screenshot tool, so they need no display audio device and are the same on every run:
+
+```
+xvfb-run -a build/ScreenshotTests_artefacts/Release/ScreenshotTests --heard DIR
+```
+
+For each of five cases the tool sets parameters, plays a note into the processor for about 1.3 s while the editor's timer runs, and writes a 736 × 580 px PNG of the SHAPE strip (the strip at 200%; the area is set in `writeHeardFigures` in `tests/ScreenshotTests.cpp`) and a `-scope` crop. The three used are copied untouched to `docs/images/captures/`: `ui-heard-open-soft` (Sawtooth, CUTOFF 20 kHz, SUSTAIN 50%, velocity 60), `ui-heard-resonant` (Sawtooth, CUTOFF 500 Hz, RES 80%, velocity 127) and `ui-heard-ring` (Sine, filter off, RING RATIO 1.5x, MIX 60%, velocity 127), all with a held low note (MIDI 45). `compose_ui.py --only fig22` lays them side by side and adds the titles, the arrows and the labels SHAPE and HEARD; the arrow positions are in `HEARD_PANELS` in pixels of each 736 × 580 capture. Figures 10 and 20 are remade with `signal_flow.py` and `signal_overview.py`.
+
 ## What each figure is
 
 | Figure | File | Kind | Made by |
@@ -33,7 +45,7 @@ The window was sized to 1924 × 1324 with `xdotool` and the plugin area grabbed 
 | 7 Where Sample and Granular read | `fig07-sample-granular-schematic` | Explanatory schematic (over the pad's rendered waveform) | `render_plots.py` |
 | 8 Step grid and gestures (retaken for v1.16.5) | `fig08-sequencer` | Actual application capture | `compose_ui.py --only fig08` |
 | 9 The five LFO shapes | `fig09-lfo-shapes` | Plot derived from rendered audio | `render_plots.py` |
-| 10 The signal path | `fig10-signal-path` | Explanatory schematic, drawn from the source code (not from audio) | `signal_flow.py` |
+| 10 The signal path (v1.17.3 adds the HEARD and SCOPE taps) | `fig10-signal-path` | Explanatory schematic, drawn from the source code (not from audio) | `signal_flow.py` |
 | 11 The HARMONICS view (v1.12.0) | `fig11-harmonics` | Actual application capture (`ui-harmonics`) | `compose_ui.py` |
 | 12 A sawtooth at C#7, band-limited and NAIVE (v1.12.0) | `fig12-aliasing` | Plot derived from rendered audio | `render_plots.py` |
 | 13 A drawn cycle and what plays (v1.12.0) | `fig13-draw` | Actual application capture (`ui-draw`) | `compose_ui.py` |
@@ -43,8 +55,9 @@ The window was sized to 1924 × 1324 with `xdotool` and the plugin area grabbed 
 | 17 The FX page with the chorus, the echo and the reverb working (retaken for v1.16.5) | `fig17-fx-page` | Actual application capture (`ui-fx`) | the v1.16.5 Standalone at 150%, page FX (page = 2), a Sawtooth, RUN on with SYNC off, CHORUS RATE 0.8 Hz, DEPTH 50%, MIX 40%, ECHO SYNC on at 1/8. (120 BPM), FEEDBACK 45%, TONE 6 kHz, PING-PONG on, MIX 30%, REVERB SIZE 60%, DAMPING 40%, MIX 25%; cropped as figure 16 |
 | 18 The MODULATION panel's TOUCH tab (v1.16.2) | `fig18-touch-tab` | Actual application capture | the v1.16.2 Standalone at 150%, the TOUCH tab chosen, AT → CUTOFF +1.5 oct, PRES 62%; the panel cropped from the GUI capture, no callouts |
 | 19 The CHORD header line and menu (v1.16.2) | `fig19-chord` | Actual application capture | the header line under the voice lights (VOICES 3, CHORD Maj7, C3 played) above the sequencer's pattern row with the CHORD menu; two crops of the v1.16.2 Standalone at 150%, stacked |
-| 20 The signal flow at a glance (v1.16.5) | `fig20-signal-overview` | Explanatory schematic, drawn from the source code (not from audio) | `signal_overview.py` |
+| 20 The signal flow at a glance (v1.16.5; v1.17.3 adds the HEARD and SCOPE taps) | `fig20-signal-overview` | Explanatory schematic, drawn from the source code (not from audio) | `signal_overview.py` |
 | 21 The GRAIN page (v1.16.5) | `fig21-grain-page` | Actual application capture (`ui-grain`) | the v1.16.5 Standalone at 150%, page GRAIN (session property page = 3), Source Granular on the built-in pad, SCAN +0.50x, SIZE SPREAD 60%, PAN SPREAD 70%, RUN on with SYNC off; the page's panel cropped from the capture (1264 × 430 at x 631, y 521 of the 1920 × 1290 plugin area), no callouts |
+| 22 The SHAPE strip with SHAPE and HEARD (v1.17.3) | `fig22-heard` | Actual application capture (`ui-heard-open-soft`, `ui-heard-resonant`, `ui-heard-ring`) | `compose_ui.py --only fig22` |
 | Cover | `cover` | Drawn artwork in the editor's CRT look, with the version and release date | `cover.py --date "<release date>"` (redraw on every version bump; CI checks the version) |
 
 Every figure is written as an SVG (text as outlines) and a PNG at 300 dpi. All but the cover are drawn 160 mm wide, the print text width, with 9 pt labels and 10 pt panel titles in DejaVu Sans. Lines are told apart by style and label as well as by colour, so they read in grayscale. The captions in the manual carry the same kind label.

@@ -13,8 +13,8 @@ tour, not a level-matched comparison.
     python docs/demo/factory_library_tour.py path/to/NeonSynth.vst3 [out.wav] [--preview]
 
 --preview renders the first two and the last preset (CI's short form, tests/run_demos.py). The
-bank must hold 100 programs and end with "Sequenced Chord Progression" (preset 99); otherwise
-the script stops rather than guess.
+bank must hold "Sequenced Chord Progression" as program 99 (later releases append after it);
+otherwise the script stops rather than guess.
 Needs the Python test requirements (numpy, mido, pedalboard).
 """
 import math
@@ -75,10 +75,10 @@ def main() -> int:
 
     plugin = pedalboard.load_plugin(plugin_path(args[0]))
     names = list(plugin.parameters["program"].valid_values)
-    if len(names) != 100 or names[-1] != "Sequenced Chord Progression":
-        raise RuntimeError(f"expected the v1.17.0 bank (100 programs, the last 'Sequenced Chord Progression'); "
-                           f"got {len(names)} programs ending in {names[-1]!r}")
-    tour = names[-NEW_IN_V1170:]
+    if len(names) < 100 or names[99] != "Sequenced Chord Progression":
+        raise RuntimeError(f"expected the v1.17.0 bank (program 99 'Sequenced Chord Progression'); "
+                           f"got {len(names)} programs, program 99 {names[min(99, len(names) - 1)]!r}")
+    tour = names[100 - NEW_IN_V1170:100]   # later releases append after 99
     if preview:
         tour = tour[:2] + tour[-1:]
 

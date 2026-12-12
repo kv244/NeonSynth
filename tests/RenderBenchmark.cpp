@@ -346,6 +346,9 @@ int main (int argc, char* argv[])
     report ("idle",     render ([] (juce::MidiBuffer&, juce::int64) {}, noChange));
     report ("one note", render (held ({ 60 }, 100), noChange));
     report ("16 voices", render (held ({ 48, 50, 52, 53, 55, 57, 59, 60, 62, 64, 65, 67, 69, 71, 72, 74 }, 127), noChange));
+    // v1.17.3: the same with the editor's SHAPE strip shown, so one voice feeds the HEARD trace.
+    report ("16 heard", render (held ({ 48, 50, 52, 53, 55, 57, 59, 60, 62, 64, 65, 67, 69, 71, 72, 74 }, 127),
+                                [] (juce::AudioProcessor& p) { if (auto* synth = dynamic_cast<NeonSynthProcessor*> (&p)) synth->setHeardCycleWanted (true); }));
     report ("filter env 16", render (held ({ 48, 50, 52, 53, 55, 57, 59, 60, 62, 64, 65, 67, 69, 71, 72, 74 }, 127),
                                      [] (juce::AudioProcessor& p)
                                      {

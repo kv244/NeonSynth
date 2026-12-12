@@ -17,6 +17,7 @@
 #include "dsp/Feedback.h"
 #include "dsp/PitchEnvelope.h"
 #include "dsp/Aftertouch.h"
+#include "plugin/HeardCycle.h"
 #include "sequencer/StepSequencer.h"
 #include "plugin/VoiceInfo.h"
 
@@ -162,7 +163,7 @@ public:
         std::array<float, maxShownGrains> grainSizes {};       // v1.16.5: their lengths in seconds
         int numGrains = 0;
         float grainHead = -1.0f;         // v1.16.5: the scan head 0..1 while the cloud plays, else -1
-        bool playingRandom = false;      // the note plays the Random source
+        bool playingRandom = false;      // the note plays the Random source and is heard (as heardPitchHz)
         int  note = -1;                  // the MIDI note it plays (through its release), else -1
         std::array<float, RandomStepOscillator::numSteps> randomLevels {};   // its current 16 levels (for the shape view)
     };
@@ -269,7 +270,31 @@ public:
     */
     void renderNextBlock (juce::AudioBuffer<float>& output, int startSample, int numSamples) override;
 
+    /**
+        v1.17.3: hand this voice's output to `tap` (the SHAPE strip's HEARD trace), or stop with
+        nullptr. Audio thread, between blocks. Every voice holds it while the editor shows SHAPE;
+        only the tap's owner (HeardCycle::ownedBy) writes. The tap only reads: the voice's output
+        is the same either way.
+    */
+    void setHeardTap (HeardCycle* tap) noexcept   { heardTap = tap; }
+
+    /** The pitch SHAPE would show this voice at, or 0 when it is silent or plays Sample or Granular. */
+    float heardPitchHz() const noexcept
+    {
+        const bool sounding = (adsr.isActive() || feedbackTail)            // a comb ringing on after the envelope sounds too
+                           && ! (touch.ampActive() && touch.gain() <= 1.0e-4f);   // AT -> AMP holding it silent does not
+        return sounding && (source == Source::oscillator || source == Source::random) ? frequencyHz * shownPitchRatio : 0.0f;
+    }
+
 private:
+    /** The phase the Oscillator or Random source reads its next sample at, or -1 for the others. */
+    float heardTapPhase() const noexcept
+    {
+        return source == Source::oscillator ? oscillator.currentPhase()
+             : source == Source::random     ? randomOscillator.currentPhase()
+             : -1.0f;
+    }
+
     /** The render loop (see renderNextBlock()); returns how many samples it rendered. With
         `feedback` the feedback stage runs; without it, this is v1.13's loop exactly. */
     template <bool steady, bool feedback, bool stereo = false>
@@ -295,6 +320,7 @@ private:
                 advanceFilterControls (advanceFilterEnvelope);
             }
 
+            const float tapPhase = heardTap != nullptr && heardPitchHz() > 0.0f ? heardTapPhase() : -1.0f;   // v1.17.3, read only; a muted voice never claims
             lastEnvelope    = adsr.getNextSample();
             const float levelNow = steady ? steadyLevel : level.getNextValue();
             [[maybe_unused]] const int cloudBefore = cloudRead;   // stereo: did this sample read the cloud?
@@ -346,6 +372,9 @@ private:
                 if constexpr (stereo)
                     sentSide *= touch.gain();
             }
+
+            if (tapPhase >= 0.0f && heardTap->ownedBy (voiceIndex))
+                heardTap->write (sent * (1.0f / voiceGain), tapPhase);   // v1.17.3: HEARD, before the pan, at true scale
 
             if constexpr (! steady)
                 if (pan.isSmoothing())
@@ -816,6 +845,7 @@ private:
 
     double sampleRate = 44100.0;
     Source source = Source::oscillator, pendingSource = Source::oscillator;
+    HeardCycle* heardTap = nullptr;          // v1.17.3: set while this voice is the one SHAPE shows
     PolyBlepOscillator oscillator;
     RandomStepOscillator randomOscillator;   // the Random source
     Sculpt sculpt;                           // Noise and Fold, after CHOP

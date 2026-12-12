@@ -198,6 +198,8 @@ namespace
             { "Bitecrushed Lead", { 60 } }, { "Velocity Growl", { 36 } }, { "Major Triad Brass", { 60 } },
             { "Diminished Tension", { 57 } }, { "Augmented Dream", { 48 } }, { "Sus2 Pluck", { 62 } },
             { "Dominant Seventh Keys", { 55 } }, { "Half-Diminished Pad", { 50 } }, { "Silent Film Dim7", { 57 } },
+            // v1.17.3: the HEARD trace's presets, a low held key for the sweep, a chord for the ring
+            { "Resonant Saw Sweep", { 36 } }, { "Ring Beat Organ", { 48, 55, 60 } },
         };
         const auto found = notes.find (name);
         return found != notes.end() ? found->second : std::vector<int> {};
