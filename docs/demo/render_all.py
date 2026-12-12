@@ -19,6 +19,7 @@ to be attached to the release.
 About 15 minutes. Needs the Python test requirements (numpy, mido, pedalboard) and, for the
 kosmische suite, soundfile.
 """
+import hashlib
 import re
 import shutil
 import subprocess
@@ -77,6 +78,18 @@ def version() -> str:
     return re.search(r"project\(NeonSynth VERSION ([0-9.]+)", text).group(1)
 
 
+def build_id(vst: str) -> str:
+    """The plug-in binary's SHA-256, so the zip never mixes renders from two builds."""
+    binaries = sorted(p for p in Path(vst).rglob("*") if p.is_file() and p.suffix in (".so", ".vst3", ".dylib"))
+    digest = hashlib.sha256()
+    for binary in binaries:
+        digest.update(binary.read_bytes())
+    return digest.hexdigest()
+
+
+STAMP = ".build-id"
+
+
 def seconds(path: Path) -> float:
     with AudioFile(str(path)) as f:
         return f.frames / f.samplerate
@@ -111,6 +124,7 @@ def main() -> int:
         args = [a for a in args if a not in only]
     vst = str(Path(args[0]).resolve())
     wav_dir = wav_dir.resolve()
+    build = build_id(vst)
 
     for name, title, script, arguments, master, cues, _ in DEMOS:
         run = wav_dir / name
@@ -126,6 +140,7 @@ def main() -> int:
         to_mp3(run / master, OUT / f"{name}.mp3")
         if cues:
             shutil.copyfile(run / cues, OUT / f"{name}.txt")
+        (run / STAMP).write_text(build, encoding="utf-8")
 
     if not only or "presets" in only:
         print("=== presets: render_presets.py", flush=True)
@@ -135,17 +150,26 @@ def main() -> int:
             return 1
         for wav in sorted(presets.glob("*.wav")):
             to_mp3(wav, OUT / "presets" / f"{wav.stem}.mp3")
+        (presets / STAMP).write_text(build, encoding="utf-8")
 
     write_index()
     if "--zip" in sys.argv:
         archive = wav_dir / f"NeonSynth-demos-v{version()}-wav.zip"
-        # Every master in the WAV folder, so a partial re-render (--only) still packs the full set.
+        # Every master in the WAV folder, so a partial re-render (--only) still packs the full set,
+        # but only if every one is there and came from this same plug-in build.
+        folders = [(wav_dir / name, master) for name, _, _, _, master, _, _ in DEMOS] + [(wav_dir / "presets", None)]
+        stale = [f.name for f, master in folders
+                 if not (f / STAMP).is_file() or (f / STAMP).read_text(encoding="utf-8") != build
+                 or (master and not (f / master).is_file())]
+        if stale:
+            print(f"no zip: {', '.join(stale)} missing or rendered by another build; re-render them "
+                  f"(--only {' '.join(stale)}) with this plug-in first", file=sys.stderr)
+            return 1
         packed = [(wav_dir / name / master, f"{name}.wav") for name, _, _, _, master, _, _ in DEMOS]
         packed += [(wav, f"presets/{wav.name}") for wav in sorted((wav_dir / "presets").glob("*.wav"))]
         with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as z:
             for path, inside in packed:
-                if path.is_file():
-                    z.write(path, inside)
+                z.write(path, inside)
         print(f"wrote {archive}")
     return 0
 
