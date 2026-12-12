@@ -1,6 +1,6 @@
 # NeonSynth demos
 
-Rendered from NeonSynth v1.17.1 by `python docs/demo/render_all.py path/to/NeonSynth.vst3`;
+Rendered from NeonSynth v1.17.2 by `python docs/demo/render_all.py path/to/NeonSynth.vst3`;
 do not edit by hand. Each piece is a 128 kbps MP3 made by the script named beside it, from the
 VST3 alone (no other instruments or effects). The full-quality 24-bit WAVs are attached to the
 release on GitHub. A cue list (.txt) gives the start time of each part where the piece has parts.
@@ -17,6 +17,9 @@ release on GitHub. A cue list (.txt) gives the start time of each part where the
 | [Phase Transitions](phase-transitions.mp3) | 6:08 | [render_phase_transitions.py](../docs/demo/render_phase_transitions.py) | Six minutes in three stages, from Random dust and a chopped square to samples and grain clouds made from the earlier stages |
 | [Everything at Once](everything-at-once.mp3) | 2:32 | [everything_at_once.py](../docs/demo/everything_at_once.py) | Two passes, 15 parts, every family of features playing at the same time |
 | [Kosmische Suite](kosmische-suite.mp3) | 3:21 | [kosmische_suite.py](../docs/demo/kosmische_suite.py) | A five-track suite in the Berlin-school style: sequencer, pad, bass, lead and percussion |
+| [Touch and velocity](velocity-demo.mp3) ([cues](velocity-demo.txt)) | 0:24 | [velocity_demo.py](../docs/demo/velocity_demo.py) | Velocity as a tone control: Touch FM Keys soft to hard, then Accent Fold Bass, whose accents come from the fold (v1.16.1) |
+| [Factory library tour](factory-library-tour.mp3) ([cues](factory-library-tour.txt)) | 2:36 | [factory_library_tour.py](../docs/demo/factory_library_tour.py) | The 41 presets added in v1.17.0 (programs 59-99), each on the same held chord, with start times and peaks in the cue list |
+| [Favourites reel](favourites-reel.mp3) ([cues](favourites-reel.txt)) | 0:16 | [favourites_reel.py](../docs/demo/favourites_reel.py) | Four hearted presets (docs/demo/demo-favourites.txt) on the same held chord: the v1.17.2 favourites |
 
 ## Factory presets
 

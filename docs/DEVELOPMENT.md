@@ -426,7 +426,8 @@ python docs/demo/render_all.py build/NeonSynth_artefacts/Release/VST3/NeonSynth.
 into an MP3 in `demos/`, and renders the presets with `render_presets.py` (one phrase per category).
 The 24-bit WAVs stay in `build/demo-wav`, out of git; with `--zip` they are packed into
 `NeonSynth-demos-v<version>-wav.zip`, which is attached to the release. A new demo script gets a row in
-`DEMOS` at the top of `render_all.py`.
+`DEMOS` at the top of `render_all.py`. The favourites reel reads `docs/demo/demo-favourites.txt`, a
+fixed list of hearted presets, so the render does not depend on your own Favourites.txt.
 
 ### MIDI Logging
 
@@ -724,7 +725,7 @@ The include rule (v1.17.2): `src/plugin/NeonSynthProcessor.h` includes no header
 | `log_to_midi.py` | Converts a captured `midi.log` into a Standard MIDI File |
 | `docs/NeonSynth-User-Manual.md` | The user manual |
 | `docs/DEVELOPMENT.md` | This file |
-| `docs/demo/` | The demo piece and the script that renders it from the VST3; three longer compositions and their renderers; `kosmische_suite.py` (writes a 5-track MIDI piece and renders it); `everything_at_once.py` (a two-pass, 15-part v1.16.2 render, one instance per part; `--dry-run` prints the score without a plug-in); `chord_demo.py` (the same four keys through five CHORD settings, with a cue list; v1.17.0); `movement_demo.py` (A/B passes through the v1.15-v1.17 features); `render_presets.py` (a clip of every factory preset) and `render_all.py` (renders everything into `demos/`; v1.17.2) |
+| `docs/demo/` | The demo piece and the script that renders it from the VST3; three longer compositions and their renderers; `kosmische_suite.py` (writes a 5-track MIDI piece and renders it); `everything_at_once.py` (a two-pass, 15-part v1.16.2 render, one instance per part; `--dry-run` prints the score without a plug-in); `chord_demo.py` (the same four keys through five CHORD settings, with a cue list; v1.17.0); `movement_demo.py` (A/B passes through the v1.15-v1.17 features); `render_presets.py` (a clip of every factory preset) and `render_all.py` (renders everything into `demos/`; v1.17.2); `velocity_demo.py`, `factory_library_tour.py` and `favourites_reel.py` (v1.17.2; the reel's fixed list is `demo-favourites.txt`) |
 | `demos/` | MP3s of every demo piece and factory preset for the GitHub page, with cue lists and a generated `README.md` index (v1.17.2); the WAVs go on the release |
 | `docs/utilities/` | `analyze.py` (level, stereo and spectrum report for a WAV) and `testvst3.py` (lists the VST3's parameters) |
 | `docs/build_manual.py` | Checks the manual against the release (version, cover, links) and prints it to PDF |

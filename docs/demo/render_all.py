@@ -59,6 +59,16 @@ DEMOS = [
     ("kosmische-suite", "Kosmische Suite", "kosmische_suite.py",
      ["--render", "{vst}"], "NeonSynth-Kosmische-Suite.wav", None,
      "A five-track suite in the Berlin-school style: sequencer, pad, bass, lead and percussion"),
+    ("velocity-demo", "Touch and velocity", "velocity_demo.py",
+     ["{vst}", "{run}/velocity-demo.wav"], "velocity-demo.wav", "velocity-demo.txt",
+     "Velocity as a tone control: Touch FM Keys soft to hard, then Accent Fold Bass, whose accents come from the fold (v1.16.1)"),
+    ("factory-library-tour", "Factory library tour", "factory_library_tour.py",
+     ["{vst}", "{run}/factory-library-tour.wav"], "factory-library-tour.wav", "factory-library-tour.txt",
+     "The 41 presets added in v1.17.0 (programs 59-99), each on the same held chord, with start times and peaks in the cue list"),
+    ("favourites-reel", "Favourites reel", "favourites_reel.py",
+     ["{vst}", "{run}/favourites-reel.wav", "--file", str(Path(__file__).resolve().parent / "demo-favourites.txt")],
+     "favourites-reel.wav", "favourites-reel.txt",
+     "Four hearted presets (docs/demo/demo-favourites.txt) on the same held chord: the v1.17.2 favourites"),
 ]
 
 
@@ -101,7 +111,6 @@ def main() -> int:
         args = [a for a in args if a not in only]
     vst = str(Path(args[0]).resolve())
     wav_dir = wav_dir.resolve()
-    masters = []
 
     for name, title, script, arguments, master, cues, _ in DEMOS:
         run = wav_dir / name
@@ -117,7 +126,6 @@ def main() -> int:
         to_mp3(run / master, OUT / f"{name}.mp3")
         if cues:
             shutil.copyfile(run / cues, OUT / f"{name}.txt")
-        masters.append((run / master, f"{name}.wav"))
 
     if not only or "presets" in only:
         print("=== presets: render_presets.py", flush=True)
@@ -127,14 +135,17 @@ def main() -> int:
             return 1
         for wav in sorted(presets.glob("*.wav")):
             to_mp3(wav, OUT / "presets" / f"{wav.stem}.mp3")
-            masters.append((wav, f"presets/{wav.name}"))
 
     write_index()
     if "--zip" in sys.argv:
         archive = wav_dir / f"NeonSynth-demos-v{version()}-wav.zip"
+        # Every master in the WAV folder, so a partial re-render (--only) still packs the full set.
+        packed = [(wav_dir / name / master, f"{name}.wav") for name, _, _, _, master, _, _ in DEMOS]
+        packed += [(wav, f"presets/{wav.name}") for wav in sorted((wav_dir / "presets").glob("*.wav"))]
         with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as z:
-            for path, inside in masters:
-                z.write(path, inside)
+            for path, inside in packed:
+                if path.is_file():
+                    z.write(path, inside)
         print(f"wrote {archive}")
     return 0
 

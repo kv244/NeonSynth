@@ -62,6 +62,9 @@ def load(plugin, name: str) -> None:
     names = list(plugin.parameters["program"].valid_values)
     set_program(plugin, names[1] if names[1] != name else names[2])
     set_program(plugin, name)
+    # No host transport runs under pedalboard: a synced sequence never starts (Whole-Tone Dream and
+    # Latched Transpose rendered silent). Free-running, it plays at the preset's own seqTempo.
+    plugin.sequencer_sync = False
 
 
 def main() -> int:
