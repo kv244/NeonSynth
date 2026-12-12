@@ -161,12 +161,16 @@ def main() -> int:
         stale = [f.name for f, master in folders
                  if not (f / STAMP).is_file() or (f / STAMP).read_text(encoding="utf-8") != build
                  or (master and not (f / master).is_file())]
+        from render_presets import categories, slug
+        clips = [wav_dir / "presets" / f"{i:03d}-{slug(n)}.wav" for i, n in enumerate(categories(), 1)]
+        if any(not clip.is_file() for clip in clips) and "presets" not in stale:
+            stale.append("presets")
         if stale:
             print(f"no zip: {', '.join(stale)} missing or rendered by another build; re-render them "
                   f"(--only {' '.join(stale)}) with this plug-in first", file=sys.stderr)
             return 1
         packed = [(wav_dir / name / master, f"{name}.wav") for name, _, _, _, master, _, _ in DEMOS]
-        packed += [(wav, f"presets/{wav.name}") for wav in sorted((wav_dir / "presets").glob("*.wav"))]
+        packed += [(clip, f"presets/{clip.name}") for clip in clips]
         with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as z:
             for path, inside in packed:
                 z.write(path, inside)
