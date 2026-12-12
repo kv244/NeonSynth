@@ -1,0 +1,87 @@
+name: Bug Report
+description: Report a crash, audio glitch, UI issue, or incorrect behavior in NeonSynth
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug!
+        **Security note:** If a malformed session, preset, or sample file crashes or hangs the host, please report it privately via the [Security tab](https://github.com/kv244/NeonSynth/security) instead of opening a public issue (see `SECURITY.md`).
+
+  - type: input
+    id: version
+    attributes:
+      label: NeonSynth Version
+      description: Version from the installer name, help overlay, or build (e.g., v1.17.0)
+      placeholder: v1.17.0
+    validations:
+      required: true
+
+  - type: dropdown
+    id: format
+    attributes:
+      label: Plugin Format
+      options:
+        - VST3
+        - Standalone
+        - Unit tests / Build from source
+    validations:
+      required: true
+
+  - type: input
+    id: host
+    attributes:
+      label: DAW / Host & Version
+      description: If running as VST3, which DAW/host and version are you using?
+      placeholder: "e.g., Reaper 7.x, Ableton Live 12, Bitwig 5.x, pluginval"
+    validations:
+      required: false
+
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating System
+      options:
+        - Windows 11
+        - Windows 10
+        - Linux
+        - macOS
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: A clear and concise description of the bug (e.g., wrong sound, click/glitch, UI overlap, stuck note, host crash).
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      description: Minimal steps to reproduce the issue (preset/settings, MIDI notes, sample rate, block size if relevant).
+      placeholder: |
+        1. Load NeonSynth VST3 (48 kHz, 256 samples)
+        2. Select preset ...
+        3. Play note ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected Behavior
+      description: What did you expect to happen?
+    validations:
+      required: false
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional Context / Logs
+      description: Sample rate, buffer size, screenshots, `NEONSYNTH_MIDILOG` output, or crash stack trace if available.
+    validations:
+      required: false

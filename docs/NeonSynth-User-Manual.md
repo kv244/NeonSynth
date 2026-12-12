@@ -10,7 +10,7 @@ For musicians, begin with one note and one waveform, without stacked oscillator 
 
 **Instrument:** NeonSynth by Razvan Julian Petrescu / AudioDSP  
 **Version:** NeonSynth v1.17, updated 8 December 2026 (what earlier versions of the manual added is listed under [Manual history](#manual-history))<br>
-**Applies to:** NeonSynth v1.17.1, source tag `v1.17.1`  
+**Applies to:** NeonSynth v1.17.2, source tag `v1.17.2`  
 **Formats:** VST3 instrument and standalone application; a Windows installer is supplied with each release ([latest release](https://github.com/kv244/NeonSynth/releases/latest)).
 
 ### About this manual
@@ -46,6 +46,11 @@ The sound-design settings are starting points to set by hand; most of them are a
 ## What's new in this version
 
 Each release adds its entry at the top of this section; the full history, fixes and internal changes included, is in the [CHANGELOG](https://github.com/kv244/NeonSynth/blob/master/CHANGELOG.md).
+
+### v1.17.2 "Favourites"
+
+- **Favourite presets.** A heart on the preset bar marks the current preset as a favourite; the preset menu lists FAVOURITES at the top, and the **Favourites only** switch makes **<** and **>** step through favourites only. The list is kept in a text file shared by every copy of NeonSynth, so a favourite is the same in every instance and DAW. See [Favourites](#favourites).
+- **Nothing changes in the sound:** sessions and presets render exactly as they did in v1.17.1.
 
 ### v1.17.1 "Upkeep"
 
@@ -724,7 +729,7 @@ The six kernel sets are adapted from the author's VolterraFilter plugin (under t
 | Sub Octave | −32 / −43 dB | A soft low-pass | A strong odd-harmonic saturator; despite its name it adds no sub-octave |
 | Bitecrusher | −38 / −64 dB | Nearly flat | Bright and biting when loud, clean when soft; on loud chords it raises the level well above full scale (see below) |
 
-CHARACTER runs at three times the sample rate, because its cube makes harmonics up to three times as high and they would otherwise fold back as aliasing (measured at least 88 dB down for a full-scale 5 kHz sine). That costs 60 samples of delay, which NeonSynth reports to the DAW while MIX is above 0%. It runs once for the whole instrument, after the voices are mixed, so a chord is coloured as a chord: notes that share the stage also make intermodulation products, as they would through one amplifier.
+CHARACTER runs at three times the sample rate, because its cube makes harmonics up to three times as high and they would otherwise fold back as aliasing (measured at least 88 dB down for a full-scale 5 kHz sine; high notes alias more, and for a full-scale sine near 8 kHz Sub Octave's aliasing is 77 dB down, 82 dB at −6 dBFS). That costs 60 samples of delay, which NeonSynth reports to the DAW while MIX is above 0%. It runs once for the whole instrument, after the voices are mixed, so a chord is coloured as a chord: notes that share the stage also make intermodulation products, as they would through one amplifier.
 
 ### Drawn CHOP depths
 
@@ -2328,7 +2333,7 @@ This manual is for v1.17. The manual carries the version of the release it ships
 
 | Release | What the manual added |
 |---|---|
-| v1.17.2 | Favourite presets: the heart in the preset bar, the FAVOURITES menu section and Favourites only |
+| v1.17.2 | Favourite presets: the heart in the preset bar, the FAVOURITES menu section and Favourites only; a print layout for the PDF: each chapter starts on a new right-hand page, and the Contents give page numbers |
 | v1.17.1 "Upkeep" | Quick help reduced to "? opens this manual"; the Esc row of the shortcuts table points to MIDI learn only; the header and Figure 1 captions name the ? button as opening the manual; the companion book is now one book, The DSP Behind NeonSynth |
 | v1.17 "The factory library" | The 41 new factory presets, CHORD STEPS and their sound-design recipes |
 | v1.16.5 "Movement" | The GRAIN page, step chance and LFO FEEDBACK; later a parameter reference, a signal-flow overview, a shortcuts table, an accessibility note, a fuller contents list, new captures of the window and the GRAIN page |

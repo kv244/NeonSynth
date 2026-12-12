@@ -21,6 +21,10 @@ import numpy as np
 DEMO = Path(__file__).resolve().parent.parent / "docs" / "demo"
 SILENT_DB = -60.0
 
+# favourites_reel.py reads the player's Favourites.txt; the run writes this one for it (a user
+# line and the switch line are there to be skipped, as the plugin writes them).
+FAVOURITES_FIXTURE = "factory:Warm Sub\nuser:My Pad\nfactory:Glass Bell\nsetting:favourites-only\n"
+
 
 def runs(vst: str):
     """(name, arguments, folder or file the run writes) for each demo, in its short form."""
@@ -37,6 +41,12 @@ def runs(vst: str):
          "movement.wav"),
         ("render_presets", [str(DEMO / "render_presets.py"), vst, "{out}/presets",
                             "--only", "Hall Pad", "Sequenced Chord Progression", "Laser Zap"], "presets"),
+        ("velocity_demo", [str(DEMO / "velocity_demo.py"), vst, "{out}/velocity.wav", "--preview"],
+         "velocity.wav"),
+        ("favourites_reel", [str(DEMO / "favourites_reel.py"), vst, "{out}/favourites.wav",
+                             "--file", "{out}/Favourites.txt", "--preview"], "favourites.wav"),
+        ("factory_library_tour", [str(DEMO / "factory_library_tour.py"), vst, "{out}/tour.wav", "--preview"],
+         "tour.wav"),
     ]
 
 
@@ -69,6 +79,7 @@ def main() -> int:
     vst = plugin_path(sys.argv[1])
     failed = []
     with tempfile.TemporaryDirectory() as out:
+        (Path(out) / "Favourites.txt").write_text(FAVOURITES_FIXTURE, encoding="utf-8")
         for name, arguments, wrote in runs(vst):
             command = [sys.executable] + [a.replace("{out}", out) for a in arguments]
             result = subprocess.run(command, cwd=out, capture_output=True, text=True)

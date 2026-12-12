@@ -11,6 +11,7 @@
       fail: "Could not submit right now. Please try again later.",
       network: "Network error while submitting. Please try again.",
       visitors: "Visitors",
+      downloads: "Installer downloads",
       consent: "We use your email only to send the NeonSynth updates you tick above (desktop releases, iOS waitlist, beta calls). Reply to any message to unsubscribe. The form is processed by Web3Forms, which passes your address on to us.",
     },
     ro: {
@@ -22,6 +23,7 @@
       fail: "Momentan nu am putut trimite formularul. Încearcă din nou mai târziu.",
       network: "Eroare de rețea la trimitere. Încearcă din nou.",
       visitors: "Vizitatori",
+      downloads: "Descărcări instalator",
       consent: "Folosim adresa ta de e-mail doar pentru a-ți trimite noutățile NeonSynth bifate mai sus (lansări desktop, lista de așteptare iOS, apeluri pentru beta testare). Te poți dezabona oricând răspunzând la orice mesaj. Formularul este procesat de Web3Forms, care ne trimite adresa ta.",
     },
     id: {
@@ -33,6 +35,7 @@
       fail: "Tidak dapat mengirim saat ini. Coba lagi nanti.",
       network: "Kesalahan jaringan saat mengirim. Coba lagi.",
       visitors: "Pengunjung",
+      downloads: "Unduhan installer",
       consent: "Kami hanya memakai alamat email Anda untuk mengirim kabar NeonSynth yang Anda centang di atas (rilis desktop, daftar tunggu iOS, ajakan uji beta). Anda dapat berhenti berlangganan kapan saja dengan membalas pesan apa pun. Formulir ini diproses oleh Web3Forms, yang meneruskan alamat Anda kepada kami.",
     },
   }[lang];
@@ -259,5 +262,39 @@
         }
       })
       .catch(() => { box.hidden = true; });
+  }
+
+  // Installer downloads: the latest dated rows of downloads.csv on the stats branch
+  // (written weekly by .github/workflows/download-stats.yml), assets ending -Setup.exe only.
+  // Shown with the snapshot's date; hidden if the file can't be read.
+  if (footer) {
+    const CSV = "https://raw.githubusercontent.com/kv244/NeonSynth/stats/downloads.csv";
+    const dbox = document.createElement("p");
+    dbox.className = "visitor-counter";
+    dbox.hidden = true;
+    const dlabel = document.createElement("span");
+    dlabel.textContent = STR.downloads;
+    const dnum = document.createElement("span");
+    dnum.className = "vc-num";
+    dbox.append(dlabel, dnum);
+    footer.append(dbox);
+
+    fetch(CSV, { cache: "no-cache" })
+      .then((res) => {
+        if (!res.ok) throw new Error("stats " + res.status);
+        return res.text();
+      })
+      .then((text) => {
+        const rows = text.trim().split("\n").slice(1)
+          .map((line) => line.split(",").map((cell) => cell.replace(/"/g, "")));
+        const latest = rows.reduce((max, r) => (r[0] > max ? r[0] : max), "");
+        const total = rows
+          .filter((r) => r[0] === latest && /-Setup\.exe$/.test(r[2]))
+          .reduce((sum, r) => sum + (Number(r[3]) || 0), 0);
+        if (!latest || !total) throw new Error("no stats");
+        dnum.textContent = total.toLocaleString(dateLocale) + " (" + latest + ")";
+        dbox.hidden = false;
+      })
+      .catch(() => { dbox.hidden = true; });
   }
 })();
