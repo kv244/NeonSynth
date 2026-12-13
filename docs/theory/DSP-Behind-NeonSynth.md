@@ -1672,6 +1672,12 @@ value = ((c3 × fraction + c2) × fraction + c1) × fraction + c0
 
 Padding makes nearby reads safe at buffer boundaries. Interpolation alone is not sufficient anti-aliasing for arbitrary upward transposition.
 
+> **Theory & Intuition — Why Exact Fractional Delay Is Impossible in Real Time**
+>
+> Discrete audio exists only at integer sample indices $n$, so a fractional sample such as $x[0.5]$ is not stored. Exact **sinc reconstruction** of a fractional offset needs a sum over the whole infinite signal ($n = -\infty$ to $\infty$), which cannot be done in real time. At the other extreme, **zeroth-order (nearest-neighbour)** lookup makes abrupt jumps and audible **zipper noise** whenever a delay moves. Four-point, third-order **Catmull–Rom (Hermite)** interpolation is the practical middle: it is cheap, it is smooth when the delay moves, and it has no feedback of its own, at the price of some treble loss toward Nyquist. NeonSynth uses it in its sample reader, grain reader, comb, chorus, echo and reverb.
+>
+> *Background reading: J. D. Reiss and A. P. McPherson, Audio Effects: Theory, Implementation and Application (CRC Press, 2015).*
+
 ### 7.3 Prefiltered levels
 
 Decimation reduces sample rate after filtering frequencies that would alias. NeonSynth stores original-, half-, and quarter-rate sample versions, selecting one at note-on so that the read increment stays at or below the bound of §M4.3. Since v1.9.0, pitch modulation can move a sounding note to another version, with a crossfade and one semitone of hysteresis (§11.6).
@@ -1731,6 +1737,12 @@ Two fixes in v1.12.0 make the cloud follow its own rules more closely:
 
 - **The copy follows Jitter.** Each grain reads the band-limited copy of the sample that suits its rate (Chapter 7). Up to v1.11.1 the copy was chosen for the note's rate alone, and Jitter was applied afterwards, so a grain jittered up could read the full-rate copy too fast and alias. The copy is now chosen for the grain's rate including its jitter; a grain whose jitter does not move it to another copy is computed exactly as before, so most renders are unchanged. The bound and the measured highest step are in §M5.2 (`GranularTests`).
 - **Size and Density glide.** The overlap gain was worked out from the knobs once per block, so turning Size or Density, or automating them, stepped the level at block edges. Both now glide linearly over 20 ms, with the onsets, the grain lengths and the gain following the glide sample by sample; with nothing moving, the old arithmetic runs unchanged. The glide and the measured level through a density jump are in §M5.2 (eq. \eqref{eq:gglide}).
+
+> **Theory & Intuition — Windowing: Main Lobe Width vs. Sidelobe Height**
+>
+> Truncating a signal abruptly with a rectangular window creates spectral **sidelobes**, so energy from one frequency bleeds into neighbouring bins. Tapering the edges with a smooth window, such as Hann, Hamming, Blackman, or NeonSynth's grain window, the polynomial bell $[4u(1 - u)]^2$ (within 0.065 of Hann's $\sin^2(\pi u)$, with zero slope at both ends), suppresses the leakage, but always trades away frequency precision by widening the **main lobe**.
+>
+> *Background reading: J. D. Reiss and A. P. McPherson, Audio Effects: Theory, Implementation and Application (CRC Press, 2015).*
 
 ### 8.1 Spreads, the constant-power laws and the stereo cloud (v1.16.5)
 
@@ -1800,6 +1812,12 @@ each sample, if active:
     if MIX on:  x = x · (1 + M_r (c − 1))
 then: amp envelope → drive → filter → pan, as before
 ```
+
+> **Theory & Intuition — Critical Bandwidth: Beating, Roughness, and Sidebands**
+>
+> Why does slow modulation sound like a rhythmic pulse while fast modulation changes timbre? When two frequency components sit within the ear's **critical bandwidth** (about 100 Hz at low frequencies, and roughly 15–20% of the band's centre frequency above about 500 Hz), the auditory system cannot separate them into distinct pitches. While their difference is small (up to about 15 Hz) it hears a single tone whose loudness pulses at the difference frequency: **beating**. As the separation grows, the beating becomes too fast to follow and is heard as **roughness**, neither clean beating nor separate tones; roughness is strongest at about a quarter of the critical bandwidth. Once a carrier pushes the sidebands ($f + f_{\text{car}}$, $|f - f_{\text{car}}|$) beyond the critical bandwidth, the ear resolves them as independent spectral components, and rhythm turns into metallic or harmonic timbre.
+>
+> *Background reading: J. D. Reiss and A. P. McPherson, Audio Effects: Theory, Implementation and Application (CRC Press, 2015).*
 
 ### 9.4 Verified behavior
 
@@ -2043,6 +2061,12 @@ s2  = g * yBP + yLP
 
 **Floating-point associativity and bit-identity:** At resonance 0% and drive 0%, `CytomicSvf` reproduces JUCE's `StateVariableTPTFilter` bit for bit, because it keeps JUCE's operation order rather than Andrew Simper's algebraically equivalent one; the reason is in §M8.2.
 
+> **Theory & Intuition — Six Filter Views and IIR vs. FIR Tradeoffs**
+>
+> Any linear time-invariant digital filter can be viewed through six equivalent representations: (1) the difference equation, (2) the time- or $Z$-domain block diagram, (3) the impulse response $h[n]$, (4) the transfer function $H(z)$, (5) the poles, zeros, and gain, and (6) the magnitude and phase response. **IIR filters**, like NeonSynth's two-pole state-variable filter (`CytomicSvf`), reach steep slopes with little computation and no added latency, at the cost of **nonlinear phase**. **FIR filters**, like the two 181-tap linear-phase filters around CHARACTER's oversampled stage, can keep the waveform's shape, with a fixed delay of $(K-1)/2$ samples each (90 at the oversampled rate, so the pair delays 60 samples at the base rate, the latency CHARACTER reports), but need many taps for a steep cutoff. Even with the trapezoidal (bilinear) transform and a prewarped cutoff, a discrete-time IIR filter still departs from its continuous-time analog prototype near Nyquist.
+>
+> *Background reading: J. D. Reiss and A. P. McPherson, Audio Effects: Theory, Implementation and Application (CRC Press, 2015).*
+
 ### 12.2 Filter modes and resonance mapping
 
 Because the high-pass, band-pass, and low-pass outputs are computed simultaneously from the same two states s<sub>1</sub>, s<sub>2</sub>, NeonSynth exposes four selectable filter modes: Low-Pass (LP), High-Pass (HP), Band-Pass (BP), and Notch (Band-Reject, LP + HP) (eq. \eqref{eq:svf}); a mode switch crossfades over 10 ms (§M8.2).
@@ -2248,6 +2272,12 @@ Both nonlinear terms are odd functions, and a sine has half-wave symmetry, which
 
 The cube makes the 3rd harmonic alone, x|x| every odd harmonic, falling off steeply with the order (eq. \eqref{eq:cube}, eq. \eqref{eq:xabsx}). The levels grow at different rates with the input: the harmonics of x|x| faster than the fundamental, and the cube's 3rd faster still, so a louder input is brighter. Both terms also add to the fundamental, so a set's gain at the fundamental depends a little on level (§M6.5; the table of §14.5 gives each set's gain at two levels).
 
+> **Theory & Intuition — Two-Tone Intermodulation and Pre/Post Filtering**
+>
+> Passing two simultaneous frequencies, $\sin(2\pi f_1 t) + \sin(2\pi f_2 t)$, through a nonlinearity generates **intermodulation distortion (IMD)**: components at combinations $m f_1 + n f_2$ of the two. An even term such as $x^2$ makes the second-order products at the sum and difference frequencies, $f_1 \pm f_2$; an odd term such as $x^3$ makes the third-order products at $2f_1 \pm f_2$ and $2f_2 \pm f_1$, and $2f_1 - f_2$ and $2f_2 - f_1$ land close to the notes themselves, where they are hardest to hide. `CHARACTER` sits after the 16-voice sum, so it creates cross-note intermodulation on chords, which the per-voice `FOLD` and `DRIVE` cannot. Both of its nonlinear terms, $x|x|$ and $x^3$, are odd functions (§14.2), so it makes only odd-order products ($m + n$ odd), such as $2f_1 - f_2$, and never $f_1 \pm f_2$. In a chain with a nonlinearity, filtering **before** it removes the high frequencies that would otherwise intermodulate into harsh products, while filtering **after** it tames the upper harmonics the nonlinearity has already made. NeonSynth's filter `DRIVE` is a saturating nonlinearity with first-order ADAA applied ahead of the resonance, so the harmonics it makes meet the resonant peak.
+>
+> *Background reading: J. D. Reiss and A. P. McPherson, Audio Effects: Theory, Implementation and Application (CRC Press, 2015).*
+
 ### 14.3 Why three times oversampling
 
 A cube multiplies frequencies, so a signal band-limited to B becomes one band-limited to 3B, and nothing folds at P times the sample rate when 3B ≤ P F<sub>s</sub>/2 (eq. \eqref{eq:os}). NeonSynth's up filter limits the input to 0.45 F<sub>s</sub>, so P = 3 suffices and the cubic term aliases nowhere, not even above the audio band. The x|x| term is not a polynomial and its harmonics never end, so no factor removes its aliasing completely; but they fall steeply, and at 3× only a high, and therefore weak, harmonic folds into the audio band (the worst measured alias is in §M6.6).
@@ -2358,6 +2388,16 @@ The first repeat comes at T at the input's own level (less what TONE takes), and
 **The tail.** After the input stops, the wet signal is under 10<sup>−6</sup> (−120 dBFS) after a bounded number of repeats, which `Echo::tailSeconds` counts (eq. \eqref{eq:echotail}, with the examples in §M12.2); T, while SYNC is on, is taken at the slowest tempo, 40 BPM, so the figure holds whatever the tempo does. The processor reports to the host, as its tail (`getTailLengthSeconds`), RELEASE plus a 5 ms fade, the feedback comb's ring while → DELAY is on, and, while ECHO MIX is above 0, `tailSeconds` for the current settings, so a host rendering offline keeps the repeats. The plan capped the reported tail at 10 s; Julian replaced the cap with the formula on 30 November 2026, because at 95% a 10 s tail covers only the shortest echoes (§M12.2; EchoTests).
 
 **PING-PONG.** With PING-PONG on the two sides are summed to mono, their mean, into the left line; the left line's repeats feed the right line, and the right line's feed the left (§M12.1). The first repeat is on the left, the second on the right, and so on, each g times the last. Turning PING-PONG on or off crossfades the routing over 20 ms.
+
+> **Theory & Intuition — Delay Perception: Comb Pitch, Chorus, and Echo**
+>
+> The same delay structure produces three distinct perceptual regimes, depending on the delay's length:
+>
+> - **Short delays (a few milliseconds):** Uniformly spaced peaks and notches impose a discernible **resonant pitch**, like a variable-length tube (especially with feedback). This is why NeonSynth's `→ DELAY` comb rings at the note's pitch, and why `ECHO` turns into a metallic comb at `TIME` 2–5 ms (500 Hz at 2 ms, 200 Hz at 5 ms; Lab 22).
+> - **Medium delays (roughly 5–30 ms):** The copy is no longer heard as a comb but is not yet a separate event, and the sound thickens into the ensemble feel of **chorus**. NeonSynth's chorus sweeps 5 to 25 ms.
+> - **Long delays ($\ge 40\text{ ms}$ in rooms; $100\text{ ms}+$ in effects):** The delay crosses the echo threshold and is heard as discrete **repeats in time**.
+>
+> *Background reading: J. D. Reiss and A. P. McPherson, Audio Effects: Theory, Implementation and Application (CRC Press, 2015).*
 
 ### 15.4 The low-pass and the clipper inside the loop
 
@@ -2472,6 +2512,12 @@ Decay is measured in the test by a least-squares fit to the late tail (§M12.5),
 
 The figures measured are in §M12.5.
 
+> **Theory & Intuition — Room Acoustics: Echo Density and Moorer's Loop**
+>
+> Real reverberation is not a fixed-interval echo. Once the **echo density** rises to roughly a thousand reflections per second (Schroeder's classic rule of thumb), the ear stops hearing individual reflections and fuses them into a smooth decay tail. Delay lengths that share no common factors keep the reflections from lining up, which prevents periodic, metallic **flutter echoes**, and a **low-pass filter inside each feedback loop** (as in Moorer's reverberator) models the absorption of high frequencies by air and room surfaces. NeonSynth's eight-line Hadamard FDN has base lengths from 29.7 to 67.1 ms, scaled by 0.6 to 1.4 with SIZE, and a one-pole low-pass in each line (18 kHz down to 1.5 kHz with DAMPING), so the highs die away faster than the lows as the tail decays.
+>
+> *Background reading: J. D. Reiss and A. P. McPherson, Audio Effects: Theory, Implementation and Application (CRC Press, 2015).*
+
 ## 16. Stereo and output protection
 
 ### 16.1 Pitch-dependent pan
@@ -2488,6 +2534,12 @@ $$
 The normalization gives unity per channel at center; hard-pan channel gain is greater than centered per-channel gain. MIDI 60 stays centered. Width distributes notes, not delayed copies. The pan follows the note number, so pitch bend and vibrato do not move a voice in the stereo field.
 
 Pigments' keyboard/pan modulation supports related patches, not necessarily this exact preset mapping. The mathematical connection outside music is normalized vector weighting; no non-musical use of the keyboard-specific mapping is claimed.
+
+> **Theory & Intuition — Spatial Hearing: ITD, ILD, and the Precedence Effect**
+>
+> Human horizontal localization relies on two primary cues: the **Interaural Time Difference (ITD)**, used below roughly 1.6 kHz on the waveform's fine structure and reaching about 0.65 ms, and the **Interaural Level Difference (ILD)**, caused by head shadowing at higher frequencies and reaching about 20 dB. Under the **precedence effect**, when a second copy of a sound arrives between about 1 ms after the first and the echo threshold (a few milliseconds for clicks, some tens of milliseconds for music), the two fuse into a single perceived event located at the earlier arrival. NeonSynth's pitch-based pan (STEREO WIDTH, which pans notes by pitch up to hard left or right two octaves from middle C) works by level difference between the channels. Its chorus sweeps two copies around 15 ms (5 to 25 ms in all), well below the echo threshold, and the two quadrature copies widen the sound without splitting into separate echoes.
+>
+> *Background reading: J. D. Reiss and A. P. McPherson, Audio Effects: Theory, Implementation and Application (CRC Press, 2015).*
 
 ### 16.2 Gain and decibels
 
