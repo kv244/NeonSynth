@@ -13,13 +13,15 @@
 
 *A companion mini textbook for musicians and programmers, with the Mathematical Compendium*
 
-Thirteenth edition • 9 December 2026 • Target instrument: NeonSynth v1.17.2
+Fourteenth edition • 13 December 2026 • Target instrument: NeonSynth v1.17.3
 
 </div>
 
 ## Scope and verification
 
 This book connects NeonSynth's controls, sounds, mathematics, implementation, and tests. It covers the four sources, waveform sculpting, ring modulation and FM, envelopes and the pitch envelope, modulation by the LFO, pitch bend and the mod wheel, glide, legato and hold, resonant multi-mode filtering with drive, the voice's feedback loops, the CHARACTER stage, the chorus and the echo, stereo placement, output protection, voice allocation, sequencing (with pattern length, ties, slides and the scale lock), presets, visualizers, and the JUCE development workflow.
+
+The fourteenth edition follows v1.17.3, "Heard". The release gives the SHAPE strip a second line, HEARD: one cycle of what the lowest sounding voice plays, after RING, the amplitude envelope, DRIVE and the filter, taken by a read-only tap in the voice through a lock-free triple buffer (`src/plugin/HeardCycle.h`). The audio is unchanged, and the book does not yet describe HEARD, so the edition adds no chapter for it; the user manual does. The edition's own changes since the v1.17.2 tag are in the book itself: eight theory and intuition callout boxes now stand in their chapters (§7.2 on interpolation in sample playback, the introduction to Chapter 8 on granular synthesis, §9.3 on FM, §12.1 on the state-variable filter, §14.2 on CHARACTER's odd harmonics, §15.3 on the echo, §15.9 on the reverb, and §16.1 on pitch-dependent pan), the print layout follows the manual's (Parts and Contents open on right-hand pages, and each chapter starts on a new page), and the book has a new cover. Repository links stay at the v1.17.0 tags.
 
 The thirteenth edition follows v1.17.2, "Favourites". The release adds favourite presets and a faster build (an include firewall), and the ? button opens the installed manual on Windows; none of these changes how a voice sounds, and the edition adds no chapter. The book itself is deduplicated: Part II cites Part I's derivations instead of restating them (157 passages moved or removed, 123 to 95 pages), and the edition carries two reviewers' errata and notation fixes. Repository links stay at the v1.17.0 tags.
 
