@@ -1,0 +1,5 @@
+   0.0 s  1. Off: the melody alone
+  11.6 s  2. Major: parallel major triads
+  23.2 s  3. Min7: parallel minor sevenths
+  34.8 s  4. Diatonic, C major: C Am F G (I vi IV V)
+  46.4 s  5. Diatonic, C Dorian: Cm Adim F Gm
