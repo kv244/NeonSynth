@@ -80,7 +80,7 @@ EMBED_MODEL = "nomic-embed-text"
 EMBED_BATCH_SIZE = 32
 # Bump CACHE_VERSION whenever the embedded text or stored payload changes: it is part
 # of the SQLite table name, so old vectors/payloads are ignored rather than mixed in.
-CACHE_VERSION = 2
+CACHE_VERSION = 3
 TABLE = f"repos_v{CACHE_VERSION}"
 DB_PATH = "neonsynth_crawler.db"
 CSV_OUTPUT_PATH = "neonsynth_similar_repos.csv"
