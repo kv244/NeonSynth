@@ -131,7 +131,7 @@
       <audio controls preload="none" aria-label="Notch Sweep preset: the filter&#x27;s notch output moving through a sound"><source src="../../assets/learn/087-notch-sweep.mp3" type="audio/mpeg"></audio>
       <p class="muted">Notch Sweep preset: the filter&#x27;s notch output moving through a sound.</p>
       <figure>
-        <img src="../../assets/images/fig05-filter.png" alt="Frequency responses of low-pass, band-pass, high-pass and notch modes of the state-variable filter" width="1889" height="1771" decoding="async" loading="lazy">
+        <picture><source srcset="../../assets/images/fig05-filter.webp" type="image/webp"><img src="../../assets/images/fig05-filter.png" alt="Frequency responses of low-pass, band-pass, high-pass and notch modes of the state-variable filter" width="1889" height="1771" decoding="async" loading="lazy"></picture>
         <figcaption>One structure, four responses: low-pass, band-pass, high-pass and notch.</figcaption>
       </figure>
 
@@ -169,6 +169,8 @@ notch = yLP + yHP</pre>
       <h2>Try it in NeonSynth</h2>
       <p>Play a sustained saw, sweep CUTOFF and switch between LP, BP, HP and NOTCH while watching the spectrum. Raise RES to hear the peak sharpen at exactly the cutoff, with no detuning at high settings.</p>
       <p><a href="https://github.com/kv244/NeonSynth/releases/tag/v@VERSION@" class="btn btn-cyan">Download NeonSynth free (Windows, VST3 &amp; standalone)</a></p>
+
+      <p>Manual: <a href="https://github.com/kv244/NeonSynth/blob/master/docs/NeonSynth-User-Manual.md#filter">Filter</a> in the user manual.</p>
 
       <h2>Go deeper</h2>
       <p>This lesson condenses chapter <a href="https://github.com/kv244/NeonSynth/blob/master/docs/theory/DSP-Behind-NeonSynth.md#m8-the-tpt-zero-delay-feedback-filter">M8. The TPT (zero-delay feedback) filter</a> of <em>The DSP Behind NeonSynth</em>, the free textbook that comes with the synth, with full derivations and measurements. <a href="https://github.com/kv244/NeonSynth/releases/download/v@VERSION@/The-DSP-Behind-NeonSynth-v@VERSION@.pdf">Download the PDF</a>.</p>

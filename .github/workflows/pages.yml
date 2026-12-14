@@ -44,7 +44,8 @@ jobs:
           pip install --quiet pillow
           python3 - <<'PY'
           from PIL import Image
-          for n in ("hero-v1.17", "fig12-aliasing", "fig14-ring-tab", "fig16-feedback-page", "fig17-fx-page"):
+          for n in ("hero-v1.17", "fig12-aliasing", "fig14-ring-tab", "fig16-feedback-page", "fig17-fx-page",
+                    "fig05-filter", "fig07-sample-granular-schematic", "fig21-grain-page"):
               Image.open(f"_site/assets/images/{n}.png").save(f"_site/assets/images/{n}.webp", "WEBP", quality=82, method=6)
           PY
 

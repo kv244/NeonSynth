@@ -131,7 +131,7 @@
       <audio controls preload="none" aria-label="Grain Chord Cloud preset"><source src="../../assets/learn/065-grain-chord-cloud.mp3" type="audio/mpeg"></audio>
       <p class="muted">Grain Chord Cloud preset.</p>
       <figure>
-        <img src="../../assets/images/fig07-sample-granular-schematic.png" alt="Schematic of NeonSynth&#x27;s sample and granular engines: grains read from positions in a source sample" width="1889" height="2338" decoding="async" loading="lazy">
+        <picture><source srcset="../../assets/images/fig07-sample-granular-schematic.webp" type="image/webp"><img src="../../assets/images/fig07-sample-granular-schematic.png" alt="Schematic of NeonSynth&#x27;s sample and granular engines: grains read from positions in a source sample" width="1889" height="2338" decoding="async" loading="lazy"></picture>
         <figcaption>Grains read from positions in a source sample, each windowed and summed.</figcaption>
       </figure>
 
@@ -165,10 +165,12 @@ output[n]  = G_scale &middot; &Sigma;_j grain_j[n]</pre>
       <h2>Try it in NeonSynth</h2>
       <p>Load a sample on the GRAIN page, set SCAN to 0 to freeze a moment, then raise density and size and listen to the level hold steady. Add pitch jitter and spray for a wider cloud.</p>
       <figure>
-        <img src="../../assets/images/fig21-grain-page.png" alt="NeonSynth GRAIN page controls" width="1264" height="430" decoding="async" loading="lazy">
+        <picture><source srcset="../../assets/images/fig21-grain-page.webp" type="image/webp"><img src="../../assets/images/fig21-grain-page.png" alt="NeonSynth GRAIN page controls" width="1264" height="430" decoding="async" loading="lazy"></picture>
         <figcaption>The GRAIN page.</figcaption>
       </figure>
       <p><a href="https://github.com/kv244/NeonSynth/releases/tag/v@VERSION@" class="btn btn-cyan">Download NeonSynth free (Windows, VST3 &amp; standalone)</a></p>
+
+      <p>Manual: <a href="https://github.com/kv244/NeonSynth/blob/master/docs/NeonSynth-User-Manual.md#granular-synthesis">Granular synthesis</a> in the user manual.</p>
 
       <h2>Go deeper</h2>
       <p>This lesson condenses chapter <a href="https://github.com/kv244/NeonSynth/blob/master/docs/theory/DSP-Behind-NeonSynth.md#m5-granular-synthesis">M5. Granular synthesis</a> of <em>The DSP Behind NeonSynth</em>, the free textbook that comes with the synth, with full derivations and measurements. <a href="https://github.com/kv244/NeonSynth/releases/download/v@VERSION@/The-DSP-Behind-NeonSynth-v@VERSION@.pdf">Download the PDF</a>.</p>
