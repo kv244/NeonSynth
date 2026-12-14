@@ -60,6 +60,7 @@ Usage:
 import argparse
 import asyncio
 import csv
+import hashlib
 import json
 import os
 import re
@@ -92,7 +93,7 @@ SEED_QUERIES = [
     "topic:synthesizer language:cpp stars:>10",
     "topic:granular-synthesis language:cpp",
     "topic:audio-dsp language:cpp stars:>10",
-    '"juce_add_plugin" synthesizer language:cpp',
+    'juce synth in:readme,description language:cpp stars:>3',  # repo search cannot read CMake files
 ]
 
 # Hybrid similarity weights (must sum to 1.0).
@@ -209,7 +210,7 @@ def init_db() -> sqlite3.Connection:
     """Initializes the SQLite cache database for repository payloads and vectors.
 
     The cache is keyed by `name_with_owner` and invalidated automatically when
-    `pushed_at` changes on GitHub, preventing redundant Ollama embedding calls
+    the embedded document text changes, preventing redundant Ollama embedding calls
     across incremental runs.
 
     Returns:
@@ -220,6 +221,7 @@ def init_db() -> sqlite3.Connection:
         CREATE TABLE IF NOT EXISTS {TABLE} (
             name_with_owner TEXT PRIMARY KEY,
             pushed_at TEXT,
+            doc_hash TEXT,
             raw_json TEXT,
             embedding BLOB
         )
@@ -228,31 +230,29 @@ def init_db() -> sqlite3.Connection:
     return conn
 
 
-def get_cached_repo(
-    conn: sqlite3.Connection,
-    name: str,
-    pushed_at: str,
-) -> tuple[dict | None, np.ndarray | None]:
-    """Retrieves a cached repository payload and embedding if still fresh.
+def doc_hash(repo: dict) -> str:
+    """Fingerprint of the exact text that gets embedded (description/topics can change
+    on GitHub without a push, so `pushed_at` alone is not enough)."""
+    return hashlib.sha256(build_document(repo).encode("utf-8")).hexdigest()
+
+
+def get_cached_embedding(conn: sqlite3.Connection, repo: dict) -> np.ndarray | None:
+    """Returns the cached embedding if it was made from the repo's current document text.
 
     Args:
         conn: Active SQLite connection.
-        name: Full repository identifier in `'owner/name'` format.
-        pushed_at: ISO-8601 timestamp of the repository's latest push on GitHub.
+        repo: Freshly fetched repository dictionary.
 
     Returns:
-        A `(raw_dict, embedding_array)` tuple if cached and matching `pushed_at`;
-        otherwise `(None, None)`.
+        The cached unit-norm vector, or None on a miss or when the text changed.
     """
     row = conn.execute(
-        f"SELECT pushed_at, raw_json, embedding FROM {TABLE} WHERE name_with_owner = ?",
-        (name,),
+        f"SELECT doc_hash, embedding FROM {TABLE} WHERE name_with_owner = ?",
+        (repo["nameWithOwner"],),
     ).fetchone()
-    if row and row[0] == pushed_at and row[2] is not None:
-        raw = json.loads(row[1]) if row[1] else None
-        emb = np.frombuffer(row[2], dtype=np.float32)
-        return raw, emb
-    return None, None
+    if row and row[0] == doc_hash(repo) and row[1] is not None:
+        return np.frombuffer(row[1], dtype=np.float32)
+    return None
 
 
 def save_repos_batch(conn: sqlite3.Connection, items: list[tuple[dict, np.ndarray]]) -> None:
@@ -264,10 +264,11 @@ def save_repos_batch(conn: sqlite3.Connection, items: list[tuple[dict, np.ndarra
     """
     conn.executemany(
         f"""
-        INSERT INTO {TABLE} (name_with_owner, pushed_at, raw_json, embedding)
-        VALUES (?, ?, ?, ?)
+        INSERT INTO {TABLE} (name_with_owner, pushed_at, doc_hash, raw_json, embedding)
+        VALUES (?, ?, ?, ?, ?)
         ON CONFLICT(name_with_owner) DO UPDATE SET
             pushed_at = excluded.pushed_at,
+            doc_hash = excluded.doc_hash,
             raw_json = excluded.raw_json,
             embedding = excluded.embedding
         """,
@@ -275,6 +276,7 @@ def save_repos_batch(conn: sqlite3.Connection, items: list[tuple[dict, np.ndarra
             (
                 repo["nameWithOwner"],
                 repo["pushedAt"],
+                doc_hash(repo),
                 json.dumps(repo),
                 emb.astype(np.float32).tobytes(),
             )
@@ -415,25 +417,6 @@ async def fetch_repos_batch(
     return hydrated
 
 
-async def refresh_star_states(client: httpx.AsyncClient, repos: list[dict]) -> None:
-    """Overwrites `viewerHasStarred` on cached payloads, which go stale between runs."""
-    for i in range(0, len(repos), 50):
-        chunk = repos[i : i + 50]
-        aliases = []
-        for idx, repo in enumerate(chunk):
-            owner, name = repo["nameWithOwner"].split("/", 1)
-            aliases.append(
-                f"r{idx}: repository(owner: {json.dumps(owner)}, name: {json.dumps(name)}) "
-                "{ nameWithOwner viewerHasStarred }"
-            )
-        data = await gh_graphql(client, "query {\n" + "\n".join(aliases) + "\n}", allow_partial=True)
-        state = {v["nameWithOwner"]: v["viewerHasStarred"] for v in (data or {}).values() if v}
-        for repo in chunk:
-            if repo["nameWithOwner"] in state:
-                repo["viewerHasStarred"] = state[repo["nameWithOwner"]]
-        await asyncio.sleep(0.4)
-
-
 async def get_embeddings_batch(client: httpx.AsyncClient, texts: list[str]) -> list[np.ndarray]:
     """Generates L2-normalized dense embeddings via Ollama's batch `/api/embed` endpoint.
 
@@ -485,7 +468,7 @@ async def embed_repositories(
         rname = repo["nameWithOwner"]
         if rname in embeddings_map:
             continue
-        _, cached_emb = get_cached_repo(conn, rname, repo["pushedAt"])
+        cached_emb = get_cached_embedding(conn, repo)
         if cached_emb is not None:
             embeddings_map[rname] = cached_emb
             cached_hits += 1
@@ -601,6 +584,11 @@ def is_active_candidate(repo: dict, max_age_days: int = 730) -> bool:
 # ==============================================================================
 # CSV Reporting & Auto-Starring Actions
 # ==============================================================================
+def _csv_safe(value: str) -> str:
+    """Neutralizes spreadsheet formulas in text controlled by other repo owners."""
+    return "'" + value if value[:1] in ("=", "+", "-", "@", "\t", "\r") else value
+
+
 def export_to_csv(filepath: str, scored_results: list[tuple], target_stack: set[str]) -> None:
     """Writes ranked repository results and breakdown metrics to a UTF-8 CSV file.
 
@@ -644,9 +632,9 @@ def export_to_csv(filepath: str, scored_results: list[tuple], target_stack: set[
                 "stars": repo["stargazerCount"],
                 "pushed_at": repo["pushedAt"][:10],
                 "matched_stack_tokens": ", ".join(shared_tokens),
-                "topics": topics,
+                "topics": _csv_safe(topics),
                 "url": repo["url"],
-                "description": (repo.get("description") or "").replace("\n", " ").strip(),
+                "description": _csv_safe((repo.get("description") or "").replace("\n", " ").strip()),
             })
 
 
@@ -797,6 +785,8 @@ async def _run(args: argparse.Namespace, conn: sqlite3.Connection) -> None:
                 for starred in user["starredRepositories"]["nodes"]:
                     if not is_active_candidate(starred):
                         continue
+                    if starred["nameWithOwner"].lower() == peer["nameWithOwner"].lower():
+                        continue  # the peer's own star is not a co-star
                     lang = (starred.get("primaryLanguage") or {}).get("name")
                     if lang == "C++":
                         sname = starred["nameWithOwner"]
@@ -807,25 +797,12 @@ async def _run(args: argparse.Namespace, conn: sqlite3.Connection) -> None:
 
         # Hydrate and embed newly discovered C++ repos from the stargazer graph
         if newly_discovered_meta:
-            to_fetch_from_gh: list[str] = []
-            for sname, pushed_at in newly_discovered_meta.items():
-                cached_raw, cached_emb = get_cached_repo(conn, sname, pushed_at)
-                if cached_raw is not None and cached_emb is not None and "id" in cached_raw:
-                    candidates[sname] = cached_raw
-                    embeddings[sname] = cached_emb
-                    discovery_source[sname] = "stargazer_graph"
-                else:
-                    to_fetch_from_gh.append(sname)
-
-            # Cached payloads keep the viewerHasStarred of the run that stored them.
-            await refresh_star_states(
-                gh_client,
-                [candidates[n] for n in newly_discovered_meta if discovery_source.get(n) == "stargazer_graph"],
-            )
-
+            # Always re-fetch: cached payloads would keep a stale viewerHasStarred,
+            # description and topics. Unchanged documents still skip Ollama (doc_hash).
+            to_fetch_from_gh = list(newly_discovered_meta)
             print(
                 f"Discovered {len(newly_discovered_meta)} new C++ repos via stargazer graph "
-                f"({len(to_fetch_from_gh)} fetching from GitHub).",
+                f"(fetching {len(to_fetch_from_gh)} from GitHub).",
                 flush=True,
             )
 
