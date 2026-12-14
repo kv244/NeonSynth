@@ -25,6 +25,7 @@
     <xhtml:link rel="alternate" hreflang="id" href="https://kv244.github.io/NeonSynth/id/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kv244.github.io/NeonSynth/"/>
   </url>
+  <!-- EXPERIMENTAL learn/ lessons: START -->
   <url>
     <loc>https://kv244.github.io/NeonSynth/learn/</loc>
     <lastmod>2026-12-14</lastmod>
@@ -49,4 +50,5 @@
     <loc>https://kv244.github.io/NeonSynth/learn/karplus-strong-comb-filter/</loc>
     <lastmod>2026-12-14</lastmod>
   </url>
+  <!-- EXPERIMENTAL learn/ lessons: END -->
 </urlset>
