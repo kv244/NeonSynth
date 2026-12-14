@@ -17,6 +17,8 @@ For musicians, begin with one note and one waveform, without stacked oscillator 
 
 Each chapter was checked against the source code of a release, and is checked again when a later release changes what it describes. The table gives the release each chapter was last checked against.
 
+Each feature section carries a short tag under its heading, so you can tell what to expect before you start. *(regular)* is what most synthesizers have, such as the oscillator waveforms, the envelope, the filter and the LFO. *(unusual)* is rare elsewhere or distinctive to NeonSynth, such as the SHAPE strip, CHARACTER or the CHORD keys. *(advanced)* needs more theory or practice to use well, such as granular synthesis or LFO FEEDBACK. The tag is a guide to where to begin, not a ranking of quality.
+
 | Last checked against | Chapters |
 |---|---|
 | v1.17.3 | [Sculpting a waveform](#sculpting-a-waveform) ([The SHAPE strip](#the-shape-strip), HEARD and Figure 22), [Output and visual feedback](#output-and-visual-feedback) (the SCOPE's caption), the signal-flow Figures 10 and 20 (the HEARD and SCOPE markers) |
@@ -489,11 +491,15 @@ The applications above are suggested uses rather than built-in patch categories.
 
 ### Oscillator waveforms
 
+*(regular)*
+
 Select **Oscillator** first, then choose **Sine**, **Square**, **Triangle**, or **Sawtooth** from **Waveform**. The waveform selector is dimmed when another source is selected because it does not choose the waveform of that other engine.
 
 For a first comparison, follow the one-note exercise above with the filter bypassed. Then enable it and repeat the comparison, so you can distinguish the waveform itself from the effect of filtering.
 
 ### Random is pitched, not a noise generator
+
+*(unusual)*
 
 The Random source repeats a 16-step shape at the note's frequency while gradually replacing its step values. Its pitch remains defined while its timbre changes, rather than behaving as an unpitched white-noise source.
 
@@ -510,6 +516,8 @@ With **Source** set to **Oscillator** or **Random**, three stages can reshape th
 Figure 3. The SOURCE panel with the SHAPE strip: a sawtooth, OVERTONE 100% and FOLD 100% (v1.16.5 at 150%; the CUSTOM, NAIVE and DRAW switches above the strip came in v1.12.0, the SHAPE and RING tabs in v1.13.0, the VEL knob beside DRIVE in v1.16.1). *Actual application capture.* The shaded steps are chopped, so the wave is cut to the centre line there; the folded curve between them is the sawtooth after FOLD. Every second step is chopped, which is the pattern a new instance starts with.
 
 ### The SHAPE strip
+
+*(unusual)*
 
 While Oscillator or Random is selected, the sample strip becomes the **SHAPE** strip. It draws two lines, named in a small legend at the top right (v1.17.3).
 
@@ -541,6 +549,8 @@ With Random selected, the drawing follows the 16 levels of the lowest Random not
 LOAD, PAD and drag-and-drop still work here, so a sample can be loaded before you switch Source; the sample name and loop selector are dimmed because they don't affect these sources.
 
 ### CHOP: OVERTONE and COMB
+
+*(unusual)*
 
 CHOP is modelled on the OSC CHOP of the Roland S-1. Every cycle is cut into 16 equal steps, and each chopped step is multiplied by 1 − OVERTONE:
 
@@ -580,9 +590,13 @@ Four examples, each from the initial patch (a Sawtooth, OVERTONE 0%). Its patter
 
 ### NOISE
 
+*(regular)*
+
 **NOISE** (0–100%) crossfades from the wave to white noise. The crossfade keeps the level steady across the knob: 50% is an even blend, and 100% is noise alone, with no pitch left. The noise follows CHOP, so a chopped step silences the wave but not the noise. Each voice has its own seeded noise, so the same notes render the same audio every time.
 
 ### FOLD and DRIVE
+
+*(unusual)*
 
 **FOLD** (0–100%) mixes in a wavefolder, and **DRIVE** (1–10) sets how hard it folds. The folder is a sine curve: at DRIVE 1 it only flattens the peaks a little, and each step up folds the wave back on itself more times, adding brighter harmonics. FOLD at 0% switches the stage off, so DRIVE then does nothing.
 
@@ -615,6 +629,8 @@ Every voice shares one chop pattern; there are no per-voice patterns. Pattern ed
 
 ### The RING tab: RATIO, HZ, TRACK, MIX and INDEX
 
+*(regular)*
+
 The SOURCE panel's title row has two tabs (v1.13.0). The first, named after the strip (SHAPE, SAMPLE or GRAINS), shows the source's own knobs; **RING** shows the ring modulator's and FM's five controls in the same row. Both work from one hidden sine wave per voice, the carrier, which is never heard on its own. Which tab is showing is saved with the session, like the envelope's tab.
 
 - **TRACK** (on by default): the carrier follows each note's pitch, glide, bend, vibrato and the LFO included. Off, every note uses the same carrier, set by HZ. Whichever of RATIO and HZ is not in use is dimmed.
@@ -641,6 +657,8 @@ Figure 11. The HARMONICS view with CUSTOM on, the SAW set and HARMONICS at 9, as
 
 ### NAIVE: hear aliasing
 
+*(unusual)*
+
 A digital oscillator can only represent frequencies below half its sample rate, the **Nyquist** frequency: 24 kHz at 48 kHz. A textbook sawtooth or square jumps instantly, and an instant jump has harmonics without end. Those above Nyquist do not disappear: they fold back down, to |k × note − m × sample rate|, as tones that are not harmonics of the note at all. That is **aliasing**. NeonSynth's oscillators normally smooth every jump and corner so that almost nothing folds back (band-limiting, since v1.6.0); **NAIVE** turns that off.
 
 - With NAIVE on, Square, Sawtooth and Triangle are the textbook shapes, and Random's steps and CHOP's cuts are hard edges. Sine has no harmonics to fold, so it is unchanged. With CUSTOM on, all the harmonics you set play, even those above Nyquist.
@@ -655,6 +673,8 @@ With NAIVE on, the **SPECTRUM** marks in red where the harmonics above Nyquist l
 Figure 12. A sawtooth at C#7 (2217 Hz), band-limited and NAIVE. *Plot derived from rendered audio* (48 kHz; grey lines mark the note's own harmonics). With NAIVE on, harmonic 11 (24.4 kHz) folds to 23.6 kHz, harmonic 12 to 21.4 kHz, and so on down, each between two of the note's harmonics. Band-limiting leaves small traces too, but 10 dB and more lower, and mostly near the top of the range, where the ear is least sensitive.
 
 ### CUSTOM and the HARMONICS view
+
+*(unusual)*
 
 **CUSTOM** replaces the WAVEFORM menu with a wave made of up to 32 harmonics. Choose **HARMONICS** beside SCOPE and SPECTRUM to see and set them (Figure 11):
 
@@ -674,6 +694,8 @@ A level of 100% is the fundamental of a full-height square wave, so the SQUARE p
 Everything after the oscillator treats a custom wave like any other: CHOP, NOISE, FOLD, the filter and the envelopes. The SHAPE strip draws the custom wave. The 32 levels and phases are saved with the session (they are not host parameters); a session saved before v1.12.0 loads with the SAW set and CUSTOM off.
 
 ### DRAW: draw one cycle
+
+*(unusual)*
 
 With **CUSTOM** and **DRAW** on, the pointer draws in the SHAPE strip instead of setting CHOP's steps. Drag across the strip to draw one cycle; a quick drag fills in the points it skipped. When you let go, NeonSynth measures the drawing's first 32 harmonics, sets the bars to them and plays them. Double-click the strip to start again from a sine.
 
@@ -710,6 +732,8 @@ Figure 14. The SOURCE panel with the RING tab chosen (v1.16.5 at 150%; the VEL k
 
 ### Ring modulation: every partial splits in two
 
+*(regular)*
+
 Multiplying two sines gives their sum and their difference, and nothing else:
 
 ```equation
@@ -732,6 +756,8 @@ Ring modulation acts after the oscillator's band-limiting, so a product above ha
 
 ### FM: sidebands by the Bessel functions
 
+*(regular)*
+
 **INDEX** sends the same carrier to the oscillator's phase instead: the wave is read up to INDEX radians ahead of and behind where it would be, at the carrier's rate. This is phase modulation, the form Yamaha's FM synthesizers use, and for a sine carrier it gives the same spectrum as frequency modulation. Each harmonic grows sidebands at ± 1, 2, 3 … times the carrier's frequency, with levels set by the Bessel functions of INDEX:
 
 ```equation
@@ -745,6 +771,8 @@ RATIO sets how far apart the sidebands are. At RATIO 1 they land on the harmonic
 FM works on the Oscillator and Random sources, CUSTOM included. The band-limiting follows the swinging phase, which keeps the main sidebands clean, but the outer sidebands reach about (INDEX + 1) × the carrier's frequency, and at high notes they pass half the sample rate and fold back as aliasing. Measured on a sine at 48 kHz with the filter off, the folded part stays 70 dB or more below the sound up to C6 at RATIO 1, whatever the INDEX; at C7 it rises to −54 dB at INDEX 6 and −17 dB at INDEX 10 (−24 and −4 dB at RATIO 1.41), which is why a high INDEX sounds harsh and grainy at the top of the keyboard. Keep INDEX lower for high notes, or close the filter a little. Sample and Granular ignore INDEX (it is dimmed for them). In v1.13.0 INDEX stays the same for the whole note; a real FM piano also lets its brightness fade, which the factory presets imitate with the filter envelope.
 
 ### CHARACTER: a stage with memory
+
+*(unusual)*
 
 FOLD and the filter's DRIVE are **memoryless**: each output sample depends only on the input sample at that moment, so they treat every frequency alike. CHARACTER is a **Volterra** stage: each output sample is a weighted sum over the last 64 input samples, of the input itself, of x·|x| and of x³:
 
@@ -768,6 +796,8 @@ The six kernel sets are adapted from the author's VolterraFilter plugin (under t
 CHARACTER runs at three times the sample rate, because its cube makes harmonics up to three times as high and they would otherwise fold back as aliasing (measured at least 88 dB down for a full-scale 5 kHz sine; high notes alias more, and for a full-scale sine near 8 kHz Sub Octave's aliasing is 77 dB down, 82 dB at −6 dBFS). That costs 60 samples of delay, which NeonSynth reports to the DAW while MIX is above 0%. It runs once for the whole instrument, after the voices are mixed, so a chord is coloured as a chord: notes that share the stage also make intermodulation products, as they would through one amplifier.
 
 ### Drawn CHOP depths
+
+*(unusual)*
 
 CHOP's steps can now be chopped part of the way, each one by its own depth (see [The SHAPE strip](#the-shape-strip)). A chopped step plays at 1 − OVERTONE × depth, so with OVERTONE at 100% a step at half depth is halved. A ramp of depths across the 16 steps turns each cycle into a small envelope, and since CHOP works on every cycle, that shape becomes timbre at audio rates and rhythm at slow, sequenced ones (Gated Ramp, program 35).
 
@@ -793,15 +823,21 @@ Figure 16. The FEEDBACK page with three routes working (v1.16.5 at 150%; VEL cam
 
 ### → PITCH: the voice swings its own phase
 
+*(unusual)*
+
 **→ PITCH** feeds the tap into the oscillator's phase, the same input **INDEX** uses for FM (see [FM: sidebands by the Bessel functions](#fm-sidebands-by-the-bessel-functions)). The difference is the modulator: FM uses a clean sine carrier, while → PITCH uses the voice's own filtered sound, so every change in the sound changes how it is modulated. A little adds edge and a slight growl; more makes the tone rough and restless. Positive and negative amounts sound different, because the filter's phase decides which way the loop pushes. At 100% the phase swings by about a third of a cycle on an ordinary note, and by half a cycle at most when the filter rings or the comb builds the level up.
 
 → PITCH works on the Oscillator and Random sources, as INDEX does; on Sample and Granular its knob is dimmed and does nothing. To keep the high notes clean, the feedback is smoothed above about 3 kHz, so → PITCH is a little gentler on very high notes.
 
 ### → FOLD: a fold that moves with the wave
 
+*(unusual)*
+
 **→ FOLD** moves the fold's **DRIVE** up and down with the tap, sample by sample: with a positive amount the drive rises while the voice's filtered output is above zero and falls while it is below, so one half of each wave folds harder than the other; a negative amount swaps the halves. The fold's output stays within its range, so folding harder adds harmonics, not level. Because the tap is the voice's own sound, the shape keeps changing with it: a growl on a bass, a scream on a lead. It needs **FOLD** above 0 to be heard (see [FOLD and DRIVE](#fold-and-drive)), and like → PITCH it works on the Oscillator and Random sources.
 
 ### → DELAY and TUNE: a comb tuned to the note
+
+*(unusual)*
 
 **→ DELAY** sends the tap round a short delay and back into the voice, just before the filter's drive. A sound that returns after a fixed time reinforces the frequencies whose waves line up with it: a **comb** of peaks, evenly spaced. **TUNE** sets the delay as a multiple of the note's period, so the comb follows the note: at TUNE 1 the peaks sit on the note's harmonics and the sound rings at its own pitch, like a string. The TUNE knob snaps to whole and half ratios (0.25, 0.5, 1, 1.5, 2 … 4; hold **Shift** for any value, double-click for 1; automation from a DAW can set any value): 0.5 rings an octave higher, 2 an octave lower, and 1.5 rings partly between the harmonics, which sounds like a bell.
 
@@ -812,6 +848,8 @@ Figure 16. The FEEDBACK page with three routes working (v1.16.5 at 150%; VEL cam
 → DELAY works on all four sources. It stops at ±98% so that the comb always dies away, but near the limit that takes a while: at 98% each trip round the loop keeps 98% of the sound, so while a key is held the ringing takes about 340 trips to fall 60 dB, about 5 seconds for C2 at TUNE 1 and four times as long at TUNE 4 (a lower CUTOFF shortens it). Once the amp envelope has ended, after RELEASE, the ringing is faded out at 60 dB per second, and the voice ends within about 1.6 seconds. NeonSynth includes that time in the tail it reports to the DAW, so an offline render does not cut it off.
 
 ### LFO FEEDBACK: let the LFO move the routes
+
+*(advanced)*
 
 Since v1.16.5 the **LFO** knob on the FEEDBACK page, beside the VEL knob, lets the MODULATION panel's LFO swell and thin all three routes together: each route's amount is multiplied by 1 + LFO × the knob, so at +100% a route is twice what you set when the LFO is at its peak and nothing when it is at its trough, and a negative setting turns it round. A route you have set to 0 stays off. At 0, the knob's initial value, nothing changes. A short tag on the loop picture shows the amount. See [LFO FEEDBACK: the loop that breathes](#lfo-feedback-the-loop-that-breathes), and the preset **Breathing Feedback** (program 58).
 
@@ -835,6 +873,8 @@ Figure 17. The FX page with the chorus, the echo and the reverb working (v1.16.5
 
 ### CHORUS: RATE, DEPTH, MIX
 
+*(regular)*
+
 The chorus adds two copies of the sound, one on each side, each delayed by between 5 and 25 milliseconds. The delays keep moving, swung by a slow wave, and a moving delay changes the pitch a little as it moves (the copy is played back slightly faster while its delay shrinks, slightly slower while it grows), so each copy drifts in and out of tune with the original. Several voices slightly out of step and out of tune is what an ensemble sounds like, and why the effect is called a chorus.
 
 | Control | What it does | Range | Initial value |
@@ -846,6 +886,8 @@ The chorus adds two copies of the sound, one on each side, each delayed by betwe
 The two copies swing a quarter of a cycle apart, so when one side's delay is growing the other's is near its turn: the left and right sides differ, and a sound in the middle spreads across the stereo field. The picture above the knobs shows the two delays over four seconds, the left solid and the right dashed. MIX fades between the sound and the copies rather than adding them, so the chorus is never louder than the sound itself; at about 50%, broad sounds such as chords lose about 3 dB of power, as the two halves partly cancel.
 
 ### ECHO: TIME or SYNC, FEEDBACK, TONE, PING-PONG, MIX
+
+*(regular)*
 
 The echo plays the sound back after a fixed time, then feeds each repeat back in to be repeated again, each a little quieter and a little darker than the last.
 
@@ -864,6 +906,8 @@ The readout under TIME shows the time in milliseconds even with SYNC on, and the
 That can take a long time. At 95% the repeats need about 270 trips to fall below −120 dBFS, which at a dotted eighth at 120 BPM (375 ms) is about 100 seconds. NeonSynth tells the DAW how long its sound may go on after the last note (its *tail*), and with the echo on that tail follows FEEDBACK and the time, up to about 14 minutes at 95% and a 3-second echo; a DAW exporting a project waits for it, so the end of an export is not cut off. Lower FEEDBACK, or set MIX to 0, if an export runs on longer than you want.
 
 ### REVERB: SIZE, DAMPING, MIX
+
+*(regular)*
 
 The reverb makes the sound fill a room. The sound comes back again and again, from many short reflections that each arrive a little quieter, and the highs die sooner than the lows, as they do in a real room. It is the last of the effects, after ECHO and before GAIN.
 
@@ -889,6 +933,8 @@ The scope, the spectrum and the meters show the sound after the effects, as you 
 ## Shaping a sound
 
 ### Envelope: ATTACK, DECAY, SUSTAIN, RELEASE
+
+*(regular)*
 
 The amplitude envelope sets how each note grows, settles, and fades. Attack, Decay, and Release are times; Sustain is a level, not a duration.
 
@@ -920,6 +966,8 @@ Figure 4. The amplitude envelope. *Plot derived from rendered audio:* a sine at 
 
 ### PITCH: a drop at the start of each note
 
+*(regular)*
+
 The **PITCH** tab on the ENVELOPE panel (v1.15.0) holds a third envelope, for pitch, with only two controls: each note starts **AMOUNT** semitones away from its pitch and falls back to it over **DECAY**. The fall is fast at first and slows as it nears the note, the way a struck drumhead's pitch falls as its vibration dies, and the way the ear expects a drop to sound.
 
 | Control | Meaning | Range | Initial value |
@@ -932,6 +980,8 @@ A large AMOUNT with a short DECAY is the thump of a drum machine's kick (+36 sem
 The pitch envelope moves the note's pitch together with GLIDE, the bend and the vibrato, so it works on all four sources, and on everything that follows the note: the FM carrier, the ring modulator's carrier with TRACK on, and → DELAY's comb. A new note restarts it; a LEGATO note or a sequencer SLIDE step does not, so a sliding line keeps its smooth glide. AMOUNT and DECAY are read when a note starts: turning them changes the next note, not the one already sounding.
 
 ### Filter
+
+*(regular)*
 
 Enable **ON** to use the filter; disable it to bypass it (the change crossfades over 10 ms). The filter is a two-pole state-variable filter, 12 dB per octave, one per voice. With its new controls at their initial values it is the plain low-pass of earlier versions, and a session saved before v1.8.0 sounds exactly as it did.
 
@@ -966,6 +1016,8 @@ A sound that never changes soon sounds static, however rich it is. The green MOD
 
 ### The LFO
 
+*(regular)*
+
 An LFO, low-frequency oscillator, is a wave too slow to hear as a note, from one cycle every 50 seconds to 20 cycles a second. Instead of being heard, it moves a control up and down. NeonSynth has one LFO for the whole instrument, and it runs freely: every note shares it, so the notes of a chord move together, and a note that starts later joins the wave wherever it is.
 
 | Control | Meaning | Range | Initial value |
@@ -993,6 +1045,8 @@ Figure 9. The five LFO shapes, heard as tremolo. *Plot derived from rendered aud
 
 ### Pitch bend and mod wheel
 
+*(regular)*
+
 Pitch bend and the mod wheel respond to MIDI: the pitch-bend wheel and the modulation wheel (controller 1) of any keyboard or controller, on any MIDI channel, and the same messages recorded in a DAW. Both reach every note that is sounding, keyboard notes and the sequencer's alike, so holding a key in Transpose mode and bending bends the whole pattern.
 
 | Control | Meaning | Range | Initial value |
@@ -1009,6 +1063,8 @@ All four sources follow the pitch. A Sample note bent far upwards switches to on
 Earlier versions ignored pitch bend and the mod wheel. A project that contains such messages, recorded with an older version, now responds to them.
 
 ### Aftertouch: press a held key
+
+*(regular)*
 
 Many keyboards sense how hard you press a key after it is down. That is aftertouch, and it arrives as MIDI in two forms: **channel pressure**, one value for the whole keyboard, and **polyphonic aftertouch**, one value for each key. Since v1.16.2 NeonSynth uses both. Click **TOUCH** in the MODULATION panel's title row (the **LFO** tab, shown at first, is the panel as it was) to see its controls (Figure 18).
 
@@ -1033,6 +1089,8 @@ A route set to 0 is skipped. **AT → AMP never makes a note louder than it woul
 
 ### Voices: from mono to 16
 
+*(regular)*
+
 The 16 voice lights at the top of the window also set how many voices can play. Click a light: click the fourth for four voices, the first for one. With one voice NeonSynth is monophonic (the readout beside the lights says MONO; with more, it says 4 V for four, and so on): each new note takes over the voice that is playing, unless **LEGATO** is on (see [Playing: HOLD, GLIDE and LEGATO](#playing-hold-glide-and-legato)). The lights above the limit are drawn as faint dots. Notes already sounding on them finish normally, so lowering the limit never cuts a note off. The limit is the automatable parameter **Voices**; the initial value is 16.
 
 **Which voice a new note takes.** With fewer than 16 voices, a new note takes a free voice. If none is free, it reuses the oldest voice already playing that note, otherwise the oldest note already released (one held by the sustain pedal counts as held), otherwise the oldest note. At 16 voices the choice is the one NeonSynth has always made. v1.11.0 fixed two faults in this order: a note held by the sustain pedal counted as released, and of two voices on the same note the newer one was taken. A project that uses fewer than 16 voices can therefore sound different from v1.10 where a note is stolen.
@@ -1056,11 +1114,15 @@ Three controls change how a note follows the one before it. **HOLD** sits in the
 
 ### HOLD
 
+*(regular)*
+
 HOLD works like a sustain pedal for the keyboard. While it is on, keys keep sounding after you let go. Switching it off releases them all at once; a key you are still holding keeps sounding until you let it go. The sequencer's own notes are not affected.
 
 In Transpose mode HOLD latches the key: press a key, let it go, and the pattern keeps playing at that key's offset until you press another key or switch HOLD off.
 
 ### GLIDE
+
+*(regular)*
 
 With GLIDE above 0, each voice slides from the last note it played to the new one. The slide is even in pitch, and it takes the same time whatever the interval: an octave and a semitone both take the GLIDE time. Every source glides: the oscillator, Random, the sample and the grains.
 
@@ -1069,6 +1131,8 @@ With GLIDE above 0, each voice slides from the last note it played to the new on
 - Keyboard notes glide whenever GLIDE is above 0. The sequencer's steps glide only into a step after one marked **SLD**, like a 303; the other steps keep their attack whatever GLIDE is set to (see [Ties and slides](#ties-and-slides)).
 
 ### LEGATO
+
+*(regular)*
 
 LEGATO acts only with the voice limit at 1, MONO. A key pressed while another is held does not start a new note: the sounding note glides to the new key at GLIDE time, and its envelopes carry on from where they are, with no new attack. Letting go of that key returns to the key still held, the same way. The last key up releases the note as usual. At GLIDE 0 the pitch jumps, but the envelope still does not restart.
 
@@ -1083,6 +1147,8 @@ With more than one voice LEGATO does nothing: there would be no telling which vo
 5. Switch LEGATO off, set the voice limit back to 16 and GLIDE to 0, and press **HOLD**. Play a chord and let go: it keeps sounding. Switch HOLD off to release it.
 
 ### Velocity: how hard you play
+
+*(regular)*
 
 Since v1.16.1 a note's velocity, how hard its key was struck (or, for the sequencer, its step's velocity bar), can change more than its loudness. Five **VEL** knobs each sit beside the control they act on, as the filter's VEL already did (v1.8.0). Their defaults are where velocity did what it did before v1.16.1, so older sessions and presets sound the same.
 
@@ -1106,6 +1172,8 @@ Keyboard notes and the sequencer's notes are treated alike: a step's velocity ba
 4. Run the sequencer and drag a few steps' velocity bars up and down: the accents now move the pitch drop as well as the level.
 
 ## Sample playback
+
+*(regular)*
 
 ![The SOURCE panel with Sample and with Granular selected. Panel a, Source Sample: numbered outlines on the LOAD, PAD and loop menu, the waveform, and the ROOT, START, L.START, L.END and XFADE knobs. Panel b, Source Granular: the same for the waveform with its POS line and SPRAY band, and the ROOT, POS, SCAN, SIZE, DENS, SPRAY and JITTER knobs.](images/fig06-sample-granular-ui.png)
 
@@ -1155,6 +1223,8 @@ For a smooth sustained sound, begin with a steady section of the recording and a
 
 ### Build a cloud from the sample
 
+*(advanced)*
+
 Select **Source → Granular** after loading a recording or restoring **PAD**. The engine plays many short, smoothly windowed fragments of that sample, and the Sample knob row changes to ROOT, POS, SCAN, SIZE, DENS, SPRAY, and JITTER.
 
 | Control | Range | Initial value | What to listen for |
@@ -1168,6 +1238,8 @@ Select **Source → Granular** after loading a recording or restoring **PAD**. T
 | JITTER | 0–100 cents | 0 cents | Random pitch variation, up to the chosen amount in either direction. |
 
 ### Freeze, scan, and scatter
+
+*(advanced)*
 
 At **SCAN = 0**, the selection position does not advance automatically, but the grains still play and new grains continue to be generated. Positive SCAN moves selection forward through the file; negative SCAN moves it backwards, which is not the same as reversing audio playback inside each grain.
 
@@ -1186,6 +1258,8 @@ Since v1.16.5 the **GRAIN** page ([GRAIN] in the header, or Ctrl+4) adds four co
 ## Step sequencer
 
 ### Start and synchronise a pattern
+
+*(regular)*
 
 The sequencer repeats a pattern of up to 16 steps, with one note, velocity, and enabled/disabled state per step, and a tie and a slide mark. It generates notes internally for NeonSynth; it is not a MIDI-output sequencer for controlling other instruments.
 
@@ -1207,6 +1281,8 @@ When **SYNC** is enabled in a compatible DAW, the sequence follows the host's tr
 For a straightforward 16-step loop in 4/4, begin with **1/16**, zero swing, and a 50% gate. The **T** rate options provide triplet subdivisions; reducing GATE shortens the interval before note-off, but a long envelope release can still make successive notes overlap.
 
 ### Edit the step grid
+
+*(regular)*
 
 | Gesture | Result |
 |---|---|
@@ -1230,15 +1306,21 @@ To create a new pattern, first switch unwanted steps off, drag the remaining ste
 
 ### Velocity is the accent
 
+*(regular)*
+
 There is no separate accent switch: a step's velocity is its accent. Drag the velocity bar at the bottom of a cell up for a louder step and down for a softer one. Velocity sets the step's level and, through the filter's **VEL** knob, how far the step opens the filter, so with VEL at 2 octaves or so a loud step is both louder and brighter, as an accent on a 303 is.
 
 ### Pattern length
+
+*(regular)*
 
 **LENGTH**, the first menu in the pattern row (it shows **16 steps** in a new instance), sets after how many steps the pattern repeats, from 1 to 16. Steps beyond the length are faded and silent, but they keep their notes, so making the pattern longer again brings them back.
 
 An odd length drifts against the beat: a 5-step or 7-step pattern lands on a different step at each bar line, and comes round to the start again only after 5 or 7 beats' worth of sixteenths. SWING still follows the beat, not the pattern: it delays every second step in time, whichever step of the pattern falls there.
 
 ### Ties and slides
+
+*(regular)*
 
 Each step has two marks along its bottom edge. Click one to set it; click again to clear it.
 
@@ -1251,11 +1333,15 @@ Only a slide makes a sequencer step glide: steps without SLD before them keep th
 
 ### The scale lock: KEY and SCALE
 
+*(regular)*
+
 The **KEY** and **SCALE** menus in the pattern row lock the notes you set to a scale. With a scale chosen, dragging, the mouse wheel, ENTER and the randomise tool all land on notes of the scale, and a drag moves one scale note per 6 pixels. Choosing a scale or a key in the menus also fills the 16 steps with the scale (v1.13.0): its notes in order, rising from the key's root in octave 3 and on up through the octaves as needed (C major runs from C3 to D5, a pentatonic to D6). Only the notes change; each step keeps whether it plays, its velocity, and its tie and slide. **UNDO** puts the old notes back. A scale set by your DAW's automation, a session or a preset leaves the steps as they are. Changing preset keeps your KEY and SCALE unless the new preset has a scale of its own (v1.17.0; see [The preset bar](#the-preset-bar)).
 
 The 13 choices of SCALE are Off (shown as **Scale off**, every note allowed), Major, Dorian, Phrygian, Lydian, Mixolydian, Natural minor, Locrian, Harmonic minor, Major pentatonic, Minor pentatonic, Blues and Whole tone.
 
 ### CHORD: one key plays a chord
+
+*(unusual)*
 
 The **CHORD** menu, at the right of the pattern row beside KEY and SCALE, turns every key you press into a chord (Figure 19). It is **Off** at first.
 
@@ -1297,6 +1383,8 @@ With STEPS unlit nothing changes from v1.16.2, so earlier sessions and presets s
 
 ### Enter notes from the keyboard: ENTER
 
+*(regular)*
+
 1. Click **ENTER** to switch it on.
 2. Click the step to start from. The step being entered is outlined in cyan.
 3. Play keys. Each key fills one step, with the velocity you played (snapped to the scale if one is on), and moves to the next step.
@@ -1304,6 +1392,8 @@ With STEPS unlit nothing changes from v1.16.2, so earlier sessions and presets s
 Entry stops at the last step of LENGTH or when you click ENTER off. A step's tie and slide marks stay as they were. While ENTER is on, a click on a step chooses where entry starts instead of switching the step on or off.
 
 ### Try the steps on the computer keyboard: step keys
+
+*(unusual)*
 
 The computer keyboard plays the pattern's steps, laid out like the grid's two halves:
 
@@ -1323,6 +1413,8 @@ A short workflow:
 3. Switch on the steps you want and press **RUN**.
 
 ### Pattern tools and UNDO
+
+*(regular)*
 
 **TOOLS** opens a menu of changes to the whole pattern. Each acts on the steps inside LENGTH and leaves the others alone.
 
@@ -1362,6 +1454,8 @@ Most of NeonSynth's movement so far has come from something you turn: an LFO, th
 
 ### The GRAIN page
 
+*(advanced)*
+
 The **[GRAIN]** tab is the fourth in the header, and **Ctrl+4** shows it (see [Pages: PLAY, FEEDBACK, FX and GRAIN](#pages-play-feedback-fx-and-grain)). It belongs to the Granular source: with another source chosen the [GRAIN] tab itself is dimmed (since v1.17.1), as are the page's controls; the tab still opens the page and the controls still work, and their hints say that they act on Granular. The knobs ROOT, POS, SCAN, SIZE, DENS, SPRAY and JITTER stay in the SOURCE panel on every page; the GRAIN page does not repeat them, so each control is in one place. Instead the page draws what they do:
 
 - **The view** is the sample's waveform with the cloud on it. The magenta line is the head, the place the grains are taken from. The band around it is SPRAY: it spans POS ± SPRAY/2 of the sample, so at 20% it reaches a tenth of the sample either side. Each grain is a column as wide as the grain is long, with a window-shaped cap, coloured by where it was placed: cyan for left, green for the centre, amber for right. Drag on the view to move the head to the mouse: POS follows, and while a cloud plays (the head is POS plus how far SCAN has carried it) POS moves by as much as the head does, so the head does not jump. The caption in the corner gives the SIZE and SPRAY the grains were drawn from.
@@ -1376,6 +1470,8 @@ Figure 21. The GRAIN page (v1.16.5 at 150%) with the Granular source on the buil
 
 ### SIZE SPREAD and PAN SPREAD: no two grains alike
 
+*(advanced)*
+
 In the cloud as it was, every grain was SIZE long and, apart from SPRAY and JITTER, alike. With the two new knobs each grain is drawn separately when it starts.
 
 **SIZE SPREAD** (0 to 100%) gives each grain its own length, anywhere from SIZE × (1 − spread) to SIZE × (1 + spread), held to the cloud's limits of 5 to 500 ms. At 50% and a SIZE of 80 ms the grains run from 40 to 120 ms. A cloud of grains of one length has a slight regularity, because every grain's window rises and falls at the same rate; with a spread the texture loses it and sounds more like a crowd than a machine.
@@ -1387,6 +1483,8 @@ Two things to know. While PAN SPREAD is above 0, any part of the voice that is n
 At 0 each knob does nothing at all, not even draw a random number, so the grains of a cloud from v1.16.2 come in exactly the same order with the same sizes and places.
 
 ### FREEZE and SCAN SYNC: where the head is, and how fast it goes
+
+*(advanced)*
 
 **FREEZE** holds the head where it is. New grains keep coming, from that place, so the cloud goes on sounding like one moment of the recording, spread by SPRAY. It is not the same as SCAN at 0, because FREEZE keeps the SCAN knob's value: switch FREEZE off and the head carries on from where it stopped, at the speed SCAN is set to. **POS still moves the head while it is frozen**, so you can scrub: drag the head on the GRAIN page or turn POS and the cloud follows. While FREEZE is on, SCAN's readout is dimmed to show that it is set but held.
 
@@ -1409,6 +1507,8 @@ At 0 each knob does nothing at all, not even draw a random number, so the grains
 While the host plays, the head returns to the start of its path (the place POS gives) on each bar line, or, for the 2-bar and 4-bar divisions, every 2 or 4 bars counted from the start of the song, so a cloud swept in 1 bar is always in the same place on the downbeat. If the time signature changes during the song, the bars count from the DAW's last bar line, as the LFO's do. Without a host, or with the transport stopped, there are no bar lines to follow: the head moves at the same speed and never restarts.
 
 ### Chance: a step that plays sometimes
+
+*(regular)*
 
 Every step of the sequencer has a **chance** to play, from 0 to 100%. A new step has 100%, the step as it always was. At 70% the step plays seven times in ten, decided afresh each time it comes round.
 
@@ -1437,6 +1537,8 @@ How near a step comes to its chance, over a long time, is a matter of arithmetic
 
 ### LFO FEEDBACK: the loop that breathes
 
+*(advanced)*
+
 The FEEDBACK page's routes (→ PITCH, → FOLD and → DELAY, see [Feedback: a sound that plays itself](#feedback-a-sound-that-plays-itself)) are set by hand and stay where you put them. The **LFO** knob on that page, **LFO FEEDBACK**, lets the MODULATION panel's LFO move all three together. It runs from −100% to +100% and is 0 at first.
 
 At each moment, each route's amount is multiplied by 1 + LFO × the knob, where LFO is the LFO's value from −1 to +1. At +100% a route is doubled when the LFO is at its peak, and is gone when the LFO is at its trough; at +40% it ranges from 0.6 times to 1.4 times what you set. A negative amount turns this round: the routes thin as the LFO rises. The result is held to each route's own range (100% for → PITCH and → FOLD, 98% for → DELAY), so a route already at its limit can only dip; and a route set to 0 stays at 0 and stays switched off, whatever the knob says.
@@ -1458,11 +1560,15 @@ Nothing here changes the tap or the loop; it is an amount that moves. But the so
 
 ### Gain and stereo width
 
+*(regular)*
+
 **GAIN** is the vertical fader beside the meters: it sets the output level from −48 dB to +6 dB, initially 0 dB, with the value shown under it. Drag it, nudge it with the mouse wheel, or double-click it to return to 0 dB. **WIDTH**, the slider at the top of the panel, controls pitch-based voice placement from 0% to 100%, initially 60%. At zero width, voices are centred; increasing width places notes below C4 towards the left and notes above C4 towards the right, reaching the extremes two octaves either side at full width.
 
 WIDTH is not the chorus or the echo (those are on the FX page, see [Space: chorus and echo](#space-chorus-and-echo)), nor a stereo image restored from an imported recording. A single C4 note remains centred even at full width, so try notes on either side of it or a chord when evaluating the control.
 
 ### CHARACTER and MIX
+
+*(unusual)*
 
 ![The OUTPUT panel: WIDTH at 60%, the CHARACTER menu showing Analog Warmth, its MIX bar at 0%, and the GAIN fader and the meters below, shorter than before.](images/fig15-character.png)
 
@@ -1489,6 +1595,8 @@ The output soft clipper leaves signals below −6 dBFS unchanged and constrains 
 
 ### The preset bar
 
+*(regular)*
+
 The preset bar in the header (region 11 in Figure 1) shows the current preset and, when the whole name fits, its category. **<** and **>** step through the factory presets, then your own, and wrap around (or, with **Favourites only** on, through your favourites: see [Favourites](#favourites)). Between **<** and the name is a heart: click it to mark the current preset as a favourite, or to unmark it. A filled magenta heart means a favourite, an outline means not. The heart is disabled while the name box shows **DEFAULT**, and for a preset file loaded from outside your preset folder; its hover text says what to do first (**SAVE** gives the sound a name, or puts the file in the folder), and then it can be a favourite.
 
 The name box is narrow, so a long name is cut off with two dots (**..**), and the category is left out when the name does not fit beside it. Click the name for the menu:
@@ -1504,6 +1612,8 @@ A new instance, or a session saved before v1.11.0, shows **DEFAULT**: no preset 
 A preset changes the sound, not the window: loading one never changes SCOPE or SPECTRUM, the envelope tab or SCANLINES. It sets every parameter, the pattern, CHOP's pattern and CUSTOM's harmonics (the SAW set for a preset that does not use CUSTOM); a parameter a factory preset does not list goes to its initial value, so each preset sounds the same whatever was loaded before it. One exception, since v1.17.0: KEY and SCALE. If you have chosen a scale and the preset brings none of its own (its SCALE is off, as in most factory presets), your KEY and SCALE stay, so you can try preset after preset in your scale; the preset's pattern still plays its own notes. A preset that has a scale (Broken Radio, Dorian Organ Chords, Generative Bells and the CHORD Diatonic presets) sets its KEY and SCALE, because it needs them to sound as designed. A project or session your DAW reopens gets back exactly the KEY and SCALE it was saved with. Factory presets use the built-in pad, so loading one replaces a sample you had loaded; the Sequence and Percussion presets switch RUN on, and the others switch it off.
 
 ### Favourites
+
+*(regular)*
 
 A favourite is a preset you come back to often. Load it, then click the heart in the preset bar. Click the heart again to take it out of your favourites. The **FAVOURITES** section at the top of the preset menu lists them, the factory presets first in their bank order and then your own by name, and each one has a heart beside it. With none marked, the section says **(none yet: click the heart in the bar)**.
 
@@ -1658,11 +1768,15 @@ For dependable archiving, keep original samples with the DAW project even when e
 
 ### Automate controls
 
+*(regular)*
+
 Use the DAW's automation facilities for the exposed parameters, including source, waveform, envelope, the filter's controls and its envelope, the LFO and its three depths, BEND, VIBRATO, Voices, HOLD, GLIDE, LEGATO, output controls, sample settings, granular settings, the five sculpting knobs, and the sequencer's timing/mode controls, LENGTH, KEY and SCALE, the three AT routes and CHORD. The Scope/Spectrum choice, the preset, individual sequencer steps with their ties and slides, and CHOP's steps are not independent automation parameters.
 
 Automation follows each control's playback semantics: a source or Sample-loop change takes effect at a subsequent note, while granular changes shape newly generated grains. Do not expect every automated change to rewrite audio already sounding.
 
 ### MIDI learn: map a knob to a control
+
+*(regular)*
 
 Since v1.16.2 you can tell NeonSynth which knob or fader on your controller moves which control, without the DAW. **Right-click any control** (a knob, a slider, a switch or a menu) for a small menu:
 
