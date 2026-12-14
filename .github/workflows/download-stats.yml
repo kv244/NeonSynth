@@ -1,8 +1,8 @@
-name: Weekly download stats
+name: Download stats
 
 on:
   schedule:
-    - cron: "0 1 * * 1"
+    - cron: "0 1 * * *"   # daily (a skipped weekly run left the page stale); one snapshot per day, the script skips a day already recorded
   workflow_dispatch:
 
 permissions:

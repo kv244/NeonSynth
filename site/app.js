@@ -265,7 +265,7 @@
   }
 
   // Installer downloads: the latest dated rows of downloads.csv on the stats branch
-  // (written weekly by .github/workflows/download-stats.yml), assets ending -Setup.exe only.
+  // (written daily by .github/workflows/download-stats.yml), assets ending -Setup.exe only.
   // Shown with the snapshot's date; hidden if the file can't be read.
   if (footer) {
     const CSV = "https://raw.githubusercontent.com/kv244/NeonSynth/stats/downloads.csv";
