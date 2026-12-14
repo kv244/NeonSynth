@@ -324,6 +324,7 @@ iframe { border-radius: 2px; background: #000; }
   .nav-links { background: rgb(2, 8, 5); border-bottom: 1px solid rgba(25, 230, 255, 0.45); box-shadow: 0 12px 24px rgba(0, 0, 0, 0.6); gap: 0; padding: 0.5rem 5vw 1rem; }
   .nav-links a:not(.btn) { display: block; width: 100%; padding: 0.7rem 0; border-bottom: 1px dashed var(--border); }
   .nav-links .btn-scanlines { margin: 0.9rem 0 0.6rem; padding: 0.5rem 0.7rem; }
+  .nav-links { max-height: calc(100vh - 4.5rem); overflow-y: auto; }
   .menu-toggle { padding: 0.55rem 0.85rem; }
   .eyebrow { font-size: 1.15rem; letter-spacing: 0.05em; }
   .hero-actions .btn { width: 100%; }

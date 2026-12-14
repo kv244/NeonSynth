@@ -131,7 +131,7 @@
       <audio controls preload="none" aria-label="Aliasing made audible: a naive oscillator against NeonSynth&#x27;s band-limited one"><source src="../../assets/aliasing.mp3" type="audio/mpeg"></audio>
       <p class="muted">Aliasing made audible: a naive oscillator against NeonSynth&#x27;s band-limited one.</p>
       <figure>
-        <img src="../../assets/images/fig12-aliasing.png" alt="Spectrum plot of a naive sawtooth with harmonics folding back below Nyquist" width="1889" height="1535" decoding="async" loading="lazy">
+        <picture><source srcset="../../assets/images/fig12-aliasing.webp" type="image/webp"><img src="../../assets/images/fig12-aliasing.png" alt="Spectrum plot of a naive sawtooth with harmonics folding back below Nyquist" width="1889" height="1535" decoding="async" loading="lazy"></picture>
         <figcaption>Folded harmonics: everything above Nyquist reappears as an inharmonic partial.</figcaption>
       </figure>
 
@@ -165,6 +165,8 @@ R_BLAMP(d) = &int;_d^2 &int;_x^2 B&#8323;(t) dt dx    R_BLAMP(0) = 7/30</pre>
       <h2>Try it in NeonSynth</h2>
       <p>Pick SAW or SQUARE, play a high note and watch the spectrum view: the partials stay on the harmonic grid instead of scattering below it. The aliasing demo above contrasts the two.</p>
       <p><a href="https://github.com/kv244/NeonSynth/releases/tag/v@VERSION@" class="btn btn-cyan">Download NeonSynth free (Windows, VST3 &amp; standalone)</a></p>
+
+      <p>Manual: <a href="https://github.com/kv244/NeonSynth/blob/master/docs/NeonSynth-User-Manual.md#oscillator-waveforms">Oscillator waveforms</a> in the user manual.</p>
 
       <h2>Go deeper</h2>
       <p>This lesson condenses chapter <a href="https://github.com/kv244/NeonSynth/blob/master/docs/theory/DSP-Behind-NeonSynth.md#m2-band-limited-edges-blep-and-blamp">M2. Band-limited edges: BLEP and BLAMP</a> of <em>The DSP Behind NeonSynth</em>, the free textbook that comes with the synth, with full derivations and measurements. <a href="https://github.com/kv244/NeonSynth/releases/download/v@VERSION@/The-DSP-Behind-NeonSynth-v@VERSION@.pdf">Download the PDF</a>.</p>
