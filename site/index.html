@@ -16,6 +16,9 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png">
 
   <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_GB">
+  <meta property="og:locale:alternate" content="ro_RO">
+  <meta property="og:locale:alternate" content="id_ID">
   <meta property="og:site_name" content="NeonSynth">
   <meta property="og:title" content="NeonSynth: Free Open-Source VST3 Synth for Learning DSP">
   <meta property="og:description" content="Free open-source VST3 and standalone synthesizer for Windows with a live oscilloscope, spectrum analyzer, readable C++/JUCE DSP code and free textbooks.">
@@ -34,10 +37,10 @@
     "name": "NeonSynth",
     "applicationCategory": "MultimediaApplication",
     "operatingSystem": "Windows 10, Windows 11",
-    "softwareVersion": "1.17.3",
+    "softwareVersion": "@VERSION@",
     "description": "A free, open-source C++20/JUCE 9 synthesizer (VST3 and Standalone) with a live oscilloscope, spectrum analyzer, readable DSP source, and free textbooks.",
     "url": "https://kv244.github.io/NeonSynth/",
-    "downloadUrl": "https://github.com/kv244/NeonSynth/releases/tag/v1.17.3",
+    "downloadUrl": "https://github.com/kv244/NeonSynth/releases/tag/v@VERSION@",
     "license": "https://www.gnu.org/licenses/agpl-3.0.html",
     "isAccessibleForFree": true,
     "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
@@ -81,7 +84,7 @@
         <a href="#ios">iOS</a>
         <a href="#news">News</a>
         <button id="scanlines-btn" class="btn-scanlines" type="button" aria-pressed="true">[SCANLINES]</button>
-        <a href="https://github.com/kv244/NeonSynth/releases/tag/v1.17.3" class="btn btn-cyan btn-sm">Download Free</a>
+        <a href="https://github.com/kv244/NeonSynth/releases/tag/v@VERSION@" class="btn btn-cyan btn-sm">Download Free</a>
       </nav>
     </div>
   </header>
@@ -90,27 +93,27 @@
     <section class="hero container">
       <div class="hero-copy">
         <p class="eyebrow">OPEN-SOURCE EDUCATIONAL SYNTHESIZER</p>
-        <h1>A synthesizer with a thesis: every sound explains itself.</h1>
+        <h1>Free VST3 synth for learning DSP</h1>
         <p class="lead">
-          Play it, watch the oscilloscope and spectrum respond, then read the math and C++ behind every control.
+          A synthesizer with a thesis: every sound explains itself. Play it, watch the oscilloscope and spectrum respond, then read the math and C++ behind every control.
           Free and open source, with DSP textbooks included.
         </p>
         <div class="hero-actions">
-          <a href="https://github.com/kv244/NeonSynth/releases/tag/v1.17.3" class="btn btn-cyan">Download Free (Windows v1.17.3)</a>
+          <a href="https://github.com/kv244/NeonSynth/releases/tag/v@VERSION@" class="btn btn-cyan">Download Free (Windows v@VERSION@)</a>
           <a href="#sounds" class="btn btn-outline">Hear Demos</a>
         </div>
         <p class="meta-line">VST3 &amp; Standalone &middot; AGPL-3.0-only &middot; No account required</p>
       </div>
 
       <figure class="hero-frame">
-        <img src="./assets/images/hero-v1.17.png" alt="NeonSynth v1.17 interface showing the spectrum view with the sequencer running" loading="eager">
+        <picture><source srcset="./assets/images/hero-v1.17.webp" type="image/webp"><img src="./assets/images/hero-v1.17.png" alt="NeonSynth v1.17 interface showing the spectrum view with the sequencer running" width="1288" height="895" fetchpriority="high" decoding="async" loading="eager"></picture>
         <figcaption>NeonSynth v1.17 — spectrum view with the sequencer running.</figcaption>
       </figure>
     </section>
 
     <section id="teaser" class="section container">
       <div class="section-head">
-        <h2>Visual Teaser</h2>
+        <h2>NeonSynth in Motion: Video Teaser</h2>
         <p>Neon grid, glowing waveform harmonics, and synthwave energy.</p>
       </div>
       <div class="video-container">
@@ -132,7 +135,7 @@
           <span class="tag tag-magenta">FOURIER</span>
           <h3>Aliasing Made Visible</h3>
           <p>Toggle NAIVE mode to hear band-limiting turn off while folded harmonics light up in red.</p>
-          <img class="plot" src="./assets/images/fig12-aliasing.png" alt="Spectrum plot showing folded aliasing harmonics" loading="lazy">
+          <picture><source srcset="./assets/images/fig12-aliasing.webp" type="image/webp"><img class="plot" src="./assets/images/fig12-aliasing.png" alt="Spectrum plot showing folded aliasing harmonics" width="1889" height="1535" decoding="async" loading="lazy"></picture>
           <audio controls preload="none" aria-label="Aliasing Made Visible audio demo">
             <source src="./assets/aliasing.mp3" type="audio/mpeg">
             <source src="https://github.com/kv244/NeonSynth/releases/download/demo/neonsynth-demo.wav" type="audio/wav">
@@ -143,7 +146,7 @@
           <span class="tag tag-magenta">SIDEBANDS</span>
           <h3>Bessel FM Sidebands</h3>
           <p>Phase modulation and ring modulation whose sideband levels follow Bessel functions.</p>
-          <img class="plot" src="./assets/images/fig14-ring-tab.png" alt="NeonSynth Ring and FM controls" loading="lazy">
+          <picture><source srcset="./assets/images/fig14-ring-tab.webp" type="image/webp"><img class="plot" src="./assets/images/fig14-ring-tab.png" alt="NeonSynth Ring and FM controls" width="610" height="830" decoding="async" loading="lazy"></picture>
           <audio controls preload="none" aria-label="Bessel FM Sidebands audio demo">
             <source src="./assets/bessel-fm.mp3" type="audio/mpeg">
             <source src="https://github.com/kv244/NeonSynth/releases/download/demo/neonsynth-demo.wav" type="audio/wav">
@@ -154,7 +157,7 @@
           <span class="tag tag-magenta">FEEDBACK</span>
           <h3>Self-Playing Feedback</h3>
           <p>Each voice feeds its filtered output back into pitch, wavefolder drive, or a tuned comb delay.</p>
-          <img class="plot" src="./assets/images/fig16-feedback-page.png" alt="NeonSynth v1.14 Feedback page" loading="lazy">
+          <picture><source srcset="./assets/images/fig16-feedback-page.webp" type="image/webp"><img class="plot" src="./assets/images/fig16-feedback-page.png" alt="NeonSynth Feedback page" width="1264" height="430" decoding="async" loading="lazy"></picture>
           <audio controls preload="none" aria-label="Self-Playing Feedback audio demo">
             <source src="./assets/feedback.mp3" type="audio/mpeg">
             <source src="https://github.com/kv244/NeonSynth/releases/download/demo/neonsynth-demo.wav" type="audio/wav">
@@ -165,7 +168,7 @@
           <span class="tag tag-magenta">SPACE v1.15</span>
           <h3>Space &amp; Motion</h3>
           <p>Stereo chorus, synced ping-pong echo, and a pitch envelope for kicks, toms, and pads.</p>
-          <img class="plot" src="./assets/images/fig17-fx-page.png" alt="NeonSynth v1.15 FX page" loading="lazy">
+          <picture><source srcset="./assets/images/fig17-fx-page.webp" type="image/webp"><img class="plot" src="./assets/images/fig17-fx-page.png" alt="NeonSynth FX page" width="1264" height="430" decoding="async" loading="lazy"></picture>
           <audio controls preload="none" aria-label="Space and Motion audio demo">
             <source src="./assets/space-fx.mp3" type="audio/mpeg">
             <source src="https://github.com/kv244/NeonSynth/releases/download/demo/neonsynth-demo.wav" type="audio/wav">
@@ -177,7 +180,7 @@
         <span class="tag tag-cyan">PRESETS v1.15</span>
         <h3>New in v1.15: Five Presets</h3>
         <p>This clip plays only the five presets added in v1.15: Analog Kick, Laser Zap, Dub Chord, Chorused Strings, and Pitch-Drop Tom. NeonSynth ships with 46 factory presets in total; the full list is below the player.</p>
-        <iframe src="https://drive.google.com/file/d/1WDwUjggb457ZRZLEXlJ2wlwYLekhaLOm/preview" title="NeonSynth v1.15 new presets audio demo" width="100%" height="180" style="border:0;" allow="autoplay" loading="lazy"></iframe>
+        <iframe src="https://drive.google.com/file/d/1WDwUjggb457ZRZLEXlJ2wlwYLekhaLOm/preview" title="NeonSynth new presets audio demo" width="100%" height="180" style="border:0;" allow="autoplay" loading="lazy"></iframe>
         <details class="preset-list">
           <summary>All 46 factory presets in v1.15 (the player above plays only the five marked NEW)</summary>
           <p class="muted">Numbered as in the synth's preset menu. NEW marks the five presets added in v1.15.</p>
@@ -254,7 +257,7 @@
             <li>16-step sequencer with key/scale lock, ties, slides, and undo</li>
             <li>Volterra CHARACTER saturation, Chorus, and synced Ping-Pong Echo</li>
           </ul>
-          <a href="https://github.com/kv244/NeonSynth/releases/tag/v1.17.3" class="btn btn-outline">Get v1.17.3 Installer</a>
+          <a href="https://github.com/kv244/NeonSynth/releases/tag/v@VERSION@" class="btn btn-outline">Get v@VERSION@ Installer</a>
         </article>
 
         <article class="card card-green">
@@ -287,7 +290,7 @@
           <p>Guided listening exercises, control reference, and sound-design recipes verified against rendered audio.</p>
           <div class="inline-actions">
             <a href="https://github.com/kv244/NeonSynth/blob/master/docs/NeonSynth-User-Manual.md" class="btn btn-outline btn-sm">Read Free</a>
-            <a href="https://github.com/kv244/NeonSynth/releases/download/v1.17.3/NeonSynth-User-Manual-1.17.3.pdf" class="btn btn-outline btn-sm">PDF</a>
+            <a href="https://github.com/kv244/NeonSynth/releases/download/v@VERSION@/NeonSynth-User-Manual-@VERSION@.pdf" class="btn btn-outline btn-sm">PDF</a>
           </div>
         </article>
 
@@ -306,7 +309,7 @@
           <h3>Mathematical Compendium</h3>
           <p>Derivations, Bessel sideband identities, Volterra kernels, and equations behind every stage. Since v1.17.1 it is Part I of The DSP Behind NeonSynth; the PDF opens that book.</p>
           <div class="inline-actions">
-            <a href="https://github.com/kv244/NeonSynth/releases/download/v1.17.3/The-DSP-Behind-NeonSynth-v1.17.3.pdf" class="btn btn-outline btn-sm">PDF</a>
+            <a href="https://github.com/kv244/NeonSynth/releases/download/v@VERSION@/The-DSP-Behind-NeonSynth-v@VERSION@.pdf" class="btn btn-outline btn-sm">PDF</a>
             <button type="button" class="btn btn-disabled btn-sm" disabled>Kindle — Coming Soon</button>
           </div>
         </article>
@@ -325,7 +328,7 @@
             <strong>Windows 10 / 11 (64-bit)</strong>
             <span class="muted">VST3 &amp; Standalone installer (tested in Ableton Live &amp; Renoise)</span>
           </div>
-          <a href="https://github.com/kv244/NeonSynth/releases/download/v1.17.3/NeonSynth-1.17.3-Windows-Setup.exe" class="btn btn-cyan btn-sm">Download v1.17.3</a>
+          <a href="https://github.com/kv244/NeonSynth/releases/download/v@VERSION@/NeonSynth-@VERSION@-Windows-Setup.exe" class="btn btn-cyan btn-sm">Download v@VERSION@</a>
         </div>
         <div class="matrix-row">
           <div>
@@ -393,7 +396,7 @@
       <p>NeonSynth by Razvan Julian Petrescu / AudioDSP &middot; Licensed under AGPL-3.0-only</p>
       <nav aria-label="Footer">
         <a href="https://github.com/kv244/NeonSynth">GitHub</a>
-        <a href="https://github.com/kv244/NeonSynth/releases/tag/v1.17.3">v1.17.3 Release</a>
+        <a href="https://github.com/kv244/NeonSynth/releases/tag/v@VERSION@">v@VERSION@ Release</a>
         <a href="https://github.com/kv244/NeonSynth/blob/master/CHANGELOG.md">Changelog</a>
         <a href="https://github.com/kv244/NeonSynth/issues">Issues</a>
       </nav>
