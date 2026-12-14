@@ -39,6 +39,26 @@ jobs:
           # The teaser on all three pages (./assets/video/neonsynth-teaser.mp4) is docs/demo/neonsynth.mp4.
           cp docs/demo/neonsynth.mp4 _site/assets/video/neonsynth-teaser.mp4
 
+      - name: WebP copies of the page images
+        run: |
+          pip install --quiet pillow
+          python3 - <<'PY'
+          from PIL import Image
+          for n in ("hero-v1.17", "fig12-aliasing", "fig14-ring-tab", "fig16-feedback-page", "fig17-fx-page"):
+              Image.open(f"_site/assets/images/{n}.png").save(f"_site/assets/images/{n}.webp", "WEBP", quality=82, method=6)
+          PY
+
+      - name: Fill in the latest release version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # The pages carry @VERSION@ in download links, buttons and JSON-LD.
+          tag=$(gh api repos/${{ github.repository }}/releases/latest --jq .tag_name)
+          ver=${tag#v}
+          echo "Latest release: $tag"
+          grep -rl '@VERSION@' _site --include='*.html' | xargs sed -i "s/@VERSION@/$ver/g"
+          if grep -rq '@VERSION@' _site; then echo "unreplaced @VERSION@"; exit 1; fi
+
       - name: Fetch latest news headlines
         run: python3 scripts/fetch_news.py _site/news.json
 

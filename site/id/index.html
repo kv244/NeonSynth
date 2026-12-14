@@ -17,6 +17,8 @@
 
   <meta property="og:type" content="website">
   <meta property="og:locale" content="id_ID">
+  <meta property="og:locale:alternate" content="en_GB">
+  <meta property="og:locale:alternate" content="ro_RO">
   <meta property="og:site_name" content="NeonSynth">
   <meta property="og:title" content="NeonSynth: Synthesizer VST3 Gratis untuk Belajar DSP">
   <meta property="og:description" content="Synthesizer VST3 dan standalone gratis dan open-source untuk Windows, dengan osiloskop dan penganalisis spektrum langsung, kode DSP C++/JUCE yang mudah dibaca, dan buku teks gratis.">
@@ -36,10 +38,10 @@
     "inLanguage": "id",
     "applicationCategory": "MultimediaApplication",
     "operatingSystem": "Windows 10, Windows 11",
-    "softwareVersion": "1.17.3",
+    "softwareVersion": "@VERSION@",
     "description": "Synthesizer gratis dan open-source berbasis C++20/JUCE 9 (VST3 dan Standalone) dengan osiloskop dan penganalisis spektrum langsung, kode DSP yang mudah dibaca, dan buku teks gratis.",
     "url": "https://kv244.github.io/NeonSynth/id/",
-    "downloadUrl": "https://github.com/kv244/NeonSynth/releases/tag/v1.17.3",
+    "downloadUrl": "https://github.com/kv244/NeonSynth/releases/tag/v@VERSION@",
     "license": "https://www.gnu.org/licenses/agpl-3.0.html",
     "isAccessibleForFree": true,
     "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
@@ -83,7 +85,7 @@
         <a href="#ios">iOS</a>
         <a href="#news">Berita</a>
         <button id="scanlines-btn" class="btn-scanlines" type="button" aria-pressed="true">[SCANLINES]</button>
-        <a href="https://github.com/kv244/NeonSynth/releases/tag/v1.17.3" class="btn btn-cyan btn-sm">Unduh Gratis</a>
+        <a href="https://github.com/kv244/NeonSynth/releases/tag/v@VERSION@" class="btn btn-cyan btn-sm">Unduh Gratis</a>
       </nav>
     </div>
   </header>
@@ -92,27 +94,27 @@
     <section class="hero container">
       <div class="hero-copy">
         <p class="eyebrow">SYNTHESIZER EDUKATIF OPEN-SOURCE</p>
-        <h1>Synthesizer dengan sebuah tesis: setiap suara menjelaskan dirinya sendiri.</h1>
+        <h1>Synthesizer VST3 gratis untuk belajar DSP</h1>
         <p class="lead">
-          Mainkan, lihat osiloskop dan spektrum bereaksi, lalu baca matematika dan kode C++ di balik setiap kontrol.
+          Synthesizer dengan sebuah tesis: setiap suara menjelaskan dirinya sendiri. Mainkan, lihat osiloskop dan spektrum bereaksi, lalu baca matematika dan kode C++ di balik setiap kontrol.
           Gratis dan open source, lengkap dengan buku teks DSP.
         </p>
         <div class="hero-actions">
-          <a href="https://github.com/kv244/NeonSynth/releases/tag/v1.17.3" class="btn btn-cyan">Unduh Gratis (Windows v1.17.3)</a>
+          <a href="https://github.com/kv244/NeonSynth/releases/tag/v@VERSION@" class="btn btn-cyan">Unduh Gratis (Windows v@VERSION@)</a>
           <a href="#sounds" class="btn btn-outline">Dengarkan Demo</a>
         </div>
         <p class="meta-line">VST3 &amp; Standalone &middot; AGPL-3.0-only &middot; Tanpa akun</p>
       </div>
 
       <figure class="hero-frame">
-        <img src="../assets/images/hero-v1.17.png" alt="Antarmuka NeonSynth v1.17 dengan tampilan spektrum dan sequencer yang berjalan" loading="eager">
+        <picture><source srcset="../assets/images/hero-v1.17.webp" type="image/webp"><img src="../assets/images/hero-v1.17.png" alt="Antarmuka NeonSynth v1.17 dengan tampilan spektrum dan sequencer yang berjalan" width="1288" height="895" fetchpriority="high" decoding="async" loading="eager"></picture>
         <figcaption>NeonSynth v1.17 — tampilan spektrum dengan sequencer yang berjalan.</figcaption>
       </figure>
     </section>
 
     <section id="teaser" class="section container">
       <div class="section-head">
-        <h2>Teaser Visual</h2>
+        <h2>NeonSynth dalam Gerakan: Teaser Video</h2>
         <p>Grid neon, harmonik gelombang yang berpendar, dan energi synthwave.</p>
       </div>
       <div class="video-container">
@@ -134,7 +136,7 @@
           <span class="tag tag-magenta">FOURIER</span>
           <h3>Aliasing yang Terlihat</h3>
           <p>Aktifkan mode NAIVE untuk mendengar pembatasan pita dimatikan, sementara harmonik yang terlipat menyala merah.</p>
-          <img class="plot" src="../assets/images/fig12-aliasing.png" alt="Grafik spektrum yang menunjukkan harmonik aliasing yang terlipat" loading="lazy">
+          <picture><source srcset="../assets/images/fig12-aliasing.webp" type="image/webp"><img class="plot" src="../assets/images/fig12-aliasing.png" alt="Grafik spektrum yang menunjukkan harmonik aliasing yang terlipat" width="1889" height="1535" decoding="async" loading="lazy"></picture>
           <audio controls preload="none" aria-label="Demo audio: Aliasing yang Terlihat">
             <source src="../assets/aliasing.mp3" type="audio/mpeg">
             <source src="https://github.com/kv244/NeonSynth/releases/download/demo/neonsynth-demo.wav" type="audio/wav">
@@ -145,7 +147,7 @@
           <span class="tag tag-magenta">SIDEBAND</span>
           <h3>Sideband Bessel FM</h3>
           <p>Modulasi fase dan modulasi cincin (ring) yang level sidebandnya mengikuti fungsi Bessel.</p>
-          <img class="plot" src="../assets/images/fig14-ring-tab.png" alt="Kontrol Ring dan FM NeonSynth" loading="lazy">
+          <picture><source srcset="../assets/images/fig14-ring-tab.webp" type="image/webp"><img class="plot" src="../assets/images/fig14-ring-tab.png" alt="Kontrol Ring dan FM NeonSynth" width="610" height="830" decoding="async" loading="lazy"></picture>
           <audio controls preload="none" aria-label="Demo audio: Sideband Bessel FM">
             <source src="../assets/bessel-fm.mp3" type="audio/mpeg">
             <source src="https://github.com/kv244/NeonSynth/releases/download/demo/neonsynth-demo.wav" type="audio/wav">
@@ -156,7 +158,7 @@
           <span class="tag tag-magenta">FEEDBACK</span>
           <h3>Feedback yang Bermain Sendiri</h3>
           <p>Setiap voice mengembalikan keluarannya yang telah difilter ke pitch, drive wavefolder, atau delay comb yang disetel.</p>
-          <img class="plot" src="../assets/images/fig16-feedback-page.png" alt="Halaman Feedback NeonSynth v1.14" loading="lazy">
+          <picture><source srcset="../assets/images/fig16-feedback-page.webp" type="image/webp"><img class="plot" src="../assets/images/fig16-feedback-page.png" alt="Halaman Feedback NeonSynth" width="1264" height="430" decoding="async" loading="lazy"></picture>
           <audio controls preload="none" aria-label="Demo audio: Feedback yang Bermain Sendiri">
             <source src="../assets/feedback.mp3" type="audio/mpeg">
             <source src="https://github.com/kv244/NeonSynth/releases/download/demo/neonsynth-demo.wav" type="audio/wav">
@@ -167,7 +169,7 @@
           <span class="tag tag-magenta">SPACE v1.15</span>
           <h3>Ruang &amp; Gerak</h3>
           <p>Chorus stereo, echo ping-pong tersinkron, dan pitch envelope untuk kick, tom, dan pad.</p>
-          <img class="plot" src="../assets/images/fig17-fx-page.png" alt="Halaman FX NeonSynth v1.15" loading="lazy">
+          <picture><source srcset="../assets/images/fig17-fx-page.webp" type="image/webp"><img class="plot" src="../assets/images/fig17-fx-page.png" alt="Halaman FX NeonSynth" width="1264" height="430" decoding="async" loading="lazy"></picture>
           <audio controls preload="none" aria-label="Demo audio: Ruang dan Gerak">
             <source src="../assets/space-fx.mp3" type="audio/mpeg">
             <source src="https://github.com/kv244/NeonSynth/releases/download/demo/neonsynth-demo.wav" type="audio/wav">
@@ -179,7 +181,7 @@
         <span class="tag tag-cyan">PRESET v1.15</span>
         <h3>Baru di v1.15: Lima Preset</h3>
         <p>Klip ini hanya memutar lima preset yang ditambahkan di v1.15: Analog Kick, Laser Zap, Dub Chord, Chorused Strings, dan Pitch-Drop Tom. NeonSynth menyertakan total 46 preset bawaan; daftar lengkapnya ada di bawah pemutar.</p>
-        <iframe src="https://drive.google.com/file/d/1WDwUjggb457ZRZLEXlJ2wlwYLekhaLOm/preview" title="Demo audio preset baru NeonSynth v1.15" width="100%" height="180" style="border:0;" allow="autoplay" loading="lazy"></iframe>
+        <iframe src="https://drive.google.com/file/d/1WDwUjggb457ZRZLEXlJ2wlwYLekhaLOm/preview" title="Demo audio preset baru NeonSynth" width="100%" height="180" style="border:0;" allow="autoplay" loading="lazy"></iframe>
         <details class="preset-list">
           <summary>Seluruh 46 preset bawaan di v1.15 (pemutar di atas hanya memutar lima yang bertanda BARU)</summary>
           <p class="muted">Bernomor sesuai menu preset synthesizer. BARU menandai lima preset yang ditambahkan di v1.15.</p>
@@ -256,7 +258,7 @@
             <li>Sekuenser 16 langkah dengan kunci nada/skala, tie, slide, dan undo</li>
             <li>Saturasi Volterra CHARACTER, Chorus, dan Echo Ping-Pong tersinkron</li>
           </ul>
-          <a href="https://github.com/kv244/NeonSynth/releases/tag/v1.17.3" class="btn btn-outline">Unduh Installer v1.17.3</a>
+          <a href="https://github.com/kv244/NeonSynth/releases/tag/v@VERSION@" class="btn btn-outline">Unduh Installer v@VERSION@</a>
         </article>
 
         <article class="card card-green">
@@ -289,7 +291,7 @@
           <p>Latihan mendengarkan terpandu, referensi kontrol, dan resep desain suara yang diverifikasi dengan audio hasil render.</p>
           <div class="inline-actions">
             <a href="https://github.com/kv244/NeonSynth/blob/master/docs/NeonSynth-User-Manual.md" class="btn btn-outline btn-sm">Baca Gratis (EN)</a>
-            <a href="https://github.com/kv244/NeonSynth/releases/download/v1.17.3/NeonSynth-User-Manual-1.17.3.pdf" class="btn btn-outline btn-sm">PDF (EN)</a>
+            <a href="https://github.com/kv244/NeonSynth/releases/download/v@VERSION@/NeonSynth-User-Manual-@VERSION@.pdf" class="btn btn-outline btn-sm">PDF (EN)</a>
           </div>
         </article>
 
@@ -308,7 +310,7 @@
           <h3>Kompendium Matematika</h3>
           <p>Penurunan rumus, identitas sideband Bessel, kernel Volterra, dan persamaan di balik setiap tahap. Sejak v1.17.1 ini adalah Bagian I dari buku DSP di Balik NeonSynth; PDF membuka buku tersebut.</p>
           <div class="inline-actions">
-            <a href="https://github.com/kv244/NeonSynth/releases/download/v1.17.3/The-DSP-Behind-NeonSynth-v1.17.3.pdf" class="btn btn-outline btn-sm">PDF (EN)</a>
+            <a href="https://github.com/kv244/NeonSynth/releases/download/v@VERSION@/The-DSP-Behind-NeonSynth-v@VERSION@.pdf" class="btn btn-outline btn-sm">PDF (EN)</a>
             <button type="button" class="btn btn-disabled btn-sm" disabled>Kindle — Segera Hadir</button>
           </div>
         </article>
@@ -327,7 +329,7 @@
             <strong>Windows 10 / 11 (64-bit)</strong>
             <span class="muted">Installer VST3 &amp; Standalone (diuji di Ableton Live &amp; Renoise)</span>
           </div>
-          <a href="https://github.com/kv244/NeonSynth/releases/download/v1.17.3/NeonSynth-1.17.3-Windows-Setup.exe" class="btn btn-cyan btn-sm">Unduh v1.17.3</a>
+          <a href="https://github.com/kv244/NeonSynth/releases/download/v@VERSION@/NeonSynth-@VERSION@-Windows-Setup.exe" class="btn btn-cyan btn-sm">Unduh v@VERSION@</a>
         </div>
         <div class="matrix-row">
           <div>
@@ -395,7 +397,7 @@
       <p>NeonSynth oleh Razvan Julian Petrescu / AudioDSP &middot; Berlisensi AGPL-3.0-only</p>
       <nav aria-label="Footer">
         <a href="https://github.com/kv244/NeonSynth">GitHub</a>
-        <a href="https://github.com/kv244/NeonSynth/releases/tag/v1.17.3">Rilis v1.17.3</a>
+        <a href="https://github.com/kv244/NeonSynth/releases/tag/v@VERSION@">Rilis v@VERSION@</a>
         <a href="https://github.com/kv244/NeonSynth/blob/master/CHANGELOG.md">Changelog</a>
         <a href="https://github.com/kv244/NeonSynth/issues">Issue</a>
       </nav>

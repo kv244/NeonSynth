@@ -17,6 +17,8 @@
 
   <meta property="og:type" content="website">
   <meta property="og:locale" content="ro_RO">
+  <meta property="og:locale:alternate" content="en_GB">
+  <meta property="og:locale:alternate" content="id_ID">
   <meta property="og:site_name" content="NeonSynth">
   <meta property="og:title" content="NeonSynth: sintetizator VST3 gratuit pentru a învăța DSP">
   <meta property="og:description" content="Sintetizator VST3 și standalone gratuit, open-source, pentru Windows, cu osciloscop și analizor de spectru în timp real, cod DSP C++/JUCE lizibil și manuale gratuite.">
@@ -36,10 +38,10 @@
     "inLanguage": "ro",
     "applicationCategory": "MultimediaApplication",
     "operatingSystem": "Windows 10, Windows 11",
-    "softwareVersion": "1.17.3",
+    "softwareVersion": "@VERSION@",
     "description": "Un sintetizator gratuit, open-source, în C++20/JUCE 9 (VST3 și Standalone), cu osciloscop și analizor de spectru în timp real, cod DSP lizibil și manuale gratuite.",
     "url": "https://kv244.github.io/NeonSynth/ro/",
-    "downloadUrl": "https://github.com/kv244/NeonSynth/releases/tag/v1.17.3",
+    "downloadUrl": "https://github.com/kv244/NeonSynth/releases/tag/v@VERSION@",
     "license": "https://www.gnu.org/licenses/agpl-3.0.html",
     "isAccessibleForFree": true,
     "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
@@ -83,7 +85,7 @@
         <a href="#ios">iOS</a>
         <a href="#news">Noutăți</a>
         <button id="scanlines-btn" class="btn-scanlines" type="button" aria-pressed="true">[SCANLINES]</button>
-        <a href="https://github.com/kv244/NeonSynth/releases/tag/v1.17.3" class="btn btn-cyan btn-sm">Descarcă gratuit</a>
+        <a href="https://github.com/kv244/NeonSynth/releases/tag/v@VERSION@" class="btn btn-cyan btn-sm">Descarcă gratuit</a>
       </nav>
     </div>
   </header>
@@ -92,27 +94,27 @@
     <section class="hero container">
       <div class="hero-copy">
         <p class="eyebrow">SINTETIZATOR EDUCAȚIONAL OPEN-SOURCE</p>
-        <h1>Un sintetizator cu o teză: fiecare sunet se explică singur.</h1>
+        <h1>Sintetizator VST3 gratuit pentru a învăța DSP</h1>
         <p class="lead">
-          Setează-l, urmărește cum reacționează osciloscopul și spectrul, apoi citește matematica și codul C++ din spatele fiecărui control.
+          Un sintetizator cu o teză: fiecare sunet se explică singur. Setează-l, urmărește cum reacționează osciloscopul și spectrul, apoi citește matematica și codul C++ din spatele fiecărui control.
           Gratuit și open source, cu manuale de DSP incluse.
         </p>
         <div class="hero-actions">
-          <a href="https://github.com/kv244/NeonSynth/releases/tag/v1.17.3" class="btn btn-cyan">Descarcă gratuit (Windows v1.17.3)</a>
+          <a href="https://github.com/kv244/NeonSynth/releases/tag/v@VERSION@" class="btn btn-cyan">Descarcă gratuit (Windows v@VERSION@)</a>
           <a href="#sounds" class="btn btn-outline">Ascultă demo-urile</a>
         </div>
         <p class="meta-line">VST3 &amp; Standalone &middot; AGPL-3.0-only &middot; Fără cont</p>
       </div>
 
       <figure class="hero-frame">
-        <img src="../assets/images/hero-v1.17.png" alt="Interfața NeonSynth v1.17 cu vizualizarea spectrului și secvențiatorul pornit" loading="eager">
+        <picture><source srcset="../assets/images/hero-v1.17.webp" type="image/webp"><img src="../assets/images/hero-v1.17.png" alt="Interfața NeonSynth v1.17 cu vizualizarea spectrului și secvențiatorul pornit" width="1288" height="895" fetchpriority="high" decoding="async" loading="eager"></picture>
         <figcaption>NeonSynth v1.17 — vizualizarea spectrului cu secvențiatorul pornit.</figcaption>
       </figure>
     </section>
 
     <section id="teaser" class="section container">
       <div class="section-head">
-        <h2>Teaser vizual</h2>
+        <h2>NeonSynth în mișcare: teaser video</h2>
         <p>Grilă neon, armonici de undă strălucitoare și energie synthwave.</p>
       </div>
       <div class="video-container">
@@ -134,7 +136,7 @@
           <span class="tag tag-magenta">FOURIER</span>
           <h3>Aliasing vizibil</h3>
           <p>Activează modul NAIVE ca să auzi cum dispare limitarea de bandă, în timp ce armonicile reflectate se aprind în roșu.</p>
-          <img class="plot" src="../assets/images/fig12-aliasing.png" alt="Grafic de spectru cu armonici reflectate (aliasing)" loading="lazy">
+          <picture><source srcset="../assets/images/fig12-aliasing.webp" type="image/webp"><img class="plot" src="../assets/images/fig12-aliasing.png" alt="Grafic de spectru cu armonici reflectate (aliasing)" width="1889" height="1535" decoding="async" loading="lazy"></picture>
           <audio controls preload="none" aria-label="Demo audio: Aliasing vizibil">
             <source src="../assets/aliasing.mp3" type="audio/mpeg">
             <source src="https://github.com/kv244/NeonSynth/releases/download/demo/neonsynth-demo.wav" type="audio/wav">
@@ -145,7 +147,7 @@
           <span class="tag tag-magenta">BENZI LATERALE</span>
           <h3>Benzi laterale Bessel FM</h3>
           <p>Modulație de fază și modulație inelară ale căror niveluri ale benzilor laterale urmează funcțiile Bessel.</p>
-          <img class="plot" src="../assets/images/fig14-ring-tab.png" alt="Controalele Ring și FM din NeonSynth" loading="lazy">
+          <picture><source srcset="../assets/images/fig14-ring-tab.webp" type="image/webp"><img class="plot" src="../assets/images/fig14-ring-tab.png" alt="Controalele Ring și FM din NeonSynth" width="610" height="830" decoding="async" loading="lazy"></picture>
           <audio controls preload="none" aria-label="Demo audio: Benzi laterale Bessel FM">
             <source src="../assets/bessel-fm.mp3" type="audio/mpeg">
             <source src="https://github.com/kv244/NeonSynth/releases/download/demo/neonsynth-demo.wav" type="audio/wav">
@@ -156,7 +158,7 @@
           <span class="tag tag-magenta">FEEDBACK</span>
           <h3>Feedback care se setează singur</h3>
           <p>Fiecare voce își retrimite ieșirea filtrată în înălțime, în drive-ul wavefolder-ului sau într-un delay comb acordat.</p>
-          <img class="plot" src="../assets/images/fig16-feedback-page.png" alt="Pagina Feedback din NeonSynth v1.14" loading="lazy">
+          <picture><source srcset="../assets/images/fig16-feedback-page.webp" type="image/webp"><img class="plot" src="../assets/images/fig16-feedback-page.png" alt="Pagina Feedback din NeonSynth" width="1264" height="430" decoding="async" loading="lazy"></picture>
           <audio controls preload="none" aria-label="Demo audio: Feedback care se setează singur">
             <source src="../assets/feedback.mp3" type="audio/mpeg">
             <source src="https://github.com/kv244/NeonSynth/releases/download/demo/neonsynth-demo.wav" type="audio/wav">
@@ -167,7 +169,7 @@
           <span class="tag tag-magenta">SPACE v1.15</span>
           <h3>Spațiu și mișcare</h3>
           <p>Chorus stereo, echo ping-pong sincronizat și pitch envelope pentru kick-uri, tom-uri și pad-uri.</p>
-          <img class="plot" src="../assets/images/fig17-fx-page.png" alt="Pagina FX din NeonSynth v1.15" loading="lazy">
+          <picture><source srcset="../assets/images/fig17-fx-page.webp" type="image/webp"><img class="plot" src="../assets/images/fig17-fx-page.png" alt="Pagina FX din NeonSynth" width="1264" height="430" decoding="async" loading="lazy"></picture>
           <audio controls preload="none" aria-label="Demo audio: Spațiu și mișcare">
             <source src="../assets/space-fx.mp3" type="audio/mpeg">
             <source src="https://github.com/kv244/NeonSynth/releases/download/demo/neonsynth-demo.wav" type="audio/wav">
@@ -179,7 +181,7 @@
         <span class="tag tag-cyan">PRESETURI v1.15</span>
         <h3>Nou în v1.15: cinci preseturi</h3>
         <p>Acest clip redă doar cele cinci preseturi adăugate în v1.15: Analog Kick, Laser Zap, Dub Chord, Chorused Strings și Pitch-Drop Tom. NeonSynth vine cu 46 de preseturi din fabrică în total; lista completă este sub player.</p>
-        <iframe src="https://drive.google.com/file/d/1WDwUjggb457ZRZLEXlJ2wlwYLekhaLOm/preview" title="Demo audio cu preseturile noi din NeonSynth v1.15" width="100%" height="180" style="border:0;" allow="autoplay" loading="lazy"></iframe>
+        <iframe src="https://drive.google.com/file/d/1WDwUjggb457ZRZLEXlJ2wlwYLekhaLOm/preview" title="Demo audio cu preseturile noi din NeonSynth" width="100%" height="180" style="border:0;" allow="autoplay" loading="lazy"></iframe>
         <details class="preset-list">
           <summary>Toate cele 46 de preseturi din v1.15 (playerul de mai sus redă doar cele cinci marcate NOU)</summary>
           <p class="muted">Numerotate ca în meniul de preseturi al sintetizatorului. NOU marchează cele cinci preseturi adăugate în v1.15.</p>
@@ -256,7 +258,7 @@
             <li>Secvențiator cu 16 pași, blocare pe tonalitate/scară, ligații, slide-uri și undo</li>
             <li>Saturație Volterra CHARACTER, Chorus și Echo ping-pong sincronizat</li>
           </ul>
-          <a href="https://github.com/kv244/NeonSynth/releases/tag/v1.17.3" class="btn btn-outline">Descarcă installer-ul v1.17.3</a>
+          <a href="https://github.com/kv244/NeonSynth/releases/tag/v@VERSION@" class="btn btn-outline">Descarcă installer-ul v@VERSION@</a>
         </article>
 
         <article class="card card-green">
@@ -289,7 +291,7 @@
           <p>Exerciții de ascultare ghidate, referință a controalelor și rețete de sound design verificate pe audio randat.</p>
           <div class="inline-actions">
             <a href="https://github.com/kv244/NeonSynth/blob/master/docs/NeonSynth-User-Manual.md" class="btn btn-outline btn-sm">Citește gratuit (EN)</a>
-            <a href="https://github.com/kv244/NeonSynth/releases/download/v1.17.3/NeonSynth-User-Manual-1.17.3.pdf" class="btn btn-outline btn-sm">PDF (EN)</a>
+            <a href="https://github.com/kv244/NeonSynth/releases/download/v@VERSION@/NeonSynth-User-Manual-@VERSION@.pdf" class="btn btn-outline btn-sm">PDF (EN)</a>
           </div>
         </article>
 
@@ -308,7 +310,7 @@
           <h3>Compendiu matematic</h3>
           <p>Demonstrații, identități ale benzilor laterale Bessel, nuclee Volterra și ecuațiile din spatele fiecărei etape. Din v1.17.1 este Partea I a cărții DSP-ul din spatele NeonSynth; PDF-ul deschide acea carte.</p>
           <div class="inline-actions">
-            <a href="https://github.com/kv244/NeonSynth/releases/download/v1.17.3/The-DSP-Behind-NeonSynth-v1.17.3.pdf" class="btn btn-outline btn-sm">PDF (EN)</a>
+            <a href="https://github.com/kv244/NeonSynth/releases/download/v@VERSION@/The-DSP-Behind-NeonSynth-v@VERSION@.pdf" class="btn btn-outline btn-sm">PDF (EN)</a>
             <button type="button" class="btn btn-disabled btn-sm" disabled>Kindle — în curând</button>
           </div>
         </article>
@@ -327,7 +329,7 @@
             <strong>Windows 10 / 11 (64 de biți)</strong>
             <span class="muted">Installer VST3 &amp; Standalone (testat în Ableton Live și Renoise)</span>
           </div>
-          <a href="https://github.com/kv244/NeonSynth/releases/download/v1.17.3/NeonSynth-1.17.3-Windows-Setup.exe" class="btn btn-cyan btn-sm">Descarcă v1.17.3</a>
+          <a href="https://github.com/kv244/NeonSynth/releases/download/v@VERSION@/NeonSynth-@VERSION@-Windows-Setup.exe" class="btn btn-cyan btn-sm">Descarcă v@VERSION@</a>
         </div>
         <div class="matrix-row">
           <div>
@@ -395,7 +397,7 @@
       <p>NeonSynth de Razvan Julian Petrescu / AudioDSP &middot; Licențiat sub AGPL-3.0-only</p>
       <nav aria-label="Subsol">
         <a href="https://github.com/kv244/NeonSynth">GitHub</a>
-        <a href="https://github.com/kv244/NeonSynth/releases/tag/v1.17.3">Versiunea v1.17.3</a>
+        <a href="https://github.com/kv244/NeonSynth/releases/tag/v@VERSION@">Versiunea v@VERSION@</a>
         <a href="https://github.com/kv244/NeonSynth/blob/master/CHANGELOG.md">Changelog</a>
         <a href="https://github.com/kv244/NeonSynth/issues">Issue-uri</a>
       </nav>
