@@ -1,0 +1,76 @@
+<!-- Original 'Hear & See' block from site/index.html (EN), before the experimental
+     /learn/ lesson strip replaced it on 2026-12-14. To roll back by hand, paste this
+     in place of everything between the section-head and the 'New in v1.17.2' heading.
+     See site/learn/README.md. -->
+      <div class="section-head">
+        <h2>Hear &amp; See</h2>
+        <p>Four core DSP demonstrations, plus a clip of the five new v1.15 presets. Clips load only when you press play.</p>
+      </div>
+
+      <div class="grid-4">
+        <article class="card">
+          <span class="tag tag-magenta">FOURIER</span>
+          <h3>Aliasing Made Visible</h3>
+          <p>Toggle NAIVE mode to hear band-limiting turn off while folded harmonics light up in red.</p>
+          <picture><source srcset="./assets/images/fig12-aliasing.webp" type="image/webp"><img class="plot" src="./assets/images/fig12-aliasing.png" alt="Spectrum plot showing folded aliasing harmonics" width="1889" height="1535" decoding="async" loading="lazy"></picture>
+          <audio controls preload="none" aria-label="Aliasing Made Visible audio demo">
+            <source src="./assets/aliasing.mp3" type="audio/mpeg">
+            <source src="https://github.com/kv244/NeonSynth/releases/download/demo/neonsynth-demo.wav" type="audio/wav">
+          </audio>
+        </article>
+
+        <article class="card">
+          <span class="tag tag-magenta">SIDEBANDS</span>
+          <h3>Bessel FM Sidebands</h3>
+          <p>Phase modulation and ring modulation whose sideband levels follow Bessel functions.</p>
+          <picture><source srcset="./assets/images/fig14-ring-tab.webp" type="image/webp"><img class="plot" src="./assets/images/fig14-ring-tab.png" alt="NeonSynth Ring and FM controls" width="610" height="830" decoding="async" loading="lazy"></picture>
+          <audio controls preload="none" aria-label="Bessel FM Sidebands audio demo">
+            <source src="./assets/bessel-fm.mp3" type="audio/mpeg">
+            <source src="https://github.com/kv244/NeonSynth/releases/download/demo/neonsynth-demo.wav" type="audio/wav">
+          </audio>
+        </article>
+
+        <article class="card">
+          <span class="tag tag-magenta">FEEDBACK</span>
+          <h3>Self-Playing Feedback</h3>
+          <p>Each voice feeds its filtered output back into pitch, wavefolder drive, or a tuned comb delay.</p>
+          <picture><source srcset="./assets/images/fig16-feedback-page.webp" type="image/webp"><img class="plot" src="./assets/images/fig16-feedback-page.png" alt="NeonSynth Feedback page" width="1264" height="430" decoding="async" loading="lazy"></picture>
+          <audio controls preload="none" aria-label="Self-Playing Feedback audio demo">
+            <source src="./assets/feedback.mp3" type="audio/mpeg">
+            <source src="https://github.com/kv244/NeonSynth/releases/download/demo/neonsynth-demo.wav" type="audio/wav">
+          </audio>
+        </article>
+
+        <article class="card">
+          <span class="tag tag-magenta">SPACE v1.15</span>
+          <h3>Space &amp; Motion</h3>
+          <p>Stereo chorus, synced ping-pong echo, and a pitch envelope for kicks, toms, and pads.</p>
+          <picture><source srcset="./assets/images/fig17-fx-page.webp" type="image/webp"><img class="plot" src="./assets/images/fig17-fx-page.png" alt="NeonSynth FX page" width="1264" height="430" decoding="async" loading="lazy"></picture>
+          <audio controls preload="none" aria-label="Space and Motion audio demo">
+            <source src="./assets/space-fx.mp3" type="audio/mpeg">
+            <source src="https://github.com/kv244/NeonSynth/releases/download/demo/neonsynth-demo.wav" type="audio/wav">
+          </audio>
+        </article>
+      </div>
+
+      <article class="card card-cyan" style="margin-top: 1.5rem;">
+        <span class="tag tag-cyan">PRESETS v1.15</span>
+        <h3>New in v1.15: Five Presets</h3>
+        <p>This clip plays only the five presets added in v1.15: Analog Kick, Laser Zap, Dub Chord, Chorused Strings, and Pitch-Drop Tom. NeonSynth ships with 46 factory presets in total; the full list is below the player.</p>
+        <iframe src="https://drive.google.com/file/d/1WDwUjggb457ZRZLEXlJ2wlwYLekhaLOm/preview" title="NeonSynth new presets audio demo" width="100%" height="180" style="border:0;" allow="autoplay" loading="lazy"></iframe>
+        <details class="preset-list">
+          <summary>All 46 factory presets in v1.15 (the player above plays only the five marked NEW)</summary>
+          <p class="muted">Numbered as in the synth's preset menu. NEW marks the five presets added in v1.15.</p>
+          <ul class="clean-list">
+          <li><strong>Keys</strong>: 1&nbsp;Glass Bell, 2&nbsp;Comb Chime, 3&nbsp;Marimba Chop, 17&nbsp;Drawbar Organ, 18&nbsp;Square Ladder, 25&nbsp;Tubular Bells, 27&nbsp;Orchestra Hit, 31&nbsp;FM Electric Piano, 37&nbsp;Self-Oscillating Bell, 39&nbsp;Tuned Comb Pluck, 44&nbsp;Dub Chord <span class="preset-new">NEW</span></li>
+          <li><strong>Bass</strong>: 4&nbsp;Warm Sub, 5&nbsp;Folded Growl, 19&nbsp;Octave Stack, 32&nbsp;FM Bass, 38&nbsp;Feedback Growl</li>
+          <li><strong>Lead</strong>: 6&nbsp;Chopped Lead, 20&nbsp;Hollow Reed, 21&nbsp;Phase Matters, 22&nbsp;Aliased Arcade, 33&nbsp;FM Brass, 40&nbsp;Fold Scream</li>
+          <li><strong>Pad</strong>: 7&nbsp;Sampled Pad, 8&nbsp;Shimmer Cloud, 9&nbsp;Frozen Cloud, 23&nbsp;Vowel Ah, 28&nbsp;Swelling Brass Pad, 34&nbsp;Warm Console, 35&nbsp;Glass Choir, 41&nbsp;Breathing Drone, 45&nbsp;Chorused Strings <span class="preset-new">NEW</span></li>
+          <li><strong>Sequence</strong>: 10&nbsp;Rounded Bass, 11&nbsp;Random Pluck, 12&nbsp;Broken Radio, 26&nbsp;Acid Line, 36&nbsp;Gated Ramp</li>
+          <li><strong>Percussion</strong>: 13&nbsp;Closed Hat Loop, 29&nbsp;Ring Clang, 42&nbsp;Analog Kick <span class="preset-new">NEW</span>, 46&nbsp;Pitch-Drop Tom <span class="preset-new">NEW</span></li>
+          <li><strong>FX</strong>: 14&nbsp;Wind Sweep, 15&nbsp;Gale, 16&nbsp;Drifting Cloud, 24&nbsp;Fold-back Siren, 30&nbsp;Fixed Robot, 43&nbsp;Laser Zap <span class="preset-new">NEW</span></li>
+          </ul>
+        </details>
+        <p class="muted"><a href="https://drive.google.com/file/d/1WDwUjggb457ZRZLEXlJ2wlwYLekhaLOm/view">Open the new-presets clip in Google Drive</a> if the player does not load.</p>
+      </article>
+

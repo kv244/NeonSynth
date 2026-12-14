@@ -133,59 +133,71 @@
     <section id="sounds" class="section container">
       <div class="section-head">
         <h2>Hear &amp; See</h2>
-        <p>Four core DSP demonstrations, plus a clip of the five new v1.15 presets. Clips load only when you press play.</p>
+        <p>Five short lessons, each with a clip, a figure and the C++ behind it. Plus the presets. Clips load only when you press play.</p>
       </div>
 
-      <div class="grid-4">
-        <article class="card">
+      <!-- EXPERIMENTAL learn/ lessons: START (Hear & See strip). To roll back, see site/learn/README.md. -->
+      <p class="exp-line"><span class="exp-tag">Experimental</span> <a href="./learn/">All lessons: learn synthesis with code</a></p>
+      <div class="grid-lessons">
+        <article class="card lesson-card">
           <span class="tag tag-magenta">FOURIER</span>
-          <h3>Aliasing Made Visible</h3>
-          <p>Toggle NAIVE mode to hear band-limiting turn off while folded harmonics light up in red.</p>
-          <picture><source srcset="./assets/images/fig12-aliasing.webp" type="image/webp"><img class="plot" src="./assets/images/fig12-aliasing.png" alt="Spectrum plot showing folded aliasing harmonics" width="1889" height="1535" decoding="async" loading="lazy"></picture>
-          <audio controls preload="none" aria-label="Aliasing Made Visible audio demo">
+          <h3><a href="./learn/aliasing-and-blep/">Aliasing, BLEP and BLAMP</a></h3>
+          <p>Why a naive sawtooth turns gritty at high notes, and the four-sample fix.</p>
+          <audio controls preload="none" aria-label="Aliasing audio demo">
             <source src="./assets/aliasing.mp3" type="audio/mpeg">
-            <source src="https://github.com/kv244/NeonSynth/releases/download/demo/neonsynth-demo.wav" type="audio/wav">
           </audio>
+          <p class="lesson-more"><a href="./learn/aliasing-and-blep/">[Read the lesson]</a></p>
         </article>
-
-        <article class="card">
+        <article class="card lesson-card">
+          <span class="tag tag-magenta">FILTER</span>
+          <h3><a href="./learn/zero-delay-feedback-filter/">The zero-delay feedback filter</a></h3>
+          <p>One five-line update gives low-pass, band-pass, high-pass and notch.</p>
+          <audio controls preload="none" aria-label="Notch Sweep audio demo">
+            <source src="./assets/learn/087-notch-sweep.mp3" type="audio/mpeg">
+          </audio>
+          <p class="lesson-more"><a href="./learn/zero-delay-feedback-filter/">[Read the lesson]</a></p>
+        </article>
+        <article class="card lesson-card">
           <span class="tag tag-magenta">SIDEBANDS</span>
-          <h3>Bessel FM Sidebands</h3>
-          <p>Phase modulation and ring modulation whose sideband levels follow Bessel functions.</p>
-          <picture><source srcset="./assets/images/fig14-ring-tab.webp" type="image/webp"><img class="plot" src="./assets/images/fig14-ring-tab.png" alt="NeonSynth Ring and FM controls" width="610" height="830" decoding="async" loading="lazy"></picture>
-          <audio controls preload="none" aria-label="Bessel FM Sidebands audio demo">
+          <h3><a href="./learn/fm-synthesis-bessel/">FM and Bessel sidebands</a></h3>
+          <p>Where the sidebands go, how loud they are, and why ratios clang.</p>
+          <audio controls preload="none" aria-label="Bessel FM sidebands audio demo">
             <source src="./assets/bessel-fm.mp3" type="audio/mpeg">
-            <source src="https://github.com/kv244/NeonSynth/releases/download/demo/neonsynth-demo.wav" type="audio/wav">
           </audio>
+          <p class="lesson-more"><a href="./learn/fm-synthesis-bessel/">[Read the lesson]</a></p>
         </article>
-
-        <article class="card">
+        <article class="card lesson-card">
+          <span class="tag tag-magenta">GRAINS</span>
+          <h3><a href="./learn/granular-synthesis/">Granular synthesis</a></h3>
+          <p>Windowed grains, overlap gain, and scan versus playback rate.</p>
+          <audio controls preload="none" aria-label="Grain Chord Cloud audio demo">
+            <source src="./assets/learn/065-grain-chord-cloud.mp3" type="audio/mpeg">
+          </audio>
+          <p class="lesson-more"><a href="./learn/granular-synthesis/">[Read the lesson]</a></p>
+        </article>
+        <article class="card lesson-card">
           <span class="tag tag-magenta">FEEDBACK</span>
-          <h3>Self-Playing Feedback</h3>
-          <p>Each voice feeds its filtered output back into pitch, wavefolder drive, or a tuned comb delay.</p>
-          <picture><source srcset="./assets/images/fig16-feedback-page.webp" type="image/webp"><img class="plot" src="./assets/images/fig16-feedback-page.png" alt="NeonSynth Feedback page" width="1264" height="430" decoding="async" loading="lazy"></picture>
-          <audio controls preload="none" aria-label="Self-Playing Feedback audio demo">
-            <source src="./assets/feedback.mp3" type="audio/mpeg">
-            <source src="https://github.com/kv244/NeonSynth/releases/download/demo/neonsynth-demo.wav" type="audio/wav">
+          <h3><a href="./learn/karplus-strong-comb-filter/">Karplus&ndash;Strong and the comb filter</a></h3>
+          <p>A delay line, a low-pass in the loop, and a plucked string.</p>
+          <audio controls preload="none" aria-label="Tuned Comb Pluck audio demo">
+            <source src="./assets/learn/039-tuned-comb-pluck.mp3" type="audio/mpeg">
           </audio>
-        </article>
-
-        <article class="card">
-          <span class="tag tag-magenta">SPACE v1.15</span>
-          <h3>Space &amp; Motion</h3>
-          <p>Stereo chorus, synced ping-pong echo, and a pitch envelope for kicks, toms, and pads.</p>
-          <picture><source srcset="./assets/images/fig17-fx-page.webp" type="image/webp"><img class="plot" src="./assets/images/fig17-fx-page.png" alt="NeonSynth FX page" width="1264" height="430" decoding="async" loading="lazy"></picture>
-          <audio controls preload="none" aria-label="Space and Motion audio demo">
-            <source src="./assets/space-fx.mp3" type="audio/mpeg">
-            <source src="https://github.com/kv244/NeonSynth/releases/download/demo/neonsynth-demo.wav" type="audio/wav">
-          </audio>
+          <p class="lesson-more"><a href="./learn/karplus-strong-comb-filter/">[Read the lesson]</a></p>
         </article>
       </div>
+      <!-- EXPERIMENTAL learn/ lessons: END -->
 
       <article class="card card-cyan" style="margin-top: 1.5rem;">
-        <span class="tag tag-cyan">PRESETS v1.15</span>
-        <h3>New in v1.15: Five Presets</h3>
-        <p>This clip plays only the five presets added in v1.15: Analog Kick, Laser Zap, Dub Chord, Chorused Strings, and Pitch-Drop Tom. NeonSynth ships with 46 factory presets in total; the full list is below the player.</p>
+        <span class="tag tag-cyan">NEW IN v1.15</span>
+        <h3>New in v1.15: Space, Motion and Five Presets</h3>
+        <p>Stereo chorus, synced ping-pong echo, and a pitch envelope for kicks, toms, and pads.</p>
+        <picture><source srcset="./assets/images/fig17-fx-page.webp" type="image/webp"><img class="plot" src="./assets/images/fig17-fx-page.png" alt="NeonSynth FX page" width="1264" height="430" decoding="async" loading="lazy"></picture>
+        <audio controls preload="none" aria-label="Space and Motion audio demo">
+          <source src="./assets/space-fx.mp3" type="audio/mpeg">
+          <source src="https://github.com/kv244/NeonSynth/releases/download/demo/neonsynth-demo.wav" type="audio/wav">
+        </audio>
+        <p>The clip below plays only the five presets added in v1.15.</p>
+        <p>They are Analog Kick, Laser Zap, Dub Chord, Chorused Strings, and Pitch-Drop Tom. NeonSynth ships with 46 factory presets in total; the full list is below the player.</p>
         <iframe src="https://drive.google.com/file/d/1WDwUjggb457ZRZLEXlJ2wlwYLekhaLOm/preview" title="NeonSynth new presets audio demo" width="100%" height="180" style="border:0;" allow="autoplay" loading="lazy"></iframe>
         <details class="preset-list">
           <summary>All 46 factory presets in v1.15 (the player above plays only the five marked NEW)</summary>
@@ -288,9 +300,6 @@
         <h2>Read the Books</h2>
         <p>Free online in Markdown and PDF. Formatted Kindle editions are planned for a small fee.</p>
       </div>
-      <!-- EXPERIMENTAL learn/ lessons: START. To remove, delete this block (see site/learn/README.md). -->
-      <p class="learn-cta"><a href="./learn/" class="btn btn-cyan">Free lessons: learn synthesis with code</a> <span class="exp-tag">Experimental</span> <span class="muted">Aliasing and BLEP, zero-delay filters, FM and Bessel sidebands, granular synthesis, Karplus&ndash;Strong.</span></p>
-      <!-- EXPERIMENTAL learn/ lessons: END -->
 
 
       <div class="grid-3">
