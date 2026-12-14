@@ -175,6 +175,7 @@ a:hover { text-decoration: underline; text-shadow: 0 0 8px rgba(25, 230, 255, 0.
 #ios { --accent: var(--green); }
 
 .section-head { margin-bottom: 1.6rem; }
+.learn-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; margin: -0.4rem 0 1.6rem; }
 .section-head h2 {
   color: var(--accent); text-transform: uppercase;
   text-shadow: 0 0 6px color-mix(in srgb, var(--accent) 65%, transparent), 0 0 18px color-mix(in srgb, var(--accent) 22%, transparent);

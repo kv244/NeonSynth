@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Learn Synthesis with Code: Free DSP Lessons | NeonSynth</title>
+  <meta name="description" content="Free lessons on how synths work, with the maths and C++ behind each: aliasing and BLEP, zero-delay filters, FM, granular synthesis, Karplus-Strong.">
+  <link rel="canonical" href="https://kv244.github.io/NeonSynth/learn/">
+  <link rel="icon" href="../favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/icon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../assets/apple-touch-icon.png">
+
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_GB">
+  <meta property="og:site_name" content="NeonSynth">
+  <meta property="og:title" content="Learn Synthesis with Code: Free DSP Lessons | NeonSynth">
+  <meta property="og:description" content="Free lessons on how synths work, with the maths and C++ behind each: aliasing and BLEP, zero-delay filters, FM, granular synthesis, Karplus-Strong.">
+  <meta property="og:url" content="https://kv244.github.io/NeonSynth/learn/">
+  <meta property="og:image" content="https://kv244.github.io/NeonSynth/assets/images/social-preview.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Learn Synthesis with Code: Free DSP Lessons | NeonSynth">
+  <meta name="twitter:description" content="Free lessons on how synths work, with the maths and C++ behind each: aliasing and BLEP, zero-delay filters, FM, granular synthesis, Karplus-Strong.">
+  <meta name="twitter:image" content="https://kv244.github.io/NeonSynth/assets/images/social-preview.png">
+
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Course",
+      "name": "Learn synthesis with code",
+      "description": "Free lessons on how synths work, with the maths and C++ behind each: aliasing and BLEP, zero-delay filters, FM, granular synthesis, Karplus-Strong.",
+      "url": "https://kv244.github.io/NeonSynth/learn/",
+      "inLanguage": "en",
+      "isAccessibleForFree": true,
+      "educationalLevel": "Intermediate",
+      "provider": {
+        "@type": "Person",
+        "name": "Razvan Julian Petrescu",
+        "url": "https://kv244.github.io/NeonSynth/"
+      },
+      "hasCourseInstance": {
+        "@type": "CourseInstance",
+        "courseMode": "Online",
+        "courseWorkload": "PT2H"
+      },
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD",
+        "category": "Free"
+      },
+      "hasPart": [
+        {
+          "@type": "LearningResource",
+          "name": "Band-Limited Oscillators: Aliasing, BLEP and BLAMP Explained",
+          "url": "https://kv244.github.io/NeonSynth/learn/aliasing-and-blep/"
+        },
+        {
+          "@type": "LearningResource",
+          "name": "Zero-Delay Feedback (TPT) SVF Filter Explained, with C++",
+          "url": "https://kv244.github.io/NeonSynth/learn/zero-delay-feedback-filter/"
+        },
+        {
+          "@type": "LearningResource",
+          "name": "FM Synthesis Explained: Bessel Functions and Sidebands",
+          "url": "https://kv244.github.io/NeonSynth/learn/fm-synthesis-bessel/"
+        },
+        {
+          "@type": "LearningResource",
+          "name": "Granular Synthesis Explained: Grains and Windows, in C++",
+          "url": "https://kv244.github.io/NeonSynth/learn/granular-synthesis/"
+        },
+        {
+          "@type": "LearningResource",
+          "name": "Karplus–Strong and Comb Filters Explained, with C++",
+          "url": "https://kv244.github.io/NeonSynth/learn/karplus-strong-comb-filter/"
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "NeonSynth",
+          "item": "https://kv244.github.io/NeonSynth/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Lessons",
+          "item": "https://kv244.github.io/NeonSynth/learn/"
+        }
+      ]
+    }
+  ]
+}
+  </script>
+
+  <link rel="preload" href="../assets/fonts/VT323-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../learn/learn.css">
+</head>
+<body class="scanlines-on">
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="../" class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>NEON_SYNTH</span>
+      </a>
+
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Toggle navigation">
+        Menu
+      </button>
+
+      <nav id="primary-nav" class="nav-links" aria-label="Primary">
+        <a href="../">Home</a>
+        <a href="../learn/">Lessons</a>
+        <a href="https://github.com/kv244/NeonSynth/blob/master/docs/theory/DSP-Behind-NeonSynth.md">Book</a>
+        <a href="https://github.com/kv244/NeonSynth">Source</a>
+        <button id="scanlines-btn" class="btn-scanlines" type="button" aria-pressed="true">[SCANLINES]</button>
+        <a href="https://github.com/kv244/NeonSynth/releases/tag/v@VERSION@" class="btn btn-cyan btn-sm">Download Free</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top" class="container">
+    <article class="lesson">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="../">NeonSynth</a><span aria-hidden="true">/</span><span>Lessons</span></nav>
+      <p class="eyebrow">FREE DSP LESSONS</p>
+      <h1>Learn synthesis with code</h1>
+      <p class="standfirst">Most synthesis tutorials teach you which knob to turn. These lessons show what the knob does to the numbers. Each one takes a core synthesis technique, explains the maths in plain terms, lets you hear and see it, and links to the exact C++ that runs inside NeonSynth, a free open-source VST3 synth built for learning DSP.</p>
+      <p>You'll need some comfort with sine waves and a little algebra. Complex numbers help in places, but every result is also stated in words.</p>
+      <ol class="lesson-list">
+        <li>
+          <h2><a href="./aliasing-and-blep/">1. Band-limited oscillators: aliasing, BLEP and BLAMP</a></h2>
+          <p>Why naive sawtooth and square waves alias, and how BLEP and BLAMP polynomial residuals band-limit them. The maths and the C++ from a real VST3 synth.</p>
+          <p class="targets">Covers: Aliasing, band-limited oscillators, BLEP, BLAMP, polyBLEP-style residuals</p>
+        </li>
+        <li>
+          <h2><a href="./zero-delay-feedback-filter/">2. The zero-delay feedback (TPT) state-variable filter</a></h2>
+          <p>How a zero-delay feedback (TPT) state-variable filter works: pre-warping, the five-line update, and four filter modes from one structure.</p>
+          <p class="targets">Covers: Zero-delay feedback filters, topology-preserving transform, state-variable filter, bilinear transform, pre-warping</p>
+        </li>
+        <li>
+          <h2><a href="./fm-synthesis-bessel/">3. FM synthesis: Bessel functions, sidebands and ring modulation</a></h2>
+          <p>FM explained with the Jacobi-Anger expansion: where the sidebands go, how loud they are, Carson's rule, and how ring modulation differs.</p>
+          <p class="targets">Covers: FM synthesis, phase modulation, Bessel functions, Jacobi-Anger expansion, Carson's rule, ring modulation</p>
+        </li>
+        <li>
+          <h2><a href="./granular-synthesis/">4. Granular synthesis: grains, windows and overlap gain</a></h2>
+          <p>How granular synthesis works: windowed grains, a click-free window, overlap gain, jitter, and scan versus playback rate. The maths and the C++.</p>
+          <p class="targets">Covers: Granular synthesis, grain windows, overlap gain normalisation, grain scheduling, fixed-point playback</p>
+        </li>
+        <li>
+          <h2><a href="./karplus-strong-comb-filter/">5. Karplus–Strong and the comb filter: plucked strings from a delay line</a></h2>
+          <p>How a feedback comb filter rings, where its peaks and decay come from, and how a low-pass in the loop makes a Karplus-Strong plucked string.</p>
+          <p class="targets">Covers: Comb filters, feedback delay, Karplus-Strong synthesis, physical modelling, decay time T60, fractional delay</p>
+        </li>
+      </ol>
+      <h2>The full textbook</h2>
+      <p>The lessons are drawn from <a href="https://github.com/kv244/NeonSynth/blob/master/docs/theory/DSP-Behind-NeonSynth.md"><em>The DSP Behind NeonSynth</em></a>, a free book covering every stage of the synth, from sampling theory to reverb, with derivations and measured results. <a href="https://github.com/kv244/NeonSynth/releases/download/v@VERSION@/The-DSP-Behind-NeonSynth-v@VERSION@.pdf">Download the PDF</a> or <a href="https://github.com/kv244/NeonSynth/releases/tag/v@VERSION@">get NeonSynth</a> and follow along.</p>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>NeonSynth by Razvan Julian Petrescu / AudioDSP &middot; Licensed under AGPL-3.0-only</p>
+      <nav aria-label="Footer">
+        <a href="../">Home</a>
+        <a href="../learn/">Lessons</a>
+        <a href="https://github.com/kv244/NeonSynth">GitHub</a>
+        <a href="https://github.com/kv244/NeonSynth/releases/tag/v@VERSION@">v@VERSION@ Release</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="../app.js"></script>
+</body>
+</html>

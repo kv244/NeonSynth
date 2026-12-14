@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Band-Limited Oscillators: Aliasing, BLEP and BLAMP Explained</title>
+  <meta name="description" content="Why naive sawtooth and square waves alias, and how BLEP and BLAMP polynomial residuals band-limit them. The maths and the C++ from a real VST3 synth.">
+  <link rel="canonical" href="https://kv244.github.io/NeonSynth/learn/aliasing-and-blep/">
+  <link rel="icon" href="../../favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="../../assets/icon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../assets/apple-touch-icon.png">
+
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="en_GB">
+  <meta property="og:site_name" content="NeonSynth">
+  <meta property="og:title" content="Band-Limited Oscillators: Aliasing, BLEP and BLAMP Explained">
+  <meta property="og:description" content="Why naive sawtooth and square waves alias, and how BLEP and BLAMP polynomial residuals band-limit them. The maths and the C++ from a real VST3 synth.">
+  <meta property="og:url" content="https://kv244.github.io/NeonSynth/learn/aliasing-and-blep/">
+  <meta property="og:image" content="https://kv244.github.io/NeonSynth/assets/images/social-preview.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Band-Limited Oscillators: Aliasing, BLEP and BLAMP Explained">
+  <meta name="twitter:description" content="Why naive sawtooth and square waves alias, and how BLEP and BLAMP polynomial residuals band-limit them. The maths and the C++ from a real VST3 synth.">
+  <meta name="twitter:image" content="https://kv244.github.io/NeonSynth/assets/images/social-preview.png">
+
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": [
+        "TechArticle",
+        "LearningResource"
+      ],
+      "headline": "Band-limited oscillators: aliasing, BLEP and BLAMP",
+      "name": "Band-Limited Oscillators: Aliasing, BLEP and BLAMP Explained",
+      "description": "Why naive sawtooth and square waves alias, and how BLEP and BLAMP polynomial residuals band-limit them. The maths and the C++ from a real VST3 synth.",
+      "url": "https://kv244.github.io/NeonSynth/learn/aliasing-and-blep/",
+      "inLanguage": "en",
+      "learningResourceType": "Lesson",
+      "educationalLevel": "Intermediate",
+      "teaches": "Aliasing, band-limited oscillators, BLEP, BLAMP, polyBLEP-style residuals",
+      "isAccessibleForFree": true,
+      "image": "https://kv244.github.io/NeonSynth/assets/images/fig12-aliasing.png",
+      "author": {
+        "@type": "Person",
+        "name": "Razvan Julian Petrescu"
+      },
+      "isPartOf": {
+        "@type": "Course",
+        "name": "Learn synthesis with code",
+        "url": "https://kv244.github.io/NeonSynth/learn/",
+        "description": "Free lessons on how synths work, with the maths and C++ behind each: aliasing and BLEP, zero-delay filters, FM, granular synthesis, Karplus-Strong.",
+        "provider": {
+          "@type": "Person",
+          "name": "Razvan Julian Petrescu"
+        }
+      },
+      "about": {
+        "@type": "SoftwareApplication",
+        "name": "NeonSynth",
+        "url": "https://kv244.github.io/NeonSynth/",
+        "applicationCategory": "MultimediaApplication",
+        "operatingSystem": "Windows 10, Windows 11"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "NeonSynth",
+          "item": "https://kv244.github.io/NeonSynth/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Lessons",
+          "item": "https://kv244.github.io/NeonSynth/learn/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Aliasing, BLEP and BLAMP",
+          "item": "https://kv244.github.io/NeonSynth/learn/aliasing-and-blep/"
+        }
+      ]
+    }
+  ]
+}
+  </script>
+
+  <link rel="preload" href="../../assets/fonts/VT323-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../styles.css">
+  <link rel="stylesheet" href="../../learn/learn.css">
+</head>
+<body class="scanlines-on">
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="../../" class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>NEON_SYNTH</span>
+      </a>
+
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Toggle navigation">
+        Menu
+      </button>
+
+      <nav id="primary-nav" class="nav-links" aria-label="Primary">
+        <a href="../../">Home</a>
+        <a href="../../learn/">Lessons</a>
+        <a href="https://github.com/kv244/NeonSynth/blob/master/docs/theory/DSP-Behind-NeonSynth.md">Book</a>
+        <a href="https://github.com/kv244/NeonSynth">Source</a>
+        <button id="scanlines-btn" class="btn-scanlines" type="button" aria-pressed="true">[SCANLINES]</button>
+        <a href="https://github.com/kv244/NeonSynth/releases/tag/v@VERSION@" class="btn btn-cyan btn-sm">Download Free</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top" class="container">
+    <article class="lesson">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="../../">NeonSynth</a><span aria-hidden="true">/</span><a href="../">Lessons</a><span aria-hidden="true">/</span><span>Aliasing, BLEP and BLAMP</span></nav>
+      <p class="eyebrow">LESSON 1 OF 5</p>
+      <h1>Band-limited oscillators: aliasing, BLEP and BLAMP</h1>
+      <p class="standfirst">A sawtooth drawn sample by sample sounds fine at low notes and gritty at high ones. The grit is aliasing: harmonics above half the sample rate folding back as frequencies that were never in the note. This lesson shows where they come from and how NeonSynth's oscillators remove most of them with four-sample polynomial corrections.</p>
+
+      <h2>Hear it</h2>
+      <audio controls preload="none" aria-label="Aliasing made audible: a naive oscillator against NeonSynth&#x27;s band-limited one"><source src="../../assets/aliasing.mp3" type="audio/mpeg"></audio>
+      <p class="muted">Aliasing made audible: a naive oscillator against NeonSynth&#x27;s band-limited one.</p>
+      <figure>
+        <img src="../../assets/images/fig12-aliasing.png" alt="Spectrum plot of a naive sawtooth with harmonics folding back below Nyquist" width="1889" height="1535" decoding="async" loading="lazy">
+        <figcaption>Folded harmonics: everything above Nyquist reappears as an inharmonic partial.</figcaption>
+      </figure>
+
+      <h2>Why sampling folds frequencies</h2>
+<p>Sampled at rate F<sub>s</sub>, a frequency f and a frequency f + m&middot;F<sub>s</sub> produce exactly the same samples, for any whole number m. The samples alone cannot tell them apart.</p>
+<pre class="eq">e^(j2&pi;(f + m&middot;Fs)n/Fs) = e^(j2&pi;f&middot;n/Fs)        m = &hellip;, -1, 0, 1, &hellip;</pre>
+<p>At 48 kHz, a 30 kHz component comes out as 18 kHz. A sawtooth has harmonics at every multiple of its pitch, so a high note pushes dozens of them past 24 kHz, and each one lands somewhere unrelated to the note. That is the metallic grit.</p>
+      <h2>Where the harmonics come from</h2>
+<p>The trouble is the jumps. A sawtooth resets once a cycle and a square wave flips twice, and an instantaneous jump has infinite bandwidth. A triangle has no jumps but has sharp corners, which alias less but still alias.</p>
+<p>The oscillator itself is a phase accumulator. The step is capped just below Nyquist:</p>
+<pre class="eq">&phi;[n+1] = frac( &phi;[n] + &Delta;&phi; )        &Delta;&phi; = min( f / Fs , 0.49 )</pre>
+      <h2>BLEP and BLAMP: correcting only the edges</h2>
+<p>Rather than build each wave from its harmonics, NeonSynth draws the naive wave and then adds a small correction around each discontinuity. The correction is a residual: the difference between an ideal band-limited step and a hard one, spread over the two samples either side of the edge.</p>
+<pre class="eq">y[n] = y_naive[n] + &Sigma;_edges s&middot;J&middot;R_BLEP(d) + &Sigma;_corners &kappa;&middot;R_BLAMP(d)
+
+R_BLEP(d)  = &int;_d^2 B&#8323;(x) dx            R_BLEP(0) = 1/2,  R_BLEP(2) = 0
+R_BLAMP(d) = &int;_d^2 &int;_x^2 B&#8323;(t) dt dx    R_BLAMP(0) = 7/30</pre>
+<p>Here B&#8323; is a centred cubic B-spline of unit area, d is the fractional distance from the edge in samples, J is the jump height and &kappa; the change of slope. BLEP (band-limited step) fixes jumps in level, as in the sawtooth and square. BLAMP (band-limited ramp), one integral higher, fixes jumps in slope, as at a triangle's corners. Because the residuals are polynomial pieces, this is the same family as the widely used polyBLEP, with a smoother four-sample kernel.</p>
+<p>It is practical rather than perfect. A four-point spline is not a brick-wall filter, so aliases are strongly reduced, not removed. The residuals work as designed while each edge's four-sample window fits in half a cycle, which holds for &Delta;&phi; &le; 0.25. Above that, up to the 0.49 cap, some aliasing returns, though the output stays bounded.</p>
+<p>The kernel also softens the top octave slightly, so a three-tap filter, y = (1 + 2a)&middot;x[n-1] - a&middot;(x[n] + x[n-2]) with a = 0.27, lifts it back by up to 6.4 dB at Nyquist without bending the phase.</p>
+
+      <h2>In the code</h2>
+      <div class="code-ref">
+        <p>Everything above is implemented in readable C++ (C++20, JUCE), with tests that check the numbers quoted here:</p>
+        <ul>
+          <li><a href="https://github.com/kv244/NeonSynth/blob/master/src/dsp/Blep4.h"><code>src/dsp/Blep4.h</code></a>: the four-point BLEP and BLAMP residuals</li>
+          <li><a href="https://github.com/kv244/NeonSynth/blob/master/src/dsp/Oscillator.h"><code>src/dsp/Oscillator.h</code></a>: the phase accumulator, edge detection and treble compensation</li>
+        </ul>
+      </div>
+
+      <h2>Try it in NeonSynth</h2>
+      <p>Pick SAW or SQUARE, play a high note and watch the spectrum view: the partials stay on the harmonic grid instead of scattering below it. The aliasing demo above contrasts the two.</p>
+      <p><a href="https://github.com/kv244/NeonSynth/releases/tag/v@VERSION@" class="btn btn-cyan">Download NeonSynth free (Windows, VST3 &amp; standalone)</a></p>
+
+      <h2>Go deeper</h2>
+      <p>This lesson condenses chapter <a href="https://github.com/kv244/NeonSynth/blob/master/docs/theory/DSP-Behind-NeonSynth.md#m2-band-limited-edges-blep-and-blamp">M2. Band-limited edges: BLEP and BLAMP</a> of <em>The DSP Behind NeonSynth</em>, the free textbook that comes with the synth, with full derivations and measurements. <a href="https://github.com/kv244/NeonSynth/releases/download/v@VERSION@/The-DSP-Behind-NeonSynth-v@VERSION@.pdf">Download the PDF</a>.</p>
+
+      <nav class="lesson-nav" aria-label="Lessons">
+        <a href="../" class="btn btn-outline btn-sm">&larr; All lessons</a>
+        <a href="../zero-delay-feedback-filter/" class="btn btn-outline btn-sm">The zero-delay feedback filter &rarr;</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>NeonSynth by Razvan Julian Petrescu / AudioDSP &middot; Licensed under AGPL-3.0-only</p>
+      <nav aria-label="Footer">
+        <a href="../../">Home</a>
+        <a href="../../learn/">Lessons</a>
+        <a href="https://github.com/kv244/NeonSynth">GitHub</a>
+        <a href="https://github.com/kv244/NeonSynth/releases/tag/v@VERSION@">v@VERSION@ Release</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="../../app.js"></script>
+</body>
+</html>

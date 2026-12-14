@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Karplus–Strong and Comb Filters Explained, with C++</title>
+  <meta name="description" content="How a feedback comb filter rings, where its peaks and decay come from, and how a low-pass in the loop makes a Karplus-Strong plucked string.">
+  <link rel="canonical" href="https://kv244.github.io/NeonSynth/learn/karplus-strong-comb-filter/">
+  <link rel="icon" href="../../favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="../../assets/icon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../assets/apple-touch-icon.png">
+
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="en_GB">
+  <meta property="og:site_name" content="NeonSynth">
+  <meta property="og:title" content="Karplus–Strong and Comb Filters Explained, with C++">
+  <meta property="og:description" content="How a feedback comb filter rings, where its peaks and decay come from, and how a low-pass in the loop makes a Karplus-Strong plucked string.">
+  <meta property="og:url" content="https://kv244.github.io/NeonSynth/learn/karplus-strong-comb-filter/">
+  <meta property="og:image" content="https://kv244.github.io/NeonSynth/assets/images/social-preview.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Karplus–Strong and Comb Filters Explained, with C++">
+  <meta name="twitter:description" content="How a feedback comb filter rings, where its peaks and decay come from, and how a low-pass in the loop makes a Karplus-Strong plucked string.">
+  <meta name="twitter:image" content="https://kv244.github.io/NeonSynth/assets/images/social-preview.png">
+
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": [
+        "TechArticle",
+        "LearningResource"
+      ],
+      "headline": "Karplus–Strong and the comb filter: plucked strings from a delay line",
+      "name": "Karplus–Strong and Comb Filters Explained, with C++",
+      "description": "How a feedback comb filter rings, where its peaks and decay come from, and how a low-pass in the loop makes a Karplus-Strong plucked string.",
+      "url": "https://kv244.github.io/NeonSynth/learn/karplus-strong-comb-filter/",
+      "inLanguage": "en",
+      "learningResourceType": "Lesson",
+      "educationalLevel": "Intermediate",
+      "teaches": "Comb filters, feedback delay, Karplus-Strong synthesis, physical modelling, decay time T60, fractional delay",
+      "isAccessibleForFree": true,
+      "image": "https://kv244.github.io/NeonSynth/assets/images/fig16-feedback-page.png",
+      "author": {
+        "@type": "Person",
+        "name": "Razvan Julian Petrescu"
+      },
+      "isPartOf": {
+        "@type": "Course",
+        "name": "Learn synthesis with code",
+        "url": "https://kv244.github.io/NeonSynth/learn/",
+        "description": "Free lessons on how synths work, with the maths and C++ behind each: aliasing and BLEP, zero-delay filters, FM, granular synthesis, Karplus-Strong.",
+        "provider": {
+          "@type": "Person",
+          "name": "Razvan Julian Petrescu"
+        }
+      },
+      "about": {
+        "@type": "SoftwareApplication",
+        "name": "NeonSynth",
+        "url": "https://kv244.github.io/NeonSynth/",
+        "applicationCategory": "MultimediaApplication",
+        "operatingSystem": "Windows 10, Windows 11"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "NeonSynth",
+          "item": "https://kv244.github.io/NeonSynth/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Lessons",
+          "item": "https://kv244.github.io/NeonSynth/learn/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Karplus–Strong and the comb filter",
+          "item": "https://kv244.github.io/NeonSynth/learn/karplus-strong-comb-filter/"
+        }
+      ]
+    }
+  ]
+}
+  </script>
+
+  <link rel="preload" href="../../assets/fonts/VT323-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../styles.css">
+  <link rel="stylesheet" href="../../learn/learn.css">
+</head>
+<body class="scanlines-on">
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="../../" class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>NEON_SYNTH</span>
+      </a>
+
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Toggle navigation">
+        Menu
+      </button>
+
+      <nav id="primary-nav" class="nav-links" aria-label="Primary">
+        <a href="../../">Home</a>
+        <a href="../../learn/">Lessons</a>
+        <a href="https://github.com/kv244/NeonSynth/blob/master/docs/theory/DSP-Behind-NeonSynth.md">Book</a>
+        <a href="https://github.com/kv244/NeonSynth">Source</a>
+        <button id="scanlines-btn" class="btn-scanlines" type="button" aria-pressed="true">[SCANLINES]</button>
+        <a href="https://github.com/kv244/NeonSynth/releases/tag/v@VERSION@" class="btn btn-cyan btn-sm">Download Free</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top" class="container">
+    <article class="lesson">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="../../">NeonSynth</a><span aria-hidden="true">/</span><a href="../">Lessons</a><span aria-hidden="true">/</span><span>Karplus–Strong and the comb filter</span></nav>
+      <p class="eyebrow">LESSON 5 OF 5</p>
+      <h1>Karplus–Strong and the comb filter: plucked strings from a delay line</h1>
+      <p class="standfirst">Feed a delay line back into itself and it rings at the frequency whose period matches the delay. Put a gentle low-pass inside the loop and the high harmonics die first, exactly like a plucked string. That is Karplus&ndash;Strong, from 1983, and it is one of the cheapest physical models there is.</p>
+
+      <h2>Hear it</h2>
+      <audio controls preload="none" aria-label="Tuned Comb Pluck preset"><source src="../../assets/learn/039-tuned-comb-pluck.mp3" type="audio/mpeg"></audio>
+      <p class="muted">Tuned Comb Pluck preset.</p>
+      <figure>
+        <img src="../../assets/images/fig16-feedback-page.png" alt="NeonSynth FEEDBACK page with the tuned comb controls" width="1264" height="430" decoding="async" loading="lazy">
+        <figcaption>The FEEDBACK page, where the comb lives.</figcaption>
+      </figure>
+
+      <h2>The comb: peaks and poles</h2>
+<p>A delay of &tau; samples fed back with gain g has the transfer function</p>
+<pre class="eq">H(z) = 1 / ( 1 - g&middot;z^-&tau; )</pre>
+<p>Its poles solve z<sup>&tau;</sup> = g. For positive g they sit at every multiple of F<sub>s</sub>/&tau;, a full harmonic series. For negative g they move to the odd multiples of F<sub>s</sub>/2&tau;, a hollow, clarinet-like series an octave lower. The peaks are tall: |H| reaches 1/(1 - |g|), which is +26 dB at g = 0.95 and +34 dB at 0.98.</p>
+      <h2>How long it rings</h2>
+<p>Each trip round the loop multiplies the sound by |g|, so the time to fall 60 dB is</p>
+<pre class="eq">T60 = (&tau; / Fs) &middot; ln(1000) / ( -ln|g| )</pre>
+<p>That is 134.7 trips at g = 0.95 and 341.9 at 0.98: 0.51 s and 1.31 s at middle C. NeonSynth caps the feedback at 98% so every comb dies away eventually.</p>
+      <h2>Karplus&ndash;Strong: a filter inside the loop</h2>
+<p>Karplus and Strong's plucked string is the same loop with a two-point average as the filter:</p>
+<pre class="eq">y[n] = x[n] + &frac12;&middot;( y[n - N] + y[n - N - 1] )</pre>
+<p>A burst of noise is the pluck, the delay line is the string, and the average is a low-pass, so the high harmonics lose more on every trip and fade first. The average also delays by half a sample, so the string sounds at F<sub>s</sub>/(N + &frac12;), not F<sub>s</sub>/N.</p>
+<p>In NeonSynth the voice's own filter sits in the loop, so each harmonic gets its own decay time. For C3 at 95% feedback with the cutoff at 2 kHz, the fundamental rings for about 1.03 s, while a harmonic at the cutoff keeps only 0.67 of itself per trip and lasts about 0.13 s: the note darkens as it fades.</p>
+      <h2>Tuning it properly</h2>
+<p>The filter's phase lag shifts the pitch, as the half sample does in the original. NeonSynth corrects the delay for the DC blocker's and the low-pass's phase at the lowest peak, and reads the delay line at fractional positions with a four-point Catmull&ndash;Rom (Hermite) interpolator. Linear interpolation would make the treble flutter as the delay moves, and an allpass would ring when modulated. Measured over 65 cases, the lowest peak lands within 3.87 cents.</p>
+
+      <h2>In the code</h2>
+      <div class="code-ref">
+        <p>Everything above is implemented in readable C++ (C++20, JUCE), with tests that check the numbers quoted here:</p>
+        <ul>
+          <li><a href="https://github.com/kv244/NeonSynth/blob/master/src/dsp/Feedback.h"><code>src/dsp/Feedback.h</code></a>: the feedback loop, the tuned comb and its tuning correction</li>
+        </ul>
+      </div>
+
+      <h2>Try it in NeonSynth</h2>
+      <p>On the FEEDBACK page, switch to the tuned comb, raise the amount towards 95% and play short notes. Lower CUTOFF to hear the decay darken, and try a negative amount for the hollow odd-harmonic version.</p>
+      <p><a href="https://github.com/kv244/NeonSynth/releases/tag/v@VERSION@" class="btn btn-cyan">Download NeonSynth free (Windows, VST3 &amp; standalone)</a></p>
+
+      <h2>Go deeper</h2>
+      <p>This lesson condenses chapter <a href="https://github.com/kv244/NeonSynth/blob/master/docs/theory/DSP-Behind-NeonSynth.md#m113-the-comb-transfer-function-poles-peaks-and-decay">M11.3 The comb: transfer function, poles, peaks and decay</a> of <em>The DSP Behind NeonSynth</em>, the free textbook that comes with the synth, with full derivations and measurements. <a href="https://github.com/kv244/NeonSynth/releases/download/v@VERSION@/The-DSP-Behind-NeonSynth-v@VERSION@.pdf">Download the PDF</a>.</p>
+
+      <nav class="lesson-nav" aria-label="Lessons">
+        <a href="../granular-synthesis/" class="btn btn-outline btn-sm">&larr; Granular synthesis</a>
+        <a href="../" class="btn btn-outline btn-sm">All lessons &rarr;</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>NeonSynth by Razvan Julian Petrescu / AudioDSP &middot; Licensed under AGPL-3.0-only</p>
+      <nav aria-label="Footer">
+        <a href="../../">Home</a>
+        <a href="../../learn/">Lessons</a>
+        <a href="https://github.com/kv244/NeonSynth">GitHub</a>
+        <a href="https://github.com/kv244/NeonSynth/releases/tag/v@VERSION@">v@VERSION@ Release</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="../../app.js"></script>
+</body>
+</html>
