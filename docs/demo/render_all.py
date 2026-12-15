@@ -20,10 +20,14 @@ About 15 minutes. Needs the Python test requirements (numpy, mido, pedalboard) a
 kosmische suite, soundfile.
 """
 import hashlib
+import io
+import os
 import re
+import stat
 import shutil
 import subprocess
 import sys
+import time
 import zipfile
 from pathlib import Path
 
@@ -95,13 +99,39 @@ def seconds(path: Path) -> float:
         return f.frames / f.samplerate
 
 
-def to_mp3(wav: Path, mp3: Path) -> None:
-    """128 kbps MP3, the rate the page's other clips use (about 1 MB a minute)."""
+def to_mp3(wav: Path, mp3: Path) -> bool:
+    """128 kbps MP3, the rate the page's other clips use (about 1 MB a minute).
+
+    Encoded in memory first, so a file that cannot be written (open in a player, Explorer's
+    preview pane, a sync client or a virus scan on Windows) is retried for a few seconds and
+    then reported, not a traceback that throws away the rest of the run. False if not written.
+    """
     with AudioFile(str(wav)) as f:
         audio, rate = f.read(f.frames), f.samplerate
-    mp3.parent.mkdir(parents=True, exist_ok=True)
-    with AudioFile(str(mp3), "w", rate, audio.shape[0], quality="128K") as f:
+    buffer = io.BytesIO()
+    with AudioFile(buffer, "w", rate, audio.shape[0], format="mp3", quality="128K") as f:
         f.write(audio)
+    data = buffer.getvalue()
+    mp3.parent.mkdir(parents=True, exist_ok=True)
+    for attempt in range(5):
+        try:
+            if mp3.exists() and not os.access(mp3, os.W_OK):
+                mp3.chmod(mp3.stat().st_mode | stat.S_IWRITE)   # read-only attribute
+            mp3.write_bytes(data)
+            return True
+        except OSError as error:
+            last = error
+            time.sleep(1.0 + attempt)
+    print(f"could not write {mp3}: {last}\n  close whatever has it open (a player, Explorer's "
+          f"preview pane, a sync client) and re-run", file=sys.stderr)
+    return False
+
+
+def preset_names(vst: str) -> list:
+    """The plug-in's program list, as render_presets.py sees it."""
+    import pedalboard
+    from render_presets import plugin_path
+    return list(pedalboard.load_plugin(plugin_path(vst)).parameters["program"].valid_values)
 
 
 def length(s: float) -> str:
@@ -126,6 +156,20 @@ def main() -> int:
     wav_dir = wav_dir.resolve()
     build = build_id(vst)
 
+    # A plug-in built before the checkout's last preset change renders the wrong bank (and the
+    # zip check would refuse it after 15 minutes of rendering): stop now and say so.
+    sys.path.insert(0, str(DEMO))
+    from render_presets import categories
+    plugin_has, source_has = preset_names(vst), list(categories())
+    if plugin_has != source_has:
+        extra = [n for n in source_has if n not in plugin_has]
+        print(f"{vst} has {len(plugin_has)} factory presets, src/state/FactoryPresets.h has "
+              f"{len(source_has)}" + (f" (missing: {', '.join(extra)})" if extra else "") +
+              ".\nThis plug-in was built from another version: rebuild it from this checkout "
+              "(cmake --build build --config Release) and pass the new build's VST3.", file=sys.stderr)
+        return 1
+    failed = []
+
     for name, title, script, arguments, master, cues, _ in DEMOS:
         run = wav_dir / name
         if only and name not in only:
@@ -137,7 +181,8 @@ def main() -> int:
         if result.returncode != 0:
             print(f"{script} failed ({result.returncode})", file=sys.stderr)
             return 1
-        to_mp3(run / master, OUT / f"{name}.mp3")
+        if not to_mp3(run / master, OUT / f"{name}.mp3"):
+            failed.append(f"{name}.mp3")
         if cues:
             shutil.copyfile(run / cues, OUT / f"{name}.txt")
         (run / STAMP).write_text(build, encoding="utf-8")
@@ -149,7 +194,8 @@ def main() -> int:
         if result.returncode != 0:
             return 1
         for wav in sorted(presets.glob("*.wav")):
-            to_mp3(wav, OUT / "presets" / f"{wav.stem}.mp3")
+            if not to_mp3(wav, OUT / "presets" / f"{wav.stem}.mp3"):
+                failed.append(f"presets/{wav.stem}.mp3")
         (presets / STAMP).write_text(build, encoding="utf-8")
 
     write_index()
@@ -163,11 +209,14 @@ def main() -> int:
                  or (master and not (f / master).is_file())]
         from render_presets import categories, slug
         clips = [wav_dir / "presets" / f"{i:03d}-{slug(n)}.wav" for i, n in enumerate(categories(), 1)]
-        if any(not clip.is_file() for clip in clips) and "presets" not in stale:
+        absent = [clip.name for clip in clips if not clip.is_file()]
+        if absent and "presets" not in stale:
             stale.append("presets")
         if stale:
             print(f"no zip: {', '.join(stale)} missing or rendered by another build; re-render them "
                   f"(--only {' '.join(stale)}) with this plug-in first", file=sys.stderr)
+            if absent:
+                print(f"  preset clips missing: {', '.join(absent)}", file=sys.stderr)
             return 1
         packed = [(wav_dir / name / master, f"{name}.wav") for name, _, _, _, master, _, _ in DEMOS]
         packed += [(clip, f"presets/{clip.name}") for clip in clips]
@@ -175,6 +224,9 @@ def main() -> int:
             for path, inside in packed:
                 z.write(path, inside)
         print(f"wrote {archive}")
+    if failed:
+        print(f"{len(failed)} MP3s in demos/ not written: {', '.join(failed)}", file=sys.stderr)
+        return 1
     return 0
 
 
