@@ -183,6 +183,7 @@ def main() -> int:
             return 1
         if not to_mp3(run / master, OUT / f"{name}.mp3"):
             failed.append(f"{name}.mp3")
+            cues = None   # keep the old cue list with the old MP3
         if cues:
             shutil.copyfile(run / cues, OUT / f"{name}.txt")
         (run / STAMP).write_text(build, encoding="utf-8")
@@ -198,7 +199,7 @@ def main() -> int:
                 failed.append(f"presets/{wav.stem}.mp3")
         (presets / STAMP).write_text(build, encoding="utf-8")
 
-    write_index()
+    write_index(set(failed))
     if "--zip" in sys.argv:
         archive = wav_dir / f"NeonSynth-demos-v{version()}-wav.zip"
         # Every master in the WAV folder, so a partial re-render (--only) still packs the full set,
@@ -230,8 +231,15 @@ def main() -> int:
     return 0
 
 
-def write_index() -> None:
-    """demos/README.md from what is in demos/ now, so a partial re-render keeps the rest listed."""
+def write_index(failed: set = frozenset()) -> None:
+    """demos/README.md from what is in demos/ now, so a partial re-render keeps the rest listed.
+
+    MP3s that could not be written (failed, paths relative to demos/) are not opened again,
+    since a lock that refused the write may refuse the read too; their length shows as "?".
+    """
+    def clip_length(mp3: Path) -> str:
+        return "?" if mp3.relative_to(OUT).as_posix() in failed else length(seconds(mp3))
+
     lines = [
         "# NeonSynth demos",
         "",
@@ -250,7 +258,7 @@ def write_index() -> None:
         if not mp3.exists():
             continue
         cue = f" ([cues]({name}.txt))" if cues and (OUT / f"{name}.txt").exists() else ""
-        lines.append(f"| [{title}]({name}.mp3){cue} | {length(seconds(mp3))} | "
+        lines.append(f"| [{title}]({name}.mp3){cue} | {clip_length(mp3)} | "
                      f"[{script}](../docs/demo/{script}) | {about} |")
     lines += [
         "",
@@ -270,7 +278,7 @@ def write_index() -> None:
         number, _, rest = mp3.stem.partition("-")
         name, kind = names.get(rest, (rest, ""))
         lines.append(f"| {int(number)} | [{name}](presets/{mp3.name}) | {kind} | "
-                     f"{length(seconds(mp3))} |")
+                     f"{clip_length(mp3)} |")
     (OUT / "README.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
