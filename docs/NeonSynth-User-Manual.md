@@ -11,7 +11,8 @@ For musicians, begin with one note and one waveform, without stacked oscillator 
 **Instrument:** NeonSynth by Razvan Julian Petrescu / AudioDSP  
 **Version:** NeonSynth v1.17, updated 13 December 2026 (what earlier versions of the manual added is listed under [Manual history](#manual-history))<br>
 **Applies to:** NeonSynth v1.17.3, source tag `v1.17.3`  
-**Formats:** VST3 instrument and standalone application; a Windows installer is supplied with each release ([latest release](https://github.com/kv244/NeonSynth/releases/latest)).
+**Formats:** VST3 instrument and standalone application; a Windows installer is supplied with each release ([latest release](https://github.com/kv244/NeonSynth/releases/latest)).  
+**Volume:** 1 of 2, for musicians; no programming is needed. Volume 2, [The DSP Behind NeonSynth](theory/DSP-Behind-NeonSynth.md), is for programmers: the mathematics, the code, and how to script the plug-in from Python.
 
 ### About this manual
 

@@ -92,7 +92,7 @@ mathematics: band-limited edges, the zero-delay-feedback filter and its self-osc
 anti-aliased drive, granular synthesis, resampling, modulation, glide and the sequencer's clock, Fourier
 series and wavetables, ring modulation, FM, Volterra series, feedback loops, delay-based effects and the
 pitch envelope. Part II connects each control to that mathematics, its code and its tests; Part III covers
-JUCE and development; Part IV holds twenty-two listening laboratories. Like the manual, it is checked
+JUCE, development and scripting the plug-in from Python; Part IV holds twenty-two listening laboratories. Like the manual, it is checked
 against the release it names, and each release carries it as a PDF.
 
 ## Installation

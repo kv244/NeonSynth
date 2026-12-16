@@ -721,6 +721,7 @@ The include rule (v1.17.2): `src/plugin/NeonSynthProcessor.h` includes no header
 | `tests/integrity.py` | Versions, parameters described in the manual, links, constants defined once, the preset table, quoted code names, code file sizes, and filtered cppcheck |
 | `tests/complexity_report.py` | Lines of code and the cyclomatic complexity of every plugin function, as Markdown (`pip install lizard`); CI runs it on every push and pull request |
 | `tests/run_demos.py` | Runs every demo script in `docs/demo` in its short form against a VST3 and checks every WAV it writes is finite and audible (CI, Linux, since v1.13.0) |
+| `tests/run_listings.py` | Runs the programming chapter's scripts (`docs/theory/listings`, Chapter 21 of the companion book) against a VST3; each asserts its own result, and every WAV it writes must be finite and audible (CI, Linux, v1.18.0). `build_book.py --check` compares the chapter with the files |
 | `tests/compare_versions.py` | Renders a set of sessions through two VST3 builds and requires identical audio (CI compares against the previous release, factory presets included) |
 | `CMakeLists.txt` | Build config — Standalone + VST3, where JUCE comes from, `NEONSYNTH_LTO`, the two test libraries and the test programs |
 | `icon.png` | Application / plugin icon |
