@@ -7,6 +7,7 @@
 
 #include "plugin/NeonSynthProcessor.h"
 #include "gui/NeonSynthEditor.h"
+#include "gui/UpdateNotice.h"
 
 namespace
 {
@@ -141,6 +142,8 @@ void NeonSynthEditor::layout()
     oscilloscope.setBounds (444, 128, 492, 204);
     spectrum.setBounds (444, 128, 492, 204);
     harmonicsView.setBounds (444, 128, 492, 204);
+    if (updateNotice != nullptr)
+        updateNotice->setBounds (452, 136, 476, 30);   // v1.18.2: over the top of the scope's trace area
 
     // OUTPUT panel (the top of the right-hand column): WIDTH across the top, CHARACTER and its
     // MIX under it, then a channel strip: the GAIN fader (dB marks to its left,

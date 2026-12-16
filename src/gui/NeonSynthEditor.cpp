@@ -10,6 +10,7 @@
 
 #include "plugin/NeonSynthProcessor.h"
 #include "gui/NeonSynthEditor.h"
+#include "gui/UpdateNotice.h"
 
 NeonSynthEditor::NeonSynthEditor (NeonSynthProcessor& p)
     : AudioProcessorEditor (&p), synthProcessor (p), apvts (p.getAPVTS()), harmonicsView (p, p.getAPVTS()),
@@ -445,7 +446,18 @@ NeonSynthEditor::NeonSynthEditor (NeonSynthProcessor& p)
     helpButton.setColour (juce::TextButton::textColourOffId,  neon::cyan);
     helpButton.setColour (juce::TextButton::textColourOnId,   neon::cyan);
     helpButton.setColour (juce::ComboBox::outlineColourId,    neon::cyan.withAlpha (0.6f));
-    helpButton.onClick = [this] { openManual(); };
+    helpButton.onClick = [this]
+    {
+        if (updateNotice == nullptr)
+            openManual();   // a plug-in: the manual, as before v1.18.2
+        else
+            createHelpMenu().showMenuAsync (juce::PopupMenu::Options().withTargetComponent (&helpButton).withMinimumWidth (260),
+                                            [safe = juce::Component::SafePointer<NeonSynthEditor> (this)] (int item)
+                                            {
+                                                if (safe != nullptr)
+                                                    safe->helpMenuItemChosen (item);
+                                            });
+    };
     content.addAndMakeVisible (helpButton);
 
     // SCANLINES: a view setting saved with the session, like SCOPE / SPECTRUM.
@@ -506,6 +518,16 @@ NeonSynthEditor::NeonSynthEditor (NeonSynthProcessor& p)
     pageBar.onChoose = [this] (int page) { setPage (page); };
     content.addAndMakeVisible (pageBar);
 
+    // v1.18.2: the Standalone's update notice, over the top of the scope's trace area. A plug-in
+    // never creates it, so it never goes online.
+    if (synthProcessor.wrapperType == juce::AudioProcessor::wrapperType_Standalone)
+    {
+        updateNotice = std::make_unique<UpdateNotice>();
+        updateNotice->setComponentID ("updateNotice");
+        content.addChildComponent (*updateNotice);
+        helpButton.setTooltip ("Help: the user manual and update checks");
+    }
+
     content.addAndMakeVisible (midiLearnOverlay);   // over the controls (right-clicks only)
     content.addChildComponent (scanlines);     // added last, over everything; clicks pass through it
 
@@ -565,6 +587,32 @@ NeonSynthEditor::NeonSynthEditor (NeonSynthProcessor& p)
 
     updateReadouts();
     startTimerHz (timerHz);
+
+    if (updateNotice != nullptr)
+        updateNotice->checkAtStart();   // a background thread; silent unless a newer release exists
+}
+
+juce::PopupMenu NeonSynthEditor::createHelpMenu() const
+{
+    juce::PopupMenu menu;
+    menu.addItem (helpOpenManual, "Open the user manual");
+    if (updateNotice != nullptr)
+    {
+        menu.addSeparator();
+        menu.addItem (helpCheckAtStart, "Check for updates at start", true, updateNotice->getSettings().checksAtStart());
+        menu.addItem (helpCheckNow, "Check for updates now", ! updateNotice->isChecking());
+    }
+    return menu;
+}
+
+void NeonSynthEditor::helpMenuItemChosen (int item)
+{
+    if (item == helpOpenManual)
+        openManual();
+    else if (updateNotice != nullptr && item == helpCheckAtStart)
+        updateNotice->getSettings().setChecksAtStart (! updateNotice->getSettings().checksAtStart());
+    else if (updateNotice != nullptr && item == helpCheckNow)
+        updateNotice->checkNow();
 }
 
 NeonSynthEditor::~NeonSynthEditor()

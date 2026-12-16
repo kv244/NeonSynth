@@ -11,6 +11,14 @@ Reports of such bugs are welcome.
 | 1.10.x | Yes: fixes are released as a new 1.10 patch release |
 | Older than 1.10.0 | Best effort: the fix goes into the next release, not into old versions |
 
+## Network access
+
+- The **Standalone** makes one HTTPS request at start, to `api.github.com`, to ask for the latest full
+  release. It sends only NeonSynth's name and version, and nothing else about the user (GitHub sees the address it comes from, as for any web request). It can be switched
+  off in the ? menu, or by setting `check-at-start: off` in `Documents/NeonSynth/Update check.txt`.
+- The **VST3 plug-in** makes no network request at all.
+- The reply from GitHub is treated as untrusted input.
+
 ## Reporting a vulnerability
 
 Please report privately, not in a public issue or pull request.
