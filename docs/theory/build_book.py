@@ -409,6 +409,7 @@ blockquote { margin: 1mm 0 4mm; padding: 3mm 4.5mm 0.5mm; background: var(--pane
              border-left: 3pt solid var(--blue); break-inside: avoid; }
 blockquote p:first-child strong { font-size: 10.8pt; }
 img { max-width: 100%; }
+td img { min-width: 27mm; display: block; }   /* the Fourier table's thumbnails (M3.1) */
 """
 
 HEAD = re.compile(r'<h([12]) id="([^"]+)">(.*?)</h\1>', re.S)

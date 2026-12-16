@@ -59,6 +59,7 @@ For each of five cases the tool sets parameters, plays a note into the processor
 | 21 The GRAIN page (v1.16.5) | `fig21-grain-page` | Actual application capture (`ui-grain`) | the v1.16.5 Standalone at 150%, page GRAIN (session property page = 3), Source Granular on the built-in pad, SCAN +0.50x, SIZE SPREAD 60%, PAN SPREAD 70%, RUN on with SYNC off; the page's panel cropped from the capture (1264 × 430 at x 631, y 521 of the 1920 × 1290 plugin area), no callouts |
 | 22 The SHAPE strip with SHAPE and HEARD (v1.17.3) | `fig22-heard` | Actual application capture (`ui-heard-open-soft`, `ui-heard-resonant`, `ui-heard-ring`) | `compose_ui.py --only fig22` |
 | Cover | `cover` | Drawn artwork in the editor's CRT look, with the version and release date | `cover.py --date "<release date>"` (redraw on every version bump; CI checks the version) |
+| Fourier-series table (the book's §M3.1) | `fourier-table-<n>-<name>` in `docs/theory/images/` | Waveform thumbnails drawn from the table's own series; `--verify` checks every formula against an FFT (no audio, no plug-in) | `fourier_table.py` |
 
 Every figure is written as an SVG (text as outlines) and a PNG at 300 dpi. All but the cover are drawn 160 mm wide, the print text width, with 9 pt labels and 10 pt panel titles in DejaVu Sans. Lines are told apart by style and label as well as by colour, so they read in grayscale. The captions in the manual carry the same kind label.
 
