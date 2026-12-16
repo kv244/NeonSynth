@@ -294,6 +294,7 @@ set(neonsynth_cpp_sources
     src/gui/ChordReadout.cpp
     src/gui/MidiLearnOverlay.cpp
     src/gui/UpdateNotice.cpp
+    src/gui/CodePanelText.cpp
     src/plugin/NeonSynthProcessor.cpp
     src/plugin/Parameters.cpp
     src/plugin/MidiRouter.cpp
@@ -409,6 +410,9 @@ target_sources(NeonSynth
         src/gui/MidiLearnOverlay.cpp
         src/gui/UpdateNotice.h
         src/gui/UpdateNotice.cpp
+        src/gui/CodePanelText.h
+        src/gui/CodePanelText.cpp
+        src/gui/CodePanelEntries.h
         # src/plugin
         src/plugin/NeonSynthProcessor.h
         src/plugin/NeonSynthProcessor.cpp
@@ -423,6 +427,7 @@ target_sources(NeonSynth
         src/plugin/VoiceAllocator.h
         src/plugin/NeonSynthVoice.h
         src/plugin/VoiceInfo.h
+        src/plugin/VoiceParams.h
         src/plugin/NeonSynthVoice.cpp
         src/plugin/MidiLogger.h
         src/plugin/MidiLogger.cpp
@@ -600,11 +605,12 @@ if(NEONSYNTH_BUILD_TESTS)
     #   HeardCycleTests       v1.17.3: the SHAPE strip's HEARD tap (plugin/HeardCycle.h): bins, true scale, audio unchanged
     #   UpdateCheckTests      v1.18.2: the Standalone's update check with saved replies (never online), its settings
     #                         file, the notice, and that a plug-in never checks (an X display on Linux)
+    #   CodePanelTests        v1.18.0: the live code panel's table (every parameter, lines as in the source), values, wrapping, links
     set(NEONSYNTH_ENGINE_TESTS RealtimeSafetyTests ParameterLayoutTests SessionStateTests StateFuzzTests EditorTests PitchTests MidiModulationTests
         PlayingTests PresetTests VoiceStealingTests SweepTests RouterTests FourierTests FourierDspTests RingFmTests VolterraTests
         ScreenshotTests PageTests EditorViewTests EditorLookTests HarmonicsViewTests FeedbackTests ChorusTests EchoTests PitchEnvelopeTests ReverbTests
         VelocityTests StepKeysTests AftertouchTests ChordTests MidiLearnTests GrainMovementTests GrainPageTests
-        FavouritesTests HeardCycleTests UpdateCheckTests)
+        FavouritesTests HeardCycleTests UpdateCheckTests CodePanelTests)
     if(NEONSYNTH_TSAN)
         # RealtimeSafetyTests replaces operator new to catch allocations, and so does TSan's
         # runtime: the two cannot be linked together. The other jobs run it.
