@@ -58,6 +58,7 @@ For each of five cases the tool sets parameters, plays a note into the processor
 | 20 The signal flow at a glance (v1.16.5; v1.17.3 adds the HEARD and SCOPE taps) | `fig20-signal-overview` | Explanatory schematic, drawn from the source code (not from audio) | `signal_overview.py` |
 | 21 The GRAIN page (v1.16.5) | `fig21-grain-page` | Actual application capture (`ui-grain`) | the v1.16.5 Standalone at 150%, page GRAIN (session property page = 3), Source Granular on the built-in pad, SCAN +0.50x, SIZE SPREAD 60%, PAN SPREAD 70%, RUN on with SYNC off; the page's panel cropped from the capture (1264 × 430 at x 631, y 521 of the 1920 × 1290 plugin area), no callouts |
 | 22 The SHAPE strip with SHAPE and HEARD (v1.17.3) | `fig22-heard` | Actual application capture (`ui-heard-open-soft`, `ui-heard-resonant`, `ui-heard-ring`) | `compose_ui.py --only fig22` |
+| 23 The code panel while CUTOFF is dragged (v1.18.0) | `fig23-code-panel` | Actual application capture | the display's crop of the built panel, scaled to 780 px wide |
 | Cover | `cover` | Drawn artwork in the editor's CRT look, with the version and release date | `cover.py --date "<release date>"` (redraw on every version bump; CI checks the version) |
 | Fourier-series table (the book's §M3.1) | `fourier-table-<n>-<name>` in `docs/theory/images/` | Waveform thumbnails drawn from the table's own series; `--verify` checks every formula against an FFT (no audio, no plug-in) | `fourier_table.py` |
 

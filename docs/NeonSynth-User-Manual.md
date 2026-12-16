@@ -291,6 +291,7 @@ Earlier versions: [CHANGELOG](https://github.com/kv244/NeonSynth/blob/master/CHA
   - [Gain and stereo width](#gain-and-stereo-width)
   - [CHARACTER and MIX](#character-and-mix)
   - [Scope, spectrum, voices, and meters](#scope-spectrum-voices-and-meters)
+  - [The code panel: the C++ behind a control](#the-code-panel-the-c-behind-a-control)
 - [Presets](#presets)
   - [The preset bar](#the-preset-bar)
   - [Favourites](#favourites)
@@ -436,7 +437,7 @@ The window looks like an old computer monitor: glowing phosphor text and traces 
 | Panel | What you do there |
 |---|---|
 | SOURCE | Pick the sound source and waveform. For Sample and Granular, load audio, choose the loop mode, and set the markers on the waveform; for Oscillator and Random, the SHAPE strip and its knobs chop, fold and add noise to the wave. The **RING** tab in the title row (v1.13.0) swaps the knob row for the ring modulator and FM. |
-| Display | Switch between SCOPE and SPECTRUM to see the mix. |
+| Display | Switch between SCOPE, SPECTRUM and HARMONICS to see the mix. **[CODE]** at the right end of the tab row (v1.18.0) shows or hides the code panel, which names the lines of C++ behind a control while you move it (see [The code panel](#the-code-panel-the-c-behind-a-control)). |
 | ENVELOPE | Set the shape of each note: drag the points on the graph or turn ATTACK, DECAY, SUSTAIN and RELEASE. The **AMP** tab shapes the level, the **FILTER** tab the filter's own envelope, the **PITCH** tab (v1.15.0) a drop in pitch at the start of each note. |
 | FILTER | Switch the filter in with ON, set its CUTOFF and mode, and the RES, DRIVE, ENV and VEL knobs. |
 | OUTPUT | Set WIDTH, colour the whole sound with CHARACTER and its MIX, raise or lower the volume with the GAIN fader beside the meters, and watch the left and right levels. |
@@ -469,7 +470,7 @@ What works without a mouse, what does not yet, and what helps with a small or di
 - **Keyboard:** the pages (Ctrl+1 to Ctrl+4), pattern undo (Ctrl+Z), the step keys (Q to I and A to K) and Esc (cancels a waiting MIDI learn) work from the keyboard once the window has it; see [Keyboard and mouse shortcuts](#keyboard-and-mouse-shortcuts). Everything else needs a mouse or another pointer: NeonSynth sets no keyboard focus order of its own, and its knobs, sliders, envelope graphs and step grid cannot be operated from the keyboard in this version.
 - **Without the window:** every host parameter can be set and automated from the DAW's own parameter list or generic editor, which hosts usually make keyboard and screen-reader friendly, and MIDI learn maps any of them to a controller; see the [parameter reference](#parameter-reference) for what each one does. The step pattern, the CHOP pattern, the harmonics and the drawn cycle are not host parameters and need the window.
 - **Screen readers:** NeonSynth has not been tested with one, and its controls are not given names for one, so a screen reader cannot be relied on in this version.
-- **Size and reading:** the window scales from 75% to 150% (960 × 645 to 1920 × 1290 pixels), text included; see [Window size](#window-size). Labels are at least 12 pixels at 100%. Values are shown as text next to every knob, not only as a position. **SCANLINES** can be switched off for a plainer screen.
+- **Size and reading:** the window scales from 75% to 150% (960 × 645 to 1920 × 1290 pixels), text included; see [Window size](#window-size). Labels are at least 12 pixels at 100%. Values are shown as text next to every knob, not only as a position. **SCANLINES** can be switched off for a plainer screen, and **[CODE]** switches off the panel that appears over the display when you move a control. The panel never takes the keyboard.
 - **Colour:** each panel has its own colour, but the controls are labelled in words and their values shown as text, so no setting is told by colour alone.
 
 ### Scanlines
@@ -1615,6 +1616,31 @@ The scope and spectrum show the stereo mid signal, `(L + R) / 2`, rather than se
 
 The output soft clipper leaves signals below −6 dBFS unchanged and constrains peaks to below approximately −1 dBFS. Its indicator signals peak shaping, not a guarantee against clipping later in the DAW chain or excessive listening volume; lower GAIN when you want less peak shaping.
 
+### The code panel: the C++ behind a control
+
+*(unusual)*
+
+![The display with the SCOPE tab and [CODE] at the right end of the tab row. Over the bottom of the display, the code panel is titled CUTOFF. Its header reads newCutoffHz, an arrow and 2517.9f. Four lines of code follow, numbered 181 to 184, with 2517.9f in place of the cutoff. A link under them names src/dsp/CytomicSvf.h, lines 181 to 184.](images/fig23-code-panel.png)
+
+Figure 23. The code panel while CUTOFF is dragged (v1.18.0, the PLAY page). *Actual application capture.* The panel covers the bottom of the display; nothing else moves.
+
+While you move a control, a panel rises from the bottom of the display, over SCOPE, SPECTRUM or HARMONICS, and shows the lines of C++ that use the control's value. It is a way to see where a knob goes in the program. You do not need to read the code to use it.
+
+What you see:
+
+- **The header.** The control's name on the left. On the right, the name the code gives the value, an arrow and the value.
+- **The value in the code.** In the lines, the value stands where the code holds it, in a box. It is written as the code holds it, not as the knob shows it: 35% is `0.35f`, and 24 ms is `0.024f`, because the code counts in fractions and seconds. Where the knob's own readout differs, it is shown beside the value in brackets.
+- **The link.** The line at the bottom gives the file, the line numbers and the release, such as `src/dsp/CytomicSvf.h  L181-L184  @ v1.18.0`. Click it to open those lines on GitHub, at the tag of the release you are running, so the lines match your copy. The panel stays while you do.
+- **The colour.** The panel's frame has the colour of the control's section: cyan, magenta, amber, green, red or violet, as in [Finding your way around](#finding-your-way-around).
+
+When it shows: while you drag, turn the wheel over, click or pick from a menu a control, and while a controller you taught with [MIDI learn](#midi-learn-map-a-knob-to-a-control) moves one. It stays for 2.5 seconds after the last change, and as long as the pointer is over it, then fades. Move the pointer onto it to read for longer or to click the link. A different control replaces it at once.
+
+When it does not show: host automation, loading a preset, the LFO and the envelopes moving a control by themselves, and the sequencer playing never show it. Drawing on the HARMONICS bars does not either, because the panel would cover your hand. Changing the page or the view hides it, and so does MIDI learn while it waits for a controller. A control with no code behind it, such as the step grid, the pattern row and the preset bar, shows nothing. Every one of the host parameters has an entry.
+
+**[CODE]**, at the right end of the tab row, switches the panel off and on. It is on in a new instance. The choice is saved with the session, like SCANLINES. It is a view setting, not a parameter, so a DAW cannot automate it and MIDI learn cannot map it, and it never changes the sound. The panel never takes the keyboard.
+
+The code is explained in Volume 2, [The DSP Behind NeonSynth](theory/DSP-Behind-NeonSynth.md); the same book says how the panel is made (§20.7).
+
 ## Presets
 
 ### The preset bar
@@ -2209,6 +2235,8 @@ Check the VST3 installation location and run the DAW's plugin rescan. This relea
 
 The source is available in the public [NeonSynth repository](https://github.com/kv244/NeonSynth), alongside the build instructions, tests, and support utilities. Treat the instrument as an executable explanation: hear a change, find its control in the code, and trace how its value affects the samples being produced.
 
+The [code panel](#the-code-panel-the-c-behind-a-control) (v1.18.0) is a shortcut into the source: move a control, and it names the file and the lines. Volume 2, [The DSP Behind NeonSynth](theory/DSP-Behind-NeonSynth.md), explains the code behind them.
+
 You do not need to understand the whole application before investigating one part. Start with the relationship between a single waveform and a single voice, then work outwards towards polyphony, sample playback, and the sequencer.
 
 ### A guided reading path
@@ -2444,7 +2472,7 @@ Some controls are not host parameters. They are saved with the session, but a DA
 - the HARMONICS view's levels and phases, and the drawn cycle of DRAW;
 - the loaded sample;
 - the MIDI learn mappings;
-- view settings: the page shown (PLAY, FEEDBACK, FX, GRAIN), the SOURCE panel's and the MODULATION panel's tab, SCOPE / SPECTRUM / HARMONICS, and SCANLINES.
+- view settings: the page shown (PLAY, FEEDBACK, FX, GRAIN), the SOURCE panel's and the MODULATION panel's tab, SCOPE / SPECTRUM / HARMONICS, SCANLINES and [CODE].
 
 ### Keyboard and mouse shortcuts
 
@@ -2469,6 +2497,7 @@ Keys held with Ctrl, Alt or Cmd do not play steps, and while a text field has th
 |---|---|---|
 | Drag a knob or slider | Changes its value. | |
 | Mouse wheel over a knob or slider | Nudges its value. | |
+| Move any control that has code behind it | Shows the code panel over the display for 2.5 seconds; click its link to open the lines on GitHub. **[CODE]** switches it off. | [The code panel](#the-code-panel-the-c-behind-a-control) |
 | Right-click any control | Opens its MIDI learn menu: LEARN, FORGET, Load MiniLab 3 map and Forget all. | [MIDI learn](#midi-learn-map-a-knob-to-a-control) |
 | Double-click the GAIN fader | Returns it to 0 dB. | [Gain and stereo width](#gain-and-stereo-width) |
 | Click the heart in the preset bar | Marks or unmarks the current preset as a favourite. Disabled until a preset is loaded. | [Favourites](#favourites) |

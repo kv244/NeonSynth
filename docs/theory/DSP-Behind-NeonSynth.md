@@ -3049,6 +3049,40 @@ These points come from NeonSynth's source and JUCE's VST3 wrapper (`juce_audio_p
 
 **Repository reading:** [`src/plugin/NeonSynthProcessor.h`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/plugin/NeonSynthProcessor.h), [`src/plugin/NeonSynthProcessor.cpp`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/plugin/NeonSynthProcessor.cpp), [`src/state/PresetManager.cpp`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/state/PresetManager.cpp), [`src/state/SessionState.cpp`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/state/SessionState.cpp). In JUCE: `modules/juce_audio_plugin_client/juce_audio_plugin_client_VST3.cpp`; in the VST3 SDK: `pluginterfaces/vst/ivstaudioprocessor.h`, `ivstcomponent.h`, `ivsteditcontroller.h`.
 
+### 20.7 The live code panel (v1.18.0)
+
+While you move a control, a panel rises over the bottom of the display and shows the few lines of C++ behind it. This section is for the programmer: how the lines are chosen, how the value gets into them, and what makes the panel appear. I put it in Chapter 20, not in Chapter 21, because it is a feature of the source and the build, not a way of scripting the plug-in; it needs a window and a hand on a control, and the Python of Chapter 21 has neither.
+
+**The markers.** The lines the panel shows are marked in the source where they live:
+
+```text
+// @code echoFeedback=feedback echoMix=mix
+...the lines the panel shows (2 to 8 rows once wrapped)...
+// @end
+```
+
+Each `id=ident` pairs a parameter id with the identifier, inside the block, that holds its value. The panel writes the value in place of every whole-word occurrence of that identifier. Choose an identifier that the block only reads: `newCutoffHz`, not `cutoffHz`, in `cutoffHz = newCutoffHz;`. One block may serve several parameters (ATTACK, DECAY, SUSTAIN and RELEASE share one), and a parameter has at most one block. All 103 host parameters have one.
+
+**The generated table.** `tests/code_panel.py` reads the markers under `src/dsp`, `src/plugin`, `src/sequencer` and `src/state` and writes `src/gui/CodePanelEntries.h`: for each parameter, the dedented lines, the file, the first and last line, and the identifier. `CodePanel` and `CodePanelText` (`src/gui/CodePanel.cpp`, `src/gui/CodePanelText.cpp`) only read that table. Nothing in it is typed by hand.
+
+**Why `--check` runs in CI.** The link at the foot of the panel carries line numbers, at the release's tag. An edit above a block moves them. So CI runs `python tests/code_panel.py --check --list` (the integrity workflow), which fails when the header differs from what the markers give, when a marker names an unknown parameter or an identifier that is not in its lines, when a parameter appears twice, when a block is not closed, or when a block needs more than eight rows. After you move code, run the script without `--check` and commit the new header. A unit test, `tests/CodePanelTests.cpp`, lays out every entry with its widest value and fails if it would not fit.
+
+**The value, as the code holds it.** The panel shows the number the DSP receives, written as a C++ literal, not the number on the knob. The script has a `SCALE` table with the processor's own scaling: a percentage parameter is times 0.01 (35% reads `0.35f`), a time in milliseconds times 0.001 (24 ms reads `0.024f`). `id=ident:int`, `:bool` and `:index` (the position of a choice) change the kind of literal. When the knob's readout differs from the literal, it is shown beside it in brackets. If the scaling in `processBlock` changes, change `SCALE` with it; otherwise the panel would show a number the code never sees.
+
+**A gesture is not automation.** The panel must show for a hand and never for a host, a preset or the LFO, and the processor cannot tell them apart by value. The difference is the change gesture. A control the user drags calls `beginChangeGesture` and `endChangeGesture`; a host writing automation, a preset load and the modulation do not. `CodePanel` is a parameter listener, and its `parameterGestureChanged` runs on whatever thread the caller uses, so it only stores atomics: the parameter's index, a gesture count and a "held" flag. A 30 Hz timer on the message thread reads them, picks the entry, and does the drawing and the fading (2.5 s hold, 0.5 s fade; the pointer over the panel holds it). A learnt MIDI controller sends no gesture, because the move happens on the audio thread inside `MidiLearn::process`. There it writes the parameter and bumps a move counter, `moveCount`, with the last parameter moved, both atomics and no lock (Chapter 19). The timer reads that counter too. The audio thread never calls the editor.
+
+**The switch.** `[CODE]` at the right end of the view's tab row is a view setting like SCANLINES: the property `codePanel` on `apvts.state`, saved with the session, default on. It is not a parameter, so a host cannot automate it and MIDI learn cannot map it. A page or view change hides the panel at once, and it never takes the keyboard.
+
+**Adding a marker for a new parameter.**
+
+1. Add the parameter as usual (§20.3).
+2. In the code that uses its value, put `// @code parameterId=identifier` above the two to eight lines that show it, and `// @end` below. Name the identifier in the lines that holds the value.
+3. If the processor scales the value, add the parameter to `SCALE` in `tests/code_panel.py`.
+4. Run `python tests/code_panel.py --list`. It rewrites the header and lists any parameter still without a block.
+5. Run the tests, then `--check`.
+
+**Repository reading:** `tests/code_panel.py` (the docstring is the specification), `src/gui/CodePanel.h`, `src/gui/CodePanel.cpp`, `src/gui/CodePanelText.h`, `src/gui/CodePanelText.cpp`, the generated `src/gui/CodePanelEntries.h`, `MidiLearn::getMoveCount` in `src/plugin/MidiLearn.h`, and `tests/CodePanelTests.cpp`.
+
 ## 21. Programming NeonSynth from Python
 
 > **Volume 2 and Volume 1.** This book is Volume 2 of NeonSynth's documentation, for programmers. Volume 1, [the user manual](../NeonSynth-User-Manual.md), is for musicians and needs no programming: it says what each control does, and this chapter does not repeat it. Here the plug-in is a function from MIDI and parameter values to audio.
@@ -4348,6 +4382,7 @@ Test filenames above are under `tests/`. A processor-level check does not imply 
 | Scope | `src/gui/ScopeView.h` |
 | FFT and filter view, alias and ring marks, the carrier | `src/gui/SpectrumView.h`, `src/gui/SpectrumView.cpp` |
 | Meters | `src/gui/LevelMeter.h` |
+| Live code panel (v1.18.0) | `src/gui/CodePanel.h`, `src/gui/CodePanel.cpp`, `src/gui/CodePanelText.h`, `src/gui/CodePanelText.cpp`; the table `src/gui/CodePanelEntries.h`, generated by `tests/code_panel.py` from the `// @code` markers in `src/`; `MidiLearn::getMoveCount` in `src/plugin/MidiLearn.h`. Checks: `tests/CodePanelTests.cpp`, `python tests/code_panel.py --check` |
 | Envelope view | `src/gui/AdsrView.h`, `src/gui/AdsrView.cpp` |
 | Voice lights | `src/gui/VoiceLights.h` |
 | Ideal-cycle/CHOP view, drawn depths | `src/gui/ShapeView.h`, `src/gui/ShapeView.cpp` |
