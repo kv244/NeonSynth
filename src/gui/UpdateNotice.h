@@ -47,7 +47,6 @@ public:
     update::Settings& getSettings()             { return settings; }
     State getState() const                      { return state; }
     juce::String getMessage() const             { return message; }
-    const update::Version& getLatest() const    { return latest; }
     bool willHideItself() const                 { return isTimerRunning(); }   // a result line, for 6 s
 
     /** Opens the release page; replaced by the tests. */
