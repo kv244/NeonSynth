@@ -153,8 +153,9 @@ namespace
                "a check starts");
         check (! checker.start ([] (update::Outcome) {}), "one check at a time");
         releaseFetch = true;
-        check (waitFor ([&] { return got.has_value(); }) && got->kind == update::Outcome::Kind::newer && got->latest == newer(),
-               "the outcome arrives");
+        waitFor ([&] { return got.has_value(); });
+        const auto outcome = got.value_or (update::Outcome {});
+        check (got.has_value() && outcome.kind == update::Outcome::Kind::newer && outcome.latest == newer(), "the outcome arrives");
         check (onMessageThread && ! fetchedOnMessageThread, "fetched off the message thread, answered on it");
 
         // A checker destroyed while its request runs stops it and calls nothing afterwards.

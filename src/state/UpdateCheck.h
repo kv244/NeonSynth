@@ -80,7 +80,7 @@ namespace update
     {
     public:
         static constexpr const char* fileName = "Update check.txt";
-        static constexpr juce::int64 maxFileBytes = 16 * 1024;
+        static constexpr juce::int64 maxFileBytes = juce::int64 { 16 } * 1024;
 
         /** Documents/NeonSynth. */
         static juce::File defaultFolder();
