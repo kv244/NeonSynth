@@ -536,8 +536,8 @@ NeonSynthEditor::NeonSynthEditor (NeonSynthProcessor& p)
     {
         // HARMONICS' own count, drawn inside the display the panel would cover.
         const auto& params = synthProcessor.getParameters();
-        auto* p = dynamic_cast<juce::AudioProcessorParameterWithID*> (params[index]);
-        return p != nullptr && p->paramID == "harmonics" && harmonicsView.isVisible();
+        auto* param = dynamic_cast<juce::AudioProcessorParameterWithID*> (params[index]);
+        return param != nullptr && param->paramID == "harmonics" && harmonicsView.isVisible();
     };
     codeButton.setClickingTogglesState (true);
     codeButton.setTooltip ("CODE: show the C++ behind a control while you move it");

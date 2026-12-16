@@ -170,7 +170,8 @@ def verify():
     away = np.abs(t - 0.5) > 0.01                      # the jumps sit at t = 1/2 here
     assert np.allclose(saw_ns(t + 0.5, A_)[away], series(lambda a, m: (0.0, [(k, "sin", 2 * a / (np.pi * k) * (-1) ** (k + 1)) for k in range(1, m + 1)]), t, A_, 4000)[away], atol=2e-3)
     kk = np.arange(1, 33, 2)
-    cus = lambda a, ph: sum(4 / np.pi * a[i] * np.sin(2 * np.pi * k * t + ph[i]) for i, k in enumerate(kk))
+    def cus(a, ph):
+        return sum(4 / np.pi * a[i] * np.sin(2 * np.pi * k * t + ph[i]) for i, k in enumerate(kk))
     assert np.allclose(cus(1.0 / kk, kk * np.pi / 2), series(sp_square_cos, t, 1.0, 31), atol=1e-9)         # row 2
     assert np.allclose(cus(2 / (np.pi * kk ** 2), np.where(kk % 4 == 1, 0.0, np.pi)), series(sp_tri_zero, t, 1.0, 31), atol=1e-9)  # row 5
     away0 = np.minimum(t, 1 - t) > 0.1

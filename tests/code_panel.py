@@ -80,10 +80,10 @@ def ident_pattern(ident):
 
 def display_lines(lines):
     """Tabs to 4 spaces, trailing space dropped, common indent removed (as the panel shows them)."""
-    lines = [l.expandtabs(4).rstrip() for l in lines]
-    indents = [len(l) - len(l.lstrip()) for l in lines if l.strip()]
+    lines = [ln.expandtabs(4).rstrip() for ln in lines]
+    indents = [len(ln) - len(ln.lstrip()) for ln in lines if ln.strip()]
     cut = min(indents) if indents else 0
-    return [l[cut:] for l in lines]
+    return [ln[cut:] for ln in lines]
 
 
 def wrapped_rows(line, width=COLUMNS):
@@ -148,7 +148,7 @@ def scan(errors):
                     rows = 0
                     for _, ident, _ in bindings:
                         shown = ident_pattern(ident).sub("W" * WIDEST_VALUE, code)
-                        rows = max(rows, sum(wrapped_rows(l) for l in shown.split("\n")))
+                        rows = max(rows, sum(wrapped_rows(ln) for ln in shown.split("\n")))
                     if rows > MAX_ROWS:
                         errors.append(f"{rel}:{open_at}: needs {rows} rows, more than {MAX_ROWS}")
                     blocks.append({"file": rel, "first": first, "last": last, "lines": lines, "bindings": bindings})
