@@ -28,6 +28,7 @@
 #include "gui/ChordBox.h"
 #include "gui/ChordReadout.h"
 #include "gui/MidiLearnOverlay.h"
+#include "gui/CodePanel.h"
 
 class UpdateNotice;
 
@@ -111,6 +112,7 @@ public:
     void helpMenuItemChosen (int item);
     /** The update notice: only in the Standalone, nullptr in a plug-in. */
     UpdateNotice* getUpdateNotice() const noexcept   { return updateNotice.get(); }
+    CodePanel& getCodePanel() noexcept               { return codePanel; }   // v1.18.0, for the tests
 
 private:
     using SliderAttachment   = juce::AudioProcessorValueTreeState::SliderAttachment;
@@ -125,6 +127,7 @@ private:
     static constexpr float unusedAlpha = 0.45f;   // a source's controls while another source plays
     static_assert (PageBar::dimmedAlpha == unusedAlpha, "a dimmed page tab looks like a dimmed control");
     static inline const juce::Identifier viewPropertyId { "view" };
+    static inline const juce::Identifier codePanelPropertyId { "codePanel" };   // v1.18.0: [CODE], a view setting
     static inline const juce::Identifier drawPropertyId { "draw" };   // DRAW in the SHAPE strip
     static inline const juce::Identifier sourceTabPropertyId { "sourceTab" };  // 0 = the source's own knobs, 1 = RING
     static inline const juce::Identifier pagePropertyId { "page" };            // 0 = PLAY, 1 = FEEDBACK; 2 = FX
@@ -357,6 +360,12 @@ private:
     std::unique_ptr<UpdateNotice> updateNotice;   // v1.18.2, Standalone only
     juce::TextButton scanlinesButton { "SCANLINES" };
     neon::crt::ScanlineOverlay scanlines;
+
+    // v1.18.0: the live code panel over the bottom of the view's display, and [CODE] in the
+    // view's tab row, which switches it (saved with the session, not a parameter).
+    CodePanel        codePanel { synthProcessor, &synthProcessor.getMidiLearn() };
+    juce::TextButton codeButton { "CODE" };
+    void setCodePanel (bool on);
 
     // The pages and their tabs. Adding a page: its class, a slot here and a tab below.
     static constexpr int numPages = 4;

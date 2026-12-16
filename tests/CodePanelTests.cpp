@@ -12,12 +12,18 @@
       - Layout: every identifier occurrence becomes the value, never split; lines wrap at a space
         with the continuation indented; every entry fits in 8 rows with the widest value.
       - The link: github.com/kv244/NeonSynth/blob/v<version>/<file>#L<first>-L<last>.
+      - The panel in the editor: a gesture shows it with the value; automation and a preset load
+        do not; a learnt controller does; it holds 2.5 s, stays while hovered, fades in 0.5 s;
+        [CODE] off, a page change and MIDI learn hide it; [CODE] is kept with the state; the
+        link opens the URL; it never overlaps the update notice's strip.
 
     Build with CMake:  cmake --build build --target CodePanelTests; run it, it exits non-zero on failure.
 */
 #include "EditorTestSupport.h"
 #include "plugin/NeonSynthProcessor.h"
 #include "gui/CodePanelText.h"
+#include "gui/CodePanel.h"
+#include "gui/NeonSynthEditor.h"
 
 using namespace editortest;
 namespace cp = neon::codepanel;
@@ -169,14 +175,179 @@ namespace
         check (cp::sourceUrl (b, "1.18.0") == "https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/CytomicSvf.h#L174-L177",
                "the link is the lines at the release's tag");
     }
+
+    int indexOf (juce::AudioProcessor& p, const juce::String& id)
+    {
+        const auto& params = p.getParameters();
+        for (int i = 0; i < params.size(); ++i)
+            if (const auto* q = dynamic_cast<const juce::AudioProcessorParameterWithID*> (params[i]); q != nullptr && q->paramID == id)
+                return i;
+        return -1;
+    }
+
+    juce::MouseEvent mouseAt (juce::Component& c, juce::Point<float> at)
+    {
+        return { juce::Desktop::getInstance().getMainMouseSource(), at, {}, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+                 &c, &c, juce::Time(), at, juce::Time(), 1, false };
+    }
+
+    void gesture (juce::AudioProcessor& p, const juce::String& id, float normalised)
+    {
+        auto* param = p.getParameters()[indexOf (p, id)];
+        param->beginChangeGesture();
+        param->setValueNotifyingHost (normalised);
+        param->endChangeGesture();
+    }
+
+    void testPanel()
+    {
+        std::printf ("\nThe panel in the editor\n");
+        NeonSynthProcessor processor;
+        processor.getMidiLearn().setDefaultFile ({});
+        processor.getMidiLearn().forgetAll();
+        std::unique_ptr<juce::AudioProcessorEditor> editor (processor.createEditorAndMakeActive());
+        auto* ed = dynamic_cast<NeonSynthEditor*> (editor.get());
+        check (ed != nullptr, "the editor opens");
+        if (ed == nullptr)
+            return;
+        auto& panel = ed->getCodePanel();
+        panel.useManualClock();
+        auto* codeButton = dynamic_cast<juce::Button*> (find (*ed, "codeButton"));
+        check (codeButton != nullptr && codeButton->getToggleState(), "[CODE] is on by default");
+        check (! panel.isVisible(), "hidden until a control moves");
+
+        // Automation: no gesture, no panel.
+        processor.getParameters()[indexOf (processor, "cutoff")]->setValueNotifyingHost (0.5f);
+        double t = 1000.0;
+        panel.tick (t);
+        check (! panel.isVisible(), "host automation does not show it");
+
+        // A user's change.
+        auto* cutoff = dynamic_cast<juce::RangedAudioParameter*> (processor.getParameters()[indexOf (processor, "cutoff")]);
+        gesture (processor, "cutoff", cutoff->convertTo0to1 (2000.0f));
+        panel.tick (t);
+        check (panel.isVisible() && panel.getShownParameter() == indexOf (processor, "cutoff"), "moving CUTOFF shows its code");
+        check (panel.getValueText() == "2000.0f", "with its value as the code holds it: " + panel.getValueText());
+        check (panel.getUrl().startsWith ("https://github.com/kv244/NeonSynth/blob/v" + CodePanel::versionString() + "/src/dsp/CytomicSvf.h#L"),
+               "linked at the release's tag: " + panel.getUrl());
+        check (panel.getBottom() == CodePanel::bottom && panel.getX() == CodePanel::left && panel.getWidth() == CodePanel::width,
+               "over the bottom of the view's display");
+        check (panel.getY() >= 168, "below the update notice's strip (bottom 166)");
+
+        // The value follows the knob while it shows.
+        cutoff->setValueNotifyingHost (cutoff->convertTo0to1 (500.0f));
+        panel.tick (t + 0.1);
+        check (panel.getValueText() == "500.0f", "the value follows the knob");
+
+        // Hold, then fade.
+        const double last = t + 0.1;   // the last change
+        for (int i = 0; i < 68; ++i)
+            panel.tick (last + 0.1 + i / 30.0);   // to 2.4 s
+        check (panel.isVisible() && panel.getAlpha() == 1.0f, "still shown 2.5 s after the change");
+        for (int i = 0; i < 30; ++i)
+            panel.tick (last + 3.0 + i / 30.0);
+        check (! panel.isVisible(), "faded out after 2.5 s and 0.5 s");
+
+        // Hover keeps it.
+        gesture (processor, "echoMix", 0.5f);
+        t += 10.0;
+        panel.tick (t);
+        check (panel.isVisible() && panel.getValueText() == "0.5f", "ECHO MIX shows 0.5f (50%)");
+        panel.mouseEnter (mouseAt (panel, {}));
+        for (int i = 0; i < 150; ++i)
+            panel.tick (t + i / 30.0);
+        check (panel.isVisible() && panel.getAlpha() == 1.0f, "kept while the pointer is over it");
+
+        // The link.
+        juce::Array<juce::URL> opened;
+        panel.openUrl = [&opened] (const juce::URL& u) { opened.add (u); };
+        const auto link = panel.getLinkArea().getCentre();
+        panel.mouseUp (mouseAt (panel, link.toFloat()));
+        check (opened.size() == 1 && opened[0].toString (true) == panel.getUrl(),
+               "clicking the link opens the lines on GitHub: " + (opened.isEmpty() ? juce::String ("nothing") : opened[0].toString (true)));
+
+        // A page change hides it.
+        ed->keyPressed (juce::KeyPress ('2', juce::ModifierKeys::commandModifier, 0));
+        panel.tick (t + 6.0);
+        check (! panel.isVisible(), "a page change hides it");
+
+        // A learnt controller shows it.
+        auto& learn = processor.getMidiLearn();
+        const int res = indexOf (processor, "filterRes");
+        learn.arm (res);
+        juce::MidiBuffer m;
+        m.addEvent (juce::MidiMessage::controllerEvent (1, 71, 10), 0);
+        learn.process (m);   // learnt
+        panel.tick (t + 7.0);
+        check (! panel.isVisible(), "learning itself shows nothing");
+        m.clear();
+        m.addEvent (juce::MidiMessage::controllerEvent (1, 71, 64), 0);
+        learn.process (m);
+        panel.tick (t + 7.1);
+        check (panel.isVisible() && panel.getShownParameter() == res, "a learnt controller shows its code");
+        learn.forgetAll();
+
+        // [CODE] off: nothing, kept with the state.
+        codeButton->triggerClick();
+        pump (50);
+        check (! panel.isVisible() && ! panel.isOn(), "[CODE] off hides it");
+        gesture (processor, "cutoff", 0.3f);
+        panel.tick (t + 20.0);
+        check (! panel.isVisible(), "and moving a control then shows nothing");
+        check (! (bool) processor.getAPVTS().state.getProperty ("codePanel", true),
+               "[CODE] is kept with the state");
+        codeButton->triggerClick();
+        pump (50);
+        check (panel.isOn(), "[CODE] back on");
+
+        // A control with no parameter shows nothing; a preset load shows nothing.
+        processor.setCurrentProgram (1);
+        panel.tick (t + 30.0);
+        check (! panel.isVisible(), "a preset load does not show it");
+    }
 }
 
-int main()
+/** --shot <folder>: writes the editor with the panel showing (CUTOFF, then ECHO FEEDBACK on the
+    FX page) as PNGs at 2x, for the manual and for a look. */
+static int shots (const juce::File& folder)
+{
+    NeonSynthProcessor processor;
+    std::unique_ptr<juce::AudioProcessorEditor> editor (processor.createEditorAndMakeActive());
+    auto* ed = dynamic_cast<NeonSynthEditor*> (editor.get());
+    if (ed == nullptr)
+        return 1;
+    folder.createDirectory();
+    ed->getCodePanel().useManualClock();
+    const auto write = [&] (const juce::String& name, const juce::String& id, float value01, double t)
+    {
+        gesture (processor, id, value01);
+        for (int i = 0; i < 8; ++i)
+            ed->getCodePanel().tick (t + i / 30.0);
+        pump (100);
+        const auto image = ed->createComponentSnapshot (ed->getLocalBounds(), true, 2.0f);
+        folder.getChildFile (name).deleteFile();
+        juce::FileOutputStream out (folder.getChildFile (name));
+        juce::PNGImageFormat().writeImageToStream (image, out);
+    };
+    write ("code-panel-cutoff.png", "cutoff", 0.62f, 100.0);
+    ed->keyPressed (juce::KeyPress ('3', juce::ModifierKeys::commandModifier, 0));
+    pump (100);
+    write ("code-panel-echo.png", "echoFeedback", 0.4f, 200.0);
+    ed->keyPressed (juce::KeyPress ('1', juce::ModifierKeys::commandModifier, 0));
+    pump (100);
+    write ("code-panel-attack.png", "attack", 0.2f, 300.0);
+    return 0;
+}
+
+int main (int argc, char** argv)
 {
     juce::ScopedJuceInitialiser_GUI juceInit;
+    if (argc > 2 && juce::String (argv[1]) == "--shot")
+        return shots (juce::File (juce::String (argv[2])));
     testTable();
     testValues();
     testLayout();
     testLink();
+    testPanel();
     return finish();
 }

@@ -295,6 +295,7 @@ set(neonsynth_cpp_sources
     src/gui/MidiLearnOverlay.cpp
     src/gui/UpdateNotice.cpp
     src/gui/CodePanelText.cpp
+    src/gui/CodePanel.cpp
     src/plugin/NeonSynthProcessor.cpp
     src/plugin/Parameters.cpp
     src/plugin/MidiRouter.cpp
@@ -410,6 +411,8 @@ target_sources(NeonSynth
         src/gui/MidiLearnOverlay.cpp
         src/gui/UpdateNotice.h
         src/gui/UpdateNotice.cpp
+        src/gui/CodePanel.h
+        src/gui/CodePanel.cpp
         src/gui/CodePanelText.h
         src/gui/CodePanelText.cpp
         src/gui/CodePanelEntries.h

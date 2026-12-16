@@ -73,8 +73,10 @@ juce::String codeValue (const Binding& binding, float parameterValue)
         case Kind::real:    break;
     }
     const double v = (double) parameterValue * (double) binding.scale;
-    // Up to 4 decimals, trailing zeros dropped but one kept: 0.35f, 2000.0f, 0.001f.
-    auto text = juce::String (v, 4);
+    // About five significant figures (the knob's float carries no more), trailing zeros dropped
+    // but one kept: 0.35f, 2000.0f, 0.001f, 12.5f.
+    const int decimals = v == 0.0 ? 1 : juce::jlimit (1, 4, 4 - (int) std::floor (std::log10 (std::abs (v))));
+    auto text = juce::String (v, decimals);
     if (text.containsChar ('.'))
     {
         text = text.trimCharactersAtEnd ("0");
