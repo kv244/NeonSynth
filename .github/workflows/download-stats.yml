@@ -2,7 +2,12 @@ name: Download stats
 
 on:
   schedule:
-    - cron: "0 1 * * *"   # daily (a skipped weekly run left the page stale); one snapshot per day, the script skips a day already recorded
+    # Daily snapshot. GitHub delays or drops scheduled runs at busy times, worst on the
+    # hour (the 15 Dec 01:00 run started at 19:59; 16 Dec's had not started by 10:00), so
+    # run off the hour, with a backup later in the day. A day already recorded is skipped,
+    # and the email goes out only with a new snapshot.
+    - cron: "17 1 * * *"
+    - cron: "17 13 * * *"
   workflow_dispatch:
 
 permissions:
@@ -14,7 +19,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Keep the report script
+        run: cp scripts/download_stats_email.py "$RUNNER_TEMP/"
+
       - name: Record download counts
+        id: record
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -47,3 +56,21 @@ jobs:
           git add downloads.csv
           git commit -m "Download stats $today"
           git push origin stats
+          echo "recorded=true" >> "$GITHUB_OUTPUT"
+
+      # Skipped when no new snapshot was written, except on a manual run (to test the mail).
+      # Missing secrets are not an error: the script then only prints the report.
+      - name: Email the report
+        if: steps.record.outputs.recorded == 'true' || github.event_name == 'workflow_dispatch'
+        env:
+          STATS_SMTP_HOST: ${{ secrets.STATS_SMTP_HOST }}
+          STATS_SMTP_PORT: ${{ secrets.STATS_SMTP_PORT }}
+          STATS_SMTP_USER: ${{ secrets.STATS_SMTP_USER }}
+          STATS_SMTP_PASSWORD: ${{ secrets.STATS_SMTP_PASSWORD }}
+          STATS_EMAIL_TO: ${{ secrets.STATS_EMAIL_TO }}
+          STATS_EMAIL_FROM: ${{ secrets.STATS_EMAIL_FROM }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_SITE_TAG: ${{ secrets.CF_SITE_TAG }}
+          CF_DOWNLOAD_PATH: ${{ vars.CF_DOWNLOAD_PATH }}
+        run: python3 "$RUNNER_TEMP/download_stats_email.py" downloads.csv
