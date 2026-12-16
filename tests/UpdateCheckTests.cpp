@@ -122,7 +122,7 @@ namespace
                    && dir.findChildFiles (juce::File::findFiles, false).size() == 1,
                "a write leaves no temporary file");
 
-        const char binary[] = { 'c', 'h', 0, 'e', '\x01', (char) 0xff, (char) 0xfe, '\n' };
+        const unsigned char binary[] = { 'c', 'h', 0, 'e', 0x01, 0xff, 0xfe, '\n' };
         s.getFile().replaceWithData (binary, sizeof (binary));
         check (s.checksAtStart() && ! s.skippedVersion(), "a binary file is taken as the defaults");
         s.getFile().replaceWithText (juce::String::repeatedString ("check-at-start: off\n", 2000));
