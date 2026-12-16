@@ -108,6 +108,7 @@ public:
                 static_cast<NeonSynthVoice*> (voice)->setKeyboardGlideFrom (glideFrom);
             lastKeyboardNote = midiNoteNumber;
 
+            // @code legato=monoLegato:bool
             if (monoLegato && otherKeysDown)
             {
                 if (auto* voice = findHeldVoice (midiChannel, -1))
@@ -116,6 +117,7 @@ public:
                     return;
                 }
             }
+            // @end
         }
 
         juce::Synthesiser::noteOn (midiChannel, midiNoteNumber, velocity);

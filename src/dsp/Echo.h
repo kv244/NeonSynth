@@ -159,12 +159,14 @@ public:
     /** The echo's time in seconds for these settings at this tempo (bpm held to minBpm..maxBpm). */
     static double delaySeconds (const EchoSettings& s, double bpm) noexcept
     {
+        // @code echoSync=s.sync:bool echoDivision=s.division:index echoTime=s.timeMs
         if (s.sync)
         {
             const auto index = (size_t) juce::jlimit (0, (int) divisionBeats.size() - 1, s.division);
             return divisionBeats[index] * 60.0 / juce::jlimit (minBpm, maxBpm, bpm);
         }
         return (double) juce::jlimit (minTimeMs, maxTimeMs, s.timeMs) * 0.001;
+        // @end
     }
 
     /**
@@ -268,16 +270,20 @@ public:
             const float wetR = shape (sideR, readHermite (lineR, length, base, t));
 
             const float inL = left[n], inR = right[n];
+            // @code echoFeedback=feedback echoPingPong=pingPong
             const float mono = 0.5f * (inL + inR);
             const float straight = 1.0f - pingPong;
             lineL[writeIndex] = straight * (inL + feedback * wetL) + pingPong * (mono + feedback * wetR);
             lineR[writeIndex] = straight * (inR + feedback * wetR) + pingPong * (feedback * wetL);
+            // @end
             envelope = juce::jmax (juce::jmax (std::abs (lineL[writeIndex]), std::abs (lineR[writeIndex])), envelope * envelopeDecay);
             if (++writeIndex == length)
                 writeIndex = 0;
 
+            // @code echoMix=mix
             left[n]  = inL + mix * wetL;
             right[n] = inR + mix * wetR;
+            // @end
         }
         written = juce::jmin (written + numSamples, length);
         envelopeLevel.store (envelope, std::memory_order_relaxed);
@@ -315,9 +321,11 @@ private:
     /** The one-pole's coefficient for this cutoff, and its group delay at low frequencies in samples. */
     void updateTone (float hz) noexcept
     {
+        // @code echoTone=hz
         const double a = std::exp (-juce::MathConstants<double>::twoPi * (double) hz / sampleRate);
         toneCoefficient = (float) (1.0 - a);
         toneDelay = a / (1.0 - a);
+        // @end
     }
 
     /** TONE, then the soft clip. */

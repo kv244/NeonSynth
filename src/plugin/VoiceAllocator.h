@@ -30,6 +30,7 @@ protected:
     juce::SynthesiserVoice* findFreeVoice (juce::SynthesiserSound* sound, int midiChannel,
                                            int midiNoteNumber, bool stealIfNoneAvailable) const override
     {
+        // @code voiceCount=voiceLimit:int
         const int limit = juce::jlimit (1, getNumVoices(), voiceLimit);
         if (limit >= getNumVoices())
             return juce::Synthesiser::findFreeVoice (sound, midiChannel, midiNoteNumber, stealIfNoneAvailable);
@@ -37,6 +38,7 @@ protected:
         for (int i = 0; i < limit; ++i)
             if (auto* v = getVoice (i); ! v->isVoiceActive() && v->canPlaySound (sound))
                 return v;
+        // @end
 
         if (! stealIfNoneAvailable)
             return nullptr;

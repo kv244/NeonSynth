@@ -84,8 +84,10 @@ public:
         sample = newSample;
         sample->users.fetch_add (1);
 
+        // @code smpRoot=settings.rootNote:int
         const double ratio = std::pow (2.0, (midiNote - settings.rootNote) / 12.0)
                            * sample->getSampleRate() / hostSampleRate;
+        // @end
 
         level = 0;
         while (level < SampleData::numLevels - 1 && ratio / (double) (1 << level) > maxFullRateIncrement)
@@ -99,23 +101,29 @@ public:
 
         // Loop region, at least 2 crossfades long (and at least 4 samples).
         const double len = (double) length;
+        // @code smpLoopStart=settings.loopStart smpLoopEnd=settings.loopEnd
         loopStartPos = juce::jlimit (0.0, len, (double) settings.loopStart * len);
         loopEndPos   = juce::jlimit (0.0, len, (double) settings.loopEnd   * len);
+        // @end
         if (loopEndPos - loopStartPos < minLoopLength)
         {
             loopEndPos   = juce::jmin (len, loopStartPos + minLoopLength);
             loopStartPos = juce::jmax (0.0, loopEndPos - minLoopLength);
         }
+        // @code smpXfade=settings.crossfadeSeconds smpLoop=settings.loopMode:index
         crossfade = juce::jlimit (0.0, (loopEndPos - loopStartPos) / 2.0, (double) settings.crossfadeSeconds * levelRate);
         fadeStart = loopEndPos - crossfade;
 
         mode = (LoopMode) juce::jlimit ((int) oneShot, (int) loopUntilRelease, settings.loopMode);
         looping = mode != oneShot && length >= minLoopSamples;
+        // @end
         stopLoopingAtJump = false;
 
+        // @code smpStart=settings.start
         position = juce::jlimit (0.0, len, (double) settings.start * len);
         if (looping && position >= loopEndPos)
             position = loopStartPos;   // a start past the loop would never reach it
+        // @end
 
         finished = false;
         return true;

@@ -130,9 +130,11 @@ public:
     void setSettings (const ChorusSettings& s) noexcept
     {
         const bool wasActive = isActive();
+        // @code chorusDepth=s.depth
         settings.rateHz = juce::jlimit (minRateHz, maxRateHz, s.rateHz);
         settings.depth  = juce::jlimit (0.0f, 1.0f, s.depth);
         settings.mix    = juce::jlimit (0.0f, 1.0f, s.mix);
+        // @end
 
         if (! wasActive && settings.mix > 0.0f)
         {
@@ -177,12 +179,14 @@ public:
             const float dryL = left[n], dryR = right[n];
             lineL[(size_t) writeIndex] = dryL;
             lineR[(size_t) writeIndex] = dryR;
+            // @code chorusMix=mixNow
             const float copyL = readDelay (lineL, delayL);
             const float copyR = readDelay (lineR, delayR);
             writeIndex = (writeIndex + 1) & mask;
 
             left[n]  = dryL + mixNow * (copyL - dryL);
             right[n] = dryR + mixNow * (copyR - dryR);
+            // @end
         }
 
         // The rotation keeps the phasor's length to within rounding; once a block it is set back to 1.
@@ -195,9 +199,11 @@ private:
     /** The LFO's step: a rotation by 2 pi x `hz` / the rate per sample. */
     void setLfoStep (float hz) noexcept
     {
+        // @code chorusRate=hz
         const double angle = juce::MathConstants<double>::twoPi * (double) hz / sampleRate;
         stepCos = std::cos (angle);
         stepSin = std::sin (angle);
+        // @end
     }
 
     /** One sample on: (cos, sin) turned by the step, so the LFO costs four multiplies, not a sine and a cosine. */

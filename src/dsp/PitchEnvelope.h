@@ -94,9 +94,11 @@ public:
             reset();
             return;
         }
+        // @code pitchEnvAmount=s.amountSemitones pitchEnvDecay=s.decaySeconds
         decayPerUpdate = std::exp (-(double) updateInterval * std::log (decayRange) / ((double) s.decaySeconds * sampleRate));
         pointSemitones = s.amountSemitones;
         current = std::exp2 (s.amountSemitones / 12.0f);
+        // @end
         active = true;
         beginStretch();
     }

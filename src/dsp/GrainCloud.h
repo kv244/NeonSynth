@@ -373,12 +373,14 @@ public:
                     grains[(size_t) i] = grains[(size_t) --numActive];   // finished: swap in the last one
             }
 
+            // @code grScan=settings.scan grFreeze=settings.freeze:bool grScanSync=settings.scanSync:bool
             if (! settings.freeze && ! settings.scanSync)
             {
                 // The scan head moves through the file at Scan x its own speed.
                 scanOffset += (double) settings.scan * (double) segment / (sample->getLengthSeconds() * hostRate);
                 scanOffset -= std::floor (scanOffset);
             }
+            // @end
             else if (! settings.freeze)
             {
                 scanOffset += syncStep() * (double) segment;   // SCAN SYNC: one division per crossing
@@ -808,8 +810,10 @@ private:
 
         // Jitter first (the random draws keep their order: jitter, then spray; v1.16.5's
         // SIZE SPREAD and PAN SPREAD draw after them, and only while they are above 0).
+        // @code grJitter=settings.jitterCents
         const double jitter = std::pow (2.0, (double) (settings.jitterCents * (2.0f * random01() - 1.0f)) / 1200.0);
         const float sprayDraw = random01();
+        // @end
         const float sizeDraw = settings.sizeSpread > 0.0f ? random01() : 0.5f;
         const float panDraw  = settings.panSpread  > 0.0f ? random01() : 0.5f;
 
@@ -837,10 +841,12 @@ private:
 
         const int length = sample->getLength (grainLevel);
         int sizeSamples = juce::jmax (minGrainSamples, (int) (juce::jlimit (minSizeSecondsDouble, maxSizeSecondsDouble, (double) currentSize()) * hostRate));
+        // @code grSizeSpread=settings.sizeSpread
         if (settings.sizeSpread > 0.0f)
         {
             const double spread = (double) juce::jlimit (0.0f, 1.0f, settings.sizeSpread) * (2.0 * (double) sizeDraw - 1.0);
             const double own = juce::jlimit (minSizeSecondsDouble, maxSizeSecondsDouble, (double) currentSize()) * (1.0 + spread);
+        // @end
             sizeSamples = juce::jmax (minGrainSamples, (int) (juce::jlimit (minSizeSecondsDouble, maxSizeSecondsDouble, own) * hostRate));
         }
 
@@ -849,9 +855,11 @@ private:
             increment = juce::jmax (0.0, ((double) length - interpolationMargin) / (double) sizeSamples);   // longer than the file: slow it to fit
 
         // Centre of the cloud, then the spray around it; the grain must fit inside the file.
+        // @code grPos=settings.position grSpray=settings.spray
         double centre = (double) juce::jlimit (0.0f, 1.0f, settings.position) + scanOffset;
         centre -= std::floor (centre);
         const double spread = 0.5 * (double) juce::jlimit (0.0f, 1.0f, settings.spray) * (2.0 * sprayDraw - 1.0);
+        // @end
         const double lastStart = juce::jmax (0.0, (double) length - (double) sizeSamples * increment - interpolationMargin);
         const double start = juce::jlimit (0.0, lastStart, (centre + spread) * (double) length);
 
@@ -866,8 +874,10 @@ private:
         g.pitch       = pitchRatio;
         g.end         = (juce::uint64) juce::jmax (0, length) << 32;
         g.lengthSamples = sizeSamples;
+        // @code grPanSpread=settings.panSpread
         if (settings.panSpread > 0.0f)
             g.panOffset = juce::jlimit (0.0f, 1.0f, settings.panSpread) * (2.0f * panDraw - 1.0f);
+        // @end
         setGrainGains (g);
 
         grains[(size_t) numActive++] = g;
@@ -913,8 +923,10 @@ private:
     /** Grains overlap by about Size x Density; their sum is scaled by 1 / sqrt (overlap). */
     static float overlapGain (float sizeSeconds, float density) noexcept
     {
+        // @code grSize=sizeSeconds grDensity=density
         const float overlap = juce::jlimit (minSizeSeconds, maxSizeSeconds, sizeSeconds) * juce::jlimit (minDensity, maxDensity, density);
         return 1.0f / std::sqrt (juce::jmax (1.0f, overlap));
+        // @end
     }
 
     /** Size and Density now: the glide's value while gliding, else the setting itself (bit-identical to before v1.12.0). */

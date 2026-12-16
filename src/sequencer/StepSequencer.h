@@ -197,6 +197,7 @@ public:
     /** Length of one step in beats (quarter notes) for a given rate. */
     static double stepLengthInBeats (Rate rate) noexcept
     {
+        // @code seqRate=rate:index
         switch (rate)
         {
             case Rate::eighth:           return 0.5;
@@ -205,6 +206,7 @@ public:
             case Rate::sixteenthTriplet: return 1.0 / 6.0;
             case Rate::sixteenth:
             default:                     return 0.25;
+        // @end
         }
     }
 

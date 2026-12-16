@@ -54,10 +54,12 @@ void StepSequencer::process (juce::MidiBuffer& midi, int numSamples,
     // Non-finite settings (they come from parameters, so only a bug could send them) fall
     // back to the defaults rather than turn positions into NaN. The gate is worked out in
     // doubles and capped, so a very slow host tempo cannot overflow an int.
+    // @code seqSwing=settings.swing seqGate=settings.gate
     const float  swing       = std::isfinite (settings.swing) ? juce::jlimit (0.0f, 1.0f, settings.swing) : 0.0f;
     const float  gate        = std::isfinite (settings.gate)  ? juce::jlimit (minGate, 1.0f, settings.gate) : defaultGate;
     const double swingDelay  = (double) swing * 0.5 * stepLength;
     const int    gateSamples = (int) juce::jlimit (1.0, (double) maxGateSamples, std::round ((double) gate * stepLength * samplesPerBeat));
+    // @end
 
     // Candidate steps: start early enough to catch a swung odd step, or a step
     // skipped by forward drift, from just before the block; stop once a step
@@ -110,8 +112,10 @@ void StepSequencer::process (juce::MidiBuffer& midi, int numSamples,
         lastFiredBeat = gridBeat;
 
         // The pattern repeats after `length` steps; at 16 this is the same index as before.
+        // @code seqLength=settings.length:int
         const int length = juce::jlimit (1, numSteps, settings.length);
         const int index  = (int) (((k % length) + length) % length);
+        // @end
         currentStep.store (index, std::memory_order_relaxed);
 
         const auto step = getStep (index);
@@ -176,8 +180,10 @@ int StepSequencer::scaleMask (Scale scale) noexcept
 
 bool StepSequencer::isInScale (int note, int key, Scale scale) noexcept
 {
+    // @code seqKey=key:index seqScale=scale:index
     const int degree = (((note - key) % 12) + 12) % 12;
     return (scaleMask (scale) & (1 << degree)) != 0;
+    // @end
 }
 
 int StepSequencer::snapToScale (int note, int key, Scale scale, int direction) noexcept

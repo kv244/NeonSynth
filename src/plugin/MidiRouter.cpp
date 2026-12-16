@@ -302,11 +302,13 @@ const juce::MidiBuffer& MidiRouter::buildPlayMidi (const juce::MidiBuffer& input
     playMidi.clear();
     synth.setChordPressure (controls.chord != Chord::Type::off);
 
+    // @code seqOn=controls.sequencerOn:bool seqMode=controls.sequencerMode:index
     const bool sequencerOn = controls.sequencerOn;
     const auto mode = sequencerOn ? controls.sequencerMode : SequencerMode::layer;
 
     if (mode != SequencerMode::transpose)
         numHeldKeys = 0;   // forget keys held under another mode
+    // @end
 
     // 0. Step keys from the editor: they play in every mode, and HOLD and ENTER never see them.
     //    With none queued (always, unless the window has the keyboard) nothing is added.
@@ -354,6 +356,7 @@ const juce::MidiBuffer& MidiRouter::buildPlayMidi (const juce::MidiBuffer& input
         const bool noteOn  = status == 0x90 && bytes[2] > 0;
         const bool noteOff = status == 0x80 || (status == 0x90 && bytes[2] == 0);
 
+        // @code hold=holding:bool
         // HOLD: the key stays down for the synth, and for Transpose mode too
         // (the pattern goes on playing, latched), until HOLD is switched off.
         if (noteOff && holding)
@@ -361,6 +364,7 @@ const juce::MidiBuffer& MidiRouter::buildPlayMidi (const juce::MidiBuffer& input
             notesHeldByHold[(size_t) (bytes[1] & 0x7f)] = true;
             continue;
         }
+        // @end
 
         if ((noteOn || noteOff) && mode == SequencerMode::transpose)
             trackHeldKey (bytes[1], noteOn);
@@ -431,12 +435,14 @@ const juce::MidiBuffer& MidiRouter::buildPlayMidi (const juce::MidiBuffer& input
     StepSequencer::Transport transport;
     bool followsHost = false;
 
+    // @code seqSync=controls.sync:bool
     if (controls.sync)
     {
         if (auto* hostPlayHead = playHead)
         {
             if (const auto position = hostPlayHead->getPosition(); position.hasValue())
             {
+    // @end
                 const auto ppq = position->getPpqPosition();
                 const auto bpm = position->getBpm();
 
@@ -454,6 +460,7 @@ const juce::MidiBuffer& MidiRouter::buildPlayMidi (const juce::MidiBuffer& input
         // The beat is worked out from the samples counted since the last tempo change, not
         // summed block by block: a running sum gathers rounding error with every block, which
         // at one-sample blocks and 192 kHz put a step one sample late (SweepTests). v1.11.0.
+        // @code seqTempo=controls.tempo
         const double tempo = controls.tempo;
         if (! juce::exactlyEqual (tempo, internalTempo))
         {
@@ -461,6 +468,7 @@ const juce::MidiBuffer& MidiRouter::buildPlayMidi (const juce::MidiBuffer& input
             internalSamples    = 0;
             internalTempo      = tempo;
         }
+        // @end
         transport = { true, internalBeatAt (internalSamples, controls.sampleRate), tempo };
         internalSamples += numSamples;
     }
@@ -486,10 +494,12 @@ const juce::MidiBuffer& MidiRouter::buildPlayMidi (const juce::MidiBuffer& input
     // CHORD STEPS: the sequencer plays into a buffer of its own and each of its notes becomes a
     // chord on the way to the synth. Off with nothing sounding (the default), it plays straight
     // into playMidi, as before.
+    // @code chordSteps=controls.chordSteps:bool
     if ((controls.chordSteps && controls.chord != Chord::Type::off) || sequencerChords.busy > 0)
         playSequencerChords (numSamples, transport, settings, controls);
     else
         sequencer.process (playMidi, numSamples, transport, settings);
+    // @end
 
     // A sequencer chord stays on the header until the next one, so the name does not blink with
     // the gate, and goes when the sequencer stops or CHORD STEPS no longer applies.

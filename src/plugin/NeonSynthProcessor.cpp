@@ -277,8 +277,10 @@ void NeonSynthProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::M
     // The effects, GAIN and the soft clipper. With every MIX at 0 this is v1.14's GAIN
     // and clipper, sample for sample.
     updateEffects (transport.bpm);
+    // @code gain=parameters.gain->get()
     outputGain.setTargetValue (juce::Decibels::decibelsToGain (parameters.gain->get()));
     renderOutputStage (buffer, numSamples);
+    // @end
 
     pushScope (buffer.getReadPointer (0),
                buffer.getReadPointer (buffer.getNumChannels() > 1 ? 1 : 0),   // mono bus: L == R

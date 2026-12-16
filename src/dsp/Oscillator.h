@@ -211,10 +211,12 @@ private:
     */
     float renderAt (float t, float dt, float tableDt, float advanceDt) noexcept
     {
+        // @code custom=custom:bool naive=naive:bool
         if (custom && wavetables != nullptr)   // with both off, what follows is v1.11.1's
             return nextCustomSample (t, dt, tableDt, advanceDt);
         if (naive)
             return nextNaiveSample (t, dt, advanceDt);
+        // @end
 
         float value;
         switch (waveform)
@@ -278,6 +280,7 @@ private:
     /** The waves with no band-limiting: 2t - 1, +-1, the triangle (-1 at phase 0, +1 at 0.5), the sine. */
     float textbookValue (float t) const noexcept
     {
+        // @code waveform=waveform:index
         switch (waveform)
         {
             case square:   return t < 0.5f ? 1.0f : -1.0f;
@@ -285,6 +288,7 @@ private:
             case sawtooth: return 2.0f * t - 1.0f;
             default:       return std::sin (juce::MathConstants<float>::twoPi * t);
         }
+        // @end
     }
 
     /**
@@ -367,7 +371,9 @@ private:
             limitStep = dt;
             nyquistLimit = WavetableSet::harmonicsBelowNyquist (dt);
         }
+        // @code harmonics=harmonicsSetting:int
         const int wanted = naive ? harmonicsSetting : juce::jmin (harmonicsSetting, nyquistLimit);
+        // @end
 
         if (tableTo == 0)   // CUSTOM just started: no fade
         {

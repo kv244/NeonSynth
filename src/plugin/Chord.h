@@ -85,12 +85,14 @@ namespace Chord
             return out;
         }
 
+        // @code chord=type:index
         const auto steps = intervals (type);
         if (steps.count == 0)
             return { { root, 0, 0, 0 }, 1 };
 
         for (int i = 0; i < steps.count; ++i)
             if (const int n = root + steps.note[(size_t) i]; n <= StepSequencer::maxMidiValue)
+        // @end
                 out.note[(size_t) out.count++] = n;
         return out;
     }

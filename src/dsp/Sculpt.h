@@ -120,8 +120,10 @@ private:
             if (amount != noiseGainsFor)   // the trig only while the knob moves
             {
                 noiseGainsFor = amount;
+                // @code noiseLevel=amount
                 waveGain  = std::cos (amount * juce::MathConstants<float>::halfPi);
                 noiseGain = std::sin (amount * juce::MathConstants<float>::halfPi);
+                // @end
             }
             x = x * waveGain + nextNoise() * noiseGain;
         }
@@ -148,8 +150,10 @@ private:
         const float upEven = upTaps[0] * x + dot15 (upTaps.data() + 1, older);
         const float upOdd = older[6];                    // the input 7 samples back
 
+        // @code foldDrive=c
         const float foldedE = fastSin (juce::MathConstants<float>::halfPi * c * upEven);
         const float foldedO = fastSin (juce::MathConstants<float>::halfPi * c * upOdd);
+        // @end
         const float down = 0.5f * recent (foldedEven, foldedPos)[6]   // the even phase 7 samples back
                          + downTaps[0] * foldedO + dot15 (downTaps.data() + 1, recent (foldedOdd, foldedPos));
         pushFolded (foldedE, foldedO);
@@ -163,7 +167,9 @@ private:
         const float dry = allpassCoefficient * (delayed - dryOut) + dryIn;
         dryIn = delayed;
         dryOut = dry;
+        // @code foldMix=mix.getNextValue()
         const float processed = dry + mix.getNextValue() * (wet - dry);
+        // @end
 
         // Switching the fold on or off crossfades over 10 ms between the undelayed and delayed paths.
         return x + engage.getNextValue() * (processed - x);
