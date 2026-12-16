@@ -202,6 +202,7 @@ Earlier versions: [CHANGELOG](https://github.com/kv244/NeonSynth/blob/master/CHA
   - [Accessibility](#accessibility)
   - [Scanlines](#scanlines)
   - [Quick help](#quick-help)
+  - [Update check (Standalone)](#update-check-standalone)
 - [Choosing a sound source](#choosing-a-sound-source)
   - [Oscillator waveforms](#oscillator-waveforms)
   - [Random is pitched, not a noise generator](#random-is-pitched-not-a-noise-generator)
@@ -474,7 +475,27 @@ What works without a mouse, what does not yet, and what helps with a small or di
 
 ### Quick help
 
-Click **?** in the top-right corner of the window to open this manual. NeonSynth opens the PDF installed beside the Standalone when it finds one, and the manual on GitHub when it does not. To learn what a control does, rest the pointer on it for its hint.
+Click **?** in the top-right corner of the window. In the Standalone, **?** opens a small menu. Its first choice, **Open the user manual**, opens this manual: the PDF installed beside the Standalone when it finds one, and the manual on GitHub when it does not. The other two choices control the update check, described in the next section. In the plug-in, **?** opens the manual directly. To learn what a control does, rest the pointer on it for its hint.
+
+### Update check (Standalone)
+
+*(regular)*
+
+The Standalone can tell you when a newer release of NeonSynth is out. It checks once each time it starts. The check runs in the background, so playing is never held up. If a newer full release exists, a strip appears over the top of the SCOPE, for example "NeonSynth v1.18.3 is out". The strip has three buttons:
+
+- **DOWNLOAD** opens the release page on GitHub in your browser.
+- **SKIP THIS VERSION** hides the notice for that version. NeonSynth will not show it again at start.
+- **×** hides the strip until the next start.
+
+The strip never takes the computer keyboard, so playing is not interrupted. Pre-releases and drafts are never announced. If you are offline, or the check fails for any reason, NeonSynth stays silent.
+
+To check by hand, click **?** and choose **Check for updates now**. NeonSynth then shows either "NeonSynth v1.18.2 is the latest" or "Could not reach GitHub" for 6 seconds. This choice also shows a version you skipped earlier.
+
+To switch off the check at start, click **?** and untick **Check for updates at start**. It is on by default.
+
+**What is sent.** The check asks GitHub for the latest release. The request sends only NeonSynth's name and version, which GitHub asks every program to send. It sends nothing else about you or your computer; like any web page, GitHub sees your internet address. The plug-in never goes online, and the check never changes the sound.
+
+**Where the settings are.** The settings are kept in Documents/NeonSynth/Update check.txt, a plain text file beside Favourites.txt. It holds "check-at-start: off" when the check is switched off, and "skip: 1.18.3" for a skipped version. Every Standalone on the computer shares this file. The settings are not saved in sessions or presets.
 
 ## Choosing a sound source
 

@@ -29,6 +29,8 @@
 #include "gui/ChordReadout.h"
 #include "gui/MidiLearnOverlay.h"
 
+class UpdateNotice;
+
 /**
     NeonSynth editor.
 
@@ -51,7 +53,10 @@
     SEQUENCER panel: run / sync / rate / mode / tempo / swing / gate, then the 16 steps.
 
     The "?" button in the top-right corner opens the user manual: the installed
-    NeonSynth-User-Manual-<version>.pdf when it is found, else the manual on GitHub.
+    NeonSynth-User-Manual-<version>.pdf when it is found, else the manual on GitHub. In the
+    Standalone it opens a small menu instead (v1.18.2): the manual, "Check for updates at start"
+    and "Check for updates now"; the Standalone's update notice (UpdateNotice) lies over the top
+    of the scope. A plug-in has neither and never goes online.
 
     A 30 Hz timer drains the processor's lock-free scope FIFO and reads the
     per-voice atomics; it is the only path from audio to GUI. Each view repaints
@@ -99,6 +104,13 @@ public:
     juce::File findInstalledManual() const;
     /** What "?" does: the PDF when found and it opens (openFile), else the manual on GitHub (openUrl). */
     void openManual();
+
+    /** The Standalone's "?" menu (v1.18.2); a plug-in's "?" opens the manual directly. */
+    enum HelpMenuItem { helpOpenManual = 1, helpCheckAtStart, helpCheckNow };
+    juce::PopupMenu createHelpMenu() const;
+    void helpMenuItemChosen (int item);
+    /** The update notice: only in the Standalone, nullptr in a plug-in. */
+    UpdateNotice* getUpdateNotice() const noexcept   { return updateNotice.get(); }
 
 private:
     using SliderAttachment   = juce::AudioProcessorValueTreeState::SliderAttachment;
@@ -342,6 +354,7 @@ private:
 
     // "?": opens the user manual (openManual)
     juce::TextButton helpButton { "?" };
+    std::unique_ptr<UpdateNotice> updateNotice;   // v1.18.2, Standalone only
     juce::TextButton scanlinesButton { "SCANLINES" };
     neon::crt::ScanlineOverlay scanlines;
 

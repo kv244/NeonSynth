@@ -264,6 +264,7 @@ set(neonsynth_cpp_sources
     src/state/SessionState.cpp
     src/state/PresetManager.cpp
     src/state/Favourites.cpp
+    src/state/UpdateCheck.cpp
     src/sequencer/StepSequencer.cpp
     src/gui/NeonSynthEditor.cpp
     src/gui/NeonSynthEditorLayout.cpp
@@ -292,6 +293,7 @@ set(neonsynth_cpp_sources
     src/gui/TouchControls.cpp
     src/gui/ChordReadout.cpp
     src/gui/MidiLearnOverlay.cpp
+    src/gui/UpdateNotice.cpp
     src/plugin/NeonSynthProcessor.cpp
     src/plugin/Parameters.cpp
     src/plugin/MidiRouter.cpp
@@ -335,6 +337,8 @@ target_sources(NeonSynth
         src/state/PresetManager.cpp
         src/state/Favourites.h
         src/state/Favourites.cpp
+        src/state/UpdateCheck.h
+        src/state/UpdateCheck.cpp
         src/state/FactoryPresets.h
         src/state/SessionState.h
         src/state/FourierState.h
@@ -403,6 +407,8 @@ target_sources(NeonSynth
         src/gui/ChordReadout.cpp
         src/gui/MidiLearnOverlay.h
         src/gui/MidiLearnOverlay.cpp
+        src/gui/UpdateNotice.h
+        src/gui/UpdateNotice.cpp
         # src/plugin
         src/plugin/NeonSynthProcessor.h
         src/plugin/NeonSynthProcessor.cpp
@@ -426,7 +432,8 @@ target_compile_definitions(NeonSynth
     PUBLIC
         JUCE_VST3_CAN_REPLACE_VST2=0   # never shipped as VST2; parameters use ParameterID
         JUCE_WEB_BROWSER=0   # plugin has no embedded browser
-        JUCE_USE_CURL=0      # plugin has no network I/O
+        JUCE_USE_CURL=0      # no curl: only the Standalone's update check (v1.18.2) goes online, through
+                             # WinINet on Windows and NSURLSession on macOS; on Linux it fails silently
 )
 
 target_link_libraries(NeonSynth
@@ -591,11 +598,13 @@ if(NEONSYNTH_BUILD_TESTS)
     #   GrainPageTests        v1.16.5: the GRAIN page's controls, readouts and head (an X display on Linux)
     #   FavouritesTests       v1.17.2: the favourites file (state/Favourites.h): toggling, sharing, damaged files, stepping
     #   HeardCycleTests       v1.17.3: the SHAPE strip's HEARD tap (plugin/HeardCycle.h): bins, true scale, audio unchanged
+    #   UpdateCheckTests      v1.18.2: the Standalone's update check with saved replies (never online), its settings
+    #                         file, the notice, and that a plug-in never checks (an X display on Linux)
     set(NEONSYNTH_ENGINE_TESTS RealtimeSafetyTests ParameterLayoutTests SessionStateTests StateFuzzTests EditorTests PitchTests MidiModulationTests
         PlayingTests PresetTests VoiceStealingTests SweepTests RouterTests FourierTests FourierDspTests RingFmTests VolterraTests
         ScreenshotTests PageTests EditorViewTests EditorLookTests HarmonicsViewTests FeedbackTests ChorusTests EchoTests PitchEnvelopeTests ReverbTests
         VelocityTests StepKeysTests AftertouchTests ChordTests MidiLearnTests GrainMovementTests GrainPageTests
-        FavouritesTests HeardCycleTests)
+        FavouritesTests HeardCycleTests UpdateCheckTests)
     if(NEONSYNTH_TSAN)
         # RealtimeSafetyTests replaces operator new to catch allocations, and so does TSan's
         # runtime: the two cannot be linked together. The other jobs run it.
