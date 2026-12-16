@@ -27,7 +27,15 @@ SetCompressor       /SOLID lzma
 !include "MUI2.nsh"
 
 !define MUI_WELCOMEPAGE_TITLE    "Welcome to ${PRODUCT_NAME} ${PRODUCT_VERSION}"
-!define MUI_WELCOMEPAGE_TEXT     "This will install ${PRODUCT_NAME} by ${PRODUCT_AUTHOR}.$\r$\n$\r$\nClick Next to continue."
+; Until the installer is code-signed (planned for v1.19.2), the Welcome page says so. Build with
+; /DSIGNED (release.yml does when the repository variable INSTALLER_SIGNED is true) to drop it.
+!ifdef SIGNED
+  !define UNSIGNED_NOTICE ""
+!else
+  !define UNSIGNED_NOTICE "$\r$\n$\r$\nNote: this installer is not code-signed yet, so Windows SmartScreen may have warned about an unknown publisher. NeonSynth is open source and this installer is built by GitHub Actions from the public code; you can check its SHA-256 against the one shown on the GitHub release page. Signed installers are planned for v1.19.2."
+!endif
+
+!define MUI_WELCOMEPAGE_TEXT     "This will install ${PRODUCT_NAME} by ${PRODUCT_AUTHOR}.${UNSIGNED_NOTICE}$\r$\n$\r$\nClick Next to continue."
 !define MUI_FINISHPAGE_TITLE     "Installation complete"
 !define MUI_FINISHPAGE_TEXT      "${PRODUCT_NAME} has been installed.$\r$\n$\r$\nVST3 plugins are scanned automatically by your DAW on next launch.$\r$\n$\r$\n${PRODUCT_NAME} is free software under the GNU AGPL v3. Source code: https://github.com/kv244/NeonSynth"
 !define MUI_FINISHPAGE_NOAUTOCLOSE

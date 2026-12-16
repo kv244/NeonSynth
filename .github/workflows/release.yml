@@ -168,8 +168,14 @@ jobs:
       - name: Build installer
         shell: pwsh
         run: |
+          # Until signing lands (v1.19.2) the installer's Welcome page carries a "not code-signed
+          # yet" notice. Set the repository variable INSTALLER_SIGNED to true, together with the
+          # signing step, to build without it.
+          $signed = @()
+          if ('${{ vars.INSTALLER_SIGNED }}' -eq 'true') { $signed = @('/DSIGNED') }
           & "C:\Program Files (x86)\NSIS\makensis.exe" `
               /DPRODUCT_VERSION=${{ steps.version.outputs.tag }} `
+              @signed `
               installer.nsi
 
       - name: Create GitHub Release
