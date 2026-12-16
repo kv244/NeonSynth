@@ -11,6 +11,7 @@ on:
       - '!.github/workflows/manual.yml'   # the manual and book workflow builds no C++
       - '!.github/workflows/pages.yml'    # the site builds no C++
       - 'docs/demo/**'   # run_demos.py runs these against the built VST3
+      - 'docs/theory/listings/**'   # run_listings.py runs the book's listings against the built VST3
   pull_request:
     branches: [master, main, 'v[0-9]*']
     paths:   # docs-only and site-only changes skip the C++ jobs (Integrity, Manual, Lint, Pages still run)
@@ -21,6 +22,7 @@ on:
       - '!.github/workflows/manual.yml'   # the manual and book workflow builds no C++
       - '!.github/workflows/pages.yml'    # the site builds no C++
       - 'docs/demo/**'   # run_demos.py runs these against the built VST3
+      - 'docs/theory/listings/**'   # run_listings.py runs the book's listings against the built VST3
 
 permissions:
   contents: read
@@ -107,6 +109,11 @@ jobs:
       # "Silent part: 24_identity" in v1.12) now fails here instead of on the next person's run.
       - name: Demo scripts render
         run: xvfb-run -a python tests/run_demos.py build/NeonSynth_artefacts/Release/VST3/NeonSynth.vst3
+
+      # v1.18.0: the listings of the programming chapter (docs/theory/listings, Chapter 21 of
+      # the book): load, parameters, MIDI, chunks, state, a sample, CUSTOM, a mix.
+      - name: Book listings run
+        run: xvfb-run -a python tests/run_listings.py build/NeonSynth_artefacts/Release/VST3/NeonSynth.vst3
 
       - name: pluginval (Linux, strictness 10)
         run: |
