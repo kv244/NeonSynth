@@ -343,6 +343,8 @@ Earlier versions: [CHANGELOG](https://github.com/kv244/NeonSynth/blob/master/CHA
 
 Download `NeonSynth-x.y.z-Windows-Setup.exe` (x.y.z is the version, 1.16.5 for this manual) from the [latest release page](https://github.com/kv244/NeonSynth/releases/latest); older releases stay on the [releases page](https://github.com/kv244/NeonSynth/releases). The installer provides the VST3 instrument and an optional standalone application (see [Installation](../README.md#installation) in the README).
 
+The installer is not code-signed yet (signing is planned for v1.19.2), so Windows SmartScreen may warn about an unknown publisher; choose **More info**, then **Run anyway**. The installer's first page says so too. To check the file, compare its SHA-256 (in PowerShell: `Get-FileHash NeonSynth-x.y.z-Windows-Setup.exe`) with the one shown beside it on the release page.
+
 | Component | Default location |
 |---|---|
 | VST3 instrument | `C:\Program Files\Common Files\VST3\NeonSynth.vst3` |
