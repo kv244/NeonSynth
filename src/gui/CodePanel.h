@@ -56,7 +56,6 @@ public:
 
     // For the tests and the accessibility description.
     int getShownParameter() const noexcept   { return shown; }
-    const std::vector<neon::codepanel::Row>& getRows() const noexcept   { return rows; }
     juce::String getValueText() const        { return value; }
     juce::String getUrl() const;
     float getAlpha() const noexcept          { return alpha; }

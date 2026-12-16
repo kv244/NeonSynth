@@ -136,7 +136,7 @@ std::vector<Row> layOut (const Entry& entry, const juce::String& value, int widt
             }
 
             // Break at the last space that fits; with none, before the cell that does not fit
-            // (a value wider than the row goes alone).
+            // (a value wider than the row goes alone, so the row always takes at least one cell).
             auto cut = end;
             for (auto c = end; c != from; --c)
                 if (c->isSpace())
@@ -145,7 +145,7 @@ std::vector<Row> layOut (const Entry& entry, const juce::String& value, int widt
                     break;
                 }
             if (cut == from)
-                cut = end == from ? std::next (from) : end;
+                cut = std::next (from);
             addCells (row, from, cut);
             rows.push_back (std::move (row));
 
