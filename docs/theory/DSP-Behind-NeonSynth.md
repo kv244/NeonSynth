@@ -1361,56 +1361,7 @@ A voice is an independently evolving sound instance with its own pitch, envelope
 
 **Figure 1.1.** NeonSynth's DSP architecture and signal flow. One voice is drawn of the sixteen; the stages above and below it run once per block for all voices. Black arrows carry audio, dashed ones the modulation worked out once per block, red ones the feedback routes, which read the tap after the filter one sample later (Chapter 13); the effects are in violet (Chapter 15). CHOP is drawn as a stage but runs inside the Oscillator and Random sources (Chapter 4); the output DC blocker runs only while → PITCH or → FOLD is on; most stages are skipped, bit for bit, at their neutral setting (a MIX or an amount at 0). The diamonds mark where the displays read: HEARD after AT → AMP and before the pan, the scope and spectrum after the clipper. *Explanatory schematic,* checked against the source: each box is a stage in the order [`NeonSynthVoice::renderSamples`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/NeonSynthVoice.h) and [`NeonSynthProcessor::processBlock`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/NeonSynthProcessor.cpp) run them; it is drawn by `docs/figures/dsp_architecture.py`, not measured from audio. The same path in text:
 
-```text
-  Keyboard MIDI --> HOLD, CHORD --+
-  (velocity, pressure)            +--> MIDI routing --> voice allocation (first N of 16: Voices)
-  Step sequencer / step keys -----+    (ch. 16, ties,    LEGATO / SLIDE: move a sounding voice
-  (CHORD with STEPS)                    slides: CC 68)        |
-                                                              v
-  Shared, once per block:  pitch bend + mod-wheel vibrato + LFO
-    --> pitch ratio r[n] (every source), LFO cutoff (every filter), tremolo tr[n] (sum),
-        LFO FEEDBACK scale 1 + m[n]·L_F (every feedback route)
-  Per voice:  glide offset o[n] in octaves, pitch envelope p[n] in semitones,
-              aftertouch pressure P (20 ms glide)
-              --> r[n] × 2^o[n] × 2^(p[n]/12) × 2^(AT_vib · P · sin/1200)
-              velocity v at note-on --> level, FM INDEX, FOLD drive, PITCH AMOUNT, feedback
-              sine carrier c[n] at RATIO × pitch (or HZ) --> FM (I) and ring (M_r)
-  One voice:
-    Oscillator --> CHOP --> Noise --> Fold --+
-    Random ------> CHOP --> Noise --> Fold --+
-    Sample player --------------------------+--> ring: (1 − M_r) x + M_r x c[n]
-    Granular cloud -------------------------+           |
-    (each source reads at pitch × that ratio;      velocity × amp ADSR
-     FM: Oscillator and Random read their wave          |
-     at phase + I c[n] / 2π)                            + <-- → DELAY (comb)
-                                                        |
-                                                      drive
-                                                        |
-                                              filter (LP/HP/BP/Notch)
-                                         [cutoff + filter env + vel + LFO + AT]
-                                                        |
-                                                tap w[n] --> next sample:
-                                                        |    → PITCH, → FOLD, → DELAY
-                                         output DC blocker (→ PITCH, → FOLD)
-                                                        |
-                                         × AT → AMP: 1 − depth (1 − P)
-                                                        |
-                                          (HEARD reads here, display only)
-                                                        |
-                                                  pitch-based pan
-                                                        |
-  All voices ---------------------------------------> sum
-                                                        |
-                                 CHARACTER (Volterra series, 3× oversampled, MIX)
-                                                        |
-                                                 tremolo × tr[n]
-                                                        |
-            chorus (MIX) --> echo (MIX) --> reverb (MIX), each skipped at MIX 0
-                                                        |
-                                          output gain --> soft clipper
-                                                                |
-                                         display-data transfer <-- output
-```
+Figure 1.1 draws this path from the notes to the samples; the formulas of its modulation routes (velocity, aftertouch and LFO FEEDBACK) are in §11.11.
 
 One source per voice is not monophonic operation. A granular voice can itself contain many grains. CHOP, Noise, and Fold apply only to Oscillator and Random; Sample and Granular bypass them. Since v1.13.0 the ring modulator follows them on all four sources, and FM reaches Oscillator and Random only (Chapter 9); CHARACTER acts once on the summed stereo voices (Chapter 14). Since v1.14.0 the filter's output can feed back into the voice, one sample later, by three routes: to the oscillator's phase (→ PITCH, through FM's input) and to the fold's drive (→ FOLD), both on Oscillator and Random only, and round a delay line tuned to the note into the point after the amp envelope (→ DELAY, every source) (Chapter 13). Since v1.15.0 a pitch envelope in each voice multiplies the same pitch ratio as the glide (§11.9), and the summed voices pass, after the tremolo and before GAIN, through a chorus and an echo, and since v1.15.1 a reverb, each skipped entirely while its MIX is 0 (Chapter 15). Since v1.16.1 a note's velocity can also move the FM index, the fold's drive, the pitch envelope's amount and the feedback routes, and since v1.16.2 key pressure (aftertouch) can move the cutoff, the level after the feedback tap and a vibrato; since v1.16.5 the LFO can scale the feedback routes (LFO FEEDBACK). All of these are skipped at 0 (§11.11). In NeonSynth, the voice signal path routes the amplitude-enveloped signal into the pre-filter ADAA drive stage and multi-mode resonant state-variable filter (modulated by cutoff, filter envelope, velocity, and the LFO) before pitch-dependent stereo panning. The instrument has no live audio-input processing path: recordings enter through loading.
 
@@ -2216,28 +2167,9 @@ amsynth, Pigments, S-1, and MicroFreak provide multi-mode resonant filter relati
 
 Version 1.14.0 lets each voice hear itself. One tap, w[n], takes the voice's output after the filter, before the pan, and three routes feed it back into the same voice: to the phase at which the oscillator reads its wave (→ PITCH), to the fold's drive (→ FOLD), and round a delay line one period of the note long into the point after the amp envelope (→ DELAY). Each amount is bipolar, −100 to +100% (→ DELAY −98 to +98%), and TUNE (0.25 to 4) sets the delay as a multiple of the note's period. → PITCH and → FOLD act on the Oscillator and Random sources only, as FM does (§9.3); → DELAY acts on all four. The controls are on the FEEDBACK page (Chapter 18), with two that scale all three amounts: VEL (FEEDBACK VEL, v1.16.1) by the note's velocity at note-on, and LFO (LFO FEEDBACK, v1.16.5) by the LFO, sample by sample (§11.11, eqs. \eqref{eq:velocity} and \eqref{eq:lfofeedback}).
 
-```text
-  source --> CHOP --> Noise --> Fold --> ring --> × level × amp env
-    ^                           ^                         |
-    | → PITCH                   | → FOLD                  + <-- → DELAY: delay line
-    | phase offset              | DRIVE × (1 + a_F ·)     |     τ = period × TUNE
-    | (Oscillator, Random)      | (Oscillator, Random)    |          ^
-    |                           |                       drive        |
-    |                           |                         |          |
-    |                           |                      filter        |
-    |                           |                         |          |
-    +---------------------------+--------- w[n] ----------+----------+
-                                (read one sample later)   |
-                                                          |
-                                 output DC blocker (once → PITCH or → FOLD has run)
-                                                          |
-                                                         pan
+![The feedback loop of one voice. Top row, left to right: the source, CHOP, Noise, Fold, the ring and the amp (level times the amp envelope), a summing node, then drive; down to the filter. Second row, right to left: the tap w[n] after the filter, the output DC blocker (10 Hz, only while → PITCH or → FOLD runs), × AT → AMP (which the routes never hear), the HEARD display tap, and the pan, to the sum of the voices. Red routes leave the tap and are read one sample later: → PITCH back to the source's phase, → FOLD to the fold's DRIVE (times 1 + a·S(w)), and → DELAY through a delay line of period times TUNE with a Hermite tap into the summing node after the amp. Each route: S(w) = tanh(w/0.25), a 10 Hz DC blocker, times its amount (10 ms glide), times max(0, 1 + FEEDBACK VEL·v) at note-on and max(0, 1 + LFO FEEDBACK·m[n]) each sample.](images/feedback-loop.svg)
 
-  each route:  S(w) = tanh(w / 0.25) --> 10 Hz DC blocker --> × its amount (10 ms glide)
-               amount × max(0, 1 + FEEDBACK VEL · v) at note-on (v1.16.1)
-                      × max(0, 1 + LFO FEEDBACK · m[n]) each sample (v1.16.5)
-  after the tap and the output DC blocker: × AT → AMP (v1.16.2), which the routes never hear
-```
+**Figure 13.1.** The feedback loop of one voice. Black arrows carry audio, red ones the three routes, which read the tap after the filter one sample later; CHOP, Noise and Fold, and so → PITCH and → FOLD, act on the Oscillator and Random sources only, → DELAY on all four. *Explanatory schematic,* checked against `Feedback.h` and the voice's `renderSamples`.
 
 With all three amounts at 0 the stage does not run at all: the voice renders the loop of v1.13.0, operation for operation (`renderSamples<steady, false>`), so every older session and preset sounds as before.
 
@@ -2429,15 +2361,9 @@ Volterra series are a standard tool for modelling weakly nonlinear systems with 
 
 Version 1.15.0 adds the first effects on the summed voices: a chorus, then an echo. Both are delay lines, one per side of the stereo pair, written with the signal and read back later; what differs is how far back they read, whether the read point moves, and whether the output goes round again. They sit after CHARACTER (Chapter 14) and the LFO's tremolo (§11.4) and before GAIN and the soft clipper (§16.2–16.3):
 
-```text
-  sum of the voices --> CHARACTER --> tremolo × tr[n]
-       --> chorus:  two copies at 15 ms ± DEPTH × 10 ms, swept in quadrature
-                    out = dry + M_c (copy − dry)
-       --> echo:    a feedback loop of T (a division at the tempo, or TIME)
-                    out = in + M_e · wet
-       --> reverb:  eight-line FDN (v1.15.1, §15.9), out = dry + M_v · room
-       --> GAIN --> soft clipper --> output
-```
+![The output stage. Top row: the sum of the voices, CHARACTER (Volterra, 3× oversampled, MIX), the tremolo × tr[n], the chorus (two copies at 15 ms ± DEPTH, in quadrature; out = dry + M_c(copy − dry)) and the echo (a loop of T, a division or TIME, with TONE and a clip; out = in + M_e·wet). Second row, right to left: the reverb (an eight-line FDN; out = dry + M_v·room), GAIN, the soft clipper (−6 dBFS knee, −1 dBFS max), the SCOPE tap and the audio out. Each effect is skipped while its MIX is 0; the chorus crossfades, the echo and the reverb add to the full dry sound. On a mono bus the effects run on a stereo copy and the bus gets the mean of the two sides.](images/output-stage.svg)
+
+**Figure 15.1.** The output stage, in the order the processor runs it, with each effect's mix law (violet). *Explanatory schematic,* checked against `processBlock`, `renderOutputStage` and the effects' `process()`.
 
 Each stage is skipped while its MIX is 0: once a fade to 0 has ended, its `isActive()` is false and the processor does not call it. With all three MIX controls at 0 the processor runs v1.14's end of the chain, GAIN and the clipper on the buffer as before, sample for sample. On a mono bus (the Standalone on a one-channel device) the effects run on a stereo copy, 512 samples at a time, followed by GAIN and the clipper, and the bus is given the mean of the two sides. The controls are on the FX page (Chapter 18).
 
@@ -2465,13 +2391,9 @@ An equal-power crossfade would hold that broadband power, but at the comb's peak
 
 **The loop.** On each side:
 
-```text
-  in --(+)--> [ delay line ] --> Hermite tap --> TONE low-pass --> soft clip --> wet
-        ^                                                                       |
-        +---------------------------- × FEEDBACK <-----------------------------+
+![The echo's loop on one side: the input goes through a summing node into the delay line (T at the tempo, or TIME), a four-point Hermite tap, the TONE low-pass and a soft clip with its knee at −6 dBFS; that is the wet signal. The wet signal goes back, times FEEDBACK (0 to 95%), to the summing node, and on, times M_e, to the output, where it is added to the input at its own level: out = in + M_e·wet.](images/echo-loop.svg)
 
-  out = in + M_e · wet
-```
+**Figure 15.2.** The echo, a feedback comb many periods long: the loop in red, the dry path at its own level whatever ECHO MIX is.
 
 The dry signal passes at its own level whatever ECHO MIX is, so turning the echo on and off again renders the dry sound exactly, and MIX 100% plays the repeats at the level they have in the loop. Write g for FEEDBACK (0 to 95%) and N<sub>e</sub> = T F<sub>s</sub> for the time T in samples. With the low-pass flat and the clipper below its knee, the loop is the feedback comb of §13.5 and §A.3, written out in eqs. \eqref{eq:echoloop} and \eqref{eq:echocomb}.
 
