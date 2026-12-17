@@ -33,8 +33,8 @@
     the right at 0.6. The two sides are made of different lines, so the tail is stereo.
 
     Each line is read at a fractional, moving point with the 4-point Hermite (Catmull-Rom) tap of
-    Chorus.h and Echo.h. MIX crossfades the room over the dry sound (out = dry + MIX x room), over
-    20 ms, linear like the chorus's, so moving it never clicks.
+    Chorus.h and Echo.h. MIX adds the room to the dry sound, which keeps its full level (out =
+    dry + MIX x room); MIX glides over 20 ms, linear like the chorus's, so moving it never clicks.
 
     MIX 0 skips the stage: the processor does not call process() while isActive() is false, so
     the output is v1.15.0's sample for sample. isActive() stays true while MIX fades to 0.

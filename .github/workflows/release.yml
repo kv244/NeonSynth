@@ -110,6 +110,11 @@ jobs:
           done
           python docs/theory/build_book.py --check
 
+      # v1.18.1: the manual, the book, README and DEVELOPMENT.md against the code (counts, effect
+      # order, mix laws, pages and effects, version references); what a reviewer found by hand.
+      - name: Check the documents against the code
+        run: python tests/doc_consistency.py --list
+
       - name: Cache JUCE
         id: cache-juce
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830        # v4.3.0
