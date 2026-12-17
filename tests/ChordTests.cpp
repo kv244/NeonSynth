@@ -474,9 +474,9 @@ int main()
     std::printf ("\nHarmony (v1.18.1): naming, spelling, numerals, what a scale can make\n");
     {
         using Sc = StepSequencer::Scale;
-        const auto nameOf = [] (const std::vector<int>& notes, int key = 0, Sc scale = Sc::off)
+        const auto nameOf = [] (const std::vector<int>& notes, int key = 0, StepSequencer::Scale scale = StepSequencer::Scale::off)
         { return Harmony::chordName (Harmony::identify (notes.data(), (int) notes.size()), key, scale); };
-        const auto romanOf = [] (const std::vector<int>& notes, int key, Sc scale)
+        const auto romanOf = [] (const std::vector<int>& notes, int key, StepSequencer::Scale scale)
         { return Harmony::roman (Harmony::identify (notes.data(), (int) notes.size()), key, scale); };
 
         check (nameOf ({ 57, 60, 64, 67 }) == "Am7", "A C E G is Am7");
@@ -506,7 +506,7 @@ int main()
                "SCALE off and Diatonic never grey anything");
 
         const auto map = ScaleFinder::scalesWith ((1 << 0) | (1 << 4) | (1 << 7));   // C E G
-        const auto has = [&map] (int key, Sc scale) { return map[(size_t) ((int) scale - 1) * 12 + (size_t) key]; };
+        const auto has = [&map] (int key, StepSequencer::Scale scale) { return map[(size_t) ((int) scale - 1) * 12 + (size_t) key]; };
         check (has (0, Sc::major) && has (5, Sc::major) && has (7, Sc::major) && has (0, Sc::lydian) && has (0, Sc::mixolydian)
                    && ! has (2, Sc::major) && ! has (0, Sc::naturalMinor),
                "FIND: C E G fits C, F and G Major, C Lydian, C Mixolydian; not D Major or C minor");
