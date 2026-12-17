@@ -42,9 +42,9 @@ void ChordReadout::refresh (const juce::String& learnStatus)
     in.key = keyParameter != nullptr ? keyParameter->getIndex() : 0;
     in.scale = scaleParameter != nullptr ? (StepSequencer::Scale) scaleParameter->getIndex() : StepSequencer::Scale::off;
     in.voiceLimit = voiceCountValue != nullptr ? juce::roundToInt (voiceCountValue->load()) : NeonSynthProcessor::numVoices;
-    auto newLine = HarmonyText::build (in);
+    auto freshLine = HarmonyText::build (in);
 
-    if (newLine.empty() && ! in.chord.silent)
+    if (freshLine.empty() && ! in.chord.silent)
     {
         // Let go: keep the last line while any light still glows (the lights' afterglow). A
         // silenced chord has no lights, so its line goes with the key.
@@ -52,15 +52,15 @@ void ChordReadout::refresh (const juce::String& learnStatus)
         for (int i = 0; i < NeonSynthProcessor::numVoices && ! glowing; ++i)
             glowing = voiceLights.getShownNote (i) >= 0;
         if (glowing && ! (line.size() > 0 && line.front().colour == neon::amber))
-            newLine = line;
+            freshLine = line;
     }
 
-    const auto newHint = newLine.empty() ? hintText() : juce::String();
+    const auto newHint = freshLine.empty() ? hintText() : juce::String();
 
-    if (newLine != line || learnStatus != status || newHint != hint)
+    if (freshLine != line || learnStatus != status || newHint != hint)
     {
         hint = newHint;
-        line = std::move (newLine);
+        line = std::move (freshLine);
         status = learnStatus;
         repaint();
     }
