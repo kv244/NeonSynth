@@ -56,6 +56,13 @@ namespace
 
     constexpr double rate = 48000.0;
 
+    /** v1.18.1: the name Harmony gives `notes` (a function, not a lambda: MSVC rejects a lambda's
+        default argument naming the scale enum). */
+    juce::String nameOf (const std::vector<int>& notes, int key = 0, StepSequencer::Scale scale = StepSequencer::Scale::off)
+    {
+        return Harmony::chordName (Harmony::identify (notes.data(), (int) notes.size()), key, scale);
+    }
+
     struct Rig
     {
         StepSequencer sequencer;
@@ -474,8 +481,6 @@ int main()
     std::printf ("\nHarmony (v1.18.1): naming, spelling, numerals, what a scale can make\n");
     {
         using Sc = StepSequencer::Scale;
-        const auto nameOf = [] (const std::vector<int>& notes, int key = 0, StepSequencer::Scale scale = StepSequencer::Scale::off)
-        { return Harmony::chordName (Harmony::identify (notes.data(), (int) notes.size()), key, scale); };
         const auto romanOf = [] (const std::vector<int>& notes, int key, StepSequencer::Scale scale)
         { return Harmony::roman (Harmony::identify (notes.data(), (int) notes.size()), key, scale); };
 
