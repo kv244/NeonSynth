@@ -13,7 +13,7 @@ NeonSynth is a learning synthesizer for musicians and coders: every control show
 and the **[user manual](docs/NeonSynth-User-Manual.md)** teaches it by ear and maps it to the C++ source.
 
 **[Project site](https://kv244.github.io/NeonSynth/)**: the download, sound demos (including a tour of the
-104 factory presets), the manual, the two theory books and synth news, on one page.
+104 factory presets), the manual, the companion book and synth news, on one page.
 
 ![NeonSynth v1.17.0 with its spectrum view and the step sequencer running, showing the filter's response curve on the spectrum display](docs/images/hero-v1.17.png)
 
@@ -64,14 +64,16 @@ and a final pitch bend. [`docs/demo/make_demo.py`](docs/demo/make_demo.py) rende
   your controller, with a ready map for the Arturia MiniLab 3.
 - **16-step sequencer**: sample-accurate, synced to the DAW or its own tempo, with swing, gate and three
   keyboard modes; a LENGTH of 1 to 16 steps, TIE and SLD (303-style slides) on every step, velocity as the
-  accent, a KEY and SCALE lock with 13 scales (choosing one fills the steps with it), ENTER to fill steps from your keyboard, pattern TOOLS
+  accent, a KEY and SCALE lock with 12 scales (choosing one fills the steps with it), ENTER to fill steps from your keyboard, pattern TOOLS
   (shift, octave, reverse, randomise in the scale, clear) and 32 levels of UNDO. The computer keyboard
   plays the steps (Q to I for steps 1-8, A to K for 9-16).
   CHORD turns one key into a chord (13 types; Diatonic follows the scale), and with STEPS lit the
   sequencer's steps and the step keys play chords too, sliding voice by voice from one to the next.
 - **Presets**: a preset bar with 104 factory presets in seven categories (also the DAW's program list), and
-  SAVE for your own, as `.neonpreset` files you can send to someone.
-- **You see what you hear**: oscilloscope, spectrum with the filter curve (and NAIVE's folded harmonics in red), the harmonics as bars, envelope with a dot per voice,
+  SAVE for your own, as `.neonpreset` files you can send to someone; a heart marks your favourites, and
+  the preset menu lists them first.
+- **You see what you hear**: the SHAPE strip draws the cycle you built and, beside it, HEARD, one cycle of
+  what the voice actually plays after the ring, envelope, drive and filter; oscilloscope, spectrum with the filter curve (and NAIVE's folded harmonics in red), the harmonics as bars, envelope with a dot per voice,
   the LFO's shape and position, the bend and mod-wheel positions, voice lights showing each voice's note and a stereo meter, a hint on every control and a ? button that opens the manual, in a window that scales from 75% to 150%. It looks like an old
   phosphor monitor: glowing traces with a short afterglow, a bezel, and scanlines you can switch off.
 - **Show me the code**: a panel shows the C++ behind any control you move, with its live value and a link to the source on GitHub.
@@ -110,7 +112,8 @@ Windows 10 or 11, 64-bit. Download `NeonSynth-x.y.z-Windows-Setup.exe` from the
 In a DAW, rescan your VST3 plugins and look for **NeonSynth** under the manufacturer **AudioDSP**. In the
 Standalone, choose your audio output and MIDI input under **Options → Audio/MIDI Settings**; with no MIDI
 keyboard, press **RUN** and the sequencer plays. The installer is not code-signed yet, so Windows SmartScreen
-may ask you to confirm. The manual's first chapters cover setup in detail.
+may ask you to confirm. At start the Standalone checks GitHub for a newer release (the plugin never goes
+online); the ? menu switches that off. The manual's first chapters cover setup in detail.
 
 ## Building
 
