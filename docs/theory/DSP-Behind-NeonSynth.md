@@ -21,7 +21,7 @@ Fifteenth edition • 17 December 2026 • Target instrument: NeonSynth v1.18.0
 
 ## Scope and verification
 
-This book connects NeonSynth's controls, sounds, mathematics, implementation, and tests. It covers the four sources, waveform sculpting, ring modulation and FM, envelopes and the pitch envelope, modulation by the LFO, pitch bend and the mod wheel, glide, legato and hold, resonant multi-mode filtering with drive, the voice's feedback loops, the CHARACTER stage, the chorus and the echo, stereo placement, output protection, voice allocation, sequencing (with pattern length, ties, slides and the scale lock), presets, visualizers, and the JUCE development workflow.
+This book connects NeonSynth's controls, sounds, mathematics, implementation, and tests. It covers the four sources, waveform sculpting, ring modulation and FM, envelopes and the pitch envelope, velocity and aftertouch, modulation by the LFO (LFO FEEDBACK included), pitch bend and the mod wheel, glide, legato and hold, CHORD, resonant multi-mode filtering with drive, the voice's feedback loops, the CHARACTER stage, the chorus, the echo and the reverb, stereo placement, output protection, voice allocation, sequencing (with pattern length, ties, slides and the scale lock), presets, visualizers, and the JUCE development workflow.
 
 The fifteenth edition follows v1.18.0, "Show me the code". The release adds a live code panel to the editor: while a control moves, it shows the C++ lines behind it with the live value filled in, and links to those lines at the release tag (§20.7). The edition also carries the text written for it ahead of the release. The book is now Volume 2 of the documentation and the user manual Volume 1 (Julian, 30 November 2026); each names the other on its title page and in its opening. A new chapter, Chapter 21, "Programming NeonSynth from Python", closes Part III with eight scripts that load the plug-in, set parameters by name, send MIDI, render in chunks, save and restore a session, load a sample, set CUSTOM's harmonics and mix stems, with a section on how `docs/demo/render_all.py` renders the demos; the scripts are files in `docs/theory/listings`, run against the built VST3 in CI and compared with the chapter by `build_book.py --check`. Appendix G collects the references, which the text cites inline as [Author year]. Part IV moved up by one chapter (Chapters 22 to 25, then 21 to 24), and every cross-reference follows. It adds Table M3.1, the Fourier series of the common waveforms with their 1/n and 1/n² falloffs, in §M3.1. The audio is unchanged. Every repository link now points at v1.18.0.
 
@@ -74,7 +74,7 @@ For every topic, distinguish three things: the ideal mathematical model, the pra
 - **Echo (feedback delay):** A delay line whose output is fed back into its input, scaled by FEEDBACK, so that a sound comes back again and again, each repeat quieter. It is a feedback comb whose delay is long enough to be heard as repeats in time rather than as a pitch (§15.3).
 - **Feedback and loop gain:** Feeding a system's output back to its input. Going once round the loop multiplies a signal by the loop gain; a linear loop whose gain stays below 1 at every frequency decays, one at 1 or above grows. A digital loop needs at least one sample of delay, and NeonSynth's routes bound their gain with a tanh (§13.1–13.2).
 - **FM (Frequency Modulation) and PM (Phase Modulation):** Moving an oscillator's frequency, or the phase it is read at, with another signal. For a sine modulator the two give the same family of sidebands; NeonSynth's FM is phase modulation, and its INDEX is the peak phase deviation in radians (§M6.3, §9.3).
-- **Fractional delay:** A delay that is not a whole number of samples, read by interpolating between the stored samples. NeonSynth's comb, chorus and echo use a four-point, third-order Hermite (Catmull–Rom) interpolator (§13.5, §15.1).
+- **Fractional delay:** A delay that is not a whole number of samples, read by interpolating between the stored samples. NeonSynth's comb, chorus, echo and reverb use a four-point, third-order Hermite (Catmull–Rom) interpolator (§13.5, §15.1, §15.9).
 - **Gibbs phenomenon:** The overshoot, about 9% of the jump, that a truncated Fourier series makes beside a discontinuity; adding harmonics narrows it but does not lower it (§2.7).
 - **Glide (Portamento):** A continuous pitch movement from one note to the next instead of a jump. NeonSynth moves the pitch in a straight line in octaves, so every interval takes the GLIDE time.
 - **Group delay and latency:** The delay a filter imposes, in samples; a linear-phase FIR filter of K taps delays every frequency by the same amount, (K − 1)/2 samples. A plugin with latency reports it to the host, which shifts the track back to match (CHARACTER: its two 181-tap filters at the 3× rate delay by 2 × 90 = 180 high-rate samples, 60 at the base rate; the 64-tap kernels are the sound itself and add none; eq. \eqref{eq:latency}, §14.4).
@@ -181,7 +181,7 @@ The symbols below hold throughout the book, and each has one meaning in it. A sy
 - [12. Multi-mode resonant filtering and drive](#12-multi-mode-resonant-filtering-and-drive)
 - [13. Feedback: the voice into itself](#13-feedback-the-voice-into-itself)
 - [14. CHARACTER: a Volterra series with memory](#14-character-a-volterra-series-with-memory)
-- [15. Space: chorus and echo](#15-space-chorus-and-echo)
+- [15. Space: chorus, echo and reverb](#15-space-chorus-echo-and-reverb)
 - [16. Stereo and output protection](#16-stereo-and-output-protection)
 - [17. Sequencing](#17-sequencing)
 - [18. Displays and measurement](#18-displays-and-measurement)
@@ -868,7 +868,7 @@ Copy changes crossfade linearly over 2 ms; a grain bent up so far that it woul
 
 ## M8. The TPT (zero-delay feedback) filter
 
-NeonSynth v1.17 implements a 2-pole (12 dB/oct) multi-mode state-variable filter per voice (`CytomicSvf.h`) using trapezoidal integration to eliminate the artificial unit-sample delay ($z^{-1}$) introduced by naive bilinear feedback loops.
+NeonSynth implements a 2-pole (12 dB/oct) multi-mode state-variable filter per voice (`CytomicSvf.h`) using trapezoidal integration to eliminate the artificial unit-sample delay ($z^{-1}$) introduced by naive bilinear feedback loops.
 
 ### M8.1 Continuous-to-discrete mapping and cutoff modulation
 
@@ -965,7 +965,7 @@ Consequently, self-oscillation tracks the amplitude envelope—swelling during A
 
 ## M10. ADAA drive
 
-To introduce warm saturation ahead of the filter loop without generating feedback intermodulation or severe aliasing, NeonSynth v1.17 applies first-order ADAA over 0–20 dB of Drive ($D = 10^{\mathrm{drive\_dB}/20}$).
+To introduce warm saturation ahead of the filter loop without generating feedback intermodulation or severe aliasing, NeonSynth applies first-order ADAA over 0–20 dB of Drive ($D = 10^{\mathrm{drive\_dB}/20}$).
 
 ### M10.1 Normalized saturation function
 
@@ -1180,7 +1180,7 @@ $$
 
 and `ratioAhead` gives the ratio a number of samples ahead, as `glideOctavesAhead` does for the glide, for the grain cloud.
 
-> **Defaults Leave the Arithmetic Untouched.** With CHORUS MIX and ECHO MIX at 0 neither stage is called and the output stage is v1.14's; with AMOUNT at 0 the envelope never starts and the voice runs v1.14's code. Moving the other controls at those settings renders bit for bit as the defaults.
+> **Defaults Leave the Arithmetic Untouched.** With CHORUS MIX, ECHO MIX and (since v1.15.1) REVERB MIX at 0 none of the three stages is called and the output stage is v1.14's; with AMOUNT at 0 the envelope never starts and the voice runs v1.14's code. Moving the other controls at those settings renders bit for bit as the defaults.
 
 ### M12.5 The reverb as a feedback delay network
 
@@ -1196,7 +1196,7 @@ $$ (eq:fdn)
 q_i[n] = 0.35\,x_i[n] + \bigl(\mathbf{A}\,\mathbf{e}[n]\bigr)_i, \quad e_i[n] = g_i\,\bar\eta_i[n], \quad \bar\eta_i[n] = (1 - a_r)\,\eta_i[n] + a_r\,\bar\eta_i[n-1], \qquad y_L = 0.6\sum_{i\ \mathrm{even}} \eta_i, \quad y_R = 0.6\sum_{i\ \mathrm{odd}} \eta_i,
 $$
 
-the output of the stage being $\mathrm{dry} + M_v\,y$ with $M_v$ the reverb's MIX, a linear crossfade like the chorus's. $\mathbf{A}$ is orthogonal, $\mathbf{A}\mathbf{A}^{\mathsf T} = \mathbf{I}$, so mixing neither adds nor removes energy and favours no line: what the room loses on a pass is lost in the decay gains and the low-pass (and, a little, in the fractional read). The same three facts make it stable. At fixed settings one pass maps the vector of line outputs, at frequency $\omega$, through $\mathbf{A}$ times a diagonal matrix whose entries are $g_i$ times the low-pass's response times the read's times a delay; an orthogonal matrix has norm 1, the one-pole low-pass has $\lvert H\rvert \le 1$, the Catmull–Rom read has gain at most 1 and a delay has gain 1, so the pass has norm at most $\max_i g_i < 1$ at every frequency. The loop is contractive and its poles lie inside the unit circle. The argument needs all three: an orthogonal feedback matrix, every decay gain below 1 in magnitude, and damping with $\lvert H\rvert \le 1$. It holds for fixed settings; while SIZE glides the taps move, and the measurements below, not this argument, show the room stays bounded. The two sides are built from different lines, so the tail is stereo even from a mono input. After the input stops the room needs $2\,T_{60}$ to fall 120 dB, to which the stage adds $0.1$ s:
+the output of the stage being $\mathrm{dry} + M_v\,y$ with $M_v$ the reverb's MIX, glided linearly over 20 ms. This is a sum, not a crossfade: the dry signal keeps its full level at every MIX, and MIX scales only the room added to it, so MIX 0 is the dry sound alone (and the stage is skipped), MIX 50% the dry sound plus half the room, and MIX 100% the dry sound plus the whole room, whose output scale 0.6 puts it about 6 dB under the dry (measured below). $\mathbf{A}$ is orthogonal, $\mathbf{A}\mathbf{A}^{\mathsf T} = \mathbf{I}$, so mixing neither adds nor removes energy and favours no line: what the room loses on a pass is lost in the decay gains and the low-pass (and, a little, in the fractional read). The same three facts make it stable. At fixed settings one pass maps the vector of line outputs, at frequency $\omega$, through $\mathbf{A}$ times a diagonal matrix whose entries are $g_i$ times the low-pass's response times the read's times a delay; an orthogonal matrix has norm 1, the one-pole low-pass has $\lvert H\rvert \le 1$, the Catmull–Rom read has gain at most 1 and a delay has gain 1, so the pass has norm at most $\max_i g_i < 1$ at every frequency. The loop is contractive and its poles lie inside the unit circle. The argument needs all three: an orthogonal feedback matrix, every decay gain below 1 in magnitude, and damping with $\lvert H\rvert \le 1$. It holds for fixed settings; while SIZE glides the taps move, and the measurements below, not this argument, show the room stays bounded. The two sides are built from different lines, so the tail is stereo even from a mono input. After the input stops the room needs $2\,T_{60}$ to fall 120 dB, to which the stage adds $0.1$ s:
 
 $$ (eq:fdntail)
 T_{\mathrm{tail}} = 2\,T_{60} + 0.1\ \mathrm{s}, \qquad 0.9\ \mathrm{s}\ \text{at SIZE } 0, \quad 12.1\ \mathrm{s}\ \text{at } 100\%.
@@ -1359,53 +1359,11 @@ A voice is an independently evolving sound instance with its own pitch, envelope
 
 ![NeonSynth's DSP architecture and signal flow, top to bottom. Top row: keyboard MIDI on channel 1 (velocity, pressure) and the step sequencer on channel 16 (16 steps, TIE, SLIDE, CHANCE drawn from a xorshift64 generator) go into MIDI routing (HOLD for the keyboard, CHORD, the sequencer mode), then voice allocation (the first N of 16 voices set by VOICES; LEGATO and slides move a sounding voice). Beside them, the shared modulation, worked out once per block: pitch bend, the mod wheel's vibrato at 5.5 Hz and the LFO (sine, triangle, square, saw, random) give the pitch ratio r[n] = 2 to the power (bend + vibrato + LFO pitch) / 12, the LFO cutoff, the tremolo gain tr[n] and LFO to FEEDBACK. Middle, one voice of 16, each note playing one source: the voice pitch r[n] times aftertouch vibrato times 2 to the o[n] (GLIDE) times 2 to the p[n]/12 (pitch envelope) is read by every source. The Oscillator (sine, square, triangle, saw; BLEP, CUSTOM or NAIVE) and Random (16 evolving steps), whose phase FM and the PITCH feedback route offset, pass through CHOP (16 times COMB steps, inside the oscillator), equal-power noise and the sine fold (2x oversampled); Sample (Catmull-Rom reads of full-, half- and quarter-rate copies) and Granular (up to 32 grains) bypass them. All four then go through the ring modulator, (1 - M) x + M x c[n], whose sine carrier c[n] runs at RATIO times the pitch or at HZ and also drives FM; then velocity times the amp ADSR; a summing point where the DELAY route returns; drive (ADAA) and the state-variable filter (low-, high-, band-pass or notch, van der Pol limiter with a ceiling of velocity times envelope, cutoff moved by the filter envelope, velocity, LFO and aftertouch), which filter ON switches together. The tap w[n] after the filter feeds three red routes one sample later: PITCH to the oscillators' phase, FOLD to the fold's drive, and DELAY through a delay line of the period times TUNE (Hermite reads) back to the summing point. After the tap: an output DC blocker at 10 Hz, only while PITCH or FOLD runs; times AT to AMP; a diamond where the SHAPE strip's HEARD line reads; the pitch-based pan (C4 centre, WIDTH). A velocity box lists what velocity moves: level, cutoff, FM index, fold drive, pitch envelope, feedback. Bottom, all voices together once per block: the sum, CHARACTER (Volterra series with 64-tap kernels, 3x oversampled between 181-tap Kaiser FIRs, MIX), the tremolo times tr[n], then chorus (two delays swept in quadrature), echo (TONE, ping-pong, SYNC) and reverb (8-line Hadamard FDN), each skipped at MIX 0, then GAIN and the soft clipper (-6 dBFS knee, -1 dBFS maximum) to the audio output; a diamond after the clipper marks where the scope and spectrum read, through a FIFO, for the displays. A legend gives solid black for audio, dashed for modulation, red for feedback, violet for the effects.](images/dsp-architecture.svg)
 
-**Figure 1.1.** NeonSynth's DSP architecture and signal flow, in NeonSynth v1.18.0. One voice is drawn of the sixteen; the stages above and below it run once per block for all voices. Black arrows carry audio, dashed ones the modulation worked out once per block, red ones the feedback routes, which read the tap after the filter one sample later (Chapter 13); the effects are in violet (Chapter 15). CHOP is drawn as a stage but runs inside the Oscillator and Random sources (Chapter 4); the output DC blocker runs only while → PITCH or → FOLD is on; most stages are skipped, bit for bit, at their neutral setting (a MIX or an amount at 0). The diamonds mark where the displays read: HEARD after AT → AMP and before the pan, the scope and spectrum after the clipper. *Explanatory schematic,* checked against the v1.18.0 source: each box is a stage in the order [`NeonSynthVoice::renderSamples`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/NeonSynthVoice.h) and [`NeonSynthProcessor::processBlock`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/NeonSynthProcessor.cpp) run them; it is drawn by `docs/figures/dsp_architecture.py`, not measured from audio. The same path in text:
+**Figure 1.1.** NeonSynth's DSP architecture and signal flow. One voice is drawn of the sixteen; the stages above and below it run once per block for all voices. Black arrows carry audio, dashed ones the modulation worked out once per block, red ones the feedback routes, which read the tap after the filter one sample later (Chapter 13); the effects are in violet (Chapter 15). CHOP is drawn as a stage but runs inside the Oscillator and Random sources (Chapter 4); the output DC blocker runs only while → PITCH or → FOLD is on; most stages are skipped, bit for bit, at their neutral setting (a MIX or an amount at 0). The diamonds mark where the displays read: HEARD after AT → AMP and before the pan, the scope and spectrum after the clipper. *Explanatory schematic,* checked against the source: each box is a stage in the order [`NeonSynthVoice::renderSamples`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/NeonSynthVoice.h) and [`NeonSynthProcessor::processBlock`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/NeonSynthProcessor.cpp) run them; it is drawn by `docs/figures/dsp_architecture.py`, not measured from audio. The same path in text:
 
-```text
-  Keyboard MIDI --> HOLD --+
-                           +--> MIDI routing --> voice allocation (first N of 16: Voices)
-  Step sequencer ----------+    (ch. 16, ties,    LEGATO / SLIDE: move a sounding voice
-                                 slides: CC 68)        |
-                                                       v
-  Shared, once per block:  pitch bend + mod-wheel vibrato + LFO
-    --> pitch ratio r[n] (every source), LFO cutoff (every filter), tremolo tr[n] (sum)
-  Per voice:  glide offset o[n] in octaves, pitch envelope p[n] in semitones
-              --> r[n] × 2^o[n] × 2^(p[n]/12)
-              sine carrier c[n] at RATIO × pitch (or HZ) --> FM (I) and ring (M_r)
-  One voice:
-    Oscillator --> CHOP --> Noise --> Fold --+
-    Random ------> CHOP --> Noise --> Fold --+
-    Sample player --------------------------+--> ring: (1 − M_r) x + M_r x c[n]
-    Granular cloud -------------------------+           |
-    (each source reads at pitch × that ratio;      velocity × amp ADSR
-     FM: Oscillator and Random read their wave          |
-     at phase + I c[n] / 2π)                            + <-- → DELAY (comb)
-                                                        |
-                                                      drive
-                                                        |
-                                              filter (LP/HP/BP/Notch)
-                                         [cutoff + filter env + vel + LFO]
-                                                        |
-                                                tap w[n] --> next sample:
-                                                        |    → PITCH, → FOLD, → DELAY
-                                         output DC blocker (→ PITCH, → FOLD)
-                                                        |
-                                                  pitch-based pan
-                                                        |
-  All voices ---------------------------------------> sum
-                                                        |
-                                 CHARACTER (Volterra series, 3× oversampled, MIX)
-                                                        |
-                                                 tremolo × tr[n]
-                                                        |
-            chorus (MIX) --> echo (MIX) --> reverb (MIX), each skipped at MIX 0
-                                                        |
-                                          output gain --> soft clipper
-                                                                |
-                                         display-data transfer <-- output
-```
+Figure 1.1 draws this path from the notes to the samples; the formulas of its modulation routes (velocity, aftertouch and LFO FEEDBACK) are in §11.11.
 
-One source per voice is not monophonic operation. A granular voice can itself contain many grains. CHOP, Noise, and Fold apply only to Oscillator and Random; Sample and Granular bypass them. Since v1.13.0 the ring modulator follows them on all four sources, and FM reaches Oscillator and Random only (Chapter 9); CHARACTER acts once on the summed stereo voices (Chapter 14). Since v1.14.0 the filter's output can feed back into the voice, one sample later, by three routes: to the oscillator's phase (→ PITCH, through FM's input) and to the fold's drive (→ FOLD), both on Oscillator and Random only, and round a delay line tuned to the note into the point after the amp envelope (→ DELAY, every source) (Chapter 13). Since v1.15.0 a pitch envelope in each voice multiplies the same pitch ratio as the glide (§11.9), and the summed voices pass, after the tremolo and before GAIN, through a chorus and an echo, and since v1.15.1 a reverb, each skipped entirely while its MIX is 0 (Chapter 15). In NeonSynth v1.9.0, the voice signal path routes the amplitude-enveloped signal into the pre-filter ADAA drive stage and multi-mode resonant state-variable filter (modulated by cutoff, filter envelope, velocity, and the LFO) before pitch-dependent stereo panning. The instrument has no live audio-input processing path: recordings enter through loading.
+One source per voice is not monophonic operation. A granular voice can itself contain many grains. CHOP, Noise, and Fold apply only to Oscillator and Random; Sample and Granular bypass them. Since v1.13.0 the ring modulator follows them on all four sources, and FM reaches Oscillator and Random only (Chapter 9); CHARACTER acts once on the summed stereo voices (Chapter 14). Since v1.14.0 the filter's output can feed back into the voice, one sample later, by three routes: to the oscillator's phase (→ PITCH, through FM's input) and to the fold's drive (→ FOLD), both on Oscillator and Random only, and round a delay line tuned to the note into the point after the amp envelope (→ DELAY, every source) (Chapter 13). Since v1.15.0 a pitch envelope in each voice multiplies the same pitch ratio as the glide (§11.9), and the summed voices pass, after the tremolo and before GAIN, through a chorus and an echo, and since v1.15.1 a reverb, each skipped entirely while its MIX is 0 (Chapter 15). Since v1.16.1 a note's velocity can also move the FM index, the fold's drive, the pitch envelope's amount and the feedback routes, and since v1.16.2 key pressure (aftertouch) can move the cutoff, the level after the feedback tap and a vibrato; since v1.16.5 the LFO can scale the feedback routes (LFO FEEDBACK). All of these are skipped at 0 (§11.11). In NeonSynth, the voice signal path routes the amplitude-enveloped signal into the pre-filter ADAA drive stage and multi-mode resonant state-variable filter (modulated by cutoff, filter envelope, velocity, and the LFO) before pitch-dependent stereo panning. The instrument has no live audio-input processing path: recordings enter through loading.
 
 A shared modulation stage (Chapter 11) runs once per block, before any voice renders. It reads pitch bend and the mod wheel from the block's incoming MIDI, renders the LFO, and hands every voice the same per-sample buffers: a pitch ratio that all four sources apply, an LFO cutoff that joins the filter's octave sum, and a tremolo gain that multiplies the sum of the voices. Figure 1.1 above draws it with the voice; the manual draws the same path as [Figure 10](https://github.com/kv244/NeonSynth/blob/v1.18.0/docs/NeonSynth-User-Manual.md#signal-path).
 
@@ -1421,7 +1379,7 @@ $$
 E[n] \times F(x[n]) \neq F(E[n] \times x[n])
 $$
 
-NeonSynth folds before its amplitude envelope. A fading envelope therefore scales the folded signal without itself reducing folder drive. The ring modulator (Chapter 9) sits between the two. For a fixed carrier it is linear in x, so moving it after the envelope would change nothing; what matters is that it comes after FOLD, which therefore folds the unmodulated wave, and before the drive and the filter, which therefore shape the sidebands. CHARACTER (Chapter 14) is nonlinear and comes after the voices are summed: a chord is bent as one signal, so it makes intermodulation products between the notes that no per-voice stage could make, and its result depends on how loud the sum is. The chorus and the echo of v1.15.0 (Chapter 15) come after CHARACTER and the tremolo and before GAIN. The chorus is linear for fixed settings (a filter whose delay moves); the echo is linear until its repeats reach the knee of the soft clip inside its loop, at −6 dBFS. Because they follow the tremolo, the echo repeats a tremolo as it was played, and because they precede GAIN, the fader changes the level of their result and not what they do. Downstream of the amplitude envelope, the drive and resonant filter stages use homogeneity with respect to the envelope level L so that drive saturation and filter self-oscillation track the envelope contour cleanly while preserving exact signal ordering. Noise follows CHOP, so muted waveform segments can still contain noise; Fold processes their combination. The feedback routes of v1.14.0 (Chapter 13) make order circular: the filter's output, which every earlier stage has shaped, comes back to the oscillator, the fold and the point after the envelope. Because the tap follows the amp envelope, → PITCH and → FOLD act harder while the note is loud and fade with it; because it follows the filter, CUTOFF decides which harmonics go round the loop again.
+NeonSynth folds before its amplitude envelope. A fading envelope therefore scales the folded signal without itself reducing folder drive. The ring modulator (Chapter 9) sits between the two. For a fixed carrier it is linear in x, so moving it after the envelope would change nothing; what matters is that it comes after FOLD, which therefore folds the unmodulated wave, and before the drive and the filter, which therefore shape the sidebands. CHARACTER (Chapter 14) is nonlinear and comes after the voices are summed: a chord is bent as one signal, so it makes intermodulation products between the notes that no per-voice stage could make, and its result depends on how loud the sum is. The chorus and the echo of v1.15.0 and the reverb of v1.15.1 (Chapter 15) come after CHARACTER and the tremolo and before GAIN, in that order. The chorus is linear for fixed settings (a filter whose delay moves); the echo is linear until its repeats reach the knee of the soft clip inside its loop, at −6 dBFS. Because they follow the tremolo, the echo repeats a tremolo as it was played, and because they precede GAIN, the fader changes the level of their result and not what they do. Downstream of the amplitude envelope, the drive and resonant filter stages use homogeneity with respect to the envelope level L so that drive saturation and filter self-oscillation track the envelope contour cleanly while preserving exact signal ordering. Noise follows CHOP, so muted waveform segments can still contain noise; Fold processes their combination. The feedback routes of v1.14.0 (Chapter 13) make order circular: the filter's output, which every earlier stage has shaped, comes back to the oscillator, the fold and the point after the envelope. Because the tap follows the amp envelope, → PITCH and → FOLD act harder while the note is loud and fade with it; because it follows the filter, CUTOFF decides which harmonics go round the loop again.
 
 ### 1.3 Execution contexts
 
@@ -1449,6 +1407,8 @@ Big-O notation describes growth, not exact CPU time. With B samples, V active vo
 | CHARACTER (v1.13.0) | O(B · 3 · 3 · 64) for the sum, plus the 3× filters, per channel | Aliasing of the cubic; latency; level matching |
 | Chorus and echo (v1.15.0) | O(B) for the sum, per channel, plus delay lines of 25 ms (chorus) and 3 s (echo) per channel | Reading a moving delay; the loop's decay and its tail; no click when a setting moves |
 | Pitch envelope (v1.15.0) | O(BV) while it runs: one multiplication per sample, two `exp2` every 8 samples | The straight-line error between exact points |
+| Reverb (v1.15.1) | O(B) for the sum: eight Hermite reads, eight one-pole low-passes and a 24-addition Hadamard transform per sample, plus eight delay lines | Stability of the loop; no click when SIZE moves the taps |
+| Aftertouch and LFO FEEDBACK (v1.16.2, v1.16.5) | O(BV) while a route is on: a glide and a multiplication or an `exp2` per route; O(B) for the LFO's scale | Bit-identity at 0; no zipper from 7-bit pressure |
 | Sample playback | O(BV) | Reconstruction and looping |
 | Granular playback | O(BVG) | Scheduling and memory access |
 | Sample preparation | O(L<sub>s</sub>K) | Filtering and safe publication |
@@ -1481,7 +1441,7 @@ At 16 voices JUCE's own policy applies. It tries the same note, then the oldest 
 
 The search is O(N) per note-on and runs under the synth's lock on the audio thread, with no allocation. Outside music, the same question is cache replacement: least-recently-used eviction is "oldest first", and preferring entries already marked invalid is "released first".
 
-**Repository reading:** [`src/plugin/NeonSynthVoice.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/NeonSynthVoice.h), [`src/plugin/VoiceAllocator.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/VoiceAllocator.h) (`LimitedSynthesiser::findFreeVoice`, moved from the processor in v1.11.1), [`src/plugin/NeonSynthProcessor.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/NeonSynthProcessor.cpp), [`src/plugin/PlayingSynthesiser.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/PlayingSynthesiser.h), [`src/dsp/Modulation.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/Modulation.h), [`src/state/SampleSlot.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/state/SampleSlot.h), [`src/dsp/CytomicSvf.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/CytomicSvf.h), [`tests/VoiceStealingTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/tests/VoiceStealingTests.cpp) at tag `v1.17.0`.
+**Repository reading:** [`src/plugin/NeonSynthVoice.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/NeonSynthVoice.h), [`src/plugin/VoiceAllocator.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/VoiceAllocator.h) (`LimitedSynthesiser::findFreeVoice`, moved from the processor in v1.11.1), [`src/plugin/NeonSynthProcessor.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/NeonSynthProcessor.cpp), [`src/plugin/PlayingSynthesiser.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/PlayingSynthesiser.h), [`src/dsp/Modulation.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/Modulation.h), [`src/state/SampleSlot.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/state/SampleSlot.h), [`src/dsp/CytomicSvf.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/CytomicSvf.h), [`tests/VoiceStealingTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/tests/VoiceStealingTests.cpp).
 
 ## 2. Oscillators, harmonics, and edge correction
 
@@ -1582,7 +1542,7 @@ DRAW turns a drawn cycle of 256 points x[i] into the 32 levels and phases above 
 
 Outside music, direct digital synthesis uses phase accumulation for communications and test equipment; see [Analog Devices' DDS tutorial](https://www.analog.com/media/en/training-seminars/tutorials/MT-085.pdf).
 
-**Repository reading:** [`src/dsp/Oscillator.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/Oscillator.h) (`PolyBlepOscillator`, NAIVE and the custom wave), [`src/dsp/Blep4.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/Blep4.h) (the residuals), [`src/dsp/Wavetable.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/Wavetable.h) (the series and its tables) and [`src/dsp/CycleAnalysis.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/CycleAnalysis.h) (the DFT) at tag `v1.17.0`.
+**Repository reading:** [`src/dsp/Oscillator.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/Oscillator.h) (`PolyBlepOscillator`, NAIVE and the custom wave), [`src/dsp/Blep4.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/Blep4.h) (the residuals), [`src/dsp/Wavetable.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/Wavetable.h) (the series and its tables) and [`src/dsp/CycleAnalysis.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/CycleAnalysis.h) (the DFT).
 
 ## 3. The evolving Random source
 
@@ -1604,7 +1564,7 @@ Random's SHAPE follows the lowest sounding Random voice, or a fixed example when
 
 Pigments' Turing/random modulators and MicroFreak's random LFO shapes are conceptual relatives, not exact audio-rate equivalents. The exact evolving-wave algorithm has no established non-musical deployment in the sources reviewed; reproducible random stimulus generation is the broader connection, not an identity claim.
 
-**Repository reading:** `RandomStepOscillator` in [`src/dsp/Oscillator.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/Oscillator.h) at tag `v1.17.0`.
+**Repository reading:** `RandomStepOscillator` in [`src/dsp/Oscillator.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/Oscillator.h).
 
 ## 4. CHOP and periodic amplitude modulation
 
@@ -1630,7 +1590,7 @@ Each edge of the mask makes a jump in the output, and NeonSynth corrects it with
 
 [Roland S-1 OSC CHOP](https://static.roland.com/manuals/s-1_manual_v102/eng/87294783.html) is the direct hardware inspiration, although its high-frequency policy differs. NeonSynth itself is the software implementation established here; no second exact counterpart is asserted. Timed amplitude/polarity modulation has communications relatives, but those do not implement the musical control scheme merely because the algebra resembles it.
 
-**Repository reading:** `Chop` and `ChopSettings` in [`src/dsp/Chop.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/Chop.h) (moved from `Oscillator.h` in v1.11.1; `setHardEdges` is NAIVE's, v1.12.0; the depths and `depthScale` are v1.13.0's), the `<Chop>` attributes in [`src/state/SessionState.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/state/SessionState.cpp), the drawing in [`src/gui/ShapeView.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/gui/ShapeView.cpp), and the oscillator edge-value helpers in [`src/dsp/Oscillator.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/Oscillator.h) at tag `v1.17.0`.
+**Repository reading:** `Chop` and `ChopSettings` in [`src/dsp/Chop.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/Chop.h) (moved from `Oscillator.h` in v1.11.1; `setHardEdges` is NAIVE's, v1.12.0; the depths and `depthScale` are v1.13.0's), the `<Chop>` attributes in [`src/state/SessionState.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/state/SessionState.cpp), the drawing in [`src/gui/ShapeView.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/gui/ShapeView.cpp), and the oscillator edge-value helpers in [`src/dsp/Oscillator.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/Oscillator.h).
 
 ## 5. Noise and equal-power mixing
 
@@ -1650,7 +1610,7 @@ Noise follows CHOP. Muting a source segment therefore does not mute noise added 
 
 Pigments, amsynth, S-1, and Quantum offer noise-related generation. Outside synthesis, noise is used as an interference model or test stimulus, including [radar pulse-compression experiments](https://www.mathworks.com/help/signal/ug/radar-pulse-compression.html).
 
-**Repository reading:** [`src/dsp/Sculpt.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/Sculpt.h) at tag `v1.17.0`.
+**Repository reading:** [`src/dsp/Sculpt.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/Sculpt.h).
 
 ## 6. Wavefolding and oversampling
 
@@ -1687,7 +1647,7 @@ The sine equation is simple; the filters, history buffers, bypass transitions, a
 
 Outside synthesis, [oversampling/interpolation](https://www.analog.com/media/en/training-seminars/tutorials/MT-017.pdf) has broad conversion-system uses. No common non-musical use of this exact musical folder chain is established here.
 
-**Repository reading:** [`src/dsp/Sculpt.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/Sculpt.h) at tag `v1.17.0`.
+**Repository reading:** [`src/dsp/Sculpt.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/Sculpt.h).
 
 ## 7. Sample playback and resampling
 
@@ -1745,7 +1705,7 @@ ROOT, Start, loop markers, and crossfade are captured at note-on. Retrigger afte
 
 Pigments and [FluidSynth](https://github.com/FluidSynth/fluidsynth) provide software sampling; Iridium and Quantum provide hardware sampling. Resampling is also a general communications and multirate-processing technique.
 
-**Repository reading:** [`src/state/SampleData.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/state/SampleData.h), [`src/state/SampleLoader.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/state/SampleLoader.h), [`src/dsp/SampleReader.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/SampleReader.h), [`src/state/SampleSlot.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/state/SampleSlot.h) at tag `v1.17.0`.
+**Repository reading:** [`src/state/SampleData.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/state/SampleData.h), [`src/state/SampleLoader.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/state/SampleLoader.h), [`src/dsp/SampleReader.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/SampleReader.h), [`src/state/SampleSlot.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/state/SampleSlot.h).
 
 ## 8. Granular synthesis
 
@@ -1755,16 +1715,22 @@ A grain is a short excerpt multiplied by an amplitude window ([Roads 2001] is th
 
 A window is a finite weighting shape that softens boundaries. Hann is a raised cosine. NeonSynth instead uses a Hann-like polynomial (eq. \eqref{eq:window}), which has zero value and slope at the endpoints and is cheap to evaluate, but is not exactly Hann.
 
-| Control | Meaning |
-|---|---|
-| Position | Base source selection |
-| Scan | Movement of that selection |
-| Size | Output duration per grain |
-| Density | Starts per second |
-| Spray | Random selection displacement |
-| Pitch Jitter | Random rate variation |
+| Control (ID) | Range, default | Meaning |
+|---|---|---|
+| POS (`grPos`) | 0–1 of the sample, 0.5 | Base source selection |
+| SCAN (`grScan`) | −2 to +2 × the file's own speed, 0 | Movement of that selection, wrapping at the file's ends |
+| SIZE (`grSize`) | 5–500 ms, 80 | Output duration per grain |
+| DENS (`grDensity`) | 1–200 per second, 30 | Starts per second |
+| SPRAY (`grSpray`) | 0–1, 0.1 | Random selection displacement, ± SPRAY × half the file |
+| JITTER (`grJitter`) | 0–100 cents, 0 | Random rate variation |
+| SIZE SPREAD (`grSizeSpread`, v1.16.5) | 0–100%, 0 | Each grain's length within SIZE × (1 ± spread) (§8.1) |
+| PAN SPREAD (`grPanSpread`, v1.16.5) | 0–100%, 0 | Each grain's place around the voice's pan; above 0 the cloud renders in stereo (§8.1) |
+| FREEZE (`grFreeze`, v1.16.5) | switch, off | Holds the scan offset; POS still moves the head |
+| SCAN SYNC (`grScanSync`, v1.16.5) | switch, off | SCAN's size picks a division to cross the sample in, its sign the direction (§M5.6) |
 
-A cent is one hundredth of a semitone. Frozen Scan does not freeze individual grain audio, and negative Scan moves the selection backward, not playback within each grain (§M5.3).
+The first six are in the SOURCE panel's knob row; the four of v1.16.5 are on the GRAIN page (the fourth tab, Ctrl+4, Chapter 18), which the page does not repeat. All ten act at grain generation, before the voice's ring, envelope and filter (PAN SPREAD's grains are placed there, in place of the voice's pan): POS, SCAN, FREEZE and SCAN SYNC move the head each grain starts from; SPRAY, JITTER, SIZE SPREAD and PAN SPREAD are drawn per grain as it starts; SIZE and DENS set lengths and onsets and the overlap gain.
+
+A cent is one hundredth of a semitone. Frozen Scan (SCAN 0, or FREEZE) does not freeze individual grain audio, and negative Scan moves the selection backward, not playback within each grain (§M5.3).
 
 Expected overlap is approximately density times duration, and the engine scales the level down as the overlap grows (eq. \eqref{eq:gscale}); the scaling assumes roughly uncorrelated grains, and correlated grains behave differently. A cap on simultaneous grains bounds resources, and a full pool skips starts rather than truncates existing grains; onset intervals are jittered around the nominal period (§M5.2).
 
@@ -1799,7 +1765,7 @@ Version 1.16.5 gives each grain two more random properties, drawn when the grain
 
 Pigments, Iridium, and Quantum offer granular relatives. Outside synthesis, windowing also supports radar sidelobe suppression, but windowed measurement is not granular synthesis.
 
-**Repository reading:** [`src/dsp/GrainCloud.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/GrainCloud.h) and [`tests/GranularTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/tests/GranularTests.cpp) at tag `v1.17.0`.
+**Repository reading:** [`src/dsp/GrainCloud.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/GrainCloud.h), [`src/dsp/GrainMovement.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/GrainMovement.h) (`panGains`, `syncDivision`), [`src/dsp/StereoCloud.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/StereoCloud.h), [`src/gui/GrainPage.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/gui/GrainPage.cpp) and [`src/gui/GrainView.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/gui/GrainView.cpp) (the page), [`tests/GranularTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/tests/GranularTests.cpp) and [`tests/GrainMovementTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/tests/GrainMovementTests.cpp).
 
 ## 9. Ring modulation and FM
 
@@ -1867,7 +1833,7 @@ then: amp envelope → drive → filter → pan, as before
 
 Ring modulators began as the diode rings of analog telephony and became a standard module of analog and modular synthesizers; FM synthesis was described by John Chowning and made commercial by Yamaha, whose instruments compute it as phase modulation. Pigments, the S-1 and MicroFreak offer ring-modulation and FM relatives, not necessarily these carriers or this band-limiting. Outside music a ring modulator is a balanced mixer, the double-sideband suppressed-carrier modulation of radio, and phase modulation carries data in communications systems; the Bessel sidebands are the same in both worlds.
 
-**Repository reading:** [`src/dsp/RingFm.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/RingFm.h) (`RingFmCarrier`, `RingFmSettings`), [`src/dsp/Oscillator.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/Oscillator.h) (`PhaseModulation`, the modulated reads of `PolyBlepOscillator` and `RandomStepOscillator`), [`src/plugin/NeonSynthVoice.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/NeonSynthVoice.h) (`nextRingFmSourceSample`), [`src/plugin/NeonSynthVoice.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/NeonSynthVoice.cpp) (`beginRingFmBlock`), [`src/gui/SpectrumView.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/gui/SpectrumView.cpp) (`aliasMarks`, `paintCarrier`), [`tests/RingFmTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/tests/RingFmTests.cpp) at tag `v1.17.0`.
+**Repository reading:** [`src/dsp/RingFm.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/RingFm.h) (`RingFmCarrier`, `RingFmSettings`), [`src/dsp/Oscillator.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/Oscillator.h) (`PhaseModulation`, the modulated reads of `PolyBlepOscillator` and `RandomStepOscillator`), [`src/plugin/NeonSynthVoice.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/NeonSynthVoice.h) (`nextRingFmSourceSample`), [`src/plugin/NeonSynthVoice.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/NeonSynthVoice.cpp) (`beginRingFmBlock`), [`src/gui/SpectrumView.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/gui/SpectrumView.cpp) (`aliasMarks`, `paintCarrier`), [`tests/RingFmTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/tests/RingFmTests.cpp).
 
 ## 10. Envelopes, velocity, and continuity
 
@@ -1897,7 +1863,7 @@ Voice stealing reassigns an already sounding voice, potentially changing phase, 
 
 Envelopes appear in amsynth, Pigments, S-1, and MicroFreak. Outside music, the relatives are state machines, ramps, and controlled trajectories. An envelope detector is different: it measures an existing signal instead of generating a control shape.
 
-**Repository reading:** [`src/dsp/VoiceEnvelope.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/VoiceEnvelope.h), [`src/plugin/NeonSynthVoice.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/NeonSynthVoice.h) (the per-sample loop), [`src/plugin/NeonSynthVoice.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/NeonSynthVoice.cpp) (`startNote`, `stopNote`) at tag `v1.17.0`.
+**Repository reading:** [`src/dsp/VoiceEnvelope.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/VoiceEnvelope.h), [`src/plugin/NeonSynthVoice.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/NeonSynthVoice.h) (the per-sample loop), [`src/plugin/NeonSynthVoice.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/NeonSynthVoice.cpp) (`startNote`, `stopNote`).
 
 ## 11. Modulation: the LFO, pitch bend and the mod wheel
 
@@ -1948,9 +1914,12 @@ once per block, before the voices:
         r[n]       = 2^((bend·range + wheel·depth·sin(2π·5.5·t) + m[n]·pitchDepth) / 12)
         octaves[n] = m[n] · cutoffDepth
         tr[n]      = 1 − ampDepth · (1 − m[n]) / 2
+        k[n]       = max(0, 1 + m[n] · lfoFeedback)            (v1.16.5, §11.11)
+        vsin[n]    = sin(2π·5.5·t), only while AT → VIBRATO is on   (v1.16.2)
     a buffer at its neutral value for the whole block is handed on as null
 every voice:      source(pitch × r[n]) → ... → filter(cutoff + octaves[n]) → pan
-after the voices: sum × tr[n] → output gain → soft clipper
+                  (feedback routes × k[n]; aftertouch per voice, §11.11)
+after the voices: sum → CHARACTER → × tr[n] → chorus → echo → reverb → output gain → soft clipper
 ```
 
 The buffers are computed once per block for all voices, but their values are per sample, and a bend or wheel message takes effect on its own sample. The transcendental work, one sine for the vibrato and one `exp2` for the ratio, is paid once per sample for the whole instrument, not once per voice; each voice multiplies by the shared value. Buffers are allocated in `prepare()` for max(block size, 8192) samples; a longer block holds the last value beyond that while the LFO, the vibrato, and the glides still advance.
@@ -2074,7 +2043,40 @@ v1.15.0 adds `pitch drop 16`: the same 16 notes with AMOUNT +24 and DECAY 100 ms
 
 Pigments, MicroFreak, and the S-1 offer LFO, vibrato, and tempo-synced relatives, not necessarily these shapes or smoothing rules. Outside music, vibrato is frequency modulation and tremolo is amplitude modulation, as in radio; sample-and-hold is the first stage of every analog-to-digital converter; and taking the LFO's phase from the song position is the timestamped scheduling of Chapter 17.
 
-**Repository reading:** [`src/dsp/Lfo.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/Lfo.h), [`src/dsp/Modulation.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/Modulation.h), [`src/plugin/NeonSynthVoice.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/NeonSynthVoice.h) (`setModulation`, `sourceSample`, `modulatedCutoffHz`), [`src/plugin/NeonSynthVoice.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/NeonSynthVoice.cpp) (`settleSampleCopy`, `renderCloud`; in the header up to v1.12.0), [`src/dsp/SampleReader.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/SampleReader.h) (`levelFor`, `moveToLevel`), [`src/dsp/GrainCloud.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/GrainCloud.h) (`setPitchRatio`, `stepNow`), [`tests/LfoTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/tests/LfoTests.cpp), [`tests/ModulationTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/tests/ModulationTests.cpp), [`tests/PitchTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/tests/PitchTests.cpp), [`tests/MidiModulationTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/tests/MidiModulationTests.cpp); for glide, legato, and HOLD, [`src/plugin/NeonSynthVoice.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/NeonSynthVoice.cpp) (`startNote`, `beginGlide`, `glideToNote`), [`src/plugin/NeonSynthVoice.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/NeonSynthVoice.h) (`advanceGlide`, `pitchRatioAt`, `advancePitch`), [`src/plugin/PlayingSynthesiser.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/PlayingSynthesiser.h), [`src/plugin/MidiRouter.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/MidiRouter.cpp) (`buildPlayMidi`, `releaseHeldNotes`), [`src/plugin/NeonSynthProcessor.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/NeonSynthProcessor.cpp) (`lfoTransport`), [`tests/PlayingTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/tests/PlayingTests.cpp), [`tests/SweepTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/tests/SweepTests.cpp); for the pitch envelope, [`src/dsp/PitchEnvelope.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/PitchEnvelope.h) (`PitchEnvelope`, `PitchEnvelopeSettings`), [`src/plugin/NeonSynthVoice.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/NeonSynthVoice.cpp) (`startNote`, `setParameters`), [`tests/PitchEnvelopeTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/tests/PitchEnvelopeTests.cpp) at tag `v1.17.0`.
+**Repository reading:** [`src/dsp/Lfo.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/Lfo.h), [`src/dsp/Modulation.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/Modulation.h), [`src/plugin/NeonSynthVoice.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/NeonSynthVoice.h) (`setModulation`, `sourceSample`, `modulatedCutoffHz`), [`src/plugin/NeonSynthVoice.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/NeonSynthVoice.cpp) (`settleSampleCopy`, `renderCloud`; in the header up to v1.12.0), [`src/dsp/SampleReader.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/SampleReader.h) (`levelFor`, `moveToLevel`), [`src/dsp/GrainCloud.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/GrainCloud.h) (`setPitchRatio`, `stepNow`), [`tests/LfoTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/tests/LfoTests.cpp), [`tests/ModulationTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/tests/ModulationTests.cpp), [`tests/PitchTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/tests/PitchTests.cpp), [`tests/MidiModulationTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/tests/MidiModulationTests.cpp); for glide, legato, and HOLD, [`src/plugin/NeonSynthVoice.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/NeonSynthVoice.cpp) (`startNote`, `beginGlide`, `glideToNote`), [`src/plugin/NeonSynthVoice.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/NeonSynthVoice.h) (`advanceGlide`, `pitchRatioAt`, `advancePitch`), [`src/plugin/PlayingSynthesiser.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/PlayingSynthesiser.h), [`src/plugin/MidiRouter.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/MidiRouter.cpp) (`buildPlayMidi`, `releaseHeldNotes`), [`src/plugin/NeonSynthProcessor.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/NeonSynthProcessor.cpp) (`lfoTransport`), [`tests/PlayingTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/tests/PlayingTests.cpp), [`tests/SweepTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/tests/SweepTests.cpp); for the pitch envelope, [`src/dsp/PitchEnvelope.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/PitchEnvelope.h) (`PitchEnvelope`, `PitchEnvelopeSettings`), [`src/plugin/NeonSynthVoice.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/NeonSynthVoice.cpp) (`startNote`, `setParameters`), [`tests/PitchEnvelopeTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/tests/PitchEnvelopeTests.cpp).
+
+### 11.11 Velocity, aftertouch and LFO FEEDBACK (v1.16.1–v1.16.5)
+
+Three later releases add modulation that the earlier sections do not cover. None adds a stage to the signal path: each scales an amount that already exists, and each is skipped at 0, so a session that never touches them renders as before, bit for bit (`VelocityTests`, `AftertouchTests`, `FeedbackTests`).
+
+**Velocity (v1.16.1).** A note's velocity $v$, from 0 to 1, is read when the note starts. VEL → AMP, a sensitivity $s$ from 0 to 100% (default 100%), sets the voice's level, and four bipolar routes add their amount at full velocity to their knob's value:
+
+$$ (eq:velocity)
+\begin{gathered}
+\ell = \bigl((1 - s) + s\,v\bigr)\,g_v, \qquad k_v = \max(0,\ 1 + a_F v), \\
+I = \operatorname{clamp}(I_0 + a_I v,\ 0,\ 10), \qquad D = \operatorname{clamp}(D_0 + a_D v,\ 1,\ 10), \qquad P_A = \operatorname{clamp}(P_0 + a_P v,\ \pm 48)
+\end{gathered}
+$$
+
+with $g_v$ the voice gain (`voiceGain`), $I_0$, $D_0$ and $P_0$ the FM INDEX, the FOLD DRIVE and the pitch envelope's AMOUNT as set, and $a_I \in \pm 10$, $a_D \in \pm 9$, $a_P \in \pm 48$ semitones and $a_F \in \pm 1$ (FEEDBACK VEL, ±100%) the four VEL knobs. $k_v$ multiplies each of the three feedback amounts, which are then clamped to their ranges, so a route at 0 stays off. At $s = 1$ the level is $v\,g_v$, the response of every earlier version; at $s = 0$ every note is equally loud. FILTER VEL, the older route (v1.8.0, 0 to +4 octaves), adds $v$ times its amount to the cutoff's octave sum (§12.5). The routes are set at note-on (`NeonSynthVoice::applyVelocity`) and again with the current note's $v$ when a knob moves; the pitch envelope's amount is latched at the next note (§11.9), so PITCH VEL alone can start a drop from an AMOUNT of 0. Keyboard and sequencer notes are treated alike.
+
+**Aftertouch (v1.16.2).** Each voice keeps a pressure $p$ from 0 to 1, the larger of the channel pressure and the polyphonic pressure on its own key (each a 7-bit value over 127), glided over 20 ms like the mod wheel so the 7-bit steps do not zipper. A note starts at the channel pressure already sent and at no key pressure. Three routes read it:
+
+$$ (eq:aftertouch)
+\Delta o_c = c\,p, \qquad g_p = 1 - d\,(1 - p), \qquad r_p[n] = 2^{\,V p \sin(2\pi\psi[n])/1200}
+$$
+
+AT → CUTOFF, $c$ from −5 to +5 octaves at full pressure, joins the cutoff's octave sum beside the filter envelope, velocity and the LFO (eq. \eqref{eq:modcutoff}). AT → AMP, $d$ from 0 to 100%, multiplies the voice's output by $g_p$ after the feedback tap and its DC blocker, and before the HEARD tap (Chapter 18) and the pan, so the feedback loops never hear it. AT → VIBRATO, $V$ from 0 to 100 cents, multiplies the voice's pitch ratio by $r_p$, using the mod wheel's 5.5 Hz sine $\psi$ of eq. \eqref{eq:ratio}: the two vibratos move in phase and their depths in cents add. The gains combine by multiplication. A note's level is $\ell \cdot \mathrm{env} \cdot g_p$ with $g_p \le 1$, so pressure swells a note up to the level its velocity gives it and never beyond; at $d = 1$ a note without pressure is silent. The LFO's tremolo then multiplies the sum of the voices (§11.4), another gain of at most 1. Channel pressure reaches the voices on its MIDI channel, which are keyboard notes, not the sequencer's channel 16; polyphonic pressure reaches the voices on its key, and with CHORD on the key played reaches every note of its chord (`AftertouchTests`). With all three routes on, `RenderBenchmark`'s `touch 16` took 2.9% of a core against 1.76% for 16 voices in the same run (`docs/DEVELOPMENT.md`).
+
+**LFO FEEDBACK (v1.16.5).** One bipolar amount, $L_F$ from −100 to +100% (default 0, parameter `lfoFeedback`, index 101), on the FEEDBACK page beside the routes. Its source is the instrument's LFO, $m[n]$ of eq. \eqref{eq:ratio}, with its own shape, rate and sync, whatever the PITCH, CUTOFF and AMP depths are. The modulation stage turns it once per block into a per-sample scale, and each voice's feedback stage applies it to the three route amounts at the start of every sample (`FeedbackStage::beginSample`), after their 10 ms glides and the velocity factor $k_v$:
+
+$$ (eq:lfofeedback)
+k[n] = \max\bigl(0,\ 1 + m[n]\,L_F\bigr) \in [0, 2], \qquad a_X[n] = \operatorname{clamp}\bigl(a_X\,k_v\,k[n]\bigr), \quad X \in \{\to\mathrm{PITCH}, \to\mathrm{FOLD}, \to\mathrm{DELAY}\}
+$$
+
+clamped to ±1 (±0.98 for → DELAY). $L_F$ glides over 20 ms like the other depths. At +100% each route swings between 0 and twice its setting with the LFO, at −100% the same in antiphase; at 50% between half and one and a half times. A route at 0 stays at 0 and the stage's on/off test never sees the scale, so LFO FEEDBACK alone switches nothing on; at $L_F = 0$ the scale is not computed and the voice makes v1.16.2's call. The LFO view on the PLAY page stays dimmed when only LFO FEEDBACK uses the LFO: its light follows PITCH, CUTOFF and AMP.
+
+**Repository reading:** [`src/plugin/NeonSynthVoice.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/NeonSynthVoice.cpp) (`applyVelocity`, `startNote`), [`src/dsp/Aftertouch.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/Aftertouch.h) (`Aftertouch`, `AftertouchSettings`), [`src/plugin/NeonSynthVoice.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/NeonSynthVoice.h) (`renderSamples`, `modulatedCutoffHz`), [`src/plugin/PlayingSynthesiser.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/PlayingSynthesiser.h) (`handleChannelPressure`, `handleAftertouch`), [`src/dsp/Modulation.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/Modulation.h) (`feedbackScale`), [`src/dsp/Feedback.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/Feedback.h) (`beginSample`), [`tests/VelocityTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/tests/VelocityTests.cpp), [`tests/AftertouchTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/tests/AftertouchTests.cpp), [`tests/FeedbackTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/tests/FeedbackTests.cpp).
 
 ## 12. Multi-mode resonant filtering and drive
 
@@ -2157,33 +2159,17 @@ The Spectrum visualizer draws the filter frequency response with the same coeffi
 
 amsynth, Pigments, S-1, and MicroFreak provide multi-mode resonant filter relatives, not necessarily identical TPT/van der Pol topologies. Outside synthesis, state-variable and zero-delay feedback filters appear in control systems and digital audio equalizers.
 
-**Repository reading:** [`src/dsp/CytomicSvf.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/CytomicSvf.h) (header comment and core step), [`src/plugin/NeonSynthVoice.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/NeonSynthVoice.h) (`modulatedCutoffHz`, `filterStep`, `advanceFilterControls`, `filterEnvelopeMovesCutoff`), [`tests/FilterTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/tests/FilterTests.cpp), [`tests/compare_versions.py`](https://github.com/kv244/NeonSynth/blob/v1.18.0/tests/compare_versions.py) at tag `v1.17.0`.
+**Repository reading:** [`src/dsp/CytomicSvf.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/CytomicSvf.h) (header comment and core step), [`src/plugin/NeonSynthVoice.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/NeonSynthVoice.h) (`modulatedCutoffHz`, `filterStep`, `advanceFilterControls`, `filterEnvelopeMovesCutoff`), [`tests/FilterTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/tests/FilterTests.cpp), [`tests/compare_versions.py`](https://github.com/kv244/NeonSynth/blob/v1.18.0/tests/compare_versions.py).
 
 ## 13. Feedback: the voice into itself
 
 *The mathematics of this chapter, in full: [Chapter M11](#m11-feedback-the-one-sample-loop-self-fm-and-the-tuned-comb).*
 
-Version 1.14.0 lets each voice hear itself. One tap, w[n], takes the voice's output after the filter, before the pan, and three routes feed it back into the same voice: to the phase at which the oscillator reads its wave (→ PITCH), to the fold's drive (→ FOLD), and round a delay line one period of the note long into the point after the amp envelope (→ DELAY). Each amount is bipolar, −100 to +100% (→ DELAY −98 to +98%), and TUNE (0.25 to 4) sets the delay as a multiple of the note's period. → PITCH and → FOLD act on the Oscillator and Random sources only, as FM does (§9.3); → DELAY acts on all four. The controls are on the FEEDBACK page (Chapter 18).
+Version 1.14.0 lets each voice hear itself. One tap, w[n], takes the voice's output after the filter, before the pan, and three routes feed it back into the same voice: to the phase at which the oscillator reads its wave (→ PITCH), to the fold's drive (→ FOLD), and round a delay line one period of the note long into the point after the amp envelope (→ DELAY). Each amount is bipolar, −100 to +100% (→ DELAY −98 to +98%), and TUNE (0.25 to 4) sets the delay as a multiple of the note's period. → PITCH and → FOLD act on the Oscillator and Random sources only, as FM does (§9.3); → DELAY acts on all four. The controls are on the FEEDBACK page (Chapter 18), with two that scale all three amounts: VEL (FEEDBACK VEL, v1.16.1) by the note's velocity at note-on, and LFO (LFO FEEDBACK, v1.16.5) by the LFO, sample by sample (§11.11, eqs. \eqref{eq:velocity} and \eqref{eq:lfofeedback}).
 
-```text
-  source --> CHOP --> Noise --> Fold --> ring --> × level × amp env
-    ^                           ^                         |
-    | → PITCH                   | → FOLD                  + <-- → DELAY: delay line
-    | phase offset              | DRIVE × (1 + a_F ·)     |     τ = period × TUNE
-    | (Oscillator, Random)      | (Oscillator, Random)    |          ^
-    |                           |                       drive        |
-    |                           |                         |          |
-    |                           |                      filter        |
-    |                           |                         |          |
-    +---------------------------+--------- w[n] ----------+----------+
-                                (read one sample later)   |
-                                                          |
-                                 output DC blocker (once → PITCH or → FOLD has run)
-                                                          |
-                                                         pan
+![The feedback loop of one voice. Top row, left to right: the source, CHOP, Noise, Fold, the ring and the amp (level times the amp envelope), a summing node, then drive; down to the filter. Second row, right to left: the tap w[n] after the filter, the output DC blocker (10 Hz, only while → PITCH or → FOLD runs), × AT → AMP (which the routes never hear), the HEARD display tap, and the pan, to the sum of the voices. Red routes leave the tap and are read one sample later: → PITCH back to the source's phase, → FOLD to the fold's DRIVE (times 1 + a·S(w)), and → DELAY through a delay line of period times TUNE with a Hermite tap into the summing node after the amp. Each route: S(w) = tanh(w/0.25), a 10 Hz DC blocker, times its amount (10 ms glide), times max(0, 1 + FEEDBACK VEL·v) at note-on and max(0, 1 + LFO FEEDBACK·m[n]) each sample.](images/feedback-loop.svg)
 
-  each route:  S(w) = tanh(w / 0.25) --> 10 Hz DC blocker --> × its amount (10 ms glide)
-```
+**Figure 13.1.** The feedback loop of one voice. Black arrows carry audio, red ones the three routes, which read the tap after the filter one sample later; CHOP, Noise and Fold, and so → PITCH and → FOLD, act on the Oscillator and Random sources only, → DELAY on all four. *Explanatory schematic,* checked against `Feedback.h` and the voice's `renderSamples`.
 
 With all three amounts at 0 the stage does not run at all: the voice renders the loop of v1.13.0, operation for operation (`renderSamples<steady, false>`), so every older session and preset sounds as before.
 
@@ -2258,6 +2244,7 @@ once per block:  on = a route on or gliding (→ PITCH, → FOLD: Oscillator and
                  off: v1.13's loop, operation for operation
 each sample, if on:
     advance the 10 ms glides (the three amounts, TUNE) and the 2 ms note-change fade
+    LFO FEEDBACK on (v1.16.5): each amount × max(0, 1 + m[n] L_F), clamped (§11.11)
     if → PITCH or → FOLD runs:  s_prev = s;  s = S(w[n − 1])
     → PITCH:  μ += lp · ((s + s_prev)/2 − μ);   δ = a_P · 0.5 · DC_P(μ)
               δ = max(δ, δ_prev − 0.9 Δt)
@@ -2291,7 +2278,7 @@ The voice's render loop is a template on `steady` and `feedback`; the stage is c
 
 Self-FM is the feedback operator of Yamaha's DX7 and its successors; Karplus–Strong began the family of waveguide models that Jaffe and Smith, and later Smith's digital waveguides, extended to strings, winds and reverberation. Comb filters with damping in their loops are also the building blocks of Schroeder's and Moorer's reverberators. MicroFreak has a Karplus–Strong oscillator and Pigments has comb filters: relatives, not necessarily these routes or this tuning. Outside music, feedback with a delay is the core of control theory's stability analysis (Nyquist's criterion is about exactly this loop gain), and comb filters remove mains hum and its harmonics from measurements.
 
-**Repository reading:** [`src/dsp/Feedback.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/Feedback.h) (`FeedbackStage`, `FeedbackSettings`), [`src/plugin/NeonSynthVoice.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/NeonSynthVoice.h) (`renderSamples`, `nextRingFmSourceSample`), [`src/plugin/NeonSynthVoice.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/NeonSynthVoice.cpp) (`updateFeedbackDelay`, `beginRingFmBlock`, `startNote`), [`src/dsp/Sculpt.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/Sculpt.h) (the scaled fold), [`src/dsp/Oscillator.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/Oscillator.h) (`PhaseModulation`), [`src/plugin/Parameters.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/Parameters.cpp) (`fbPitch`, `fbFold`, `fbDelay`, `fbTune`), [`tests/FeedbackTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/tests/FeedbackTests.cpp), [`tests/RenderBenchmark.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/tests/RenderBenchmark.cpp) at tag `v1.17.0`.
+**Repository reading:** [`src/dsp/Feedback.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/Feedback.h) (`FeedbackStage`, `FeedbackSettings`), [`src/plugin/NeonSynthVoice.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/NeonSynthVoice.h) (`renderSamples`, `nextRingFmSourceSample`), [`src/plugin/NeonSynthVoice.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/NeonSynthVoice.cpp) (`updateFeedbackDelay`, `beginRingFmBlock`, `startNote`), [`src/dsp/Sculpt.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/Sculpt.h) (the scaled fold), [`src/dsp/Oscillator.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/Oscillator.h) (`PhaseModulation`), [`src/plugin/Parameters.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/Parameters.cpp) (`fbPitch`, `fbFold`, `fbDelay`, `fbTune`), [`tests/FeedbackTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/tests/FeedbackTests.cpp), [`tests/RenderBenchmark.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/tests/RenderBenchmark.cpp).
 
 ## 14. CHARACTER: a Volterra series with memory
 
@@ -2366,25 +2353,19 @@ The 12 dB fall from −6 to −18 dBFS of Sub Octave's and Metallic Klang's harm
 
 Volterra series are a standard tool for modelling weakly nonlinear systems with memory, such as loudspeakers, amplifiers and tape, and for identifying them from measurements; the diagonal (or "memory polynomial") form is the usual compromise. Outside music the memory polynomial is a standard model for linearising radio-frequency power amplifiers, where the same odd-order terms describe intermodulation between channels. Software instruments and effects offer saturation with memory, but no product's kernels are claimed to match these.
 
-**Repository reading:** [`src/dsp/Volterra.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/Volterra.h) (`VolterraCharacters`, `VolterraCore`, `VolterraStage`), [`src/plugin/NeonSynthProcessor.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/NeonSynthProcessor.cpp) (`processBlock`, `updateLatency`), [`src/plugin/Parameters.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/Parameters.cpp) (`characterType`, `characterMix`), [`tests/VolterraTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/tests/VolterraTests.cpp) at tag `v1.17.0`.
+**Repository reading:** [`src/dsp/Volterra.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/Volterra.h) (`VolterraCharacters`, `VolterraCore`, `VolterraStage`), [`src/plugin/NeonSynthProcessor.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/NeonSynthProcessor.cpp) (`processBlock`, `updateLatency`), [`src/plugin/Parameters.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/Parameters.cpp) (`characterType`, `characterMix`), [`tests/VolterraTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/tests/VolterraTests.cpp).
 
-## 15. Space: chorus and echo
+## 15. Space: chorus, echo and reverb
 
 *The mathematics of this chapter, in full: [Chapter M12](#m12-space-the-echo-the-chorus-and-the-pitch-envelope).*
 
 Version 1.15.0 adds the first effects on the summed voices: a chorus, then an echo. Both are delay lines, one per side of the stereo pair, written with the signal and read back later; what differs is how far back they read, whether the read point moves, and whether the output goes round again. They sit after CHARACTER (Chapter 14) and the LFO's tremolo (§11.4) and before GAIN and the soft clipper (§16.2–16.3):
 
-```text
-  sum of the voices --> CHARACTER --> tremolo × tr[n]
-       --> chorus:  two copies at 15 ms ± DEPTH × 10 ms, swept in quadrature
-                    out = dry + M_c (copy − dry)
-       --> echo:    a feedback loop of T (a division at the tempo, or TIME)
-                    out = in + M_e · wet
-       --> reverb:  eight-line FDN (v1.15.1, §15.9), out = dry + M_v · room
-       --> GAIN --> soft clipper --> output
-```
+![The output stage. Top row: the sum of the voices, CHARACTER (Volterra, 3× oversampled, MIX), the tremolo × tr[n], the chorus (two copies at 15 ms ± DEPTH, in quadrature; out = dry + M_c(copy − dry)) and the echo (a loop of T, a division or TIME, with TONE and a clip; out = in + M_e·wet). Second row, right to left: the reverb (an eight-line FDN; out = dry + M_v·room), GAIN, the soft clipper (−6 dBFS knee, −1 dBFS max), the SCOPE tap and the audio out. Each effect is skipped while its MIX is 0; the chorus crossfades, the echo and the reverb add to the full dry sound. On a mono bus the effects run on a stereo copy and the bus gets the mean of the two sides.](images/output-stage.svg)
 
-Each stage is skipped while its MIX is 0: once a fade to 0 has ended, its `isActive()` is false and the processor does not call it. With both MIX controls at 0 the processor runs v1.14's end of the chain, GAIN and the clipper on the buffer as before, sample for sample. On a mono bus (the Standalone on a one-channel device) the effects run on a stereo copy, 512 samples at a time, followed by GAIN and the clipper, and the bus is given the mean of the two sides. The controls are on the FX page (Chapter 18).
+**Figure 15.1.** The output stage, in the order the processor runs it, with each effect's mix law (violet). *Explanatory schematic,* checked against `processBlock`, `renderOutputStage` and the effects' `process()`.
+
+Each stage is skipped while its MIX is 0: once a fade to 0 has ended, its `isActive()` is false and the processor does not call it. With all three MIX controls at 0 the processor runs v1.14's end of the chain, GAIN and the clipper on the buffer as before, sample for sample. On a mono bus (the Standalone on a one-channel device) the effects run on a stereo copy, 512 samples at a time, followed by GAIN and the clipper, and the bus is given the mean of the two sides. The controls are on the FX page (Chapter 18).
 
 ### 15.1 Model: reading a delay line at a moving, fractional point
 
@@ -2410,13 +2391,9 @@ An equal-power crossfade would hold that broadband power, but at the comb's peak
 
 **The loop.** On each side:
 
-```text
-  in --(+)--> [ delay line ] --> Hermite tap --> TONE low-pass --> soft clip --> wet
-        ^                                                                       |
-        +---------------------------- × FEEDBACK <-----------------------------+
+![The echo's loop on one side: the input goes through a summing node into the delay line (T at the tempo, or TIME), a four-point Hermite tap, the TONE low-pass and a soft clip with its knee at −6 dBFS; that is the wet signal. The wet signal goes back, times FEEDBACK (0 to 95%), to the summing node, and on, times M_e, to the output, where it is added to the input at its own level: out = in + M_e·wet.](images/echo-loop.svg)
 
-  out = in + M_e · wet
-```
+**Figure 15.2.** The echo, a feedback comb many periods long: the loop in red, the dry path at its own level whatever ECHO MIX is.
 
 The dry signal passes at its own level whatever ECHO MIX is, so turning the echo on and off again renders the dry sound exactly, and MIX 100% plays the repeats at the level they have in the loop. Write g for FEEDBACK (0 to 95%) and N<sub>e</sub> = T F<sub>s</sub> for the time T in samples. With the low-pass flat and the clipper below its knee, the loop is the feedback comb of §13.5 and §A.3, written out in eqs. \eqref{eq:echoloop} and \eqref{eq:echocomb}.
 
@@ -2424,7 +2401,7 @@ The first repeat comes at T at the input's own level (less what TONE takes), and
 
 **Decay per repeat, and why it always ends.** Every element of the loop has a gain of at most 1: the Hermite tap (§15.1), the one-pole low-pass at every frequency, and the soft clip, whose output is never larger than its input and whose slope is never above 1. Every pass round the loop is therefore quieter than the one before, whatever the input and the settings, by at least the amount given in §M12.2, and any echo dies away. FEEDBACK stops at 95% for that margin.
 
-**The tail.** After the input stops, the wet signal is under 10<sup>−6</sup> (−120 dBFS) after a bounded number of repeats, which `Echo::tailSeconds` counts (eq. \eqref{eq:echotail}, with the examples in §M12.2); T, while SYNC is on, is taken at the slowest tempo, 40 BPM, so the figure holds whatever the tempo does. The processor reports to the host, as its tail (`getTailLengthSeconds`), RELEASE plus a 5 ms fade, the feedback comb's ring while → DELAY is on, and, while ECHO MIX is above 0, `tailSeconds` for the current settings, so a host rendering offline keeps the repeats. The plan capped the reported tail at 10 s; Julian replaced the cap with the formula on 30 November 2026, because at 95% a 10 s tail covers only the shortest echoes (§M12.2; EchoTests).
+**The tail.** After the input stops, the wet signal is under 10<sup>−6</sup> (−120 dBFS) after a bounded number of repeats, which `Echo::tailSeconds` counts (eq. \eqref{eq:echotail}, with the examples in §M12.2); T, while SYNC is on, is taken at the slowest tempo, 40 BPM, so the figure holds whatever the tempo does. The processor reports to the host, as its tail (`getTailLengthSeconds`), RELEASE plus a 5 ms fade, the feedback comb's ring while → DELAY is on, and, while ECHO MIX is above 0, `tailSeconds` for the current settings, so a host rendering offline keeps the repeats; since v1.15.1 it adds the reverb's tail too (§15.9). Since v1.16.1 the echo's figure is for what the loop holds now: the stage keeps an envelope of its content (its largest level, falling by FEEDBACK per delay), counts the repeats from that level instead of from the ceiling, $\lceil \ln(10^{-6}/\text{level}) / \ln g \rceil$, and reports nothing once the level is under −120 dBFS, so a finished echo no longer holds the host for up to 819 s; eq. \eqref{eq:echotail} remains the bound, reported before any audio has been processed. The plan capped the reported tail at 10 s; Julian replaced the cap with the formula on 30 November 2026, because at 95% a 10 s tail covers only the shortest echoes (§M12.2; EchoTests).
 
 **PING-PONG.** With PING-PONG on the two sides are summed to mono, their mean, into the left line; the left line's repeats feed the right line, and the right line's feed the left (§M12.1). The first repeat is on the left, the second on the right, and so on, each g times the last. Turning PING-PONG on or off crossfades the routing over 20 ms.
 
@@ -2470,7 +2447,8 @@ A dotted value is 1.5 times the plain one and a triplet 2/3 of it, so three trip
 ```text
 once per block:
     chorus.setSettings(RATE, DEPTH, MIX);   echo.setSettings(settings, BPM)
-    if neither is active:  GAIN, soft clipper (v1.14's code)         -- and stop here
+    reverb.setSettings(SIZE, DAMPING, MIX)                           (v1.15.1)
+    if none is active:  GAIN, soft clipper (v1.14's code)            -- and stop here
     mono bus: copy the channel to a stereo scratch pair (512 samples at a time)
 chorus, if active, each sample:
     advance the MIX, RATE, DEPTH ramps;  turn the phasor (cos θ, sin θ)
@@ -2484,10 +2462,14 @@ echo, if active, each sample:
     line_L ← (1 − pp)(in_L + g wet_L) + pp (mean(in) + g wet_R)
     line_R ← (1 − pp)(in_R + g wet_R) + pp g wet_L          (pp: PING-PONG, 0..1)
     out = in + M_e wet
+reverb, if active, each sample (v1.15.1, §15.9):
+    advance the SIZE (50 ms), DAMPING and MIX (20 ms) glides; every 32 samples g_i, a_r
+    η_i = Hermite read of line i;  lines ← 0.35 x + A · (g_i · lowpass(η_i))
+    out = dry + M_v · 0.6 · (Σ even η_i, Σ odd η_i)
 then:  GAIN, soft clipper;  mono bus: the mean of the two sides
 ```
 
-Nothing allocates on the audio thread. `prepareToPlay` allocates the chorus's two lines (a power of two holding 25 ms plus four samples, so an index wraps with a mask) and the echo's two lines (3 s plus four samples), and `reset` clears both.
+Nothing allocates on the audio thread. `prepareToPlay` allocates the chorus's two lines (a power of two holding 25 ms plus four samples, so an index wraps with a mask), the echo's two lines (3 s plus four samples) and the reverb's eight (each a power of two holding its longest length at the session's rate), and `reset` clears them.
 
 ### 15.7 The presets
 
@@ -2522,7 +2504,7 @@ Three presets are new in v1.15.1 (46 to 48), and all three use the reverb. Hall 
 
 The chorus is the electronic answer to the ensemble of real players slightly out of time and tune; bucket-brigade chips made it practical in the 1970s, in string machines' ensemble circuits and in the chorus built into Roland's Juno synthesizers, and the same moving delay, shorter and with feedback, is a flanger. Tape echoes moved a loop of tape past a record head and several playback heads, and their repeats darkened and wobbled with each pass; the bucket-brigade echoes that followed darkened them with the filters their clocks needed. Pigments has choruses and delays among its effects: relatives, not necessarily these sweeps, crossfades or loops. Outside music, the Doppler shift is how radar measures speed, and a delay line whose output is fed back to its input was the recirculating memory of the first stored-program computers.
 
-**Repository reading:** [`src/dsp/Chorus.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/Chorus.h) (`Chorus`, `ChorusSettings`), [`src/dsp/Echo.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/Echo.h) (`Echo`, `EchoSettings`, `Echo::tailSeconds`), [`src/plugin/NeonSynthProcessor.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/NeonSynthProcessor.cpp) (`updateEffects`, `echoSettings`, `renderOutputStage`), [`src/plugin/NeonSynthProcessor.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/NeonSynthProcessor.h) (`getTailLengthSeconds`, `effectsActive`), [`src/plugin/Parameters.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/Parameters.cpp) (`chorusRate` to `echoMix`), [`src/state/FactoryPresets.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/state/FactoryPresets.h), [`tests/ChorusTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/tests/ChorusTests.cpp), [`tests/EchoTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/tests/EchoTests.cpp), [`tests/RenderBenchmark.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/tests/RenderBenchmark.cpp) at tag `v1.17.0`.
+**Repository reading:** [`src/dsp/Chorus.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/Chorus.h) (`Chorus`, `ChorusSettings`), [`src/dsp/Echo.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/Echo.h) (`Echo`, `EchoSettings`, `Echo::tailSeconds`), [`src/plugin/NeonSynthProcessor.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/NeonSynthProcessor.cpp) (`updateEffects`, `echoSettings`, `renderOutputStage`), [`src/plugin/NeonSynthProcessor.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/NeonSynthProcessor.h) (`getTailLengthSeconds`, `effectsActive`), [`src/plugin/Parameters.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/Parameters.cpp) (`chorusRate` to `echoMix`), [`src/state/FactoryPresets.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/state/FactoryPresets.h), [`tests/ChorusTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/tests/ChorusTests.cpp), [`tests/EchoTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/tests/EchoTests.cpp), [`tests/RenderBenchmark.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/tests/RenderBenchmark.cpp).
 
 ### 15.9 The reverb
 
@@ -2532,7 +2514,7 @@ The line lengths are eight base delays chosen so that their echoes do not line u
 
 The input is split across the lines: the even lines take the left channel and the odd lines the right, each at 0.35. The output sums the even lines into the left and the odd lines into the right, each at 0.6 (eq. \eqref{eq:fdn}). The two sides are therefore built from different lines, and the tail is stereo even from a mono input. The taps are read with the 4-point Hermite interpolator of eq. \eqref{eq:horner}. SIZE glides over 50 ms, so the taps move with it and changing the room does not click; DAMPING and MIX glide over 20 ms. The decay gains and the cutoff are recomputed every 32 samples.
 
-MIX is a linear crossfade, out = dry + MIX × room, as the chorus's is, so it never makes a step. At MIX 0 the stage is skipped and the output is v1.15.0's, sample for sample.
+MIX adds the room to the dry sound, out = dry + MIX × room, and glides linearly over 20 ms, so it never makes a step. Unlike the chorus's crossfade (§15.2) it never lowers the dry signal: MIX 50% is the full dry sound plus half the room, MIX 100% the full dry sound plus the whole room, about 6 dB under the dry (the 0.6 output scale; §M12.5 measures −6.4 dB at SIZE 50%). At MIX 0 the stage is skipped and the output is v1.15.0's, sample for sample.
 
 The tail is the time the room needs to fall 120 dB after its input stops (eq. \eqref{eq:fdntail}), and the processor adds it to the tail it reports while MIX is above 0.
 
@@ -2596,7 +2578,7 @@ $$
 y[n] = \operatorname{softClip}\!\left(G[n] \times E\!\left(\mathrm{tr} \times C\!\left(\sum_{\mathrm{voices}} v\right)\right)[n]\right)
 $$
 
-Because tr[n] ≤ 1, the tremolo can only lower the level reaching the clipper. C is CHARACTER (Chapter 14, v1.13.0), which acts on the sum before both; at its MIX 0 it is not run, C is the identity, and the equation is v1.9.0's. Its level matching keeps low frequencies at unity, but its harmonics and its level-dependent gain (up to +1.5 dB at −6 dBFS for Metallic Klang) can raise peaks a little before the clipper. E is the chorus followed by the echo (Chapter 15, v1.15.0) and the reverb (§15.9, v1.15.1), the identity while all three MIX controls are 0. The chorus never raises a sample above the louder of its dry signal and its copy (§15.2); the echo adds its repeats to the dry signal, so a chord into a loud echo can reach the clipper where the dry chord did not (its own clip bounds each side's repeats at 0 dBFS, §15.4).
+Because tr[n] ≤ 1, the tremolo can only lower the level reaching the clipper. C is CHARACTER (Chapter 14, v1.13.0), which acts on the sum before both; at its MIX 0 it is not run, C is the identity, and the equation is v1.9.0's. Its level matching keeps low frequencies at unity, but its harmonics and its level-dependent gain (up to +1.5 dB at −6 dBFS for Metallic Klang) can raise peaks a little before the clipper. E is the chorus followed by the echo (Chapter 15, v1.15.0) and the reverb (§15.9, v1.15.1), the identity while all three MIX controls are 0. The chorus never raises a sample above the louder of its dry signal and its copy (§15.2); the echo adds its repeats to the dry signal, so a chord into a loud echo can reach the clipper where the dry chord did not (its own clip bounds each side's repeats at 0 dBFS, §15.4), and the reverb likewise adds its room to the undiminished dry signal (§15.9).
 
 ### 16.3 Soft clipping
 
@@ -2614,7 +2596,7 @@ There is no lookahead or time-varying detector, so it avoids compressor-style pu
 
 A sample peak is the largest stored value. True peak concerns reconstructed values between samples; the ceiling is not a true-peak guarantee or hearing-safety guarantee. Other synths offer nonlinear shaping, but no exact proprietary match to this protective curve is asserted. Bounded nonlinear maps have broad mathematical uses; this precise curve's non-musical deployment is not established.
 
-**Repository reading:** voice panning in [`src/plugin/NeonSynthVoice.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/NeonSynthVoice.cpp) (`notePan`, set at each note) and [`src/plugin/NeonSynthVoice.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/NeonSynthVoice.h) (`updatePanGains`), `applyAmplitude` in [`src/dsp/Modulation.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/Modulation.h), `softClip` in [`src/plugin/NeonSynthProcessor.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/NeonSynthProcessor.h), and the end of the chain since v1.15.0, `renderOutputStage` in [`src/plugin/NeonSynthProcessor.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/NeonSynthProcessor.cpp), at tag `v1.17.0`.
+**Repository reading:** voice panning in [`src/plugin/NeonSynthVoice.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/NeonSynthVoice.cpp) (`notePan`, set at each note) and [`src/plugin/NeonSynthVoice.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/NeonSynthVoice.h) (`updatePanGains`), `applyAmplitude` in [`src/dsp/Modulation.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/Modulation.h), `softClip` in [`src/plugin/NeonSynthProcessor.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/NeonSynthProcessor.h), and the end of the chain since v1.15.0, `renderOutputStage` in [`src/plugin/NeonSynthProcessor.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/NeonSynthProcessor.cpp).
 
 ## 17. Sequencing
 
@@ -2741,14 +2723,21 @@ Each step has a chance c, 0 to 100, that it plays. Each time a step that is on a
 
 How close a step's play rate comes to c/100 over n cycles, and why the project's test uses 10,000 cycles and a bound of 1.5 points, is binomial arithmetic: see [Chapter M14](#m14-chance-the-play-count-of-a-step).
 
-**Repository reading:** [`src/sequencer/StepSequencer.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/sequencer/StepSequencer.h) (`StepSequencer`, `PatternTools`, `PatternHistory`, `NoteEntry`), [`src/sequencer/StepSequencer.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/sequencer/StepSequencer.cpp) (`StepSequencer::process`, `scaleMask`, `snapToScale`, `moveInScale`), [`src/plugin/MidiRouter.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/MidiRouter.cpp) MIDI routing and internal clock (`buildPlayMidi`), [`src/plugin/MidiRouter.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/MidiRouter.h) (`internalBeatAt`), [`src/gui/PatternRow.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/gui/PatternRow.h) and [`src/gui/PatternRow.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/gui/PatternRow.cpp) (the row's menus and their wiring, `fillPatternWithScale`), `Modulation::handleMidi` in [`src/dsp/Modulation.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/Modulation.h), [`tests/StepSequencerTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/tests/StepSequencerTests.cpp), [`tests/SweepTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/tests/SweepTests.cpp) at tag `v1.17.0`.
+**Repository reading:** [`src/sequencer/StepSequencer.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/sequencer/StepSequencer.h) (`StepSequencer`, `PatternTools`, `PatternHistory`, `NoteEntry`), [`src/sequencer/StepSequencer.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/sequencer/StepSequencer.cpp) (`StepSequencer::process`, `scaleMask`, `snapToScale`, `moveInScale`), [`src/plugin/MidiRouter.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/MidiRouter.cpp) MIDI routing and internal clock (`buildPlayMidi`), [`src/plugin/MidiRouter.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/MidiRouter.h) (`internalBeatAt`), [`src/gui/PatternRow.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/gui/PatternRow.h) and [`src/gui/PatternRow.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/gui/PatternRow.cpp) (the row's menus and their wiring, `fillPatternWithScale`), `Modulation::handleMidi` in [`src/dsp/Modulation.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/Modulation.h), [`tests/StepSequencerTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/tests/StepSequencerTests.cpp), [`tests/SweepTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/tests/SweepTests.cpp).
+
+### 17.9 CHORD and CHORD STEPS (v1.16.2, v1.17.0)
+
+CHORD changes which notes start, not how a voice sounds. With a type chosen (the menu in the SEQUENCER panel's pattern row: Off, Diatonic, Major, Minor, Dim, Aug, Sus2, Sus4, 7, Maj7, Min7, Min7b5, Dim7, Add9), one keyboard key plays the chord built on it: fixed intervals above the root (Major 0, 4, 7; Maj7 0, 4, 7, 11; Add9 0, 4, 7, 14), or, for Diatonic, the root and the scale notes two and four degrees above it in KEY and SCALE (the major scale on KEY with SCALE Off), so the triad follows the key. Notes above 127 are left out. The newest key wins: a key down releases the chord that sounds and plays its own, and letting go of it ends the chord. With fewer VOICES than the chord has notes, the top notes are dropped and the header says so; HOLD holds the chord, and GLIDE slides each note from its counterpart in the last chord. CHORD acts on the keyboard in Layer mode or with the sequencer off. CHORD STEPS (the STEPS button beside the menu, v1.17.0) makes every sequencer step and step key a root too; a pitch two neighbouring chords share is ended only when the last chord holding it ends, and a slide moves each voice to its counterpart in the next chord. The chord is built in `MidiRouter` before the synth sees the notes, so it costs only the extra voices (`chord maj7`: 0.5% of a core for one four-note chord, `docs/DEVELOPMENT.md`).
+
+**Repository reading:** [`src/plugin/Chord.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/Chord.h) (`Chord::intervals`, `Chord::build`), [`src/plugin/MidiRouter.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/MidiRouter.h) and [`src/plugin/MidiRouter.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/MidiRouter.cpp) (`chordKeyDown`, `chordKeyUp`, `StepChords`), [`tests/ChordTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/tests/ChordTests.cpp).
 
 ## 18. Displays and measurement
 
 | Display | Represents |
 |---|---|
-| SHAPE | Ideal cycle after CHOP/Fold, omitting noise, the ring modulator and FM; CHOP's steps shaded to their drawn depths (v1.13.0) |
-| Scope | Recent rendered output |
+| SHAPE | Ideal cycle after CHOP/Fold, omitting noise, the ring modulator and FM; CHOP's steps shaded to their drawn depths (v1.13.0); dimmed to 35% while HEARD shows |
+| HEARD (SHAPE strip, v1.17.3) | One measured cycle of the lowest sounding Oscillator or Random voice, after RING, the amp envelope, DRIVE, the filter and AT → AMP, before the pan, at the built cycle's scale; about 30 times a second, with fading copies of the last cycles (below) |
+| Scope | Recent rendered output, captioned "OUTPUT: all voices, after CHARACTER, FX and GAIN" |
 | Spectrum | Finite analysis of rendered output; with NAIVE, folded harmonics marked in red (v1.12.0); with the ring or FM on, the carrier as a dashed line, and with the ring on the Oscillator, its products folded from above Nyquist in red (v1.13.0) |
 | Filter overlay | Calculated response from the knob settings, without envelope, velocity, or LFO modulation (auto-scaled up to 30 dB for high resonance) |
 | LFO view | One cycle of the LFO shape with a dot at the current phase; dimmed while all three depths are 0 |
@@ -2758,10 +2747,18 @@ How close a step's play rate comes to c/100 over n cycles, and why the project's
 | Pitch-envelope picture (ENVELOPE panel's PITCH tab, v1.15.0) | The drop AMOUNT · e<sup>−t ln 1000 / DECAY</sup> from the note's start to DECAY, on a time axis that ends at DECAY, so the curve keeps its shape; its height follows \|AMOUNT\| (at least 12 semitones). Its two points can be dragged: the square one moves AMOUNT, the round one DECAY |
 | Chorus picture (FX page, v1.15.0) | The two copies' delays over four seconds, the left solid and the right dashed, swinging between 5 and 25 ms around 15 ms, 90° apart |
 | Echo picture (FX page, v1.15.0) | One bar per repeat on a 48 dB scale, each FEEDBACK times the last and a little darker for TONE; left repeats point up and right ones down, alternating with PING-PONG. It draws the settings, not the signal |
+| Reverb picture (FX page, v1.15.1) | The decay in dB over 3 s: the lows a solid line falling 60 dB in T₆₀(SIZE), the highs a dashed one 1 + 4 × DAMPING times sooner (a sketch's rule, not the filter's). It draws the settings |
+| Pressure bar and picture (MODULATION panel's TOUCH tab, v1.16.2) | PRES, the last pressure received, and its last two seconds as a trace (60 points at the editor's 30 Hz) |
+| Grain view and stereo field (GRAIN page, v1.16.5) | The sample with SPRAY's band around POS, up to 8 sounding grains per voice as columns their own length wide, coloured by pan, and the scan head (tagged HELD under FREEZE, or with SCAN SYNC's division); below, the field L to R with PAN SPREAD's band around the voice's pan and each grain as a dot. Dragging moves POS |
+| Code panel (over the display, v1.18.0) | The C++ lines that use the control being moved, the live value as a literal, and the file and lines at the release tag (§20.7) |
 
-Since v1.14.0 the middle row of the window is a *page*, chosen by the PLAY and FEEDBACK tabs in the header (or Ctrl+1, Ctrl+2), and since v1.15.0 the FX tab (Ctrl+3); SOURCE, the scope and spectrum, OUTPUT and the SEQUENCER stay on every page. PLAY holds the ENVELOPE, FILTER and MODULATION panels as before; FEEDBACK holds the four feedback knobs beside the loop picture above, which the page refreshes 30 times a second and which repaints only when a setting it shows has changed. Which page is shown is view state kept with the session, never a parameter, so it cannot change a sound. The picture is a schematic of Chapter 13's loop, not a measurement: to see what the loop does, use the scope and the spectrum, where a comb shows as a row of peaks and its ring as a trace that continues after the key is released.
+Since v1.14.0 the middle row of the window is a *page*, chosen by the PLAY and FEEDBACK tabs in the header (or Ctrl+1, Ctrl+2), since v1.15.0 the FX tab (Ctrl+3) and since v1.16.5 the GRAIN tab (Ctrl+4), which dims while the source is not Granular (its controls stay live); SOURCE, the scope and spectrum, OUTPUT and the SEQUENCER stay on every page. PLAY holds the ENVELOPE (AMP, FILTER and PITCH tabs), FILTER and MODULATION panels; MODULATION has LFO and TOUCH tabs (v1.16.2), TOUCH holding the pressure bar and picture and AT → CUTOFF, AMP and VIBRATO. Velocity's routes are VEL knobs beside their destinations (v1.16.1): VEL → AMP on the ENVELOPE panel's AMP tab, FM's on the RING tab, FOLD's in SOURCE, PITCH's on the PITCH tab, FEEDBACK's on the FEEDBACK page. FEEDBACK holds six knobs, → PITCH, → FOLD, → DELAY, TUNE, VEL and LFO (LFO FEEDBACK, v1.16.5), beside the loop picture above, which the page refreshes 30 times a second and which repaints only when a setting it shows has changed. Which page is shown is view state kept with the session, never a parameter, so it cannot change a sound. The picture is a schematic of Chapter 13's loop, not a measurement: to see what the loop does, use the scope and the spectrum, where a comb shows as a row of peaks and its ring as a trace that continues after the key is released.
 
-The FX page (v1.15.0) holds the effects of Chapter 15 in signal order, joined by arrows: CHORUS with its picture and RATE, DEPTH and MIX; ECHO with its picture, SYNC and PING-PONG, and TIME (a division menu while SYNC is on), FEEDBACK, TONE and MIX. Each box has a light in its header, lit while its MIX is above 0 and its stage runs. A third box, drawn dimmed and marked for v1.15.1, has no parameters and does nothing in v1.15.0. The PLAY page's ENVELOPE panel gained a PITCH tab beside AMP and FILTER, holding the pitch envelope's picture above and its AMOUNT and DECAY knobs (§11.9). Like the loop picture, all three pictures draw the settings: the chorus's sweep, the echo's repeats and the pitch drop as the formulas give them. The scope shows the echo's repeats as they happen, and the spectrum the chorus's moving notches on a broadband sound.
+The FX page (v1.15.0) holds the effects of Chapter 15 in signal order, joined by arrows: CHORUS with its picture and RATE, DEPTH and MIX; ECHO with its picture, SYNC and PING-PONG, and TIME (a division menu while SYNC is on), FEEDBACK, TONE and MIX. Each box has a light in its header, lit while its MIX is above 0 and its stage runs. The third box, REVERB, holds SIZE, DAMPING and MIX (v1.15.1; in v1.15.0 it was drawn dimmed, without parameters). The PLAY page's ENVELOPE panel gained a PITCH tab beside AMP and FILTER, holding the pitch envelope's picture above and its AMOUNT and DECAY knobs (§11.9). Like the loop picture, all three pictures draw the settings: the chorus's sweep, the echo's repeats and the pitch drop as the formulas give them. The scope shows the echo's repeats as they happen, and the spectrum the chorus's moving notches on a broadband sound.
+
+**HEARD (v1.17.3).** SHAPE draws the cycle the controls build: the ideal wave after CHOP and FOLD, a formula rather than the samples. HEARD draws what one voice actually plays. A read-only tap in the voice takes each sample after RING (at its MIX), the amp envelope and velocity, DRIVE, the filter (at its mix) and AT → AMP, before the pan and before the voices are summed, divides it by the voice gain so that a full-velocity note at full envelope is on the built cycle's ±1, and hands it to `HeardCycle` with the oscillator phase $\phi \in [0,1)$ it was read at. The samples go into 256 bins by phase, bin $k = \lfloor 256\phi \rfloor$, the strip's own x axis; when the phase wraps, each bin's mean is published as one cycle (a bin no sample fell into, at a period under 256 samples, is NaN and the view interpolates over it) through a lock-free triple buffer like CUSTOM's (Chapter 19). The processor gives the tap, once per block, to the lowest sounding Oscillator or Random voice (one held silent by AT → AMP does not count, a ringing comb tail does); a Sample or Granular note shows no HEARD line. The editor reads it at 30 Hz and keeps fading copies of the last cycles, so a ring modulator's beating smears; the line is hidden 250 ms after the last cycle arrives, and while DRAW is on. Because it is taken after the envelope and the filter, the envelope, velocity, drive and resonance show as size and shape, and feedback, FM and RING as a changed wave; because it is taken before the sum, it leaves out everything after the voice: CHARACTER, the tremolo, the effects, GAIN and the clipper, which the scope shows. The tap is given only while the strip is on screen, and it only reads: `HeardCycleTests` finds the audio bit-identical with it on and off, on every source.
+
+**Controls that are not on a page.** The preset bar holds <, a heart that marks the current preset as a favourite (v1.17.2; favourites are a file in Documents/NeonSynth, not part of a session), the name (its menu lists the favourites first, with a "Favourites only" switch for < and >), and SAVE. The ? button opens the user manual (in the Standalone a small menu with the manual and the update check). [CODE] at the right of the display's tab row switches the code panel (§20.7). Right-clicking any control offers LEARN and FORGET (MIDI learn, v1.16.2): the next controller moved drives it, absolute or relative, saved with the session. The computer keyboard's step keys play the sequencer's steps, Q to I steps 1 to 8 and A to K steps 9 to 16, each its step's note at its velocity for as long as the key is held, running or not (v1.16.1); keys with Ctrl, Alt or Cmd and keys typed into a text field are left alone, and in a DAW they reach the plug-in only after a click in its window. The SEQUENCER panel's pattern row holds KEY, SCALE, CHORD and STEPS (§17.9), and the header under the voice lights names the chord that sounds.
 
 Since v1.10.0 the scope and spectrum keep a short afterglow, like a phosphor screen: each new frame is drawn bright while the previous few fade out over about 150 ms. A trace on screen is therefore a brief history, not one instant; a sound that changes quickly (a filter sweep, the LFO) shows as a fan of fading traces, and the brightest one is the newest. Read values from the brightest trace, or wait until it settles. The level meter is drawn in blocks, fully lit up to the RMS level and half lit up to the peak, with the held peak still an exact line; the blocks change colour at −12 and −2 dBFS.
 
@@ -2789,7 +2786,7 @@ Neither fully predicts loudness. NeonSynth's clip light indicates proximity to t
 
 FFT/windowing has major non-musical applications, including radar. Label illustrations as measured audio, actual application capture, or explanatory schematic; those are different forms of evidence.
 
-**Repository reading:** [`src/gui/NeonStyle.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/gui/NeonStyle.h) (including `Afterglow`), [`src/gui/SignalHistory.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/gui/SignalHistory.h), [`src/gui/ScopeView.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/gui/ScopeView.h), [`src/gui/SpectrumView.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/gui/SpectrumView.h) and [`src/gui/SpectrumView.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/gui/SpectrumView.cpp), [`src/gui/LevelMeter.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/gui/LevelMeter.h), [`src/gui/AdsrView.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/gui/AdsrView.h) and [`src/gui/AdsrView.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/gui/AdsrView.cpp), [`src/gui/VoiceLights.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/gui/VoiceLights.h), [`src/gui/ShapeView.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/gui/ShapeView.h) and [`src/gui/ShapeView.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/gui/ShapeView.cpp), [`src/gui/SampleView.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/gui/SampleView.h) and [`src/gui/SampleView.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/gui/SampleView.cpp), [`src/gui/LfoView.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/gui/LfoView.h), and since v1.14.0 [`src/gui/Page.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/gui/Page.h), [`src/gui/PageBar.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/gui/PageBar.cpp), [`src/gui/FeedbackPage.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/gui/FeedbackPage.cpp) and [`src/gui/LoopView.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/gui/LoopView.h), and since v1.15.0 [`src/gui/FxPage.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/gui/FxPage.cpp), [`src/gui/FxViews.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/gui/FxViews.h) and [`src/gui/PitchEnvView.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/gui/PitchEnvView.h) at tag `v1.17.0` (until v1.10.1 the first seven were one file, `Visualisers.h`; since v1.13.0 the views' drawing and mouse handling are in their `.cpp` files).
+**Repository reading:** [`src/gui/NeonStyle.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/gui/NeonStyle.h) (including `Afterglow`), [`src/gui/SignalHistory.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/gui/SignalHistory.h), [`src/gui/ScopeView.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/gui/ScopeView.h), [`src/gui/SpectrumView.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/gui/SpectrumView.h) and [`src/gui/SpectrumView.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/gui/SpectrumView.cpp), [`src/gui/LevelMeter.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/gui/LevelMeter.h), [`src/gui/AdsrView.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/gui/AdsrView.h) and [`src/gui/AdsrView.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/gui/AdsrView.cpp), [`src/gui/VoiceLights.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/gui/VoiceLights.h), [`src/gui/ShapeView.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/gui/ShapeView.h) and [`src/gui/ShapeView.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/gui/ShapeView.cpp), [`src/gui/SampleView.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/gui/SampleView.h) and [`src/gui/SampleView.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/gui/SampleView.cpp), [`src/gui/LfoView.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/gui/LfoView.h), and since v1.14.0 [`src/gui/Page.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/gui/Page.h), [`src/gui/PageBar.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/gui/PageBar.cpp), [`src/gui/FeedbackPage.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/gui/FeedbackPage.cpp) and [`src/gui/LoopView.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/gui/LoopView.h), and since v1.15.0 [`src/gui/FxPage.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/gui/FxPage.cpp), [`src/gui/FxViews.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/gui/FxViews.h) and [`src/gui/PitchEnvView.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/gui/PitchEnvView.h); for the later controls [`src/gui/TouchControls.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/gui/TouchControls.h), [`src/gui/GrainPage.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/gui/GrainPage.h), [`src/gui/GrainView.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/gui/GrainView.h), [`src/plugin/HeardCycle.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/HeardCycle.h) (with `updateHeardTap` in `NeonSynthProcessor.cpp`), [`src/gui/PresetBar.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/gui/PresetBar.h), [`src/gui/StepKeys.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/gui/StepKeys.h), [`src/plugin/MidiLearn.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/MidiLearn.h) and [`src/gui/MidiLearnOverlay.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/gui/MidiLearnOverlay.cpp) (until v1.10.1 the first seven were one file, `Visualisers.h`; since v1.13.0 the views' drawing and mouse handling are in their `.cpp` files).
 
 ## 19. State, real-time engineering, and verification
 
@@ -2828,6 +2825,13 @@ FFT/windowing has major non-musical applications, including radar. Label illustr
 | CHORUS MIX, RATE, DEPTH (v1.15.0) | Linear ramps over 20, 50 and 200 ms; leaving MIX 0, the lines fill for 25 ms before MIX fades in |
 | ECHO TIME, division, tempo (v1.15.0) | A one-pole glide of 50 ms, at most one sample per sample |
 | ECHO FEEDBACK, TONE, MIX, PING-PONG (v1.15.0) | Glided over 20 ms; leaving MIX 0 clears the old repeats |
+| REVERB SIZE, DAMPING, MIX (v1.15.1) | Glided over 50, 20 and 20 ms; decay gains and damping recomputed every 32 samples |
+| VEL → AMP and the VEL routes (v1.16.1) | Read at note-on; a knob moved during a note applies with that note's velocity, through the destination's own glide (the pitch amount at the next note) |
+| AT → CUTOFF, AMP, VIBRATO (v1.16.2) | Next block; the pressure itself glides over 20 ms |
+| CHORD (v1.16.2), CHORD STEPS (v1.17.0) | Next key or step |
+| SIZE SPREAD, PAN SPREAD (v1.16.5) | Drawn by each grain as it starts |
+| FREEZE, SCAN SYNC (v1.16.5) | Next block; SCAN SYNC restarts the head on the bar line |
+| LFO FEEDBACK (v1.16.5) | Linearly smoothed (20 ms) |
 
 Saved state and automation are not identical. Patterns and sample information are saved, but individual CHOP and sequencer steps are not ordinary host parameters. The pattern has a 32-level undo since v1.11.0; CHOP edits still lack undo.
 
@@ -2844,6 +2848,31 @@ Version 1.13.0 appends seven more: Ring Ratio (1), Ring Hz (440 Hz), Ring Track 
 Version 1.14.0 appends four more: Feedback Pitch, Feedback Fold and Feedback Delay (all 0%) and Feedback Tune (1). The three amounts are neutral by value, and TUNE does nothing while they are at 0, which `FeedbackTests` checks on every source by moving it and requiring the defaults' output bit for bit; at 0 the voice does not run the stage at all (§13.8). The page shown (PLAY or FEEDBACK) is a session property, `page`, beside the other view settings, never a parameter. The state format stays at version 4.
 
 Version 1.15.0 appends twelve more: Chorus Rate (0.6 Hz), Chorus Depth (50%) and Chorus Mix (0%); Echo Sync (on), Echo Division (1/8 dotted), Echo Time (350 ms), Echo Feedback (35%), Echo Tone (6 kHz), Echo Ping-Pong (on) and Echo Mix (0%); Pitch Env Amount (0) and Pitch Env Decay (100 ms). The two MIX controls and AMOUNT are neutral by value, and the others do nothing while those are at 0, which `ChorusTests` and `PitchEnvelopeTests` check by moving them and requiring the defaults' output bit for bit; at ECHO MIX 0 the echo is not run at all (`EchoTests`). The echo's nine divisions are a choice list, complete as shipped. The page shown can now also be FX. The state format stays at version 4. One change is not a parameter: with ECHO MIX above 0 the reported tail grows by the echo's (§15.3).
+
+Versions 1.15.1 to 1.17.0 append eighteen more by the same rule, and v1.17.1 to v1.18.0 none, which brings the layout to 103 host parameters, indices 0 to 102 (`tests/parameter-layout.txt`, checked by `ParameterLayoutTests`). Every new parameter is automatable, and each is neutral at its default or does nothing while the one beside it is:
+
+| Version | Index | ID | Name | Range (unit) | Default |
+|---|---|---|---|---|---|
+| 1.15.1 | 85 | `reverbSize` | Reverb Size | 0–100 (%) | 50 |
+| 1.15.1 | 86 | `reverbDamping` | Reverb Damping | 0–100 (%) | 40 |
+| 1.15.1 | 87 | `reverbMix` | Reverb Mix | 0–100 (%) | 0 |
+| 1.16.1 | 88 | `ampVel` | Amp Velocity | 0–100 (%) | 100 |
+| 1.16.1 | 89 | `fmVel` | FM Velocity | −10–10 (index) | 0 |
+| 1.16.1 | 90 | `foldVel` | Fold Velocity | −9–9 (drive) | 0 |
+| 1.16.1 | 91 | `pitchVel` | Pitch Velocity | −48–48 (semitones) | 0 |
+| 1.16.1 | 92 | `feedbackVel` | Feedback Velocity | −100–100 (%) | 0 |
+| 1.16.2 | 93 | `atCutoff` | AT Cutoff | −5–5 (octaves) | 0 |
+| 1.16.2 | 94 | `atAmp` | AT Amp | 0–100 (%) | 0 |
+| 1.16.2 | 95 | `atVibrato` | AT Vibrato | 0–100 (cents) | 0 |
+| 1.16.2 | 96 | `chord` | Chord | 14 choices, Off to Add9 | Off |
+| 1.16.5 | 97 | `grSizeSpread` | Grain Size Spread | 0–100 (%) | 0 |
+| 1.16.5 | 98 | `grPanSpread` | Grain Pan Spread | 0–100 (%) | 0 |
+| 1.16.5 | 99 | `grFreeze` | Grain Freeze | switch | off |
+| 1.16.5 | 100 | `grScanSync` | Grain Scan Sync | switch | off |
+| 1.16.5 | 101 | `lfoFeedback` | LFO Feedback | −100–100 (%) | 0 |
+| 1.17.0 | 102 | `chordSteps` | Chord Steps | switch | off |
+
+Only Amp Velocity is not 0 or off by default: at 100% it is the loudness every earlier version gave a note's velocity (§11.11). Reverb Size and Damping do nothing while Reverb Mix is 0; CHORD's fourteen choices are final in their order (hosts store a choice as a fraction of the list). Step chance (v1.16.5) is stored in the pattern, as velocity and ties are, not as a parameter; the code panel's switch (v1.18.0), the favourites (v1.17.2) and the MIDI-learn mappings (v1.16.2) are view settings, files or session properties, never parameters. The state format stays at version 4.
 
 Safe sample replacement separates preparation, publication, reader acquisition, retirement, and later destruction. Avoiding allocation is not enough if an old object is freed in the callback. The rules behind these sections (no allocation, no locks and no waiting on the audio thread) are set out for programmers in [Bencina 2011] and [Doumler 2015].
 
@@ -2879,11 +2908,11 @@ Sessions saved by v1.2, v1.4, v1.5 and v1.10 are kept as fixtures (`tests/fixtur
 
 **Resolved v1.7.1 smoother defect (B6) and floating-point bit-identity:**
 
-- **Smoother step fix:** In NeonSynth v1.7.1, the gliding render path advanced the level and filter-mix smoothers once before its sample loop as well as on every sample inside the loop, causing a glide to finish one sample early per render call. This defect is resolved in v1.8.0.
+- **Smoother step fix:** In v1.7.1, the gliding render path advanced the level and filter-mix smoothers once before its sample loop as well as on every sample inside the loop, causing a glide to finish one sample early per render call. This defect is resolved in v1.8.0.
 - **Multiplication order and ULP regression testing:** During v1.8.0 development, refactoring amplitude scaling from `(source * level) * envelope` to `source * (level * envelope)` shifted legacy patch outputs by 1–2 ULP (units in the last place) due to IEEE-754 floating-point rounding non-associativity. The regression harness (`tests/compare_versions.py`) caught the discrepancy immediately, leading to the strict operation-order preservation rules used across both the voice gain path and `CytomicSvf.h`. Cross-platform exactness should still be limited to what tests and environments establish, not inferred blindly across all compilers and instruction sets.
 - **Null modulation buffers (v1.9.0):** The modulation stage hands the voices null buffers whenever nothing modulates (§11.5), and every source keeps its unmodulated code path for that case. `tests/compare_versions.py` renders the default sessions through the v1.8.0 and v1.9.0 builds and requires identical samples; `PitchTests` additionally checks that an all-1 pitch buffer renders exactly as no buffer.
 
-**Repository reading:** [`src/plugin/NeonSynthVoice.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/NeonSynthVoice.h), [`src/plugin/NeonSynthProcessor.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/NeonSynthProcessor.cpp) (including `updateLatency`), [`src/plugin/Parameters.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/Parameters.cpp) (the layout), [`src/state/SessionState.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/state/SessionState.cpp) (saving and loading), [`src/dsp/Modulation.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/Modulation.h), [`tests/FilterTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/tests/FilterTests.cpp), [`tests/RealtimeSafetyTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/tests/RealtimeSafetyTests.cpp), [`tests/ParameterLayoutTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/tests/ParameterLayoutTests.cpp), [`tests/StateFuzzTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/tests/StateFuzzTests.cpp), [`tests/SessionStateTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/tests/SessionStateTests.cpp), [`src/state/PresetManager.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/state/PresetManager.h) and [`src/state/PresetManager.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/state/PresetManager.cpp), [`src/state/FactoryPresets.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/state/FactoryPresets.h), [`tests/PresetTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/tests/PresetTests.cpp), [`tests/compare_versions.py`](https://github.com/kv244/NeonSynth/blob/v1.18.0/tests/compare_versions.py) at tag `v1.17.0`.
+**Repository reading:** [`src/plugin/NeonSynthVoice.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/NeonSynthVoice.h), [`src/plugin/NeonSynthProcessor.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/NeonSynthProcessor.cpp) (including `updateLatency`), [`src/plugin/Parameters.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/Parameters.cpp) (the layout), [`src/state/SessionState.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/state/SessionState.cpp) (saving and loading), [`src/dsp/Modulation.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/Modulation.h), [`tests/FilterTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/tests/FilterTests.cpp), [`tests/RealtimeSafetyTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/tests/RealtimeSafetyTests.cpp), [`tests/ParameterLayoutTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/tests/ParameterLayoutTests.cpp), [`tests/StateFuzzTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/tests/StateFuzzTests.cpp), [`tests/SessionStateTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/tests/SessionStateTests.cpp), [`src/state/PresetManager.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/state/PresetManager.h) and [`src/state/PresetManager.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/state/PresetManager.cpp), [`src/state/FactoryPresets.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/state/FactoryPresets.h), [`tests/PresetTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/tests/PresetTests.cpp), [`tests/compare_versions.py`](https://github.com/kv244/NeonSynth/blob/v1.18.0/tests/compare_versions.py).
 
 # Part III — JUCE and development
 
@@ -2908,7 +2937,7 @@ JUCE provides host-facing infrastructure, audio utilities, and GUI facilities. I
 | Formats / thread pool | Loading/preparation |
 | Components / Graphics / Timer | Custom UI, with the PLAY and FEEDBACK pages (v1.14.0) and the FX page (v1.15.0) refreshed from the editor's 30 Hz timer; a processor `Timer` (10 Hz) keeps the reported latency in step with CHARACTER's MIX |
 
-NeonSynth provides its oscillator corrections, CHOP, folder, custom TPT/van der Pol resonant filter (`CytomicSvf.h`), ADAA drive, envelopes, readers, granular engine, sequencer, (since v1.9.0) its LFO and modulation stage, (since v1.11.0) glide, legato, and the sequencer's slide contract, (since v1.13.0) the ring modulator and FM carrier and the Volterra CHARACTER stage with its oversampling filters, (since v1.14.0) the per-voice feedback stage with its tuned delay line, and (since v1.15.0) the pitch envelope, the chorus and the echo.
+NeonSynth provides its oscillator corrections, CHOP, folder, custom TPT/van der Pol resonant filter (`CytomicSvf.h`), ADAA drive, envelopes, readers, granular engine, sequencer, (since v1.9.0) its LFO and modulation stage, (since v1.11.0) glide, legato, and the sequencer's slide contract, (since v1.13.0) the ring modulator and FM carrier and the Volterra CHARACTER stage with its oversampling filters, (since v1.14.0) the per-voice feedback stage with its tuned delay line, (since v1.15.0) the pitch envelope, the chorus and the echo, (since v1.15.1) the reverb, and (since v1.16.1 to v1.16.5) the velocity and aftertouch routes, CHORD, the grain spreads and LFO FEEDBACK.
 
 Two v1.9.0 choices show where NeonSynth steps around JUCE's defaults. The Voices limit is a `Synthesiser` subclass whose `findFreeVoice` override searches only the first N voices, and calls JUCE's own `findFreeVoice` when N is 16, so the old allocation is kept exactly. Pitch bend and the mod wheel are not taken from JUCE's per-voice `pitchWheelMoved()` and `controllerMoved()` callbacks, which JUCE delivers per channel, to the voices playing on that channel, between the sub-blocks it renders. Instead `processBlock` hands the incoming `MidiBuffer` to `Modulation`, which reads every message with its sample position and builds the buffers shared by all voices, before `synth.renderNextBlock()` runs. One message then moves every voice, whatever channel its note came from.
 
@@ -2921,7 +2950,7 @@ construct:
     parameters, voices, defaults
 prepareToPlay:
     prepare DSP, allocate storage (modulation buffers, each voice's 200 ms feedback delay line,
-    the chorus's and the echo's delay lines),
+    the chorus's, the echo's and the reverb's delay lines),
     reserve events, initialize timing, report the latency (v1.13.0)
 processBlock:
     acquire sample, snapshot parameters, set the Voices limit,
@@ -2929,7 +2958,7 @@ processBlock:
     build MIDI (HOLD, keyboard routing, internal clock, sequencer),
     render voices (legato steps, glides; ring, FM and the feedback loops inside each voice),
     CHARACTER on the sum when its MIX is above 0, apply tremolo,
-    the chorus and the echo while each is active, then GAIN and the soft clipper,
+    the chorus, the echo and the reverb while each is active, then GAIN and the soft clipper,
     publish displays
 releaseResources:
     mark audio inactive and permit safe cleanup
@@ -3046,10 +3075,10 @@ These points come from NeonSynth's source and JUCE's VST3 wrapper (`juce_audio_p
 
 - **One class, two VST3 objects.** The wrapper builds a `JuceVST3Component` (the processor) and a `JuceVST3EditController` around the one `NeonSynthProcessor`; they find each other through `IConnectionPoint`. The class is not marked `kDistributable`: both halves must live in one process.
 - **Parameters.** Each JUCE parameter becomes a VST3 parameter with its normalised range and step count; the host's queues reach `processBlock` as parameter changes, and a gesture on NeonSynth's own controls (the knobs' attachments) becomes `beginEdit`, `performEdit` and `endEdit`.
-- **Programs.** The 46 factory presets are the host's program list: the wrapper exposes them through `IUnitInfo` and a program-change parameter, and choosing one calls `setCurrentProgram`, which loads that preset.
+- **Programs.** The 104 factory presets (programs 0 to 103) are the host's program list: the wrapper exposes them through `IUnitInfo` and a program-change parameter, and choosing one calls `setCurrentProgram`, which loads that preset.
 - **State.** `getStateInformation` and `setStateInformation` (§20.5) are the processor's `getState` and `setState`; what is not a parameter (the sequencer pattern, CHOP's depths, the harmonics and the drawing, the sample, the editor's view settings) travels inside that state. A change to it is announced with `updateHostDisplay` and the non-parameter-state flag, which the wrapper passes on as its "mark the project as changed" restart flag.
 - **Latency.** CHARACTER's 60-sample latency follows its MIX. The wrapper sends `restartComponent (kLatencyChanged)` on the message thread itself (it defers the call with an `AsyncUpdater` if it is asked from another thread), but NeonSynth keeps the change off the audio thread entirely: a 10 Hz timer on the message thread compares MIX with the latency it reported, because a host may automate MIX from its audio thread.
-- **Tail.** NeonSynth reports its tail (`getTailLengthSeconds`, VST3's `getTailSamples`) as the RELEASE time plus a 5 ms fade, and, while → DELAY is on, `FeedbackStage::maxTailSeconds` more (about 1.6 s) for the comb's ring after the envelope ends (§13.5), and, while ECHO MIX is above 0, `Echo::tailSeconds` for the current FEEDBACK and time (§15.3: up to 819 s), so a host knows how long the sound can go on after the last key is released. v1.14.0 left the comb's ring out.
+- **Tail.** NeonSynth reports its tail (`getTailLengthSeconds`, VST3's `getTailSamples`) as the RELEASE time plus a 5 ms fade, and, while → DELAY is on, `FeedbackStage::maxTailSeconds` more (about 1.6 s) for the comb's ring after the envelope ends (§13.5), and, while ECHO MIX is above 0, `Echo::tailSeconds` for the repeats the loop holds at the current FEEDBACK and time (§15.3: none once they are under −120 dBFS, at most 819 s), and, while REVERB MIX is above 0, `FdnReverb::tailSeconds`, 2 T₆₀ + 0.1 s for the current SIZE (eq. \eqref{eq:fdntail}: 0.9 s at SIZE 0 to 12.1 s at 100%), so a host knows how long the sound can go on after the last key is released. v1.14.0 left the comb's ring out.
 
 **Repository reading:** [`src/plugin/NeonSynthProcessor.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/NeonSynthProcessor.h), [`src/plugin/NeonSynthProcessor.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/NeonSynthProcessor.cpp), [`src/state/PresetManager.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/state/PresetManager.cpp), [`src/state/SessionState.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/state/SessionState.cpp). In JUCE: `modules/juce_audio_plugin_client/juce_audio_plugin_client_VST3.cpp`; in the VST3 SDK: `pluginterfaces/vst/ivstaudioprocessor.h`, `ivstcomponent.h`, `ivsteditcontroller.h`.
 
@@ -3792,7 +3821,11 @@ Start with a fresh instance or restore all relevant controls. Source switching a
 | CHARACTER MIX | 0% |
 | → PITCH / → FOLD / → DELAY | 0% (TUNE 1) |
 | PITCH AMOUNT (ENVELOPE panel) | 0 |
-| CHORUS MIX / ECHO MIX | 0% / 0% |
+| CHORUS MIX / ECHO MIX / REVERB MIX | 0% / 0% / 0% |
+| VEL → AMP / other VEL routes | 100% / 0 |
+| AT → CUTOFF / AMP / VIBRATO, LFO FEEDBACK | 0 |
+| CHORD | Off (STEPS off) |
+| SIZE SPREAD / PAN SPREAD, FREEZE / SCAN SYNC | 0% / 0%, off / off |
 
 Use low hardware volume and repeatable notes/velocity. A MIDI clip removes performance variation. Listen first, describe second, inspect displays third. Change one variable at a time.
 
@@ -3812,7 +3845,7 @@ An honest inability to hear a difference is a valid observation.
 
 Use this map to pair each listening laboratory with its mathematical concepts, chapter sections, and source files before running experiments.
 
-| Lab | Title | Prerequisite Chapters | Key Code / Test Files (v1.15.0) |
+| Lab | Title | Prerequisite Chapters | Key Code / Test Files |
 |---|---|---|---|
 | **Lab 1** | Recognize the waveforms | Ch. 1, Ch. 2 (§2.1–2.5) | `src/dsp/Oscillator.h`, `tests/OscillatorTests.cpp` |
 | **Lab 2** | Hear what the filter removes and emphasizes | Ch. 12 (§12.1–12.6), Ch. 18 | `src/dsp/CytomicSvf.h`, `src/plugin/NeonSynthVoice.h`, `tests/FilterTests.cpp` |
@@ -3822,7 +3855,7 @@ Use this map to pair each listening laboratory with its mathematical concepts, c
 | **Lab 6** | Random versus Noise | Ch. 3, Ch. 5 | `src/dsp/Oscillator.h` (`RandomStepOscillator`), `src/dsp/Sculpt.h` |
 | **Lab 7** | ROOT, pitch, and duration | Ch. 7 (§7.1–7.4) | `src/dsp/SampleReader.h`, `src/state/SampleData.h` |
 | **Lab 8** | Loop joins | Ch. 7 (§7.5) | `src/dsp/SampleReader.h`, `tests/SampleReaderTests.cpp` |
-| **Lab 9** | Granular freeze and scan | Ch. 8 | `src/dsp/GrainCloud.h`, `tests/GranularTests.cpp` |
+| **Lab 9** | Granular freeze and scan | Ch. 8 (§8.1) | `src/dsp/GrainCloud.h`, `tests/GranularTests.cpp`, `tests/GrainMovementTests.cpp` |
 | **Lab 10** | From fragments to texture | Ch. 8, Ch. 18 | `src/dsp/GrainCloud.h`, `src/gui/SampleView.h`, `src/gui/SampleView.cpp` |
 | **Lab 11** | Stereo between notes | Ch. 16 (§16.1) | `src/plugin/NeonSynthVoice.cpp`, `src/plugin/NeonSynthVoice.h` |
 | **Lab 12** | Gate, swing, and release | Ch. 10, Ch. 17 | `src/sequencer/StepSequencer.h`, `src/sequencer/StepSequencer.cpp`, `src/plugin/MidiRouter.cpp` |
@@ -3835,7 +3868,7 @@ Use this map to pair each listening laboratory with its mathematical concepts, c
 | **Lab 19** | Sidebands: ring modulation and FM | Ch. 2 (§2.6, §2.8), Ch. 9, Ch. 18, App. B | `src/dsp/RingFm.h`, `src/dsp/Oscillator.h`, `src/plugin/NeonSynthVoice.h`, `src/gui/SpectrumView.cpp`, `tests/RingFmTests.cpp` |
 | **Lab 20** | Memory and odd harmonics: CHARACTER | Ch. 6, Ch. 14, Ch. 16 (§16.2–16.3), Ch. 18 | `src/dsp/Volterra.h`, `src/plugin/NeonSynthProcessor.cpp`, `tests/VolterraTests.cpp` |
 | **Lab 21** | Feedback: the edge, the comb's two signs, and the filter in the loop | Ch. 6, Ch. 12 (§12.3), Ch. 13, Ch. 18, App. A (§A.3) | `src/dsp/Feedback.h`, `src/plugin/NeonSynthVoice.h`, `src/plugin/NeonSynthVoice.cpp`, `src/state/FactoryPresets.h`, `tests/FeedbackTests.cpp` |
-| **Lab 22** | Space: the moving delay, the echo's comb, and the pitch drop | Ch. 11 (§11.9), Ch. 13 (§13.5), Ch. 15, Ch. 16 (§16.2), Ch. 18, App. A (§A.3) | `src/dsp/Chorus.h`, `src/dsp/Echo.h`, `src/dsp/PitchEnvelope.h`, `src/plugin/NeonSynthProcessor.cpp`, `src/state/FactoryPresets.h`, `tests/ChorusTests.cpp`, `tests/EchoTests.cpp`, `tests/PitchEnvelopeTests.cpp` |
+| **Lab 22** | Space: the moving delay, the echo's comb, and the pitch drop | Ch. 11 (§11.9), Ch. 13 (§13.5), Ch. 15, Ch. 16 (§16.2), Ch. 18, App. A (§A.3) | `src/dsp/Chorus.h`, `src/dsp/Echo.h`, `src/dsp/Reverb.h`, `src/dsp/PitchEnvelope.h`, `src/plugin/NeonSynthProcessor.cpp`, `src/state/FactoryPresets.h`, `tests/ChorusTests.cpp`, `tests/EchoTests.cpp`, `tests/ReverbTests.cpp`, `tests/PitchEnvelopeTests.cpp` |
 
 ## 24. Twenty-two guided laboratories
 
@@ -3931,13 +3964,13 @@ Use this map to pair each listening laboratory with its mathematical concepts, c
 
 ### Lab 9 — Granular freeze and scan
 
-**Procedure:** Use Granular, Scan 0, Size about 80 ms, Density about 30/s, Spray/Jitter 0. Hold a note, move Position, then try positive and negative Scan. Freeze again and change pitch.
+**Procedure:** Use Granular, Scan 0, Size about 80 ms, Density about 30/s, Spray/Jitter 0. Hold a note, move Position, then try positive and negative Scan. Freeze again and change pitch. Since v1.16.5 the GRAIN page (Ctrl+4) also has a FREEZE switch: with Scan at +0.5, switch FREEZE on, move Position, and switch it off again; then try SCAN SYNC with a running host or the sequencer.
 
 **Observation:** Selection movement and grain playback are independent processes. A frozen cloud remains active; negative Scan does not reverse grains.
 
 **Code connection:** Distinguish scan offset from grain read position in `GrainCloud.h`.
 
-**Trap:** Frozen selection is not frozen output.
+**Trap:** Frozen selection is not frozen output. FREEZE holds the scan offset, not the head: Position still moves it, and releasing FREEZE resumes the scan from where it stands (§8.1).
 
 ### Lab 10 — From fragments to texture
 
@@ -3980,7 +4013,7 @@ Gate ends → note-off → Release
 
 **Observation:** Once clipping is active above −6 dBFS toward the −1 dBFS ceiling, more input produces greater harmonic deformation rather than proportionally higher peaks.
 
-**Code connection:** `softClip` after output gain in `NeonSynthProcessor.h`; the tremolo, when AMP is not 0, comes before both, and CHARACTER, when its MIX is not 0, before all three (`processBlock` in `NeonSynthProcessor.cpp`).
+**Code connection:** `softClip` after output gain in `NeonSynthProcessor.h`; the chorus, the echo and the reverb, when their MIX is not 0, come before both, the tremolo, when AMP is not 0, before them, and CHARACTER, when its MIX is not 0, first (`processBlock` and `renderOutputStage` in `NeonSynthProcessor.cpp`).
 
 **Trap:** Sample ceilings are neither true-peak guarantees nor listening-safety guarantees.
 
@@ -4096,21 +4129,21 @@ Gate ends → note-off → Release
 
 **Question:** What does a moving delay do to pitch, why does a chorus at MIX 50% sound thinner rather than louder, when is an echo a comb, and what does an exponential drop in semitones sound like?
 
-**Procedure:** *The pitch drop:* load Analog Kick (program 41) and play C1 to C2. On the PLAY page (Ctrl+1) open the ENVELOPE panel's PITCH tab and set DECAY to 10 ms, then 500 ms, then back to 60 ms; set AMOUNT to −36 and play again. Hold a note and turn AMOUNT while it sounds, then play the next note. Load Pitch-Drop Tom (45) and Laser Zap (42) and compare. *The chorus:* build the reference patch of Chapter 22 with a Sawtooth, WIDTH 0, and hold C3 with the scope and the spectrum open. On the FX page (Ctrl+3) set CHORUS MIX to 100% with DEPTH 0, then DEPTH 50% at RATE 0.6 Hz, then DEPTH 100% at RATE 5 Hz; return to 0.6 Hz and 50% and set MIX to 50%. Raise NOISE to 100% and compare MIX 0 and MIX 50% on the level meter. Load Chorused Strings (44), Orchestra Hit (26) and Swelling Brass Pad (27), and play each with CHORUS MIX at its preset value and at 0. *The echo:* load Dub Chord (43), set the host or the sequencer's TEMPO to 120 BPM and play short chords on the off-beats. Raise TONE from 1.8 to 20 kHz, then FEEDBACK from 62% to 95%, listening each time to how the repeats fall; turn PING-PONG off and on. Turn SYNC off and set TIME to 5 ms, then 2 ms, and play short notes; then, with TIME at 400 ms and repeats sounding, move TIME slowly to 200 ms and back. Finally load Tubular Bells (24) and play a slow melody.
+**Procedure:** *The pitch drop:* load Analog Kick (program 41) and play C1 to C2. On the PLAY page (Ctrl+1) open the ENVELOPE panel's PITCH tab and set DECAY to 10 ms, then 500 ms, then back to 60 ms; set AMOUNT to −36 and play again. Hold a note and turn AMOUNT while it sounds, then play the next note. Load Pitch-Drop Tom (45) and Laser Zap (42) and compare. *The chorus:* build the reference patch of Chapter 22 with a Sawtooth, WIDTH 0, and hold C3 with the scope and the spectrum open. On the FX page (Ctrl+3) set CHORUS MIX to 100% with DEPTH 0, then DEPTH 50% at RATE 0.6 Hz, then DEPTH 100% at RATE 5 Hz; return to 0.6 Hz and 50% and set MIX to 50%. Raise NOISE to 100% and compare MIX 0 and MIX 50% on the level meter. Load Chorused Strings (44), Orchestra Hit (26) and Swelling Brass Pad (27), and play each with CHORUS MIX at its preset value and at 0. *The echo:* load Dub Chord (43), set the host or the sequencer's TEMPO to 120 BPM and play short chords on the off-beats. Raise TONE from 1.8 to 20 kHz, then FEEDBACK from 62% to 95%, listening each time to how the repeats fall; turn PING-PONG off and on. Turn SYNC off and set TIME to 5 ms, then 2 ms, and play short notes; then, with TIME at 400 ms and repeats sounding, move TIME slowly to 200 ms and back. Finally load Tubular Bells (24) and play a slow melody. *The room (added for v1.15.1):* load Hall Pad (46) and play a chord at REVERB MIX 0, 40% and 100%, then Damped Room Keys (47) at DAMPING 0 and 100%.
 
-**Prediction:** Analog Kick's pitch falls three octaves, nine tenths of the way in its first 20 ms (τ<sub>p</sub> = 60 / 6.91 = 8.7 ms), a thump rather than a sweep; at DECAY 10 ms it is a click of pitch, at 500 ms a long fall. At AMOUNT −36 the note rises into its pitch instead. Turning AMOUNT during a note changes nothing until the next note. With CHORUS DEPTH 0 the copy is the note 15 ms late, which sounds the same; at DEPTH 50% and 0.6 Hz the two sides drift about ±33 cents in and out of tune, 90° apart, and the note spreads across the stereo field although WIDTH is 0; at 5 Hz and 100% the detuning is several semitones, a seasick vibrato. At MIX 50% notches sweep through the spectrum, and on noise the level drops by about 3 dB while the peaks stay where they were. The three chorused presets are wider and gently moving with their chorus, narrower and steadier without it. Dub Chord's repeats come 375 ms apart, alternately left and right, each about 4.2 dB quieter (62%) and darker; at TONE 20 kHz they stay bright; at 95% they last close to a minute. At TIME 5 ms the repeats fuse into a metallic ring at 200 Hz and its multiples after each note, at 2 ms at 500 Hz: the echo has become a comb. Tubular Bells' quiet ping-pong echo (MIX 18%) sets each strike's repeats left and right of the bell. Moving TIME bends the repeats in flight, upwards while the time shortens, by at most an octave, and down while it lengthens.
+**Prediction:** Analog Kick's pitch falls three octaves, nine tenths of the way in its first 20 ms (τ<sub>p</sub> = 60 / 6.91 = 8.7 ms), a thump rather than a sweep; at DECAY 10 ms it is a click of pitch, at 500 ms a long fall. At AMOUNT −36 the note rises into its pitch instead. Turning AMOUNT during a note changes nothing until the next note. With CHORUS DEPTH 0 the copy is the note 15 ms late, which sounds the same; at DEPTH 50% and 0.6 Hz the two sides drift about ±33 cents in and out of tune, 90° apart, and the note spreads across the stereo field although WIDTH is 0; at 5 Hz and 100% the detuning is several semitones, a seasick vibrato. At MIX 50% notches sweep through the spectrum, and on noise the level drops by about 3 dB while the peaks stay where they were. The three chorused presets are wider and gently moving with their chorus, narrower and steadier without it. Dub Chord's repeats come 375 ms apart, alternately left and right, each about 4.2 dB quieter (62%) and darker; at TONE 20 kHz they stay bright; at 95% they last close to a minute. At TIME 5 ms the repeats fuse into a metallic ring at 200 Hz and its multiples after each note, at 2 ms at 500 Hz: the echo has become a comb. Tubular Bells' quiet ping-pong echo (MIX 18%) sets each strike's repeats left and right of the bell. Moving TIME bends the repeats in flight, upwards while the time shortens, by at most an octave, and down while it lengthens. Raising REVERB MIX never makes the dry chord quieter: at 100% the room is added at about −6 dB under it; DAMPING 100% leaves a dull tail whose highs die first.
 
 **Interpretation:** A delay read at d(t) plays a frequency f at f (1 − d′(t)) (§15.1), so a swept delay detunes and a gliding echo bends. The chorus's two copies are swept in quadrature, so the sides differ (§15.2). Its linear crossfade is a mean of two signals: never louder than the louder of them, its notches complete at MIX 50%, and a broadband sound loses half its power there (§15.2). The echo is the feedback comb of §13.5 and §A.3 at another length: its poles are spaced 1/T apart, so at hundreds of milliseconds they are heard as repeats in time and at a few milliseconds as a pitch (§15.3); each repeat is FEEDBACK times the last and has passed once more through TONE (§15.4). The pitch envelope is an exponential in semitones, AMOUNT · e<sup>−t/τ<sub>p</sub></sup>, read at the note's start (§11.9).
 
 **Code connection:** `Chorus::process` and `Chorus::readDelay` in `Chorus.h`; `Echo::process`, `Echo::tailSeconds` and `Echo::softClip` in `Echo.h`; `PitchEnvelope::start` and `PitchEnvelope::advance` in `PitchEnvelope.h`; `NeonSynthProcessor::renderOutputStage` and `getTailLengthSeconds`; `ChorusView`, `EchoView` and `PitchEnvView` for the pictures.
 
-**Trap:** The effects act on the summed voices after CHARACTER and before GAIN: ECHO MIX 100% still plays the dry sound at full level and adds the repeats to it, so a chord into a loud echo can reach the soft clipper (§16.2); lower GAIN rather than blaming the echo's own clip. The FX pictures draw the settings, not the signal. A tempo change bends the synced repeats as TIME does. The dimmed third box on the FX page does nothing in v1.15.0. DECAY 1 ms is over within about 44 samples at 44.1 kHz: a click, not a drop.
+**Trap:** The effects act on the summed voices after CHARACTER and before GAIN: ECHO MIX 100% still plays the dry sound at full level and adds the repeats to it, so a chord into a loud echo can reach the soft clipper (§16.2); lower GAIN rather than blaming the echo's own clip. The FX pictures draw the settings, not the signal. A tempo change bends the synced repeats as TIME does. The reverb, like the echo, adds to the dry sound, so a loud room too can reach the clipper. DECAY 1 ms is over within about 44 samples at 44.1 kHz: a click, not a drop.
 
 ## 25. Final sound-design exercise
 
 Choose a hollow pluck, evolving digital tone, frozen atmosphere, looped instrument, or rhythmic noise patch.
 
-Work in order: source, pitch mapping, envelope (the pitch envelope too), sculpting, filter (mode, resonance, drive, filter envelope), feedback (which reads the filter, so comes after it), modulation (LFO, bend, mod wheel), stereo, effects (chorus, then echo, on the whole sum), sequencing, output. Save a simple reference and the completed sound.
+Work in order: source, pitch mapping, envelope (the pitch envelope too), sculpting, filter (mode, resonance, drive, filter envelope), feedback (which reads the filter, so comes after it), modulation (LFO, bend, mod wheel), stereo, effects (chorus, echo, then reverb, on the whole sum), sequencing, output. Save a simple reference and the completed sound.
 
 ```text
 The source is ... because ...
@@ -4209,7 +4242,7 @@ The difference between the two forms appears only when the modulator changes, an
 
 ### C.1 Restore a diagnostic patch
 
-Use Oscillator/Sawtooth, neutral sculpting, filter off (or LP, Cutoff max, Res 0%, Drive 0%), LFO depths at 0, mod wheel down and bend centred, GLIDE 0, LEGATO and HOLD off, RING MIX and FM INDEX at 0, CHARACTER MIX at 0, the three feedback amounts at 0, PITCH AMOUNT at 0, CHORUS and ECHO MIX at 0, Voices 16, Width zero, Gain 0 dB, fast Attack, full Sustain, moderate Release. Retrigger after selecting Source. Keep hardware volume low.
+Use Oscillator/Sawtooth, neutral sculpting, filter off (or LP, Cutoff max, Res 0%, Drive 0%), LFO depths at 0, mod wheel down and bend centred, GLIDE 0, LEGATO and HOLD off, RING MIX and FM INDEX at 0, CHARACTER MIX at 0, the three feedback amounts and LFO FEEDBACK at 0, PITCH AMOUNT at 0, CHORUS, ECHO and REVERB MIX at 0, VEL → AMP at 100% and the other VEL routes and the three AT routes at 0, CHORD Off, Voices 16, Width zero, Gain 0 dB, fast Attack, full Sustain, moderate Release. Retrigger after selecting Source. Keep hardware volume low.
 
 ### C.2 No sound
 
@@ -4228,7 +4261,7 @@ For standalone isolation, use internal clock (SYNC off), Layer, about 120 BPM, a
 
 ### C.3 Sequencer works, keyboard does not
 
-Enable the MIDI input in standalone settings. In a DAW, route the controller to the instrument and enable required monitoring/record-arm. Test Layer mode. The editor has no built-in piano keyboard; computer keys are not automatically MIDI notes.
+Enable the MIDI input in standalone settings. In a DAW, route the controller to the instrument and enable required monitoring/record-arm. Test Layer mode. The editor has no built-in piano keyboard. The computer keyboard's step keys (Q to I, A to K; v1.16.1) play the sequencer's sixteen steps at their own notes and velocities, not a chromatic keyboard, and only while the window has the keyboard (in a DAW, after a click in it; keys with Ctrl, Alt or Cmd are left to the host). If a step key is silent, check that step's note and velocity, and that the window has focus.
 
 ### C.4 Displayed output but silence
 
@@ -4274,17 +4307,27 @@ Restore PAD, select the source, and retrigger. Inspect loading errors, then test
 | TUNE does nothing | All three amounts at 0: the stage does not run |
 | Comb out of tune or an octave low | A negative → DELAY rings at f<sub>0</sub>/(2 TUNE), odd harmonics only; TUNE not 1 moves the peaks (§13.5) |
 | Feedback weaker on soft or fading notes | By design: the routes read the voice's output after the amp envelope (§13.3) |
-| Chorus or echo does nothing | Its MIX is 0: the stage is skipped (Chapter 15) |
+| Chorus, echo or reverb does nothing | Its MIX is 0: the stage is skipped (Chapter 15) |
 | Chorus starts late | Leaving MIX 0, its lines fill for 25 ms before MIX fades in (§15.2) |
 | Echo not on the beat | SYNC is off, so TIME sets it; with SYNC on and no tempo from the host, it follows the Sequencer Tempo (§15.5) |
 | Echo repeats bend in pitch | TIME or the tempo moved: the time glides, reading the line faster or slower (§15.5) |
 | Pitch envelope ignores the knobs on a held note | AMOUNT and DECAY are read when a note starts (§11.9) |
 | Pitch envelope does not restart | A LEGATO step or a SLIDE carries the drop on (§11.9) |
-| The FX page's third box does nothing | It is drawn for v1.15.1 and has no parameters in v1.15.0 |
+| Reverb does nothing | REVERB MIX is 0: the stage is skipped (§15.9); SIZE and DAMPING act only above 0 |
+| Reverb makes the sound louder | By design: MIX adds the room to the full dry sound, it does not crossfade (§15.9) |
+| Every note equally loud | VEL → AMP at 0% (§11.11) |
+| A note is silent until the key is pressed harder | AT → AMP above 0: without pressure the level is 1 − depth, silent at 100% (§11.11) |
+| AT routes do nothing | No pressure arrives (the PRES bar stays still), or the notes are the sequencer's: channel pressure reaches the keyboard's notes, not channel 16 |
+| LFO FEEDBACK does nothing | Every feedback route at 0: it scales the routes and switches none on (§11.11); the LFO view stays dimmed with only LFO FEEDBACK on |
+| CHORD plays single notes from the sequencer | CHORD acts on the keyboard; STEPS makes the steps and step keys chord roots (§17.9) |
+| CHORD loses top notes | VOICES below the chord's size; the header says so |
+| GRAIN page dimmed | The source is not Granular; its controls still store their values |
+| HEARD line missing | The source is Sample or Granular, DRAW is on, or no voice sounds (Chapter 18) |
+| Code panel does not appear | [CODE] is off, or the change came from automation, a preset, the LFO or the sequencer, which never show it (§20.7) |
 
 ### C.7 Unexpected duration
 
-Short notes: inspect note-off, Gate, Sustain/Release, sample ending, and voice stealing, which happens sooner with Voices below 16. Long notes: inspect Release, overlapping events, sustain pedal, HOLD, ties, and looping. The whole instrument late by 60 samples: CHARACTER's MIX is above 0 and the host does not compensate latency, or the Standalone is in use (§14.4). One-shot still uses ADSR; Loop until release may fade before the remaining file is audible. A bend changes a sample's duration together with its pitch. Note that the filter envelope never ends a voice; only the amplitude envelope governs voice lifetime, except that since v1.14.0 a voice whose → DELAY comb still rings after the amp envelope stays until the comb has been under −90 dBFS for 10 ms, its return fading 60 dB a second (§13.5). Since v1.15.0 the echo goes on repeating after every voice has ended, as long as its FEEDBACK makes it; the tail the host is told grows with ECHO MIX above 0, up to 819 s at 95% and 3 s (§15.3).
+Short notes: inspect note-off, Gate, Sustain/Release, sample ending, and voice stealing, which happens sooner with Voices below 16. Long notes: inspect Release, overlapping events, sustain pedal, HOLD, ties, and looping. The whole instrument late by 60 samples: CHARACTER's MIX is above 0 and the host does not compensate latency, or the Standalone is in use (§14.4). One-shot still uses ADSR; Loop until release may fade before the remaining file is audible. A bend changes a sample's duration together with its pitch. Note that the filter envelope never ends a voice; only the amplitude envelope governs voice lifetime, except that since v1.14.0 a voice whose → DELAY comb still rings after the amp envelope stays until the comb has been under −90 dBFS for 10 ms, its return fading 60 dB a second (§13.5). Since v1.15.0 the echo goes on repeating after every voice has ended, as long as its FEEDBACK makes it; the tail the host is told grows with ECHO MIX above 0, up to 819 s at 95% and 3 s (§15.3), and with REVERB MIX above 0 by 2 T₆₀ + 0.1 s, up to 12.1 s at SIZE 100% (§15.9).
 
 ### C.8 Clicks and crackles
 
@@ -4294,7 +4337,7 @@ Reproduce with a simple patch and identical MIDI. A stable offline reproduction 
 
 ### C.9 Expected display differences
 
-SHAPE can have sharp corners while rendered samples are corrected, and it shows neither the ring modulator nor FM. The filter overlay can lead smoothed cutoff, does not include envelope, velocity, or LFO modulation (the green band under CUTOFF shows the LFO's swing), and scales down by up to 30 dB when resonant peaks exceed 0 dB. The LFO view's dot and the bend and wheel bars are read once per block. Noisy signals need not show harmonic lines. Short analyses may not resolve nearby tones. Peak and RMS measure different properties.
+SHAPE's built cycle can have sharp corners while rendered samples are corrected, and it shows neither the ring modulator nor FM; the HEARD line over it does, for one voice, before CHARACTER, the effects and GAIN (Chapter 18). The filter overlay can lead smoothed cutoff, does not include envelope, velocity, or LFO modulation (the green band under CUTOFF shows the LFO's swing), and scales down by up to 30 dB when resonant peaks exceed 0 dB. The LFO view's dot and the bend and wheel bars are read once per block. Noisy signals need not show harmonic lines. Short analyses may not resolve nearby tones. Peak and RMS measure different properties.
 
 ### C.10 Report enough to reproduce
 
@@ -4316,11 +4359,11 @@ Include the smallest render/test that reproduces the problem. Preserve an unproc
 
 ### D.1 Scope
 
-This index targets release tag `v1.17.0` ([kv244/NeonSynth at v1.17.0](https://github.com/kv244/NeonSynth/tree/v1.18.0)). Paths are relative to the repository root; class names are more durable than line numbers. Since v1.11.0 the source is in five folders: `src/dsp` (sources, filter, envelopes, LFO and modulation), `src/sequencer`, `src/state` (samples, presets), `src/gui`, and `src/plugin` (the processor, the voice, and the synthesiser classes). The former `Visualisers.h` is split into `NeonStyle.h`, `SignalHistory.h`, `ScopeView.h`, `SpectrumView.h`, `LevelMeter.h`, `AdsrView.h`, and `VoiceLights.h`. Since v1.13.0 the per-sample DSP stays in headers (`src/dsp/*.h`, and the voice's sample loop in `NeonSynthVoice.h`), while message-thread code is in `.cpp` files beside them; where a feature spans both, the rows name both.
+This index targets the release the book is for ([kv244/NeonSynth at v1.18.0](https://github.com/kv244/NeonSynth/tree/v1.18.0)). Paths are relative to the repository root; class names are more durable than line numbers. Since v1.11.0 the source is in five folders: `src/dsp` (sources, filter, envelopes, LFO and modulation), `src/sequencer`, `src/state` (samples, presets), `src/gui`, and `src/plugin` (the processor, the voice, and the synthesiser classes). The former `Visualisers.h` is split into `NeonStyle.h`, `SignalHistory.h`, `ScopeView.h`, `SpectrumView.h`, `LevelMeter.h`, `AdsrView.h`, and `VoiceLights.h`. Since v1.13.0 the per-sample DSP stays in headers (`src/dsp/*.h`, and the voice's sample loop in `NeonSynthVoice.h`), while message-thread code is in `.cpp` files beside them; where a feature spans both, the rows name both.
 
 ### D.2 DSP and sources
 
-| Feature | Source / entry point (v1.15.0) | Verification |
+| Feature | Source / entry point | Verification |
 |---|---|---|
 | Shared voice | `src/plugin/NeonSynthVoice.h` (the sample loop), `src/plugin/NeonSynthVoice.cpp` (notes, blocks, the cloud), `NeonSynthVoice` | Processor & voice tests |
 | Periodic waves | `src/dsp/Oscillator.h`, `PolyBlepOscillator` | `tests/OscillatorTests.cpp` |
@@ -4342,6 +4385,10 @@ This index targets release tag `v1.17.0` ([kv244/NeonSynth at v1.17.0](https://g
 | Chorus (v1.15.0) | `src/dsp/Chorus.h` (`Chorus`, `ChorusSettings`); in `updateEffects` and `renderOutputStage`, `src/plugin/NeonSynthProcessor.cpp` | `tests/ChorusTests.cpp`, `RealtimeSafetyTests`, `RenderBenchmark` (`chorus`, `effects`) |
 | Echo and its tail (v1.15.0) | `src/dsp/Echo.h` (`Echo`, `EchoSettings`, `Echo::tailSeconds`); `echoSettings`, `renderOutputStage` in `src/plugin/NeonSynthProcessor.cpp`, `getTailLengthSeconds` in `src/plugin/NeonSynthProcessor.h` | `tests/EchoTests.cpp`, `PresetTests`, `RealtimeSafetyTests`, `RenderBenchmark` (`echo`, `effects`) |
 | Pitch envelope (v1.15.0) | `src/dsp/PitchEnvelope.h` (`PitchEnvelope`, `PitchEnvelopeSettings`); the voice's use in `src/plugin/NeonSynthVoice.h` (`pitchRatioAt`, `advancePitch`) and `src/plugin/NeonSynthVoice.cpp` (`startNote`, `setParameters`) | `tests/PitchEnvelopeTests.cpp`, `RealtimeSafetyTests`, `RenderBenchmark` (`pitch drop 16`) |
+| Reverb and its tail (v1.15.1) | `src/dsp/Reverb.h` (`FdnReverb`, `ReverbSettings`, `FdnReverb::tailSeconds`); `reverbSettings`, `renderOutputStage` and `getTailLengthSeconds` in `src/plugin/NeonSynthProcessor.cpp` | `tests/ReverbTests.cpp` |
+| Velocity routes (v1.16.1) | `NeonSynthVoice::applyVelocity` and `startNote` in `src/plugin/NeonSynthVoice.cpp`; the knobs in `src/plugin/VoiceParams.h` | `tests/VelocityTests.cpp` |
+| Aftertouch (v1.16.2) | `src/dsp/Aftertouch.h` (`Aftertouch`, `AftertouchSettings`); `renderSamples` and `modulatedCutoffHz` in `src/plugin/NeonSynthVoice.h`; `handleChannelPressure`, `handleAftertouch` in `src/plugin/PlayingSynthesiser.h` | `tests/AftertouchTests.cpp`, `RenderBenchmark` (`touch 16`) |
+| LFO FEEDBACK (v1.16.5) | `feedbackScale` in `src/dsp/Modulation.h`; `FeedbackStage::beginSample (float)` in `src/dsp/Feedback.h` | `tests/FeedbackTests.cpp`, `tests/EditorMovementTests.cpp` |
 | Noise/Fold | `src/dsp/Sculpt.h`, `Sculpt` | `tests/SculptTests.cpp` |
 | ADSR (Amp & Filter) | `src/dsp/VoiceEnvelope.h` | `tests/VoiceEnvelopeTests.cpp` |
 | LFO | `src/dsp/Lfo.h`, `Lfo` | `tests/LfoTests.cpp` |
@@ -4365,8 +4412,14 @@ Test filenames above are under `tests/`. A processor-level check does not imply 
 
 ### D.3 Events and interface
 
-| Feature | Source (v1.15.0) |
+| Feature | Source |
 |---|---|
+| CHORD and CHORD STEPS (v1.16.2, v1.17.0) | `src/plugin/Chord.h`, `src/plugin/MidiRouter.h` and `src/plugin/MidiRouter.cpp` (`chordKeyDown`, `StepChords`); the menu and STEPS in `src/gui/ChordBox.h`, the header line in `src/gui/ChordReadout.cpp`. Checks: `tests/ChordTests.cpp` |
+| MIDI learn (v1.16.2) | `src/plugin/MidiLearn.h` and `src/plugin/MidiLearn.cpp`, `src/gui/MidiLearnOverlay.cpp`. Checks: `tests/MidiLearnTests.cpp` |
+| Step keys (v1.16.1) | `src/gui/StepKeys.h` and `src/gui/StepKeys.cpp`; the queue in `src/plugin/MidiRouter.cpp`. Checks: `tests/StepKeysTests.cpp` |
+| TOUCH tab (v1.16.2) | `src/gui/TouchControls.h` and `src/gui/TouchControls.cpp` (`AtView`) |
+| Favourites (v1.17.2) | `src/state/Favourites.h` and `src/state/Favourites.cpp`, the heart in `src/gui/PresetBar.cpp`. Checks: `tests/FavouritesTests.cpp`, `tests/PresetBarTests.cpp` |
+| HEARD (v1.17.3) | `src/plugin/HeardCycle.h`; `updateHeardTap` in `src/plugin/NeonSynthProcessor.cpp`; the tap in `renderSamples`, `src/plugin/NeonSynthVoice.h`; the trace in `src/gui/ShapeView.cpp`. Checks: `tests/HeardCycleTests.cpp` |
 | Sequencer, LENGTH, TIE, SLIDE, scale lock | `src/sequencer/StepSequencer.h` (`StepSequencer`), `src/sequencer/StepSequencer.cpp` (`StepSequencer::process`, `scaleMask`, `snapToScale`, `moveInScale`) |
 | Scale fill (v1.13.0) | `src/sequencer/StepSequencer.h` (`PatternTools::fillWithScale`), `src/gui/PatternRow.cpp` (`fillPatternWithScale`) |
 | Pattern tools, undo, step entry | `src/sequencer/StepSequencer.h` (`PatternTools`, `PatternHistory`, `NoteEntry`), `src/gui/PatternRow.h` and `src/gui/PatternRow.cpp` (the row's wiring) |
@@ -4379,7 +4432,7 @@ Test filenames above are under `tests/`. A processor-level check does not imply 
 | Pages and their tabs (v1.14.0) | `src/gui/Page.h`, `src/gui/PageBar.h` and `src/gui/PageBar.cpp` |
 | PLAY page: ENVELOPE, FILTER, MODULATION, GLIDE and LEGATO (moved from the editor in v1.14.0) | `src/gui/PlayPage.h`, `src/gui/PlayPage.cpp` |
 | FEEDBACK page and the loop picture (v1.14.0) | `src/gui/FeedbackPage.h` and `src/gui/FeedbackPage.cpp`, `src/gui/LoopView.h` and `src/gui/LoopView.cpp` |
-| FX page and its pictures (v1.15.0) | `src/gui/FxPage.h` and `src/gui/FxPage.cpp`, `src/gui/FxViews.h` and `src/gui/FxViews.cpp` (`ChorusView`, `EchoView`) |
+| FX page and its pictures (v1.15.0; REVERB v1.15.1) | `src/gui/FxPage.h` and `src/gui/FxPage.cpp`, `src/gui/FxViews.h` and `src/gui/FxViews.cpp` (`ChorusView`, `EchoView`, `ReverbView`) |
 | PITCH tab of the ENVELOPE panel (v1.15.0) | `src/gui/PlayPage.cpp`, `src/gui/PitchEnvView.h` and `src/gui/PitchEnvView.cpp` |
 | LFO view | `src/gui/LfoView.h` |
 | Shared drawing, afterglow | `src/gui/NeonStyle.h`, `src/gui/SignalHistory.h` |
@@ -4394,7 +4447,7 @@ Test filenames above are under `tests/`. A processor-level check does not imply 
 | Step grid | `src/gui/SequencerView.h`, `src/gui/SequencerView.cpp` |
 | Build/settings | `CMakeLists.txt` |
 
-Integration checks include `ParameterLayoutTests`, `EditorTests`, `RealtimeSafetyTests`, `MidiModulationTests`, `PlayingTests`, `PresetTests`, `VoiceStealingTests`, `SweepTests`, `RingFmTests`, `VolterraTests`, `FeedbackTests`, `ChorusTests`, `EchoTests`, `PitchEnvelopeTests`, `PageTests`, `RenderBenchmark`, `test_midi.py`, and `tests/compare_versions.py`.
+Integration checks include `ParameterLayoutTests`, `EditorTests`, `RealtimeSafetyTests`, `MidiModulationTests`, `PlayingTests`, `PresetTests`, `VoiceStealingTests`, `SweepTests`, `RingFmTests`, `VolterraTests`, `FeedbackTests`, `ChorusTests`, `EchoTests`, `PitchEnvelopeTests`, `ReverbTests`, `VelocityTests`, `AftertouchTests`, `ChordTests`, `MidiLearnTests`, `StepKeysTests`, `GrainMovementTests`, `StepProbabilityTests`, `HeardCycleTests`, `CodePanelTests`, `PageTests`, `RenderBenchmark`, `test_midi.py`, and `tests/compare_versions.py`.
 
 ### D.4 Maintaining the index
 
@@ -4404,9 +4457,9 @@ An automated checker can verify files/symbols and flag changed dependencies; it 
 
 ## Appendix E. Model → Algorithm → Verified Behavior
 
-This summary table contrasts the ideal continuous-time mathematical model, the discrete-time implementation in NeonSynth v1.15.0, and the verified behavior established by source inspection and automated tests.
+This summary table contrasts the ideal continuous-time mathematical model, the discrete-time implementation in NeonSynth, and the verified behavior established by source inspection and automated tests.
 
-| Subsystem | Ideal Model | Implemented Algorithm (v1.15.0) | Verified Behavior & Bounds |
+| Subsystem | Ideal Model | Implemented Algorithm | Verified Behavior & Bounds |
 |---|---|---|---|
 | **Oscillators (§2.1, §2.4)** | Continuous phase accumulator φ(t) with infinite-bandwidth discontinuities | 4-point cubic B-spline `Blep4` residuals (±2 samples); integral from d to 2 for BLEP (0.5 at edge, 0 at d=2), second integral for BLAMP (7/30 at corner, 1/120 at d=1); `setWaveform()` latched at phase wrap past 1.0 | Every edge's residual applied in full for phase increment ≤ 0.25 cycles/sample (strong alias attenuation, not cancellation); bounded residual aliasing up to 0.49 cap; treble compensation filter retains state across waveform switches |
 | **NAIVE and aliasing (§2.3, §2.6)** | Sampling folds a partial at f to \|f − mF<sub>s</sub>\| | Textbook square/saw/triangle with no residuals or compensation; hard Random and CHOP edges; switched at the cycle boundary | Naive waves equal the formulas sample for sample; folded partials land where the formula predicts (`FourierDspTests`); the strongest alias at C#7 rises from −48.8 to −38.9 dBFS (Figure 12) |
@@ -4435,6 +4488,8 @@ This summary table contrasts the ideal continuous-time mathematical model, the d
 | **CHARACTER (§14)** | Pruned Volterra series: Σ h<sub>1</sub>x + Σ h<sub>2</sub>x\|x\| + Σ h<sub>3</sub>x<sup>3</sup> over 64 taps; odd, so odd harmonics only | On the summed voices before tremolo and GAIN; 3× polyphase oversampling between 181-tap Kaiser filters (flat to 19.2 kHz, −89 dB from F<sub>s</sub>/2); kernels × 1/Σh<sub>1</sub>; dry path delayed 60 samples; 10 ms MIX, kernel and in/out crossfades; 10 Hz DC blocker; latency 60 samples reported while MIX > 0 | Even harmonics −143 to −153 dB; x<sup>3</sup>'s 3rd +18.06 dB and x\|x\|'s +12.04 dB per 6 dB; worst alias −88.3 dB (5 kHz full scale), −82.4 dB at −6 dBFS and −77.1 dB at 0 dBFS (8011 Hz); impulse 60 samples late; MIX 0 bit-identical to v1.12.0; about 1% of a core |
 | **Chorus (§15.1–15.2)** | Two copies x(t − d(t)), d = 15 ms ± DEPTH × 10 ms swept in quadrature; Doppler ratio 1 − d′(t); out = (1 − M<sub>c</sub>) dry + M<sub>c</sub> copy | Per side a power-of-two line, one Catmull–Rom read; one unit phasor rotated per sample (renormalised per block); MIX, RATE, DEPTH linear over 20, 50, 200 ms; 25 ms priming with MIX at 0; skipped at MIX 0 | Impulse back after exactly 15.000 ms at DEPTH 0; MIX 100% within 0.156 dB of the dry level (to 5 kHz, chords, pink noise); side correlation 1 → 0.18 as DEPTH rises (MIX 100%); MIX 0 bit-identical; no step above the steady sound's |
 | **Echo (§15.3–15.5)** | Feedback comb y = x + g y[n − N<sub>e</sub>] with poles at z<sup>N<sub>e</sub></sup> = g, heard as repeats; −20 log<sub>10</sub> g dB per repeat | Hermite tap at N<sub>e</sub> − a/(1 − a), one-pole TONE, soft clip (knee 0.5, ceiling 1), FEEDBACK ≤ 0.95; out = in + M<sub>e</sub> wet; ping-pong cross-feed; nine synced divisions at 40–999 BPM or TIME; one-pole 50 ms glide limited to 1 sample/sample; tail (3 + ⌈ln 10<sup>−6</sup> / ln g⌉) T reported to the host | Repeats on k T within 0.00000 samples at 44.1–192 kHz; L, R, L… in ping-pong; each repeat lower than the last, none above the ceiling; under −120 dBFS within `tailSeconds` (13.30 s against 13.65 s); 819 s the longest; no allocation |
+| **Reverb (§15.9, §M12.5)** | Feedback delay network: eight lines through an orthogonal matrix, each loop damped and decaying 60 dB in T<sub>60</sub>; out = dry + M<sub>v</sub> room | Hadamard H<sub>8</sub>/√8; lines 29.7–67.1 ms × (0.6 + 0.8 SIZE), Hermite reads; one-pole damping 18 → 1.5 kHz; g<sub>i</sub> = 10<sup>−3ℓ<sub>i</sub>/T<sub>60</sub></sup>, T<sub>60</sub> = 0.4 × 15<sup>SIZE</sup> s; output 0.6 × the even/odd lines, added to the dry; SIZE glided 50 ms, DAMPING and MIX 20 ms; skipped at MIX 0; tail 2T<sub>60</sub> + 0.1 s reported | T<sub>60</sub> within 10% at SIZE 0, 50, 100%; highs die sooner at DAMPING 100%; under −120 dBFS after the tail; finite at 44.1–192 kHz; wet −6.4 dB under dry at MIX 100% |
+| **Velocity, aftertouch, LFO FEEDBACK (§11.11)** | Gains and offsets proportional to velocity v, pressure p and the LFO m | Level ((1 − s) + s v) g<sub>v</sub>; INDEX, DRIVE, AMOUNT + a v; feedback × max(0, 1 + a<sub>F</sub> v); pressure max(channel, poly), 20 ms glide; cutoff + c p octaves, gain 1 − d(1 − p) after the feedback tap, vibrato 2<sup>V p sin/1200</sup>; feedback × max(0, 1 + m L<sub>F</sub>) per sample; each skipped at 0 | Each route at 0 bit-identical; VEL → AMP 0 makes velocities equal; AT → AMP 100% silent without pressure, never above the note's level; polyphonic pressure reaches its own key only; LFO FEEDBACK alone switches no route on (`VelocityTests`, `AftertouchTests`, `FeedbackTests`) |
 | **Output Soft Clipper (§16.3)** | Smooth static saturation curve bounding summed voice peaks | Rational polynomial Φ(ζ) = ζ(27+ζ<sup>2</sup>)/(27+9ζ<sup>2</sup>) between knee a = 0.50118723 (−6 dBFS) and ceiling b = 0.89125094 (−1 dBFS), capped at ζ = 3 (+4.5 dBFS) | Zero slope above +4.5 dBFS; ≈ 4 ns/sample vs ≈ 16 ns/sample for `std::tanh` (MSVC) |
 
 ## Appendix F. MIDI messages
@@ -4482,8 +4537,11 @@ A control-change message carries a controller number and a value from 0 to 127. 
 | 1 | Modulation wheel (fine partner: 33) | Vibrato depth, 7-bit alone or 14-bit with 33 (§11.2) |
 | 64 | Sustain pedal: 63 or less off, 64 or more on | Holds released keyboard notes (JUCE's synthesiser) |
 | 68 | Legato footswitch: 63 or less normal, 64 or more legato | Sent by NeonSynth's own sequencer on channel 16 to mark a SLIDE step (§17.3) |
-| 121 | Reset all controllers | Bend to the centre, wheel to 0 |
+| 121 | Reset all controllers | Bend to the centre, wheel to 0, channel pressure to 0 |
 | 123 | All notes off (value 0) | Releases the notes on that channel |
+| Others below 120 | Undefined or general purpose | Any of them can be learnt by a control (MIDI learn, v1.16.2), except 0, 1, 32, 33 and 64 to 69, which already have a meaning |
+
+Two more messages carry pressure (v1.16.2, §11.11). **Channel pressure** (status 1101 nnnn) has one data byte, the pressure for the whole channel; **polyphonic key pressure** (status 1010 nnnn) has two, the key and its pressure. Each voice hears the larger of the two for its key, over 127, glided over 20 ms.
 
 ### F.4 Timing
 
