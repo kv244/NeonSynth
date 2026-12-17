@@ -462,7 +462,6 @@ def build_document(repo: dict) -> str:
     readme = ((repo.get("readme") or {}).get("text") or "")[:6000]
     cmake = ((repo.get("cmake") or {}).get("text") or "")
     # Extract meaningful CMake statements instead of embedding build boilerplate.
-    import re
     patterns = ("juce_add_plugin", "juce_add_gui_app", "juce::juce_dsp",
                 "target_link_libraries", "find_package", "fetchcontent_declare",
                 "vst3", "plugin_formats", "chowdsp", "iplug2", "faust", "clap")
