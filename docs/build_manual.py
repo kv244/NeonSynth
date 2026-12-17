@@ -122,31 +122,31 @@ CSS = """
 .cover img { width: 210mm; height: 297mm; margin: 0; display: block; }
 .blank { page: blank; break-before: page; height: 1px; }
 section.chapter { break-before: page; }
-html { font-family: %(textfont)s; font-size: 12pt; line-height: 1.48; color: #1f2933; }
+html { font-family: %(textfont)s; font-size: 11pt; line-height: 1.48; color: #1f2933; }
 strong { color: #142236; }
 h1, h2, h3, h4 { color: #142236; font-weight: 700; }
 body { margin: 0; }
 h1 { font-size: 28pt; margin: 18mm 0 8mm; letter-spacing: -0.3pt; }
 .opener { margin: 14mm 0 9mm; break-after: avoid; break-inside: avoid; }
-.opener .kicker { font-size: 10pt; font-weight: bold; letter-spacing: 2.2pt; text-transform: uppercase;
+.opener .kicker { font-size: 9.2pt; font-weight: bold; letter-spacing: 2.2pt; text-transform: uppercase;
                   color: #0a7f8f; margin: 0 0 2mm; }
-.opener h2 { font-size: 24.7pt; line-height: 1.15; margin: 0; padding: 0 0 3mm; border-bottom: 2.2pt solid #0a7f8f; }
-h3 { font-size: 13.6pt; margin: 5mm 0 1.8mm; break-after: avoid; }
-h4 { font-size: 12.2pt; margin: 3.5mm 0 1mm; break-after: avoid; }
+.opener h2 { font-size: 22.6pt; line-height: 1.15; margin: 0; padding: 0 0 3mm; border-bottom: 2.2pt solid #0a7f8f; }
+h3 { font-size: 12.5pt; margin: 5mm 0 1.8mm; break-after: avoid; }
+h4 { font-size: 11.2pt; margin: 3.5mm 0 1mm; break-after: avoid; }
 h3 + p, h4 + p, h3 + ul, h4 + ul, h3 + ol { break-before: avoid; }
 p, li { orphans: 3; widows: 3; }
 a { color: #0a4f66; text-decoration: none; }
 img { max-width: 100%%; max-height: 185mm; width: auto; height: auto; display: block; margin: 3mm auto 1.5mm; }
 p:has(> img) { break-after: avoid; break-inside: avoid; margin: 0; }
-p:has(> img) + p { font-size: 10.6pt; break-before: avoid; color: #333; }
-table { border-collapse: collapse; width: 100%%; margin: 3mm 0; font-size: 10.5pt; line-height: 1.35; }
+p:has(> img) + p { font-size: 9.7pt; break-before: avoid; color: #333; }
+table { border-collapse: collapse; width: 100%%; margin: 3mm 0; font-size: 9.6pt; line-height: 1.35; }
 table.short { break-inside: avoid; }
 thead { display: table-header-group; }
 tr { break-inside: avoid; }
 th, td { overflow-wrap: anywhere; border: 0.4pt solid #8a8a8a; padding: 1.2mm 2mm; vertical-align: top; text-align: left; }
 th { background: #dcebee; }
-code { font-family: %(monofont)s; font-size: 10.1pt; }
-pre { font-family: %(monofont)s; font-size: 9.9pt; background: #f2f2f2; padding: 2mm; break-inside: avoid; white-space: pre-wrap; }
+code { font-family: %(monofont)s; font-size: 9.3pt; }
+pre { font-family: %(monofont)s; font-size: 9.1pt; background: #f2f2f2; padding: 2mm; break-inside: avoid; white-space: pre-wrap; }
 .eq { display: block; white-space: pre-wrap; background: #f2f2f2; border-left: 2.5pt solid #333; padding: 2mm 3mm; margin: 2mm 0 3.5mm; line-height: 1.7; break-inside: avoid; }
 sub, sup { font-size: 70%%; line-height: 0; }
 .sum { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1.05; margin: 0 0.3mm; }
@@ -154,15 +154,15 @@ sub, sup { font-size: 70%%; line-height: 0; }
 hr { border: 0; border-top: 0.4pt solid #888; margin: 5mm 0; }
 .toc .row { display: flex; align-items: baseline; margin: 0; break-inside: avoid; }
 .toc .chap { font-weight: bold; margin-top: 2.6mm; break-after: avoid; }
-.toc .sub { margin-top: 0.6mm; font-size: 11.2pt; }
+.toc .sub { margin-top: 0.6mm; font-size: 10.3pt; }
 .toc .sub .num { width: 15mm; }
 .toc .num { width: 9mm; flex: none; color: #0a7f8f; }
 .toc .row a { color: #111; }
 .toc .dots { flex: 1; border-bottom: 0.6pt dotted #999; margin: 0 1.5mm; transform: translateY(-0.8mm); }
 .toc .pg { flex: none; min-width: 7mm; text-align: right; }
 .mark { position: absolute; font: 1pt %(monofont)s; color: transparent; font-variant-ligatures: none; }
-.buildinfo { font-size: 10pt; color: #444; margin-top: 8mm; }
-.fineprint { font-size: 8.8pt; line-height: 1.35; color: #444; margin-top: 10mm; padding-top: 3mm; border-top: 0.4pt solid #999; text-align: justify; }
+.buildinfo { font-size: 9.2pt; color: #444; margin-top: 8mm; }
+.fineprint { font-size: 8.1pt; line-height: 1.35; color: #444; margin-top: 10mm; padding-top: 3mm; border-top: 0.4pt solid #999; text-align: justify; }
 .fineprint + .buildinfo { margin-top: 3mm; }
 """
 
