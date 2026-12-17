@@ -322,6 +322,7 @@ Earlier versions: [CHANGELOG](https://github.com/kv244/NeonSynth/blob/master/CHA
   - [Save your own](#save-your-own)
   - [Presets in a DAW](#presets-in-a-daw)
   - [The factory bank](#the-factory-bank)
+  - [The limits presets, seen](#the-limits-presets-seen)
 - [Saving, automation, and MIDI](#saving-automation-and-midi)
   - [Save the sound and pattern](#save-the-sound-and-pattern)
   - [Keep sample-based sessions portable](#keep-sample-based-sessions-portable)
@@ -1904,7 +1905,7 @@ Each release adds its new factory presets after the others, so a preset's progra
 | 121 | Touch FM Lead | Lead | FM at RATIO 2 that answers your touch: soft notes are a pure flute, hard ones bark (FM VEL +6, AMP VEL 70%, FILTER VEL 1); mono with a little glide, play C3 to C5 at different strengths (v1.18.1). |
 | 122 | Fold Touch | Lead | A triangle folded harder the harder you play (FOLD VEL +6 from a gentle DRIVE of 1.2): soft notes are mellow, hard ones grow bright ripples; play C3 to C5 at different strengths (v1.18.1). |
 | 123 | Glide Singer | Lead | A mono saw with LEGATO and a 140 ms GLIDE: overlapping notes slide like a voice; press the key after it sounds and aftertouch adds vibrato (AT VIBRATO 80%); play C3 to C5 (v1.18.1). |
-| 124 | Event Horizon | Pad | CUSTOM odd harmonics with FM at RATIO 2, a comb an octave below (→ DELAY 70%, TUNE 0.5) that LFO FEEDBACK swings in and out every 12 s, then Glass Harmonic, chorus, echo and a huge hall; press to open the filter, and listen for the low comb breathing (v1.18.2). |
+| 124 | Event Horizon | Pad | CUSTOM odd harmonics with FM at RATIO 2, a comb of half a period (→ DELAY 70%, TUNE 0.5) that rings on the even harmonics and that LFO FEEDBACK swings in and out every 12 s, then Glass Harmonic, chorus, echo and a huge hall; press to open the filter, and listen for the even harmonics swelling and fading (v1.18.2). |
 | 125 | Tuned Cloud Cathedral | Pad | A wide grain cloud given pitch by → DELAY at 85% with TUNE 1, ringed an octave up, under CHORD Minor 7, Tape Slap and a long hall: the comb pulls notes out of the cloud; lower → DELAY and hear it dissolve back into air (v1.18.2). |
 | 126 | Probability Acid Storm | Sequence | E Phrygian acid on a sawtooth: harder steps fold more (FOLD VEL) and open the filter (FILTER VEL), some steps play only by chance, → FOLD and → PITCH feedback, Bitecrusher and a ping-pong 1/8T echo; it starts on load and no two bars are the same (v1.18.2). |
 | 127 | Inharmonic Bell Garden | Sequence | Fibonacci CUSTOM harmonics ringed at RATIO 2.76, so whole-number partials become an inharmonic bell, with → DELAY at TUNE 1.5, a PITCH envelope strike, CHORD Aug triad on STEPS in C Whole tone, steps by chance, echo and hall; listen to the chords never settle (v1.18.2). |
@@ -1918,6 +1919,29 @@ Each release adds its new factory presets after the others, so a preset's progra
 | 135 | Total Signal Path | FX | Nearly every stage at once: CUSTOM, CHOP, NOISE, FOLD, RING and FM, all three feedback routes swung by LFO FEEDBACK, both envelopes, CHORD Min7b5, aftertouch, CHARACTER, chorus, echo and reverb; hold chords and turn stages off one at a time to hear each leave (v1.18.2). |
 
 The numbers are the DAW's program numbers. Presets 16 to 23 are new in v1.12.0, 24 to 35 in v1.13.0, 36 to 40 in v1.14.0 and 41 to 45 in v1.15.0, 46 to 48 in v1.15.1, 49 and 50 in v1.16.1, 51 to 53 in v1.16.2, 54 to 58 in v1.16.5, 59 to 99 in v1.17.0, 100 and 101 in v1.17.3 and 102 and 103 in v1.18.0 and 104 to 123 in v1.18.1 and 124 to 135 in v1.18.2; each release adds its presets after the others, so the earlier ones keep their numbers.
+
+### The limits presets, seen
+
+Presets 124 to 135 push NeonSynth as far as it goes: each one stacks as many stages as it can and still plays as music. Figure 24 shows each of them as a **spectrogram**, a picture of the sound over time. Time runs left to right in seconds; pitch runs bottom to top, from 40 Hz to 8 kHz on a log scale, so each octave takes the same height; and the darker a point, the louder that frequency is at that moment. A steady note is a stack of horizontal lines, its harmonics, evenly spaced on a linear scale and closer together towards the top on this one. A hit is a vertical stroke, and noise is a grey fog with no lines in it. Each panel is played the way its row in the table above says, and is scaled to its own loudest moment, so the panels show shape, not level.
+
+![Twelve spectrograms in four rows of three, one per limits preset, programs 124 to 135, time in seconds across and frequency from 40 Hz to 8 kHz up, darker meaning louder. Each has one amber label with an arrow. 124 Event Horizon: a dense stack of horizontal lines that changes at the second chord, labelled second chord, key pressed. 125 Tuned Cloud Cathedral: grey fog with horizontal lines through it, labelled comb lines: pitch out of the cloud. 126 Probability Acid Storm: rows of short vertical strokes of different heights, labelled accent: the fold opens. 127 Inharmonic Bell Garden: stacks of lines unevenly spaced, labelled partials off the harmonic ladder. 128 Chaos Fold Lead: dark fog with a stepped melody line through it, labelled the melody under the chaos. 129 Clangor Choir: a band of lines that rearranges at each new chord, labelled new key, new sidebands. 130 Comb Nebula: lines that curve up from low to their pitch over a few seconds, twice, labelled the comb rises into tune. 131 Tectonic Sub: blocks of strokes, the tall ones on the hard notes, labelled hard note: more harmonics. 132 Harmonic Minor Machine: four chord blocks repeating, labelled E major: its G sharp, 208 Hz. 133 Pressure Beast: two notes whose upper lines wobble more and reach higher while the key is pressed, labelled pressure: vibrato. 134 Carved Fourier Pulse: a regular grid of short marks, labelled CHOP and the steps: a grid. 135 Total Signal Path: three chords, the loud middle one reaching highest, labelled hard note, pressed.](images/fig24-limits-spectrograms.png)
+
+Figure 24. The twelve limits presets as spectrograms (v1.18.2). *Plot derived from rendered audio.* Each panel: the preset's program number and name, one phrase played through the VST3 at 48 kHz, and an amber label on the thing to look for. Made by `docs/figures/limits_spectrograms.py`.
+
+What to look for, panel by panel:
+
+- **124 Event Horizon.** Four notes of a Major 7 chord give a dense, even stack of lines. At 8 s the second chord, on A, starts lower and the stack moves down with it; that key is pressed, so AT CUTOFF and AT VIBRATO act on it.
+- **125 Tuned Cloud Cathedral.** The grain cloud alone would be fog. The comb (→ DELAY 85%, TUNE 1) draws sharp lines through it at the chord's pitches: it pulls notes out of noise.
+- **126 Probability Acid Storm.** Each step is a short stroke. The accented steps reach higher, because velocity drives the fold (FOLD VEL) and the filter (FILTER VEL); the gaps move because some steps play by chance.
+- **127 Inharmonic Bell Garden.** The harmonics of a note are evenly spaced; here the ring at RATIO 2.76 adds partials between them, so the stacks are uneven: the ear hears a bell, not a string.
+- **128 Chaos Fold Lead.** Feedback redrawn seven times a second fills the picture with fog, but the melody still runs through it as a stepped dark line: chaos on top, a playable line underneath.
+- **129 Clangor Choir.** The ring's fixed 97 Hz is added to and taken from every note, so each new chord (C, F♯, A, D) rearranges the band of lines instead of moving it up or down.
+- **130 Comb Nebula.** The PITCH envelope starts every string two octaves low; the lines curve up into tune over three seconds, once per note.
+- **131 Tectonic Sub.** Soft notes stay low; the hard ones (velocity 120 and 127) are tall strokes, because velocity raises both the fold and the FM.
+- **132 Harmonic Minor Machine.** Four chord blocks repeat. In the fourth, E major, the line at 208 Hz is G♯, the raised seventh of A harmonic minor.
+- **133 Pressure Beast.** While the key is pressed the upper lines wobble (AT VIBRATO) and reach higher (AT CUTOFF), then settle when the pressure is let go.
+- **134 Carved Fourier Pulse.** CHOP cuts each cycle and the sequencer cuts each step, so the sound becomes a regular grid of short marks.
+- **135 Total Signal Path.** The soft first chord stays low; the second, played hard and then pressed, reaches the top of the picture; the third falls back.
 
 ## Saving, automation, and MIDI
 

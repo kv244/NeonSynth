@@ -1,0 +1,294 @@
+{
+  "revision": "unknown",
+  "pedalboard": "0.9.26",
+  "sample_rate": 48000,
+  "panels": {
+    "Event Horizon": {
+      "program": 124,
+      "seconds": 16,
+      "tail": 4,
+      "peak_dbfs": -14.1,
+      "notes": [
+        [
+          48,
+          0,
+          100
+        ],
+        [
+          45,
+          8,
+          100
+        ]
+      ]
+    },
+    "Tuned Cloud Cathedral": {
+      "program": 125,
+      "seconds": 12,
+      "tail": 4,
+      "peak_dbfs": -12.7,
+      "notes": [
+        [
+          50,
+          0,
+          90
+        ],
+        [
+          45,
+          6,
+          90
+        ]
+      ]
+    },
+    "Probability Acid Storm": {
+      "program": 126,
+      "seconds": 8,
+      "tail": 2,
+      "peak_dbfs": -13.5,
+      "notes": []
+    },
+    "Inharmonic Bell Garden": {
+      "program": 127,
+      "seconds": 8,
+      "tail": 3,
+      "peak_dbfs": -13.9,
+      "notes": []
+    },
+    "Chaos Fold Lead": {
+      "program": 128,
+      "seconds": 12.5,
+      "tail": 2,
+      "peak_dbfs": -16.7,
+      "notes": [
+        [
+          60,
+          0,
+          70
+        ],
+        [
+          63,
+          1.8,
+          90
+        ],
+        [
+          67,
+          2.8,
+          110
+        ],
+        [
+          70,
+          3.4,
+          127
+        ],
+        [
+          72,
+          4.0,
+          70
+        ],
+        [
+          70,
+          6.9,
+          90
+        ],
+        [
+          67,
+          7.5,
+          110
+        ],
+        [
+          63,
+          8.1,
+          127
+        ],
+        [
+          65,
+          8.7,
+          70
+        ]
+      ]
+    },
+    "Clangor Choir": {
+      "program": 129,
+      "seconds": 16,
+      "tail": 3,
+      "peak_dbfs": -9.7,
+      "notes": [
+        [
+          48,
+          0,
+          90
+        ],
+        [
+          54,
+          4,
+          90
+        ],
+        [
+          45,
+          8,
+          90
+        ],
+        [
+          50,
+          12,
+          90
+        ]
+      ]
+    },
+    "Comb Nebula": {
+      "program": 130,
+      "seconds": 10,
+      "tail": 4,
+      "peak_dbfs": -15.2,
+      "notes": [
+        [
+          48,
+          0,
+          110
+        ],
+        [
+          55,
+          6,
+          90
+        ]
+      ]
+    },
+    "Tectonic Sub": {
+      "program": 131,
+      "seconds": 8,
+      "tail": 1,
+      "peak_dbfs": -10.1,
+      "notes": [
+        [
+          36,
+          0.0,
+          120
+        ],
+        [
+          36,
+          0.5,
+          60
+        ],
+        [
+          48,
+          1.0,
+          90
+        ],
+        [
+          36,
+          1.5,
+          127
+        ],
+        [
+          43,
+          2.0,
+          70
+        ],
+        [
+          46,
+          2.5,
+          110
+        ],
+        [
+          36,
+          3.0,
+          60
+        ],
+        [
+          34,
+          3.5,
+          127
+        ],
+        [
+          36,
+          4.0,
+          120
+        ],
+        [
+          36,
+          4.5,
+          60
+        ],
+        [
+          48,
+          5.0,
+          90
+        ],
+        [
+          36,
+          5.5,
+          127
+        ],
+        [
+          43,
+          6.0,
+          70
+        ],
+        [
+          46,
+          6.5,
+          110
+        ],
+        [
+          36,
+          7.0,
+          60
+        ],
+        [
+          34,
+          7.5,
+          127
+        ]
+      ]
+    },
+    "Harmonic Minor Machine": {
+      "program": 132,
+      "seconds": 8,
+      "tail": 2,
+      "peak_dbfs": -13.3,
+      "notes": []
+    },
+    "Pressure Beast": {
+      "program": 133,
+      "seconds": 10,
+      "tail": 2,
+      "peak_dbfs": -13.7,
+      "notes": [
+        [
+          60,
+          0,
+          60
+        ],
+        [
+          67,
+          5,
+          127
+        ]
+      ]
+    },
+    "Carved Fourier Pulse": {
+      "program": 134,
+      "seconds": 6,
+      "tail": 2,
+      "peak_dbfs": -13.4,
+      "notes": []
+    },
+    "Total Signal Path": {
+      "program": 135,
+      "seconds": 11,
+      "tail": 4,
+      "peak_dbfs": -12.8,
+      "notes": [
+        [
+          48,
+          0,
+          50
+        ],
+        [
+          53,
+          5,
+          127
+        ]
+      ]
+    }
+  }
+}

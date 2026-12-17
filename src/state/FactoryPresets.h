@@ -933,7 +933,7 @@ namespace FactoryPresets
             // ── v1.18.2: twelve "limits" presets (Julian, 17 Dec 2026: push NeonSynth to its limits).
             // Each stacks as many stages as it can and still plays as music; the description names
             // the stages and what to listen for. Trimmed to the bank's level (hold RMS about -26.5 dB).
-            { "Event Horizon", "Pad", "CUSTOM odd harmonics, FM at 2:1, a comb an octave below (-> DELAY, TUNE 0.5) that LFO FEEDBACK swings in and out, Glass Harmonic, chorus, echo, a huge hall: listen for the low comb breathing every 12 s; press to open it",
+            { "Event Horizon", "Pad", "CUSTOM odd harmonics, FM at 2:1, a comb of half a period (-> DELAY, TUNE 0.5) that rings on the even harmonics and that LFO FEEDBACK swings in and out, Glass Harmonic, chorus, echo, a huge hall: listen for the even harmonics swelling every 12 s; press to open it",
               { { "custom", 1.0f }, { "fmIndex", 1.2f }, { "ringRatio", 2.0f }, { "ringMix", 15.0f },
                 { "fbDelay", 70.0f }, { "fbTune", 0.5f },
                 { "lfoShape", 0.0f }, { "lfoRate", 0.08f }, { "lfoFeedback", 70.0f }, { "lfoCutoff", 1.0f },
