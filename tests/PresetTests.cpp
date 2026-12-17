@@ -618,6 +618,16 @@ namespace
         presets.loadFile (presets.userFileFor ("No Scale"), error);
         check (keyScale() == std::make_pair (5, 4), "a user preset without one keeps F Lydian");
 
+        // v1.18.1: a preset with a fixed CHORD and no scale of its own plays as made: SCALE Off.
+        if (const int strings = factoryIndex ("Minor Seventh Stabs"); strings >= 0)
+        {
+            setParameter (p, "seqKey", 5.0f);
+            setParameter (p, "seqScale", 4.0f);
+            presets.loadFactory (strings);
+            check (keyScale().second == 0, "a fixed-CHORD preset without a scale loads with SCALE off, so no key is silent");
+        }
+        else check (false, "Minor Seventh Stabs exists");
+
         // A session restored by the host is not a preset: every parameter as saved.
         setParameter (p, "seqKey", 0.0f);
         setParameter (p, "seqScale", 0.0f);

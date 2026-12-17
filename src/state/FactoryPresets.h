@@ -414,7 +414,7 @@ namespace FactoryPresets
                 { "chorusRate", 0.5f }, { "chorusDepth", 45.0f }, { "chorusMix", 35.0f },
                 { "width", 0.7f }, { "gain", -10.0f } } },
 
-            { "Minor Seventh Stabs", "Keys", "One key plays a minor seventh chord (CHORD Min7): short square stabs with an echo, for house and dub chords from single fingers",
+            { "Minor Seventh Stabs", "Keys", "One key plays a minor seventh chord (CHORD Minor 7): short square stabs with an echo, for house and dub chords from single fingers",
               { { "waveform", 1.0f }, { "chord", 10.0f },
                 { "attack", 0.002f }, { "decay", 0.25f }, { "sustain", 0.0f }, { "release", 0.15f },
                 { "filterEnabled", 1.0f }, { "cutoff", 1400.0f }, { "filterRes", 25.0f }, { "filterEnvAmt", 1.5f },
@@ -473,7 +473,7 @@ namespace FactoryPresets
                 { "cutoff", 3500.0f }, { "width", 0.5f }, { "gain", -3.0f } } },
 
             // ── v1.17.0 factory library: CHORD at work. Names may change after Julian's listening pass.
-            { "One-Finger Strings", "Pad", "CHORD Maj7: one key plays a whole major-seventh string pad that slowly opens and closes (LFO on the cutoff); hold single keys from C3 to C4",
+            { "One-Finger Strings", "Pad", "CHORD Major 7: one key plays a whole major-seventh string pad that slowly opens and closes (LFO on the cutoff); hold single keys from C3 to C4",
               { { "waveform", 3.0f }, { "chord", 9.0f },
                 { "attack", 0.9f }, { "decay", 1.0f }, { "sustain", 0.9f }, { "release", 2.0f },
                 { "filterEnabled", 1.0f }, { "cutoff", 1600.0f }, { "filterRes", 12.0f },
@@ -482,7 +482,7 @@ namespace FactoryPresets
                 { "reverbSize", 75.0f }, { "reverbDamping", 40.0f }, { "reverbMix", 35.0f },
                 { "width", 0.8f }, { "gain", -16.0f } } },
 
-            { "Rave Minor Stab", "Keys", "CHORD Minor on a sawtooth with a snapping filter envelope and a room: the early-1990s rave stab from one finger; play short notes from C3 to C4",
+            { "Rave Minor Stab", "Keys", "CHORD Minor triad on a sawtooth with a snapping filter envelope and a room: the early-1990s rave stab from one finger; play short notes from C3 to C4",
               { { "waveform", 3.0f }, { "chord", 3.0f },
                 { "attack", 0.001f }, { "decay", 0.35f }, { "sustain", 0.0f }, { "release", 0.25f },
                 { "filterEnabled", 1.0f }, { "cutoff", 900.0f }, { "filterRes", 30.0f }, { "filterEnvAmt", 3.0f },
@@ -518,7 +518,7 @@ namespace FactoryPresets
                 { "reverbSize", 70.0f }, { "reverbDamping", 40.0f }, { "reverbMix", 30.0f },
                 { "width", 0.7f }, { "gain", -12.0f } } },
 
-            { "Grain Chord Cloud", "Pad", "CHORD Add9 on the grain cloud: each of the chord's four notes is its own slowly scanning cloud, and PAN SPREAD scatters them across the stereo field; hold one key",
+            { "Grain Chord Cloud", "Pad", "CHORD Add 9 on the grain cloud: each of the chord's four notes is its own slowly scanning cloud, and PAN SPREAD scatters them across the stereo field; hold one key",
               { { "source", 2.0f }, { "chord", 13.0f },
                 { "grPos", 0.5f }, { "grScan", 0.08f }, { "grSize", 120.0f }, { "grDensity", 30.0f },
                 { "grSpray", 0.1f }, { "grJitter", 5.0f }, { "grSizeSpread", 40.0f }, { "grPanSpread", 90.0f },
@@ -710,21 +710,21 @@ namespace FactoryPresets
                 { "attack", 0.004f }, { "decay", 0.3f }, { "sustain", 0.6f }, { "release", 0.15f },
                 { "cutoff", 2000.0f }, { "width", 0.0f }, { "gain", -3.0f } } },
 
-            { "Major Triad Brass", "Keys", "CHORD Major: one key plays a major triad (root, major third, fifth) on brassy sawtooths, with an echo synced to 1/4; play short notes",
+            { "Major Triad Brass", "Keys", "CHORD Major triad: one key plays a major triad (root, major third, fifth) on brassy sawtooths, with an echo synced to 1/4; play short notes",
               { { "waveform", 3.0f }, { "chord", 2.0f },
                 { "attack", 0.03f }, { "decay", 0.4f }, { "sustain", 0.6f }, { "release", 0.25f },
                 { "cutoff", 1500.0f }, { "filterEnvAmt", 1.5f }, { "filterAttack", 0.04f }, { "filterDecay", 0.3f },
                 { "echoDivision", 2.0f }, { "echoFeedback", 30.0f }, { "echoMix", 20.0f },
                 { "width", 0.5f }, { "gain", -14.0f } } },
 
-            { "Diminished Tension", "Keys", "CHORD Dim: a minor third and a flat fifth, the tense chord of a film's suspense, with an echo in 1/4 triplets; play slow chords",
+            { "Diminished Tension", "Keys", "CHORD Dim triad: a minor third and a flat fifth, the tense chord of a film's suspense, with an echo in 1/4 triplets; play slow chords",
               { { "waveform", 3.0f }, { "chord", 4.0f },
                 { "attack", 0.01f }, { "decay", 0.8f }, { "sustain", 0.3f }, { "release", 0.6f },
                 { "cutoff", 1200.0f }, { "filterRes", 20.0f },
                 { "echoDivision", 3.0f }, { "echoFeedback", 35.0f }, { "echoMix", 25.0f },
                 { "width", 0.5f }, { "gain", -14.0f } } },
 
-            { "Augmented Dream", "Pad", "CHORD Aug: two major thirds stacked, a sharp fifth that floats with no home, with a long echo synced to 1/2 and a reverb; hold single keys",
+            { "Augmented Dream", "Pad", "CHORD Aug triad triad: two major thirds stacked, a sharp fifth that floats with no home, with a long echo synced to 1/2 and a reverb; hold single keys",
               { { "waveform", 2.0f }, { "chord", 5.0f },
                 { "attack", 0.8f }, { "decay", 1.0f }, { "sustain", 0.8f }, { "release", 2.0f },
                 { "cutoff", 3500.0f }, { "chorusMix", 30.0f },
@@ -739,7 +739,7 @@ namespace FactoryPresets
                 { "echoDivision", 7.0f }, { "echoFeedback", 45.0f }, { "echoMix", 30.0f },
                 { "width", 0.6f }, { "gain", -14.0f } } },
 
-            { "Dominant Seventh Keys", "Keys", "CHORD 7: a major triad with a flat seventh, the chord that wants to move on (the blues' chord), on FM keys with an echo synced to a dotted 1/4",
+            { "Dominant Seventh Keys", "Keys", "CHORD Dom 7: a major triad with a flat seventh, the chord that wants to move on (the blues' chord), on FM keys with an echo synced to a dotted 1/4",
               { { "waveform", 0.0f }, { "fmIndex", 1.5f }, { "chord", 8.0f },
                 { "attack", 0.002f }, { "decay", 1.2f }, { "sustain", 0.2f }, { "release", 0.5f },
                 { "cutoff", 3000.0f }, { "echoDivision", 1.0f }, { "echoFeedback", 30.0f }, { "echoMix", 20.0f },
@@ -752,7 +752,7 @@ namespace FactoryPresets
                 { "echoDivision", 6.0f }, { "echoFeedback", 35.0f }, { "echoMix", 20.0f },
                 { "width", 0.8f }, { "gain", -12.0f } } },
 
-            { "Silent Film Dim7", "Keys", "CHORD Dim7: four notes a minor third apart, the villain's chord of silent films, with a fast Triangle tremolo (LFO AMP 50% at 7 Hz); strike single keys",
+            { "Silent Film Dim7", "Keys", "CHORD Dim 7: four notes a minor third apart, the villain's chord of silent films, with a fast Triangle tremolo (LFO AMP 50% at 7 Hz); strike single keys",
               { { "waveform", 2.0f }, { "chord", 12.0f },
                 { "attack", 0.002f }, { "decay", 1.5f }, { "sustain", 0.4f }, { "release", 0.6f },
                 { "cutoff", 4000.0f }, { "lfoShape", 1.0f }, { "lfoRate", 7.0f }, { "lfoAmp", 50.0f },
@@ -891,7 +891,7 @@ namespace FactoryPresets
                 { "width", 0.6f }, { "gain", -14.0f } },
               "A2:60 G#2:100 B2:90 C3:60 D3:100 E3:60 F3:90 G#2:80 B2:100 A2:60 D3:90 E3:60 F3:100 C3:60 G#2:90 B2:80" },
 
-            { "Whole Tone Aug", "Pad", "CHORD Aug triad in C Whole tone, the one scale that holds Aug triads: C, D, E, F#, G# and A# shimmer as two chords; any other key is silent and the header says it is not in C Whole tone",
+            { "Whole Tone Aug", "Pad", "CHORD Aug triad triad in C Whole tone, the one scale that holds Aug triads: C, D, E, F#, G# and A# shimmer as two chords; any other key is silent and the header says it is not in C Whole tone",
               { { "waveform", 3.0f }, { "attack", 0.6f }, { "decay", 0.8f }, { "sustain", 0.8f }, { "release", 2.0f },
                 { "cutoff", 2600.0f }, { "chorusRate", 0.8f }, { "chorusDepth", 60.0f }, { "chorusMix", 50.0f },
                 { "echoMix", 20.0f }, { "reverbSize", 80.0f }, { "reverbMix", 35.0f },
