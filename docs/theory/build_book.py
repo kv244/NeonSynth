@@ -60,6 +60,7 @@ TITLE = "The DSP Behind NeonSynth"
 
 sys.dont_write_bytecode = True                  # no __pycache__ left in docs/
 sys.path.insert(0, str(DOCS))
+import fontface  # noqa: E402  (docs/fontface.py: the typeface both PDFs share)
 import build_manual  # noqa: E402  (docs/build_manual.py: project_version, heading_anchors, github_slug)
 
 REPO_TAG_LINK = re.compile(r"github\.com/kv244/NeonSynth/(?:blob|tree)/v(\d+\.\d+\.\d+)")
@@ -318,7 +319,7 @@ def maths_to_html(md):
 # PDF read on screen or printed one-sided); which kinds open on the right is is_recto's choice.
 RECTO = True
 NEW_PAGE = {"glossary", "notation-table", "contents"}      # front sections that start a page
-FOOT = ("font: 8pt Georgia, Lora, 'DejaVu Serif', serif; color: #4a5568; vertical-align: top; "
+FOOT = (f"font: 9pt {fontface.TEXT}; color: #4a5568; vertical-align: top; "
         "padding-top: 2.5mm; border-top: 0.5pt solid #d5dce5;")
 CSS = """
 @page { size: A4; margin: 22mm 18mm 24mm 24mm; }
@@ -334,8 +335,8 @@ CSS = """
 .cover img { width: 210mm; height: 297mm; margin: 0; display: block; }
 .blank { page: blank; break-before: page; height: 1px; }
 
-:root { --ink: #1f2933; --head: #142236; --rule: #d5dce5; --panel: #f6f8fb; --blue: #1b8bd0; --link: #0b79b8; }
-html { font-family: Georgia, Lora, 'TeX Gyre Pagella', 'DejaVu Serif', serif; font-size: 10.2pt; line-height: 1.48;
+:root { --ink: #1f2933; --head: #142236; --rule: #d5dce5; --panel: #f6f8fb; --blue: #0a7f8f; --link: #0a4f66; }
+html { font-family: @TEXTFONT@; font-size: 11pt; line-height: 1.48;
        color: var(--ink); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 body { margin: 0; }
 p { margin: 0 0 3.2mm; orphans: 3; widows: 3; }
@@ -344,13 +345,13 @@ ul, ol { margin: 0 0 3.2mm; padding-left: 6mm; }
 a { color: var(--link); text-decoration: none; }
 strong { color: var(--head); }
 h1, h2, h3, h4 { color: var(--head); break-after: avoid; font-weight: 700; }
-h2 { font-size: 15.5pt; margin: 6mm 0 2.4mm; padding-bottom: 1mm; border-bottom: 0.6pt solid var(--rule); }
-h3 { font-size: 11.6pt; margin: 5mm 0 1.8mm; }
-h4 { font-size: 10.4pt; margin: 3.5mm 0 1mm; }
+h2 { font-size: 16.7pt; margin: 6mm 0 2.4mm; padding-bottom: 1mm; border-bottom: 0.6pt solid var(--rule); }
+h3 { font-size: 12.5pt; margin: 5mm 0 1.8mm; }
+h4 { font-size: 11.2pt; margin: 3.5mm 0 1mm; }
 h2 + h3 { margin-top: 2mm; }
 /* The first pass's page markers (print_book). Ligatures off: Chromium draws "fi" and "fl" as
    one glyph, which reads back from the PDF as U+FB01 and U+FB02, and the id no longer matches. */
-.mark { position: absolute; font-size: 1pt; color: transparent; font-variant-ligatures: none; }
+.mark { position: absolute; font: 1pt @MONOFONT@; color: transparent; font-variant-ligatures: none; }
 
 /* Title page */
 .titlepage { break-after: page; }
@@ -358,56 +359,56 @@ h2 + h3 { margin-top: 2mm; }
 .titleblock img { display: block; width: 100%; height: auto; margin: 0 0 8mm; }
 .titleblock h1 { font-size: 26pt; margin: 0 0 1.5mm; }
 .titleblock p { margin: 0 0 1.5mm; }
-.titleblock p:has(em) { font-size: 13pt; color: #3b4a5c; }
-.titleblock p:last-child { font-size: 9.5pt; color: #4a5568; }
+.titleblock p:has(em) { font-size: 14pt; color: #3b4a5c; }
+.titleblock p:last-child { font-size: 10.3pt; color: #4a5568; }
 
 /* Front sections, Parts and chapters */
 section.newpage, section.chapter, section.part { break-before: page; }
-section.part h1 { font-size: 24pt; background: #eef2f7; border-left: 3.5pt solid var(--head);
+section.part h1 { font-size: 22pt; background: #eef2f7; border-left: 3.5pt solid var(--head);
                   padding: 4mm 6mm; margin: 70mm 0 8mm; }
 .opener { margin: 12mm 0 8mm; break-after: avoid; break-inside: avoid; }
-.opener .kicker { font: bold 8.5pt 'Liberation Sans', 'DejaVu Sans', sans-serif; letter-spacing: 2.2pt;
+.opener .kicker { font: bold 9.2pt @TEXTFONT@; letter-spacing: 2.2pt;
                   text-transform: uppercase; color: var(--blue); margin: 0 0 2mm; }
-.opener h2 { font-size: 21pt; line-height: 1.15; margin: 0; padding: 0 0 3mm; border-bottom: 2.2pt solid var(--blue); }
+.opener h2 { font-size: 22.6pt; line-height: 1.15; margin: 0; padding: 0 0 3mm; border-bottom: 2.2pt solid var(--blue); }
 
 /* Contents: dot leaders and page numbers */
 .contents .row { display: flex; align-items: baseline; margin: 0; padding: 0.5mm 1.5mm; break-inside: avoid;
-                 font-size: 9.6pt; }
+                 font-size: 10.4pt; }
 .contents .row.chap { margin-top: 3mm; padding: 1mm 1.5mm; background: #f2f5f9; font-weight: 700; }
 .contents .row a { color: var(--ink); }
 .contents .dots { flex: 1; border-bottom: 0.6pt dotted #9aa5b1; margin: 0 1.5mm; transform: translateY(-0.8mm); }
 .contents .pg { flex: none; min-width: 7mm; text-align: right; }
 
 /* Code, diagrams, equations */
-code { font-family: 'Liberation Mono', Consolas, 'DejaVu Sans Mono', monospace; font-size: 8.6pt;
+code { font-family: @MONOFONT@; font-size: 9.3pt;
        background: #f3f5f8; border: 0.5pt solid #dbe1e8; border-radius: 1.5pt; padding: 0.2mm 0.8mm; }
 pre { background: var(--panel); border: 0.5pt solid var(--rule); border-left: 3pt solid var(--blue);
       padding: 3mm 4mm; margin: 0 0 3.6mm; break-inside: avoid; white-space: pre; overflow: hidden; }
 pre:has(code.language-python) { break-inside: auto; }   /* Chapter 21's listings run long: they may cross a page */
-pre code { background: none; border: 0; padding: 0; font-size: 8.4pt; line-height: 1.45; color: #1a202c; }
+pre code { background: none; border: 0; padding: 0; font-size: 9.1pt; line-height: 1.45; color: #1a202c; }
 .eq { display: block; white-space: pre-wrap; background: var(--panel); border: 0.5pt solid #e1e6ed;
       border-left: 3pt solid #26354a; padding: 2.4mm 4mm; margin: 0.5mm 0 0; break-inside: avoid; line-height: 1.6; }
 p:has(> .eq) { margin-bottom: 3.6mm; break-inside: avoid; }
-@font-face { font-family: 'STIX Two Math'; src: url('fonts/STIXTwoMath-Regular.woff2') format('woff2'); }
+@FONTFACE@
 math { font-family: 'STIX Two Math', math; font-size: 108%; }
 .eq.m { display: flex; align-items: center; white-space: normal; line-height: 1.3; padding: 2mm 4mm; }
 .eq.m math { flex: 1; margin: 0; }
 mtd { padding: 0.1em 0; }
-.eqno { flex: none; margin-left: 4mm; font-size: 9.4pt; color: #4a5568; }
+.eqno { flex: none; margin-left: 4mm; font-size: 10.2pt; color: #4a5568; }
 .eq sub, .eq sup, p sub, p sup, li sub, li sup, td sub, td sup { font-size: 70%; line-height: 0; }
 
 /* Tables */
-table { border-collapse: collapse; width: 100%; margin: 1mm 0 4mm; font-size: 8.9pt; line-height: 1.35; }
+table { border-collapse: collapse; width: 100%; margin: 1mm 0 4mm; font-size: 9.6pt; line-height: 1.35; }
 thead { display: table-header-group; }
 tr { break-inside: avoid; }
 th, td { border: 0.5pt solid #d3dbe5; padding: 1.3mm 2mm; vertical-align: top; text-align: left; }
-th { background: #eef3f8; color: var(--head); font-weight: 700; }
-td code { font-size: 8.2pt; }
+th { background: #dcebee; color: var(--head); font-weight: 700; }
+td code { font-size: 8.8pt; }
 
 /* "What was tried" and other asides */
 blockquote { margin: 1mm 0 4mm; padding: 3mm 4.5mm 0.5mm; background: var(--panel); border: 0.5pt solid var(--rule);
              border-left: 3pt solid var(--blue); break-inside: avoid; }
-blockquote p:first-child strong { font-size: 10.8pt; }
+blockquote p:first-child strong { font-size: 11.6pt; }
 img { max-width: 100%; }
 td img { min-width: 27mm; display: block; }   /* the Fourier table's thumbnails (M3.1) */
 """
@@ -511,10 +512,19 @@ def layout(body, edition, pages=None, blanks=(), markers=False):
                 part = contents_html(part, pages, part_ids)
             cls = "frontsec newpage" if sid in NEW_PAGE or sid == "contents" else "frontsec"
             out.append(f'<section class="{cls}" id="sec-{sid}">{part}</section>')
-    css = (CSS.replace("@FOOT@", FOOT).replace("@TITLE@", TITLE).replace("@VERSION@", edition)
+    css = (CSS.replace("@FOOT@", FOOT).replace("@FONTFACE@", fontface.font_css("../fonts/"))
+           .replace("@TEXTFONT@", fontface.TEXT).replace("@MONOFONT@", fontface.MONO).replace("@TITLE@", TITLE).replace("@VERSION@", edition)
            .replace("@CHAPTERS@", chapter_page_css(chapters)))
     return (f"<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\">"
             f"<title>{TITLE} (v{edition})</title><style>{css}</style></head><body>{''.join(out)}</body></html>")
+
+
+FIT_EQUATIONS_JS = """() => {
+  document.querySelectorAll('.eq, pre, table').forEach(e => {
+    const avail = e.parentElement.clientWidth, need = Math.max(e.scrollWidth, e.getBoundingClientRect().width);
+    if (need > avail - 6) e.style.zoom = String(Math.floor(980 * avail / need) / 1000);
+  });
+}"""
 
 
 def print_pdf(html_text, pdf_path):
@@ -527,6 +537,14 @@ def print_pdf(html_text, pdf_path):
             page = browser.new_page()
             page.goto(page_html.as_uri())
             page.wait_for_load_state("networkidle")
+            page.evaluate("document.fonts.ready.then(() => true)")
+            # Chromium shrinks the whole printed document to fit its widest element, so one wide
+            # display equation would shrink every page (v1.18.1: the body printed at 73%). Fit
+            # each equation, diagram and table to the text block on its own instead; the page is laid out at the
+            # text block's width (A4 less margins, 168 mm) so the measurements are the printed ones.
+            page.set_viewport_size({"width": 635, "height": 900})
+            page.emulate_media(media="print")
+            page.evaluate(FIT_EQUATIONS_JS)
             page.evaluate("Promise.all(Array.from(document.images).map(i => i.decode().catch(() => null)))")
             page.pdf(path=str(pdf_path), prefer_css_page_size=True, print_background=True,
                      outline=True, tagged=True)
@@ -558,7 +576,8 @@ def print_book(md, edition, pdf_path):
         # "fl" in it, such as scope-and-verification, can come back with U+FB01 or U+FB02 in
         # place of the two letters. Without either guard the eight such ids were not found and
         # the Manual workflow failed on every push from 573bb9a to 9d8a5ec (fixed in d0eac9e).
-        for anchor_id in re.findall(r"@@([^@\s]+)@@", unicodedata.normalize("NFKC", text)):
+        for anchor_id in re.findall(r"@@([a-z0-9-]+)@@",
+                                  re.sub(r"\s+", "", unicodedata.normalize("NFKC", text))):
             found.setdefault(anchor_id, i)
     order = [(kind, sid, plain(title)) for kind, sid, title, _ in split_blocks(body)[1:]]
     missing = [sid for _, sid, _ in order if sid not in found]
