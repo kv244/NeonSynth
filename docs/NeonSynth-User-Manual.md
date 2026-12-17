@@ -937,7 +937,7 @@ The echo plays the sound back after a fixed time, then feeds each repeat back in
 
 The readout under TIME shows the time in milliseconds even with SYNC on, and the hint under the knobs says it in words ("repeats every 1/8. (375 ms), L and R in turn"). When the time changes, from the knob or from the tempo, the repeats glide to the new time over about a twentieth of a second instead of jumping, so they bend in pitch for a moment, as a tape echo does when its heads move. A soft limiter inside the loop keeps the repeats below full scale whatever you set, and every setting dies away: even at 95% each repeat is at least 0.45 dB quieter than the one before.
 
-That can take a long time. At 95% the repeats need about 270 trips to fall below −120 dBFS, which at a dotted eighth at 120 BPM (375 ms) is about 100 seconds. NeonSynth tells the DAW how long its sound may go on after the last note (its *tail*), and with the echo on that tail follows FEEDBACK and the time, up to about 14 minutes at 95% and a 3-second echo; a DAW exporting a project waits for it, so the end of an export is not cut off. Lower FEEDBACK, or set MIX to 0, if an export runs on longer than you want.
+That can take a long time. At 95% the repeats need about 270 trips to fall below −120 dBFS, which at a dotted eighth at 120 BPM (375 ms) is about 100 seconds. NeonSynth tells the DAW how long its sound may go on after the last note (its *tail*), and with the echo on that tail follows FEEDBACK and the time, up to about 14 minutes at 95% and a 3-second echo; a DAW exporting a project waits for it, so the end of an export is not cut off. The reverb adds to the tail too, when its MIX is above 0: twice its decay time plus a tenth of a second, from about 0.9 s at SIZE 0% to 12.1 s at 100%. Lower FEEDBACK, or set the echo's or the reverb's MIX to 0, if an export runs on longer than you want.
 
 ### REVERB: SIZE, DAMPING, MIX
 
@@ -949,9 +949,9 @@ The reverb makes the sound fill a room. The sound comes back again and again, fr
 |---|---|---|---|
 | SIZE | How big the room is. It sets the decay time, the time for the room to fall 60 dB, from 0.4 s at 0% to 6 s at 100% (on a logarithmic scale), and it scales the length of the reflections, so a larger room also rings longer. | 0–100% | 50% |
 | DAMPING | How much sooner the highs die. At 0% the highs and lows die at nearly the same rate (the highs are let through up to 18 kHz); at 100% the highs are cut back to 1.5 kHz and die much sooner than the lows. | 0–100% | 40% |
-| MIX | From the dry sound alone (0, off) to the room alone (100%). At 100% the room sits about 6 dB under the dry sound. | 0–100% | 0 |
+| MIX | How loud the room is. The reverb adds the room to the sound; it does not fade the sound out. 0 is off, 50% adds half the room, 100% adds the full room, which sits about 6 dB under the dry sound. | 0–100% | 0 |
 
-The picture under the knobs sketches the decay over three seconds: the lows fall as a solid line over one decay time, and the highs as a dashed line that falls several times sooner, the more DAMPING is up. It is a sketch of the behavior, not an exact curve. SIZE and DAMPING glide to new values over about a twentieth of a second, so turning them does not click, and the reflections move with SIZE rather than jumping. With MIX at 0 the reverb is skipped and the sound is exactly what it was in v1.15.0.
+The picture under the knobs sketches the decay over three seconds: the lows fall as a solid line over one decay time, and the highs as a dashed line that falls several times sooner, the more DAMPING is up. It is a sketch of the behavior, not an exact curve. SIZE and DAMPING glide to new values over about a twentieth of a second, so turning them does not click, and the reflections move with SIZE rather than jumping. MIX adds the room on top of the sound, as the echo's MIX adds its repeats (the chorus's MIX is the one that fades between the sound and its copies): the sound itself stays at its own level whatever MIX is, so raising MIX only makes the sound bigger and louder, never drier or quieter. At MIX 0 the reverb is skipped and the sound is exactly what it was in v1.15.0; at 50% you hear the full sound plus half the room; at 100% the full sound plus the full room.
 
 ### What the scope and the meters show
 
@@ -2194,8 +2194,8 @@ Work through the signal path rather than changing several settings at once. In s
 - **WIDTH not obvious:** Try a chord spanning notes below and above C4.
 - **→ PITCH or → FOLD dimmed:** they act on the Oscillator and Random sources only; on Sample and Granular use → DELAY. **→ FOLD** also needs **FOLD** above 0 to be heard.
 - **→ DELAY barely changes a held note:** the comb rings most on short notes; shorten the DECAY and set SUSTAIN to 0, or raise CUTOFF so less of the ringing is lost on each trip round the loop (a lower CUTOFF damps it).
-- **The echo goes on after I stop, or an export runs long:** at high FEEDBACK the repeats take a long time to die away, and NeonSynth reports that time to the DAW so an export does not cut them off. Lower FEEDBACK or TONE, or set the echo's MIX to 0.
-- **The chorus or the echo does nothing:** its MIX is at 0 (its light on the FX page is off).
+- **The echo goes on after I stop, or an export runs long:** at high FEEDBACK the repeats take a long time to die away, and NeonSynth reports that time to the DAW so an export does not cut them off. The reverb's room (up to about 12 s at SIZE 100%) is reported too, whenever its MIX is above 0. Lower FEEDBACK or TONE, or set the echo's or the reverb's MIX to 0.
+- **The chorus, the echo or the reverb does nothing:** its MIX is at 0 (its light on the FX page is off).
 - **Turning the pitch AMOUNT changes nothing on a held note:** the pitch envelope is read when a note starts; play a new note. A LEGATO or SLIDE note does not restart it either.
 - **OVERTONE has no effect:** No steps are chopped; click some steps in the SHAPE strip.
 - **DRIVE has no effect:** FOLD is at 0%, which switches the folder off.
@@ -2335,6 +2335,7 @@ voice sum → CHARACTER (Volterra, 3× oversampled; MIX) → tremolo → chorus 
 | CHOP pattern, depths and COMB | Applied at a cycle boundary; OVERTONE glides over 10 ms. |
 | Ring MIX and FM INDEX | Glide over 10 ms; at 0 the stage is skipped. The carrier keeps its phase from note to note. |
 | Chorus | MIX glides over 20 ms, RATE over 50 ms, DEPTH over 200 ms; switched on, it fills its delay lines for 25 ms before fading in, so it never replays old sound. At MIX 0 it is skipped (v1.15.0). |
+| Reverb | MIX glides linearly over 20 ms and adds the room to the sound (output = sound + MIX × room); at MIX 0 it is skipped, so the output is exactly the sound. The reported tail is twice the decay time (0.4 s at SIZE 0% to 6 s at 100%) plus 0.1 s. |
 | Echo | FEEDBACK, TONE, MIX and the PING-PONG routing glide over 20 ms; a new time (knob or tempo) glides over about 50 ms, at most an octave up in pitch while it does. Switched on again, its old repeats are cleared. The reported tail follows FEEDBACK and the time (with SYNC, at the slowest tempo, 40 BPM). At MIX 0 it is skipped (v1.15.0). |
 | Pitch envelope | AMOUNT and DECAY are read when a note starts; a new note restarts it, a LEGATO note or a SLIDE step does not. Worked out exactly every 8 samples and in a straight line (in semitones) between. At AMOUNT 0 it is skipped (v1.15.0). |
 | CHARACTER | MIX and a change of set crossfade over 10 ms; at MIX 0 the stage is skipped and no latency is reported, above 0 it reports 60 samples. |
