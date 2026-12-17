@@ -257,4 +257,4 @@ The two fonts compiled into the plugin since v1.10.0 are under the SIL Open Font
 [IBM Plex Mono](https://github.com/IBM/plex) by IBM ([`fonts/OFL-IBMPlexMono.txt`](fonts/OFL-IBMPlexMono.txt)).
 The installer copies both licences next to the plugin.
 The companion book's maths is printed in [STIX Two Math](https://github.com/stipub/stixfonts) by the STIX Fonts
-Project, also under the SIL Open Font License 1.1 ([`docs/theory/fonts/OFL-STIXTwoMath.txt`](docs/theory/fonts/OFL-STIXTwoMath.txt)).
+Project, also under the SIL Open Font License 1.1 ([`docs/fonts/OFL-STIXTwoMath.txt`](docs/fonts/OFL-STIXTwoMath.txt)).

@@ -35,6 +35,8 @@ import sys
 import unicodedata
 
 HERE = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import fontface  # noqa: E402  (docs/fontface.py: the typeface both PDFs share)
 ROOT = HERE.parent
 MANUAL = HERE / "NeonSynth-User-Manual.md"
 
@@ -104,7 +106,7 @@ def github_slug(value, separator="-"):
 # ## heading) opens on a new page, on a right-hand page when RECTO is set; Contents gets page numbers.
 RECTO = True
 FRONT_MATTER = {"whats-new-in-this-version", "contents"}   # ## sections that get no chapter number
-FOOT = "font-family: 'Liberation Sans', 'DejaVu Sans', sans-serif; font-size: 7.5pt; color: #555;"
+FOOT = f"font-family: {fontface.TEXT}; font-size: 9pt; color: #4a5568;"
 CSS = """
 @page { size: A4; margin: 22mm 18mm 22mm 24mm; }
 @page :left { margin: 22mm 24mm 22mm 18mm; }
@@ -114,34 +116,37 @@ CSS = """
               @bottom-right { content: "NeonSynth User Manual  ·  v%(short)s"; %(foot)s } }
 @page cover { margin: 0; @bottom-left { content: none; } @bottom-right { content: none; } }
 @page blank { @bottom-left { content: none; } @bottom-right { content: none; } }
+%(fontface)s
 %(chapter_pages)s
 .cover { page: cover; width: 210mm; height: 297mm; break-after: page; }
 .cover img { width: 210mm; height: 297mm; margin: 0; display: block; }
 .blank { page: blank; break-before: page; height: 1px; }
 section.chapter { break-before: page; }
-html { font-family: 'Liberation Sans', 'DejaVu Sans', Arial, sans-serif; font-size: 10pt; line-height: 1.45; color: #111; }
+html { font-family: %(textfont)s; font-size: 11pt; line-height: 1.48; color: #1f2933; }
+strong { color: #142236; }
+h1, h2, h3, h4 { color: #142236; font-weight: 700; }
 body { margin: 0; }
 h1 { font-size: 28pt; margin: 18mm 0 8mm; letter-spacing: -0.3pt; }
 .opener { margin: 14mm 0 9mm; break-after: avoid; break-inside: avoid; }
-.opener .kicker { font-size: 9pt; font-weight: bold; letter-spacing: 2.5pt; text-transform: uppercase;
+.opener .kicker { font-size: 9.2pt; font-weight: bold; letter-spacing: 2.2pt; text-transform: uppercase;
                   color: #0a7f8f; margin: 0 0 2mm; }
-.opener h2 { font-size: 24pt; line-height: 1.15; margin: 0; padding: 0 0 3mm; border-bottom: 2.2pt solid #0a7f8f; }
-h3 { font-size: 13pt; margin: 7mm 0 2mm; break-after: avoid; color: #0a3f4f; }
-h4 { font-size: 10.5pt; margin: 4mm 0 1mm; break-after: avoid; }
+.opener h2 { font-size: 22.6pt; line-height: 1.15; margin: 0; padding: 0 0 3mm; border-bottom: 2.2pt solid #0a7f8f; }
+h3 { font-size: 12.5pt; margin: 5mm 0 1.8mm; break-after: avoid; }
+h4 { font-size: 11.2pt; margin: 3.5mm 0 1mm; break-after: avoid; }
 h3 + p, h4 + p, h3 + ul, h4 + ul, h3 + ol { break-before: avoid; }
 p, li { orphans: 3; widows: 3; }
 a { color: #0a4f66; text-decoration: none; }
 img { max-width: 100%%; max-height: 185mm; width: auto; height: auto; display: block; margin: 3mm auto 1.5mm; }
 p:has(> img) { break-after: avoid; break-inside: avoid; margin: 0; }
-p:has(> img) + p { font-size: 9pt; break-before: avoid; color: #333; }
-table { border-collapse: collapse; width: 100%%; margin: 3mm 0; font-size: 9pt; }
+p:has(> img) + p { font-size: 9.7pt; break-before: avoid; color: #333; }
+table { border-collapse: collapse; width: 100%%; margin: 3mm 0; font-size: 9.6pt; line-height: 1.35; }
 table.short { break-inside: avoid; }
 thead { display: table-header-group; }
 tr { break-inside: avoid; }
-th, td { border: 0.4pt solid #8a8a8a; padding: 1.2mm 2mm; vertical-align: top; text-align: left; }
+th, td { overflow-wrap: anywhere; border: 0.4pt solid #8a8a8a; padding: 1.2mm 2mm; vertical-align: top; text-align: left; }
 th { background: #dcebee; }
-code { font-family: 'Liberation Mono', 'DejaVu Sans Mono', monospace; font-size: 9pt; }
-pre { font-size: 9pt; background: #f2f2f2; padding: 2mm; break-inside: avoid; white-space: pre-wrap; }
+code { font-family: %(monofont)s; font-size: 9.3pt; }
+pre { font-family: %(monofont)s; font-size: 9.1pt; background: #f2f2f2; padding: 2mm; break-inside: avoid; white-space: pre-wrap; }
 .eq { display: block; white-space: pre-wrap; background: #f2f2f2; border-left: 2.5pt solid #333; padding: 2mm 3mm; margin: 2mm 0 3.5mm; line-height: 1.7; break-inside: avoid; }
 sub, sup { font-size: 70%%; line-height: 0; }
 .sum { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1.05; margin: 0 0.3mm; }
@@ -149,15 +154,15 @@ sub, sup { font-size: 70%%; line-height: 0; }
 hr { border: 0; border-top: 0.4pt solid #888; margin: 5mm 0; }
 .toc .row { display: flex; align-items: baseline; margin: 0; break-inside: avoid; }
 .toc .chap { font-weight: bold; margin-top: 2.6mm; break-after: avoid; }
-.toc .sub { margin-top: 0.6mm; font-size: 9.5pt; }
+.toc .sub { margin-top: 0.6mm; font-size: 10.3pt; }
 .toc .sub .num { width: 15mm; }
 .toc .num { width: 9mm; flex: none; color: #0a7f8f; }
 .toc .row a { color: #111; }
 .toc .dots { flex: 1; border-bottom: 0.6pt dotted #999; margin: 0 1.5mm; transform: translateY(-0.8mm); }
 .toc .pg { flex: none; min-width: 7mm; text-align: right; }
-.mark { position: absolute; font-size: 1pt; color: transparent; }
-.buildinfo { font-size: 8.5pt; color: #444; margin-top: 8mm; }
-.fineprint { font-size: 7.5pt; line-height: 1.35; color: #444; margin-top: 10mm; padding-top: 3mm; border-top: 0.4pt solid #999; text-align: justify; }
+.mark { position: absolute; font: 1pt %(monofont)s; color: transparent; font-variant-ligatures: none; }
+.buildinfo { font-size: 9.2pt; color: #444; margin-top: 8mm; }
+.fineprint { font-size: 8.1pt; line-height: 1.35; color: #444; margin-top: 10mm; padding-top: 3mm; border-top: 0.4pt solid #999; text-align: justify; }
 .fineprint + .buildinfo { margin-top: 3mm; }
 """
 
@@ -288,7 +293,8 @@ def layout(body, version, pages=None, blanks=(), markers=False):
         style = f' style="page: ch{num}"' if num else ""
         out.append(f'<section class="chapter" id="sec-{sid}"{style}>{part}</section>')
     css = CSS % {"foot": FOOT, "short": ".".join(version.split(".")[:2]),
-                 "chapter_pages": chapter_page_css(chapters)}
+                 "chapter_pages": chapter_page_css(chapters), "fontface": fontface.font_css("fonts/"),
+                 "textfont": fontface.TEXT, "monofont": fontface.MONO}
     return (f"<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\">"
             f"<title>NeonSynth User Manual</title><style>{css}</style></head><body>{''.join(out)}</body></html>")
 
@@ -308,6 +314,7 @@ def print_pdf(html_text, pdf_path):
             page = browser.new_page()
             page.goto(page_html.as_uri())
             page.wait_for_load_state("networkidle")
+            page.evaluate("document.fonts.ready.then(() => true)")
             page.evaluate("Promise.all(Array.from(document.images).map(i => i.decode().catch(() => null)))")
             page.pdf(path=str(pdf_path), prefer_css_page_size=True, print_background=True,
                      outline=True, tagged=True)
@@ -330,7 +337,8 @@ def print_manual(md, version, sha, pdf_path):
     print_pdf(layout(body, version, markers=True), pdf_path)
     found = {}
     for i, text in enumerate(page_texts(pdf_path), start=1):
-        for anchor in re.findall(r"@@([^@\s]+)@@", text):
+        # extraction may space out glyphs of the 1 pt marker; ids hold no spaces, so drop them all
+        for anchor in re.findall(r"@@([a-z0-9-]+)@@", re.sub(r"\s+", "", text)):
             found.setdefault(anchor, i)
     sections = [sid for sid, _, _ in split_sections(body)[1:]]
     missing = [s for s in sections if s not in found]
