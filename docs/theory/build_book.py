@@ -335,7 +335,7 @@ CSS = """
 .cover img { width: 210mm; height: 297mm; margin: 0; display: block; }
 .blank { page: blank; break-before: page; height: 1px; }
 
-:root { --ink: #1f2933; --head: #142236; --rule: #d5dce5; --panel: #f6f8fb; --blue: #1b8bd0; --link: #0b79b8; }
+:root { --ink: #1f2933; --head: #142236; --rule: #d5dce5; --panel: #f6f8fb; --blue: #0a7f8f; --link: #0a4f66; }
 html { font-family: @TEXTFONT@; font-size: 10.2pt; line-height: 1.48;
        color: var(--ink); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 body { margin: 0; }
@@ -402,7 +402,7 @@ table { border-collapse: collapse; width: 100%; margin: 1mm 0 4mm; font-size: 8.
 thead { display: table-header-group; }
 tr { break-inside: avoid; }
 th, td { border: 0.5pt solid #d3dbe5; padding: 1.3mm 2mm; vertical-align: top; text-align: left; }
-th { background: #eef3f8; color: var(--head); font-weight: 700; }
+th { background: #dcebee; color: var(--head); font-weight: 700; }
 td code { font-size: 8.2pt; }
 
 /* "What was tried" and other asides */
