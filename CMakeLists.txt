@@ -292,6 +292,8 @@ set(neonsynth_cpp_sources
     src/gui/PitchEnvView.cpp
     src/gui/TouchControls.cpp
     src/gui/ChordReadout.cpp
+    src/gui/HarmonyText.cpp
+    src/gui/ScaleFinder.cpp
     src/gui/MidiLearnOverlay.cpp
     src/gui/UpdateNotice.cpp
     src/gui/CodePanelText.cpp
@@ -407,6 +409,10 @@ target_sources(NeonSynth
         src/gui/ChordBox.h
         src/gui/ChordReadout.h
         src/gui/ChordReadout.cpp
+        src/gui/HarmonyText.h
+        src/gui/HarmonyText.cpp
+        src/gui/ScaleFinder.h
+        src/gui/ScaleFinder.cpp
         src/gui/MidiLearnOverlay.h
         src/gui/MidiLearnOverlay.cpp
         src/gui/UpdateNotice.h
@@ -426,6 +432,7 @@ target_sources(NeonSynth
         src/plugin/MidiLearn.h
         src/plugin/MidiLearn.cpp
         src/plugin/Chord.h
+        src/plugin/Harmony.h
         src/plugin/PlayingSynthesiser.h
         src/plugin/VoiceAllocator.h
         src/plugin/NeonSynthVoice.h
@@ -600,7 +607,7 @@ if(NEONSYNTH_BUILD_TESTS)
     #   VelocityTests         v1.16.1: VEL -> AMP, and velocity's FM, fold, pitch and feedback routes (applyVelocity): 0 = v1.15, extremes finite
     #   StepKeysTests         v1.16.1: the computer keyboard's step keys through the editor and the synth (an X display on Linux)
     #   AftertouchTests       v1.16.2: AT -> CUTOFF, AMP, VIBRATO through the processor: 0 = v1.16.1, the swell, poly AT per key
-    #   ChordTests            v1.16.2: CHORD's types and Diatonic (plugin/Chord.h), and the router's chord path
+    #   ChordTests            v1.16.2: CHORD's types and Diatonic (plugin/Chord.h), and the router's chord path; v1.18.1 Harmony, FIND, scale-only chords
     #   MidiLearnTests        v1.16.2: learning, absolute and relative controllers, the state, the MiniLab 3 map
     #   GrainMovementTests    v1.16.5: SIZE / PAN SPREAD, FREEZE, the stereo cloud and its telemetry through the processor
     #   GrainPageTests        v1.16.5: the GRAIN page's controls, readouts and head (an X display on Linux)

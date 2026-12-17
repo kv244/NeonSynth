@@ -414,7 +414,7 @@ namespace FactoryPresets
                 { "chorusRate", 0.5f }, { "chorusDepth", 45.0f }, { "chorusMix", 35.0f },
                 { "width", 0.7f }, { "gain", -10.0f } } },
 
-            { "Minor Seventh Stabs", "Keys", "One key plays a minor seventh chord (CHORD Min7): short square stabs with an echo, for house and dub chords from single fingers",
+            { "Minor Seventh Stabs", "Keys", "One key plays a minor seventh chord (CHORD Minor 7): short square stabs with an echo, for house and dub chords from single fingers",
               { { "waveform", 1.0f }, { "chord", 10.0f },
                 { "attack", 0.002f }, { "decay", 0.25f }, { "sustain", 0.0f }, { "release", 0.15f },
                 { "filterEnabled", 1.0f }, { "cutoff", 1400.0f }, { "filterRes", 25.0f }, { "filterEnvAmt", 1.5f },
@@ -473,7 +473,7 @@ namespace FactoryPresets
                 { "cutoff", 3500.0f }, { "width", 0.5f }, { "gain", -3.0f } } },
 
             // ── v1.17.0 factory library: CHORD at work. Names may change after Julian's listening pass.
-            { "One-Finger Strings", "Pad", "CHORD Maj7: one key plays a whole major-seventh string pad that slowly opens and closes (LFO on the cutoff); hold single keys from C3 to C4",
+            { "One-Finger Strings", "Pad", "CHORD Major 7: one key plays a whole major-seventh string pad that slowly opens and closes (LFO on the cutoff); hold single keys from C3 to C4",
               { { "waveform", 3.0f }, { "chord", 9.0f },
                 { "attack", 0.9f }, { "decay", 1.0f }, { "sustain", 0.9f }, { "release", 2.0f },
                 { "filterEnabled", 1.0f }, { "cutoff", 1600.0f }, { "filterRes", 12.0f },
@@ -482,7 +482,7 @@ namespace FactoryPresets
                 { "reverbSize", 75.0f }, { "reverbDamping", 40.0f }, { "reverbMix", 35.0f },
                 { "width", 0.8f }, { "gain", -16.0f } } },
 
-            { "Rave Minor Stab", "Keys", "CHORD Minor on a sawtooth with a snapping filter envelope and a room: the early-1990s rave stab from one finger; play short notes from C3 to C4",
+            { "Rave Minor Stab", "Keys", "CHORD Minor triad on a sawtooth with a snapping filter envelope and a room: the early-1990s rave stab from one finger; play short notes from C3 to C4",
               { { "waveform", 3.0f }, { "chord", 3.0f },
                 { "attack", 0.001f }, { "decay", 0.35f }, { "sustain", 0.0f }, { "release", 0.25f },
                 { "filterEnabled", 1.0f }, { "cutoff", 900.0f }, { "filterRes", 30.0f }, { "filterEnvAmt", 3.0f },
@@ -518,7 +518,7 @@ namespace FactoryPresets
                 { "reverbSize", 70.0f }, { "reverbDamping", 40.0f }, { "reverbMix", 30.0f },
                 { "width", 0.7f }, { "gain", -12.0f } } },
 
-            { "Grain Chord Cloud", "Pad", "CHORD Add9 on the grain cloud: each of the chord's four notes is its own slowly scanning cloud, and PAN SPREAD scatters them across the stereo field; hold one key",
+            { "Grain Chord Cloud", "Pad", "CHORD Add 9 on the grain cloud: each of the chord's four notes is its own slowly scanning cloud, and PAN SPREAD scatters them across the stereo field; hold one key",
               { { "source", 2.0f }, { "chord", 13.0f },
                 { "grPos", 0.5f }, { "grScan", 0.08f }, { "grSize", 120.0f }, { "grDensity", 30.0f },
                 { "grSpray", 0.1f }, { "grJitter", 5.0f }, { "grSizeSpread", 40.0f }, { "grPanSpread", 90.0f },
@@ -710,21 +710,21 @@ namespace FactoryPresets
                 { "attack", 0.004f }, { "decay", 0.3f }, { "sustain", 0.6f }, { "release", 0.15f },
                 { "cutoff", 2000.0f }, { "width", 0.0f }, { "gain", -3.0f } } },
 
-            { "Major Triad Brass", "Keys", "CHORD Major: one key plays a major triad (root, major third, fifth) on brassy sawtooths, with an echo synced to 1/4; play short notes",
+            { "Major Triad Brass", "Keys", "CHORD Major triad: one key plays a major triad (root, major third, fifth) on brassy sawtooths, with an echo synced to 1/4; play short notes",
               { { "waveform", 3.0f }, { "chord", 2.0f },
                 { "attack", 0.03f }, { "decay", 0.4f }, { "sustain", 0.6f }, { "release", 0.25f },
                 { "cutoff", 1500.0f }, { "filterEnvAmt", 1.5f }, { "filterAttack", 0.04f }, { "filterDecay", 0.3f },
                 { "echoDivision", 2.0f }, { "echoFeedback", 30.0f }, { "echoMix", 20.0f },
                 { "width", 0.5f }, { "gain", -14.0f } } },
 
-            { "Diminished Tension", "Keys", "CHORD Dim: a minor third and a flat fifth, the tense chord of a film's suspense, with an echo in 1/4 triplets; play slow chords",
+            { "Diminished Tension", "Keys", "CHORD Dim triad: a minor third and a flat fifth, the tense chord of a film's suspense, with an echo in 1/4 triplets; play slow chords",
               { { "waveform", 3.0f }, { "chord", 4.0f },
                 { "attack", 0.01f }, { "decay", 0.8f }, { "sustain", 0.3f }, { "release", 0.6f },
                 { "cutoff", 1200.0f }, { "filterRes", 20.0f },
                 { "echoDivision", 3.0f }, { "echoFeedback", 35.0f }, { "echoMix", 25.0f },
                 { "width", 0.5f }, { "gain", -14.0f } } },
 
-            { "Augmented Dream", "Pad", "CHORD Aug: two major thirds stacked, a sharp fifth that floats with no home, with a long echo synced to 1/2 and a reverb; hold single keys",
+            { "Augmented Dream", "Pad", "CHORD Aug triad triad: two major thirds stacked, a sharp fifth that floats with no home, with a long echo synced to 1/2 and a reverb; hold single keys",
               { { "waveform", 2.0f }, { "chord", 5.0f },
                 { "attack", 0.8f }, { "decay", 1.0f }, { "sustain", 0.8f }, { "release", 2.0f },
                 { "cutoff", 3500.0f }, { "chorusMix", 30.0f },
@@ -739,7 +739,7 @@ namespace FactoryPresets
                 { "echoDivision", 7.0f }, { "echoFeedback", 45.0f }, { "echoMix", 30.0f },
                 { "width", 0.6f }, { "gain", -14.0f } } },
 
-            { "Dominant Seventh Keys", "Keys", "CHORD 7: a major triad with a flat seventh, the chord that wants to move on (the blues' chord), on FM keys with an echo synced to a dotted 1/4",
+            { "Dominant Seventh Keys", "Keys", "CHORD Dom 7: a major triad with a flat seventh, the chord that wants to move on (the blues' chord), on FM keys with an echo synced to a dotted 1/4",
               { { "waveform", 0.0f }, { "fmIndex", 1.5f }, { "chord", 8.0f },
                 { "attack", 0.002f }, { "decay", 1.2f }, { "sustain", 0.2f }, { "release", 0.5f },
                 { "cutoff", 3000.0f }, { "echoDivision", 1.0f }, { "echoFeedback", 30.0f }, { "echoMix", 20.0f },
@@ -752,7 +752,7 @@ namespace FactoryPresets
                 { "echoDivision", 6.0f }, { "echoFeedback", 35.0f }, { "echoMix", 20.0f },
                 { "width", 0.8f }, { "gain", -12.0f } } },
 
-            { "Silent Film Dim7", "Keys", "CHORD Dim7: four notes a minor third apart, the villain's chord of silent films, with a fast Triangle tremolo (LFO AMP 50% at 7 Hz); strike single keys",
+            { "Silent Film Dim7", "Keys", "CHORD Dim 7: four notes a minor third apart, the villain's chord of silent films, with a fast Triangle tremolo (LFO AMP 50% at 7 Hz); strike single keys",
               { { "waveform", 2.0f }, { "chord", 12.0f },
                 { "attack", 0.002f }, { "decay", 1.5f }, { "sustain", 0.4f }, { "release", 0.6f },
                 { "cutoff", 4000.0f }, { "lfoShape", 1.0f }, { "lfoRate", 7.0f }, { "lfoAmp", 50.0f },
@@ -793,6 +793,142 @@ namespace FactoryPresets
                 { "attack", 0.01f }, { "decay", 0.3f }, { "sustain", 1.0f }, { "release", 0.4f },
                 { "filterEnabled", 0.0f },
                 { "width", 0.3f }, { "gain", -8.0f } } },
+            // The Bass and Percussion gaps, programs 105-115: each shows how one waveform is built.
+            { "Drive Sub", "Bass", "A plain sine pushed into FILTER DRIVE: the saturation adds odd harmonics, so a pure sub can be heard on small speakers; play C1 to C2",
+              { { "waveform", 0.0f }, { "attack", 0.004f }, { "decay", 0.3f }, { "sustain", 0.85f }, { "release", 0.15f },
+                { "cutoff", 700.0f }, { "filterDrive", 65.0f }, { "voiceCount", 1.0f }, { "width", 0.0f }, { "gain", -1.0f } } },
+
+            { "Reese", "Bass", "A saw thickened by a slow, deep CHORUS: the copies drift apart in pitch and beat against each other, the moving growl of drum and bass; hold C1 to C2",
+              { { "waveform", 3.0f }, { "attack", 0.01f }, { "decay", 0.3f }, { "sustain", 0.9f }, { "release", 0.3f },
+                { "cutoff", 650.0f }, { "filterRes", 15.0f }, { "chorusRate", 0.3f }, { "chorusDepth", 85.0f }, { "chorusMix", 75.0f },
+                { "width", 0.7f }, { "gain", -9.0f } } },
+
+            { "Acid", "Bass", "A saw through a resonant low-pass whose envelope snaps shut, with glide on the slid steps of the pattern: the 303 squelch; it starts on load, try turning CUTOFF and RESONANCE",
+              { { "waveform", 3.0f }, { "attack", 0.003f }, { "decay", 0.25f }, { "sustain", 0.7f }, { "release", 0.08f },
+                { "cutoff", 350.0f }, { "filterRes", 78.0f }, { "filterDrive", 25.0f }, { "filterEnvAmt", 3.2f },
+                { "filterAttack", 0.001f }, { "filterDecay", 0.22f }, { "filterSustain", 0.0f }, { "filterRelease", 0.1f },
+                { "voiceCount", 1.0f }, { "legato", 1.0f }, { "glide", 55.0f },
+                { "seqOn", 1.0f }, { "seqRate", 1.0f }, { "seqTempo", 124.0f }, { "seqGate", 0.55f },
+                { "width", 0.0f }, { "gain", -9.0f } },
+              "C2:110 C2:70 C3:100/ C2:85 -C2 C2:110 D#2:90/ C2:80 "
+              "C2:110 -C2 C3:100 C3:70/ A#2:95 G2:90 C2:110 D#2:80/" },
+
+            { "Wub", "Bass", "A triangle LFO synced to 1/8 opens and closes a resonant low-pass over a saw: the wobble of dubstep, locked to the tempo; hold a low key",
+              { { "waveform", 3.0f }, { "attack", 0.005f }, { "decay", 0.2f }, { "sustain", 0.9f }, { "release", 0.15f },
+                { "cutoff", 500.0f }, { "filterRes", 55.0f }, { "filterDrive", 20.0f },
+                { "lfoShape", 1.0f }, { "lfoSync", 1.0f }, { "lfoDivision", 5.0f }, { "lfoCutoff", 2.5f },
+                { "voiceCount", 1.0f }, { "width", 0.0f }, { "gain", -6.0f } } },
+
+            { "Pluck Bass", "Bass", "A saw whose filter envelope opens and shuts within 150 ms: the note starts bright and goes dark at once, a plucked bass; play C1 to C3",
+              { { "waveform", 3.0f }, { "attack", 0.002f }, { "decay", 0.35f }, { "sustain", 0.0f }, { "release", 0.12f },
+                { "cutoff", 160.0f }, { "filterRes", 25.0f }, { "filterEnvAmt", 3.6f }, { "filterAttack", 0.001f },
+                { "filterDecay", 0.15f }, { "filterSustain", 0.0f }, { "filterRelease", 0.1f }, { "filterVel", 1.0f },
+                { "voiceCount", 1.0f }, { "width", 0.0f }, { "gain", -4.0f } } },
+
+            { "Crush Bass", "Bass", "A saw through CHARACTER Bitecrusher at 60%: the steps in its wave add gritty digital overtones above the low-passed body; play C1 to C2",
+              { { "waveform", 3.0f }, { "attack", 0.004f }, { "decay", 0.3f }, { "sustain", 0.8f }, { "release", 0.12f },
+                { "cutoff", 1400.0f }, { "characterType", 5.0f }, { "characterMix", 60.0f },
+                { "voiceCount", 1.0f }, { "width", 0.0f }, { "gain", -2.0f } } },
+
+            { "808 Kick", "Percussion", "A sine that falls 18 semitones in 120 ms and then rings for a second, with a little drive: the long, booming 808 kick; play C1 to C2",
+              { { "waveform", 0.0f }, { "pitchEnvAmount", 18.0f }, { "pitchEnvDecay", 120.0f },
+                { "attack", 0.001f }, { "decay", 1.1f }, { "sustain", 0.0f }, { "release", 0.4f },
+                { "cutoff", 5000.0f }, { "filterDrive", 35.0f }, { "voiceCount", 1.0f }, { "width", 0.0f }, { "gain", -1.0f } } },
+
+            { "Snare", "Percussion", "The Random source plus noise under a band-pass: a burst of unpitched rattle with no tone to it; it plays a backbeat with a quiet ghost note on load",
+              { { "source", 3.0f }, { "noiseLevel", 55.0f }, { "pitchEnvAmount", 7.0f }, { "pitchEnvDecay", 40.0f },
+                { "attack", 0.001f }, { "decay", 0.16f }, { "sustain", 0.0f }, { "release", 0.1f },
+                { "filterMode", 2.0f }, { "cutoff", 2400.0f }, { "filterRes", 20.0f },
+                { "seqOn", 1.0f }, { "seqRate", 1.0f }, { "seqTempo", 100.0f }, { "seqGate", 0.3f },
+                { "width", 0.2f }, { "gain", -1.5f } },
+              "-C3 -C3 -C3 -C3 C3:120 -C3 -C3 C3:35?50 -C3 -C3 -C3 -C3 C3:120 -C3 C3:50?60 -C3" },
+
+            { "Open Hat", "Percussion", "Noise through a high-pass with a 300 ms decay: the hiss of an open hi-hat; it plays on the off-beats on load, to sit against the Closed Hat Loop",
+              { { "noiseLevel", 100.0f }, { "attack", 0.001f }, { "decay", 0.3f }, { "sustain", 0.0f }, { "release", 0.12f },
+                { "filterMode", 1.0f }, { "cutoff", 6500.0f }, { "filterRes", 10.0f }, { "voiceCount", 3.0f },
+                { "seqOn", 1.0f }, { "seqRate", 1.0f }, { "seqTempo", 110.0f }, { "seqGate", 0.4f },
+                { "width", 0.5f }, { "gain", -3.0f } },
+              "-C4 -C4 C4:100 -C4 -C4 -C4 C4:90 -C4 -C4 -C4 C4:100 -C4 -C4 -C4 C4:95 C4:60" },
+
+            { "Cowbell", "Percussion", "Two squares a fifth apart, ring-modulated at RATIO 1.48 and band-passed: the clanking two-tone cowbell of the 808; play C4 to C5",
+              { { "waveform", 1.0f }, { "ringRatio", 1.48f }, { "ringMix", 80.0f },
+                { "attack", 0.001f }, { "decay", 0.28f }, { "sustain", 0.0f }, { "release", 0.15f },
+                { "filterMode", 2.0f }, { "cutoff", 1200.0f }, { "filterRes", 30.0f },
+                { "voiceCount", 4.0f }, { "width", 0.1f }, { "gain", -2.0f } } },
+
+            { "Clap", "Percussion", "Band-passed noise burst repeated by a 20 ms echo: the repeats are the hands landing one after another; it plays on beats 2 and 4 with a late ghost clap on load",
+              { { "noiseLevel", 100.0f }, { "attack", 0.001f }, { "decay", 0.09f }, { "sustain", 0.0f }, { "release", 0.2f },
+                { "filterMode", 2.0f }, { "cutoff", 1300.0f }, { "filterRes", 25.0f },
+                { "echoSync", 0.0f }, { "echoTime", 20.0f }, { "echoFeedback", 55.0f }, { "echoTone", 5000.0f },
+                { "echoPingPong", 0.0f }, { "echoMix", 45.0f },
+                { "seqOn", 1.0f }, { "seqRate", 1.0f }, { "seqTempo", 100.0f }, { "seqGate", 0.3f },
+                { "width", 0.4f }, { "gain", 3.0f } },
+              "-C4 -C4 -C4 -C4 C4:120 -C4 -C4 -C4 -C4 -C4 -C4 -C4 C4:120 -C4 -C4 C4:50?40" },
+
+            // v1.18.1: scale-only chords and the Harmony header, programs 116-124. A fixed CHORD with SCALE on
+            // keeps a key or step silent when its chord leaves the scale; these set KEY and SCALE themselves.
+            // seqKey 2 D, 9 A, 5 F; seqScale 2 Dorian, 4 Lydian, 5 Mixolydian, 8 Harmonic minor, 12 Whole tone.
+            { "Dorian Gaps", "Sequence", "Minor 7 CHORD STEPS in A Dorian: only A, B and E make a Minor 7 inside the scale, so steps whose chord leaves the scale stay silent and the gaps are the rhythm; watch the header turn amber on them",
+              { { "waveform", 3.0f }, { "attack", 0.004f }, { "decay", 0.35f }, { "sustain", 0.2f }, { "release", 0.25f },
+                { "cutoff", 2200.0f }, { "filterRes", 15.0f }, { "chorusMix", 25.0f }, { "echoMix", 18.0f },
+                { "chord", 10.0f }, { "chordSteps", 1.0f }, { "seqKey", 9.0f }, { "seqScale", 2.0f },
+                { "seqOn", 1.0f }, { "seqRate", 1.0f }, { "seqTempo", 112.0f }, { "seqGate", 0.6f },
+                { "width", 0.6f }, { "gain", -10.5f } },
+              "C3:80 A2:100 A2:70 B2:90 E3:100 D3:70 A2:90 G2:70 A2:100 F#2:70 B2:90 E3:80 C3:70 A2:100 D3:70 B2:90" },
+
+            { "Mixolydian Sus2", "Pad", "CHORD Sus2 in D Mixolydian: C, D, E, G and A make Sus2 chords inside the scale; F and B would leave it and stay silent, the header says why; hold the keys",
+              { { "waveform", 3.0f }, { "attack", 0.5f }, { "decay", 0.6f }, { "sustain", 0.8f }, { "release", 1.6f },
+                { "cutoff", 1800.0f }, { "filterRes", 10.0f }, { "chorusMix", 40.0f },
+                { "reverbSize", 70.0f }, { "reverbMix", 30.0f },
+                { "chord", 6.0f }, { "seqKey", 2.0f }, { "seqScale", 5.0f },
+                { "width", 0.8f }, { "gain", -9.0f } } },
+
+            { "Dim7 Harmonic", "Sequence", "Dim 7 CHORD STEPS in A Harmonic minor: G#, B, D and F are one diminished chord in four inversions and sound; A, C and E would leave the scale and stay silent; watch the header",
+              { { "waveform", 2.0f }, { "attack", 0.004f }, { "decay", 0.3f }, { "sustain", 0.3f }, { "release", 0.3f },
+                { "cutoff", 3500.0f }, { "echoMix", 20.0f },
+                { "chord", 12.0f }, { "chordSteps", 1.0f }, { "seqKey", 9.0f }, { "seqScale", 8.0f },
+                { "seqOn", 1.0f }, { "seqRate", 1.0f }, { "seqTempo", 100.0f }, { "seqGate", 0.7f },
+                { "width", 0.6f }, { "gain", -14.0f } },
+              "A2:60 G#2:100 B2:90 C3:60 D3:100 E3:60 F3:90 G#2:80 B2:100 A2:60 D3:90 E3:60 F3:100 C3:60 G#2:90 B2:80" },
+
+            { "Whole Tone Aug", "Pad", "CHORD Aug triad triad in C Whole tone, the one scale that holds Aug triads: C, D, E, F#, G# and A# shimmer as two chords; any other key is silent and the header says it is not in C Whole tone",
+              { { "waveform", 3.0f }, { "attack", 0.6f }, { "decay", 0.8f }, { "sustain", 0.8f }, { "release", 2.0f },
+                { "cutoff", 2600.0f }, { "chorusRate", 0.8f }, { "chorusDepth", 60.0f }, { "chorusMix", 50.0f },
+                { "echoMix", 20.0f }, { "reverbSize", 80.0f }, { "reverbMix", 35.0f },
+                { "chord", 5.0f }, { "seqKey", 0.0f }, { "seqScale", 12.0f },
+                { "width", 0.9f }, { "gain", -10.5f } } },
+
+            { "Lydian Numerals", "Sequence", "CHORD Diatonic STEPS walk up F Lydian, one chord per step; watch the header name each chord with its roman numeral (I II iii iv° V vi vii) and the lit voices stay in the scale",
+              { { "waveform", 2.0f }, { "attack", 0.02f }, { "decay", 0.5f }, { "sustain", 0.6f }, { "release", 0.4f },
+                { "cutoff", 2400.0f }, { "chorusMix", 30.0f }, { "reverbMix", 20.0f },
+                { "chord", 1.0f }, { "chordSteps", 1.0f }, { "seqKey", 5.0f }, { "seqScale", 4.0f },
+                { "seqOn", 1.0f }, { "seqRate", 0.0f }, { "seqTempo", 80.0f }, { "seqGate", 0.9f }, { "seqLength", 8.0f },
+                { "width", 0.7f }, { "gain", -10.0f } },
+              "F2:100 G2:90 A2:90 B2:90 C3:100 D3:90 E3:90 F2:100 -C3 -C3 -C3 -C3 -C3 -C3 -C3 -C3" },
+
+            // The Lead gap, programs 121-124 follow the five above: four leads, each teaching one control.
+            { "Pulse Chorus", "Lead", "A square through a slow, deep CHORUS: the detuned copies phase against each other so the pulse seems to widen and narrow, as PWM does, while a triangle LFO moves the filter; mono, play C3 to C5",
+              { { "waveform", 1.0f }, { "attack", 0.01f }, { "decay", 0.2f }, { "sustain", 0.8f }, { "release", 0.25f },
+                { "cutoff", 4500.0f }, { "lfoShape", 1.0f }, { "lfoRate", 0.35f }, { "lfoCutoff", 0.8f },
+                { "chorusRate", 0.4f }, { "chorusDepth", 90.0f }, { "chorusMix", 80.0f },
+                { "voiceCount", 1.0f }, { "width", 0.8f }, { "gain", -2.0f } } },
+
+            { "Touch FM Lead", "Lead", "FM at RATIO 2 that answers your touch: soft notes are a pure flute, hard ones bark (FM VEL +6, AMP VEL 70%, FILTER VEL 1); mono with a little glide, play C3 to C5 at different strengths",
+              { { "waveform", 0.0f }, { "ringRatio", 2.0f }, { "fmIndex", 0.4f }, { "fmVel", 6.0f }, { "ampVel", 70.0f },
+                { "attack", 0.005f }, { "decay", 0.3f }, { "sustain", 0.7f }, { "release", 0.2f },
+                { "cutoff", 3500.0f }, { "filterVel", 1.0f }, { "voiceCount", 1.0f }, { "glide", 40.0f },
+                { "echoMix", 15.0f }, { "width", 0.4f }, { "gain", -2.0f } } },
+
+            { "Fold Touch", "Lead", "A triangle folded harder the harder you play (FOLD VEL +6 from a gentle DRIVE of 1.2): soft notes are mellow, hard ones grow bright ripples; play C3 to C5 at different strengths",
+              { { "waveform", 2.0f }, { "foldMix", 100.0f }, { "foldDrive", 1.2f }, { "foldVel", 6.0f }, { "ampVel", 40.0f },
+                { "attack", 0.005f }, { "decay", 0.3f }, { "sustain", 0.8f }, { "release", 0.25f },
+                { "chorusMix", 20.0f }, { "voiceCount", 1.0f }, { "width", 0.5f }, { "gain", -0.5f } } },
+
+            { "Glide Singer", "Lead", "A mono saw with LEGATO and a 140 ms GLIDE: overlapping notes slide like a voice; press the key after it sounds and aftertouch adds vibrato (AT VIBRATO 80%); play C3 to C5",
+              { { "waveform", 3.0f }, { "attack", 0.03f }, { "decay", 0.3f }, { "sustain", 0.9f }, { "release", 0.3f },
+                { "cutoff", 2800.0f }, { "filterRes", 10.0f }, { "lfoRate", 5.5f }, { "atVibrato", 80.0f },
+                { "voiceCount", 1.0f }, { "legato", 1.0f }, { "glide", 140.0f },
+                { "echoMix", 20.0f }, { "reverbMix", 15.0f }, { "width", 0.4f }, { "gain", -3.0f } } },
         };
         return presets;
     }

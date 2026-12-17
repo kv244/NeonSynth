@@ -598,9 +598,42 @@ int main()
         set (processor, "voiceCount", 16.0f);
         set (processor, "chord", 1.0f);   // Diatonic in C Major: D gives D minor
         set (processor, "seqScale", 1.0f);
-        chordAfter (62, "Dm (Diatonic, C Major): D4 F4 A4");
+        chordAfter (62, "Dm: D4 F4 A4   ii in C Major");
+        // v1.18.1: CHORD types the scale cannot make are greyed; FIND sits right of UNDO.
+        pump (60);
+        if (auto* box = dynamic_cast<juce::ComboBox*> (find (ed, "chord")))
+            check (! box->isItemEnabled (6) && ! box->isItemEnabled (13) && box->isItemEnabled (3) && box->getItemText (2) == "Major triad",
+                   "SCALE Major: Aug triad and Dim 7 greyed, Major triad not");
+        else check (false, "the CHORD menu found");
+        check (find (ed, "scaleFind") != nullptr && boundsIn (ed, *find (ed, "scaleFind")) == juce::Rectangle<int> (762, 690, 64, 24),
+               "FIND sits right of UNDO (762, 690, 64 x 24)");
         set (processor, "seqScale", 0.0f);
+        pump (60);
+        if (auto* box = dynamic_cast<juce::ComboBox*> (find (ed, "chord")))
+            check (box->isItemEnabled (6) && box->isItemEnabled (13), "SCALE off: nothing greyed");
         set (processor, "chord", 0.0f);
+        set (processor, "seqScale", 1.0f);
+        chordAfter (57, "A3   in C Major");   // CHORD Off: one key, its place in the scale (no chord)
+        if (auto* lights = findType<VoiceLeds> (ed); lights != nullptr)
+        {
+            playNote (processor, 61, true);   // C#: outside C Major
+            bool amber = false;
+            for (int tries = 0; tries < 50 && ! amber; ++tries)
+            {
+                pump (20);
+                for (int i = 0; i < NeonSynthProcessor::numVoices; ++i)
+                    amber = amber || lights->isShownOutsideScale (i);
+            }
+            check (amber, "a lit C#4 outside C Major is drawn amber");
+            if (auto* finder = findType<ScaleFinder> (ed))
+            {
+                finder->followHeldKeys();
+                check (finder->getPitchClasses() == (1 << 1), "FIND reads the key held (C#)");
+            }
+            else check (false, "FIND found");
+            playNote (processor, 61, false);
+        }
+        set (processor, "seqScale", 0.0f);
         bool cleared = false;
         for (int tries = 0; tries < 100 && ! cleared; ++tries)
         {

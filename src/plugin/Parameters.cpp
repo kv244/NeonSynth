@@ -192,9 +192,9 @@ juce::AudioProcessorValueTreeState::ParameterLayout Parameters::createParameterL
                                                          NormalisableRange<float> (0.0f, 2000.0f, 1.0f, 0.4f), 0.0f));
     layout.add (std::make_unique<AudioParameterBool>   (ParameterID { "legato", 1 }, "Legato", false));      // with Voices at 1: overlapping keys glide, no retrigger
     layout.add (std::make_unique<AudioParameterInt>    (ParameterID { "seqLength", 1 }, "Sequencer Length", 1, StepSequencer::numSteps, StepSequencer::numSteps));
-    layout.add (std::make_unique<AudioParameterChoice> (ParameterID { "seqKey", 1 }, "Sequencer Key",
+    layout.add (std::make_unique<AudioParameterChoice> (ParameterID { "seqKey", 1 }, "Key",   // v1.18.1: was "Sequencer Key"; the ID is unchanged
                                                          StringArray { "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B" }, 0));
-    layout.add (std::make_unique<AudioParameterChoice> (ParameterID { "seqScale", 1 }, "Sequencer Scale",   // Off = no lock; order matches StepSequencer::Scale
+    layout.add (std::make_unique<AudioParameterChoice> (ParameterID { "seqScale", 1 }, "Scale",   // v1.18.1: was "Sequencer Scale". Off = no lock; order matches StepSequencer::Scale
                                                          StringArray { "Off", "Major", "Dorian", "Phrygian", "Lydian", "Mixolydian",
                                                                        "Natural minor", "Locrian", "Harmonic minor", "Major pentatonic",
                                                                        "Minor pentatonic", "Blues", "Whole tone" }, 0));   // complete as shipped (roadmap rule 3)

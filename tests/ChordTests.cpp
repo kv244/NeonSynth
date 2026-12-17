@@ -22,10 +22,19 @@
         shared notes; a slide ends with exactly the new chord sounding, three voices not six;
         switching CHORD STEPS off, or stopping the sequencer, leaves nothing sounding; Diatonic
         follows KEY and SCALE on the steps; the header shows a step chord and clears on stop.
+      - Harmony (v1.18.1): naming held notes (root position, inversions, no chord), spelling for
+        the key (Bbmaj7 in F, A#m7b5 with SCALE off), roman numerals, the types each scale
+        can make, FIND's key/scale map, the header line's words.
+      - Scale-only chords (v1.18.1): with SCALE on, a key or step whose chord leaves the scale
+        plays nothing and the display says silent; Diatonic and SCALE Off always play.
+      - Held keys (v1.18.1): the router's snapshot of the keyboard keys down, with HOLD's.
 
     Build with CMake:  cmake --build build --target ChordTests; run it, it exits non-zero on failure.
 */
 #include "plugin/MidiRouter.h"
+#include "plugin/Harmony.h"
+#include "gui/HarmonyText.h"
+#include "gui/ScaleFinder.h"
 #include "plugin/PlayingSynthesiser.h"
 #include "plugin/NeonSynthProcessor.h"
 #include <cstdio>
@@ -46,6 +55,13 @@ namespace
     }
 
     constexpr double rate = 48000.0;
+
+    /** v1.18.1: the name Harmony gives `notes` (a function, not a lambda: MSVC rejects a lambda's
+        default argument naming the scale enum). */
+    juce::String nameOf (const std::vector<int>& notes, int key = 0, StepSequencer::Scale scale = StepSequencer::Scale::off)
+    {
+        return Harmony::chordName (Harmony::identify (notes.data(), (int) notes.size()), key, scale);
+    }
 
     struct Rig
     {
@@ -458,6 +474,120 @@ int main()
         setParameter (*p, "chordSteps", 1.0f);
         play (stepSamples);
         check (heldVoices (*p) == std::multiset<int> { 62, 66, 69 }, "processor: STEPS on mid-slide: D F# A all sound");
+    }
+
+
+    //==========================================================================
+    std::printf ("\nHarmony (v1.18.1): naming, spelling, numerals, what a scale can make\n");
+    {
+        using Sc = StepSequencer::Scale;
+        const auto romanOf = [] (const std::vector<int>& notes, int key, StepSequencer::Scale scale)
+        { return Harmony::roman (Harmony::identify (notes.data(), (int) notes.size()), key, scale); };
+
+        check (nameOf ({ 57, 60, 64, 67 }) == "Am7", "A C E G is Am7");
+        check (nameOf ({ 48, 52, 55, 57 }) == "Am7/C", "C E G A (C in the bass) is Am7/C");
+        check (nameOf ({ 60, 64, 67 }) == "C" && nameOf ({ 64, 67, 72 }) == "C/E", "C E G is C; E G C is C/E");
+        check (nameOf ({ 60, 62, 67 }) == "Csus2" && nameOf ({ 67, 72, 74 }) == "Gsus4", "the bass decides sus2 against sus4");
+        check (nameOf ({ 60, 61, 62 }).isEmpty() && nameOf ({ 60, 67 }).isEmpty() && nameOf ({ 60 }).isEmpty(),
+               "a cluster, a fifth and a single note make no chord");
+        check (nameOf ({ 46, 50, 53, 57 }, 5, Sc::major) == "Bbmaj7", "Bb D F A in F Major is Bbmaj7 (flats)");
+        check (nameOf ({ 58, 61, 64, 68 }) == "A#m7b5", "SCALE off spells sharps: A#m7b5");
+        check (nameOf ({ 62, 65, 69 }, 2, Sc::naturalMinor) == "Dm" && Harmony::spell (10, 2, Sc::naturalMinor) == "Bb",
+               "D Natural minor writes flats");
+        check (Harmony::keyName (10, Sc::major) == "Bb Major" && Harmony::keyName (0, Sc::off) == "C Major", "key names");
+        check (romanOf ({ 57, 60, 64, 67 }, 0, Sc::major) == "vi7", "Am7 in C Major is vi7");
+        check (romanOf ({ 67, 71, 74, 77 }, 0, Sc::major) == "V7", "G7 in C Major is V7");
+        check (romanOf ({ 71, 74, 77, 81 }, 0, Sc::major) == juce::String (juce::CharPointer_UTF8 ("vii\xc3\xb8" "7")), "Bm7b5 in C Major is vii half-dim 7");
+        check (romanOf ({ 60, 64, 67 }, 9, Sc::naturalMinor) == "III", "C in A Natural minor is III");
+        check (romanOf ({ 60, 64, 67 }, 0, Sc::majorPentatonic).isEmpty(), "no numerals in a pentatonic scale");
+        check (! Harmony::scaleCanMake (Chord::Type::aug, Sc::major) && ! Harmony::scaleCanMake (Chord::Type::dim7, Sc::major)
+                   && Harmony::scaleCanMake (Chord::Type::minor7flat5, Sc::major),
+               "Major cannot make Aug or Dim 7 on any root, but can make Min7b5");
+        check (! Harmony::scaleCanMake (Chord::Type::add9, Sc::harmonicMinor) && Harmony::scaleCanMake (Chord::Type::dim7, Sc::harmonicMinor),
+               "Harmonic minor: no Add 9, but Dim 7");
+        check (Harmony::scaleCanMake (Chord::Type::aug, Sc::wholeTone) && ! Harmony::scaleCanMake (Chord::Type::major, Sc::wholeTone),
+               "Whole tone makes only Aug");
+        check (Harmony::scaleCanMake (Chord::Type::aug, Sc::off) && Harmony::scaleCanMake (Chord::Type::diatonic, Sc::major),
+               "SCALE off and Diatonic never grey anything");
+
+        const auto map = ScaleFinder::scalesWith ((1 << 0) | (1 << 4) | (1 << 7));   // C E G
+        const auto has = [&map] (int key, StepSequencer::Scale scale) { return map[(size_t) ((int) scale - 1) * 12 + (size_t) key]; };
+        check (has (0, Sc::major) && has (5, Sc::major) && has (7, Sc::major) && has (0, Sc::lydian) && has (0, Sc::mixolydian)
+                   && ! has (2, Sc::major) && ! has (0, Sc::naturalMinor),
+               "FIND: C E G fits C, F and G Major, C Lydian, C Mixolydian; not D Major or C minor");
+        check (ScaleFinder::scalesWith (0).none() && ScaleFinder::scalesWith (0xfff).none(), "FIND: nothing held, or all 12 notes, light nothing");
+
+        HarmonyText::Inputs in;
+        in.held = { 57, 60, 64, 67 };
+        in.numHeld = 4;
+        in.scale = Sc::major;
+        check (HarmonyText::plainText (HarmonyText::build (in)) == "Am7: A3 C4 E4 G4   vi7 in C Major", "header: Am7 held in C Major");
+        in.held = { 61, 65, 68 };
+        in.numHeld = 3;
+        in.key = 5;   // F Major: Db F Ab
+        check (HarmonyText::plainText (HarmonyText::build (in)) == "Db: Db4 F4 Ab4   Db Ab not in F Major", "header: notes outside the scale named");
+        in.chordSetting = Chord::Type::major;
+        in.chord.type = Chord::Type::major;
+        in.chord.notes = Chord::build (Chord::Type::major, 62, 0, Sc::major);
+        in.chord.silent = true;
+        in.key = 0;
+        check (HarmonyText::plainText (HarmonyText::build (in)) == "D: D4 F#4 A4   Major triad not in C Major: silent", "header: a silenced chord says why");
+        in.chord.silent = false;
+        in.chord.type = Chord::Type::diatonic;
+        in.chordSetting = Chord::Type::diatonic;
+        in.chord.notes = Chord::build (Chord::Type::diatonic, 60, 0, Sc::off);
+        in.chord.played = in.chord.notes.count;
+        in.scale = Sc::off;
+        check (HarmonyText::plainText (HarmonyText::build (in)) == "C: C4 E4 G4   Diatonic, SCALE off, using C Major", "header: Diatonic with SCALE off says so");
+        check (Chord::typeNames()[2] == "Major triad" && Chord::typeNames()[8] == "Dom 7" && Chord::typeNames().size() == Chord::numTypes,
+               "CHORD's labels cannot be read as SCALE's, and there are still 14");
+    }
+
+    std::printf ("\nScale-only chords and held keys (v1.18.1)\n");
+    {
+        Rig rig;
+        rig.controls.chord = Chord::Type::major;
+        rig.controls.scale = StepSequencer::Scale::major;
+        rig.key (62, true);   // D major is not in C Major
+        check (rig.notes (true).empty() && rig.router.getChordShown().silent && rig.router.getChordShown().type == Chord::Type::major,
+               "SCALE on: D's Major triad (F#) plays nothing, and the display says silent");
+        rig.key (62, false);
+        check (rig.notes (false).empty() && rig.router.getChordShown().type == Chord::Type::off, "letting go of it sends nothing and clears the display");
+        rig.key (60, true);
+        check (rig.notes (true) == std::vector<int> { 60, 64, 67 } && ! rig.router.getChordShown().silent, "C's triad fits, and plays");
+        rig.key (60, false);
+        rig.controls.chord = Chord::Type::diatonic;
+        rig.key (62, true);
+        check (rig.notes (true) == std::vector<int> { 62, 65, 69 }, "Diatonic always fits: D gives D F A");
+        rig.key (62, false);
+        rig.controls.chord = Chord::Type::major;
+        rig.controls.scale = StepSequencer::Scale::off;
+        rig.key (62, true);
+        check (rig.notes (true) == std::vector<int> { 62, 66, 69 }, "SCALE off: D's Major triad plays as before");
+        rig.key (62, false);
+
+        std::array<int, 16> held {};
+        rig.controls.chord = Chord::Type::off;
+        rig.key (64, true);
+        rig.key (48, true);
+        check (rig.router.getHeldKeys (held) == 2 && held[0] == 48 && held[1] == 64, "held keys: C3 and E4, bottom up");
+        rig.controls.hold = true;
+        rig.key (64, false);
+        check (rig.router.getHeldKeys (held) == 2, "HOLD keeps a let-go key in the held set");
+        rig.controls.hold = false;
+        rig.block();
+        rig.key (48, false);
+        check (rig.router.getHeldKeys (held) == 0, "HOLD off and the last key up: none held");
+
+        StepRig steps;
+        steps.controls.scale = StepSequencer::Scale::major;
+        steps.step (0, 62);   // D: its Major triad leaves C Major
+        steps.step (1, 60);
+        steps.run (6000);
+        const auto ons = steps.ons (StepSequencer::midiChannel);
+        check (std::find (ons.begin(), ons.end(), 62) == ons.end() && std::find (ons.begin(), ons.end(), 66) == ons.end()
+                   && std::find (ons.begin(), ons.end(), 64) != ons.end(),
+               "CHORD STEPS: the D step is silent, the C step plays C E G");
     }
 
     std::printf (failures == 0 ? "\nALL PASSED (0 failures)\n" : "\nFAILED (%d failures)\n", failures);

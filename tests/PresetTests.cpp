@@ -202,6 +202,12 @@ namespace
             { "Resonant Saw Sweep", { 36 } }, { "Ring Beat Organ", { 48, 55, 60 } },
             // v1.18.0: the code panel's presets, a low held key for the cutoff, a middle one for the fold
             { "Code: Cutoff by Hand", { 36 } }, { "Code: Fold by Hand", { 60 } },
+            // The Bass and Percussion gaps (Acid, Snare, Open Hat and Clap are sequences, played with no notes)
+            { "Drive Sub", { 36 } }, { "Reese", { 36, 43 } }, { "Wub", { 36 } }, { "Pluck Bass", { 36, 48 } },
+            { "Crush Bass", { 36 } }, { "808 Kick", { 24 } }, { "Cowbell", { 72 } },
+            // v1.18.1: hand-played scale-only chords (one key in the scale each) and the Lead gap; the rest are sequences
+            { "Mixolydian Sus2", { 50, 57 } }, { "Whole Tone Aug", { 60, 66 } },
+            { "Pulse Chorus", { 60 } }, { "Touch FM Lead", { 60 } }, { "Fold Touch", { 60 } }, { "Glide Singer", { 60, 64 } },
         };
         const auto found = notes.find (name);
         return found != notes.end() ? found->second : std::vector<int> {};
@@ -611,6 +617,16 @@ namespace
         setParameter (p, "seqScale", 4.0f);
         presets.loadFile (presets.userFileFor ("No Scale"), error);
         check (keyScale() == std::make_pair (5, 4), "a user preset without one keeps F Lydian");
+
+        // v1.18.1: a preset with a fixed CHORD and no scale of its own plays as made: SCALE Off.
+        if (const int strings = factoryIndex ("Minor Seventh Stabs"); strings >= 0)
+        {
+            setParameter (p, "seqKey", 5.0f);
+            setParameter (p, "seqScale", 4.0f);
+            presets.loadFactory (strings);
+            check (keyScale().second == 0, "a fixed-CHORD preset without a scale loads with SCALE off, so no key is silent");
+        }
+        else check (false, "Minor Seventh Stabs exists");
 
         // A session restored by the host is not a preset: every parameter as saved.
         setParameter (p, "seqKey", 0.0f);
