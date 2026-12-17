@@ -780,6 +780,19 @@ namespace FactoryPresets
                 { "attack", 0.005f }, { "decay", 0.5f }, { "sustain", 0.8f }, { "release", 0.3f },
                 { "filterEnabled", 0.0f }, { "chorusMix", 20.0f },
                 { "width", 0.5f }, { "gain", -6.5f } } },
+
+            // v1.18.0: the code panel. Two sounds built to be taken apart with [CODE] on: one
+            // knob, a few lines of C++, and a change you can hear as the value in them moves.
+            { "Code: Cutoff by Hand", "Lead", "With [CODE] on, hold a low key and turn CUTOFF slowly: the panel shows g = tan(pi * cutoffHz / sampleRate) with your cutoff filled in, and the resonant saw opens as g grows",
+              { { "waveform", 3.0f }, { "attack", 0.01f }, { "decay", 0.3f }, { "sustain", 1.0f }, { "release", 0.4f },
+                { "cutoff", 300.0f }, { "filterRes", 70.0f },
+                { "width", 0.3f }, { "gain", -10.0f } } },
+
+            { "Code: Fold by Hand", "Keys", "With [CODE] on, hold a key and raise FOLD DRIVE from 1: the panel shows fastSin(halfPi * c * x) with your drive as c; past 1 the sine's peaks fold back and the SHAPE strip grows new ripples",
+              { { "waveform", 0.0f }, { "foldMix", 100.0f }, { "foldDrive", 1.0f },
+                { "attack", 0.01f }, { "decay", 0.3f }, { "sustain", 1.0f }, { "release", 0.4f },
+                { "filterEnabled", 0.0f },
+                { "width", 0.3f }, { "gain", -8.0f } } },
         };
         return presets;
     }

@@ -200,6 +200,8 @@ namespace
             { "Dominant Seventh Keys", { 55 } }, { "Half-Diminished Pad", { 50 } }, { "Silent Film Dim7", { 57 } },
             // v1.17.3: the HEARD trace's presets, a low held key for the sweep, a chord for the ring
             { "Resonant Saw Sweep", { 36 } }, { "Ring Beat Organ", { 48, 55, 60 } },
+            // v1.18.0: the code panel's presets, a low held key for the cutoff, a middle one for the fold
+            { "Code: Cutoff by Hand", { 36 } }, { "Code: Fold by Hand", { 60 } },
         };
         const auto found = notes.find (name);
         return found != notes.end() ? found->second : std::vector<int> {};

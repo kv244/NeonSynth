@@ -37,7 +37,7 @@ What the project's checks confirm on every build:
 
 - **The manual itself:** the manual check confirms that the manual names the version it ships with and that every link, image and section reference in it resolves; the integrity check confirms that every parameter is named in the manual and has a row in the [parameter reference](#parameter-reference), and that the factory bank table lists exactly the presets in the code.
 - **Old sounds stay the same:** each release starts its new controls at neutral settings, and the compare test renders a fixed set of sessions and the factory bank through the previous release and the new one and requires them to be identical sample for sample. For v1.17.1: nothing in the sound changed, and the sessions and the factory bank render bit-identically to v1.17.0. For v1.17.0: with STEPS unlit, the sessions and the 59 earlier factory presets render as v1.16.5 does, and the 41 new presets must render the same twice. New features have test programs of their own (for v1.17.0: CHORD on the sequencer's steps and the step keys, slides between chords included; for v1.16.5: the grain controls, the GRAIN page, the step chance, measured over 10,000 cycles, and LFO FEEDBACK; for v1.16.2: aftertouch, CHORD and MIDI learn).
-- **The factory bank:** each of the 102 factory presets loads, renders below −6 dBFS, under the output soft clipper, and ends in silence.
+- **The factory bank:** each of the 104 factory presets loads, renders below −6 dBFS, under the output soft clipper, and ends in silence.
 - **The recipes:** every recipe in the sound-design chapter was rendered through the plugin to confirm that it sounds, releases cleanly to silence and stays clear of the soft clipper: the first six through v1.6.0, the wind recipe through v1.9.0, and the later ones through the release that added them.
 - **The plugin:** the release workflow runs pluginval at strictness 10 on the VST3 before it publishes.
 
@@ -1639,6 +1639,8 @@ When it does not show: host automation, loading a preset, the LFO and the envelo
 
 **[CODE]**, at the right end of the tab row, switches the panel off and on. It is on in a new instance. The choice is saved with the session, like SCANLINES. It is a view setting, not a parameter, so a DAW cannot automate it and MIDI learn cannot map it, and it never changes the sound. The panel never takes the keyboard.
 
+Two factory presets are built to try it with. **Code: Cutoff by Hand** (program 102) holds a resonant saw with the filter nearly shut: turn CUTOFF slowly and watch `g = tan(pi * cutoffHz / sampleRate)` take your value while the sound opens. **Code: Fold by Hand** (103) is a sine through FOLD at MIX 100% and DRIVE 1, where it barely bends: raise DRIVE and watch `fastSin(halfPi * c * x)` take it as `c`, while the sine's peaks fold back on the SHAPE strip.
+
 The code is explained in Volume 2, [The DSP Behind NeonSynth](theory/DSP-Behind-NeonSynth.md); the same book says how the panel is made (§20.7).
 
 ## Presets
@@ -1797,8 +1799,10 @@ Each release adds its new factory presets after the others, so a preset's progra
 | 99 | Sequenced Chord Progression | Sequence | CHORD Diatonic with STEPS lit: four steps play C, Am, F and G in C major, and F slides into G voice by voice; it starts on load, then try SCALE Dorian (v1.17.0; the recipe in [Sequenced chord progression](#sequenced-chord-progression)). |
 | 100 | Resonant Saw Sweep | Lead | A slow LFO sweeps a resonant low-pass over a saw: hold a low key and watch the SHAPE strip, where the bright HEARD line rounds off and rings while the faint saw stays put (v1.17.3; see [Watch a filter sweep shape the cycle](#watch-a-filter-sweep-shape-the-cycle)). |
 | 101 | Ring Beat Organ | Keys | RING at RATIO 1.5 and MIX 60% on a sine: the cycle beats against the carrier, so the HEARD line changes from cycle to cycle while the built sine stands still (v1.17.3; see [See the ring's beat](#see-the-rings-beat)). |
+| 102 | Code: Cutoff by Hand | Lead | With [CODE] on, hold a low key and turn CUTOFF slowly: the panel shows g = tan(pi * cutoffHz / sampleRate) with your cutoff filled in, and the resonant saw opens as g grows (v1.18.0; see [The code panel](#the-code-panel-the-c-behind-a-control)). |
+| 103 | Code: Fold by Hand | Keys | With [CODE] on, hold a key and raise FOLD DRIVE from 1: the panel shows fastSin(halfPi * c * x) with your drive as c; past 1 the sine's peaks fold back and the SHAPE strip grows new ripples (v1.18.0; see [The code panel](#the-code-panel-the-c-behind-a-control)). |
 
-The numbers are the DAW's program numbers. Presets 16 to 23 are new in v1.12.0, 24 to 35 in v1.13.0, 36 to 40 in v1.14.0 and 41 to 45 in v1.15.0, 46 to 48 in v1.15.1, 49 and 50 in v1.16.1, 51 to 53 in v1.16.2, 54 to 58 in v1.16.5 and 59 to 99 in v1.17.0; each release adds its presets after the others, so the earlier ones keep their numbers.
+The numbers are the DAW's program numbers. Presets 16 to 23 are new in v1.12.0, 24 to 35 in v1.13.0, 36 to 40 in v1.14.0 and 41 to 45 in v1.15.0, 46 to 48 in v1.15.1, 49 and 50 in v1.16.1, 51 to 53 in v1.16.2, 54 to 58 in v1.16.5, 59 to 99 in v1.17.0, 100 and 101 in v1.17.3 and 102 and 103 in v1.18.0; each release adds its presets after the others, so the earlier ones keep their numbers.
 
 ## Saving, automation, and MIDI
 
