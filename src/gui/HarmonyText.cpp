@@ -1,0 +1,132 @@
+// NeonSynth - Copyright (C) 2026 Razvan Julian Petrescu
+// SPDX-License-Identifier: AGPL-3.0-only
+// Licensed under the GNU Affero General Public License v3; see LICENSE.
+
+// The header line's words (v1.18.1): see HarmonyText.h.
+
+#include "gui/HarmonyText.h"
+#include "gui/NeonStyle.h"
+#include "gui/CrtTheme.h"
+#include "plugin/Harmony.h"
+
+namespace HarmonyText
+{
+namespace
+{
+    const juce::Colour litPhosphor { 0xff8dffd0 };   // the voice lights' lit colour: the name belongs to them
+    constexpr const char* gap = "   ";               // between the notes and what they are (a glyph read as a note)
+
+    using Scale = StepSequencer::Scale;
+
+    /** The chord's name, spelled for the key: Harmony's when the notes make a CHORD type, else
+        CHORD's own (Diatonic in a pentatonic scale can make "C (C D G)"). */
+    juce::String nameOf (const int* notes, int count, Chord::Type type, const Chord::Notes& built, int key, Scale scale)
+    {
+        const auto chord = Harmony::identify (notes, count);
+        if (chord.isChord())
+            return Harmony::chordName (chord, key, scale);
+        return type == Chord::Type::off ? juce::String() : Chord::name (type, built);
+    }
+
+    void addNotes (Line& line, const int* notes, int count, bool leadingSpace, int key, Scale spellScale, Scale lockScale,
+                   juce::Colour inScale)
+    {
+        for (int i = 0; i < count; ++i)
+        {
+            const bool outside = lockScale != Scale::off && ! StepSequencer::isInScale (notes[i], key, lockScale);
+            line.push_back ({ (leadingSpace || i > 0 ? " " : "") + Harmony::noteName (notes[i], key, spellScale),
+                              outside ? neon::amber : inScale });
+        }
+    }
+
+    /** "   vi7 in C Major", "   in C Major pentatonic" or "   Db Ab not in F Major". */
+    void addContext (Line& line, const int* notes, int count, int key, Scale scale)
+    {
+        if (scale == Scale::off)
+            return;
+
+        int outside = 0;   // pitch classes outside, as bits
+        for (int i = 0; i < count; ++i)
+            if (! StepSequencer::isInScale (notes[i], key, scale))
+                outside |= 1 << (notes[i] % 12);
+
+        if (outside != 0)
+        {
+            juce::StringArray names;
+            for (int pc = 0; pc < 12; ++pc)
+                if ((outside >> pc) & 1)
+                    names.add (Harmony::spell (pc, key, scale));
+            line.push_back ({ gap + names.joinIntoString (" ") + " not in " + Harmony::keyName (key, scale), neon::amber });
+            return;
+        }
+
+        if (const auto numeral = Harmony::roman (Harmony::identify (notes, count), key, scale); numeral.isNotEmpty())
+        {
+            line.push_back ({ gap + numeral, neon::crt::phosphor, true });
+            line.push_back ({ " in " + Harmony::keyName (key, scale), neon::crt::phosphorDim });
+        }
+        else
+            line.push_back ({ juce::String (gap) + "in " + Harmony::keyName (key, scale), neon::crt::phosphorDim });
+    }
+}
+
+Line build (const Inputs& in)
+{
+    Line line;
+    const auto& chord = in.chord;
+
+    if (chord.type != Chord::Type::off && chord.notes.count > 0)
+    {
+        const int* notes = chord.notes.note.data();
+        const bool diatonicFree = chord.type == Chord::Type::diatonic && in.scale == Scale::off;
+        const auto spellScale = diatonicFree ? Scale::major : in.scale;   // Diatonic with SCALE off builds in the major scale
+        const auto name = nameOf (notes, chord.notes.count, chord.type, chord.notes, in.key, spellScale);
+
+        if (chord.silent)
+        {
+            // Scale-only chords: the key or step is silent, and the line says why.
+            line.push_back ({ name + ":", neon::amber, true, 0.25f });
+            addNotes (line, notes, chord.notes.count, true, in.key, in.scale, in.scale, neon::crt::phosphorDim);
+            line.push_back ({ gap + Chord::typeNames()[(int) chord.type] + " not in " + Harmony::keyName (in.key, in.scale) + ": silent",
+                              neon::amber });
+            return line;
+        }
+
+        line.push_back ({ name + ":", litPhosphor, true, 0.25f });
+        addNotes (line, notes, chord.played, true, in.key, spellScale, diatonicFree ? Scale::off : in.scale, neon::crt::phosphor);
+        if (chord.played < chord.notes.count)
+        {
+            juce::StringArray lost;
+            for (int i = chord.played; i < chord.notes.count; ++i)
+                lost.add (Harmony::noteName (notes[i], in.key, spellScale));
+            line.push_back ({ " (" + lost.joinIntoString (" ") + " dropped: VOICES " + juce::String (in.voiceLimit) + ")", neon::amber });
+        }
+        if (diatonicFree)
+            line.push_back ({ gap + juce::String ("Diatonic, SCALE off, using ") + Harmony::keyName (in.key, Scale::major),
+                              neon::crt::phosphorDim });
+        else
+            addContext (line, notes, chord.notes.count, in.key, in.scale);
+        return line;
+    }
+
+    if (in.chordSetting == Chord::Type::off && in.numHeld > 0)
+    {
+        // CHORD Off: what the hand holds.
+        const int* notes = in.held.data();
+        const auto name = Harmony::chordName (Harmony::identify (notes, in.numHeld), in.key, in.scale);
+        if (name.isNotEmpty())
+            line.push_back ({ name + ":", litPhosphor, true, 0.25f });
+        addNotes (line, notes, in.numHeld, name.isNotEmpty(), in.key, in.scale, in.scale, neon::crt::phosphor);
+        addContext (line, notes, in.numHeld, in.key, in.scale);
+    }
+    return line;
+}
+
+juce::String plainText (const Line& line)
+{
+    juce::String text;
+    for (const auto& segment : line)
+        text << segment.text;
+    return text;
+}
+}

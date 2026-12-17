@@ -47,8 +47,8 @@ GAP = 0.5                 # silence between passes
 # (label, CHORD, KEY, SCALE), as the plugin names its choices
 PASSES = [
     ("1. Off: the melody alone", "Off", "C", "Off"),
-    ("2. Major: parallel major triads", "Major", "C", "Off"),
-    ("3. Min7: parallel minor sevenths", "Min7", "C", "Off"),
+    ("2. Major: parallel major triads", "Major triad", "C", "Off"),
+    ("3. Min7: parallel minor sevenths", "Minor 7", "C", "Off"),
     ("4. Diatonic, C major: C Am F G (I vi IV V)", "Diatonic", "C", "Major"),
     ("5. Diatonic, C Dorian: Cm Adim F Gm", "Diatonic", "C", "Dorian"),
 ]
@@ -112,8 +112,8 @@ def main() -> int:
     for index in (PREVIEW if preview else range(len(PASSES))):
         label, chord, key, scale = PASSES[index]
         plugin.chord = chord
-        plugin.sequencer_key = key
-        plugin.sequencer_scale = scale
+        plugin.key = key
+        plugin.scale = scale
         audio = plugin(events, duration=seconds, sample_rate=SR, num_channels=2, reset=True)
         pieces += [audio, np.zeros((2, int(GAP * SR)), dtype=np.float32)]
         cues.append(f"{t:6.1f} s  {label}")

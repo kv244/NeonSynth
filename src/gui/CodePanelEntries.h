@@ -255,20 +255,20 @@ namespace neon::codepanel
           "const float dry = recentInput[(size_t) latencySamples];\n"
           "const float processed = dry + mixAmount * (wet - dry);\n"
           "return x + engageAmount * (processed - x);" },
-        { "src/plugin/Chord.h", 89, 94,
+        { "src/plugin/Chord.h", 91, 96,
           "const auto steps = intervals (type);\n"
           "if (steps.count == 0)\n"
           "    return { { root, 0, 0, 0 }, 1 };\n"
           "\n"
           "for (int i = 0; i < steps.count; ++i)\n"
           "    if (const int n = root + steps.note[(size_t) i]; n <= StepSequencer::maxMidiValue)" },
-        { "src/plugin/MidiRouter.cpp", 306, 310,
+        { "src/plugin/MidiRouter.cpp", 353, 357,
           "const bool sequencerOn = controls.sequencerOn;\n"
           "const auto mode = sequencerOn ? controls.sequencerMode : SequencerMode::layer;\n"
           "\n"
           "if (mode != SequencerMode::transpose)\n"
           "    numHeldKeys = 0;   // forget keys held under another mode" },
-        { "src/plugin/MidiRouter.cpp", 360, 366,
+        { "src/plugin/MidiRouter.cpp", 412, 418,
           "// HOLD: the key stays down for the synth, and for Transpose mode too\n"
           "// (the pattern goes on playing, latched), until HOLD is switched off.\n"
           "if (noteOff && holding)\n"
@@ -276,14 +276,14 @@ namespace neon::codepanel
           "    notesHeldByHold[(size_t) (bytes[1] & 0x7f)] = true;\n"
           "    continue;\n"
           "}" },
-        { "src/plugin/MidiRouter.cpp", 439, 444,
+        { "src/plugin/MidiRouter.cpp", 491, 496,
           "if (controls.sync)\n"
           "{\n"
           "    if (auto* hostPlayHead = playHead)\n"
           "    {\n"
           "        if (const auto position = hostPlayHead->getPosition(); position.hasValue())\n"
           "        {" },
-        { "src/plugin/MidiRouter.cpp", 464, 470,
+        { "src/plugin/MidiRouter.cpp", 516, 522,
           "const double tempo = controls.tempo;\n"
           "if (! juce::exactlyEqual (tempo, internalTempo))\n"
           "{\n"
@@ -291,7 +291,7 @@ namespace neon::codepanel
           "    internalSamples    = 0;\n"
           "    internalTempo      = tempo;\n"
           "}" },
-        { "src/plugin/MidiRouter.cpp", 498, 501,
+        { "src/plugin/MidiRouter.cpp", 550, 553,
           "if ((controls.chordSteps && controls.chord != Chord::Type::off) || sequencerChords.busy > 0)\n"
           "    playSequencerChords (numSamples, transport, settings, controls);\n"
           "else\n"

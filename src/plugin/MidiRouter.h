@@ -8,6 +8,7 @@
 #include <atomic>
 #include "sequencer/StepSequencer.h"
 #include "plugin/Chord.h"
+#include "plugin/Harmony.h"
 
 class PlayingSynthesiser;   // MidiRouter.cpp includes it: the synth includes the voice (v1.17.2)
 
@@ -77,8 +78,14 @@ public:
         Chord::Type type = Chord::Type::off;   ///< off: no chord sounding
         Chord::Notes notes;                    ///< every note the chord has, bottom up
         int played = 0;                        ///< how many of them sound; the rest dropped (VOICES)
+        bool silent = false;                   ///< v1.18.1: SCALE on and a note outside it, so nothing sounds
     };
     ChordShown getChordShown() const noexcept;
+
+    /** v1.18.1: the keyboard keys held now (MIDI in and the on-screen keys, with the ones HOLD
+        latches; not the sequencer's), bottom up, at most `held.size()`. Returns how many. The
+        header names them with CHORD Off and FIND looks for their scales. Lock-free, any thread. */
+    int getHeldKeys (std::array<int, 16>& held) const noexcept;
 
     /** The router plays `sequencer` and tells `synth` about keys HOLD lets go of; both must outlive it. */
     MidiRouter (StepSequencer& sequencerToPlay, PlayingSynthesiser& synthToPlay) noexcept
@@ -146,7 +153,18 @@ private:
     void chordKeyDown (int root, juce::uint8 velocity, int position, const Controls& controls) noexcept;
     void chordKeyUp (int key, int position) noexcept;
     void releaseChord (int position) noexcept;
-    void publishChord (Chord::Type type, const Chord::Notes& notes, int played) noexcept;
+    void publishChord (Chord::Type type, const Chord::Notes& notes, int played, bool silent = false) noexcept;
+
+    // v1.18.1: the keyboard keys down (and latched by HOLD), for getHeldKeys(). The audio thread
+    // keeps the bits and publishes them once a block.
+    std::array<juce::uint64, 2> keysDown {};
+    std::array<std::atomic<juce::uint64>, 2> keysDownShown {};
+    void setKeyDown (int note, bool down) noexcept
+    {
+        const auto bit = (juce::uint64) 1 << (note & 63);
+        auto& word = keysDown[(size_t) ((note >> 6) & 1)];
+        word = down ? (word | bit) : (word & ~bit);
+    }
     // CHORD STEPS (v1.17.0): chords on the sequencer's notes (channel 16) and the step keys
     // (stepKeyChannel). Unlike the keyboard these are polyphonic, and their notes overlap (a gate
     // of 100%, swing, a slide), so each root's chord is kept, and each pitch counts the chords
@@ -157,9 +175,10 @@ private:
     {
         std::array<Chord::Notes, (size_t) StepSequencer::numMidiNotes> byRoot {};   // the notes each sounding root plays
         std::array<juce::uint8, (size_t) StepSequencer::numMidiNotes> holders {};   // chords holding each pitch
+        std::array<bool, (size_t) StepSequencer::numMidiNotes> silenced {};          // v1.18.1: roots kept silent (SCALE)
         int busy = 0;        // roots sounding: 0 = nothing to track
         int lastRoot = -1;   // the root started last, for a slide (its chord slides into the next)
-        void reset() noexcept { byRoot = {}; holders = {}; busy = 0; lastRoot = -1; }
+        void reset() noexcept { byRoot = {}; holders = {}; silenced = {}; busy = 0; lastRoot = -1; }
     };
     StepChords sequencerChords, stepKeyChords;
     juce::MidiBuffer sequencerMidi;     // the sequencer's own events, before CHORD STEPS; capacity reserved in prepare()

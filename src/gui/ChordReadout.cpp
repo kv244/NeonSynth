@@ -8,11 +8,6 @@
 #include "gui/CrtFrame.h"
 #include "plugin/Chord.h"
 
-namespace
-{
-    const juce::Colour litPhosphor { 0xff8dffd0 };   // the voice lights' lit colour: the name belongs to them
-}
-
 ChordReadout::ChordReadout (NeonSynthProcessor& p, const VoiceLeds& lights)
     : synthProcessor (p), voiceLights (lights)
 {
@@ -38,54 +33,34 @@ juce::String ChordReadout::hintText() const
     return "CHORD: " + modeParameter->getCurrentChoiceName() + " takes the keys. Light STEPS for chords on the pattern";
 }
 
-juce::String ChordReadout::chordName (const MidiRouter::ChordShown& chord) const
-{
-    auto text = Chord::name (chord.type, chord.notes);
-    if (chord.type == Chord::Type::diatonic && keyParameter != nullptr && scaleParameter != nullptr)
-    {
-        // Diatonic's chord depends on KEY and SCALE, so it says which; SCALE Off builds on the major scale.
-        const auto scale = scaleParameter->getIndex() == 0 ? juce::String ("Major") : scaleParameter->getCurrentChoiceName();
-        text << " (Diatonic, " << keyParameter->getCurrentChoiceName() << " " << scale << ")";
-    }
-    return text + ":";
-}
-
 void ChordReadout::refresh (const juce::String& learnStatus)
 {
-    juce::String newName, newNotes, newDropped;
-    if (const auto chord = synthProcessor.getChordShown(); chord.type != Chord::Type::off && chord.notes.count > 0)
+    HarmonyText::Inputs in;
+    in.chord = synthProcessor.getChordShown();
+    in.chordSetting = chordParameter != nullptr ? (Chord::Type) chordParameter->getIndex() : Chord::Type::off;
+    in.numHeld = synthProcessor.getHeldKeys (in.held);
+    in.key = keyParameter != nullptr ? keyParameter->getIndex() : 0;
+    in.scale = scaleParameter != nullptr ? (StepSequencer::Scale) scaleParameter->getIndex() : StepSequencer::Scale::off;
+    in.voiceLimit = voiceCountValue != nullptr ? juce::roundToInt (voiceCountValue->load()) : NeonSynthProcessor::numVoices;
+    auto newLine = HarmonyText::build (in);
+
+    if (newLine.empty() && ! in.chord.silent)
     {
-        newName = chordName (chord);
-        juce::StringArray sounding, lost;
-        for (int i = 0; i < chord.notes.count; ++i)
-            (i < chord.played ? sounding : lost).add (VoiceLeds::noteName (chord.notes.note[(size_t) i]));
-        newNotes = " " + sounding.joinIntoString (" ");
-        if (! lost.isEmpty())
-            newDropped = " (" + lost.joinIntoString (" ") + " dropped: VOICES "
-                       + juce::String (voiceCountValue != nullptr ? juce::roundToInt (voiceCountValue->load()) : NeonSynthProcessor::numVoices) + ")";
-    }
-    else
-    {
-        // Let go: keep the last chord while any light still glows (the lights' afterglow).
+        // Let go: keep the last line while any light still glows (the lights' afterglow). A
+        // silenced chord has no lights, so its line goes with the key.
         bool glowing = false;
         for (int i = 0; i < NeonSynthProcessor::numVoices && ! glowing; ++i)
             glowing = voiceLights.getShownNote (i) >= 0;
-        if (glowing)
-        {
-            newName = name;
-            newNotes = notes;
-            newDropped = dropped;
-        }
+        if (glowing && ! (line.size() > 0 && line.front().colour == neon::amber))
+            newLine = line;
     }
 
-    const auto newHint = newName.isEmpty() ? hintText() : juce::String();
+    const auto newHint = newLine.empty() ? hintText() : juce::String();
 
-    if (newName != name || newNotes != notes || newDropped != dropped || learnStatus != status || newHint != hint)
+    if (newLine != line || learnStatus != status || newHint != hint)
     {
         hint = newHint;
-        name = newName;
-        notes = newNotes;
-        dropped = newDropped;
+        line = std::move (newLine);
         status = learnStatus;
         repaint();
     }
@@ -105,7 +80,7 @@ void ChordReadout::paint (juce::Graphics& g)
         neon::crt::drawGlowText (g, status, area, neon::crt::phosphor, font, juce::Justification::centredLeft, 0.35f);
         return;
     }
-    if (name.isEmpty())
+    if (line.empty())
     {
         if (hint.isNotEmpty())
             neon::crt::drawGlowText (g, hint, area, neon::crt::phosphor.withAlpha (0.55f), regular, juce::Justification::centredLeft, 0.15f);
@@ -113,12 +88,33 @@ void ChordReadout::paint (juce::Graphics& g)
     }
 
     const auto bold = neon::font (12.0f, true);
-    neon::crt::drawGlowText (g, name, area, litPhosphor, bold, juce::Justification::centredLeft, 0.25f);
-    area.removeFromLeft (juce::GlyphArrangement::getStringWidth (bold, name));
-    g.setFont (regular);
-    g.setColour (neon::crt::phosphor);
-    g.drawText (notes, area, juce::Justification::centredLeft, false);
-    area.removeFromLeft (juce::GlyphArrangement::getStringWidth (regular, notes));
-    g.setColour (neon::amber);
-    g.drawText (dropped, area, juce::Justification::centredLeft, false);
+    float width = 0.0f;
+    for (const auto& segment : line)
+        width += juce::GlyphArrangement::getStringWidth (segment.bold ? bold : regular, segment.text);
+
+    // Too wide for the 420 units: the context goes first, then the text squeezes; never cut.
+    auto shown = line;
+    if (width > area.getWidth())
+    {
+        while (shown.size() > 1 && shown.back().text.startsWith ("   "))
+        {
+            width -= juce::GlyphArrangement::getStringWidth (shown.back().bold ? bold : regular, shown.back().text);
+            shown.pop_back();
+        }
+    }
+    const float squeeze = width > area.getWidth() ? juce::jmax (0.6f, area.getWidth() / width) : 1.0f;
+
+    for (const auto& segment : shown)
+    {
+        const auto font = (segment.bold ? bold : regular).withHorizontalScale (squeeze);
+        if (segment.glow > 0.0f)
+            neon::crt::drawGlowText (g, segment.text, area, segment.colour, font, juce::Justification::centredLeft, segment.glow);
+        else
+        {
+            g.setFont (font);
+            g.setColour (segment.colour);
+            g.drawText (segment.text, area, juce::Justification::centredLeft, false);
+        }
+        area.removeFromLeft (juce::GlyphArrangement::getStringWidth (font, segment.text));
+    }
 }

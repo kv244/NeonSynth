@@ -23,11 +23,13 @@ namespace Chord
     static constexpr int numTypes = 14;
     static constexpr int maxNotes = 4;
 
-    /** The parameter's choices. "Min7b5" with a plain b: the window's font has no flat sign. */
+    /** The parameter's choices. "Min7b5" with a plain b: the window's font has no flat sign.
+        v1.18.1: labels that cannot be read as SCALE's ("Major triad" beside the scale "Major");
+        the stored choices, their count and order are v1.16.2's, so sessions and presets keep them. */
     inline juce::StringArray typeNames()
     {
-        return { "Off", "Diatonic", "Major", "Minor", "Dim", "Aug", "Sus2", "Sus4",
-                 "7", "Maj7", "Min7", "Min7b5", "Dim7", "Add9" };
+        return { "Off", "Diatonic", "Major triad", "Minor triad", "Dim triad", "Aug triad", "Sus2", "Sus4",
+                 "Dom 7", "Major 7", "Minor 7", "Min7b5", "Dim 7", "Add 9" };
     }
 
     /** A chord on a root: its notes from the bottom up (the root first), each 0..127. */
