@@ -181,7 +181,7 @@ The symbols below hold throughout the book, and each has one meaning in it. A sy
 - [12. Multi-mode resonant filtering and drive](#12-multi-mode-resonant-filtering-and-drive)
 - [13. Feedback: the voice into itself](#13-feedback-the-voice-into-itself)
 - [14. CHARACTER: a Volterra series with memory](#14-character-a-volterra-series-with-memory)
-- [15. Space: chorus and echo](#15-space-chorus-and-echo)
+- [15. Space: chorus, echo and reverb](#15-space-chorus-echo-and-reverb)
 - [16. Stereo and output protection](#16-stereo-and-output-protection)
 - [17. Sequencing](#17-sequencing)
 - [18. Displays and measurement](#18-displays-and-measurement)
@@ -2423,7 +2423,7 @@ Volterra series are a standard tool for modelling weakly nonlinear systems with 
 
 **Repository reading:** [`src/dsp/Volterra.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/Volterra.h) (`VolterraCharacters`, `VolterraCore`, `VolterraStage`), [`src/plugin/NeonSynthProcessor.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/NeonSynthProcessor.cpp) (`processBlock`, `updateLatency`), [`src/plugin/Parameters.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/Parameters.cpp) (`characterType`, `characterMix`), [`tests/VolterraTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/tests/VolterraTests.cpp) at tag `v1.18.0`.
 
-## 15. Space: chorus and echo
+## 15. Space: chorus, echo and reverb
 
 *The mathematics of this chapter, in full: [Chapter M12](#m12-space-the-echo-the-chorus-and-the-pitch-envelope).*
 
@@ -2592,7 +2592,7 @@ The line lengths are eight base delays chosen so that their echoes do not line u
 
 The input is split across the lines: the even lines take the left channel and the odd lines the right, each at 0.35. The output sums the even lines into the left and the odd lines into the right, each at 0.6 (eq. \eqref{eq:fdn}). The two sides are therefore built from different lines, and the tail is stereo even from a mono input. The taps are read with the 4-point Hermite interpolator of eq. \eqref{eq:horner}. SIZE glides over 50 ms, so the taps move with it and changing the room does not click; DAMPING and MIX glide over 20 ms. The decay gains and the cutoff are recomputed every 32 samples.
 
-MIX adds the room to the dry sound, out = dry + MIX × room, and glides linearly over 20 ms, so it never makes a step. Unlike the chorus's crossfade (§15.2) it never lowers the dry signal: MIX 50% is the full dry sound plus half the room, MIX 100% the full dry sound plus the whole room, about 6 dB under the dry (the 0.6 output scale; §M12.5 measures −6.4 dB at SIZE 50%). At MIX 0 the stage is skipped and the output is v1.15.0's, sample for sample. (The header comment of `Reverb.h` calls MIX a crossfade; the code, `left = dry + mixNow · wetL`, adds.)
+MIX adds the room to the dry sound, out = dry + MIX × room, and glides linearly over 20 ms, so it never makes a step. Unlike the chorus's crossfade (§15.2) it never lowers the dry signal: MIX 50% is the full dry sound plus half the room, MIX 100% the full dry sound plus the whole room, about 6 dB under the dry (the 0.6 output scale; §M12.5 measures −6.4 dB at SIZE 50%). At MIX 0 the stage is skipped and the output is v1.15.0's, sample for sample.
 
 The tail is the time the room needs to fall 120 dB after its input stops (eq. \eqref{eq:fdntail}), and the processor adds it to the tail it reports while MIX is above 0.
 
@@ -4385,7 +4385,7 @@ Restore PAD, select the source, and retrigger. Inspect loading errors, then test
 | TUNE does nothing | All three amounts at 0: the stage does not run |
 | Comb out of tune or an octave low | A negative → DELAY rings at f<sub>0</sub>/(2 TUNE), odd harmonics only; TUNE not 1 moves the peaks (§13.5) |
 | Feedback weaker on soft or fading notes | By design: the routes read the voice's output after the amp envelope (§13.3) |
-| Chorus or echo does nothing | Its MIX is 0: the stage is skipped (Chapter 15) |
+| Chorus, echo or reverb does nothing | Its MIX is 0: the stage is skipped (Chapter 15) |
 | Chorus starts late | Leaving MIX 0, its lines fill for 25 ms before MIX fades in (§15.2) |
 | Echo not on the beat | SYNC is off, so TIME sets it; with SYNC on and no tempo from the host, it follows the Sequencer Tempo (§15.5) |
 | Echo repeats bend in pitch | TIME or the tempo moved: the time glides, reading the line faster or slower (§15.5) |

@@ -29,7 +29,7 @@ Each feature section carries a short tag under its heading, so you can tell what
 | v1.16.5 | [Getting started](#getting-started), [Finding your way around](#finding-your-way-around) (apart from Figure 1 and Quick help), [Feedback](#feedback-a-sound-that-plays-itself) (LFO FEEDBACK), [Movement: sounds that change by themselves](#movement-sounds-that-change-by-themselves), [Technical reference](#technical-reference), including the [parameter reference](#parameter-reference) |
 | v1.16.2 | [Movement: LFO, pitch bend and mod wheel](#movement-lfo-pitch-bend-and-mod-wheel) (aftertouch), [Step sequencer](#step-sequencer) (CHORD on the keys; the step keys since v1.16.1), [Saving, automation, and MIDI](#saving-automation-and-midi) (MIDI learn) |
 | v1.16.1 | [Playing: HOLD, GLIDE and LEGATO](#playing-hold-glide-and-legato) (velocity) |
-| v1.15.1 | [Space: chorus and echo](#space-chorus-and-echo) (the reverb; the chorus and echo since v1.15.0) |
+| v1.15.1 | [Space: chorus, echo and reverb](#space-chorus-echo-and-reverb) (the reverb; the chorus and echo since v1.15.0) |
 | v1.15.0 | [Shaping a sound](#shaping-a-sound) (the PITCH tab) |
 | v1.14.0 | [Feedback: a sound that plays itself](#feedback-a-sound-that-plays-itself), apart from LFO FEEDBACK |
 | v1.13.0 | [Learning by listening](#learning-by-listening), [Choosing a sound source](#choosing-a-sound-source), [Sculpting a waveform](#sculpting-a-waveform), [Fourier: hearing the harmonics](#fourier-hearing-the-harmonics), [Sidebands and memory](#sidebands-and-memory), [Sample playback](#sample-playback), [Granular synthesis](#granular-synthesis), [Output and visual feedback](#output-and-visual-feedback), [Troubleshooting](#troubleshooting) |
@@ -126,7 +126,7 @@ Each release adds its entry at the top of this section; the full history, fixes 
 
 ### v1.15.0 "Space"
 
-- **A new chapter, [Space: chorus and echo](#space-chorus-and-echo),** for the first effects: they act on all the voices together, after CHARACTER and before GAIN, on a new **FX** page.
+- **A new chapter, [Space: chorus and echo](#space-chorus-echo-and-reverb),** for the first effects: they act on all the voices together, after CHARACTER and before GAIN, on a new **FX** page.
   - **CHORUS** (RATE, DEPTH, MIX) adds two copies of the sound, each delayed by a few milliseconds that keep changing: thicker and wider, as an ensemble of players is.
   - **ECHO** repeats the sound: every **TIME** milliseconds, or with **SYNC** every note length of the tempo (1/2 to 1/16, dotted and triplet). **FEEDBACK** sets how many repeats, **TONE** how fast they darken, **PING-PONG** sends them left and right in turn, and **MIX** how loud they are.
   - **REVERB** is on the page, dimmed: it arrives in v1.15.1.
@@ -244,7 +244,7 @@ Earlier versions: [CHANGELOG](https://github.com/kv244/NeonSynth/blob/master/CHA
   - [→ DELAY and TUNE: a comb tuned to the note](#-delay-and-tune-a-comb-tuned-to-the-note)
   - [LFO FEEDBACK: let the LFO move the routes](#lfo-feedback-let-the-lfo-move-the-routes)
   - [Listening exercise: find the edge](#listening-exercise-find-the-edge)
-- [Space: chorus and echo](#space-chorus-and-echo)
+- [Space: chorus, echo and reverb](#space-chorus-echo-and-reverb)
   - [CHORUS: RATE, DEPTH, MIX](#chorus-rate-depth-mix)
   - [ECHO: TIME or SYNC, FEEDBACK, TONE, PING-PONG, MIX](#echo-time-or-sync-feedback-tone-ping-pong-mix)
   - [REVERB: SIZE, DAMPING, MIX](#reverb-size-damping-mix)
@@ -464,7 +464,7 @@ In words: each voice plays its **source**; for the Oscillator and Random, the **
 
 ### Pages: PLAY, FEEDBACK, FX and GRAIN
 
-Since v1.14.0 the window has pages; v1.15.0 adds the third and v1.16.5 the fourth. The tabs in the header, **[PLAY]**, **[FEEDBACK]**, **[FX]** and **[GRAIN]**, swap the middle row of the window, right of SOURCE, between the scope and OUTPUT above and the SEQUENCER below: **PLAY** shows the ENVELOPE, FILTER and MODULATION panels as before, **FEEDBACK** shows the voice's feedback loop (see [Feedback: a sound that plays itself](#feedback-a-sound-that-plays-itself)), **FX** the effects on the summed voices (see [Space: chorus and echo](#space-chorus-and-echo)), and **GRAIN** the granular source's spreads, FREEZE and SCAN SYNC, with a view of the grains (see [The GRAIN page](#the-grain-page)). SOURCE, the scope, OUTPUT, the header and the SEQUENCER are on every page, so you can play the sequencer and watch the spectrum while you turn the feedback or the echo up. **Ctrl+1** to **Ctrl+4** switch pages from the keyboard. The page shown is saved with the session, like SCANLINES; it is a view setting, so a DAW cannot automate it and it never changes the sound.
+Since v1.14.0 the window has pages; v1.15.0 adds the third and v1.16.5 the fourth. The tabs in the header, **[PLAY]**, **[FEEDBACK]**, **[FX]** and **[GRAIN]**, swap the middle row of the window, right of SOURCE, between the scope and OUTPUT above and the SEQUENCER below: **PLAY** shows the ENVELOPE, FILTER and MODULATION panels as before, **FEEDBACK** shows the voice's feedback loop (see [Feedback: a sound that plays itself](#feedback-a-sound-that-plays-itself)), **FX** the effects on the summed voices (see [Space: chorus, echo and reverb](#space-chorus-echo-and-reverb)), and **GRAIN** the granular source's spreads, FREEZE and SCAN SYNC, with a view of the grains (see [The GRAIN page](#the-grain-page)). SOURCE, the scope, OUTPUT, the header and the SEQUENCER are on every page, so you can play the sequencer and watch the spectrum while you turn the feedback or the echo up. **Ctrl+1** to **Ctrl+4** switch pages from the keyboard. The page shown is saved with the session, like SCANLINES; it is a view setting, so a DAW cannot automate it and it never changes the sound.
 
 ### Window size
 
@@ -895,7 +895,7 @@ Since v1.16.5 the **LFO** knob on the FEEDBACK page, beside the VEL knob, lets t
 4. Choose the Oscillator source with a Sine and set **→ PITCH** to 20%, then 50%, then 80% while you hold a note, watching the SPECTRUM. Find the point where the tone stops being steady and starts to rattle: that is the edge of instability. Lower the **CUTOFF** and hear the edge move: the filter decides how much comes back.
 5. Set → PITCH to 30% and → FOLD to 30% on a held note. Set the LFO to Sine at 0.2 Hz, then turn **LFO** (LFO FEEDBACK) up to +80%: the growl swells and clears every five seconds. Turn it to −80% and the breathing runs the other way.
 
-## Space: chorus and echo
+## Space: chorus, echo and reverb
 
 Everything so far happens inside a voice. Since v1.15.0 the sound of all the voices together can pass through two effects, and both are made of the same simple thing: a **delay**, the sound played back a moment later. A delay of a few milliseconds that keeps moving, added to the sound, makes it thicker and wider: a **chorus**. A delay of a tenth of a second or more, fed back into itself, makes the sound repeat: an **echo**. A third effect, the **reverb**, is a great many short delays mixed together, so the sound fills a room; it is added in v1.15.1 (see [REVERB](#reverb-size-damping-mix)).
 
@@ -1598,7 +1598,7 @@ Nothing here changes the tap or the loop; it is an amount that moves. But the so
 
 **GAIN** is the vertical fader beside the meters: it sets the output level from −48 dB to +6 dB, initially 0 dB, with the value shown under it. Drag it, nudge it with the mouse wheel, or double-click it to return to 0 dB. **WIDTH**, the slider at the top of the panel, controls pitch-based voice placement from 0% to 100%, initially 60%. At zero width, voices are centred; increasing width places notes below C4 towards the left and notes above C4 towards the right, reaching the extremes two octaves either side at full width.
 
-WIDTH is not the chorus or the echo (those are on the FX page, see [Space: chorus and echo](#space-chorus-and-echo)), nor a stereo image restored from an imported recording. A single C4 note remains centred even at full width, so try notes on either side of it or a chord when evaluating the control.
+WIDTH is not the chorus or the echo (those are on the FX page, see [Space: chorus, echo and reverb](#space-chorus-echo-and-reverb)), nor a stereo image restored from an imported recording. A single C4 note remains centred even at full width, so try notes on either side of it or a chord when evaluating the control.
 
 ### CHARACTER and MIX
 
