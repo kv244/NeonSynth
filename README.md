@@ -13,9 +13,9 @@ NeonSynth is a learning synthesizer for musicians and coders: every control show
 and the **[user manual](docs/NeonSynth-User-Manual.md)** teaches it by ear and maps it to the C++ source.
 
 **[Project site](https://kv244.github.io/NeonSynth/)**: the download, sound demos (including a tour of the
-104 factory presets), the manual, the two theory books and synth news, on one page.
+104 factory presets), the manual, the companion book and synth news, on one page.
 
-![NeonSynth v1.17.0 with its spectrum view and the step sequencer running, showing the filter's response curve on the spectrum display](docs/images/hero-v1.17.png)
+![NeonSynth v1.18.0 in its spectrum view, with the code panel showing the C++ lines behind CUTOFF, the live value 1503.4f filled in, over the resonant filter curve](docs/images/hero-v1.18.png)
 
 **[If you want to hear it in action](https://github.com/kv244/NeonSynth/releases/download/demo/neonsynth-demo.wav)**: a 42-second piece (WAV, 8 MB) in which every
 sound is NeonSynth, the drums included. Nine instances play together: a kick, snare and crash made by
@@ -64,14 +64,16 @@ and a final pitch bend. [`docs/demo/make_demo.py`](docs/demo/make_demo.py) rende
   your controller, with a ready map for the Arturia MiniLab 3.
 - **16-step sequencer**: sample-accurate, synced to the DAW or its own tempo, with swing, gate and three
   keyboard modes; a LENGTH of 1 to 16 steps, TIE and SLD (303-style slides) on every step, velocity as the
-  accent, a KEY and SCALE lock with 13 scales (choosing one fills the steps with it), ENTER to fill steps from your keyboard, pattern TOOLS
+  accent, a KEY and SCALE lock with 12 scales (choosing one fills the steps with it), ENTER to fill steps from your keyboard, pattern TOOLS
   (shift, octave, reverse, randomise in the scale, clear) and 32 levels of UNDO. The computer keyboard
   plays the steps (Q to I for steps 1-8, A to K for 9-16).
   CHORD turns one key into a chord (13 types; Diatonic follows the scale), and with STEPS lit the
   sequencer's steps and the step keys play chords too, sliding voice by voice from one to the next.
 - **Presets**: a preset bar with 104 factory presets in seven categories (also the DAW's program list), and
-  SAVE for your own, as `.neonpreset` files you can send to someone.
-- **You see what you hear**: oscilloscope, spectrum with the filter curve (and NAIVE's folded harmonics in red), the harmonics as bars, envelope with a dot per voice,
+  SAVE for your own, as `.neonpreset` files you can send to someone; a heart marks your favourites, and
+  the preset menu lists them first.
+- **You see what you hear**: the SHAPE strip draws the cycle you built and, beside it, HEARD, one cycle of
+  what the voice actually plays after the ring, envelope, drive and filter; oscilloscope, spectrum with the filter curve (and NAIVE's folded harmonics in red), the harmonics as bars, envelope with a dot per voice,
   the LFO's shape and position, the bend and mod-wheel positions, voice lights showing each voice's note and a stereo meter, a hint on every control and a ? button that opens the manual, in a window that scales from 75% to 150%. It looks like an old
   phosphor monitor: glowing traces with a short afterglow, a bezel, and scanlines you can switch off.
 - **Show me the code**: a panel shows the C++ behind any control you move, with its live value and a link to the source on GitHub.
@@ -80,7 +82,7 @@ and a final pitch bend. [`docs/demo/make_demo.py`](docs/demo/make_demo.py) rende
 
 ## How the sound is made
 
-![NeonSynth's signal path: MIDI (with HOLD) and the step sequencer feed up to 16 voices; each voice runs its source (the Oscillator band-limited, or from CUSTOM's 32 harmonic tables, and phase-modulated by FM on Oscillator and Random; CHOP, Noise and Fold for Oscillator and Random), the ring modulator, velocity and the amp envelope, drive and the filter, and a pitch-based pan; the voices are summed, then CHARACTER (a Volterra stage), tremolo, the chorus and the echo, output gain and a soft clipper. A shared modulation stage (LFO, pitch bend, mod-wheel vibrato, with each voice's GLIDE and pitch envelope) moves the pitch, the cutoff and the level.](docs/images/fig10-signal-path.png)
+![NeonSynth's DSP architecture, top to bottom: keyboard MIDI and the step sequencer go through MIDI routing (HOLD, CHORD) to up to 16 voices; a shared modulation stage (pitch bend, mod-wheel vibrato, the LFO) moves pitch, cutoff and level. In each voice one source plays: the Oscillator or Random (with FM, CHOP, noise and the 2x oversampled fold), the Sample or Granular; then the ring modulator, velocity and the amp envelope, drive and the filter, whose output feeds three feedback routes (to PITCH, FOLD and a tuned DELAY), an output DC blocker, aftertouch amp and the pitch-based pan. The voices are summed, then CHARACTER, tremolo, chorus, echo and reverb, GAIN and a soft clipper; the displays read the output.](docs/theory/images/dsp-architecture.png)
 
 The **[user manual](docs/NeonSynth-User-Manual.md)** explains every control, with listening exercises,
 sound-design starting points, troubleshooting and a tour of the C++ source. Each release also carries it
@@ -110,7 +112,8 @@ Windows 10 or 11, 64-bit. Download `NeonSynth-x.y.z-Windows-Setup.exe` from the
 In a DAW, rescan your VST3 plugins and look for **NeonSynth** under the manufacturer **AudioDSP**. In the
 Standalone, choose your audio output and MIDI input under **Options → Audio/MIDI Settings**; with no MIDI
 keyboard, press **RUN** and the sequencer plays. The installer is not code-signed yet, so Windows SmartScreen
-may ask you to confirm. The manual's first chapters cover setup in detail.
+may ask you to confirm. At start the Standalone checks GitHub for a newer release (the plugin never goes
+online); the ? menu switches that off. The manual's first chapters cover setup in detail.
 
 ## Building
 
