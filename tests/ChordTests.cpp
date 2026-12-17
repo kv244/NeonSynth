@@ -474,9 +474,9 @@ int main()
     std::printf ("\nHarmony (v1.18.1): naming, spelling, numerals, what a scale can make\n");
     {
         using Sc = StepSequencer::Scale;
-        const auto nameOf = [] (std::vector<int> notes, int key = 0, Sc scale = Sc::off)
+        const auto nameOf = [] (const std::vector<int>& notes, int key = 0, Sc scale = Sc::off)
         { return Harmony::chordName (Harmony::identify (notes.data(), (int) notes.size()), key, scale); };
-        const auto romanOf = [] (std::vector<int> notes, int key, Sc scale)
+        const auto romanOf = [] (const std::vector<int>& notes, int key, Sc scale)
         { return Harmony::roman (Harmony::identify (notes.data(), (int) notes.size()), key, scale); };
 
         check (nameOf ({ 57, 60, 64, 67 }) == "Am7", "A C E G is Am7");

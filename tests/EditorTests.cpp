@@ -614,6 +614,25 @@ int main()
         set (processor, "chord", 0.0f);
         set (processor, "seqScale", 1.0f);
         chordAfter (57, "A3   in C Major");   // CHORD Off: one key, its place in the scale (no chord)
+        if (auto* lights = findType<VoiceLeds> (ed); lights != nullptr)
+        {
+            playNote (processor, 61, true);   // C#: outside C Major
+            bool amber = false;
+            for (int tries = 0; tries < 50 && ! amber; ++tries)
+            {
+                pump (20);
+                for (int i = 0; i < NeonSynthProcessor::numVoices; ++i)
+                    amber = amber || lights->isShownOutsideScale (i);
+            }
+            check (amber, "a lit C#4 outside C Major is drawn amber");
+            if (auto* finder = findType<ScaleFinder> (ed))
+            {
+                finder->followHeldKeys();
+                check (finder->getPitchClasses() == (1 << 1), "FIND reads the key held (C#)");
+            }
+            else check (false, "FIND found");
+            playNote (processor, 61, false);
+        }
         set (processor, "seqScale", 0.0f);
         bool cleared = false;
         for (int tries = 0; tries < 100 && ! cleared; ++tries)
