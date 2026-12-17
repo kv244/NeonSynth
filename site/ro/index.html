@@ -79,13 +79,12 @@
       </button>
 
       <nav id="primary-nav" class="nav-links" aria-label="Principal">
-        <a href="#download">Descarcă</a>
-        <a href="#teaser">Teaser</a>
-        <a href="#sounds">Sunete</a>
+        <a href="#source">Explorează</a>
+        <a href="#sounds">Ascultă</a>
+        <a href="#presets">Preseturi</a>
         <a href="#learn">Învață</a>
-        <a href="#source">Cod sursă</a>
+        <a href="#download">Descarcă</a>
         <a href="#ios">Abonare</a>
-        <a href="#news">Noutăți</a>
         <button id="scanlines-btn" class="btn-scanlines" type="button" aria-pressed="true">[SCANLINES]</button>
         <a href="https://github.com/kv244/NeonSynth/releases/tag/v@VERSION@" class="btn btn-cyan btn-sm">Descarcă gratuit</a>
       </nav>
@@ -103,6 +102,7 @@
         </p>
         <div class="hero-actions">
           <a href="https://github.com/kv244/NeonSynth/releases/tag/v@VERSION@" class="btn btn-cyan">Descarcă gratuit (Windows v@VERSION@)</a>
+          <a href="#teaser" class="btn btn-outline">Vezi teaserul</a>
           <a href="#sounds" class="btn btn-outline">Ascultă demo-urile</a>
         </div>
         <p class="meta-line">VST3 &amp; Standalone &middot; AGPL-3.0-only &middot; Fără cont</p>
@@ -115,132 +115,11 @@
     </section>
 
     <section id="teaser" class="section container">
-      <div class="section-head">
-        <h2>NeonSynth în mișcare: teaser video</h2>
-        <p>Grilă neon, armonici de undă strălucitoare și energie synthwave.</p>
-      </div>
       <div class="video-container">
-        <video controls playsinline preload="metadata" poster="../assets/images/social-preview.png">
+        <video controls playsinline preload="metadata" poster="../assets/images/social-preview.png" aria-label="Teaser video NeonSynth">
           <source src="../assets/video/neonsynth-teaser.mp4" type="video/mp4">
           Browserul tău nu suportă elementul video.
         </video>
-      </div>
-    </section>
-
-    <section id="sounds" class="section container">
-      <div class="section-head">
-        <h2>Ascultă și privește</h2>
-        <p>Patru demonstrații DSP de bază, plus un clip cu cele cinci preseturi noi din v1.15. Clipurile se încarcă doar când apeși play.</p>
-      </div>
-
-      <div class="grid-4">
-        <article class="card">
-          <span class="tag tag-magenta">FOURIER</span>
-          <h3>Aliasing vizibil</h3>
-          <p>Activează modul NAIVE ca să auzi cum dispare limitarea de bandă, în timp ce armonicile reflectate se aprind în roșu.</p>
-          <picture><source srcset="../assets/images/fig12-aliasing.webp" type="image/webp"><img class="plot" src="../assets/images/fig12-aliasing.png" alt="Grafic de spectru cu armonici reflectate (aliasing)" width="1889" height="1535" decoding="async" loading="lazy"></picture>
-          <audio controls preload="none" aria-label="Demo audio: Aliasing vizibil">
-            <source src="../assets/aliasing.mp3" type="audio/mpeg">
-            <source src="https://github.com/kv244/NeonSynth/releases/download/demo/neonsynth-demo.wav" type="audio/wav">
-          </audio>
-        </article>
-
-        <article class="card">
-          <span class="tag tag-magenta">BENZI LATERALE</span>
-          <h3>Benzi laterale Bessel FM</h3>
-          <p>Modulație de fază și modulație inelară ale căror niveluri ale benzilor laterale urmează funcțiile Bessel.</p>
-          <picture><source srcset="../assets/images/fig14-ring-tab.webp" type="image/webp"><img class="plot" src="../assets/images/fig14-ring-tab.png" alt="Controalele Ring și FM din NeonSynth" width="610" height="830" decoding="async" loading="lazy"></picture>
-          <audio controls preload="none" aria-label="Demo audio: Benzi laterale Bessel FM">
-            <source src="../assets/bessel-fm.mp3" type="audio/mpeg">
-            <source src="https://github.com/kv244/NeonSynth/releases/download/demo/neonsynth-demo.wav" type="audio/wav">
-          </audio>
-        </article>
-
-        <article class="card">
-          <span class="tag tag-magenta">FEEDBACK</span>
-          <h3>Feedback care se setează singur</h3>
-          <p>Fiecare voce își retrimite ieșirea filtrată în înălțime, în drive-ul wavefolder-ului sau într-un delay comb acordat.</p>
-          <picture><source srcset="../assets/images/fig16-feedback-page.webp" type="image/webp"><img class="plot" src="../assets/images/fig16-feedback-page.png" alt="Pagina Feedback din NeonSynth" width="1264" height="430" decoding="async" loading="lazy"></picture>
-          <audio controls preload="none" aria-label="Demo audio: Feedback care se setează singur">
-            <source src="../assets/feedback.mp3" type="audio/mpeg">
-            <source src="https://github.com/kv244/NeonSynth/releases/download/demo/neonsynth-demo.wav" type="audio/wav">
-          </audio>
-        </article>
-
-        <article class="card">
-          <span class="tag tag-magenta">SPACE v1.15</span>
-          <h3>Spațiu și mișcare</h3>
-          <p>Chorus stereo, echo ping-pong sincronizat și pitch envelope pentru kick-uri, tom-uri și pad-uri.</p>
-          <picture><source srcset="../assets/images/fig17-fx-page.webp" type="image/webp"><img class="plot" src="../assets/images/fig17-fx-page.png" alt="Pagina FX din NeonSynth" width="1264" height="430" decoding="async" loading="lazy"></picture>
-          <audio controls preload="none" aria-label="Demo audio: Spațiu și mișcare">
-            <source src="../assets/space-fx.mp3" type="audio/mpeg">
-            <source src="https://github.com/kv244/NeonSynth/releases/download/demo/neonsynth-demo.wav" type="audio/wav">
-          </audio>
-        </article>
-      </div>
-
-      <article class="card card-cyan" style="margin-top: 1.5rem;">
-        <span class="tag tag-cyan">PRESETURI v1.15</span>
-        <h3>Nou în v1.15: cinci preseturi</h3>
-        <p>Acest clip redă doar cele cinci preseturi adăugate în v1.15: Analog Kick, Laser Zap, Dub Chord, Chorused Strings și Pitch-Drop Tom. NeonSynth vine cu 104 preseturi din fabrică în total; lista de sub player cuprinde cele 46 livrate cu v1.15.</p>
-        <iframe src="https://drive.google.com/file/d/1WDwUjggb457ZRZLEXlJ2wlwYLekhaLOm/preview" title="Demo audio cu preseturile noi din NeonSynth" width="100%" height="180" style="border:0;" allow="autoplay" loading="lazy"></iframe>
-        <details class="preset-list">
-          <summary>Toate cele 46 de preseturi din v1.15 (playerul de mai sus redă doar cele cinci marcate NOU)</summary>
-          <p class="muted">Numerotate ca în meniul de preseturi al sintetizatorului. NOU marchează cele cinci preseturi adăugate în v1.15.</p>
-          <ul class="clean-list">
-          <li><strong>Clape</strong>: 1&nbsp;Glass Bell, 2&nbsp;Comb Chime, 3&nbsp;Marimba Chop, 17&nbsp;Drawbar Organ, 18&nbsp;Square Ladder, 25&nbsp;Tubular Bells, 27&nbsp;Orchestra Hit, 31&nbsp;FM Electric Piano, 37&nbsp;Self-Oscillating Bell, 39&nbsp;Tuned Comb Pluck, 44&nbsp;Dub Chord <span class="preset-new">NOU</span></li>
-          <li><strong>Bas</strong>: 4&nbsp;Warm Sub, 5&nbsp;Folded Growl, 19&nbsp;Octave Stack, 32&nbsp;FM Bass, 38&nbsp;Feedback Growl</li>
-          <li><strong>Lead</strong>: 6&nbsp;Chopped Lead, 20&nbsp;Hollow Reed, 21&nbsp;Phase Matters, 22&nbsp;Aliased Arcade, 33&nbsp;FM Brass, 40&nbsp;Fold Scream</li>
-          <li><strong>Pad</strong>: 7&nbsp;Sampled Pad, 8&nbsp;Shimmer Cloud, 9&nbsp;Frozen Cloud, 23&nbsp;Vowel Ah, 28&nbsp;Swelling Brass Pad, 34&nbsp;Warm Console, 35&nbsp;Glass Choir, 41&nbsp;Breathing Drone, 45&nbsp;Chorused Strings <span class="preset-new">NOU</span></li>
-          <li><strong>Secvențe</strong>: 10&nbsp;Rounded Bass, 11&nbsp;Random Pluck, 12&nbsp;Broken Radio, 26&nbsp;Acid Line, 36&nbsp;Gated Ramp</li>
-          <li><strong>Percuție</strong>: 13&nbsp;Closed Hat Loop, 29&nbsp;Ring Clang, 42&nbsp;Analog Kick <span class="preset-new">NOU</span>, 46&nbsp;Pitch-Drop Tom <span class="preset-new">NOU</span></li>
-          <li><strong>FX</strong>: 14&nbsp;Wind Sweep, 15&nbsp;Gale, 16&nbsp;Drifting Cloud, 24&nbsp;Fold-back Siren, 30&nbsp;Fixed Robot, 43&nbsp;Laser Zap <span class="preset-new">NOU</span></li>
-          </ul>
-        </details>
-        <p class="muted"><a href="https://drive.google.com/file/d/1WDwUjggb457ZRZLEXlJ2wlwYLekhaLOm/view">Deschide clipul cu preseturile noi în Google Drive</a> dacă playerul nu se încarcă.</p>
-      </article>
-
-      <h3 style="margin-top: 2rem;">Nou în v1.17.2: trei randări demo</h3>
-      <p class="muted">Randate de scripturile demo din <code>docs/demo</code>, cu versiunea Linux a VST3 construită în CI, câte un acord ținut pe preset (nu pluginul Windows livrat). Sunt dezvoltatorul; sunt randările mele, nu un test de ascultare. Clipurile se încarcă abia când apeși play.</p>
-
-      <div class="grid-3">
-        <article class="card">
-          <span class="tag tag-magenta">VELOCITATE</span>
-          <h3>Velocitatea ca reglaj de timbru</h3>
-          <p>Touch FM Keys cântat la velocitatea 25, 55, 90 și 127, apoi Accent Fold Bass redându-și propria secvență la volum egal, așa că accentele vin de la wavefolder.</p>
-          <audio controls preload="none" aria-label="Demo audio: velocitatea ca reglaj de timbru">
-            <source src="../assets/velocity-demo.mp3" type="audio/mpeg">
-          </audio>
-          <details class="preset-list">
-            <summary>Lista de repere</summary>
-            <ul class="clean-list">
-              <li>0.0 s: Touch FM Keys, velocitate 25</li>
-              <li>3.1 s: velocitate 55</li>
-              <li>6.2 s: velocitate 90</li>
-              <li>9.3 s: velocitate 127</li>
-              <li>13.9 s: Accent Fold Bass, doar secvența</li>
-            </ul>
-          </details>
-        </article>
-
-        <article class="card">
-          <span class="tag tag-magenta">BIBLIOTECA DE FABRICĂ</span>
-          <h3>Turul bibliotecii de fabrică</h3>
-          <audio controls preload="none" aria-label="Demo audio: turul bibliotecii de fabrică">
-            <source src="../assets/factory-library-tour.mp3" type="audio/mpeg">
-          </audio>
-          <p class="muted"><a href="../assets/factory-library-tour.txt">Lista de repere cu timpii de start și nivelurile de vârf (text)</a></p>
-        </article>
-
-        <article class="card">
-          <span class="tag tag-magenta">FAVORITE</span>
-          <h3>Colajul favoritelor</h3>
-          <p>O listă-exemplu de patru preseturi (Touch FM Keys, Warm Sub, Glass Bell, Pressure Swell), redate unul după altul pe același acord ținut, așa cum face scriptul cu preseturile marcate cu inimioară (o funcție din v1.17.2). Preseturile utilizatorului sunt omise.</p>
-          <audio controls preload="none" aria-label="Demo audio: colajul favoritelor">
-            <source src="../assets/favourites-reel.mp3" type="audio/mpeg">
-          </audio>
-          <p class="muted"><a href="../assets/favourites-reel.txt">Lista de repere (text)</a></p>
-        </article>
       </div>
     </section>
 
@@ -257,7 +136,7 @@
           <ul class="clean-list">
             <li>4 motoare: Oscillator, Sample, Granular și Random</li>
             <li>104 preseturi din fabrică: basuri, clopote, pad-uri și percuție</li>
-            <li>Secvențiator cu 16 pași, blocare pe tonalitate/scară, ligații, slide-uri și undo</li>
+            <li>Secvențiator cu 16 pași, blocare pe tonalitate/scară, legături, slide-uri și undo</li>
             <li>Saturație Volterra CHARACTER, Chorus și Echo ping-pong sincronizat</li>
           </ul>
           <a href="https://github.com/kv244/NeonSynth/releases/tag/v@VERSION@" class="btn btn-outline">Descarcă installer-ul v@VERSION@</a>
@@ -280,17 +159,147 @@
       </div>
     </section>
 
-    <section id="learn" class="section container">
+    <section id="sounds" class="section container">
       <div class="section-head">
-        <h2>Citește manualele</h2>
-        <p>Gratuite online în Markdown și PDF (în engleză). Ediții Kindle formatate sunt planificate, la un preț mic.</p>
+        <h2>Ascultă și privește</h2>
+        <p>Cinci lecții scurte, fiecare cu un clip, o figură și codul C++ din spate. Clipurile se încarcă doar când apeși play.</p>
+      </div>
+
+      <!-- EXPERIMENTAL learn/ lessons: START (Hear & See strip). To roll back, see site/learn/README.md. -->
+      <p class="exp-line"><span class="exp-tag">Experimental</span> <a href="../learn/">Toate lecțiile: învață sinteza prin cod (EN)</a></p>
+      <div class="grid-lessons">
+        <article class="card lesson-card">
+          <span class="tag tag-magenta">FOURIER</span>
+          <h3><a href="../learn/aliasing-and-blep/">Aliasing, BLEP și BLAMP</a></h3>
+          <p>De ce un dinte de fierăstrău naiv sună aspru la note înalte și remediul în patru eșantioane.</p>
+          <audio controls preload="none" aria-label="Demo audio: aliasing">
+            <source src="../assets/aliasing.mp3" type="audio/mpeg">
+          </audio>
+          <p class="lesson-more"><a href="../learn/aliasing-and-blep/">Citește lecția (EN)</a></p>
+        </article>
+        <article class="card lesson-card">
+          <span class="tag tag-magenta">FILTRU</span>
+          <h3><a href="../learn/zero-delay-feedback-filter/">Filtrul cu feedback zero-delay</a></h3>
+          <p>O singură actualizare de cinci linii dă trece-jos, trece-bandă, trece-sus și notch.</p>
+          <audio controls preload="none" aria-label="Demo audio: Notch Sweep">
+            <source src="../assets/learn/087-notch-sweep.mp3" type="audio/mpeg">
+          </audio>
+          <p class="lesson-more"><a href="../learn/zero-delay-feedback-filter/">Citește lecția (EN)</a></p>
+        </article>
+        <article class="card lesson-card">
+          <span class="tag tag-magenta">BENZI LATERALE</span>
+          <h3><a href="../learn/fm-synthesis-bessel/">FM și benzile laterale Bessel</a></h3>
+          <p>Unde ajung benzile laterale, cât de tari sunt și de ce rapoartele sună metalic.</p>
+          <audio controls preload="none" aria-label="Demo audio: benzi laterale Bessel FM">
+            <source src="../assets/bessel-fm.mp3" type="audio/mpeg">
+          </audio>
+          <p class="lesson-more"><a href="../learn/fm-synthesis-bessel/">Citește lecția (EN)</a></p>
+        </article>
+        <article class="card lesson-card">
+          <span class="tag tag-magenta">GRANULE</span>
+          <h3><a href="../learn/granular-synthesis/">Sinteza granulară</a></h3>
+          <p>Granule cu fereastră, câștig de suprapunere și scanare față de viteza de redare.</p>
+          <audio controls preload="none" aria-label="Demo audio: Grain Chord Cloud">
+            <source src="../assets/learn/065-grain-chord-cloud.mp3" type="audio/mpeg">
+          </audio>
+          <p class="lesson-more"><a href="../learn/granular-synthesis/">Citește lecția (EN)</a></p>
+        </article>
+        <article class="card lesson-card">
+          <span class="tag tag-magenta">FEEDBACK</span>
+          <h3><a href="../learn/karplus-strong-comb-filter/">Karplus–Strong și filtrul pieptene</a></h3>
+          <p>O linie de întârziere, un trece-jos în buclă și o coardă ciupită.</p>
+          <audio controls preload="none" aria-label="Demo audio: Tuned Comb Pluck">
+            <source src="../assets/learn/039-tuned-comb-pluck.mp3" type="audio/mpeg">
+          </audio>
+          <p class="lesson-more"><a href="../learn/karplus-strong-comb-filter/">Citește lecția (EN)</a></p>
+        </article>
+      </div>
+      <!-- EXPERIMENTAL learn/ lessons: END -->
+    </section>
+
+    <section id="presets" class="section container">
+      <div class="section-head">
+        <h2>104 preseturi din fabrică</h2>
+        <p>Basuri, clopote, pad-uri, lead-uri, secvențe și percuție. Clipurile se încarcă doar când apeși play.</p>
+        <p class="muted">Randate de scripturile demo din <code>docs/demo</code>, cu versiunea Linux a VST3 construită în CI, câte un acord ținut pe preset (nu pluginul Windows livrat). Sunt dezvoltatorul; sunt randările mele, nu un test de ascultare.</p>
       </div>
 
       <div class="grid-3">
+        <article class="card">
+          <span class="tag tag-magenta">BIBLIOTECA DE FABRICĂ</span>
+          <h3>Turul bibliotecii de fabrică</h3>
+          <audio controls preload="none" aria-label="Demo audio: turul bibliotecii de fabrică">
+            <source src="../assets/factory-library-tour.mp3" type="audio/mpeg">
+          </audio>
+          <p class="muted"><a href="../assets/factory-library-tour.txt">Lista de repere cu timpii de start și nivelurile de vârf (text)</a></p>
+        </article>
+
+        <article class="card">
+          <span class="tag tag-magenta">FAVORITE</span>
+          <h3>Colajul favoritelor</h3>
+          <p>O listă-exemplu de patru preseturi (Touch FM Keys, Warm Sub, Glass Bell, Pressure Swell), redate unul după altul pe același acord ținut, așa cum face scriptul cu preseturile marcate cu inimioară. Preseturile utilizatorului sunt omise.</p>
+          <audio controls preload="none" aria-label="Demo audio: colajul favoritelor">
+            <source src="../assets/favourites-reel.mp3" type="audio/mpeg">
+          </audio>
+          <p class="muted"><a href="../assets/favourites-reel.txt">Lista de repere (text)</a></p>
+        </article>
+
+        <article class="card">
+          <span class="tag tag-magenta">VELOCITATE</span>
+          <h3>Velocitatea ca reglaj de timbru</h3>
+          <p>Touch FM Keys cântat la velocitatea 25, 55, 90 și 127, apoi Accent Fold Bass redându-și propria secvență la volum egal, așa că accentele vin de la wavefolder.</p>
+          <audio controls preload="none" aria-label="Demo audio: velocitatea ca reglaj de timbru">
+            <source src="../assets/velocity-demo.mp3" type="audio/mpeg">
+          </audio>
+          <details class="preset-list">
+            <summary>Lista de repere</summary>
+            <ul class="clean-list">
+              <li>0.0 s: Touch FM Keys, velocitate 25</li>
+              <li>3.1 s: velocitate 55</li>
+              <li>6.2 s: velocitate 90</li>
+              <li>9.3 s: velocitate 127</li>
+              <li>13.9 s: Accent Fold Bass, doar secvența</li>
+            </ul>
+          </details>
+        </article>
+      </div>
+
+      <article class="card card-cyan" style="margin-top: 1.5rem;">
+        <span class="tag tag-cyan">SPAȚIU ȘI MIȘCARE</span>
+        <h3>Chorus stereo, echo ping-pong, pitch envelope</h3>
+        <p>Chorus stereo, echo ping-pong sincronizat și pitch envelope pentru kick-uri, tom-uri și pad-uri.</p>
+        <picture><source srcset="../assets/images/fig17-fx-page.webp" type="image/webp"><img class="plot" src="../assets/images/fig17-fx-page.png" alt="Pagina FX din NeonSynth" width="1264" height="430" decoding="async" loading="lazy"></picture>
+        <audio controls preload="none" aria-label="Demo audio: spațiu și mișcare">
+          <source src="../assets/space-fx.mp3" type="audio/mpeg">
+          <source src="https://github.com/kv244/NeonSynth/releases/download/demo/neonsynth-demo.wav" type="audio/wav">
+        </audio>
+        <details class="preset-list">
+          <summary>Toate cele 104 preseturi din fabrică, pe categorii</summary>
+          <p class="muted">Numerotate ca în meniul de preseturi al sintetizatorului.</p>
+          <ul class="clean-list">
+          <li><strong>Clape</strong>: 1&nbsp;Glass Bell, 2&nbsp;Comb Chime, 3&nbsp;Marimba Chop, 17&nbsp;Drawbar Organ, 18&nbsp;Square Ladder, 25&nbsp;Tubular Bells, 27&nbsp;Orchestra Hit, 31&nbsp;FM Electric Piano, 37&nbsp;Self-Oscillating Bell, 39&nbsp;Tuned Comb Pluck, 44&nbsp;Dub Chord, 48&nbsp;Damped Room Keys, 50&nbsp;Touch FM Keys, 53&nbsp;Minor Seventh Stabs, 54&nbsp;Dorian Organ Chords, 61&nbsp;Rave Minor Stab, 62&nbsp;Major Key Progression, 68&nbsp;Saw Ramp Wah, 77&nbsp;Pitch-Click Pluck, 85&nbsp;Pad One-Shot, 88&nbsp;Tape Slap Keys, 93&nbsp;Major Triad Brass, 94&nbsp;Diminished Tension, 96&nbsp;Sus2 Pluck, 97&nbsp;Dominant Seventh Keys, 99&nbsp;Silent Film Dim7, 102&nbsp;Ring Beat Organ, 104&nbsp;Code: Fold by Hand</li>
+          <li><strong>Bas</strong>: 4&nbsp;Warm Sub, 5&nbsp;Folded Growl, 19&nbsp;Octave Stack, 32&nbsp;FM Bass, 38&nbsp;Feedback Growl, 70&nbsp;Sample-and-Hold Burble, 90&nbsp;Sub Octave Saturator, 92&nbsp;Velocity Growl</li>
+          <li><strong>Lead</strong>: 6&nbsp;Chopped Lead, 20&nbsp;Hollow Reed, 21&nbsp;Phase Matters, 22&nbsp;Aliased Arcade, 33&nbsp;FM Brass, 40&nbsp;Fold Scream, 66&nbsp;Square Octave Flip, 76&nbsp;Swoop-Up Lead, 89&nbsp;Klang Brass, 91&nbsp;Bitecrushed Lead, 101&nbsp;Resonant Saw Sweep, 103&nbsp;Code: Cutoff by Hand</li>
+          <li><strong>Pad</strong>: 7&nbsp;Sampled Pad, 8&nbsp;Shimmer Cloud, 9&nbsp;Frozen Cloud, 23&nbsp;Vowel Ah, 28&nbsp;Swelling Brass Pad, 34&nbsp;Warm Console, 35&nbsp;Glass Choir, 41&nbsp;Breathing Drone, 45&nbsp;Chorused Strings, 47&nbsp;Hall Pad, 52&nbsp;Pressure Swell, 55&nbsp;Frozen Choir, 60&nbsp;One-Finger Strings, 64&nbsp;Pressure Chord Swell, 65&nbsp;Grain Chord Cloud, 67&nbsp;Square Trance Gate, 69&nbsp;Backwards Swell, 73&nbsp;Random Drift Pad, 74&nbsp;Four-Bar Tide, 86&nbsp;Pad Release Tail, 87&nbsp;Notch Sweep, 95&nbsp;Augmented Dream, 98&nbsp;Half-Diminished Pad</li>
+          <li><strong>Secvențe</strong>: 10&nbsp;Rounded Bass, 11&nbsp;Random Pluck, 12&nbsp;Broken Radio, 26&nbsp;Acid Line, 36&nbsp;Gated Ramp, 51&nbsp;Accent Fold Bass, 57&nbsp;Generative Bells, 58&nbsp;Broken Arp, 63&nbsp;Harmonic Minor Pulse, 78&nbsp;Swung Blues Bass, 79&nbsp;Phrygian Triplets, 80&nbsp;Lydian Rolls, 81&nbsp;Mixolydian Shuffle, 82&nbsp;Locrian Clock, 83&nbsp;Whole-Tone Dream, 84&nbsp;Latched Transpose, 100&nbsp;Sequenced Chord Progression</li>
+          <li><strong>Percuție</strong>: 13&nbsp;Closed Hat Loop, 29&nbsp;Ring Clang, 42&nbsp;Analog Kick, 46&nbsp;Pitch-Drop Tom</li>
+          <li><strong>FX</strong>: 14&nbsp;Wind Sweep, 15&nbsp;Gale, 16&nbsp;Drifting Cloud, 24&nbsp;Fold-back Siren, 30&nbsp;Fixed Robot, 43&nbsp;Laser Zap, 49&nbsp;Swell Echo Wash, 56&nbsp;Tempo Cloud, 59&nbsp;Breathing Feedback, 71&nbsp;Computer Bleeps, 72&nbsp;Saw Siren, 75&nbsp;Rising Chirp</li>
+          </ul>
+        </details>
+      </article>
+    </section>
+
+    <section id="learn" class="section container">
+      <div class="section-head">
+        <h2>Învață</h2>
+        <p>Două cărți gratuite, online în Markdown și PDF (în engleză). Edițiile Kindle formatate sunt planificate, la un preț mic. Pentru variante scurte, practice, vezi cele <a href="../learn/">cinci lecții experimentale</a> (în engleză).</p>
+      </div>
+
+      <div class="grid-2">
         <article class="card card-amber">
           <span class="tag tag-amber">VOLUMUL 1</span>
           <h3>Manualul de utilizare NeonSynth</h3>
-          <p>Exerciții de ascultare ghidate, referință a controalelor și rețete de sound design verificate pe audio randat.</p>
+          <p>Pentru muzicieni; nu e nevoie de programare. Exerciții de ascultare ghidate, referință a controalelor și rețete de sound design verificate pe audio randat.</p>
           <div class="inline-actions">
             <a href="https://github.com/kv244/NeonSynth/blob/master/docs/NeonSynth-User-Manual.md" class="btn btn-outline btn-sm">Citește gratuit (EN)</a>
             <a href="https://github.com/kv244/NeonSynth/releases/download/v@VERSION@/NeonSynth-User-Manual-@VERSION@.pdf" class="btn btn-outline btn-sm">PDF (EN)</a>
@@ -298,20 +307,11 @@
         </article>
 
         <article class="card card-amber">
-          <span class="tag tag-amber">MANUAL DSP</span>
+          <span class="tag tag-amber">VOLUMUL 2</span>
           <h3>DSP-ul din spatele NeonSynth</h3>
-          <p>Oscilatoare cu bandă limitată, filtre cu zero delay, sinteză granulară, bucle de feedback și efecte, explicate.</p>
+          <p>Pentru programatori: matematica, codul și cum scriptezi plugin-ul din Python. Oscilatoare cu bandă limitată, filtre zero-delay, sinteză granulară, bucle de feedback și efecte, cu demonstrații, identități ale benzilor laterale Bessel și nuclee Volterra.</p>
           <div class="inline-actions">
             <a href="https://github.com/kv244/NeonSynth/blob/master/docs/theory/DSP-Behind-NeonSynth.md" class="btn btn-outline btn-sm">Citește gratuit (EN)</a>
-            <button type="button" class="btn btn-disabled btn-sm" disabled>Kindle — în curând</button>
-          </div>
-        </article>
-
-        <article class="card card-amber">
-          <span class="tag tag-amber">REFERINȚĂ</span>
-          <h3>Compendiu matematic</h3>
-          <p>Demonstrații, identități ale benzilor laterale Bessel, nuclee Volterra și ecuațiile din spatele fiecărei etape. Din v1.17.1 este Partea I a cărții DSP-ul din spatele NeonSynth; PDF-ul deschide acea carte.</p>
-          <div class="inline-actions">
             <a href="https://github.com/kv244/NeonSynth/releases/download/v@VERSION@/The-DSP-Behind-NeonSynth-v@VERSION@.pdf" class="btn btn-outline btn-sm">PDF (EN)</a>
             <button type="button" class="btn btn-disabled btn-sm" disabled>Kindle — în curând</button>
           </div>
@@ -329,7 +329,7 @@
       <div class="matrix">
         <div class="matrix-row">
           <div>
-            <strong>Windows 10 / 11 (64 de biți)</strong>
+            <strong>Windows 10 / 11 (64-bit)</strong>
             <span class="muted">Installer VST3 &amp; Standalone (testat în Ableton Live și Renoise)</span>
           </div>
           <a href="https://github.com/kv244/NeonSynth/releases/download/v@VERSION@/NeonSynth-@VERSION@-Windows-Setup.exe" class="btn btn-cyan btn-sm">Descarcă v@VERSION@</a>
@@ -349,6 +349,7 @@
           <span class="badge badge-muted">Planificat</span>
         </div>
       </div>
+      <p class="muted">Ce s-a schimbat în fiecare versiune: <a href="https://github.com/kv244/NeonSynth/blob/master/CHANGELOG.md">Changelog</a> (în engleză).</p>
     </section>
 
     <section id="ios" class="section container">
@@ -373,17 +374,6 @@
           <p id="form-status" class="form-status" role="status" aria-live="polite"></p>
         </form>
       </div>
-    </section>
-    <section id="news" class="section container">
-      <div class="section-head">
-        <p class="eyebrow">// FLUX LIVE</p>
-        <h2>Noutăți din lumea sintetizatoarelor și a tehnologiei muzicale</h2>
-        <p>Ultimele titluri de la CDM, Synth Anatomy și Mixmag (în engleză). Fiecare link deschide articolul original pe site-ul său.</p>
-      </div>
-      <div id="news-grid" class="grid-3 news-grid" data-src="../news.json" aria-live="polite">
-        <p class="muted">Se încarcă titlurile&hellip;</p>
-      </div>
-      <p id="news-updated" class="news-status"></p>
     </section>
   </main>
 

@@ -79,16 +79,12 @@
       </button>
 
       <nav id="primary-nav" class="nav-links" aria-label="Primary">
-        <a href="#download">Download</a>
-        <a href="#teaser">Teaser</a>
-        <a href="#sounds">Sounds</a>
+        <a href="#source">Explore</a>
+        <a href="#sounds">Hear</a>
+        <a href="#presets">Presets</a>
         <a href="#learn">Learn</a>
-        <!-- EXPERIMENTAL learn/ lessons: START -->
-        <a href="./learn/">Lessons</a>
-        <!-- EXPERIMENTAL learn/ lessons: END -->
-        <a href="#source">Source</a>
+        <a href="#download">Download</a>
         <a href="#ios">Updates</a>
-        <a href="#news">News</a>
         <button id="scanlines-btn" class="btn-scanlines" type="button" aria-pressed="true">[SCANLINES]</button>
         <a href="https://github.com/kv244/NeonSynth/releases/tag/v@VERSION@" class="btn btn-cyan btn-sm">Download Free</a>
       </nav>
@@ -106,6 +102,7 @@
         </p>
         <div class="hero-actions">
           <a href="https://github.com/kv244/NeonSynth/releases/tag/v@VERSION@" class="btn btn-cyan">Download Free (Windows v@VERSION@)</a>
+          <a href="#teaser" class="btn btn-outline">Watch the Teaser</a>
           <a href="#sounds" class="btn btn-outline">Hear Demos</a>
         </div>
         <p class="meta-line">VST3 &amp; Standalone &middot; AGPL-3.0-only &middot; No account required</p>
@@ -118,22 +115,54 @@
     </section>
 
     <section id="teaser" class="section container">
-      <div class="section-head">
-        <h2>NeonSynth in Motion: Video Teaser</h2>
-        <p>Neon grid, glowing waveform harmonics, and synthwave energy.</p>
-      </div>
       <div class="video-container">
-        <video controls playsinline preload="metadata" poster="./assets/images/social-preview.png">
+        <video controls playsinline preload="metadata" poster="./assets/images/social-preview.png" aria-label="NeonSynth video teaser">
           <source src="./assets/video/neonsynth-teaser.mp4" type="video/mp4">
           Your browser does not support the video tag.
         </video>
       </div>
     </section>
 
+    <section id="source" class="section container">
+      <div class="section-head">
+        <h2>Two Ways to Explore</h2>
+        <p>Built as a single instrument for musicians and a transparent lab for DSP learners.</p>
+      </div>
+
+      <div class="grid-2">
+        <article class="card card-cyan">
+          <span class="tag tag-cyan">FOR MUSICIANS</span>
+          <h3>Playable Out of the Box</h3>
+          <ul class="clean-list">
+            <li>4 engines: Oscillator, Sample, Granular, and Random</li>
+            <li>104 factory presets covering basses, bells, pads, and drums</li>
+            <li>16-step sequencer with key/scale lock, ties, slides, and undo</li>
+            <li>Volterra CHARACTER saturation, Chorus, and synced Ping-Pong Echo</li>
+          </ul>
+          <a href="https://github.com/kv244/NeonSynth/releases/tag/v@VERSION@" class="btn btn-outline">Get v@VERSION@ Installer</a>
+        </article>
+
+        <article class="card card-green">
+          <span class="tag tag-green">FOR LEARNERS &amp; CODERS</span>
+          <h3>Inspectable C++20 / JUCE 9</h3>
+          <ul class="clean-list">
+            <li>Clean voice architecture linking UI controls straight to DSP code</li>
+            <li>32-harmonic CUSTOM &amp; DRAW builder plus NAIVE aliasing lab</li>
+            <li>50/50 CTest suites and bit-identical cross-version render checks</li>
+            <li>Open issues and templates ready for DAW compatibility reports</li>
+          </ul>
+          <div class="inline-actions">
+            <a href="https://github.com/kv244/NeonSynth" class="btn btn-outline">Browse Source</a>
+            <a href="https://github.com/kv244/NeonSynth/issues" class="btn btn-outline">Report a Test</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
     <section id="sounds" class="section container">
       <div class="section-head">
         <h2>Hear &amp; See</h2>
-        <p>Five short lessons, each with a clip, a figure and the C++ behind it. Plus the presets. Clips load only when you press play.</p>
+        <p>Five short lessons, each with a clip, a figure and the C++ behind it. Clips load only when you press play.</p>
       </div>
 
       <!-- EXPERIMENTAL learn/ lessons: START (Hear & See strip). To roll back, see site/learn/README.md. -->
@@ -186,39 +215,35 @@
         </article>
       </div>
       <!-- EXPERIMENTAL learn/ lessons: END -->
+    </section>
 
-      <article class="card card-cyan" style="margin-top: 1.5rem;">
-        <span class="tag tag-cyan">NEW IN v1.15</span>
-        <h3>New in v1.15: Space, Motion and Five Presets</h3>
-        <p>Stereo chorus, synced ping-pong echo, and a pitch envelope for kicks, toms, and pads.</p>
-        <picture><source srcset="./assets/images/fig17-fx-page.webp" type="image/webp"><img class="plot" src="./assets/images/fig17-fx-page.png" alt="NeonSynth FX page" width="1264" height="430" decoding="async" loading="lazy"></picture>
-        <audio controls preload="none" aria-label="Space and Motion audio demo">
-          <source src="./assets/space-fx.mp3" type="audio/mpeg">
-          <source src="https://github.com/kv244/NeonSynth/releases/download/demo/neonsynth-demo.wav" type="audio/wav">
-        </audio>
-        <p>The clip below plays only the five presets added in v1.15.</p>
-        <p>They are Analog Kick, Laser Zap, Dub Chord, Chorused Strings, and Pitch-Drop Tom. NeonSynth ships with 104 factory presets in total; the list below is the 46 that shipped with v1.15.</p>
-        <iframe src="https://drive.google.com/file/d/1WDwUjggb457ZRZLEXlJ2wlwYLekhaLOm/preview" title="NeonSynth new presets audio demo" width="100%" height="180" style="border:0;" allow="autoplay" loading="lazy"></iframe>
-        <details class="preset-list">
-          <summary>All 46 factory presets in v1.15 (the player above plays only the five marked NEW)</summary>
-          <p class="muted">Numbered as in the synth's preset menu. NEW marks the five presets added in v1.15.</p>
-          <ul class="clean-list">
-          <li><strong>Keys</strong>: 1&nbsp;Glass Bell, 2&nbsp;Comb Chime, 3&nbsp;Marimba Chop, 17&nbsp;Drawbar Organ, 18&nbsp;Square Ladder, 25&nbsp;Tubular Bells, 27&nbsp;Orchestra Hit, 31&nbsp;FM Electric Piano, 37&nbsp;Self-Oscillating Bell, 39&nbsp;Tuned Comb Pluck, 44&nbsp;Dub Chord <span class="preset-new">NEW</span></li>
-          <li><strong>Bass</strong>: 4&nbsp;Warm Sub, 5&nbsp;Folded Growl, 19&nbsp;Octave Stack, 32&nbsp;FM Bass, 38&nbsp;Feedback Growl</li>
-          <li><strong>Lead</strong>: 6&nbsp;Chopped Lead, 20&nbsp;Hollow Reed, 21&nbsp;Phase Matters, 22&nbsp;Aliased Arcade, 33&nbsp;FM Brass, 40&nbsp;Fold Scream</li>
-          <li><strong>Pad</strong>: 7&nbsp;Sampled Pad, 8&nbsp;Shimmer Cloud, 9&nbsp;Frozen Cloud, 23&nbsp;Vowel Ah, 28&nbsp;Swelling Brass Pad, 34&nbsp;Warm Console, 35&nbsp;Glass Choir, 41&nbsp;Breathing Drone, 45&nbsp;Chorused Strings <span class="preset-new">NEW</span></li>
-          <li><strong>Sequence</strong>: 10&nbsp;Rounded Bass, 11&nbsp;Random Pluck, 12&nbsp;Broken Radio, 26&nbsp;Acid Line, 36&nbsp;Gated Ramp</li>
-          <li><strong>Percussion</strong>: 13&nbsp;Closed Hat Loop, 29&nbsp;Ring Clang, 42&nbsp;Analog Kick <span class="preset-new">NEW</span>, 46&nbsp;Pitch-Drop Tom <span class="preset-new">NEW</span></li>
-          <li><strong>FX</strong>: 14&nbsp;Wind Sweep, 15&nbsp;Gale, 16&nbsp;Drifting Cloud, 24&nbsp;Fold-back Siren, 30&nbsp;Fixed Robot, 43&nbsp;Laser Zap <span class="preset-new">NEW</span></li>
-          </ul>
-        </details>
-        <p class="muted"><a href="https://drive.google.com/file/d/1WDwUjggb457ZRZLEXlJ2wlwYLekhaLOm/view">Open the new-presets clip in Google Drive</a> if the player does not load.</p>
-      </article>
-
-      <h3 style="margin-top: 2rem;">New in v1.17.2: three demo renders</h3>
-      <p class="muted">Rendered by the demo scripts in <code>docs/demo</code> from the Linux VST3 build in CI, one held chord per preset (not the shipped Windows plugin). I'm the developer; these are my own renders, not a listening test. Clips load only when you press play.</p>
+    <section id="presets" class="section container">
+      <div class="section-head">
+        <h2>104 Factory Presets</h2>
+        <p>Basses, bells, pads, leads, sequences and drums. Clips load only when you press play.</p>
+        <p class="muted">Rendered by the demo scripts in <code>docs/demo</code> from the Linux VST3 build in CI, one held chord per preset (not the shipped Windows plugin). I'm the developer; these are my own renders, not a listening test.</p>
+      </div>
 
       <div class="grid-3">
+        <article class="card">
+          <span class="tag tag-magenta">FACTORY LIBRARY</span>
+          <h3>Factory Library Tour</h3>
+          <audio controls preload="none" aria-label="Factory Library Tour audio demo">
+            <source src="./assets/factory-library-tour.mp3" type="audio/mpeg">
+          </audio>
+          <p class="muted"><a href="./assets/factory-library-tour.txt">Cue list with start times and peak levels (text)</a></p>
+        </article>
+
+        <article class="card">
+          <span class="tag tag-magenta">FAVOURITES</span>
+          <h3>Favourites Reel</h3>
+          <p>A sample favourites list of four presets (Touch FM Keys, Warm Sub, Glass Bell, Pressure Swell), played one after another on the same held chord, as the script does for the presets marked with the heart. User presets are skipped.</p>
+          <audio controls preload="none" aria-label="Favourites Reel audio demo">
+            <source src="./assets/favourites-reel.mp3" type="audio/mpeg">
+          </audio>
+          <p class="muted"><a href="./assets/favourites-reel.txt">Cue list (text)</a></p>
+        </article>
+
         <article class="card">
           <span class="tag tag-magenta">VELOCITY</span>
           <h3>Velocity as a Tone Control</h3>
@@ -237,76 +262,44 @@
             </ul>
           </details>
         </article>
-
-        <article class="card">
-          <span class="tag tag-magenta">FACTORY LIBRARY</span>
-          <h3>Factory Library Tour</h3>
-          <audio controls preload="none" aria-label="Factory Library Tour audio demo">
-            <source src="./assets/factory-library-tour.mp3" type="audio/mpeg">
-          </audio>
-          <p class="muted"><a href="./assets/factory-library-tour.txt">Cue list with start times and peak levels (text)</a></p>
-        </article>
-
-        <article class="card">
-          <span class="tag tag-magenta">FAVOURITES</span>
-          <h3>Favourites Reel</h3>
-          <p>A sample favourites list of four presets (Touch FM Keys, Warm Sub, Glass Bell, Pressure Swell), played one after another on the same held chord, as the script does for the presets marked with the heart (a v1.17.2 feature). User presets are skipped.</p>
-          <audio controls preload="none" aria-label="Favourites Reel audio demo">
-            <source src="./assets/favourites-reel.mp3" type="audio/mpeg">
-          </audio>
-          <p class="muted"><a href="./assets/favourites-reel.txt">Cue list (text)</a></p>
-        </article>
-      </div>
-    </section>
-
-    <section id="source" class="section container">
-      <div class="section-head">
-        <h2>Two Ways to Explore</h2>
-        <p>Built as a single instrument for musicians and a transparent lab for DSP learners.</p>
       </div>
 
-      <div class="grid-2">
-        <article class="card card-cyan">
-          <span class="tag tag-cyan">FOR MUSICIANS</span>
-          <h3>Playable Out of the Box</h3>
+      <article class="card card-cyan" style="margin-top: 1.5rem;">
+        <span class="tag tag-cyan">SPACE &amp; MOTION</span>
+        <h3>Stereo Chorus, Ping-Pong Echo, Pitch Envelope</h3>
+        <p>Stereo chorus, synced ping-pong echo, and a pitch envelope for kicks, toms, and pads.</p>
+        <picture><source srcset="./assets/images/fig17-fx-page.webp" type="image/webp"><img class="plot" src="./assets/images/fig17-fx-page.png" alt="NeonSynth FX page" width="1264" height="430" decoding="async" loading="lazy"></picture>
+        <audio controls preload="none" aria-label="Space and Motion audio demo">
+          <source src="./assets/space-fx.mp3" type="audio/mpeg">
+          <source src="https://github.com/kv244/NeonSynth/releases/download/demo/neonsynth-demo.wav" type="audio/wav">
+        </audio>
+        <details class="preset-list">
+          <summary>All 104 factory presets, by category</summary>
+          <p class="muted">Numbered as in the synth's preset menu.</p>
           <ul class="clean-list">
-            <li>4 engines: Oscillator, Sample, Granular, and Random</li>
-            <li>104 factory presets covering basses, bells, pads, and drums</li>
-            <li>16-step sequencer with key/scale lock, ties, slides, and undo</li>
-            <li>Volterra CHARACTER saturation, Chorus, and synced Ping-Pong Echo</li>
+          <li><strong>Keys</strong>: 1&nbsp;Glass Bell, 2&nbsp;Comb Chime, 3&nbsp;Marimba Chop, 17&nbsp;Drawbar Organ, 18&nbsp;Square Ladder, 25&nbsp;Tubular Bells, 27&nbsp;Orchestra Hit, 31&nbsp;FM Electric Piano, 37&nbsp;Self-Oscillating Bell, 39&nbsp;Tuned Comb Pluck, 44&nbsp;Dub Chord, 48&nbsp;Damped Room Keys, 50&nbsp;Touch FM Keys, 53&nbsp;Minor Seventh Stabs, 54&nbsp;Dorian Organ Chords, 61&nbsp;Rave Minor Stab, 62&nbsp;Major Key Progression, 68&nbsp;Saw Ramp Wah, 77&nbsp;Pitch-Click Pluck, 85&nbsp;Pad One-Shot, 88&nbsp;Tape Slap Keys, 93&nbsp;Major Triad Brass, 94&nbsp;Diminished Tension, 96&nbsp;Sus2 Pluck, 97&nbsp;Dominant Seventh Keys, 99&nbsp;Silent Film Dim7, 102&nbsp;Ring Beat Organ, 104&nbsp;Code: Fold by Hand</li>
+          <li><strong>Bass</strong>: 4&nbsp;Warm Sub, 5&nbsp;Folded Growl, 19&nbsp;Octave Stack, 32&nbsp;FM Bass, 38&nbsp;Feedback Growl, 70&nbsp;Sample-and-Hold Burble, 90&nbsp;Sub Octave Saturator, 92&nbsp;Velocity Growl</li>
+          <li><strong>Lead</strong>: 6&nbsp;Chopped Lead, 20&nbsp;Hollow Reed, 21&nbsp;Phase Matters, 22&nbsp;Aliased Arcade, 33&nbsp;FM Brass, 40&nbsp;Fold Scream, 66&nbsp;Square Octave Flip, 76&nbsp;Swoop-Up Lead, 89&nbsp;Klang Brass, 91&nbsp;Bitecrushed Lead, 101&nbsp;Resonant Saw Sweep, 103&nbsp;Code: Cutoff by Hand</li>
+          <li><strong>Pad</strong>: 7&nbsp;Sampled Pad, 8&nbsp;Shimmer Cloud, 9&nbsp;Frozen Cloud, 23&nbsp;Vowel Ah, 28&nbsp;Swelling Brass Pad, 34&nbsp;Warm Console, 35&nbsp;Glass Choir, 41&nbsp;Breathing Drone, 45&nbsp;Chorused Strings, 47&nbsp;Hall Pad, 52&nbsp;Pressure Swell, 55&nbsp;Frozen Choir, 60&nbsp;One-Finger Strings, 64&nbsp;Pressure Chord Swell, 65&nbsp;Grain Chord Cloud, 67&nbsp;Square Trance Gate, 69&nbsp;Backwards Swell, 73&nbsp;Random Drift Pad, 74&nbsp;Four-Bar Tide, 86&nbsp;Pad Release Tail, 87&nbsp;Notch Sweep, 95&nbsp;Augmented Dream, 98&nbsp;Half-Diminished Pad</li>
+          <li><strong>Sequence</strong>: 10&nbsp;Rounded Bass, 11&nbsp;Random Pluck, 12&nbsp;Broken Radio, 26&nbsp;Acid Line, 36&nbsp;Gated Ramp, 51&nbsp;Accent Fold Bass, 57&nbsp;Generative Bells, 58&nbsp;Broken Arp, 63&nbsp;Harmonic Minor Pulse, 78&nbsp;Swung Blues Bass, 79&nbsp;Phrygian Triplets, 80&nbsp;Lydian Rolls, 81&nbsp;Mixolydian Shuffle, 82&nbsp;Locrian Clock, 83&nbsp;Whole-Tone Dream, 84&nbsp;Latched Transpose, 100&nbsp;Sequenced Chord Progression</li>
+          <li><strong>Percussion</strong>: 13&nbsp;Closed Hat Loop, 29&nbsp;Ring Clang, 42&nbsp;Analog Kick, 46&nbsp;Pitch-Drop Tom</li>
+          <li><strong>FX</strong>: 14&nbsp;Wind Sweep, 15&nbsp;Gale, 16&nbsp;Drifting Cloud, 24&nbsp;Fold-back Siren, 30&nbsp;Fixed Robot, 43&nbsp;Laser Zap, 49&nbsp;Swell Echo Wash, 56&nbsp;Tempo Cloud, 59&nbsp;Breathing Feedback, 71&nbsp;Computer Bleeps, 72&nbsp;Saw Siren, 75&nbsp;Rising Chirp</li>
           </ul>
-          <a href="https://github.com/kv244/NeonSynth/releases/tag/v@VERSION@" class="btn btn-outline">Get v@VERSION@ Installer</a>
-        </article>
-
-        <article class="card card-green">
-          <span class="tag tag-green">FOR LEARNERS &amp; CODERS</span>
-          <h3>Inspectable C++20 / JUCE 9</h3>
-          <ul class="clean-list">
-            <li>Clean voice architecture linking UI controls straight to DSP code</li>
-            <li>32-harmonic CUSTOM &amp; DRAW builder plus NAIVE aliasing lab</li>
-            <li>50/50 CTest suites and bit-identical cross-version render checks</li>
-            <li>Open issues and templates ready for DAW compatibility reports</li>
-          </ul>
-          <div class="inline-actions">
-            <a href="https://github.com/kv244/NeonSynth" class="btn btn-outline">Browse Source</a>
-            <a href="https://github.com/kv244/NeonSynth/issues" class="btn btn-outline">Report a Test</a>
-          </div>
-        </article>
-      </div>
+        </details>
+      </article>
     </section>
 
     <section id="learn" class="section container">
       <div class="section-head">
-        <h2>Read the Books</h2>
-        <p>Free online in Markdown and PDF. Formatted Kindle editions are planned for a small fee.</p>
+        <h2>Learn</h2>
+        <p>Two free books, online in Markdown and PDF (in English). Formatted Kindle editions are planned for a small fee. For short, hands-on versions, see the <a href="./learn/">five experimental lessons</a>.</p>
       </div>
 
-
-      <div class="grid-3">
+      <div class="grid-2">
         <article class="card card-amber">
           <span class="tag tag-amber">VOLUME 1</span>
           <h3>NeonSynth User Manual</h3>
-          <p>Guided listening exercises, control reference, and sound-design recipes verified against rendered audio.</p>
+          <p>For musicians; no programming needed. Guided listening exercises, control reference, and sound-design recipes verified against rendered audio.</p>
           <div class="inline-actions">
             <a href="https://github.com/kv244/NeonSynth/blob/master/docs/NeonSynth-User-Manual.md" class="btn btn-outline btn-sm">Read Free</a>
             <a href="https://github.com/kv244/NeonSynth/releases/download/v@VERSION@/NeonSynth-User-Manual-@VERSION@.pdf" class="btn btn-outline btn-sm">PDF</a>
@@ -314,20 +307,11 @@
         </article>
 
         <article class="card card-amber">
-          <span class="tag tag-amber">DSP TEXTBOOK</span>
+          <span class="tag tag-amber">VOLUME 2</span>
           <h3>The DSP Behind NeonSynth</h3>
-          <p>Band-limited oscillators, zero-delay filters, granular synthesis, feedback loops, and effects explained.</p>
+          <p>For programmers: the mathematics, the code, and how to script the plug-in from Python. Band-limited oscillators, zero-delay filters, granular synthesis, feedback loops and effects, with derivations, Bessel sideband identities and Volterra kernels.</p>
           <div class="inline-actions">
             <a href="https://github.com/kv244/NeonSynth/blob/master/docs/theory/DSP-Behind-NeonSynth.md" class="btn btn-outline btn-sm">Read Free</a>
-            <button type="button" class="btn btn-disabled btn-sm" disabled>Kindle — Coming Soon</button>
-          </div>
-        </article>
-
-        <article class="card card-amber">
-          <span class="tag tag-amber">REFERENCE</span>
-          <h3>Mathematical Compendium</h3>
-          <p>Derivations, Bessel sideband identities, Volterra kernels, and equations behind every stage. Since v1.17.1 it is Part I of The DSP Behind NeonSynth; the PDF opens that book.</p>
-          <div class="inline-actions">
             <a href="https://github.com/kv244/NeonSynth/releases/download/v@VERSION@/The-DSP-Behind-NeonSynth-v@VERSION@.pdf" class="btn btn-outline btn-sm">PDF</a>
             <button type="button" class="btn btn-disabled btn-sm" disabled>Kindle — Coming Soon</button>
           </div>
@@ -365,6 +349,7 @@
           <span class="badge badge-muted">Planned</span>
         </div>
       </div>
+      <p class="muted">What changed in each release: <a href="https://github.com/kv244/NeonSynth/blob/master/CHANGELOG.md">Changelog</a>.</p>
     </section>
 
     <section id="ios" class="section container">
@@ -389,17 +374,6 @@
           <p id="form-status" class="form-status" role="status" aria-live="polite"></p>
         </form>
       </div>
-    </section>
-    <section id="news" class="section container">
-      <div class="section-head">
-        <p class="eyebrow">// LIVE FEED</p>
-        <h2>Synth &amp; Music-Tech News</h2>
-        <p>The latest headlines from CDM, Synth Anatomy and Mixmag. Each link opens the original article on its own site.</p>
-      </div>
-      <div id="news-grid" class="grid-3 news-grid" aria-live="polite">
-        <p class="muted">Loading headlines&hellip;</p>
-      </div>
-      <p id="news-updated" class="news-status"></p>
     </section>
   </main>
 
