@@ -18,6 +18,9 @@ namespace
     constexpr int mapWidth = 468, mapHeight = 276;
     constexpr int cellX0 = 132, cellY0 = 49, cellPitchX = 27, cellPitchY = 17, cellW = 26, cellH = 15;
 
+    /** A key and scale row's bit in the map: row * 12 + key. */
+    constexpr size_t cellBit (int row, int key) noexcept   { return (size_t) row * (size_t) numKeys + (size_t) key; }
+
     const char* const keyNames[] = { "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B" };   // KEY's menu
 }
 
@@ -75,7 +78,7 @@ public:
         {
             bool any = false;
             for (int k = 0; k < numKeys; ++k)
-                any = any || fits[(size_t) (row * numKeys + k)];
+                any = any || fits[cellBit (row, k)];
             g.setFont (neon::font (12.0f));
             g.setColour (any ? phosphor : phosphorDim.withAlpha (0.6f));
             g.drawText (Harmony::scaleName ((Scale) (row + 1)), juce::Rectangle<float> (8.0f, (float) (48 + cellPitchY * row), 120.0f, 17.0f),
@@ -84,7 +87,7 @@ public:
             for (int k = 0; k < numKeys; ++k)
             {
                 const auto cell = cellArea (k, row).toFloat();
-                if (fits[(size_t) (row * numKeys + k)])
+                if (fits[cellBit (row, k)])
                 {
                     const bool hover = k == hoverKey && row == hoverRow;
                     g.setColour (hover ? phosphor.withAlpha (0.9f) : neon::amber.withAlpha (0.18f));
@@ -140,7 +143,7 @@ public:
     void mouseUp (const juce::MouseEvent& e) override
     {
         int key = -1, row = -1;
-        if (! cellAt (e.getPosition(), key, row) || ! scalesWith (finder.pitchClasses)[(size_t) (row * numKeys + key)])
+        if (! cellAt (e.getPosition(), key, row) || ! scalesWith (finder.pitchClasses)[cellBit (row, key)])
             return;   // unlit cells take no click
         finder.pick (key, (Scale) (row + 1));
         triggerMenuItem();   // closes the map
@@ -168,7 +171,7 @@ private:
     void setHover (juce::Point<int> p)
     {
         int key = -1, row = -1;
-        if (! cellAt (p, key, row) || ! scalesWith (finder.pitchClasses)[(size_t) (row * numKeys + key)])
+        if (! cellAt (p, key, row) || ! scalesWith (finder.pitchClasses)[cellBit (row, key)])
             key = row = -1;
         if (key != hoverKey || row != hoverRow)
         {
@@ -212,7 +215,7 @@ std::bitset<144> ScaleFinder::scalesWith (int pcs) noexcept
             // The scale on `key` as pitch-class bits: the mask rotated up by the key.
             const int onKey = ((mask << key) | (mask >> (12 - key))) & 0xfff;
             if ((pcs & ~onKey) == 0)
-                out.set ((size_t) (row * numKeys + key));
+                out.set (cellBit (row, key));
         }
     }
     return out;
