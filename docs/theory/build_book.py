@@ -529,6 +529,7 @@ def print_pdf(html_text, pdf_path):
             page = browser.new_page()
             page.goto(page_html.as_uri())
             page.wait_for_load_state("networkidle")
+            page.evaluate("document.fonts.ready.then(() => true)")
             page.evaluate("Promise.all(Array.from(document.images).map(i => i.decode().catch(() => null)))")
             page.pdf(path=str(pdf_path), prefer_css_page_size=True, print_background=True,
                      outline=True, tagged=True)

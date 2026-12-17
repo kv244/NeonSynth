@@ -160,7 +160,7 @@ hr { border: 0; border-top: 0.4pt solid #888; margin: 5mm 0; }
 .toc .row a { color: #111; }
 .toc .dots { flex: 1; border-bottom: 0.6pt dotted #999; margin: 0 1.5mm; transform: translateY(-0.8mm); }
 .toc .pg { flex: none; min-width: 7mm; text-align: right; }
-.mark { position: absolute; font-size: 1pt; color: transparent; }
+.mark { position: absolute; font: 1pt %(monofont)s; color: transparent; font-variant-ligatures: none; }
 .buildinfo { font-size: 8.5pt; color: #444; margin-top: 8mm; }
 .fineprint { font-size: 7.5pt; line-height: 1.35; color: #444; margin-top: 10mm; padding-top: 3mm; border-top: 0.4pt solid #999; text-align: justify; }
 .fineprint + .buildinfo { margin-top: 3mm; }
@@ -314,6 +314,7 @@ def print_pdf(html_text, pdf_path):
             page = browser.new_page()
             page.goto(page_html.as_uri())
             page.wait_for_load_state("networkidle")
+            page.evaluate("document.fonts.ready.then(() => true)")
             page.evaluate("Promise.all(Array.from(document.images).map(i => i.decode().catch(() => null)))")
             page.pdf(path=str(pdf_path), prefer_css_page_size=True, print_background=True,
                      outline=True, tagged=True)
@@ -336,7 +337,8 @@ def print_manual(md, version, sha, pdf_path):
     print_pdf(layout(body, version, markers=True), pdf_path)
     found = {}
     for i, text in enumerate(page_texts(pdf_path), start=1):
-        for anchor in re.findall(r"@@([^@\s]+)@@", text):
+        # extraction may space out glyphs of the 1 pt marker; ids hold no spaces, so drop them all
+        for anchor in re.findall(r"@@([a-z0-9-]+)@@", re.sub(r"\s+", "", text)):
             found.setdefault(anchor, i)
     sections = [sid for sid, _, _ in split_sections(body)[1:]]
     missing = [s for s in sections if s not in found]
