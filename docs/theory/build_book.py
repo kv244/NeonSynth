@@ -60,6 +60,7 @@ TITLE = "The DSP Behind NeonSynth"
 
 sys.dont_write_bytecode = True                  # no __pycache__ left in docs/
 sys.path.insert(0, str(DOCS))
+import fontface  # noqa: E402  (docs/fontface.py: the typeface both PDFs share)
 import build_manual  # noqa: E402  (docs/build_manual.py: project_version, heading_anchors, github_slug)
 
 REPO_TAG_LINK = re.compile(r"github\.com/kv244/NeonSynth/(?:blob|tree)/v(\d+\.\d+\.\d+)")
@@ -318,7 +319,7 @@ def maths_to_html(md):
 # PDF read on screen or printed one-sided); which kinds open on the right is is_recto's choice.
 RECTO = True
 NEW_PAGE = {"glossary", "notation-table", "contents"}      # front sections that start a page
-FOOT = ("font: 8pt Georgia, Lora, 'DejaVu Serif', serif; color: #4a5568; vertical-align: top; "
+FOOT = (f"font: 8pt {fontface.TEXT}; color: #4a5568; vertical-align: top; "
         "padding-top: 2.5mm; border-top: 0.5pt solid #d5dce5;")
 CSS = """
 @page { size: A4; margin: 22mm 18mm 24mm 24mm; }
@@ -335,7 +336,7 @@ CSS = """
 .blank { page: blank; break-before: page; height: 1px; }
 
 :root { --ink: #1f2933; --head: #142236; --rule: #d5dce5; --panel: #f6f8fb; --blue: #1b8bd0; --link: #0b79b8; }
-html { font-family: Georgia, Lora, 'TeX Gyre Pagella', 'DejaVu Serif', serif; font-size: 10.2pt; line-height: 1.48;
+html { font-family: @TEXTFONT@; font-size: 10.2pt; line-height: 1.48;
        color: var(--ink); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 body { margin: 0; }
 p { margin: 0 0 3.2mm; orphans: 3; widows: 3; }
@@ -366,7 +367,7 @@ section.newpage, section.chapter, section.part { break-before: page; }
 section.part h1 { font-size: 24pt; background: #eef2f7; border-left: 3.5pt solid var(--head);
                   padding: 4mm 6mm; margin: 70mm 0 8mm; }
 .opener { margin: 12mm 0 8mm; break-after: avoid; break-inside: avoid; }
-.opener .kicker { font: bold 8.5pt 'Liberation Sans', 'DejaVu Sans', sans-serif; letter-spacing: 2.2pt;
+.opener .kicker { font: bold 8.5pt @TEXTFONT@; letter-spacing: 2.2pt;
                   text-transform: uppercase; color: var(--blue); margin: 0 0 2mm; }
 .opener h2 { font-size: 21pt; line-height: 1.15; margin: 0; padding: 0 0 3mm; border-bottom: 2.2pt solid var(--blue); }
 
@@ -379,7 +380,7 @@ section.part h1 { font-size: 24pt; background: #eef2f7; border-left: 3.5pt solid
 .contents .pg { flex: none; min-width: 7mm; text-align: right; }
 
 /* Code, diagrams, equations */
-code { font-family: 'Liberation Mono', Consolas, 'DejaVu Sans Mono', monospace; font-size: 8.6pt;
+code { font-family: @MONOFONT@; font-size: 8.6pt;
        background: #f3f5f8; border: 0.5pt solid #dbe1e8; border-radius: 1.5pt; padding: 0.2mm 0.8mm; }
 pre { background: var(--panel); border: 0.5pt solid var(--rule); border-left: 3pt solid var(--blue);
       padding: 3mm 4mm; margin: 0 0 3.6mm; break-inside: avoid; white-space: pre; overflow: hidden; }
@@ -388,7 +389,7 @@ pre code { background: none; border: 0; padding: 0; font-size: 8.4pt; line-heigh
 .eq { display: block; white-space: pre-wrap; background: var(--panel); border: 0.5pt solid #e1e6ed;
       border-left: 3pt solid #26354a; padding: 2.4mm 4mm; margin: 0.5mm 0 0; break-inside: avoid; line-height: 1.6; }
 p:has(> .eq) { margin-bottom: 3.6mm; break-inside: avoid; }
-@font-face { font-family: 'STIX Two Math'; src: url('fonts/STIXTwoMath-Regular.woff2') format('woff2'); }
+@FONTFACE@
 math { font-family: 'STIX Two Math', math; font-size: 108%; }
 .eq.m { display: flex; align-items: center; white-space: normal; line-height: 1.3; padding: 2mm 4mm; }
 .eq.m math { flex: 1; margin: 0; }
@@ -511,7 +512,8 @@ def layout(body, edition, pages=None, blanks=(), markers=False):
                 part = contents_html(part, pages, part_ids)
             cls = "frontsec newpage" if sid in NEW_PAGE or sid == "contents" else "frontsec"
             out.append(f'<section class="{cls}" id="sec-{sid}">{part}</section>')
-    css = (CSS.replace("@FOOT@", FOOT).replace("@TITLE@", TITLE).replace("@VERSION@", edition)
+    css = (CSS.replace("@FOOT@", FOOT).replace("@FONTFACE@", fontface.font_css("../fonts/"))
+           .replace("@TEXTFONT@", fontface.TEXT).replace("@MONOFONT@", fontface.MONO).replace("@TITLE@", TITLE).replace("@VERSION@", edition)
            .replace("@CHAPTERS@", chapter_page_css(chapters)))
     return (f"<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\">"
             f"<title>{TITLE} (v{edition})</title><style>{css}</style></head><body>{''.join(out)}</body></html>")
