@@ -61,6 +61,7 @@ For each of five cases the tool sets parameters, plays a note into the processor
 | 23 The code panel while CUTOFF is dragged (v1.18.0) | `fig23-code-panel` | Actual application capture | the display's crop of the built panel, scaled to 780 px wide |
 | Cover | `cover` | Drawn artwork in the editor's CRT look, with the version and release date | `cover.py --date "<release date>"` (redraw on every version bump; CI checks the version) |
 | Fourier-series table (the book's §M3.1) | `fourier-table-<n>-<name>` in `docs/theory/images/` | Waveform thumbnails drawn from the table's own series; `--verify` checks every formula against an FFT (no audio, no plug-in) | `fourier_table.py` |
+| Book Figure 1.1 The DSP architecture and signal flow (the book's §1.1; v1.18.0) | `dsp-architecture` in `docs/theory/images/` | Explanatory schematic, drawn from the source code (not from audio), checked against the v1.18.0 source | `dsp_architecture.py` |
 
 Every figure is written as an SVG (text as outlines) and a PNG at 300 dpi. All but the cover are drawn 160 mm wide, the print text width, with 9 pt labels and 10 pt panel titles in DejaVu Sans. Lines are told apart by style and label as well as by colour, so they read in grayscale. The captions in the manual carry the same kind label.
 

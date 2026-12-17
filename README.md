@@ -80,7 +80,7 @@ and a final pitch bend. [`docs/demo/make_demo.py`](docs/demo/make_demo.py) rende
 
 ## How the sound is made
 
-![NeonSynth's signal path: MIDI (with HOLD) and the step sequencer feed up to 16 voices; each voice runs its source (the Oscillator band-limited, or from CUSTOM's 32 harmonic tables, and phase-modulated by FM on Oscillator and Random; CHOP, Noise and Fold for Oscillator and Random), the ring modulator, velocity and the amp envelope, drive and the filter, and a pitch-based pan; the voices are summed, then CHARACTER (a Volterra stage), tremolo, the chorus and the echo, output gain and a soft clipper. A shared modulation stage (LFO, pitch bend, mod-wheel vibrato, with each voice's GLIDE and pitch envelope) moves the pitch, the cutoff and the level.](docs/images/fig10-signal-path.png)
+![NeonSynth's DSP architecture, top to bottom: keyboard MIDI and the step sequencer go through MIDI routing (HOLD, CHORD) to up to 16 voices; a shared modulation stage (pitch bend, mod-wheel vibrato, the LFO) moves pitch, cutoff and level. In each voice one source plays: the Oscillator or Random (with FM, CHOP, noise and the 2x oversampled fold), the Sample or Granular; then the ring modulator, velocity and the amp envelope, drive and the filter, whose output feeds three feedback routes (to PITCH, FOLD and a tuned DELAY), an output DC blocker, aftertouch amp and the pitch-based pan. The voices are summed, then CHARACTER, tremolo, chorus, echo and reverb, GAIN and a soft clipper; the displays read the output.](docs/theory/images/dsp-architecture.png)
 
 The **[user manual](docs/NeonSynth-User-Manual.md)** explains every control, with listening exercises,
 sound-design starting points, troubleshooting and a tour of the C++ source. Each release also carries it

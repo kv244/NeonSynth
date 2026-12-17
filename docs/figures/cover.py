@@ -10,9 +10,10 @@ are written to cover.json, and docs/build_manual.py --check fails when that
 version is not the one in CMakeLists.txt, so REDRAW THE COVER ON EVERY VERSION
 BUMP, with the new release date.
 
-The book's cover is the same picture with its own title (v1.18.0):
+The book's cover is the same picture with its own title, and with --bleed the screen fills
+the whole page, with no casing or bezel around it (since v1.18.1):
 
-    python docs/figures/cover.py --out docs/theory/images --version 1.18.0 --date "<date>" \
+    python docs/figures/cover.py --out docs/theory/images --version 1.18.0 --date "<date>" --bleed \
         --title "THE DSP BEHIND NEONSYNTH" --subtitle "The mathematics and signal processing inside the instrument"
 
 --title is the line after the prompt (upper case), --subtitle the grey line under it, and
@@ -112,7 +113,7 @@ def spaced(text):
 
 
 def draw(out_dir, version, date, title="USER MANUAL",
-         subtitle="A learning synthesizer: hear a waveform, see it, shape it"):
+         subtitle="A learning synthesizer: hear a waveform, see it, shape it", bleed=False):
     fig = plt.figure(figsize=(W_MM / 25.4, H_MM / 25.4))
     ax = fig.add_axes([0, 0, 1, 1])
     ax.set_xlim(0, W_MM)
@@ -120,23 +121,37 @@ def draw(out_dir, version, date, title="USER MANUAL",
     ax.axis("off")
     cx = W_MM / 2
 
-    # the casing fills the page; the bezel sits on it with a dark rim, the glass inside that
-    ax.add_patch(Rectangle((0, 0), W_MM, H_MM, facecolor=CASING, edgecolor="none", zorder=0))
-    bz = (9.0, 24.0, W_MM - 9.0, H_MM - 9.0)                         # x0, y0, x1, y1 of the bezel
-    ax.add_patch(FancyBboxPatch((bz[0], bz[1]), bz[2] - bz[0], bz[3] - bz[1],
-                                boxstyle="round,pad=0,rounding_size=9", facecolor=BEZEL,
-                                edgecolor=BEZEL_SHADOW, linewidth=3.0, zorder=1))
-    # a lighter top edge and a darker bottom edge give the bezel some depth
-    ax.plot([bz[0] + 9, bz[2] - 9], [bz[3] - 1.2, bz[3] - 1.2], color="#4a443c", lw=1.2, zorder=1.5)
-    ax.plot([bz[0] + 9, bz[2] - 9], [bz[1] + 1.2, bz[1] + 1.2], color="#221f1b", lw=1.6, zorder=1.5)
+    if bleed:
+        # --bleed: the screen fills the page, edge to edge, with no casing or bezel around it,
+        # and the picture spreads out to use the room (the book's cover since v1.18.1)
+        bz = None
+        gl = (0.0, 0.0, W_MM, H_MM)
+        y = {"title": 262.0, "rule": 245.0, "prompt": 235.0, "sub": 224.0, "top": 204.0,
+             "bottom": 82.0, "amp": 7.0, "steps": 46.0, "author": 27.0, "line": 21.0, "inset": 16.0}
+        rounding = 0
+    else:
+        # the casing fills the page; the bezel sits on it with a dark rim, the glass inside that
+        ax.add_patch(Rectangle((0, 0), W_MM, H_MM, facecolor=CASING, edgecolor="none", zorder=0))
+        bz = (9.0, 24.0, W_MM - 9.0, H_MM - 9.0)                     # x0, y0, x1, y1 of the bezel
+        ax.add_patch(FancyBboxPatch((bz[0], bz[1]), bz[2] - bz[0], bz[3] - bz[1],
+                                    boxstyle="round,pad=0,rounding_size=9", facecolor=BEZEL,
+                                    edgecolor=BEZEL_SHADOW, linewidth=3.0, zorder=1))
+        # a lighter top edge and a darker bottom edge give the bezel some depth
+        ax.plot([bz[0] + 9, bz[2] - 9], [bz[3] - 1.2, bz[3] - 1.2], color="#4a443c", lw=1.2, zorder=1.5)
+        ax.plot([bz[0] + 9, bz[2] - 9], [bz[1] + 1.2, bz[1] + 1.2], color="#221f1b", lw=1.6, zorder=1.5)
+        gl = (bz[0] + 11.0, bz[1] + 11.0, bz[2] - 11.0, bz[3] - 11.0)    # the glass
+        y = {"title": 247.0, "rule": 231.5, "prompt": 222.0, "sub": 211.5, "top": 192.0,
+             "bottom": 84.0, "amp": 5.8, "steps": 52.0, "author": 43.0, "line": 38.0, "inset": 10.0}
+        rounding = 7
 
-    gl = (bz[0] + 11.0, bz[1] + 11.0, bz[2] - 11.0, bz[3] - 11.0)    # the glass
     gw, gh = gl[2] - gl[0], gl[3] - gl[1]
-    glass = FancyBboxPatch((gl[0], gl[1]), gw, gh, boxstyle="round,pad=0,rounding_size=7",
-                           facecolor="none", edgecolor=BEZEL_SHADOW, linewidth=2.2, zorder=30)
-    ax.add_patch(glass)
-    clip = FancyBboxPatch((gl[0], gl[1]), gw, gh, boxstyle="round,pad=0,rounding_size=7",
+    if not bleed:
+        glass = FancyBboxPatch((gl[0], gl[1]), gw, gh, boxstyle=f"round,pad=0,rounding_size={rounding}",
+                               facecolor="none", edgecolor=BEZEL_SHADOW, linewidth=2.2, zorder=30)
+        ax.add_patch(glass)
+    clip = FancyBboxPatch((gl[0], gl[1]), gw, gh, boxstyle=f"round,pad=0,rounding_size={rounding}",
                           facecolor="none", edgecolor="none", transform=ax.transData)
+    ins = y["inset"]
 
     # the tube: a radial gradient, brightest in the middle, almost black at the corners
     ny, nx = 280, 200
@@ -158,15 +173,15 @@ def draw(out_dir, version, date, title="USER MANUAL",
         ln.set_clip_path(clip)
 
     # title block: the editor's header and a terminal prompt
-    glow_text(ax, cx, 247, "NEON_SYNTH", PHOSPHOR, 76, VT323, ha="center", va="center")
-    glow(ax, [gl[0] + 18, gl[2] - 18], [231.5, 231.5], PHOSPHOR_GLOW, lw=0.5, alpha=0.7, zorder=40, clip=clip)
-    glow_text(ax, gl[0] + 18, 222, f"> {title}", CYAN, 26, VT323, halo=CYAN, ha="left", va="center")
-    glow_text(ax, gl[0] + 18, 211.5, subtitle,
+    glow_text(ax, cx, y["title"], "NEONSYNTH", PHOSPHOR, 76, VT323, ha="center", va="center")
+    glow(ax, [gl[0] + ins + 8, gl[2] - ins - 8], [y["rule"], y["rule"]], PHOSPHOR_GLOW, lw=0.5, alpha=0.7, zorder=40, clip=clip)
+    glow_text(ax, gl[0] + ins + 8, y["prompt"], f"> {title}", CYAN, 26, VT323, halo=CYAN, ha="left", va="center")
+    glow_text(ax, gl[0] + ins + 8, y["sub"], subtitle,
               PHOSPHOR_DIM, 9.0, PLEX, halo=PHOSPHOR_GLOW, ha="left", va="center")
 
     # the stack: sine -> triangle -> square -> sawtooth, cyan through magenta to amber
-    rows, top, bottom = 28, 192.0, 84.0
-    x = np.linspace(gl[0] + 10, gl[2] - 10, 1600)
+    rows, top, bottom = 28, y["top"], y["bottom"]
+    x = np.linspace(gl[0] + ins, gl[2] - ins, 1600)
     s = (x - x[0]) / (x[-1] - x[0])
     window = np.sin(np.pi * s) ** 1.6                    # lines lie flat at the edges
     ph = (s - 0.5) * 3.0                                 # three cycles across the screen
@@ -175,23 +190,23 @@ def draw(out_dir, version, date, title="USER MANUAL",
         k = min(int(u), 2)
         f = u - k
         f = f * f * (3 - 2 * f)                          # ease between shapes
-        y = (1 - f) * wave(k, ph) + f * wave(k + 1, ph)
+        w = (1 - f) * wave(k, ph) + f * wave(k + 1, ph)
         base = top + (bottom - top) * r / (rows - 1)
         color = mix(CYAN, MAGENTA, u / 1.5) if u < 1.5 else mix(MAGENTA, AMBER, (u - 1.5) / 1.5)
         strong = (r % 9 == 0)                            # the four pure shapes stand out
-        glow(ax, x, base + y * window * 5.8, color, lw=1.2 if strong else 0.55,
+        glow(ax, x, base + w * window * y["amp"], color, lw=1.2 if strong else 0.55,
              alpha=1.0 if strong else 0.62, zorder=5 + r)   # inside the glass: no clip, so
                                                                                   # the SVG keeps simplified paths
 
     for r, name in ((0, "SINE"), (9, "TRIANGLE"), (18, "SQUARE"), (27, "SAWTOOTH")):
         base = top + (bottom - top) * r / (rows - 1)
-        glow_text(ax, gl[2] - 6, base + 1.5, name, PHOSPHOR_DIM, 13, VT323, ha="right", va="bottom",
+        glow_text(ax, gl[2] - ins + 4, base + 1.5, name, PHOSPHOR_DIM, 13, VT323, ha="right", va="bottom",
                   zorder=45)
 
     # the 16-step row, as the sequencer draws it: every other step on, the playing step inverted
     n, gap = 16, 2.0
-    size = (gw - 20 - (n - 1) * gap) / n
-    x0, ys = gl[0] + 10, 52.0
+    size = (gw - 2 * ins - (n - 1) * gap) / n
+    x0, ys = gl[0] + ins, y["steps"]
     notes = ["C3", "C3", "C4", "C3", "D#3", "A3", "G3", "A#3", "C3", "C3", "C4", "C3", "F3", "F3", "G3", "D#3"]
     for i in range(n):
         on, playing = i % 2 == 0, i == 8
@@ -202,17 +217,17 @@ def draw(out_dir, version, date, title="USER MANUAL",
         ink = SCREEN_EDGE if playing else AMBER
         ax.text(xi + size / 2, ys + size * 0.72, notes[i], color=ink, fontsize=10.5, fontproperties=VT323,
                 ha="center", va="center", alpha=1.0 if on else 0.45, zorder=46)
-    glow_text(ax, gl[0] + 10, ys + size * 1.3 + 3.5, "> SEQUENCER", AMBER, 13, VT323, halo=AMBER,
+    glow_text(ax, gl[0] + ins, ys + size * 1.3 + 3.5, "> SEQUENCER", AMBER, 13, VT323, halo=AMBER,
               ha="left", va="bottom", zorder=46)
 
     # author, version and date: terminal lines at the foot of the screen, with a cursor
-    glow_text(ax, gl[0] + 10, 43.0, "RAZVAN JULIAN PETRESCU / AUDIODSP", PHOSPHOR, 8.5, PLEX_SEMI,
+    glow_text(ax, gl[0] + ins, y["author"], "RAZVAN JULIAN PETRESCU / AUDIODSP", PHOSPHOR, 8.5, PLEX_SEMI,
               ha="left", va="center")
     line = f"VERSION {version}  ·  {date.upper()}"
-    t = glow_text(ax, gl[0] + 10, 38.0, line, CYAN, 8.5, PLEX_SEMI, halo=CYAN, ha="left", va="center")
+    t = glow_text(ax, gl[0] + ins, y["line"], line, CYAN, 8.5, PLEX_SEMI, halo=CYAN, ha="left", va="center")
     fig.canvas.draw()
     bb = t.get_window_extent().transformed(ax.transData.inverted())
-    ax.add_patch(Rectangle((bb.x1 + 1.2, 36.4), 1.9, 3.2, facecolor=PHOSPHOR, edgecolor="none", zorder=50))
+    ax.add_patch(Rectangle((bb.x1 + 1.2, y["line"] - 1.6), 1.9, 3.2, facecolor=PHOSPHOR, edgecolor="none", zorder=50))
 
     # scanlines and the glass: faint dark lines across the tube, a soft sheen at the top left
     lines = [[(gl[0], y), (gl[2], y)] for y in np.arange(gl[1], gl[3], SCANLINE_PITCH_MM)]
@@ -229,6 +244,16 @@ def draw(out_dir, version, date, title="USER MANUAL",
     im.set_clip_path(clip)
 
     # the casing below the bezel: a name plate and a power light
+    if bz is not None:
+        _casing(ax, bz)
+
+    out_dir.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out_dir / "cover.svg", metadata={"Date": None, "Creator": None})
+    fig.savefig(out_dir / "cover.png", dpi=300, metadata={"Software": None})
+    plt.close(fig)
+
+
+def _casing(ax, bz):
     ax.text(bz[0] + 6, 12.5, "NEONSYNTH", color="#8a8276", fontsize=11, fontproperties=VT323,
             ha="left", va="center", zorder=5)
     lx = bz[2] - 8
@@ -239,11 +264,6 @@ def draw(out_dir, version, date, title="USER MANUAL",
                                     boxstyle="round,pad=0,rounding_size=1.2", facecolor=BEZEL_SHADOW,
                                     edgecolor="none", alpha=0.7, zorder=5))
 
-    out_dir.mkdir(parents=True, exist_ok=True)
-    fig.savefig(out_dir / "cover.svg", metadata={"Date": None, "Creator": None})
-    fig.savefig(out_dir / "cover.png", dpi=300, metadata={"Software": None})
-    plt.close(fig)
-
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
@@ -253,6 +273,8 @@ if __name__ == "__main__":
     ap.add_argument("--subtitle", default="A learning synthesizer: hear a waveform, see it, shape it",
                     help="the grey line under the title")
     ap.add_argument("--version", help="version to print (default: the one in CMakeLists.txt)")
+    ap.add_argument("--bleed", action="store_true",
+                    help="the screen fills the page, with no casing or bezel (the book's cover)")
     a = ap.parse_args()
     cmake = (HERE.parent.parent / "CMakeLists.txt").read_text(encoding="utf-8")
     version = a.version or re.search(r"project\(NeonSynth VERSION\s+(\d+\.\d+\.\d+)", cmake).group(1)
@@ -263,6 +285,6 @@ if __name__ == "__main__":
         date = old["release_date"] if old.get("version") == version else None
     if not date:
         sys.exit(f"cover: give the release date of v{version} with --date")
-    draw(a.out, version, date, a.title, a.subtitle)
+    draw(a.out, version, date, a.title, a.subtitle, a.bleed)
     info.write_text(json.dumps({"version": version, "release_date": date}, indent=2) + "\n", encoding="utf-8")
     print(f"wrote cover.svg, cover.png and cover.json (v{version}, {date})")
