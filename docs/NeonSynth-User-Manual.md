@@ -6,7 +6,7 @@
 
 NeonSynth is a learning synthesizer: a place to hear what a waveform sounds like, see what changes when you shape it, and explore the code that makes it happen. Its oscillator, sample, random, and granular engines provide different starting points for that exploration, with source code available to read, build, and modify ([NeonSynth project](https://github.com/kv244/NeonSynth)).
 
-For musicians, begin with one note and one waveform, without stacked oscillator layers obscuring what you are hearing. For coders, follow the same sound into the C++ implementation, from waveform generation through envelope, filter, and output; the interface and the code become two views of the same instrument ([voice architecture](https://github.com/kv244/NeonSynth/blob/v1.15.0/src/plugin/NeonSynthVoice.h)).
+For musicians, begin with one note and one waveform, without stacked oscillator layers obscuring what you are hearing. For coders, follow the same sound into the C++ implementation, from waveform generation through envelope, filter, and output; the interface and the code become two views of the same instrument ([voice architecture](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/NeonSynthVoice.h)).
 
 **Instrument:** NeonSynth by Razvan Julian Petrescu / AudioDSP  
 **Version:** NeonSynth v1.18, updated 17 December 2026 (what earlier versions of the manual added is listed under [Manual history](#manual-history))<br>
@@ -22,6 +22,7 @@ Each feature section carries a short tag under its heading, so you can tell what
 
 | Last checked against | Chapters |
 |---|---|
+| v1.18.1 | [The scale lock: KEY and SCALE](#the-scale-lock-key-and-scale) (FIND), [CHORD: one key plays a chord](#chord-one-key-plays-a-chord) (scale-only chords, the new names), [Chord names: what the header line says](#chord-names-what-the-header-line-says), [Scope, spectrum, voices, and meters](#scope-spectrum-voices-and-meters) (the voice lights), [The factory bank](#the-factory-bank) (presets 104 to 123), [Sound-design starting points](#sound-design-starting-points), [Troubleshooting](#troubleshooting) (CHORD), the [parameter reference](#parameter-reference) (Key, Scale and Chord), and [Signal path](#signal-path) (Figure 10 as history) |
 | v1.18.0 | [The code panel: the C++ behind a control](#the-code-panel-the-c-behind-a-control) (in [Output and visual feedback](#output-and-visual-feedback)), [Presets](#presets) (the factory bank, presets 102 and 103), [Finding your way around](#finding-your-way-around) (the display's tab row, and [Update check (Standalone)](#update-check-standalone)), [Getting started](#getting-started) ([Install the Windows release](#install-the-windows-release), the installer's not-code-signed notice), [Keyboard and mouse shortcuts](#keyboard-and-mouse-shortcuts) (the code panel), [Learning through the source code](#learning-through-the-source-code) |
 | v1.17.3 | [Sculpting a waveform](#sculpting-a-waveform) ([The SHAPE strip](#the-shape-strip), HEARD and Figure 22), [Output and visual feedback](#output-and-visual-feedback) (the SCOPE's caption, apart from the code panel), the signal-flow Figures 10 and 20 (the HEARD and SCOPE markers) |
 | v1.17.1 | [Finding your way around](#finding-your-way-around) (Figure 1 and [Quick help](#quick-help)) |
@@ -38,7 +39,7 @@ What the project's checks confirm on every build:
 
 - **The manual itself:** the manual check confirms that the manual names the version it ships with and that every link, image and section reference in it resolves; the integrity check confirms that every parameter is named in the manual and has a row in the [parameter reference](#parameter-reference), and that the factory bank table lists exactly the presets in the code.
 - **Old sounds stay the same:** each release starts its new controls at neutral settings, and the compare test renders a fixed set of sessions and the factory bank through the previous release and the new one and requires them to be identical sample for sample. For v1.17.1: nothing in the sound changed, and the sessions and the factory bank render bit-identically to v1.17.0. For v1.17.0: with STEPS unlit, the sessions and the 59 earlier factory presets render as v1.16.5 does, and the 41 new presets must render the same twice. New features have test programs of their own (for v1.17.0: CHORD on the sequencer's steps and the step keys, slides between chords included; for v1.16.5: the grain controls, the GRAIN page, the step chance, measured over 10,000 cycles, and LFO FEEDBACK; for v1.16.2: aftertouch, CHORD and MIDI learn).
-- **The factory bank:** each of the 104 factory presets loads, renders below −6 dBFS, under the output soft clipper, and ends in silence.
+- **The factory bank:** each of the 124 factory presets loads, renders below −6 dBFS, under the output soft clipper, and ends in silence.
 - **The recipes:** every recipe in the sound-design chapter was rendered through the plugin to confirm that it sounds, releases cleanly to silence and stays clear of the soft clipper: the first six through v1.6.0, the wind recipe through v1.9.0, and the later ones through the release that added them.
 - **The plugin:** the release workflow runs pluginval at strictness 10 on the VST3 before it publishes.
 
@@ -51,6 +52,18 @@ The sound-design settings are starting points to set by hand; most of them are a
 ## What's new in this version
 
 Each release adds its entry at the top of this section; the full history, fixes and internal changes included, is in the [CHANGELOG](https://github.com/kv244/NeonSynth/blob/master/CHANGELOG.md).
+
+### Unreleased: v1.18.1 "Harmony"
+
+- **The header names the chord you hold.** With CHORD Off, the line under the voice lights names the keys your hand is holding, for example `Am7: A3 C4 E4 G4   vi7 in C Major`: the chord, its notes, and, with SCALE on, its roman numeral and key. An inversion is written as a slash chord (`Am7/C`), and a note outside SCALE is amber, with a line such as `Db Ab not in F Major`. Names are spelled for the key, with flats in F, B♭, E♭, A♭ and D♭ major and the scales built on the same notes. See [Chord names: what the header line says](#chord-names-what-the-header-line-says).
+- **The voice lights show the scale.** A lit voice whose note is outside SCALE is amber, and note names are spelled for the key (Bb3 in F Major). See [Scope, spectrum, voices, and meters](#scope-spectrum-voices-and-meters).
+- **FIND.** A new button to the right of UNDO. Hold some notes, press FIND, and a 12 × 12 map lights every scale and key that has all of them; a click on a lit cell sets KEY and SCALE and refills the steps. See [FIND: which scales have these notes](#find-which-scales-have-these-notes).
+- **Scale-only chords.** With SCALE on and a fixed CHORD type, a key or a sequencer step whose chord has a note outside the scale is **silent**, and the header says so in amber. Diatonic always fits, and with SCALE Off nothing changes. CHORD types that the scale cannot make on any root are greyed in the menu. **This changes the sound of an older session or preset that combines a fixed CHORD with SCALE on:** notes outside the scale that used to play are now silent. See [CHORD: one key plays a chord](#chord-one-key-plays-a-chord).
+- **Clearer names.** The CHORD menu now reads Off, Diatonic, Major triad, Minor triad, Dim triad, Aug triad, Sus2, Sus4, Dom 7, Major 7, Minor 7, Min7b5, Dim 7 and Add 9, so "Major triad" cannot be taken for SCALE's Major. Only the text changed: every stored choice is the same one. A host or DAW now lists the parameters as **Key** and **Scale** (they were Sequencer Key and Sequencer Scale); their IDs are unchanged, so automation and sessions keep working. In Python with pedalboard the attributes are `key` and `scale`; the old attribute names sequencer_key and sequencer_scale no longer exist.
+- **20 new factory presets** (programs 104 to 123, so the bank now holds 124): eleven Bass and Percussion sounds that show how one waveform is built, five that teach scale-only chords and the header's names, and four Leads. See [The factory bank](#the-factory-bank).
+- **Four new recipes** in [Sound-design starting points](#sound-design-starting-points): [Rhythm from silence: scale-only chords](#rhythm-from-silence-scale-only-chords), [Find the key of a chord you like: FIND](#find-the-key-of-a-chord-you-like-find), [Whole-tone shimmer](#whole-tone-shimmer) and [One chord in four inversions: Dim 7 in harmonic minor](#one-chord-in-four-inversions-dim-7-in-harmonic-minor). Two older recipes now say to set SCALE Off before a fixed CHORD type.
+- **Corrections to the documentation.** The signal-path Figure 10 is labelled as history, with what it leaves out; the repository links point at the current release's files, and only the two links that belong to Figure 10's own v1.15.0 drawing keep that tag; the companion book's Lab 19 now says that HEARD, not SHAPE, shows ring modulation and FM, and its section on rendering from Python says exactly when two renders are identical.
+- **Everything else sounds as it did:** no new host parameter, and sessions render as before except those that combine a fixed CHORD with SCALE on.
 
 ### v1.18.0 "Show me the code"
 
@@ -282,7 +295,9 @@ Earlier versions: [CHANGELOG](https://github.com/kv244/NeonSynth/blob/master/CHA
   - [Pattern length](#pattern-length)
   - [Ties and slides](#ties-and-slides)
   - [The scale lock: KEY and SCALE](#the-scale-lock-key-and-scale)
+  - [FIND: which scales have these notes](#find-which-scales-have-these-notes)
   - [CHORD: one key plays a chord](#chord-one-key-plays-a-chord)
+  - [Chord names: what the header line says](#chord-names-what-the-header-line-says)
   - [Enter notes from the keyboard: ENTER](#enter-notes-from-the-keyboard-enter)
   - [Try the steps on the computer keyboard: step keys](#try-the-steps-on-the-computer-keyboard-step-keys)
   - [Pattern tools and UNDO](#pattern-tools-and-undo)
@@ -458,7 +473,7 @@ The window looks like an old computer monitor: glowing phosphor text and traces 
 
 ![The signal flow. Top, inside each voice: SOURCE (Oscillator, Random, Sample or Granular), then SHAPE (CHOP, NOISE, FOLD; Oscillator and Random only), RING, AMP (the envelope times velocity), FILTER (drive, mode, cutoff, resonance), and PAN by pitch. FM takes the ring's carrier back to the source's phase. A tap after the filter feeds back to the source's phase, the fold and, through a delay, after the amp envelope. Under each stage, what moves it: the pitch by GLIDE, the pitch envelope, LFO PITCH, pitch bend, the mod wheel and AT VIBRATO; the fold by its VEL and the feedback; the FM INDEX by its VEL; the level by AMP VEL; the filter by its envelope, its VEL, LFO CUTOFF and AT CUTOFF; and AT AMP after the feedback tap and before the HEARD tap. Bottom, once for all voices: SUM, CHARACTER, TREMOLO (LFO AMP), CHORUS, ECHO, REVERB, GAIN and the soft CLIPPER, then the output and the displays. Two diamond markers show where the displays read: HEARD (SHAPE strip) in the voice after the filter and before PAN, and SCOPE, SPECTRUM at the output after the clipper.](images/fig20-signal-overview.png)
 
-Figure 20. Where a note goes, from the sound source to the output, and where each kind of movement acts (v1.16.5). *Explanatory schematic,* drawn from the [voice](https://github.com/kv244/NeonSynth/blob/v1.16.5/src/plugin/NeonSynthVoice.h) and the [processor](https://github.com/kv244/NeonSynth/blob/v1.16.5/src/plugin/NeonSynthProcessor.cpp) in the order they run their stages. Amber marks velocity and the envelopes, cyan the LFO, the wheels and aftertouch, red the feedback routes, violet the effects of the FX page. Read it left to right along the top row, one voice, then along the bottom row, where the voices are added together and pass through the effects. The detailed version, with every route, is Figure 10 in [Signal path](#signal-path). Two small black diamonds mark where the displays read the sound (v1.17.3): the SHAPE strip's HEARD line reads inside the voice, after the filter and AT → AMP and before PAN (see [The SHAPE strip](#the-shape-strip) and Figure 22), and the SCOPE and SPECTRUM read at the very output, after CHARACTER, tremolo, the effects, GAIN and the clipper.
+Figure 20. Where a note goes, from the sound source to the output, and where each kind of movement acts (drawn at v1.16.5, with the v1.17.3 markers added; its stages and their order are the current ones). *Explanatory schematic,* drawn from the [voice](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/NeonSynthVoice.h) and the [processor](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/NeonSynthProcessor.cpp) in the order they run their stages. Amber marks velocity and the envelopes, cyan the LFO, the wheels and aftertouch, red the feedback routes, violet the effects of the FX page. Read it left to right along the top row, one voice, then along the bottom row, where the voices are added together and pass through the effects. For the full current diagram, with every route, see Figure 1.1 in [the companion book](theory/DSP-Behind-NeonSynth.md#11-from-notes-to-samples); Figure 10 in [Signal path](#signal-path) is an older drawing of one voice, kept as history. Two small black diamonds mark where the displays read the sound (v1.17.3): the SHAPE strip's HEARD line reads inside the voice, after the filter and AT → AMP and before PAN (see [The SHAPE strip](#the-shape-strip) and Figure 22), and the SCOPE and SPECTRUM read at the very output, after CHARACTER, tremolo, the effects, GAIN and the clipper.
 
 In words: each voice plays its **source**; for the Oscillator and Random, the **SHAPE** strip chops, adds noise and folds it; **RING** multiplies it by a sine carrier (the same carrier drives **FM**, which moves the Oscillator's and Random's phase); the **amp envelope** shapes its level, scaled by velocity; the **filter** colours it; and the voice is panned by its pitch. A tap after the filter feeds the **FEEDBACK** page's three routes. All sounding voices are then added together and pass, in this order, through **CHARACTER**, the LFO's **tremolo**, **CHORUS**, **ECHO**, **REVERB**, **GAIN** and the soft clipper.
 
@@ -1371,7 +1386,23 @@ Only a slide makes a sequencer step glide: steps without SLD before them keep th
 
 The **KEY** and **SCALE** menus in the pattern row lock the notes you set to a scale. With a scale chosen, dragging, the mouse wheel, ENTER and the randomise tool all land on notes of the scale, and a drag moves one scale note per 6 pixels. Choosing a scale or a key in the menus also fills the 16 steps with the scale (v1.13.0): its notes in order, rising from the key's root in octave 3 and on up through the octaves as needed (C major runs from C3 to D5, a pentatonic to D6). Only the notes change; each step keeps whether it plays, its velocity, and its tie and slide. **UNDO** puts the old notes back. A scale set by your DAW's automation, a session or a preset leaves the steps as they are. Changing preset keeps your KEY and SCALE unless the new preset has a scale of its own (v1.17.0; see [The preset bar](#the-preset-bar)).
 
-The 13 choices of SCALE are Off (shown as **Scale off**, every note allowed), Major, Dorian, Phrygian, Lydian, Mixolydian, Natural minor, Locrian, Harmonic minor, Major pentatonic, Minor pentatonic, Blues and Whole tone.
+The 13 choices of SCALE are Off (shown as **Scale off**, every note allowed), Major, Dorian, Phrygian, Lydian, Mixolydian, Natural minor, Locrian, Harmonic minor, Major pentatonic, Minor pentatonic, Blues and Whole tone. A host lists the two parameters as **Key** and **Scale**.
+
+KEY and SCALE do more than snap steps. They colour the voice lights and the header line (a note outside the scale is amber, names are spelled for the key), they choose the notes of the Diatonic CHORD, and with SCALE on they decide whether a fixed CHORD type plays at all (see [CHORD](#chord-one-key-plays-a-chord) and [Chord names](#chord-names-what-the-header-line-says)).
+
+### FIND: which scales have these notes
+
+*(unusual)*
+
+**FIND** is the amber button to the right of UNDO, in the pattern row. It answers "what key and scale is this in?" for the notes you are holding.
+
+1. Hold some notes on the keyboard (a MIDI keyboard, the on-screen keys, or keys HOLD keeps down; not the sequencer's notes). A chord, a few notes of a melody, anything.
+2. Click **FIND**. A map opens above the pattern row: twelve rows, one for each scale from Major to Whole tone, and twelve columns, one for each key from C to B, the same names as the KEY and SCALE menus. A **lit cell** is a key and scale that has every note you hold; a dot is one that does not. The top line of the map lists your notes and counts the scales that have them (for example `26 scales have them all`, or `no scale has them all` in amber).
+3. Click a lit cell. KEY and SCALE are set, the 16 steps are refilled with that scale, as when you choose a scale in the menus, and the map closes. **UNDO** puts the old notes back on the steps. Moving the pointer over a lit cell first shows the scale's notes, for example `F Lydian: F G A B C D E`.
+
+The map is **live**: it follows the keys you hold while it is open, so you can play and watch the lit cells change. When you let every key go it keeps the last set, so you can play, release and then choose. Octaves do not matter, only the pitch classes. The cell for the current KEY and SCALE has a ring around it (none with SCALE Off). **Esc**, or a click anywhere else, closes the map without changing anything.
+
+FIND **never changes anything by itself**: nothing happens until you click a lit cell. It also cannot decide for you: one note fits 78 of the 144 key and scale pairs, and a major triad 25 or 26, because many scales share a chord. Add notes to narrow it: a dominant seventh chord (D F♯ A C) is in only 8. With a cluster such as C, C♯, D and D♯, no scale has all four, and the map says so. Keys are named with sharps, as the KEY menu names them, so a flat key such as B♭ appears as A♯ in its column.
 
 ### CHORD: one key plays a chord
 
@@ -1381,16 +1412,18 @@ The **CHORD** menu, at the right of the pattern row beside KEY and SCALE, turns 
 
 ![The header line under the voice lights, "Cmaj7: C3 E3 G3 (B3 dropped: VOICES 3)", with the first three notes lit on the voice lights; below it the sequencer's two rows, with the CHORD menu showing Maj7 at the right of the pattern row.](images/fig19-chord.png)
 
-Figure 19. The header line and the CHORD menu (v1.16.2 at 150%). *Actual application capture.* Maj7 is chosen and the voice limit is 3, so the chord's top note, B3, is dropped; the voice lights show C3, E3 and G3, and the header line says why in amber.
+Figure 19. The header line and the CHORD menu (v1.16.2 at 150%). *Actual application capture.* Maj7 (the menu now calls it Major 7) is chosen and the voice limit is 3, so the chord's top note, B3, is dropped; the voice lights show C3, E3 and G3, and the header line says why in amber.
 
 | Choice | Notes |
 |---|---|
-| Off | Keys play single notes, as before. |
+| Off | Keys play single notes. The header line names the chord you hold (see [Chord names](#chord-names-what-the-header-line-says)). |
 | Diatonic | A triad built on the key you press from the scale chosen in KEY and SCALE (see below). |
-| Major, Minor, Dim, Aug | The triads: root, third and fifth (a diminished triad has a flat fifth, an augmented one a sharp fifth). |
+| Major triad, Minor triad, Dim triad, Aug triad | The triads: root, third and fifth (a diminished triad has a flat fifth, an augmented one a sharp fifth). They are called "triad" so that "Major triad" is not mistaken for SCALE's Major. |
 | Sus2, Sus4 | The root and fifth with the second or the fourth in place of the third. |
-| 7, Maj7, Min7, Min7b5, Dim7 | Four-note chords: dominant seventh, major seventh, minor seventh, half-diminished and diminished seventh. |
-| Add9 | A major triad with the ninth added. |
+| Dom 7, Major 7, Minor 7, Min7b5, Dim 7 | Four-note chords: dominant seventh, major seventh, minor seventh, half-diminished and diminished seventh. |
+| Add 9 | A major triad with the ninth added. |
+
+Sessions and presets saved with the older labels (Major, Minor, Dim, Aug, 7, Maj7, Min7, Dim7, Add9) open on the same chords: only the names changed.
 
 **How a chord plays.** One key plays the whole chord with the key as its root, at the velocity you struck it. The newest key wins: press a second key while the first is down and the first chord ends and the second begins. When you let go of that key the chord ends; while an older key is still down nothing returns to it. The chord uses the voices as separate notes, so the voice lights show every note, and the header line under them names the chord and lists its notes, for example "Cmaj7: C3 E3 G3 B3".
 
@@ -1398,7 +1431,23 @@ Figure 19. The header line and the CHORD menu (v1.16.2 at 150%). *Actual applica
 
 **Diatonic.** The notes of the triad are taken from the scale in KEY and SCALE: the key you press, then the note two steps of the scale above it, then four steps. In D Dorian that gives Dm on D, G on G and C on C, because the thirds are the scale's own. With SCALE off, the scale is major on the KEY. A key whose note is not in the scale counts its degrees from the next scale note above it.
 
-**CHORD and SCALE.** Only Diatonic reads KEY and SCALE. The other types are fixed shapes: Major is always root, major third and fifth, whatever the scale, so Major on E with C minor chosen plays G♯, a note outside the scale. That is how you hear what a chord's own intervals do; choose Diatonic when every chord should stay inside the scale. SCALE never moves the keys you play: it snaps the sequencer's steps and the notes ENTER writes, so a step's chord is built on its snapped note.
+**CHORD and SCALE.** Diatonic reads KEY and SCALE to choose its notes, so every Diatonic chord is in the scale. The other types are fixed shapes: Major triad is always root, major third and fifth, whatever the scale. With **SCALE Off** they play whatever you press: Major triad on E plays E, G♯ and B. With **SCALE on** a fixed chord plays only if **every one of its notes is in the scale**; if one is not, that key is **silent**. In C Major, Major triad therefore sounds on C, F and G only, and the keys D, E, A and B stay silent, because a major triad on them has a note outside C Major. Choose Diatonic, or SCALE Off, when every key should play. This is the scale-only rule, and it applies to the keys, and, with **STEPS** lit, to the pattern's steps and the step keys (below).
+
+When a chord is silenced, the header line says why, in amber: `D: D3 F#3 A3   Major triad not in C Major: silent`. The name and the notes outside the scale are amber, the other notes dim, and the line goes when you let go of the key. The voice lights stay dark, since nothing plays.
+
+Some chord types cannot sound in a scale on any root, so the CHORD menu **greys** them for the scale you have chosen, and ends with a dimmed line, "greyed: not in scale". Off and Diatonic are never greyed, and nothing is greyed with SCALE Off.
+
+| SCALE | Greyed CHORD types |
+|---|---|
+| Major, Dorian, Phrygian, Lydian, Mixolydian, Natural minor, Locrian | Aug triad, Dim 7 |
+| Harmonic minor | Add 9 |
+| Major pentatonic, Minor pentatonic | Dim triad, Aug triad, Dom 7, Major 7, Min7b5, Dim 7 |
+| Blues | Aug triad, Dom 7, Major 7, Dim 7 |
+| Whole tone | Everything but Aug triad |
+
+A greyed type can still be the current setting, because a preset, your DAW's automation or a later change of SCALE put it there. The closed menu then shows it dimmed, its keys are silent, and the header explains. The list shows which types a scale can make, not on which roots: in A Dorian, Minor 7 sounds on A, B and E only, and in D Mixolydian, Sus2 sounds on C, D, E, G and A.
+
+**Older sessions.** A session or preset from before the scale-only rule that has a fixed CHORD type with SCALE on used to play every key's chord, notes outside the scale included. It now plays only the chords that fit, so it can sound different. To hear it as before, set SCALE to Off. Sessions with SCALE Off, or with Diatonic, are unchanged. SCALE never moves the keys you play: it snaps the sequencer's steps and the notes ENTER writes, so a step's chord is built on its snapped note.
 
 **With HOLD and GLIDE.** With **HOLD** on, the chord is held until the next key you press, as a single note is. With **GLIDE** above 0, each note of the new chord slides from its counterpart in the last chord, so a chord change moves smoothly rather than jumping.
 
@@ -1406,14 +1455,38 @@ Figure 19. The header line and the CHORD menu (v1.16.2 at 150%). *Actual applica
 
 Light **STEPS** and every step of the pattern, and every step key (Q to I, A to K), plays the chord with its own note as the root, at the step's velocity:
 
-- **RUN:** each step plays its chord for the step's gate. Ties hold the chord into the next step. A step marked **SLD** slides each note of its chord to its counterpart in the next one, so C major to A minor moves C to A, E to C and G to E on the same three voices. Notes that two neighbouring chords share go on sounding when the gate is 100%.
+- **RUN:** each step plays its chord for the step's gate; a step whose fixed chord leaves the scale (SCALE on) is silent, and its gap is part of the rhythm. Ties hold the chord into the next step. A step marked **SLD** slides each note of its chord to its counterpart in the next one, so C major to A minor moves C to A, E to C and G to E on the same three voices. Notes that two neighbouring chords share go on sounding when the gate is 100%.
 - **Modes:** in Layer the keys and the pattern both play chords. In Replace only the pattern plays them. In Transpose the pattern's chords move with the key you hold: each step is transposed first, then its chord is built, so with Diatonic the chord changes quality as it moves through the scale.
 - **Step keys:** each key holds its own chord for as long as you hold it, like a pad, and two keys held together play two chords.
-- **The header** names the pattern's latest chord, and holds the name until the next chord, so it does not blink with the gate. It clears when the sequencer stops.
+- **The header** names the pattern's latest chord, and holds the name until the next chord, so it does not blink with the gate. It clears when the sequencer stops. A silenced step shows the amber reason line until the next chord, and a silenced step key until you let it go.
 
-With STEPS unlit nothing changes from v1.16.2, so earlier sessions and presets sound as they did. Switching STEPS off, or CHORD to Off, while a chord sounds still ends every note of it.
+With STEPS unlit the sequencer's notes and the step keys play single notes, so earlier sessions and presets sound as they did. Switching STEPS off, or CHORD to Off, while a chord sounds still ends every note of it.
 
-*Not in this version:* inversions and voicings (a chord always stands on its root, with its notes in the order listed).
+*Not in this version:* inversions and voicings (a chord always stands on its root, with its notes in the order listed). The header can still name an inversion that you play yourself, as a slash chord.
+
+### Chord names: what the header line says
+
+*(unusual)*
+
+The line under the voice lights, on the right of the header, names what you play. With **CHORD Off** it names the keys your hand holds (a MIDI keyboard, the on-screen keys, keys HOLD keeps down; not the sequencer's notes). With CHORD on it names the chord NeonSynth plays, in the same words. Its parts, left to right:
+
+1. **The name**, in bright green, when the notes make one of the CHORD types: `Am7:`. It is named from the notes alone. The lowest note is tried as the root first, then the others from the bottom up, and the first type in the CHORD menu's order that matches wins. If the lowest note is not the root the name is a **slash chord**: C, E, G and A held together read `Am7/C`, because there is no sixth chord in the menu. Three or four different notes can be named; one or two notes, clusters and five or more different notes show their notes alone.
+2. **The notes**, with their octaves (middle C is C4): `A3 C4 E4 G4`. With SCALE on, a note **outside the scale is amber**.
+3. **What it is in the key** (SCALE on), dimmer, after three spaces: its **roman numeral** and the key, `vi7 in C Major`. The numeral appears only for the seven-note scales (Major to Harmonic minor) and only when the chord's root is in the scale. The root's degree gives the numeral, upper case for a chord with a major third (major, augmented, sus, dominant seventh, major seventh, add 9) and lower case for one with a minor third: `V7`, `ii`, `vi7`; a diminished chord has `°`, a half-diminished one `ø7`, a diminished seventh `°7` and an augmented one `+`: `vii°`, `viiø7`, `III+`. In the pentatonic scales, Blues and Whole tone there is no numeral, only `in C Major pentatonic`. If some notes are outside the scale the context is amber and lists them: `Db Ab not in F Major`.
+
+| You hold or play | KEY, SCALE | The line says |
+|---|---|---|
+| A3 C4 E4 G4 | C, Major | `Am7: A3 C4 E4 G4   vi7 in C Major` |
+| C3 E3 G3 A3 | C, Off | `Am7/C: C3 E3 G3 A3` |
+| Bb2 D3 F3 A3 | F, Major | `Bbmaj7: Bb2 D3 F3 A3   IVmaj7 in F Major` |
+| Db3 F3 Ab3 | F, Major | `Db: Db3 F3 Ab3   Db Ab not in F Major` (the notes outside the scale in amber) |
+| The key D3 with CHORD Diatonic | C, Major | `Dm: D3 F3 A3   ii in C Major` |
+| The key C3 with CHORD Diatonic | C, Off | `C: C3 E3 G3   Diatonic, SCALE off, using C Major` |
+| The key D3 with CHORD Major triad | C, Major | `D: D3 F#3 A3   Major triad not in C Major: silent` (amber) |
+
+**Spelling.** Note names follow the key signature: **flats** when the scale's parent major is F, B♭, E♭, A♭ or D♭, **sharps** otherwise. The parent major is the major scale that has the same notes: D Dorian's is C Major, so its notes are sharps; D Natural minor's is F Major, so its notes are flats. Whole tone has no parent major and uses sharps; with SCALE Off KEY is read as a major key, so the default C gives sharps. The key itself is spelled the same way, so with KEY at A♯ and SCALE Major the header says `Bb Major`, while the KEY menu keeps its own names (C, C♯, D, D♯ and so on, always sharps) and the step grid keeps sharps too. The flat sign is written as a plain `b`, since the window's fonts have no ♭.
+
+**Fit.** If the line is longer than the space, the context is dropped first and then the text is squeezed a little; it is never cut. After you let go, the line stays while a voice light still glows. A MIDI learn that is waiting takes the line over, as before, and with CHORD on, the sequencer running and STEPS unlit, the line shows the STEPS hint when there is nothing to name.
 
 ### Enter notes from the keyboard: ENTER
 
@@ -1617,7 +1690,7 @@ Figure 15. The OUTPUT panel with CHARACTER and its MIX (v1.13.0 at 150%). *Actua
 - **SCOPE:** Displays the output waveform and uses the lowest active note as its pitch reference. Since v1.17.3 it carries the caption "OUTPUT: all voices, after CHARACTER, FX and GAIN", to tell it from the SHAPE strip's HEARD line, which shows one voice before those stages.
 - **SPECTRUM:** Displays frequency content with the filter's response curve for the current mode, cutoff and resonance. When resonance raises a peak above the top of the display, the curve is lowered so the peak stays in view. With NAIVE on, red marks show where harmonics above Nyquist fold back to (see [NAIVE: hear aliasing](#naive-hear-aliasing)).
 - **HARMONICS:** CUSTOM's 32 harmonic levels and phases, its presets and BUILD (see [CUSTOM and the HARMONICS view](#custom-and-the-harmonics-view)).
-- **VOICES:** Provides one light per voice, with brightness following its envelope; a lit voice shows the note it plays, such as C#4 (middle C is C4; v1.13.0). The readout beside the lights says how many may play (16 V, or MONO). Click a light to set how many voices can play (see [Voices: from mono to 16](#voices-from-mono-to-16)); the lights above the limit are drawn as faint dots.
+- **VOICES:** Provides one light per voice, with brightness following its envelope; a lit voice shows the note it plays, such as C#4 (middle C is C4; v1.13.0). With SCALE on, a lit voice whose note is **outside the scale is amber** instead of green, and fades the same way; note names are spelled for the key (Bb3 in F Major, where C♯4 would otherwise read C#4). The readout beside the lights says how many may play (16 V, or MONO). Click a light to set how many voices can play (see [Voices: from mono to 16](#voices-from-mono-to-16)); the lights above the limit are drawn as faint dots.
 - **Envelope graph:** Shows the note shape with moving voice-position dots.
 - **L/R meter:** Shows output levels, peak hold, and a clip indicator; click to reset the meter.
 
@@ -1810,8 +1883,28 @@ Each release adds its new factory presets after the others, so a preset's progra
 | 101 | Ring Beat Organ | Keys | RING at RATIO 1.5 and MIX 60% on a sine: the cycle beats against the carrier, so the HEARD line changes from cycle to cycle while the built sine stands still (v1.17.3; see [See the ring's beat](#see-the-rings-beat)). |
 | 102 | Code: Cutoff by Hand | Lead | With [CODE] on, hold a low key and turn CUTOFF slowly: the panel shows g = tan(pi * cutoffHz / sampleRate) with your cutoff filled in, and the resonant saw opens as g grows (v1.18.0; see [The code panel](#the-code-panel-the-c-behind-a-control)). |
 | 103 | Code: Fold by Hand | Keys | With [CODE] on, hold a key and raise FOLD DRIVE from 1: the panel shows fastSin(halfPi * c * x) with your drive as c; past 1 the sine's peaks fold back and the SHAPE strip grows new ripples (v1.18.0; see [The code panel](#the-code-panel-the-c-behind-a-control)). |
+| 104 | Drive Sub | Bass | A plain sine pushed into FILTER DRIVE: the saturation adds odd harmonics, so a pure sub can be heard on small speakers; play C1 to C2 (v1.18.1). |
+| 105 | Reese | Bass | A saw thickened by a slow, deep CHORUS: the copies drift apart in pitch and beat against each other, the moving growl of drum and bass; hold C1 to C2 (v1.18.1). |
+| 106 | Acid | Bass | A saw through a resonant low-pass whose envelope snaps shut, with glide on the slid steps of the pattern: the 303 squelch; it starts on load, try turning CUTOFF and RESONANCE (v1.18.1). |
+| 107 | Wub | Bass | A triangle LFO synced to 1/8 opens and closes a resonant low-pass over a saw: the wobble of dubstep, locked to the tempo; hold a low key (v1.18.1). |
+| 108 | Pluck Bass | Bass | A saw whose filter envelope opens and shuts within 150 ms: the note starts bright and goes dark at once, a plucked bass; play C1 to C3 (v1.18.1). |
+| 109 | Crush Bass | Bass | A saw through CHARACTER Bitecrusher at 60%: the steps in its wave add gritty digital overtones above the low-passed body; play C1 to C2 (v1.18.1). |
+| 110 | 808 Kick | Percussion | A sine that falls 18 semitones in 120 ms and then rings for a second, with a little drive: the long, booming 808 kick; play C1 to C2 (v1.18.1). |
+| 111 | Snare | Percussion | The Random source plus noise under a band-pass: a burst of unpitched rattle with no tone to it; it plays a backbeat with a quiet ghost note on load (v1.18.1). |
+| 112 | Open Hat | Percussion | Noise through a high-pass with a 300 ms decay: the hiss of an open hi-hat; it plays on the off-beats on load, to sit against the Closed Hat Loop (v1.18.1). |
+| 113 | Cowbell | Percussion | Two squares a fifth apart, ring-modulated at RATIO 1.48 and band-passed: the clanking two-tone cowbell of the 808; play C4 to C5 (v1.18.1). |
+| 114 | Clap | Percussion | Band-passed noise burst repeated by a 20 ms echo: the repeats are the hands landing one after another; it plays on beats 2 and 4 with a late ghost clap on load (v1.18.1). |
+| 115 | Dorian Gaps | Sequence | CHORD Minor 7 with STEPS in A Dorian: only A, B and E make a Minor 7 inside the scale, so steps whose chord leaves the scale stay silent and the gaps are the rhythm; watch the header turn amber on them (the recipe in [Rhythm from silence: scale-only chords](#rhythm-from-silence-scale-only-chords)) (v1.18.1). |
+| 116 | Mixolydian Sus2 | Pad | CHORD Sus2 in D Mixolydian: C, D, E, G and A make Sus2 chords inside the scale; F and B would leave it and stay silent, the header says why; hold the keys (v1.18.1). |
+| 117 | Dim7 Harmonic | Sequence | Dim 7 CHORD STEPS in A Harmonic minor: G#, B, D and F are one diminished chord in four inversions and sound; A, C and E would leave the scale and stay silent; watch the header (the recipe in [One chord in four inversions: Dim 7 in harmonic minor](#one-chord-in-four-inversions-dim-7-in-harmonic-minor)) (v1.18.1). |
+| 118 | Whole Tone Aug | Pad | CHORD Aug triad in C Whole tone, the one scale that holds Aug triads: C, D, E, F#, G# and A# shimmer as two chords; any other key is silent and the header says it is not in C Whole tone (the recipe in [Whole-tone shimmer](#whole-tone-shimmer)) (v1.18.1). |
+| 119 | Lydian Numerals | Sequence | CHORD Diatonic STEPS walk up F Lydian, one chord per step; watch the header name each chord with its roman numeral (I II iii iv° V vi vii) and the lit voices stay in the scale (v1.18.1). |
+| 120 | Pulse Chorus | Lead | A square through a slow, deep CHORUS: the detuned copies phase against each other so the pulse seems to widen and narrow, as PWM does, while a triangle LFO moves the filter; mono, play C3 to C5 (v1.18.1). |
+| 121 | Touch FM Lead | Lead | FM at RATIO 2 that answers your touch: soft notes are a pure flute, hard ones bark (FM VEL +6, AMP VEL 70%, FILTER VEL 1); mono with a little glide, play C3 to C5 at different strengths (v1.18.1). |
+| 122 | Fold Touch | Lead | A triangle folded harder the harder you play (FOLD VEL +6 from a gentle DRIVE of 1.2): soft notes are mellow, hard ones grow bright ripples; play C3 to C5 at different strengths (v1.18.1). |
+| 123 | Glide Singer | Lead | A mono saw with LEGATO and a 140 ms GLIDE: overlapping notes slide like a voice; press the key after it sounds and aftertouch adds vibrato (AT VIBRATO 80%); play C3 to C5 (v1.18.1). |
 
-The numbers are the DAW's program numbers. Presets 16 to 23 are new in v1.12.0, 24 to 35 in v1.13.0, 36 to 40 in v1.14.0 and 41 to 45 in v1.15.0, 46 to 48 in v1.15.1, 49 and 50 in v1.16.1, 51 to 53 in v1.16.2, 54 to 58 in v1.16.5, 59 to 99 in v1.17.0, 100 and 101 in v1.17.3 and 102 and 103 in v1.18.0; each release adds its presets after the others, so the earlier ones keep their numbers.
+The numbers are the DAW's program numbers. Presets 16 to 23 are new in v1.12.0, 24 to 35 in v1.13.0, 36 to 40 in v1.14.0 and 41 to 45 in v1.15.0, 46 to 48 in v1.15.1, 49 and 50 in v1.16.1, 51 to 53 in v1.16.2, 54 to 58 in v1.16.5, 59 to 99 in v1.17.0, 100 and 101 in v1.17.3 and 102 and 103 in v1.18.0 and 104 to 123 in v1.18.1; each release adds its presets after the others, so the earlier ones keep their numbers.
 
 ## Saving, automation, and MIDI
 
@@ -2006,9 +2099,9 @@ Hold one note for ten seconds or more. The two routes are scaled by 1 + the LFO 
 - **Source:** the factory preset Major Key Progression (program 61), or any keys sound with the sequencer off.
 - **Sequencer:** CHORD Diatonic; KEY C; SCALE Major. The preset already sets these.
 
-Play C, A, F and G one at a time with one finger. You hear I, vi, IV and V (C, Am, F and G), each key sounding its own triad. Then set SCALE to Dorian and play the same four keys: the same fingers now give Cm, Adim, F and Gm, so one scale change recolours the whole progression. Then set CHORD to Major and play the keys again, then to Min7: each key plays a chord of that type on its own root, and the chords move in parallel, which is the sound of a chord button on an organ. With **STEPS** unlit, CHORD works from the keyboard only, in **Layer** mode or with the sequencer off, and if two keys are down the newest one wins; to have the sequencer play the progression, see [Sequenced chord progression](#sequenced-chord-progression).
+Play C, A, F and G one at a time with one finger. You hear I, vi, IV and V (C, Am, F and G), each key sounding its own triad. Then set SCALE to Dorian and play the same four keys: the same fingers now give Cm, Adim, F and Gm, so one scale change recolours the whole progression. Then set SCALE to Off and CHORD to Major triad and play the keys again, then to Minor 7: each key plays a chord of that type on its own root, and the chords move in parallel, which is the sound of a chord button on an organ. (Leave SCALE on and a fixed type plays only the keys whose chord is wholly in the scale: in C Major, Major triad sounds on C, F and G and nothing else; see [CHORD](#chord-one-key-plays-a-chord).) With **STEPS** unlit, CHORD works from the keyboard only, in **Layer** mode or with the sequencer off, and if two keys are down the newest one wins; to have the sequencer play the progression, see [Sequenced chord progression](#sequenced-chord-progression).
 
-The demo script in `docs/demo/chord_demo.py` renders exactly this comparison: `python docs/demo/chord_demo.py path/to/NeonSynth.vst3` writes a WAV file in that folder, with a cue list in a text file of the same name that gives the start of each pass (CHORD Off, Major, Min7, Diatonic in C major and Diatonic in C Dorian), so you can read along while you listen.
+The demo script in `docs/demo/chord_demo.py` renders exactly this comparison: `python docs/demo/chord_demo.py path/to/NeonSynth.vst3` writes a WAV file in that folder, with a cue list in a text file of the same name that gives the start of each pass (CHORD Off, Major triad, Minor 7, Diatonic in C major and Diatonic in C Dorian, the first three with SCALE Off), so you can read along while you listen.
 
 ### Chords over a pulse
 
@@ -2151,7 +2244,7 @@ Play a low note softly, then the same note hard. The soft note is round, and the
 - **Playing:** GLIDE 120 ms.
 - **FX:** CHORUS MIX 30%. **Output:** WIDTH 60%; GAIN −6 dB (three voices a step, so a little lower than a single line).
 
-Press RUN. Four notes play a whole progression, C, Am, F and G, and the header names each chord as it comes. The change from F to G slides: each voice of F glides to its counterpart in G, on the same three voices. Change SCALE to Dorian and the same four steps play the mode's own chords, Cm, Adim, F and Gm; change CHORD to Maj7 and every step plays a major seventh, whatever the scale. Switch STEPS off to hear the bare line the chords stand on.
+Press RUN. Four notes play a whole progression, C, Am, F and G, and the header names each chord as it comes. The change from F to G slides: each voice of F glides to its counterpart in G, on the same three voices. Change SCALE to Dorian and the same four steps play the mode's own chords, Cm, Adim, F and Gm; set SCALE to Off and change CHORD to Major 7 and every step plays a major seventh, whatever its note; with SCALE on, a fixed type plays only the steps whose chord fits the scale (see [Rhythm from silence: scale-only chords](#rhythm-from-silence-scale-only-chords)). Switch STEPS off to hear the bare line the chords stand on.
 
 ### Watch a filter sweep shape the cycle
 
@@ -2171,6 +2264,48 @@ Hold C3 and look at the SHAPE strip while you turn CUTOFF slowly down from 8 kHz
 - **Output:** WIDTH 0%; GAIN −10 dB.
 
 Hold C3 and turn MIX up to 100% at RATIO 2x. HEARD changes from the built sine to the product of two sines, the same shape every cycle, a ring at a whole ratio. Now set RATIO to 1.5x. Each cycle no longer matches the one before, so the bright line redraws differently every time and the fading copies of recent cycles spread into a band: that is the beat of the sum and difference partials against the note. Try 1.41x for the clangorous version, and drag MIX back to 0% to watch the bright line settle back onto the faint one.
+
+### Rhythm from silence: scale-only chords
+
+- **Source:** Oscillator; Sawtooth.
+- **Envelope:** ATTACK 4 ms, DECAY 350 ms, SUSTAIN 20%, RELEASE 250 ms.
+- **Filter:** On; Cutoff approximately 2.2 kHz, RES 15%.
+- **FX:** CHORUS MIX 25%; ECHO MIX 18%.
+- **Sequencer:** KEY A, SCALE Dorian, CHORD Minor 7 with **STEPS** lit; Layer, 1/16, TEMPO 112 BPM, GATE 60%. Steps 1 to 16, all on: C3, A2, A2, B2, E3, D3, A2, G2, A2, F#2, B2, E3, C3, A2, D3, B2, at velocities from 70 to 100.
+- **Output:** WIDTH 60%; GAIN −10.5 dB (four voices a step).
+
+Press RUN. Each step wants a Minor 7 chord on its note, and a chord plays only if all its notes are in A Dorian. Only A, B and E make a Minor 7 inside the scale (Am7, Bm7 and Em7), so the steps on C, D, G and F♯ stay silent: six of the sixteen. Those gaps are the rhythm, and you did not draw them. Watch the header: on a silent step it turns amber and says what is missing, for example `Cm7: C3 D#3 G3 A#3   Minor 7 not in A Dorian: silent`. Set SCALE to Off and every step sounds, each a Minor 7 on its own note (the Off choice leaves your notes alone). To move the gaps, change the notes: drag a gap step up or down to A, B or E and it fills, and a step dragged off those notes goes silent. (Choosing another scale in the SCALE menu refills the steps with that scale, as it always does; UNDO brings your pattern back.) This is the recipe of the factory preset Dorian Gaps (program 115).
+
+### Find the key of a chord you like: FIND
+
+- **Source:** any, with the sequencer off.
+- **Sequencer:** KEY and SCALE as they come; CHORD Off.
+
+Hold D, F♯, A and C together, a dominant seventh chord, on the keyboard. The header names it `D7`. Click **FIND** beside UNDO: the map lights eight cells, G Major, A Dorian, B Phrygian, C Lydian, D Mixolydian, E Natural minor, F♯ Locrian and G Harmonic minor. The first seven are one scale seen from each of its notes, which is why they share a chord; G Harmonic minor is the odd one out, with its raised seventh. Now let go of the keys: the map keeps the notes. Move the pointer over D Mixolydian to read its notes, `D Mixolydian: D E F# G A B C`, and click it. KEY becomes D and SCALE Mixolydian, and the 16 steps are refilled with D Mixolydian, so a pattern that fits the chord is one RUN away. **UNDO** puts the old steps back.
+
+Try a single note and the map lights 78 of its 144 cells, which is why one note cannot tell you the key; then add notes one at a time and watch the lit cells thin out. Then load the factory preset Lydian Numerals (program 119), which sets F Lydian, hold F, A and C, and click FIND: 26 cells light, because every major triad is in 26 scales, and the ringed cell is F Lydian, the one the preset is in.
+
+### Whole-tone shimmer
+
+- **Source:** Oscillator; Sawtooth.
+- **Envelope:** ATTACK 600 ms, DECAY 800 ms, SUSTAIN 80%, RELEASE 2 s.
+- **Filter:** On; Cutoff approximately 2.6 kHz.
+- **FX:** CHORUS RATE 0.8 Hz, DEPTH 60%, MIX 50%; ECHO MIX 20%; REVERB SIZE 80%, MIX 35%.
+- **Sequencer:** KEY C, SCALE Whole tone, CHORD Aug triad.
+- **Output:** WIDTH 90%; GAIN −10.5 dB.
+
+Hold single keys. Whole tone is the one scale that can make an augmented triad (root, major third, sharp fifth; the CHORD menu greys it in every other scale), and it makes it on each of its six notes, as two chords: C, E and G♯ whenever you play C, E or G♯, and D, F♯ and A♯ whenever you play D, F♯ or A♯. Alternate the two for a chord that has no home and never resolves, softened by the chorus and the room. Any other key is silent, and the header says `Aug triad not in C Whole tone: silent`, so a wrong key costs nothing but a rest. Set KEY to C♯ and the six keys that were silent play, with the six that played now silent: there are only two whole-tone scales, and KEY D gives the first one again. (Choosing a KEY refills the pattern's steps, which does not matter here with the sequencer off; UNDO restores them.) This is the factory preset Whole Tone Aug (program 118).
+
+### One chord in four inversions: Dim 7 in harmonic minor
+
+- **Source:** Oscillator; Triangle.
+- **Envelope:** ATTACK 4 ms, DECAY 300 ms, SUSTAIN 30%, RELEASE 300 ms.
+- **Filter:** On; Cutoff approximately 3.5 kHz.
+- **FX:** ECHO MIX 20%.
+- **Sequencer:** KEY A, SCALE Harmonic minor, CHORD Dim 7 with **STEPS** lit; Layer, 1/16, TEMPO 100 BPM, GATE 70%. Steps 1 to 16, all on: A2, G#2, B2, C3, D3, E3, F3, G#2, B2, A2, D3, E3, F3, C3, G#2, B2.
+- **Output:** WIDTH 60%; GAIN −14 dB.
+
+Press RUN. A diminished seventh chord is four notes a minor third apart, so G♯, B, D and F make the same chord whichever of them is the root. In A harmonic minor those four are the only roots whose Dim 7 stays in the scale (the raised G♯ is what makes it), so the steps on them sound, and the steps on A, C and E, whose chords would leave the scale, are silent. The header names each chord by its lowest note and says where it stands: `G#dim7` is vii°7, `Bdim7` is ii°7, `Ddim7` is iv°7 and `Fdim7` is vi°7, four numerals for one set of pitches, which is why it can resolve in so many directions. Choose Natural minor in the SCALE menu and the Dim 7 entry in the CHORD menu is greyed: no root of that scale makes a Dim 7, so no step can sound while that scale is chosen. (The menu also refills the steps with the scale; UNDO brings yours back.) This is the factory preset Dim7 Harmonic (program 117).
 
 ## Troubleshooting
 
@@ -2204,6 +2339,7 @@ Work through the signal path rather than changing several settings at once. In s
 - **Pitch bend or mod wheel has no effect:** Watch the bars beside BEND and VIBRATO while you move the wheel. If they stay still, the messages aren't arriving (check the MIDI routing); if they move, check that BEND or VIBRATO is not at 0.
 - **Aftertouch does nothing:** the three AT knobs on the TOUCH tab are at 0, or PRES stays still when you press, so no pressure is arriving (check that the keyboard sends aftertouch, and the MIDI routing). AT → CUTOFF also needs the filter ON, and the sequencer's notes do not follow channel pressure.
 - **A key plays silence with AT → AMP up:** at 100% a note without pressure is silent; lower AT → AMP.
+- **A key or step makes no sound with CHORD on:** SCALE is on and the chord, a fixed type such as Major triad, has a note outside the scale. The header line says so in amber (`... not in C Major: silent`). Set SCALE to Off, choose Diatonic, or choose a type the scale can make (the CHORD menu greys the ones it cannot).
 - **CHORD plays a single note:** CHORD is Off, or the sequencer is running in Replace or Transpose mode, where the keys do not play notes. The sequencer's own notes and the step keys (Q to I, A to K) play chords only with **STEPS** lit, beside the CHORD menu; the line under the voice lights says so while the pattern runs. With fewer voices than the chord has notes, the top ones are dropped (the header line says so).
 - **A learnt knob does nothing, or a control moves by itself:** the knob's first message after learning only starts it, so move it again. A control mapped by mistake: right-click it and choose FORGET.
 - **SIZE SPREAD, PAN SPREAD, FREEZE or SCAN SYNC does nothing:** the GRAIN page's controls act on the Granular source only (they and the [GRAIN] tab are dimmed on the others); with Granular chosen, SIZE SPREAD and PAN SPREAD at 0 change nothing. Spreads apply to new grains, so hold a note a moment to hear a change.
@@ -2284,7 +2420,7 @@ It is an editorial guide, not a requirement to read every file in this order.
 
 ### Make a small change, then test it
 
-A useful first experiment is to change a default envelope time in `createParameterLayout()` (in `src/plugin/Parameters.cpp`), rebuild, and open a fresh instance to hear the result. Existing saved sessions can restore their own settings, so they are not a reliable way to check that a new default has taken effect ([parameter definitions](https://github.com/kv244/NeonSynth/blob/v1.15.0/src/plugin/Parameters.cpp), [state restoration](https://github.com/kv244/NeonSynth/blob/v1.15.0/src/state/SessionState.cpp)).
+A useful first experiment is to change a default envelope time in `createParameterLayout()` (in `src/plugin/Parameters.cpp`), rebuild, and open a fresh instance to hear the result. Existing saved sessions can restore their own settings, so they are not a reliable way to check that a new default has taken effect ([parameter definitions](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/Parameters.cpp), [state restoration](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/state/SessionState.cpp)).
 
 For a deeper exercise, inspect why a waveform change waits for a cycle boundary or how grain size and density affect overlap. Make one change at a time, work on a branch, and run the relevant tests before comparing the result with the original; the developer notes' [Unit tests and benchmark](DEVELOPMENT.md#unit-tests-and-benchmark) section lists what each test checks.
 
@@ -2300,11 +2436,11 @@ The project identifies Claude-assisted development, but Claude is not a runtime 
 
 ### Signal path
 
-Keyboard notes pass HOLD on their way in, and the voice allocator (built on JUCE's synthesiser as `PlayingSynthesiser`) moves a sounding voice to a new note for LEGATO and for the sequencer's slides instead of starting another. The voice engine places its amplitude envelope before the filter and panner; voices are then summed, followed by output gain and soft clipping. The filter's drive and its limiter scale with the envelope, so the filter behaves as if the envelope came after it. This is the implemented path, rather than a generic synthesis diagram ([voice engine](https://github.com/kv244/NeonSynth/blob/v1.15.0/src/plugin/NeonSynthVoice.h), [filter](https://github.com/kv244/NeonSynth/blob/v1.15.0/src/dsp/CytomicSvf.h), [MIDI routing](https://github.com/kv244/NeonSynth/blob/v1.15.0/src/plugin/MidiRouter.cpp), [processor](https://github.com/kv244/NeonSynth/blob/v1.15.0/src/plugin/NeonSynthProcessor.cpp)).
+Keyboard notes pass HOLD on their way in, and the voice allocator (built on JUCE's synthesiser as `PlayingSynthesiser`) moves a sounding voice to a new note for LEGATO and for the sequencer's slides instead of starting another. The voice engine places its amplitude envelope before the filter and panner; voices are then summed, followed by output gain and soft clipping. The filter's drive and its limiter scale with the envelope, so the filter behaves as if the envelope came after it. This is the implemented path, rather than a generic synthesis diagram; the text version below and Figure 20 show it as it is now ([voice engine](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/NeonSynthVoice.h), [filter](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/CytomicSvf.h), [MIDI routing](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/MidiRouter.cpp), [processor](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/NeonSynthProcessor.cpp)).
 
 ![The signal path. Keyboard MIDI (with HOLD) and the step sequencer go through MIDI routing to voice allocation (up to 16 voices, set by the VOICES limit). Inside each voice, the Oscillator plays band-limited (BLEP) or, with CUSTOM, from 32 harmonic tables handed over lock-free (NAIVE: no BLEP), and the Oscillator and Random can be phase-modulated (FM); Oscillator and Random pass through CHOP, Noise and Fold; all four sources then go through the ring modulator, velocity times the amp envelope, drive and the filter (bypassed together by the filter's ON switch), and the pitch-based pan. A tap after the filter feeds three return routes: to the oscillator's phase (PITCH) and the fold's drive (FOLD), and through a delay of TUNE times the note's period (DELAY) into a summing point after the amp envelope. The voices are summed, then CHARACTER, tremolo, the chorus, the echo, output gain and the soft clipper lead to the audio output and the displays. Two diamond markers show where the displays read: HEARD (SHAPE strip), in the voice after the filter and before the pan, and SCOPE, SPECTRUM, at the output after the clipper. A shared modulation stage, worked out once per block, sends the pitch ratio (with each voice's GLIDE, and the pitch envelope) to all four sources, the LFO cutoff to the filter and the tremolo to the mix.](images/fig10-signal-path.png)
 
-Figure 10. The signal path in v1.15.0: the Oscillator plays its waveform band-limited (BLEP), or with CUSTOM on the 32 harmonic tables built from the HARMONICS view or a drawn cycle, handed to the voices without locks (grey arrow); NAIVE drops the band-limiting. New in v1.13.0: RING, one sine carrier per voice that multiplies every source and also drives FM, the phase offset of the Oscillator and Random; and CHARACTER, the Volterra stage on the summed voices. New in v1.14.0 (red): the voice's feedback loop, from the tap after the filter back to the oscillator's phase (→ PITCH), the fold's drive (→ FOLD) and, through DELAY × TUNE, into the sum after the amp envelope (→ DELAY); each is off at 0. New in v1.15.0 (violet): the chorus and the echo on the summed voices, after the tremolo and before GAIN, and the pitch envelope, which multiplies each voice's pitch; each is off at 0. The reverb (v1.15.1) follows the echo, as in Figure 20 and the text below; the drawing predates it. The diamond markers (v1.17.3) show where the SHAPE strip's HEARD line reads, in the voice after the filter and before the pan, and where the SCOPE and SPECTRUM read, after the clipper. HOLD is in the MIDI routing and GLIDE in each voice's pitch; LEGATO and slides (in voice allocation) are in the text version below. *Explanatory schematic,* drawn from the source code: each box is a stage in the order the [processor](https://github.com/kv244/NeonSynth/blob/v1.15.0/src/plugin/NeonSynthProcessor.cpp) and the [voice](https://github.com/kv244/NeonSynth/blob/v1.15.0/src/plugin/NeonSynthVoice.h) run them. Solid arrows carry audio, dashed ones the shared modulation, which is worked out once per block for all voices. Drive and the filter form one stage: switching the filter OFF bypasses both. The same path in text:
+Figure 10. **History: the signal path as it was drawn for v1.15.0**, kept for its detail of one voice; it is not the current path. The current path is Figure 20 in [The signal flow at a glance](#the-signal-flow-at-a-glance), the text version below this figure, and Figure 1.1 in [the companion book](theory/DSP-Behind-NeonSynth.md#11-from-notes-to-samples). **What the drawing leaves out:** the reverb, which comes after the echo and before GAIN; velocity's routes to the amplitude, FM index, fold drive, pitch envelope and feedback; aftertouch's three routes (cutoff, amplitude, vibrato); CHORD and the scale-only check in the MIDI routing; the GRAIN page's size and pan spread, FREEZE and SCAN SYNC; step chance; and LFO FEEDBACK. **The order after the voices, now and as the text version below gives it:** voices → CHARACTER → tremolo → chorus → echo → reverb → GAIN → soft clipper. What the drawing shows: the Oscillator plays its waveform band-limited (BLEP), or with CUSTOM on the 32 harmonic tables built from the HARMONICS view or a drawn cycle, handed to the voices without locks (grey arrow); NAIVE drops the band-limiting. New in v1.13.0: RING, one sine carrier per voice that multiplies every source and also drives FM, the phase offset of the Oscillator and Random; and CHARACTER, the Volterra stage on the summed voices. New in v1.14.0 (red): the voice's feedback loop, from the tap after the filter back to the oscillator's phase (→ PITCH), the fold's drive (→ FOLD) and, through DELAY × TUNE, into the sum after the amp envelope (→ DELAY); each is off at 0. New in v1.15.0 (violet): the chorus and the echo on the summed voices, after the tremolo and before GAIN, and the pitch envelope, which multiplies each voice's pitch; each is off at 0. The diamond markers (v1.17.3) show where the SHAPE strip's HEARD line reads, in the voice after the filter and before the pan, and where the SCOPE and SPECTRUM read, after the clipper. HOLD is in the MIDI routing and GLIDE in each voice's pitch; LEGATO and slides (in voice allocation) are in the text version below. *Explanatory schematic,* drawn from the source code as it was at v1.15.0, so these two links keep that tag, the one the drawing was made from (the current [processor](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/NeonSynthProcessor.cpp) and [voice](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/NeonSynthVoice.h) add the stages listed above): each box is a stage in the order the [processor](https://github.com/kv244/NeonSynth/blob/v1.15.0/src/plugin/NeonSynthProcessor.cpp) and the [voice](https://github.com/kv244/NeonSynth/blob/v1.15.0/src/plugin/NeonSynthVoice.h) ran them then. Solid arrows carry audio, dashed ones the shared modulation, which is worked out once per block for all voices. Drive and the filter form one stage: switching the filter OFF bypasses both. The same path, as it is now, in text:
 
 ```text
 MIDI keyboard / DAW notes → HOLD ─┐
@@ -2343,7 +2479,7 @@ voice sum → CHARACTER (Volterra, 3× oversampled; MIX) → tremolo → chorus 
 | Filter mode | Crossfaded over 10 ms. |
 | LFO | One for the whole instrument, free-running; shape changes crossfade over 10 ms, depths glide over 20 ms, and jumps are smoothed over 2 ms. Bar divisions follow the host's time signature. |
 | Aftertouch | Channel pressure and each key's polyphonic pressure are read at their exact sample; a voice uses the larger, glided over 20 ms. AT → AMP is 1 − depth × (1 − pressure), never above 1. Each route at 0 is skipped (v1.16.2). |
-| CHORD | A key's note-on becomes the chord's note-ons at the same sample; the newest key wins and its note-off ends the chord. Keyboard notes only (v1.16.2). |
+| CHORD | A key's note-on becomes the chord's note-ons at the same sample; the newest key wins and its note-off ends the chord. Keyboard notes only, unless STEPS is lit (v1.16.2). With SCALE on, a fixed type whose chord has a note outside the scale plays nothing. |
 | MIDI learn | A learnt controller moves its control as host automation would, at the block it arrives in (v1.16.2). |
 | Grain spreads (v1.16.5) | SIZE SPREAD and PAN SPREAD draw a number for each new grain only while above 0; at 0 the random generator is not called, so the grains come exactly as in v1.16.2. Each grain's pan is its offset around the voice's own place through the voice's constant-power law. |
 | Stereo cloud (v1.16.5) | Used only while PAN SPREAD is above 0, and until the cloud's last grains end after it: the cloud is rendered as mid and side, the side through a copy of the voice's gain, ring and filter. The → DELAY comb's return and a fading Sample note stay in the centre. When the cloud ends (also when its voice is taken for a note on another source) the voice's own pan returns over 20 ms. |
@@ -2361,7 +2497,7 @@ voice sum → CHARACTER (Volterra, 3× oversampled; MIX) → tremolo → chorus 
 | Random / granular variation | Seeded for reproducible renders from the same reset state and event sequence. |
 | Imported sample audio | Prepared mono audio; original file is not modified. |
 
-These details follow the [voice allocator](https://github.com/kv244/NeonSynth/blob/v1.15.0/src/plugin/PlayingSynthesiser.h) and its [voice limit](https://github.com/kv244/NeonSynth/blob/v1.15.0/src/plugin/VoiceAllocator.h), the [MIDI router](https://github.com/kv244/NeonSynth/blob/v1.15.0/src/plugin/MidiRouter.cpp) (HOLD and the internal clock), [sequencer](https://github.com/kv244/NeonSynth/blob/v1.15.0/src/sequencer/StepSequencer.h), [presets](https://github.com/kv244/NeonSynth/blob/v1.15.0/src/state/PresetManager.h), the [voice engine](https://github.com/kv244/NeonSynth/blob/v1.15.0/src/plugin/NeonSynthVoice.h), [modulation](https://github.com/kv244/NeonSynth/blob/v1.15.0/src/dsp/Modulation.h), [LFO](https://github.com/kv244/NeonSynth/blob/v1.15.0/src/dsp/Lfo.h), [processor](https://github.com/kv244/NeonSynth/blob/v1.15.0/src/plugin/NeonSynthProcessor.cpp), [grain engine](https://github.com/kv244/NeonSynth/blob/v1.15.0/src/dsp/GrainCloud.h), and [sample preparation](https://github.com/kv244/NeonSynth/blob/v1.15.0/src/state/SampleData.h).
+These details follow the [voice allocator](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/PlayingSynthesiser.h) and its [voice limit](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/VoiceAllocator.h), the [MIDI router](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/MidiRouter.cpp) (HOLD and the internal clock), [sequencer](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/sequencer/StepSequencer.h), [presets](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/state/PresetManager.h), the [voice engine](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/NeonSynthVoice.h), [modulation](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/Modulation.h), [LFO](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/Lfo.h), [processor](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/NeonSynthProcessor.cpp), [grain engine](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/GrainCloud.h), and [sample preparation](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/state/SampleData.h).
 
 ### Parameter reference
 
@@ -2430,8 +2566,8 @@ The table is written by `docs/build_parameter_reference.py` from `tests/paramete
 | 54 | MODULATION: GLIDE | Glide | `glide` | `glide` | 0 to 2000 | 0 | ms | All |
 | 55 | MODULATION: LEGATO | Legato | `legato` | `legato` | off / on | off | on/off | All |
 | 56 | SEQUENCER: LENGTH | Sequencer Length | `seqLength` | `sequencer_length` | 1 to 16 | 16 | steps | All |
-| 57 | SEQUENCER: KEY | Sequencer Key | `seqKey` | `sequencer_key` | C, C#, D, D#, E, F, F#, G, G#, A, A#, B | C | choice | All |
-| 58 | SEQUENCER: SCALE | Sequencer Scale | `seqScale` | `sequencer_scale` | Off, Major, Dorian, Phrygian, Lydian, Mixolydian, Natural minor, Locrian, Harmonic minor, Major pentatonic, Minor pentatonic, Blues, Whole tone | Off | choice | All |
+| 57 | SEQUENCER: KEY | Key | `seqKey` | `key` | C, C#, D, D#, E, F, F#, G, G#, A, A#, B | C | choice | All |
+| 58 | SEQUENCER: SCALE | Scale | `seqScale` | `scale` | Off, Major, Dorian, Phrygian, Lydian, Mixolydian, Natural minor, Locrian, Harmonic minor, Major pentatonic, Minor pentatonic, Blues, Whole tone | Off | choice | All |
 | 59 | SOURCE: NAIVE | Naive | `naive` | `naive` | off / on | off | on/off | Oscillator, Random |
 | 60 | SOURCE: CUSTOM | Custom | `custom` | `custom` | off / on | off | on/off | Oscillator |
 | 61 | SOURCE: HARMONICS (with CUSTOM) | Harmonics | `harmonics` | `harmonics` | 1 to 32 | 32 | harmonics | Oscillator |
@@ -2469,7 +2605,7 @@ The table is written by `docs/build_parameter_reference.py` from `tests/paramete
 | 93 | MODULATION (TOUCH): AT → CUTOFF | AT Cutoff | `atCutoff` | `at_cutoff` | −5 to 5 | 0 | octaves | All |
 | 94 | MODULATION (TOUCH): AT → AMP | AT Amp | `atAmp` | `at_amp` | 0 to 100 | 0 | % | All |
 | 95 | MODULATION (TOUCH): AT → VIBRATO | AT Vibrato | `atVibrato` | `at_vibrato` | 0 to 100 | 0 | cents | All |
-| 96 | SEQUENCER: CHORD menu | Chord | `chord` | `chord` | Off, Diatonic, Major, Minor, Dim, Aug, Sus2, Sus4, 7, Maj7, Min7, Min7b5, Dim7, Add9 | Off | choice | All |
+| 96 | SEQUENCER: CHORD menu | Chord | `chord` | `chord` | Off, Diatonic, Major triad, Minor triad, Dim triad, Aug triad, Sus2, Sus4, Dom 7, Major 7, Minor 7, Min7b5, Dim 7, Add 9 | Off | choice | All |
 | 97 | GRAIN page: SIZE SPREAD | Grain Size Spread | `grSizeSpread` | `grain_size_spread` | 0 to 100 | 0 | % | Granular |
 | 98 | GRAIN page: PAN SPREAD | Grain Pan Spread | `grPanSpread` | `grain_pan_spread` | 0 to 100 | 0 | % | Granular |
 | 99 | GRAIN page: FREEZE | Grain Freeze | `grFreeze` | `grain_freeze` | off / on | off | on/off | Granular |
@@ -2571,6 +2707,7 @@ This manual is for v1.18. The manual carries the version of the release it ships
 
 | Release | What the manual added |
 |---|---|
+| v1.18.1 "Harmony" | The chord names in the header line, the amber voice lights, FIND, scale-only chords and the greyed CHORD types, the CHORD menu's new labels and the Key and Scale host names, 20 more factory presets (104 to 123) and four recipes; Figure 10 labelled as history, the repository links moved to the current release, and the two older recipes that set a fixed CHORD with SCALE on corrected |
 | v1.18.0 "Show me the code" | The code panel section with Figure 23, the [CODE] switch in the display's tab row and the shortcuts, the two code presets (102 and 103), the update check and the installer's not-code-signed notice, the (regular), (unusual) and (advanced) feature tags, and the pointers to Volume 2's Chapter 21 and Table M3.1 |
 | v1.17.3 "Heard" | The SHAPE strip's second line, HEARD, with its legend, Figure 22, a listening exercise, two recipes, the scope's caption, and the HEARD and SCOPE markers in Figures 10 and 20 |
 | v1.17.2 | Favourite presets: the heart in the preset bar, the FAVOURITES menu section and Favourites only; a print layout for the PDF: each chapter starts on a new right-hand page, and the Contents give page numbers |
@@ -2584,7 +2721,7 @@ This manual is for v1.18. The manual carries the version of the release it ships
 | v1.12.0 "Fourier" | CUSTOM, NAIVE, DRAW and the HARMONICS view |
 | v1.11.0 "Playing" | Presets, HOLD, GLIDE, LEGATO and the pattern row |
 
-<p class="fineprint"><strong>Licence.</strong> Copyright © 2026 Razvan Julian Petrescu. NeonSynth is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License, version 3 only (SPDX: AGPL-3.0-only), as published by the Free Software Foundation (<a href="https://github.com/kv244/NeonSynth/blob/v1.11.1/LICENSE">LICENSE</a>). This manual is part of the NeonSynth source repository and is distributed under the same licence. If you distribute NeonSynth or a program built from it, the licence requires you to make its complete corresponding source available under the same terms; the repository at the release's tag is that source for the official releases. NeonSynth is built on <a href="https://juce.com">JUCE</a>, used under JUCE's AGPLv3 option. The two fonts compiled into the plugin, VT323 and IBM Plex Mono, are under the SIL Open Font License 1.1; their licences are installed next to the plugin. Releases up to and including v1.3.0 were published under the MIT license; from v1.4.0 the project is licensed under the AGPLv3.</p>
+<p class="fineprint"><strong>Licence.</strong> Copyright © 2026 Razvan Julian Petrescu. NeonSynth is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License, version 3 only (SPDX: AGPL-3.0-only), as published by the Free Software Foundation (<a href="https://github.com/kv244/NeonSynth/blob/v1.18.0/LICENSE">LICENSE</a>). This manual is part of the NeonSynth source repository and is distributed under the same licence. If you distribute NeonSynth or a program built from it, the licence requires you to make its complete corresponding source available under the same terms; the repository at the release's tag is that source for the official releases. NeonSynth is built on <a href="https://juce.com">JUCE</a>, used under JUCE's AGPLv3 option. The two fonts compiled into the plugin, VT323 and IBM Plex Mono, are under the SIL Open Font License 1.1; their licences are installed next to the plugin. Releases up to and including v1.3.0 were published under the MIT license; from v1.4.0 the project is licensed under the AGPLv3.</p>
 
 <p class="fineprint"><strong>Third-party code.</strong> CHARACTER's kernel sets and its pruned Volterra filter (v1.13.0, src/dsp/Volterra.h) are adapted from VolterraFilter, Copyright © 2026 Razvan Julian Petrescu, under the MIT License: Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the “Software”), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</p>
 

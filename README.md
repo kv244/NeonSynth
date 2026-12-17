@@ -13,7 +13,7 @@ NeonSynth is a learning synthesizer for musicians and coders: every control show
 and the **[user manual](docs/NeonSynth-User-Manual.md)** teaches it by ear and maps it to the C++ source.
 
 **[Project site](https://kv244.github.io/NeonSynth/)**: the download, sound demos (including a tour of the
-104 factory presets), the manual, the companion book and synth news, on one page.
+124 factory presets), the manual, the companion book and synth news, on one page.
 
 ![NeonSynth in its spectrum view, with the code panel showing the C++ lines behind CUTOFF, the live value 1503.4f filled in, over the resonant filter curve](docs/images/hero-v1.18.png)
 
@@ -69,7 +69,7 @@ and a final pitch bend. [`docs/demo/make_demo.py`](docs/demo/make_demo.py) rende
   plays the steps (Q to I for steps 1-8, A to K for 9-16).
   CHORD turns one key into a chord (13 types; Diatonic follows the scale), and with STEPS lit the
   sequencer's steps and the step keys play chords too, sliding voice by voice from one to the next.
-- **Presets**: a preset bar with 104 factory presets in seven categories (also the DAW's program list), and
+- **Presets**: a preset bar with 124 factory presets in seven categories (also the DAW's program list), and
   SAVE for your own, as `.neonpreset` files you can send to someone; a heart marks your favourites, and
   the preset menu lists them first.
 - **You see what you hear**: the SHAPE strip draws the cycle you built and, beside it, HEARD, one cycle of
