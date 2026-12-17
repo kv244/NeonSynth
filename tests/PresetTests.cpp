@@ -205,6 +205,9 @@ namespace
             // The Bass and Percussion gaps (Acid, Snare, Open Hat and Clap are sequences, played with no notes)
             { "Drive Sub", { 36 } }, { "Reese", { 36, 43 } }, { "Wub", { 36 } }, { "Pluck Bass", { 36, 48 } },
             { "Crush Bass", { 36 } }, { "808 Kick", { 24 } }, { "Cowbell", { 72 } },
+            // v1.18.1: hand-played scale-only chords (one key in the scale each) and the Lead gap; the rest are sequences
+            { "Mixolydian Sus2", { 50, 57 } }, { "Whole Tone Aug", { 60, 66 } },
+            { "Pulse Chorus", { 60 } }, { "Touch FM Lead", { 60 } }, { "Fold Touch", { 60 } }, { "Glide Singer", { 60, 64 } },
         };
         const auto found = notes.find (name);
         return found != notes.end() ? found->second : std::vector<int> {};

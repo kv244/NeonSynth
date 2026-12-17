@@ -864,6 +864,71 @@ namespace FactoryPresets
                 { "seqOn", 1.0f }, { "seqRate", 1.0f }, { "seqTempo", 100.0f }, { "seqGate", 0.3f },
                 { "width", 0.4f }, { "gain", 3.0f } },
               "-C4 -C4 -C4 -C4 C4:120 -C4 -C4 -C4 -C4 -C4 -C4 -C4 C4:120 -C4 -C4 C4:50?40" },
+
+            // v1.18.1: scale-only chords and the Harmony header, programs 116-124. A fixed CHORD with SCALE on
+            // keeps a key or step silent when its chord leaves the scale; these set KEY and SCALE themselves.
+            // seqKey 2 D, 9 A, 5 F; seqScale 2 Dorian, 4 Lydian, 5 Mixolydian, 8 Harmonic minor, 12 Whole tone.
+            { "Dorian Gaps", "Sequence", "Minor 7 CHORD STEPS in A Dorian: only A, B and E make a Minor 7 inside the scale, so steps whose chord leaves the scale stay silent and the gaps are the rhythm; watch the header turn amber on them",
+              { { "waveform", 3.0f }, { "attack", 0.004f }, { "decay", 0.35f }, { "sustain", 0.2f }, { "release", 0.25f },
+                { "cutoff", 2200.0f }, { "filterRes", 15.0f }, { "chorusMix", 25.0f }, { "echoMix", 18.0f },
+                { "chord", 10.0f }, { "chordSteps", 1.0f }, { "seqKey", 9.0f }, { "seqScale", 2.0f },
+                { "seqOn", 1.0f }, { "seqRate", 1.0f }, { "seqTempo", 112.0f }, { "seqGate", 0.6f },
+                { "width", 0.6f }, { "gain", -10.5f } },
+              "C3:80 A2:100 A2:70 B2:90 E3:100 D3:70 A2:90 G2:70 A2:100 F#2:70 B2:90 E3:80 C3:70 A2:100 D3:70 B2:90" },
+
+            { "Mixolydian Sus2", "Pad", "CHORD Sus2 in D Mixolydian: C, D, E, G and A make Sus2 chords inside the scale; F and B would leave it and stay silent, the header says why; hold the keys",
+              { { "waveform", 3.0f }, { "attack", 0.5f }, { "decay", 0.6f }, { "sustain", 0.8f }, { "release", 1.6f },
+                { "cutoff", 1800.0f }, { "filterRes", 10.0f }, { "chorusMix", 40.0f },
+                { "reverbSize", 70.0f }, { "reverbMix", 30.0f },
+                { "chord", 6.0f }, { "seqKey", 2.0f }, { "seqScale", 5.0f },
+                { "width", 0.8f }, { "gain", -9.0f } } },
+
+            { "Dim7 Harmonic", "Sequence", "Dim 7 CHORD STEPS in A Harmonic minor: G#, B, D and F are one diminished chord in four inversions and sound; A, C and E would leave the scale and stay silent; watch the header",
+              { { "waveform", 2.0f }, { "attack", 0.004f }, { "decay", 0.3f }, { "sustain", 0.3f }, { "release", 0.3f },
+                { "cutoff", 3500.0f }, { "echoMix", 20.0f },
+                { "chord", 12.0f }, { "chordSteps", 1.0f }, { "seqKey", 9.0f }, { "seqScale", 8.0f },
+                { "seqOn", 1.0f }, { "seqRate", 1.0f }, { "seqTempo", 100.0f }, { "seqGate", 0.7f },
+                { "width", 0.6f }, { "gain", -14.0f } },
+              "A2:60 G#2:100 B2:90 C3:60 D3:100 E3:60 F3:90 G#2:80 B2:100 A2:60 D3:90 E3:60 F3:100 C3:60 G#2:90 B2:80" },
+
+            { "Whole Tone Aug", "Pad", "CHORD Aug triad in C Whole tone, the one scale that holds Aug triads: C, D, E, F#, G# and A# shimmer as two chords; any other key is silent and the header says it is not in C Whole tone",
+              { { "waveform", 3.0f }, { "attack", 0.6f }, { "decay", 0.8f }, { "sustain", 0.8f }, { "release", 2.0f },
+                { "cutoff", 2600.0f }, { "chorusRate", 0.8f }, { "chorusDepth", 60.0f }, { "chorusMix", 50.0f },
+                { "echoMix", 20.0f }, { "reverbSize", 80.0f }, { "reverbMix", 35.0f },
+                { "chord", 5.0f }, { "seqKey", 0.0f }, { "seqScale", 12.0f },
+                { "width", 0.9f }, { "gain", -10.5f } } },
+
+            { "Lydian Numerals", "Sequence", "CHORD Diatonic STEPS walk up F Lydian, one chord per step; watch the header name each chord with its roman numeral (I II iii iv° V vi vii) and the lit voices stay in the scale",
+              { { "waveform", 2.0f }, { "attack", 0.02f }, { "decay", 0.5f }, { "sustain", 0.6f }, { "release", 0.4f },
+                { "cutoff", 2400.0f }, { "chorusMix", 30.0f }, { "reverbMix", 20.0f },
+                { "chord", 1.0f }, { "chordSteps", 1.0f }, { "seqKey", 5.0f }, { "seqScale", 4.0f },
+                { "seqOn", 1.0f }, { "seqRate", 0.0f }, { "seqTempo", 80.0f }, { "seqGate", 0.9f }, { "seqLength", 8.0f },
+                { "width", 0.7f }, { "gain", -10.0f } },
+              "F2:100 G2:90 A2:90 B2:90 C3:100 D3:90 E3:90 F2:100 -C3 -C3 -C3 -C3 -C3 -C3 -C3 -C3" },
+
+            // The Lead gap, programs 121-124 follow the five above: four leads, each teaching one control.
+            { "Pulse Chorus", "Lead", "A square through a slow, deep CHORUS: the detuned copies phase against each other so the pulse seems to widen and narrow, as PWM does, while a triangle LFO moves the filter; mono, play C3 to C5",
+              { { "waveform", 1.0f }, { "attack", 0.01f }, { "decay", 0.2f }, { "sustain", 0.8f }, { "release", 0.25f },
+                { "cutoff", 4500.0f }, { "lfoShape", 1.0f }, { "lfoRate", 0.35f }, { "lfoCutoff", 0.8f },
+                { "chorusRate", 0.4f }, { "chorusDepth", 90.0f }, { "chorusMix", 80.0f },
+                { "voiceCount", 1.0f }, { "width", 0.8f }, { "gain", -2.0f } } },
+
+            { "Touch FM Lead", "Lead", "FM at RATIO 2 that answers your touch: soft notes are a pure flute, hard ones bark (FM VEL +6, AMP VEL 70%, FILTER VEL 1); mono with a little glide, play C3 to C5 at different strengths",
+              { { "waveform", 0.0f }, { "ringRatio", 2.0f }, { "fmIndex", 0.4f }, { "fmVel", 6.0f }, { "ampVel", 70.0f },
+                { "attack", 0.005f }, { "decay", 0.3f }, { "sustain", 0.7f }, { "release", 0.2f },
+                { "cutoff", 3500.0f }, { "filterVel", 1.0f }, { "voiceCount", 1.0f }, { "glide", 40.0f },
+                { "echoMix", 15.0f }, { "width", 0.4f }, { "gain", -2.0f } } },
+
+            { "Fold Touch", "Lead", "A triangle folded harder the harder you play (FOLD VEL +6 from a gentle DRIVE of 1.2): soft notes are mellow, hard ones grow bright ripples; play C3 to C5 at different strengths",
+              { { "waveform", 2.0f }, { "foldMix", 100.0f }, { "foldDrive", 1.2f }, { "foldVel", 6.0f }, { "ampVel", 40.0f },
+                { "attack", 0.005f }, { "decay", 0.3f }, { "sustain", 0.8f }, { "release", 0.25f },
+                { "chorusMix", 20.0f }, { "voiceCount", 1.0f }, { "width", 0.5f }, { "gain", -0.5f } } },
+
+            { "Glide Singer", "Lead", "A mono saw with LEGATO and a 140 ms GLIDE: overlapping notes slide like a voice; press the key after it sounds and aftertouch adds vibrato (AT VIBRATO 80%); play C3 to C5",
+              { { "waveform", 3.0f }, { "attack", 0.03f }, { "decay", 0.3f }, { "sustain", 0.9f }, { "release", 0.3f },
+                { "cutoff", 2800.0f }, { "filterRes", 10.0f }, { "lfoRate", 5.5f }, { "atVibrato", 80.0f },
+                { "voiceCount", 1.0f }, { "legato", 1.0f }, { "glide", 140.0f },
+                { "echoMix", 20.0f }, { "reverbMix", 15.0f }, { "width", 0.4f }, { "gain", -3.0f } } },
         };
         return presets;
     }
