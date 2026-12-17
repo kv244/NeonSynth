@@ -202,6 +202,9 @@ namespace
             { "Resonant Saw Sweep", { 36 } }, { "Ring Beat Organ", { 48, 55, 60 } },
             // v1.18.0: the code panel's presets, a low held key for the cutoff, a middle one for the fold
             { "Code: Cutoff by Hand", { 36 } }, { "Code: Fold by Hand", { 60 } },
+            // The Bass and Percussion gaps (Acid, Snare, Open Hat and Clap are sequences, played with no notes)
+            { "Drive Sub", { 36 } }, { "Reese", { 36, 43 } }, { "Wub", { 36 } }, { "Pluck Bass", { 36, 48 } },
+            { "Crush Bass", { 36 } }, { "808 Kick", { 24 } }, { "Cowbell", { 72 } },
         };
         const auto found = notes.find (name);
         return found != notes.end() ? found->second : std::vector<int> {};

@@ -793,6 +793,77 @@ namespace FactoryPresets
                 { "attack", 0.01f }, { "decay", 0.3f }, { "sustain", 1.0f }, { "release", 0.4f },
                 { "filterEnabled", 0.0f },
                 { "width", 0.3f }, { "gain", -8.0f } } },
+            // The Bass and Percussion gaps, programs 105-115: each shows how one waveform is built.
+            { "Drive Sub", "Bass", "A plain sine pushed into FILTER DRIVE: the saturation adds odd harmonics, so a pure sub can be heard on small speakers; play C1 to C2",
+              { { "waveform", 0.0f }, { "attack", 0.004f }, { "decay", 0.3f }, { "sustain", 0.85f }, { "release", 0.15f },
+                { "cutoff", 700.0f }, { "filterDrive", 65.0f }, { "voiceCount", 1.0f }, { "width", 0.0f }, { "gain", -1.0f } } },
+
+            { "Reese", "Bass", "A saw thickened by a slow, deep CHORUS: the copies drift apart in pitch and beat against each other, the moving growl of drum and bass; hold C1 to C2",
+              { { "waveform", 3.0f }, { "attack", 0.01f }, { "decay", 0.3f }, { "sustain", 0.9f }, { "release", 0.3f },
+                { "cutoff", 650.0f }, { "filterRes", 15.0f }, { "chorusRate", 0.3f }, { "chorusDepth", 85.0f }, { "chorusMix", 75.0f },
+                { "width", 0.7f }, { "gain", -9.0f } } },
+
+            { "Acid", "Bass", "A saw through a resonant low-pass whose envelope snaps shut, with glide on the slid steps of the pattern: the 303 squelch; it starts on load, try turning CUTOFF and RESONANCE",
+              { { "waveform", 3.0f }, { "attack", 0.003f }, { "decay", 0.25f }, { "sustain", 0.7f }, { "release", 0.08f },
+                { "cutoff", 350.0f }, { "filterRes", 78.0f }, { "filterDrive", 25.0f }, { "filterEnvAmt", 3.2f },
+                { "filterAttack", 0.001f }, { "filterDecay", 0.22f }, { "filterSustain", 0.0f }, { "filterRelease", 0.1f },
+                { "voiceCount", 1.0f }, { "legato", 1.0f }, { "glide", 55.0f },
+                { "seqOn", 1.0f }, { "seqRate", 1.0f }, { "seqTempo", 124.0f }, { "seqGate", 0.55f },
+                { "width", 0.0f }, { "gain", -9.0f } },
+              "C2:110 C2:70 C3:100/ C2:85 -C2 C2:110 D#2:90/ C2:80 "
+              "C2:110 -C2 C3:100 C3:70/ A#2:95 G2:90 C2:110 D#2:80/" },
+
+            { "Wub", "Bass", "A triangle LFO synced to 1/8 opens and closes a resonant low-pass over a saw: the wobble of dubstep, locked to the tempo; hold a low key",
+              { { "waveform", 3.0f }, { "attack", 0.005f }, { "decay", 0.2f }, { "sustain", 0.9f }, { "release", 0.15f },
+                { "cutoff", 500.0f }, { "filterRes", 55.0f }, { "filterDrive", 20.0f },
+                { "lfoShape", 1.0f }, { "lfoSync", 1.0f }, { "lfoDivision", 5.0f }, { "lfoCutoff", 2.5f },
+                { "voiceCount", 1.0f }, { "width", 0.0f }, { "gain", -6.0f } } },
+
+            { "Pluck Bass", "Bass", "A saw whose filter envelope opens and shuts within 150 ms: the note starts bright and goes dark at once, a plucked bass; play C1 to C3",
+              { { "waveform", 3.0f }, { "attack", 0.002f }, { "decay", 0.35f }, { "sustain", 0.0f }, { "release", 0.12f },
+                { "cutoff", 160.0f }, { "filterRes", 25.0f }, { "filterEnvAmt", 3.6f }, { "filterAttack", 0.001f },
+                { "filterDecay", 0.15f }, { "filterSustain", 0.0f }, { "filterRelease", 0.1f }, { "filterVel", 1.0f },
+                { "voiceCount", 1.0f }, { "width", 0.0f }, { "gain", -4.0f } } },
+
+            { "Crush Bass", "Bass", "A saw through CHARACTER Bitecrusher at 60%: the steps in its wave add gritty digital overtones above the low-passed body; play C1 to C2",
+              { { "waveform", 3.0f }, { "attack", 0.004f }, { "decay", 0.3f }, { "sustain", 0.8f }, { "release", 0.12f },
+                { "cutoff", 1400.0f }, { "characterType", 5.0f }, { "characterMix", 60.0f },
+                { "voiceCount", 1.0f }, { "width", 0.0f }, { "gain", -2.0f } } },
+
+            { "808 Kick", "Percussion", "A sine that falls 18 semitones in 120 ms and then rings for a second, with a little drive: the long, booming 808 kick; play C1 to C2",
+              { { "waveform", 0.0f }, { "pitchEnvAmount", 18.0f }, { "pitchEnvDecay", 120.0f },
+                { "attack", 0.001f }, { "decay", 1.1f }, { "sustain", 0.0f }, { "release", 0.4f },
+                { "cutoff", 5000.0f }, { "filterDrive", 35.0f }, { "voiceCount", 1.0f }, { "width", 0.0f }, { "gain", -1.0f } } },
+
+            { "Snare", "Percussion", "The Random source plus noise under a band-pass: a burst of unpitched rattle with no tone to it; it plays a backbeat with a quiet ghost note on load",
+              { { "source", 3.0f }, { "noiseLevel", 55.0f }, { "pitchEnvAmount", 7.0f }, { "pitchEnvDecay", 40.0f },
+                { "attack", 0.001f }, { "decay", 0.16f }, { "sustain", 0.0f }, { "release", 0.1f },
+                { "filterMode", 2.0f }, { "cutoff", 2400.0f }, { "filterRes", 20.0f },
+                { "seqOn", 1.0f }, { "seqRate", 1.0f }, { "seqTempo", 100.0f }, { "seqGate", 0.3f },
+                { "width", 0.2f }, { "gain", -1.5f } },
+              "-C3 -C3 -C3 -C3 C3:120 -C3 -C3 C3:35?50 -C3 -C3 -C3 -C3 C3:120 -C3 C3:50?60 -C3" },
+
+            { "Open Hat", "Percussion", "Noise through a high-pass with a 300 ms decay: the hiss of an open hi-hat; it plays on the off-beats on load, to sit against the Closed Hat Loop",
+              { { "noiseLevel", 100.0f }, { "attack", 0.001f }, { "decay", 0.3f }, { "sustain", 0.0f }, { "release", 0.12f },
+                { "filterMode", 1.0f }, { "cutoff", 6500.0f }, { "filterRes", 10.0f }, { "voiceCount", 3.0f },
+                { "seqOn", 1.0f }, { "seqRate", 1.0f }, { "seqTempo", 110.0f }, { "seqGate", 0.4f },
+                { "width", 0.5f }, { "gain", -3.0f } },
+              "-C4 -C4 C4:100 -C4 -C4 -C4 C4:90 -C4 -C4 -C4 C4:100 -C4 -C4 -C4 C4:95 C4:60" },
+
+            { "Cowbell", "Percussion", "Two squares a fifth apart, ring-modulated at RATIO 1.48 and band-passed: the clanking two-tone cowbell of the 808; play C4 to C5",
+              { { "waveform", 1.0f }, { "ringRatio", 1.48f }, { "ringMix", 80.0f },
+                { "attack", 0.001f }, { "decay", 0.28f }, { "sustain", 0.0f }, { "release", 0.15f },
+                { "filterMode", 2.0f }, { "cutoff", 1200.0f }, { "filterRes", 30.0f },
+                { "voiceCount", 4.0f }, { "width", 0.1f }, { "gain", -2.0f } } },
+
+            { "Clap", "Percussion", "Band-passed noise burst repeated by a 20 ms echo: the repeats are the hands landing one after another; it plays on beats 2 and 4 with a late ghost clap on load",
+              { { "noiseLevel", 100.0f }, { "attack", 0.001f }, { "decay", 0.09f }, { "sustain", 0.0f }, { "release", 0.2f },
+                { "filterMode", 2.0f }, { "cutoff", 1300.0f }, { "filterRes", 25.0f },
+                { "echoSync", 0.0f }, { "echoTime", 20.0f }, { "echoFeedback", 55.0f }, { "echoTone", 5000.0f },
+                { "echoPingPong", 0.0f }, { "echoMix", 45.0f },
+                { "seqOn", 1.0f }, { "seqRate", 1.0f }, { "seqTempo", 100.0f }, { "seqGate", 0.3f },
+                { "width", 0.4f }, { "gain", 3.0f } },
+              "-C4 -C4 -C4 -C4 C4:120 -C4 -C4 -C4 -C4 -C4 -C4 -C4 C4:120 -C4 -C4 C4:50?40" },
         };
         return presets;
     }
