@@ -351,7 +351,7 @@ h4 { font-size: 10.4pt; margin: 3.5mm 0 1mm; }
 h2 + h3 { margin-top: 2mm; }
 /* The first pass's page markers (print_book). Ligatures off: Chromium draws "fi" and "fl" as
    one glyph, which reads back from the PDF as U+FB01 and U+FB02, and the id no longer matches. */
-.mark { position: absolute; font-size: 1pt; color: transparent; font-variant-ligatures: none; }
+.mark { position: absolute; font: 1pt @MONOFONT@; color: transparent; font-variant-ligatures: none; }
 
 /* Title page */
 .titlepage { break-after: page; }
@@ -561,7 +561,8 @@ def print_book(md, edition, pdf_path):
         # "fl" in it, such as scope-and-verification, can come back with U+FB01 or U+FB02 in
         # place of the two letters. Without either guard the eight such ids were not found and
         # the Manual workflow failed on every push from 573bb9a to 9d8a5ec (fixed in d0eac9e).
-        for anchor_id in re.findall(r"@@([^@\s]+)@@", unicodedata.normalize("NFKC", text)):
+        for anchor_id in re.findall(r"@@([a-z0-9-]+)@@",
+                                  re.sub(r"\s+", "", unicodedata.normalize("NFKC", text))):
             found.setdefault(anchor_id, i)
     order = [(kind, sid, plain(title)) for kind, sid, title, _ in split_blocks(body)[1:]]
     missing = [sid for _, sid, _ in order if sid not in found]
