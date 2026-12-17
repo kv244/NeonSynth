@@ -143,7 +143,7 @@ table { border-collapse: collapse; width: 100%%; margin: 3mm 0; font-size: 10.5p
 table.short { break-inside: avoid; }
 thead { display: table-header-group; }
 tr { break-inside: avoid; }
-th, td { border: 0.4pt solid #8a8a8a; padding: 1.2mm 2mm; vertical-align: top; text-align: left; }
+th, td { overflow-wrap: anywhere; border: 0.4pt solid #8a8a8a; padding: 1.2mm 2mm; vertical-align: top; text-align: left; }
 th { background: #dcebee; }
 code { font-family: %(monofont)s; font-size: 10.1pt; }
 pre { font-family: %(monofont)s; font-size: 9.9pt; background: #f2f2f2; padding: 2mm; break-inside: avoid; white-space: pre-wrap; }

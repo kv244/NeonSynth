@@ -519,6 +519,14 @@ def layout(body, edition, pages=None, blanks=(), markers=False):
             f"<title>{TITLE} (v{edition})</title><style>{css}</style></head><body>{''.join(out)}</body></html>")
 
 
+FIT_EQUATIONS_JS = """() => {
+  document.querySelectorAll('.eq, pre, table').forEach(e => {
+    const avail = e.parentElement.clientWidth, need = Math.max(e.scrollWidth, e.getBoundingClientRect().width);
+    if (need > avail - 6) e.style.zoom = String(Math.floor(980 * avail / need) / 1000);
+  });
+}"""
+
+
 def print_pdf(html_text, pdf_path):
     from playwright.sync_api import sync_playwright
     page_html = BOOK.parent / ".book-print.html"       # next to the book so images/ resolves
@@ -530,6 +538,13 @@ def print_pdf(html_text, pdf_path):
             page.goto(page_html.as_uri())
             page.wait_for_load_state("networkidle")
             page.evaluate("document.fonts.ready.then(() => true)")
+            # Chromium shrinks the whole printed document to fit its widest element, so one wide
+            # display equation would shrink every page (v1.18.1: the body printed at 73%). Fit
+            # each equation, diagram and table to the text block on its own instead; the page is laid out at the
+            # text block's width (A4 less margins, 168 mm) so the measurements are the printed ones.
+            page.set_viewport_size({"width": 635, "height": 900})
+            page.emulate_media(media="print")
+            page.evaluate(FIT_EQUATIONS_JS)
             page.evaluate("Promise.all(Array.from(document.images).map(i => i.decode().catch(() => null)))")
             page.pdf(path=str(pdf_path), prefer_css_page_size=True, print_background=True,
                      outline=True, tagged=True)
