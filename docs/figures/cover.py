@@ -10,10 +10,10 @@ are written to cover.json, and docs/build_manual.py --check fails when that
 version is not the one in CMakeLists.txt, so REDRAW THE COVER ON EVERY VERSION
 BUMP, with the new release date.
 
-The book's cover is the same picture with its own title, and with --bleed the screen fills
-the whole page, with no casing or bezel around it (since v1.18.1):
+The screen fills the whole page, with no casing or bezel around it (both covers since v1.18.1;
+--bezel draws the old monitor casing). The book's cover is the same picture with its own title:
 
-    python docs/figures/cover.py --out docs/theory/images --version 1.18.0 --date "<date>" --bleed \
+    python docs/figures/cover.py --out docs/theory/images --version 1.18.0 --date "<date>" \
         --title "THE DSP BEHIND NEONSYNTH" --subtitle "The mathematics and signal processing inside the instrument"
 
 --title is the line after the prompt (upper case), --subtitle the grey line under it, and
@@ -122,8 +122,8 @@ def draw(out_dir, version, date, title="USER MANUAL",
     cx = W_MM / 2
 
     if bleed:
-        # --bleed: the screen fills the page, edge to edge, with no casing or bezel around it,
-        # and the picture spreads out to use the room (the book's cover since v1.18.1)
+        # the screen fills the page, edge to edge, with no casing or bezel around it, and the
+        # picture spreads out to use the room (both covers since v1.18.1; --bezel for the old look)
         bz = None
         gl = (0.0, 0.0, W_MM, H_MM)
         y = {"title": 262.0, "rule": 245.0, "prompt": 235.0, "sub": 224.0, "top": 204.0,
@@ -273,8 +273,8 @@ if __name__ == "__main__":
     ap.add_argument("--subtitle", default="A learning synthesizer: hear a waveform, see it, shape it",
                     help="the grey line under the title")
     ap.add_argument("--version", help="version to print (default: the one in CMakeLists.txt)")
-    ap.add_argument("--bleed", action="store_true",
-                    help="the screen fills the page, with no casing or bezel (the book's cover)")
+    ap.add_argument("--bezel", action="store_true",
+                    help="draw the monitor's casing and bezel around the screen (the covers before v1.18.1)")
     a = ap.parse_args()
     cmake = (HERE.parent.parent / "CMakeLists.txt").read_text(encoding="utf-8")
     version = a.version or re.search(r"project\(NeonSynth VERSION\s+(\d+\.\d+\.\d+)", cmake).group(1)
@@ -285,6 +285,6 @@ if __name__ == "__main__":
         date = old["release_date"] if old.get("version") == version else None
     if not date:
         sys.exit(f"cover: give the release date of v{version} with --date")
-    draw(a.out, version, date, a.title, a.subtitle, a.bleed)
+    draw(a.out, version, date, a.title, a.subtitle, not a.bezel)
     info.write_text(json.dumps({"version": version, "release_date": date}, indent=2) + "\n", encoding="utf-8")
     print(f"wrote cover.svg, cover.png and cover.json (v{version}, {date})")
