@@ -12,6 +12,7 @@
       network: "Network error while submitting. Please try again.",
       visitors: "Visitors",
       downloads: "Installer downloads",
+      consentOwn: "We use your email only to send the NeonSynth updates you tick above (desktop releases, iOS waitlist, beta calls). Reply to any message to unsubscribe. Your address and ticks are stored on our own Cloudflare account and never shared.",
       consent: "We use your email only to send the NeonSynth updates you tick above (desktop releases, iOS waitlist, beta calls). Reply to any message to unsubscribe. The form is processed by Web3Forms, which passes your address on to us.",
     },
     ro: {
@@ -24,6 +25,7 @@
       network: "Eroare de rețea la trimitere. Încearcă din nou.",
       visitors: "Vizitatori",
       downloads: "Descărcări instalator",
+      consentOwn: "Folosim adresa ta de e-mail doar pentru a-ți trimite noutățile NeonSynth bifate mai sus (lansări desktop, lista de așteptare iOS, apeluri pentru beta testare). Te poți dezabona oricând răspunzând la orice mesaj. Adresa și opțiunile tale sunt păstrate în propriul nostru cont Cloudflare și nu sunt date nimănui.",
       consent: "Folosim adresa ta de e-mail doar pentru a-ți trimite noutățile NeonSynth bifate mai sus (lansări desktop, lista de așteptare iOS, apeluri pentru beta testare). Te poți dezabona oricând răspunzând la orice mesaj. Formularul este procesat de Web3Forms, care ne trimite adresa ta.",
     },
     id: {
@@ -36,6 +38,7 @@
       network: "Kesalahan jaringan saat mengirim. Coba lagi.",
       visitors: "Pengunjung",
       downloads: "Unduhan installer",
+      consentOwn: "Kami hanya memakai alamat email Anda untuk mengirim kabar NeonSynth yang Anda centang di atas (rilis desktop, daftar tunggu iOS, ajakan uji beta). Anda dapat berhenti berlangganan kapan saja dengan membalas pesan apa pun. Alamat dan pilihan Anda disimpan di akun Cloudflare kami sendiri dan tidak dibagikan.",
       consent: "Kami hanya memakai alamat email Anda untuk mengirim kabar NeonSynth yang Anda centang di atas (rilis desktop, daftar tunggu iOS, ajakan uji beta). Anda dapat berhenti berlangganan kapan saja dengan membalas pesan apa pun. Formulir ini diproses oleh Web3Forms, yang meneruskan alamat Anda kepada kami.",
     },
   }[lang];
@@ -163,12 +166,13 @@
   }
 
   // Signup form: Web3Forms (https://web3forms.com). The access key is public by design.
-  // A form whose action is still YOUR_FORM_ENDPOINT (or empty) posts to Web3Forms; a form with a
-  // real action keeps posting there unchanged.
+  // SIGNUP_ENDPOINT: URL of our own Cloudflare Worker (workers/signup, see its README). While it is
+  // empty the form posts to Web3Forms as before. A form with a real action attribute keeps posting there.
   const form = document.getElementById("signup-form");
   const status = document.getElementById("form-status");
   if (form && status) {
     const WEB3FORMS = "https://api.web3forms.com/submit";
+    const SIGNUP_ENDPOINT = "";
     const ACCESS_KEY = "e584b2ea-fec1-4160-9459-9f8ffb5d9a01";
 
     // Honeypot: hidden from people, ticked by bots that fill every field; Web3Forms drops those.
@@ -184,17 +188,20 @@
     // What the address is used for, how to leave, and who handles the form.
     const consent = document.createElement("p");
     consent.className = "muted form-consent";
-    consent.textContent = STR.consent;
+    consent.textContent = SIGNUP_ENDPOINT ? STR.consentOwn : STR.consent;
     status.before(consent);
 
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
       let action = form.getAttribute("action") || "";
-      if (!action || action === "YOUR_FORM_ENDPOINT") action = WEB3FORMS;
+      if (SIGNUP_ENDPOINT) action = SIGNUP_ENDPOINT;
+      else if (!action || action === "YOUR_FORM_ENDPOINT") action = WEB3FORMS;
       status.textContent = STR.submitting;
       try {
         const data = new FormData(form);
-        if (action === WEB3FORMS) {
+        if (action === SIGNUP_ENDPOINT) {
+          data.set("language", lang);
+        } else if (action === WEB3FORMS) {
           const topics = Array.from(form.querySelectorAll('input[name="topics"]:checked')).map((box) => box.value);
           data.delete("topics");
           data.set("topics", topics.join(", ") || "none ticked");
