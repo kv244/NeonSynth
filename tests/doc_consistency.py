@@ -17,13 +17,15 @@ What it checks (each fact is read from the source, never typed in here):
      must not be called a crossfade, and an effect that crossfades must not be called additive.
   4. Pages and effects. README's Highlights must name every page tab of the editor and every
      effect the processor runs; so must the manual.
-  5. Versions. README's newest "Recent releases" row and its hero picture's caption match the
-     version in CMakeLists.txt (the hero by minor version); every "at tag `vX`" in the book names
-     the tag its links point at.
+  5. Versions. README's newest "Recent releases" row matches CMakeLists.txt, and running text
+     says "NeonSynth", never "NeonSynth v1.17 implements ..." (Julian, 17 Dec 2026: version-
+     neutral text needs no edit at a release; history says "in v1.7.1"). The version lines
+     (manual "Version:"/"Applies to:", the book's "Target instrument:"), headings, table rows
+     and book edition notes are left alone.
 
-What counts as history, and is skipped: a line under a heading that names an older version (the
-manual's "What's new" entries), and a line that names an older version and not the current minor
-(the book's edition notes, "until v1.15.0 ..."). A line can opt out with <!-- history -->.
+What counts as history, and is skipped: a section whose heading starts with an older version (the
+manual's "What's new" entries), a book edition note, and a sentence that names an older version
+and not the current minor ("until v1.15.0 ..."). A line can opt out with <!-- history -->.
 
 What it cannot check: whether prose describes behaviour correctly beyond these patterns (ranges
 and defaults are checked by build_manual.py / build_parameter_reference.py --check, code names by
@@ -113,8 +115,10 @@ def current_sentences(path, version):
     heading_old = False
     for no, line in enumerate(read(path).splitlines(), 1):
         if re.match(r"^#{1,6} ", line):
-            versions = [version_tuple(v) for v in VERSION_RE.findall(line)]
-            heading_old = bool(versions) and all(v[:2] < minor for v in versions)
+            # A release's own entry ("### v1.15.1 ...", the manual's What's new) is history; a
+            # heading that only says when a feature came ("### 2.6 NAIVE (v1.12.0)") is not.
+            m = re.match(r"^#{1,6} v(\d+\.\d+(?:\.\d+)?)\b", line)
+            heading_old = bool(m) and version_tuple(m.group(1))[:2] < minor
             continue
         if heading_old or "<!-- history -->" in line or EDITION_NOTE.match(line):
             continue
@@ -219,23 +223,24 @@ def check_features(facts):
 
 
 # ------------------------------------------------------------------------------- 5. versions
+# Julian (17 Dec 2026): the text says "NeonSynth", not "NeonSynth v1.17 implements ...", so a
+# release does not have to touch it. Only these lines carry the version on purpose.
+VERSION_LINES = re.compile(r"\*\*Version:\*\*|\*\*Applies to:\*\*|Target instrument:|^\|")
+
+
 def check_versions(facts):
     version = facts["version"]
-    minor = ".".join(version.split(".")[:2])
     text = read(README)
-    lines = text.splitlines()
     m = re.search(r"^## Recent releases.*?^\|\s*\[v(\d+\.\d+\.\d+)\]", text, flags=re.M | re.S)
     if not m or m.group(1) != version:
         problem("version", README, 0, f"newest Recent releases row is {m.group(1) if m else 'missing'}; CMakeLists.txt says {version}")
-    for no, line in enumerate(lines, 1):
-        hero = re.match(r"!\[NeonSynth v(\d+\.\d+)", line)
-        if hero and hero.group(1) != minor:
-            problem("version", README, no, f"hero picture shows v{hero.group(1)}; the release is v{version}")
-    for no, line in enumerate(read(BOOK).splitlines(), 1):
-        links = set(re.findall(r"github\.com/kv244/NeonSynth/(?:blob|tree)/(v[\d.]+)/", line))
-        said = set(re.findall(r"at tag `(v[\d.]+)`", line))
-        if links and said and said != links:
-            problem("version", BOOK, no, f"says at tag {', '.join(sorted(said))} but links {', '.join(sorted(links))}")
+    for path in DOCUMENTS:
+        for no, line in enumerate(read(path).splitlines(), 1):
+            if VERSION_LINES.search(line) or EDITION_NOTE.match(line) or line.startswith("#"):
+                continue
+            for v in re.findall(r"NeonSynth v(\d+\.\d+(?:\.\d+)?)\b", line):
+                if v:
+                    problem("version", path, no, f"says \"NeonSynth v{v}\" in running text; write \"NeonSynth\", or for history just \"v{v}\"")
     note(f"version {version}")
 
 
