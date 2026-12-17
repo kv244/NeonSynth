@@ -71,7 +71,7 @@
       <a href="#top" class="brand">
         <span class="brand-dot" aria-hidden="true"></span>
         <span>NEON_SYNTH</span>
-        <span class="badge badge-green">v1.17</span>
+        <span class="badge badge-green">v1.18</span>
       </a>
 
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Toggle navigation">
@@ -112,8 +112,8 @@
       </div>
 
       <figure class="hero-frame">
-        <picture><source srcset="./assets/images/hero-v1.17.webp" type="image/webp"><img src="./assets/images/hero-v1.17.png" alt="NeonSynth v1.17 interface showing the spectrum view with the sequencer running" width="1288" height="895" fetchpriority="high" decoding="async" loading="eager"></picture>
-        <figcaption>NeonSynth v1.17 — spectrum view with the sequencer running.</figcaption>
+        <picture><source srcset="./assets/images/hero-v1.18.webp" type="image/webp"><img src="./assets/images/hero-v1.18.png" alt="NeonSynth v1.18 interface in the spectrum view, with the code panel showing the C++ lines behind CUTOFF over the filter curve" width="1280" height="860" fetchpriority="high" decoding="async" loading="eager"></picture>
+        <figcaption>NeonSynth v1.18 — the code panel shows the C++ behind CUTOFF as you move it.</figcaption>
       </figure>
     </section>
 
@@ -197,7 +197,7 @@
           <source src="https://github.com/kv244/NeonSynth/releases/download/demo/neonsynth-demo.wav" type="audio/wav">
         </audio>
         <p>The clip below plays only the five presets added in v1.15.</p>
-        <p>They are Analog Kick, Laser Zap, Dub Chord, Chorused Strings, and Pitch-Drop Tom. NeonSynth ships with 102 factory presets in total; the list below is the 46 that shipped with v1.15.</p>
+        <p>They are Analog Kick, Laser Zap, Dub Chord, Chorused Strings, and Pitch-Drop Tom. NeonSynth ships with 104 factory presets in total; the list below is the 46 that shipped with v1.15.</p>
         <iframe src="https://drive.google.com/file/d/1WDwUjggb457ZRZLEXlJ2wlwYLekhaLOm/preview" title="NeonSynth new presets audio demo" width="100%" height="180" style="border:0;" allow="autoplay" loading="lazy"></iframe>
         <details class="preset-list">
           <summary>All 46 factory presets in v1.15 (the player above plays only the five marked NEW)</summary>
@@ -271,7 +271,7 @@
           <h3>Playable Out of the Box</h3>
           <ul class="clean-list">
             <li>4 engines: Oscillator, Sample, Granular, and Random</li>
-            <li>102 factory presets covering basses, bells, pads, and drums</li>
+            <li>104 factory presets covering basses, bells, pads, and drums</li>
             <li>16-step sequencer with key/scale lock, ties, slides, and undo</li>
             <li>Volterra CHARACTER saturation, Chorus, and synced Ping-Pong Echo</li>
           </ul>
@@ -284,7 +284,7 @@
           <ul class="clean-list">
             <li>Clean voice architecture linking UI controls straight to DSP code</li>
             <li>32-harmonic CUSTOM &amp; DRAW builder plus NAIVE aliasing lab</li>
-            <li>38/38 CTest suites and bit-identical cross-version render checks</li>
+            <li>50/50 CTest suites and bit-identical cross-version render checks</li>
             <li>Open issues and templates ready for DAW compatibility reports</li>
           </ul>
           <div class="inline-actions">
@@ -364,13 +364,6 @@
           </div>
           <span class="badge badge-muted">Planned</span>
         </div>
-        <div class="matrix-row">
-          <div>
-            <strong>iPhone / iOS</strong>
-            <span class="muted">Mobile edition on the roadmap</span>
-          </div>
-          <a href="#ios" class="badge badge-green">Join Waitlist</a>
-        </div>
       </div>
     </section>
 
@@ -379,7 +372,7 @@
         <div>
           <span class="tag tag-green">UPDATES &amp; WAITLIST</span>
           <h2>Stay in the loop</h2>
-          <p>Get notified about new desktop builds, Kindle book editions, beta testing calls, and the iPhone version.</p>
+          <p>Get notified about new desktop builds, Kindle book editions and beta testing calls.</p>
         </div>
 
         <form id="signup-form" class="signup-form" action="YOUR_FORM_ENDPOINT" method="POST">
@@ -391,7 +384,6 @@
 
           <div class="checkbox-row">
             <label><input type="checkbox" name="topics" value="desktop" checked> Desktop releases &amp; presets</label>
-            <label><input type="checkbox" name="topics" value="ios" checked> iPhone / iOS waitlist</label>
             <label><input type="checkbox" name="topics" value="beta"> Beta testing calls</label>
           </div>
           <p id="form-status" class="form-status" role="status" aria-live="polite"></p>

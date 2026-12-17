@@ -1307,7 +1307,7 @@ The sequencer repeats a pattern of up to 16 steps, with one note, velocity, and 
 | SWING | 0–100%; delays alternate steps by up to half a step; initially 0%. |
 | GATE | 5–100% of the nominal step duration; initially 50%. |
 | LENGTH | 1–16 steps: the pattern repeats after this many; initially 16. |
-| KEY / SCALE | The scale lock: a key (C to B) and one of 13 scales, or off; initially C, off. |
+| KEY / SCALE | The scale lock: a key (C to B) and one of 12 scales, or off; initially C, off. |
 | CHORD | One key plays a chord: Off or one of 12 chord types, Diatonic first (v1.16.2); initially Off. |
 
 When **SYNC** is enabled in a compatible DAW, the sequence follows the host's transport position and stops when the host stops. In standalone operation, or when no usable host timing is available, it uses TEMPO instead; turning SYNC off explicitly selects the internal clock.

@@ -336,6 +336,25 @@ static int shots (const juce::File& folder)
     ed->keyPressed (juce::KeyPress ('1', juce::ModifierKeys::commandModifier, 0));
     pump (100);
     write ("code-panel-attack.png", "attack", 0.2f, 300.0);
+
+    // The README's and the site's hero (docs/images/hero-v1.18.png, at 1x): preset 102, Code: Cutoff by
+    // Hand, in the SPECTRUM view, with CUTOFF moved so the panel shows the filter's lines over its curve.
+    NeonSynthProcessor heroProcessor;
+    heroProcessor.setCurrentProgram (102);
+    heroProcessor.getAPVTS().state.setProperty ("view", 1, nullptr);
+    std::unique_ptr<juce::AudioProcessorEditor> heroEditor (heroProcessor.createEditorAndMakeActive());
+    auto* hero = dynamic_cast<NeonSynthEditor*> (heroEditor.get());
+    if (hero == nullptr)
+        return 1;
+    hero->getCodePanel().useManualClock();
+    gesture (heroProcessor, "cutoff", 0.55f);
+    for (int i = 0; i < 8; ++i)
+        hero->getCodePanel().tick (400.0 + i / 30.0);
+    pump (100);
+    const auto heroImage = hero->createComponentSnapshot (hero->getLocalBounds(), true, 1.0f);
+    folder.getChildFile ("hero-v1.18.png").deleteFile();
+    juce::FileOutputStream heroOut (folder.getChildFile ("hero-v1.18.png"));
+    juce::PNGImageFormat().writeImageToStream (heroImage, heroOut);
     return 0;
 }
 
