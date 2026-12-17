@@ -9,8 +9,8 @@ NeonSynth is a learning synthesizer: a place to hear what a waveform sounds like
 For musicians, begin with one note and one waveform, without stacked oscillator layers obscuring what you are hearing. For coders, follow the same sound into the C++ implementation, from waveform generation through envelope, filter, and output; the interface and the code become two views of the same instrument ([voice architecture](https://github.com/kv244/NeonSynth/blob/v1.15.0/src/plugin/NeonSynthVoice.h)).
 
 **Instrument:** NeonSynth by Razvan Julian Petrescu / AudioDSP  
-**Version:** NeonSynth v1.17, updated 13 December 2026 (what earlier versions of the manual added is listed under [Manual history](#manual-history))<br>
-**Applies to:** NeonSynth v1.17.3, source tag `v1.17.3`  
+**Version:** NeonSynth v1.18, updated 17 December 2026 (what earlier versions of the manual added is listed under [Manual history](#manual-history))<br>
+**Applies to:** NeonSynth v1.18.0, source tag `v1.18.0`  
 **Formats:** VST3 instrument and standalone application; a Windows installer is supplied with each release ([latest release](https://github.com/kv244/NeonSynth/releases/latest)).  
 **Volume:** 1 of 2, for musicians; no programming is needed. Volume 2, [The DSP Behind NeonSynth](theory/DSP-Behind-NeonSynth.md), is for programmers: the mathematics, the code, and how to script the plug-in from Python.
 
@@ -22,16 +22,17 @@ Each feature section carries a short tag under its heading, so you can tell what
 
 | Last checked against | Chapters |
 |---|---|
-| v1.17.3 | [Sculpting a waveform](#sculpting-a-waveform) ([The SHAPE strip](#the-shape-strip), HEARD and Figure 22), [Output and visual feedback](#output-and-visual-feedback) (the SCOPE's caption), the signal-flow Figures 10 and 20 (the HEARD and SCOPE markers) |
-| v1.17.1 | [Finding your way around](#finding-your-way-around) (Figure 1 and [Quick help](#quick-help)), [Keyboard and mouse shortcuts](#keyboard-and-mouse-shortcuts) (Esc) |
-| v1.17.0 | [Step sequencer](#step-sequencer) (CHORD STEPS), [Presets](#presets), [Sound-design starting points](#sound-design-starting-points), [Troubleshooting](#troubleshooting) (CHORD) |
-| v1.16.5 | [Getting started](#getting-started), [Finding your way around](#finding-your-way-around) (apart from Figure 1 and Quick help), [Feedback](#feedback-a-sound-that-plays-itself) (LFO FEEDBACK), [Movement: sounds that change by themselves](#movement-sounds-that-change-by-themselves), [Technical reference](#technical-reference), including the [parameter reference](#parameter-reference) and [keyboard and mouse shortcuts](#keyboard-and-mouse-shortcuts) |
+| v1.18.0 | [The code panel: the C++ behind a control](#the-code-panel-the-c-behind-a-control) (in [Output and visual feedback](#output-and-visual-feedback)), [Presets](#presets) (the factory bank, presets 102 and 103), [Finding your way around](#finding-your-way-around) (the display's tab row, and [Update check (Standalone)](#update-check-standalone)), [Getting started](#getting-started) ([Install the Windows release](#install-the-windows-release), the installer's not-code-signed notice), [Keyboard and mouse shortcuts](#keyboard-and-mouse-shortcuts) (the code panel), [Learning through the source code](#learning-through-the-source-code) |
+| v1.17.3 | [Sculpting a waveform](#sculpting-a-waveform) ([The SHAPE strip](#the-shape-strip), HEARD and Figure 22), [Output and visual feedback](#output-and-visual-feedback) (the SCOPE's caption, apart from the code panel), the signal-flow Figures 10 and 20 (the HEARD and SCOPE markers) |
+| v1.17.1 | [Finding your way around](#finding-your-way-around) (Figure 1 and [Quick help](#quick-help)) |
+| v1.17.0 | [Step sequencer](#step-sequencer) (CHORD STEPS), [Sound-design starting points](#sound-design-starting-points), [Troubleshooting](#troubleshooting) (CHORD) |
+| v1.16.5 | [Getting started](#getting-started), [Finding your way around](#finding-your-way-around) (apart from Figure 1 and Quick help), [Feedback](#feedback-a-sound-that-plays-itself) (LFO FEEDBACK), [Movement: sounds that change by themselves](#movement-sounds-that-change-by-themselves), [Technical reference](#technical-reference), including the [parameter reference](#parameter-reference) |
 | v1.16.2 | [Movement: LFO, pitch bend and mod wheel](#movement-lfo-pitch-bend-and-mod-wheel) (aftertouch), [Step sequencer](#step-sequencer) (CHORD on the keys; the step keys since v1.16.1), [Saving, automation, and MIDI](#saving-automation-and-midi) (MIDI learn) |
 | v1.16.1 | [Playing: HOLD, GLIDE and LEGATO](#playing-hold-glide-and-legato) (velocity) |
 | v1.15.1 | [Space: chorus and echo](#space-chorus-and-echo) (the reverb; the chorus and echo since v1.15.0) |
 | v1.15.0 | [Shaping a sound](#shaping-a-sound) (the PITCH tab) |
 | v1.14.0 | [Feedback: a sound that plays itself](#feedback-a-sound-that-plays-itself), apart from LFO FEEDBACK |
-| v1.13.0 | [Learning by listening](#learning-by-listening), [Choosing a sound source](#choosing-a-sound-source), [Sculpting a waveform](#sculpting-a-waveform), [Fourier: hearing the harmonics](#fourier-hearing-the-harmonics), [Sidebands and memory](#sidebands-and-memory), [Sample playback](#sample-playback), [Granular synthesis](#granular-synthesis), [Output and visual feedback](#output-and-visual-feedback), [Troubleshooting](#troubleshooting), [Learning through the source code](#learning-through-the-source-code) |
+| v1.13.0 | [Learning by listening](#learning-by-listening), [Choosing a sound source](#choosing-a-sound-source), [Sculpting a waveform](#sculpting-a-waveform), [Fourier: hearing the harmonics](#fourier-hearing-the-harmonics), [Sidebands and memory](#sidebands-and-memory), [Sample playback](#sample-playback), [Granular synthesis](#granular-synthesis), [Output and visual feedback](#output-and-visual-feedback), [Troubleshooting](#troubleshooting) |
 
 What the project's checks confirm on every build:
 
@@ -50,6 +51,14 @@ The sound-design settings are starting points to set by hand; most of them are a
 ## What's new in this version
 
 Each release adds its entry at the top of this section; the full history, fixes and internal changes included, is in the [CHANGELOG](https://github.com/kv244/NeonSynth/blob/master/CHANGELOG.md).
+
+### v1.18.0 "Show me the code"
+
+- **The code panel.** While you move a control, a panel over the bottom of the display shows the few lines of C++ behind it, with the live value filled in as a C++ literal (35% shows as `0.35f`), and a link to those lines on GitHub at the release tag. **[CODE]** at the right end of the display's tab row switches it on and off; it is on by default and saved with the session. Host automation, preset loads, the LFO and envelopes and the sequencer never show it. Every host parameter has an entry. See [The code panel: the C++ behind a control](#the-code-panel-the-c-behind-a-control) and the [shortcuts](#keyboard-and-mouse-shortcuts).
+- **Two new factory presets** to watch it with: Code: Cutoff by Hand (program 102) and Code: Fold by Hand (103). See [The factory bank](#the-factory-bank).
+- **The companion book grows.** Volume 2, [The DSP Behind NeonSynth](theory/DSP-Behind-NeonSynth.md), gains Chapter 21, "Programming NeonSynth from Python", and a Fourier series table (Table M3.1). This manual is Volume 1. See [Learning through the source code](#learning-through-the-source-code).
+- **Also in this release, from earlier work:** the Standalone's [update check](#update-check-standalone) (a background request at start for the latest release, a strip to download, skip or hide, and a ? menu to switch it off or check now; the plug-in never goes online); the installer's Welcome-page notice that it is not code-signed yet, with the SmartScreen and SHA-256 paragraph in [Install the Windows release](#install-the-windows-release); and the *(regular)*, *(unusual)* and *(advanced)* tags under each feature heading, explained in [About this manual](#about-this-manual).
+- **Nothing changes in the sound:** no new controls and no new parameter, and sessions and the existing presets render exactly as they did in v1.17.3.
 
 ### v1.17.3 "Heard"
 
@@ -343,7 +352,7 @@ Earlier versions: [CHANGELOG](https://github.com/kv244/NeonSynth/blob/master/CHA
 
 ### Install the Windows release
 
-Download `NeonSynth-x.y.z-Windows-Setup.exe` (x.y.z is the version, 1.16.5 for this manual) from the [latest release page](https://github.com/kv244/NeonSynth/releases/latest); older releases stay on the [releases page](https://github.com/kv244/NeonSynth/releases). The installer provides the VST3 instrument and an optional standalone application (see [Installation](../README.md#installation) in the README).
+Download `NeonSynth-x.y.z-Windows-Setup.exe` (x.y.z is the version, 1.18.0 for this manual) from the [latest release page](https://github.com/kv244/NeonSynth/releases/latest); older releases stay on the [releases page](https://github.com/kv244/NeonSynth/releases). The installer provides the VST3 instrument and an optional standalone application (see [Installation](../README.md#installation) in the README).
 
 The installer is not code-signed yet (signing is planned for v1.19.2), so Windows SmartScreen may warn about an unknown publisher; choose **More info**, then **Run anyway**. The installer's first page says so too. To check the file, compare its SHA-256 (in PowerShell: `Get-FileHash NeonSynth-x.y.z-Windows-Setup.exe`) with the one shown beside it on the release page.
 
@@ -2557,10 +2566,11 @@ Keep a copy of the project and source sample before experimenting with a workaro
 
 ### Manual history
 
-This manual is for v1.17. The manual carries the version of the release it ships with, with no separate edition number; the full history of changes is in the [CHANGELOG](https://github.com/kv244/NeonSynth/blob/master/CHANGELOG.md).
+This manual is for v1.18. The manual carries the version of the release it ships with, with no separate edition number; the full history of changes is in the [CHANGELOG](https://github.com/kv244/NeonSynth/blob/master/CHANGELOG.md).
 
 | Release | What the manual added |
 |---|---|
+| v1.18.0 "Show me the code" | The code panel section with Figure 23, the [CODE] switch in the display's tab row and the shortcuts, the two code presets (102 and 103), the update check and the installer's not-code-signed notice, the (regular), (unusual) and (advanced) feature tags, and the pointers to Volume 2's Chapter 21 and Table M3.1 |
 | v1.17.3 "Heard" | The SHAPE strip's second line, HEARD, with its legend, Figure 22, a listening exercise, two recipes, the scope's caption, and the HEARD and SCOPE markers in Figures 10 and 20 |
 | v1.17.2 | Favourite presets: the heart in the preset bar, the FAVOURITES menu section and Favourites only; a print layout for the PDF: each chapter starts on a new right-hand page, and the Contents give page numbers |
 | v1.17.1 "Upkeep" | Quick help reduced to "? opens this manual"; the Esc row of the shortcuts table points to MIDI learn only; the header and Figure 1 captions name the ? button as opening the manual; the companion book is now one book, The DSP Behind NeonSynth |

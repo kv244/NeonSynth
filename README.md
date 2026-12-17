@@ -13,7 +13,7 @@ NeonSynth is a learning synthesizer for musicians and coders: every control show
 and the **[user manual](docs/NeonSynth-User-Manual.md)** teaches it by ear and maps it to the C++ source.
 
 **[Project site](https://kv244.github.io/NeonSynth/)**: the download, sound demos (including a tour of the
-100 factory presets), the manual, the two theory books and synth news, on one page.
+104 factory presets), the manual, the two theory books and synth news, on one page.
 
 ![NeonSynth v1.17.0 with its spectrum view and the step sequencer running, showing the filter's response curve on the spectrum display](docs/images/hero-v1.17.png)
 
@@ -69,11 +69,12 @@ and a final pitch bend. [`docs/demo/make_demo.py`](docs/demo/make_demo.py) rende
   plays the steps (Q to I for steps 1-8, A to K for 9-16).
   CHORD turns one key into a chord (13 types; Diatonic follows the scale), and with STEPS lit the
   sequencer's steps and the step keys play chords too, sliding voice by voice from one to the next.
-- **Presets**: a preset bar with 100 factory presets in seven categories (also the DAW's program list), and
+- **Presets**: a preset bar with 104 factory presets in seven categories (also the DAW's program list), and
   SAVE for your own, as `.neonpreset` files you can send to someone.
 - **You see what you hear**: oscilloscope, spectrum with the filter curve (and NAIVE's folded harmonics in red), the harmonics as bars, envelope with a dot per voice,
   the LFO's shape and position, the bend and mod-wheel positions, voice lights showing each voice's note and a stereo meter, a hint on every control and a ? button that opens the manual, in a window that scales from 75% to 150%. It looks like an old
   phosphor monitor: glowing traces with a short afterglow, a bezel, and scanlines you can switch off.
+- **Show me the code**: a panel shows the C++ behind any control you move, with its live value and a link to the source on GitHub.
 - **Sessions keep everything**: the sample, the sequencer pattern, CHOP's drawn depths and a custom wave are saved with the
   DAW project, along with the preset it came from, and every parameter can be automated.
 
@@ -142,6 +143,7 @@ MIDI logging and the layout of the source.
 
 | Version | Date | What changed |
 |---|---|---|
+| [v1.18.0](https://github.com/kv244/NeonSynth/releases/tag/v1.18.0) | 17 Dec 2026 | "Show me the code": a live code panel (the C++ behind a control, with its live value and a link to the source), the Python programming chapter in the companion book, two teaching presets, and the Standalone update check |
 | [v1.17.3](https://github.com/kv244/NeonSynth/releases/tag/v1.17.3) | 13 Dec 2026 | "Heard": the SHAPE strip draws a second, bright line, HEARD: one cycle of what the lowest voice actually plays after RING, the envelope, DRIVE and the filter, beside the faint cycle you built; the SCOPE gains a caption; two new factory presets; the companion book gains eight theory and intuition callouts. No change to the sound |
 | [v1.17.2](https://github.com/kv244/NeonSynth/releases/tag/v1.17.2) | 9 Dec 2026 | "Favourites": a heart on the preset bar and a Favourites list in the preset menu; faster rebuilds; a deduplicated companion book; the manual's PDF laid out for print. No change to the sound |
 | [v1.17.1](https://github.com/kv244/NeonSynth/releases/tag/v1.17.1) | 8 Dec 2026 | "Upkeep": the [?] help page gives way to the user manual (the ? button opens the installed PDF, else the manual on GitHub); The DSP Behind NeonSynth and the Mathematical Compendium merged into one companion book; the largest source files split. No change to the sound |
