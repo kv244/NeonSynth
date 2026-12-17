@@ -15,7 +15,7 @@ and the **[user manual](docs/NeonSynth-User-Manual.md)** teaches it by ear and m
 **[Project site](https://kv244.github.io/NeonSynth/)**: the download, sound demos (including a tour of the
 104 factory presets), the manual, the companion book and synth news, on one page.
 
-![NeonSynth v1.18.0 in its spectrum view, with the code panel showing the C++ lines behind CUTOFF, the live value 1503.4f filled in, over the resonant filter curve](docs/images/hero-v1.18.png)
+![NeonSynth in its spectrum view, with the code panel showing the C++ lines behind CUTOFF, the live value 1503.4f filled in, over the resonant filter curve](docs/images/hero-v1.18.png)
 
 **[If you want to hear it in action](https://github.com/kv244/NeonSynth/releases/download/demo/neonsynth-demo.wav)**: a 42-second piece (WAV, 8 MB) in which every
 sound is NeonSynth, the drums included. Nine instances play together: a kick, snare and crash made by
@@ -257,4 +257,4 @@ The two fonts compiled into the plugin since v1.10.0 are under the SIL Open Font
 [IBM Plex Mono](https://github.com/IBM/plex) by IBM ([`fonts/OFL-IBMPlexMono.txt`](fonts/OFL-IBMPlexMono.txt)).
 The installer copies both licences next to the plugin.
 The companion book's maths is printed in [STIX Two Math](https://github.com/stipub/stixfonts) by the STIX Fonts
-Project, also under the SIL Open Font License 1.1 ([`docs/theory/fonts/OFL-STIXTwoMath.txt`](docs/theory/fonts/OFL-STIXTwoMath.txt)).
+Project, also under the SIL Open Font License 1.1 ([`docs/fonts/OFL-STIXTwoMath.txt`](docs/fonts/OFL-STIXTwoMath.txt)).

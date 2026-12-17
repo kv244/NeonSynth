@@ -40,6 +40,11 @@ jobs:
       - name: Versions, parameters in the manual, links, constants
         run: python tests/integrity.py --list
 
+      # v1.18.1: counts, effect order, mix laws, pages, effects and version references in the
+      # manual, the book, README and DEVELOPMENT.md, read against the code (tests/doc_consistency.py).
+      - name: The documents agree with the code
+        run: python tests/doc_consistency.py --list
+
       - name: The manual's parameter reference matches the parameter layout
         run: python docs/build_parameter_reference.py --check
 

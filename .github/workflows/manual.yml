@@ -50,8 +50,8 @@ jobs:
           # reach Ubuntu's package servers (PR #20 hit that three times in an hour), install the
           # browser alone: the runner image already carries Chrome's libraries.
           timeout 300 python -m playwright install --with-deps chromium || python -m playwright install chromium
-          fc-list | grep -qiE 'liberation sans|dejavu sans' \
-            || echo '::warning::Neither Liberation Sans nor DejaVu Sans is installed; the PDF falls back to another font'
+          fc-list | grep -qiE 'liberation mono|dejavu sans mono' \
+            || echo '::warning::Neither Liberation Mono nor DejaVu Sans Mono is installed; code in the PDF falls back to another font (the text is embedded STIX Two)'
 
       - name: Print the manual to PDF
         run: python docs/build_manual.py --out build/manual

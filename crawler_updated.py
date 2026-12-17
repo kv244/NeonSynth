@@ -35,14 +35,6 @@ Architecture Overview:
        - Exports the full ranked dataset to CSV after starring so `already_starred`
          reflects any newly added stars.
 
-Install (no GPU needed):
-    pip install httpx numpy
-    ollama pull nomic-embed-text
-    export GITHUB_TOKEN=...        # Classic PAT, public_repo scope
-Run a dry run first and read the CSV before choosing --min-score; only use
---star for picks you checked by hand (bulk starring can look like inauthentic
-activity to GitHub).
-
 Requirements:
     - Python 3.10+
     - Third-party packages: `httpx`, `numpy`
@@ -51,21 +43,18 @@ Requirements:
 
 Usage:
     # Preview ranked matches and dry-run starring
-    python crawler.py --max-stars 10
+    python crawl_identify_and_star.py --min-score 0.65 --max-stars 10
 
     # Execute live starring on GitHub
-    python crawler.py --star --max-stars 10
+    python crawl_identify_and_star.py --star --min-score 0.65 --max-stars 10
 """
 
 import argparse
 import asyncio
 import csv
-import hashlib
 import json
 import os
-import re
 import sqlite3
-import sys
 from datetime import datetime, timezone
 import httpx
 import numpy as np
@@ -74,14 +63,11 @@ import numpy as np
 # Configuration & Scoring Hyperparameters
 # ==============================================================================
 TARGET_REPO = "kv244/NeonSynth"
-GITHUB_TOKEN = os.environ.get("GITHUB_TOKEN", "")  # checked in main(), not on import
+GITHUB_TOKEN = ""
 OLLAMA_URL = "http://localhost:11434/api/embed"
-EMBED_MODEL = "nomic-embed-text"
-EMBED_BATCH_SIZE = 32
-# Bump CACHE_VERSION whenever the embedded text or stored payload changes: it is part
-# of the SQLite table name, so old vectors/payloads are ignored rather than mixed in.
-CACHE_VERSION = 3
-TABLE = f"repos_v{CACHE_VERSION}"
+EMBED_MODEL = os.getenv("OLLAMA_EMBED_MODEL", "qwen3-embedding:4b")
+EMBED_BATCH_SIZE = int(os.getenv("OLLAMA_EMBED_BATCH_SIZE", "8"))
+DOCUMENT_VERSION = "technical-signatures-v2"
 DB_PATH = "neonsynth_crawler.db"
 CSV_OUTPUT_PATH = "neonsynth_similar_repos.csv"
 
@@ -93,7 +79,7 @@ SEED_QUERIES = [
     "topic:synthesizer language:cpp stars:>10",
     "topic:granular-synthesis language:cpp",
     "topic:audio-dsp language:cpp stars:>10",
-    'juce synth in:readme,description language:cpp stars:>3',  # repo search cannot read CMake files
+    '"juce_add_plugin" synthesizer language:cpp',
 ]
 
 # Hybrid similarity weights (must sum to 1.0).
@@ -102,13 +88,6 @@ SEED_QUERIES = [
 W_SEMANTIC = 0.55
 W_STACK = 0.25
 W_GRAPH = 0.20
-
-# nomic-embed-text was trained with task prefixes; documents need this one.
-EMBED_PREFIX = "search_document: "
-
-# Typical totals land around 0.45-0.55 (cosine 0.5-0.8, Jaccard 0.1-0.3), so 0.65 would
-# match almost nothing. Check the dry-run CSV, then tune.
-DEFAULT_MIN_SCORE = 0.50
 
 # ==============================================================================
 # GraphQL Fragments, Queries, and Mutations
@@ -129,10 +108,6 @@ REPO_FIELDS = """
   primaryLanguage { name }
   repositoryTopics(first: 15) { nodes { topic { name } } }
   readme: object(expression: "HEAD:README.md") { ... on Blob { text } }
-  readme_lc: object(expression: "HEAD:readme.md") { ... on Blob { text } }
-  readme_mixed: object(expression: "HEAD:Readme.md") { ... on Blob { text } }
-  readme_rst: object(expression: "HEAD:README.rst") { ... on Blob { text } }
-  readme_txt: object(expression: "HEAD:README") { ... on Blob { text } }
   cmake: object(expression: "HEAD:CMakeLists.txt") { ... on Blob { text } }
 """
 
@@ -191,18 +166,6 @@ mutation($starrableId: ID!) {
 """
 
 
-README_KEYS = ("readme", "readme_lc", "readme_mixed", "readme_rst", "readme_txt")
-
-
-def readme_text(repo: dict) -> str:
-    """Returns the first non-empty README variant (README.md, readme.md, .rst, ...)."""
-    for key in README_KEYS:
-        text = (repo.get(key) or {}).get("text")
-        if text:
-            return text
-    return ""
-
-
 # ==============================================================================
 # SQLite Persistence Layer
 # ==============================================================================
@@ -210,49 +173,57 @@ def init_db() -> sqlite3.Connection:
     """Initializes the SQLite cache database for repository payloads and vectors.
 
     The cache is keyed by `name_with_owner` and invalidated automatically when
-    the embedded document text changes, preventing redundant Ollama embedding calls
+    `pushed_at` changes on GitHub, preventing redundant Ollama embedding calls
     across incremental runs.
 
     Returns:
         An active `sqlite3.Connection` with the `repos` table ensured.
     """
     conn = sqlite3.connect(DB_PATH)
-    conn.execute(f"""
-        CREATE TABLE IF NOT EXISTS {TABLE} (
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS repos (
             name_with_owner TEXT PRIMARY KEY,
             pushed_at TEXT,
-            doc_hash TEXT,
             raw_json TEXT,
-            embedding BLOB
+            embedding BLOB,
+            embedding_model TEXT,
+            document_version TEXT
         )
     """)
+    columns = {row[1] for row in conn.execute("PRAGMA table_info(repos)")}
+    for column in ("embedding_model", "document_version"):
+        if column not in columns:
+            conn.execute(f"ALTER TABLE repos ADD COLUMN {column} TEXT")
     conn.commit()
     return conn
 
 
-def doc_hash(repo: dict) -> str:
-    """Fingerprint of the exact text that gets embedded (description/topics can change
-    on GitHub without a push, so `pushed_at` alone is not enough)."""
-    return hashlib.sha256(build_document(repo).encode("utf-8")).hexdigest()
-
-
-def get_cached_embedding(conn: sqlite3.Connection, repo: dict) -> np.ndarray | None:
-    """Returns the cached embedding if it was made from the repo's current document text.
+def get_cached_repo(
+    conn: sqlite3.Connection,
+    name: str,
+    pushed_at: str,
+) -> tuple[dict | None, np.ndarray | None]:
+    """Retrieves a cached repository payload and embedding if still fresh.
 
     Args:
         conn: Active SQLite connection.
-        repo: Freshly fetched repository dictionary.
+        name: Full repository identifier in `'owner/name'` format.
+        pushed_at: ISO-8601 timestamp of the repository's latest push on GitHub.
 
     Returns:
-        The cached unit-norm vector, or None on a miss or when the text changed.
+        A `(raw_dict, embedding_array)` tuple if cached and matching `pushed_at`;
+        otherwise `(None, None)`.
     """
     row = conn.execute(
-        f"SELECT doc_hash, embedding FROM {TABLE} WHERE name_with_owner = ?",
-        (repo["nameWithOwner"],),
+        "SELECT pushed_at, raw_json, embedding, embedding_model, document_version FROM repos WHERE name_with_owner = ?",
+        (name,),
     ).fetchone()
-    if row and row[0] == doc_hash(repo) and row[1] is not None:
-        return np.frombuffer(row[1], dtype=np.float32)
-    return None
+    if (row and row[0] == pushed_at and row[2] is not None
+            and row[3] == EMBED_MODEL and row[4] == DOCUMENT_VERSION):
+        raw = json.loads(row[1]) if row[1] else None
+        emb = np.frombuffer(row[2], dtype=np.float32)
+        return raw, emb
+    return None, None
 
 
 def save_repos_batch(conn: sqlite3.Connection, items: list[tuple[dict, np.ndarray]]) -> None:
@@ -263,22 +234,24 @@ def save_repos_batch(conn: sqlite3.Connection, items: list[tuple[dict, np.ndarra
         items: Sequence of `(repo_dict, normalized_embedding)` pairs.
     """
     conn.executemany(
-        f"""
-        INSERT INTO {TABLE} (name_with_owner, pushed_at, doc_hash, raw_json, embedding)
-        VALUES (?, ?, ?, ?, ?)
+        """
+        INSERT INTO repos (name_with_owner, pushed_at, raw_json, embedding, embedding_model, document_version)
+        VALUES (?, ?, ?, ?, ?, ?)
         ON CONFLICT(name_with_owner) DO UPDATE SET
             pushed_at = excluded.pushed_at,
-            doc_hash = excluded.doc_hash,
             raw_json = excluded.raw_json,
-            embedding = excluded.embedding
+            embedding = excluded.embedding,
+            embedding_model = excluded.embedding_model,
+            document_version = excluded.document_version
         """,
         [
             (
                 repo["nameWithOwner"],
                 repo["pushedAt"],
-                doc_hash(repo),
                 json.dumps(repo),
                 emb.astype(np.float32).tobytes(),
+                EMBED_MODEL,
+                DOCUMENT_VERSION,
             )
             for repo, emb in items
         ],
@@ -297,10 +270,8 @@ async def gh_graphql(
 ) -> dict:
     """Executes a GitHub GraphQL request with automatic rate-limit backoff.
 
-    Waits and retries (up to 4 attempts) on HTTP 403/429 rate limits and on the
-    HTTP 200 `RATE_LIMITED` GraphQL error, honoring `Retry-After` /
-    `X-RateLimit-Reset`. Auth failures (401, or a 403 that is not a rate limit)
-    raise at once.
+    Handles HTTP 403/429 secondary rate-limit responses by honoring the
+    `Retry-After` header or applying linear backoff up to 4 attempts.
 
     Args:
         client: Configured `httpx.AsyncClient` with Bearer authorization.
@@ -323,53 +294,22 @@ async def gh_graphql(
 
     for attempt in range(4):
         resp = await client.post("https://api.github.com/graphql", json=payload_body)
-
-        if resp.status_code == 401 or (resp.status_code == 403 and not _is_rate_limited(resp)):
-            # Bad token or missing scope: waiting will not help.
-            raise RuntimeError(
-                f"GitHub refused the request (HTTP {resp.status_code}): check GITHUB_TOKEN. "
-                f"{resp.text[:200]}"
-            )
         if resp.status_code in (403, 429):
-            await _wait_for_rate_limit(resp, attempt)
+            wait = int(resp.headers.get("Retry-After", 15 * (attempt + 1)))
+            print(f"[RATE LIMIT] Waiting {wait}s...", flush=True)
+            await asyncio.sleep(wait)
             continue
 
         resp.raise_for_status()
         payload = resp.json()
 
         if "errors" in payload:
-            # The primary GraphQL rate limit arrives as HTTP 200 + RATE_LIMITED.
-            if any(e.get("type") == "RATE_LIMITED" for e in payload["errors"]):
-                await _wait_for_rate_limit(resp, attempt)
-                continue
             if allow_partial and payload.get("data"):
                 return payload["data"]
             raise RuntimeError(f"GraphQL error: {payload['errors']}")
         return payload["data"]
 
     raise RuntimeError("GitHub rate limit retries exhausted")
-
-
-def _is_rate_limited(resp: httpx.Response) -> bool:
-    """True for a 403/429 that is a rate limit (not an auth failure)."""
-    return (
-        resp.status_code == 429
-        or "retry-after" in resp.headers
-        or resp.headers.get("x-ratelimit-remaining") == "0"
-        or "rate limit" in resp.text.lower()
-    )
-
-
-async def _wait_for_rate_limit(resp: httpx.Response, attempt: int) -> None:
-    """Sleeps until Retry-After / X-RateLimit-Reset (capped at 15 min), else linear backoff."""
-    wait = 15 * (attempt + 1)
-    if "retry-after" in resp.headers:
-        wait = int(resp.headers["retry-after"])
-    elif resp.headers.get("x-ratelimit-remaining") == "0" and "x-ratelimit-reset" in resp.headers:
-        wait = int(resp.headers["x-ratelimit-reset"]) - int(datetime.now(timezone.utc).timestamp()) + 1
-    wait = max(1, min(wait, 900))
-    print(f"[RATE LIMIT] Waiting {wait}s...", flush=True)
-    await asyncio.sleep(wait)
 
 
 async def fetch_repos_batch(
@@ -399,9 +339,10 @@ async def fetch_repos_batch(
         aliases = []
         for idx, full_name in enumerate(chunk):
             owner, name = full_name.split("/", 1)
+            safe_owner = owner.replace('"', '\\"')
+            safe_name = name.replace('"', '\\"')
             aliases.append(
-                f"r{idx}: repository(owner: {json.dumps(owner)}, name: {json.dumps(name)}) "
-                f"{{ {REPO_FIELDS} }}"
+                f'r{idx}: repository(owner: "{safe_owner}", name: "{safe_name}") {{ {REPO_FIELDS} }}'
             )
 
         batch_query = "query {\n" + "\n".join(aliases) + "\n}"
@@ -420,8 +361,8 @@ async def fetch_repos_batch(
 async def get_embeddings_batch(client: httpx.AsyncClient, texts: list[str]) -> list[np.ndarray]:
     """Generates L2-normalized dense embeddings via Ollama's batch `/api/embed` endpoint.
 
-    Pre-normalizing vectors to unit length ($||v||_2 = 1$) allows cosine similarity
-    to be computed later via a fast dot product ($u . v$).
+    Pre-normalizing vectors to unit length ($\|v\|_2 = 1$) allows cosine similarity
+    to be computed later via a fast dot product ($u \cdot v$).
 
     Args:
         client: `httpx.AsyncClient` pointing at the local Ollama instance.
@@ -437,6 +378,8 @@ async def get_embeddings_batch(client: httpx.AsyncClient, texts: list[str]) -> l
     resp.raise_for_status()
     raw_vectors = resp.json()["embeddings"]
 
+    if len(raw_vectors) != len(texts):
+        raise ValueError(f"Ollama returned {len(raw_vectors)} vectors for {len(texts)} inputs")
     normalized: list[np.ndarray] = []
     for raw in raw_vectors:
         vec = np.array(raw, dtype=np.float32)
@@ -468,7 +411,7 @@ async def embed_repositories(
         rname = repo["nameWithOwner"]
         if rname in embeddings_map:
             continue
-        cached_emb = get_cached_embedding(conn, repo)
+        _, cached_emb = get_cached_repo(conn, rname, repo["pushedAt"])
         if cached_emb is not None:
             embeddings_map[rname] = cached_emb
             cached_hits += 1
@@ -514,25 +457,22 @@ def build_document(repo: dict) -> str:
     Returns:
         Formatted text string ready for embedding.
     """
-    topics = ", ".join(t["topic"]["name"] for t in repo["repositoryTopics"]["nodes"])
+    topics = ", ".join(t["topic"]["name"] for t in repo.get("repositoryTopics", {}).get("nodes", []))
     desc = repo.get("description") or ""
-    readme = readme_text(repo)[:3500]
-    return f"{EMBED_PREFIX}Repository: {repo['nameWithOwner']}\nDescription: {desc}\nTopics: {topics}\nREADME:\n{readme}"
+    readme = ((repo.get("readme") or {}).get("text") or "")[:6000]
+    cmake = ((repo.get("cmake") or {}).get("text") or "")
+    # Extract meaningful CMake statements instead of embedding build boilerplate.
+    patterns = ("juce_add_plugin", "juce_add_gui_app", "juce::juce_dsp",
+                "target_link_libraries", "find_package", "fetchcontent_declare",
+                "vst3", "plugin_formats", "chowdsp", "iplug2", "faust", "clap")
+    lines = [line.strip() for line in cmake.splitlines()
+             if not line.lstrip().startswith("#") and any(k in line.lower() for k in patterns)]
+    cmake_signatures = "\n".join(dict.fromkeys(lines[:40]))[:2500]
+    stack = ", ".join(sorted(extract_stack_tokens(repo)))
+    return (f"Repository: {repo['nameWithOwner']}\nDescription: {desc}\n"
+            f"Topics: {topics}\nTechnology and DSP signatures: {stack}\n"
+            f"CMake build signatures:\n{cmake_signatures}\nREADME:\n{readme}")
 
-
-# Whole-word matches: "au" must not hit "audio", "fm" must not hit "format". Identifier
-# characters (letters, digits, underscore) count as word characters, so "clap" is not
-# found inside "clapper", while "juce_dsp" is still found inside "juce::juce_dsp".
-_SIGNATURES = (
-    "juce_add_plugin", "juce::juce_dsp", "juce_dsp", "vst3", "au",
-    "simd", "blep", "polyblep", "svf", "granular", "wavetable",
-    "fm", "phase modulation", "bessel", "volterra", "sequencer",
-    "clap", "lv2", "iplug2", "chowdsp", "faust",
-)
-SIGNATURE_RES = {
-    sig: re.compile(r"(?<![a-z0-9_])" + re.escape(sig) + r"(?![a-z0-9_])")
-    for sig in _SIGNATURES
-}
 
 
 def extract_stack_tokens(repo: dict) -> set[str]:
@@ -551,11 +491,17 @@ def extract_stack_tokens(repo: dict) -> set[str]:
     tokens = {f"topic:{t['topic']['name'].lower()}" for t in repo["repositoryTopics"]["nodes"]}
 
     cmake = ((repo.get("cmake") or {}).get("text") or "").lower()
-    readme = readme_text(repo).lower()
+    readme = ((repo.get("readme") or {}).get("text") or "").lower()
     combined = f"{cmake}\n{readme}"
 
-    for sig in _SIGNATURES:
-        if SIGNATURE_RES[sig].search(combined):
+    signatures = [
+        "juce_add_plugin", "juce::juce_dsp", "juce_dsp", "vst3", "au",
+        "simd", "blep", "polyblep", "svf", "granular", "wavetable",
+        "fm", "phase modulation", "bessel", "volterra", "sequencer",
+        "clap", "lv2", "iplug2", "chowdsp", "faust",
+    ]
+    for sig in signatures:
+        if sig in combined:
             tokens.add(sig)
     return tokens
 
@@ -584,11 +530,6 @@ def is_active_candidate(repo: dict, max_age_days: int = 730) -> bool:
 # ==============================================================================
 # CSV Reporting & Auto-Starring Actions
 # ==============================================================================
-def _csv_safe(value: str) -> str:
-    """Neutralizes spreadsheet formulas in text controlled by other repo owners."""
-    return "'" + value if value[:1] in ("=", "+", "-", "@", "\t", "\r") else value
-
-
 def export_to_csv(filepath: str, scored_results: list[tuple], target_stack: set[str]) -> None:
     """Writes ranked repository results and breakdown metrics to a UTF-8 CSV file.
 
@@ -632,9 +573,9 @@ def export_to_csv(filepath: str, scored_results: list[tuple], target_stack: set[
                 "stars": repo["stargazerCount"],
                 "pushed_at": repo["pushedAt"][:10],
                 "matched_stack_tokens": ", ".join(shared_tokens),
-                "topics": _csv_safe(topics),
+                "topics": topics,
                 "url": repo["url"],
-                "description": _csv_safe((repo.get("description") or "").replace("\n", " ").strip()),
+                "description": (repo.get("description") or "").replace("\n", " ").strip(),
             })
 
 
@@ -704,17 +645,11 @@ async def star_top_matches(
 # ==============================================================================
 async def main(args: argparse.Namespace) -> None:
     """Orchestrates crawling, embedding, hybrid ranking, starring, and CSV export."""
-    if not GITHUB_TOKEN:
-        sys.exit("GITHUB_TOKEN is not set. Export a Classic PAT with public_repo scope first.")
+    global EMBED_MODEL
+    EMBED_MODEL = args.embed_model
+    if args.min_score == 0.65:
+        print("Note: --min-score 0.65 is an uncalibrated starting point for this embedding model; review CSV scores before using --star.")
     conn = init_db()
-    try:
-        await _run(args, conn)
-    finally:
-        conn.close()
-
-
-async def _run(args: argparse.Namespace, conn: sqlite3.Connection) -> None:
-    """Runs the three stages against an open cache connection."""
     gh_headers = {"Authorization": f"Bearer {GITHUB_TOKEN}"}
 
     async with httpx.AsyncClient(headers=gh_headers, timeout=30.0) as gh_client, \
@@ -785,8 +720,6 @@ async def _run(args: argparse.Namespace, conn: sqlite3.Connection) -> None:
                 for starred in user["starredRepositories"]["nodes"]:
                     if not is_active_candidate(starred):
                         continue
-                    if starred["nameWithOwner"].lower() == peer["nameWithOwner"].lower():
-                        continue  # the peer's own star is not a co-star
                     lang = (starred.get("primaryLanguage") or {}).get("name")
                     if lang == "C++":
                         sname = starred["nameWithOwner"]
@@ -797,12 +730,19 @@ async def _run(args: argparse.Namespace, conn: sqlite3.Connection) -> None:
 
         # Hydrate and embed newly discovered C++ repos from the stargazer graph
         if newly_discovered_meta:
-            # Always re-fetch: cached payloads would keep a stale viewerHasStarred,
-            # description and topics. Unchanged documents still skip Ollama (doc_hash).
-            to_fetch_from_gh = list(newly_discovered_meta)
+            to_fetch_from_gh: list[str] = []
+            for sname, pushed_at in newly_discovered_meta.items():
+                cached_raw, cached_emb = get_cached_repo(conn, sname, pushed_at)
+                if cached_raw is not None and cached_emb is not None and "id" in cached_raw:
+                    candidates[sname] = cached_raw
+                    embeddings[sname] = cached_emb
+                    discovery_source[sname] = "stargazer_graph"
+                else:
+                    to_fetch_from_gh.append(sname)
+
             print(
                 f"Discovered {len(newly_discovered_meta)} new C++ repos via stargazer graph "
-                f"(fetching {len(to_fetch_from_gh)} from GitHub).",
+                f"({len(to_fetch_from_gh)} fetching from GitHub).",
                 flush=True,
             )
 
@@ -881,6 +821,10 @@ if __name__ == "__main__":
         description="Crawl, identify, and star GitHub repos similar to kv244/NeonSynth."
     )
     parser.add_argument(
+        "--embed-model", default=EMBED_MODEL,
+        help="Ollama embedding model (default: qwen3-embedding:4b; also accepts nomic-embed-text).",
+    )
+    parser.add_argument(
         "--star",
         action="store_true",
         help="Live-star matching repos (omit for safe dry-run preview).",
@@ -888,12 +832,8 @@ if __name__ == "__main__":
     parser.add_argument(
         "--min-score",
         type=float,
-        default=DEFAULT_MIN_SCORE,
-        help=(
-            "Minimum hybrid similarity score required to star (default: %(default)s). "
-            "Typical totals are 0.45-0.55, so 0.65 matches almost nothing; "
-            "inspect the dry-run CSV before tuning."
-        ),
+        default=0.65,
+        help="Minimum hybrid similarity score required to star (default: 0.65).",
     )
     parser.add_argument(
         "--max-stars",
