@@ -38,7 +38,9 @@ follow the version link to get them.
 
 ## Unreleased
 
-Nothing merged since v1.17.3 yet.
+Planned for v1.18.1:
+
+- Site sign-ups: a Cloudflare Worker (workers/signup) stores the "Stay in the loop" form's sign-ups in KV and serves a token-protected CSV export; the form posts to it once `SIGNUP_ENDPOINT` in site/app.js is set (until then it posts to Web3Forms), with a privacy line saying the address stays in our own Cloudflare account ([#137](https://github.com/kv244/NeonSynth/pull/137)). No change to the plug-in.
 
 Releases up to and including v1.3.0 were published under the MIT license; from v1.4.0 NeonSynth is
 licensed under the AGPLv3 (see [LICENSE](LICENSE)). Before v1.4.0 the plugin was called BasicSynth;

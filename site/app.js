@@ -12,8 +12,8 @@
       network: "Network error while submitting. Please try again.",
       visitors: "Visitors",
       downloads: "Installer downloads",
-      consentOwn: "We use your email only to send the NeonSynth updates you tick above (desktop releases, iOS waitlist, beta calls). Reply to any message to unsubscribe. Your address and ticks are stored on our own Cloudflare account and never shared.",
-      consent: "We use your email only to send the NeonSynth updates you tick above (desktop releases, iOS waitlist, beta calls). Reply to any message to unsubscribe. The form is processed by Web3Forms, which passes your address on to us.",
+      consentOwn: "We use your email only to send the NeonSynth updates you tick above (desktop releases, beta calls). Reply to any message to unsubscribe. Your address and ticks are stored on our own Cloudflare account and never shared.",
+      consent: "We use your email only to send the NeonSynth updates you tick above (desktop releases, beta calls). Reply to any message to unsubscribe. The form is processed by Web3Forms, which passes your address on to us.",
     },
     ro: {
       unavailable: "Titlurile nu sunt disponibile momentan. Citește sursele direct: ",
@@ -25,8 +25,8 @@
       network: "Eroare de rețea la trimitere. Încearcă din nou.",
       visitors: "Vizitatori",
       downloads: "Descărcări instalator",
-      consentOwn: "Folosim adresa ta de e-mail doar pentru a-ți trimite noutățile NeonSynth bifate mai sus (lansări desktop, lista de așteptare iOS, apeluri pentru beta testare). Te poți dezabona oricând răspunzând la orice mesaj. Adresa și opțiunile tale sunt păstrate în propriul nostru cont Cloudflare și nu sunt date nimănui.",
-      consent: "Folosim adresa ta de e-mail doar pentru a-ți trimite noutățile NeonSynth bifate mai sus (lansări desktop, lista de așteptare iOS, apeluri pentru beta testare). Te poți dezabona oricând răspunzând la orice mesaj. Formularul este procesat de Web3Forms, care ne trimite adresa ta.",
+      consentOwn: "Folosim adresa ta de e-mail doar pentru a-ți trimite noutățile NeonSynth bifate mai sus (lansări desktop, apeluri pentru beta testare). Te poți dezabona oricând răspunzând la orice mesaj. Adresa și opțiunile tale sunt păstrate în propriul nostru cont Cloudflare și nu sunt date nimănui.",
+      consent: "Folosim adresa ta de e-mail doar pentru a-ți trimite noutățile NeonSynth bifate mai sus (lansări desktop, apeluri pentru beta testare). Te poți dezabona oricând răspunzând la orice mesaj. Formularul este procesat de Web3Forms, care ne trimite adresa ta.",
     },
     id: {
       unavailable: "Berita tidak tersedia saat ini. Baca langsung dari sumbernya: ",
@@ -38,8 +38,8 @@
       network: "Kesalahan jaringan saat mengirim. Coba lagi.",
       visitors: "Pengunjung",
       downloads: "Unduhan installer",
-      consentOwn: "Kami hanya memakai alamat email Anda untuk mengirim kabar NeonSynth yang Anda centang di atas (rilis desktop, daftar tunggu iOS, ajakan uji beta). Anda dapat berhenti berlangganan kapan saja dengan membalas pesan apa pun. Alamat dan pilihan Anda disimpan di akun Cloudflare kami sendiri dan tidak dibagikan.",
-      consent: "Kami hanya memakai alamat email Anda untuk mengirim kabar NeonSynth yang Anda centang di atas (rilis desktop, daftar tunggu iOS, ajakan uji beta). Anda dapat berhenti berlangganan kapan saja dengan membalas pesan apa pun. Formulir ini diproses oleh Web3Forms, yang meneruskan alamat Anda kepada kami.",
+      consentOwn: "Kami hanya memakai alamat email Anda untuk mengirim kabar NeonSynth yang Anda centang di atas (rilis desktop, ajakan uji beta). Anda dapat berhenti berlangganan kapan saja dengan membalas pesan apa pun. Alamat dan pilihan Anda disimpan di akun Cloudflare kami sendiri dan tidak dibagikan.",
+      consent: "Kami hanya memakai alamat email Anda untuk mengirim kabar NeonSynth yang Anda centang di atas (rilis desktop, ajakan uji beta). Anda dapat berhenti berlangganan kapan saja dengan membalas pesan apa pun. Formulir ini diproses oleh Web3Forms, yang meneruskan alamat Anda kepada kami.",
     },
   }[lang];
   const dateLocale = { en: undefined, ro: "ro-RO", id: "id-ID" }[lang];
