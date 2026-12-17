@@ -75,18 +75,24 @@ public:
 
     float value() const noexcept          { return pressure.getCurrentValue(); }
 
+    // @code atCutoff=settings.cutoffOctaves
     /** AT -> CUTOFF: octaves added to the cutoff now. */
     float cutoffOctaves() const noexcept  { return settings.cutoffOctaves * value(); }
+    // @end
 
+    // @code atAmp=settings.ampDepth
     /** AT -> AMP: the swell, 1 - depth x (1 - pressure). Never above 1, so pressure brings a
         note up to its own level and no further; at depth 1 a note without pressure is silent. */
     float gain() const noexcept           { return 1.0f - settings.ampDepth * (1.0f - value()); }
+    // @end
 
+    // @code atVibrato=settings.vibratoCents
     /** AT -> VIBRATO: the pitch ratio for the shared vibrato's sine value now (-1..1). */
     float vibratoRatio (float sine) const noexcept
     {
         return std::exp2 (settings.vibratoCents * value() * sine / 1200.0f);
     }
+    // @end
 
 private:
     void retarget() noexcept              { pressure.setTargetValue (juce::jmax (channel, poly)); }

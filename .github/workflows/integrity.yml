@@ -43,6 +43,11 @@ jobs:
       - name: The manual's parameter reference matches the parameter layout
         run: python docs/build_parameter_reference.py --check
 
+      # v1.18.0: the live code panel's lines and links come from the // @code markers in src/;
+      # an edit above a marked block moves its line numbers, so the table must be rewritten.
+      - name: The code panel's table matches the source markers
+        run: python tests/code_panel.py --check --list
+
   # cppcheck over the project's own files: functions nothing calls, redundant conditions,
   # variables assigned and never read. JUCE is not given to it (it would take far longer and
   # report JUCE's own code); unknown JUCE names are therefore not errors.

@@ -150,9 +150,11 @@ public:
     /** Once per block, before isActive(): the knobs' new values, which the stage glides to. */
     void setSettings (const ReverbSettings& s) noexcept
     {
+        // @code reverbDamping=s.damping
         settings.size    = juce::jlimit (0.0f, 1.0f, s.size);
         settings.damping = juce::jlimit (0.0f, 1.0f, s.damping);
         settings.mix     = juce::jlimit (0.0f, 1.0f, s.mix);
+        // @end
         sizeValue.setTargetValue (settings.size);
         dampingValue.setTargetValue (settings.damping);
         mixValue.setTargetValue (settings.mix);
@@ -201,10 +203,12 @@ public:
             }
             writeIndex = (writeIndex + 1) & mask;
 
+            // @code reverbMix=mixNow
             const float wetL = outputScale * (tap[0] + tap[2] + tap[4] + tap[6]);
             const float wetR = outputScale * (tap[1] + tap[3] + tap[5] + tap[7]);
             left[n] = inL + mixNow * wetL;
             right[n] = inR + mixNow * wetR;
+            // @end
         }
     }
 
@@ -212,9 +216,11 @@ private:
     /** A line's length in samples at this SIZE: the base length, scaled from minScale to maxScale. */
     double delaySamples (size_t line, float size) const noexcept
     {
+        // @code reverbSize=size
         const double scale = minScale + (maxScale - minScale) * (double) juce::jlimit (0.0f, 1.0f, size);
         const double samples = baseDelayMs[line] * 0.001 * sampleRate * scale;
         return juce::jlimit (1.0, (double) (mask + 1 - guardSamples), samples);
+        // @end
     }
 
     /** The decay gains and the damping, from the glided values (every updateInterval samples). */

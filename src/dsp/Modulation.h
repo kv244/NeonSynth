@@ -121,11 +121,13 @@ public:
     {
         settings = s;
         lfo.setSettings (s.lfo);
+        // @code vibrato=s.vibratoCents lfoPitch=s.lfoPitchSemitones lfoCutoff=s.lfoCutoffOctaves lfoAmp=s.lfoAmp lfoFeedback=s.lfoFeedback
         vibratoDepth.setTargetValue (juce::jlimit (0.0f, maxVibratoCents, s.vibratoCents) * 0.01f);   // semitones at the wheel's top
         pitchDepth  .setTargetValue (s.lfoPitchSemitones);
         cutoffDepth .setTargetValue (s.lfoCutoffOctaves);
         ampDepth    .setTargetValue (juce::jlimit (0.0f, 1.0f, s.lfoAmp));
         feedbackDepth.setTargetValue (juce::jlimit (-1.0f, 1.0f, s.lfoFeedback));
+        // @end
 
         // After prepare() or reset() the depths start at their settings: a session that loads
         // with an LFO depth set doesn't fade it in, and a render from reset() repeats exactly.
@@ -237,10 +239,12 @@ public:
                     wheel.setTargetValue (events[(size_t) nextEvent].wheel);
                 }
 
+                // @code bendRange=bendRange:int
                 const float vibrato = wheel.getNextValue() * vibratoDepth.getNextValue()
                                     * (float) std::sin (juce::MathConstants<double>::twoPi * vibratoPhase);
                 const float semitones = bend.getNextValue() * bendRange + vibrato + lfoNow * pitchDepth.getNextValue();
                 const float ratio = std::exp2 (semitones / 12.0f);
+                // @end
                 pitchBuffer[(size_t) i] = ratio;
                 pitchNeutral = pitchNeutral && ratio == 1.0f;
             }

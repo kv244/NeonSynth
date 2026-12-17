@@ -137,8 +137,10 @@ void NeonSynthVoice::setParameters (const Params& p) noexcept
     filterEnvOctaves.setTargetValue (juce::jlimit (-maxFilterEnvOctaves, maxFilterEnvOctaves, p.filterEnvOctaves));
     filterVelOctaves.setTargetValue (juce::jlimit (0.0f, maxFilterVelOctaves, p.filterVelOctaves));
 
+    // @code width=p.width
     width = p.width;
     pan.setTargetValue (notePan * width);
+    // @end
 
     pendingSource  = p.source;
     blockSample    = p.sample;
@@ -155,22 +157,28 @@ void NeonSynthVoice::applyVelocity() noexcept
     const float v = noteVelocity;
 
     RingFmSettings ring = ringFmBase;
+    // @code fmVel=fmVelIndex
     if (fmVelIndex != 0.0f)
         ring.index = juce::jlimit (0.0f, RingFmSettings::maxIndex, ring.index + fmVelIndex * v);
     ringFm.set (ring);
+    // @end
 
     SculptSettings sculptNow = sculptBase;
+    // @code foldVel=foldVelDrive
     if (foldVelDrive != 0.0f)
         sculptNow.foldDrive = juce::jlimit (SculptSettings::minFoldDrive, SculptSettings::maxFoldDrive,
                                             sculptNow.foldDrive + foldVelDrive * v);
+    // @end
     sculpt.set (sculptNow);
 
     // The three routes scale by 1 + FEEDBACK x velocity, never below 0: a route at 0 stays off.
     FeedbackSettings fb = feedbackBase;
+    // @code feedbackVel=feedbackVel
     if (feedbackVel != 0.0f)
     {
         const float scale = juce::jmax (0.0f, 1.0f + feedbackVel * v);
         fb.pitch = juce::jlimit (-FeedbackSettings::maxAmount, FeedbackSettings::maxAmount, fb.pitch * scale);
+    // @end
         fb.fold  = juce::jlimit (-FeedbackSettings::maxAmount, FeedbackSettings::maxAmount, fb.fold * scale);
         fb.delay = juce::jlimit (-FeedbackSettings::maxDelayAmount, FeedbackSettings::maxDelayAmount, fb.delay * scale);
     }
@@ -178,10 +186,12 @@ void NeonSynthVoice::applyVelocity() noexcept
 
     // Latched by the next note (pitchEnvelope.start() in startNote()).
     pitchEnvSettings = pitchEnvBase;
+    // @code pitchVel=pitchVelSemitones
     if (pitchVelSemitones != 0.0f)
         pitchEnvSettings.amountSemitones = juce::jlimit (-PitchEnvelopeSettings::maxAmountSemitones,
                                                          PitchEnvelopeSettings::maxAmountSemitones,
                                                          pitchEnvBase.amountSemitones + pitchVelSemitones * v);
+    // @end
 }
 
 void NeonSynthVoice::startNote (int midiNote, float velocity, juce::SynthesiserSound*, int)
@@ -244,7 +254,9 @@ void NeonSynthVoice::startNote (int midiNote, float velocity, juce::SynthesiserS
     notePan = juce::jlimit (-1.0f, 1.0f, (float) (midiNote - panCentreNote) / panSpreadSemitones);
     // VEL -> AMP (v1.16.1): at sensitivity 1 this is the velocity itself, so v1.15's loudness;
     // at 0 every note is equally loud.
+    // @code ampVel=ampVelSensitivity
     const float newLevel = ((1.0f - ampVelSensitivity) + ampVelSensitivity * velocity) * voiceGain;
+    // @end
 
     // The filter envelope attacks from its current level, like the amp envelope. Both it and
     // the velocity enter modulatedCutoffHz(): a silent voice sets its coefficients from them
@@ -336,9 +348,11 @@ void NeonSynthVoice::setFilterMode (int newMode) noexcept
 
 void NeonSynthVoice::startSource (int midiNote) noexcept
 {
+    // @code source=pendingSource:index
     auto newSource = pendingSource;
     if (blockSample == nullptr && (newSource == Source::sample || newSource == Source::granular))
         newSource = Source::oscillator;
+    // @end
 
     // Retrigger or steal while the sample sounds: fade the old read position out over
     // 2 ms instead of jumping (whatever the new note plays).
@@ -373,11 +387,13 @@ void NeonSynthVoice::startSource (int midiNote) noexcept
 void NeonSynthVoice::beginGlide (float fromOctaves, float toOctaves) noexcept
 {
     glideTargetOctaves = toOctaves;
+    // @code glide=glideSeconds
     if (glideSeconds > 0.0f && fromOctaves != toOctaves)
     {
         glideOctaves = fromOctaves;
         glideStepOctaves = std::abs (toOctaves - fromOctaves) / juce::jmax (1.0f, glideSeconds * (float) sampleRate);
     }
+    // @end
     else
     {
         glideOctaves = toOctaves;

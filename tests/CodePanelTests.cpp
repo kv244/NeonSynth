@@ -1,0 +1,353 @@
+// NeonSynth - Copyright (C) 2026 Razvan Julian Petrescu
+// SPDX-License-Identifier: AGPL-3.0-only
+// Licensed under the GNU Affero General Public License v3; see LICENSE.
+
+/*
+    The live code panel (v1.18.0): gui/CodePanelText (.h, .cpp) and the table tests/code_panel.py
+    writes from the // @code markers (gui/CodePanelEntries.h).
+
+      - The table: every host parameter has an entry; each entry's lines match the source file
+        at those line numbers, so the link at the release's tag shows exactly what the panel shows.
+      - Values: written as C++ literals of their kind, with the processor's scaling (% to 0..1).
+      - Layout: every identifier occurrence becomes the value, never split; lines wrap at a space
+        with the continuation indented; every entry fits in 8 rows with the widest value.
+      - The link: github.com/kv244/NeonSynth/blob/v<version>/<file>#L<first>-L<last>.
+      - The panel in the editor: a gesture shows it with the value; automation and a preset load
+        do not; a learnt controller does; it holds 2.5 s, stays while hovered, fades in 0.5 s;
+        [CODE] off, a page change and MIDI learn hide it; [CODE] is kept with the state; the
+        link opens the URL; it never overlaps the update notice's strip.
+
+    Build with CMake:  cmake --build build --target CodePanelTests; run it, it exits non-zero on failure.
+*/
+#include "EditorTestSupport.h"
+#include "plugin/NeonSynthProcessor.h"
+#include "gui/CodePanelText.h"
+#include "gui/CodePanel.h"
+#include "gui/NeonSynthEditor.h"
+
+using namespace editortest;
+namespace cp = neon::codepanel;
+
+namespace
+{
+    juce::File sourceRoot()   { return juce::File (NEONSYNTH_TESTS_DIR).getParentDirectory(); }
+
+    /** The panel's view of a file's lines: tabs as 4 spaces, trailing space dropped, the block's
+        common indent removed (code_panel.py's display_lines). */
+    juce::StringArray displayLines (const juce::StringArray& raw)
+    {
+        juce::StringArray lines;
+        int cut = std::numeric_limits<int>::max();
+        for (auto l : raw)
+        {
+            l = l.replace ("\t", "    ").trimEnd();
+            lines.add (l);
+            if (l.isNotEmpty())
+                cut = juce::jmin (cut, l.length() - l.trimStart().length());
+        }
+        if (cut == std::numeric_limits<int>::max())
+            cut = 0;
+        for (auto& l : lines)
+            l = l.substring (cut);
+        return lines;
+    }
+
+    void testTable()
+    {
+        std::printf ("\nThe table\n");
+        NeonSynthProcessor processor;
+        int missing = 0;
+        for (auto* p : processor.getParameters())
+            if (auto* withId = dynamic_cast<juce::AudioProcessorParameterWithID*> (p))
+                if (! cp::find (withId->paramID))
+                {
+                    ++missing;
+                    std::printf ("    no entry: %s\n", withId->paramID.toRawUTF8());
+                }
+        check (missing == 0, "every host parameter has an entry");
+        check (! cp::find ("noSuchParameter"), "an unknown ID has none");
+
+        int mismatched = 0;
+        for (const auto& b : cp::blocks)
+        {
+            // Split on '\n' only, as GitHub numbers lines (a stray \r or \f must not shift them).
+            juce::StringArray all;
+            all.addTokens (sourceRoot().getChildFile (b.file).loadFileAsString(), "\n", {});
+            juce::StringArray raw;
+            for (int i = b.first; i <= b.last; ++i)
+                raw.add (all[i - 1]);
+            const auto expected = displayLines (raw).joinIntoString ("\n");
+            if (expected != juce::String::fromUTF8 (b.code))
+            {
+                ++mismatched;
+                std::printf ("    differs from the file: %s L%d-L%d\n", b.file, b.first, b.last);
+            }
+            check (b.last >= b.first, juce::String (b.file) + ": lines in order");
+            check (all[b.first - 2].contains ("// @code") && all[b.last].contains ("// @end"),
+                   juce::String (b.file) + " L" + juce::String (b.first) + ": between its markers");
+        }
+        check (mismatched == 0, "every block is its file's lines (run python tests/code_panel.py after an edit)");
+    }
+
+    void testValues()
+    {
+        std::printf ("\nValues\n");
+        const cp::Binding pct { "x", 0, "x", 0.01f, cp::Kind::real };
+        const cp::Binding hz  { "x", 0, "x", 1.0f, cp::Kind::real };
+        const cp::Binding ms  { "x", 0, "x", 0.001f, cp::Kind::real };
+        check (cp::codeValue (pct, 35.0f) == "0.35f", "35% is 0.35f");
+        check (cp::codeValue (pct, 0.0f) == "0.0f", "0% is 0.0f");
+        check (cp::codeValue (pct, -100.0f) == "-1.0f", "-100% is -1.0f");
+        check (cp::codeValue (hz, 2000.0f) == "2000.0f", "2000 Hz is 2000.0f");
+        check (cp::codeValue (hz, 0.01f) == "0.01f", "10 ms (in seconds) is 0.01f");
+        check (cp::codeValue (ms, 1.0f) == "0.001f", "1 ms is 0.001f");
+        check (cp::codeValue ({ "x", 0, "x", 1.0f, cp::Kind::integer }, 12.0f) == "12", "an integer");
+        check (cp::codeValue ({ "x", 0, "x", 1.0f, cp::Kind::index }, 3.0f) == "3", "a choice's position");
+        check (cp::codeValue ({ "x", 0, "x", 1.0f, cp::Kind::boolean }, 1.0f) == "true", "on is true");
+        check (cp::codeValue ({ "x", 0, "x", 1.0f, cp::Kind::boolean }, 0.0f) == "false", "off is false");
+
+        const auto cutoff = cp::find ("cutoff");
+        check (cutoff && cp::codeValue (*cutoff.binding, 2000.0f) == "2000.0f", "CUTOFF's value is in Hz");
+        const auto mix = cp::find ("echoMix");
+        check (mix && cp::codeValue (*mix.binding, 50.0f) == "0.5f", "ECHO MIX's value is 0..1");
+    }
+
+    void testLayout()
+    {
+        std::printf ("\nLayout\n");
+        const auto cutoff = cp::find ("cutoff");
+        const auto rows = cp::layOut (cutoff, "2000.0f");
+        bool sawValue = false, sawIdentifier = false;
+        for (const auto& r : rows)
+            for (const auto& p : r.pieces)
+            {
+                sawValue = sawValue || (p.isValue && p.text == "2000.0f");
+                sawIdentifier = sawIdentifier || (! p.isValue && p.text.contains (cutoff.binding->identifier));
+            }
+        check (sawValue && ! sawIdentifier, "the identifier is replaced by the value");
+        check (! rows.empty() && rows.front().lineNumber == cutoff.block->first, "rows carry their line numbers");
+
+        // Whole words only: "mix" is not replaced inside "remix" or "s.mix" unless it is the identifier.
+        const cp::Block block { "x.h", 10, 11, "float remix = mix + s.mix;\nmixer (mix);" };
+        const cp::Binding binding { "x", 0, "mix", 1.0f, cp::Kind::real };
+        const auto wordRows = cp::layOut ({ &block, &binding }, "V");
+        check (wordRows.size() == 2 && wordRows[0].plainText() == "float remix = V + s.mix;"
+                   && wordRows[1].plainText() == "mixer (V);",
+               "only whole words, not after a '.'");
+
+        // Wrapping: at the last space, the continuation indented by the line's indent + 4, numbered 0.
+        const cp::Block longBlock { "x.h", 1, 1, "    total = alpha + beta + gamma + delta;" };
+        const cp::Binding none { "x", 0, "zzz", 1.0f, cp::Kind::real };
+        const auto wrapped = cp::layOut ({ &longBlock, &none }, "V", 24);
+        check (wrapped.size() == 2 && wrapped[0].plainText() == "    total = alpha + beta"
+                   && wrapped[1].plainText() == "        + gamma + delta;" && wrapped[1].lineNumber == 0,
+               "a long line wraps at a space, indented");
+
+        // A value is never split.
+        const cp::Block valueBlock { "x.h", 1, 1, "y = abcdefgh + v;" };
+        const cp::Binding v { "x", 0, "v", 1.0f, cp::Kind::real };
+        const auto kept = cp::layOut ({ &valueBlock, &v }, "123456789", 20);
+        bool whole = false;
+        for (const auto& r : kept)
+            for (const auto& p : r.pieces)
+                whole = whole || (p.isValue && p.text == "123456789");
+        check (whole, "a value stays in one piece");
+
+        // Every entry fits in the panel with the widest value a parameter can take.
+        int tooTall = 0;
+        for (const auto& b : cp::bindings)
+        {
+            const auto entry = cp::find (b.parameterID);
+            const auto n = (int) cp::layOut (entry, "-20000.0f").size();
+            if (n > cp::maxRows)
+            {
+                ++tooTall;
+                std::printf ("    %s: %d rows\n", b.parameterID, n);
+            }
+        }
+        check (tooTall == 0, "every entry fits in 8 rows");
+    }
+
+    void testLink()
+    {
+        std::printf ("\nThe link\n");
+        const cp::Block b { "src/dsp/CytomicSvf.h", 174, 177, "" };
+        check (cp::sourceUrl (b, "1.18.0") == "https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/CytomicSvf.h#L174-L177",
+               "the link is the lines at the release's tag");
+    }
+
+    int indexOf (juce::AudioProcessor& p, const juce::String& id)
+    {
+        const auto& params = p.getParameters();
+        for (int i = 0; i < params.size(); ++i)
+            if (const auto* q = dynamic_cast<const juce::AudioProcessorParameterWithID*> (params[i]); q != nullptr && q->paramID == id)
+                return i;
+        return -1;
+    }
+
+    juce::MouseEvent mouseAt (juce::Component& c, juce::Point<float> at)
+    {
+        return { juce::Desktop::getInstance().getMainMouseSource(), at, {}, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+                 &c, &c, juce::Time(), at, juce::Time(), 1, false };
+    }
+
+    void gesture (juce::AudioProcessor& p, const juce::String& id, float normalised)
+    {
+        auto* param = p.getParameters()[indexOf (p, id)];
+        param->beginChangeGesture();
+        param->setValueNotifyingHost (normalised);
+        param->endChangeGesture();
+    }
+
+    void testPanel()
+    {
+        std::printf ("\nThe panel in the editor\n");
+        NeonSynthProcessor processor;
+        processor.getMidiLearn().setDefaultFile ({});
+        processor.getMidiLearn().forgetAll();
+        std::unique_ptr<juce::AudioProcessorEditor> editor (processor.createEditorAndMakeActive());
+        auto* ed = dynamic_cast<NeonSynthEditor*> (editor.get());
+        check (ed != nullptr, "the editor opens");
+        if (ed == nullptr)
+            return;
+        auto& panel = ed->getCodePanel();
+        panel.useManualClock();
+        auto* codeButton = dynamic_cast<juce::Button*> (find (*ed, "codeButton"));
+        check (codeButton != nullptr && codeButton->getToggleState(), "[CODE] is on by default");
+        check (! panel.isVisible(), "hidden until a control moves");
+
+        // Automation: no gesture, no panel.
+        processor.getParameters()[indexOf (processor, "cutoff")]->setValueNotifyingHost (0.5f);
+        double t = 1000.0;
+        panel.tick (t);
+        check (! panel.isVisible(), "host automation does not show it");
+
+        // A user's change.
+        auto* cutoff = dynamic_cast<juce::RangedAudioParameter*> (processor.getParameters()[indexOf (processor, "cutoff")]);
+        gesture (processor, "cutoff", cutoff->convertTo0to1 (2000.0f));
+        panel.tick (t);
+        check (panel.isVisible() && panel.getShownParameter() == indexOf (processor, "cutoff"), "moving CUTOFF shows its code");
+        check (panel.getValueText() == "2000.0f", "with its value as the code holds it: " + panel.getValueText());
+        check (panel.getUrl().startsWith ("https://github.com/kv244/NeonSynth/blob/v" + CodePanel::versionString() + "/src/dsp/CytomicSvf.h#L"),
+               "linked at the release's tag: " + panel.getUrl());
+        check (panel.getBottom() == CodePanel::bottom && panel.getX() == CodePanel::left && panel.getWidth() == CodePanel::width,
+               "over the bottom of the view's display");
+        check (panel.getY() >= 168, "below the update notice's strip (bottom 166)");
+
+        // The value follows the knob while it shows.
+        cutoff->setValueNotifyingHost (cutoff->convertTo0to1 (500.0f));
+        panel.tick (t + 0.1);
+        check (panel.getValueText() == "500.0f", "the value follows the knob");
+
+        // Hold, then fade.
+        const double last = t + 0.1;   // the last change
+        for (int i = 0; i < 68; ++i)
+            panel.tick (last + 0.1 + i / 30.0);   // to 2.4 s
+        check (panel.isVisible() && panel.getAlpha() == 1.0f, "still shown 2.5 s after the change");
+        for (int i = 0; i < 30; ++i)
+            panel.tick (last + 3.0 + i / 30.0);
+        check (! panel.isVisible(), "faded out after 2.5 s and 0.5 s");
+
+        // Hover keeps it.
+        gesture (processor, "echoMix", 0.5f);
+        t += 10.0;
+        panel.tick (t);
+        check (panel.isVisible() && panel.getValueText() == "0.5f", "ECHO MIX shows 0.5f (50%)");
+        panel.mouseEnter (mouseAt (panel, {}));
+        for (int i = 0; i < 150; ++i)
+            panel.tick (t + i / 30.0);
+        check (panel.isVisible() && panel.getAlpha() == 1.0f, "kept while the pointer is over it");
+
+        // The link.
+        juce::Array<juce::URL> opened;
+        panel.openUrl = [&opened] (const juce::URL& u) { opened.add (u); };
+        const auto link = panel.getLinkArea().getCentre();
+        panel.mouseUp (mouseAt (panel, link.toFloat()));
+        check (opened.size() == 1 && opened[0].toString (true) == panel.getUrl(),
+               "clicking the link opens the lines on GitHub: " + (opened.isEmpty() ? juce::String ("nothing") : opened[0].toString (true)));
+
+        // A page change hides it.
+        ed->keyPressed (juce::KeyPress ('2', juce::ModifierKeys::commandModifier, 0));
+        panel.tick (t + 6.0);
+        check (! panel.isVisible(), "a page change hides it");
+
+        // A learnt controller shows it.
+        auto& learn = processor.getMidiLearn();
+        const int res = indexOf (processor, "filterRes");
+        learn.arm (res);
+        juce::MidiBuffer m;
+        m.addEvent (juce::MidiMessage::controllerEvent (1, 71, 10), 0);
+        learn.process (m);   // learnt
+        panel.tick (t + 7.0);
+        check (! panel.isVisible(), "learning itself shows nothing");
+        m.clear();
+        m.addEvent (juce::MidiMessage::controllerEvent (1, 71, 64), 0);
+        learn.process (m);
+        panel.tick (t + 7.1);
+        check (panel.isVisible() && panel.getShownParameter() == res, "a learnt controller shows its code");
+        learn.forgetAll();
+
+        // [CODE] off: nothing, kept with the state.
+        codeButton->triggerClick();
+        pump (50);
+        check (! panel.isVisible() && ! panel.isOn(), "[CODE] off hides it");
+        gesture (processor, "cutoff", 0.3f);
+        panel.tick (t + 20.0);
+        check (! panel.isVisible(), "and moving a control then shows nothing");
+        check (! (bool) processor.getAPVTS().state.getProperty ("codePanel", true),
+               "[CODE] is kept with the state");
+        codeButton->triggerClick();
+        pump (50);
+        check (panel.isOn(), "[CODE] back on");
+
+        // A control with no parameter shows nothing; a preset load shows nothing.
+        processor.setCurrentProgram (1);
+        panel.tick (t + 30.0);
+        check (! panel.isVisible(), "a preset load does not show it");
+    }
+}
+
+/** --shot <folder>: writes the editor with the panel showing (CUTOFF, then ECHO FEEDBACK on the
+    FX page) as PNGs at 2x, for the manual and for a look. */
+static int shots (const juce::File& folder)
+{
+    NeonSynthProcessor processor;
+    std::unique_ptr<juce::AudioProcessorEditor> editor (processor.createEditorAndMakeActive());
+    auto* ed = dynamic_cast<NeonSynthEditor*> (editor.get());
+    if (ed == nullptr)
+        return 1;
+    folder.createDirectory();
+    ed->getCodePanel().useManualClock();
+    const auto write = [&] (const juce::String& name, const juce::String& id, float value01, double t)
+    {
+        gesture (processor, id, value01);
+        for (int i = 0; i < 8; ++i)
+            ed->getCodePanel().tick (t + i / 30.0);
+        pump (100);
+        const auto image = ed->createComponentSnapshot (ed->getLocalBounds(), true, 2.0f);
+        folder.getChildFile (name).deleteFile();
+        juce::FileOutputStream out (folder.getChildFile (name));
+        juce::PNGImageFormat().writeImageToStream (image, out);
+    };
+    write ("code-panel-cutoff.png", "cutoff", 0.62f, 100.0);
+    ed->keyPressed (juce::KeyPress ('3', juce::ModifierKeys::commandModifier, 0));
+    pump (100);
+    write ("code-panel-echo.png", "echoFeedback", 0.4f, 200.0);
+    ed->keyPressed (juce::KeyPress ('1', juce::ModifierKeys::commandModifier, 0));
+    pump (100);
+    write ("code-panel-attack.png", "attack", 0.2f, 300.0);
+    return 0;
+}
+
+int main (int argc, char** argv)
+{
+    juce::ScopedJuceInitialiser_GUI juceInit;
+    if (argc > 2 && juce::String (argv[1]) == "--shot")
+        return shots (juce::File (juce::String (argv[2])));
+    testTable();
+    testValues();
+    testLayout();
+    testLink();
+    testPanel();
+    return finish();
+}

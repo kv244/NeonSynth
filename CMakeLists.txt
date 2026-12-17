@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)   # JUCE 9.0.7 needs 3.22
-project(NeonSynth VERSION 1.17.3 LANGUAGES C CXX)
+project(NeonSynth VERSION 1.18.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -228,7 +228,7 @@ if(NEONSYNTH_SPLIT_DWARF AND CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_CXX_CO
 endif()
 
 juce_add_plugin(NeonSynth
-    VERSION                     1.17.3
+    VERSION                     1.18.0
     COMPANY_NAME                "AudioDSP"
     COMPANY_WEBSITE             "https://github.com/kv244/NeonSynth"   # until a company site is decided (A12)
     BUNDLE_ID                   "com.audiodsp.neonsynth"
@@ -294,6 +294,8 @@ set(neonsynth_cpp_sources
     src/gui/ChordReadout.cpp
     src/gui/MidiLearnOverlay.cpp
     src/gui/UpdateNotice.cpp
+    src/gui/CodePanelText.cpp
+    src/gui/CodePanel.cpp
     src/plugin/NeonSynthProcessor.cpp
     src/plugin/Parameters.cpp
     src/plugin/MidiRouter.cpp
@@ -409,6 +411,11 @@ target_sources(NeonSynth
         src/gui/MidiLearnOverlay.cpp
         src/gui/UpdateNotice.h
         src/gui/UpdateNotice.cpp
+        src/gui/CodePanel.h
+        src/gui/CodePanel.cpp
+        src/gui/CodePanelText.h
+        src/gui/CodePanelText.cpp
+        src/gui/CodePanelEntries.h
         # src/plugin
         src/plugin/NeonSynthProcessor.h
         src/plugin/NeonSynthProcessor.cpp
@@ -423,6 +430,7 @@ target_sources(NeonSynth
         src/plugin/VoiceAllocator.h
         src/plugin/NeonSynthVoice.h
         src/plugin/VoiceInfo.h
+        src/plugin/VoiceParams.h
         src/plugin/NeonSynthVoice.cpp
         src/plugin/MidiLogger.h
         src/plugin/MidiLogger.cpp
@@ -600,11 +608,12 @@ if(NEONSYNTH_BUILD_TESTS)
     #   HeardCycleTests       v1.17.3: the SHAPE strip's HEARD tap (plugin/HeardCycle.h): bins, true scale, audio unchanged
     #   UpdateCheckTests      v1.18.2: the Standalone's update check with saved replies (never online), its settings
     #                         file, the notice, and that a plug-in never checks (an X display on Linux)
+    #   CodePanelTests        v1.18.0: the live code panel's table (every parameter, lines as in the source), values, wrapping, links
     set(NEONSYNTH_ENGINE_TESTS RealtimeSafetyTests ParameterLayoutTests SessionStateTests StateFuzzTests EditorTests PitchTests MidiModulationTests
         PlayingTests PresetTests VoiceStealingTests SweepTests RouterTests FourierTests FourierDspTests RingFmTests VolterraTests
         ScreenshotTests PageTests EditorViewTests EditorLookTests HarmonicsViewTests FeedbackTests ChorusTests EchoTests PitchEnvelopeTests ReverbTests
         VelocityTests StepKeysTests AftertouchTests ChordTests MidiLearnTests GrainMovementTests GrainPageTests
-        FavouritesTests HeardCycleTests UpdateCheckTests)
+        FavouritesTests HeardCycleTests UpdateCheckTests CodePanelTests)
     if(NEONSYNTH_TSAN)
         # RealtimeSafetyTests replaces operator new to catch allocations, and so does TSan's
         # runtime: the two cannot be linked together. The other jobs run it.

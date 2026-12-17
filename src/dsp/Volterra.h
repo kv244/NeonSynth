@@ -336,12 +336,14 @@ public:
     /** CHARACTER, 0..5, once per block: a change crossfades the kernels over 10 ms. */
     void setCharacter (int characterIndex) noexcept
     {
+        // @code characterType=characterIndex:index
         const int index = juce::jlimit (0, VolterraCharacters::count - 1, characterIndex);
         if (index == character && ! custom)
             return;
         character = index;
         custom = false;
         startFade (VolterraCharacters::table()[(size_t) index]);
+        // @end
     }
 
     /** Tests: plays these kernels instead of a CHARACTER (crossfading to them like a CHARACTER
@@ -505,11 +507,13 @@ private:
 
             dcOut = decimated - dcIn + dcPole * dcOut;
             dcIn = decimated;
+            // @code characterMix=mixAmount
             const float wet = dcOut;
 
             const float dry = recentInput[(size_t) latencySamples];
             const float processed = dry + mixAmount * (wet - dry);
             return x + engageAmount * (processed - x);
+            // @end
         }
     };
 

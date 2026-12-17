@@ -74,6 +74,13 @@ public:
     /** Bumped whenever a mapping changes (on either thread): the editor repaints the marks. */
     int getChangeCount() const noexcept          { return changeCount.load (std::memory_order_relaxed); }
 
+    /** v1.18.0: the parameter a learnt controller moved last (an index into getParameters(), -1 =
+        none yet) and a count bumped at every such move, so the editor's code panel can show the
+        code behind a knob turned from the controller. Written on the audio thread, read on the
+        message thread. */
+    int getLastMovedParameter() const noexcept   { return lastMoved.load (std::memory_order_relaxed); }
+    int getMoveCount() const noexcept            { return moveCount.load (std::memory_order_relaxed); }
+
     /** The mapping as text, "cc:parameterID:mode;..." (the state property's format). */
     juce::String toText() const;
     void fromText (const juce::String& text);
@@ -101,6 +108,7 @@ private:
 
     std::atomic<int> armed { -1 };
     std::atomic<int> changeCount { 0 };
+    std::atomic<int> lastMoved { -1 }, moveCount { 0 };   // v1.18.0: the code panel's learnt moves
     int syncedCount = 0;          // message thread: the changeCount last written to the state
     bool writing = false;         // message thread: our own write, not a session's
 

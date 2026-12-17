@@ -76,6 +76,7 @@ public:
 
     static float select (const Outputs& o, Mode m) noexcept
     {
+        // @code filterMode=m:index
         switch (m)
         {
             case Mode::highpass:  return o.hp;
@@ -84,6 +85,7 @@ public:
             case Mode::lowpass:
             default:              return o.lp;
         }
+        // @end
     }
 
     /** Keeps the last cutoff and damping, as JUCE's prepare() does. */
@@ -111,8 +113,10 @@ public:
         negative k, at a peak of about 1.05 L (FilterTests prints it). */
     static float resonanceToK (float resonance01) noexcept
     {
+        // @code filterRes=resonance01
         const float r = juce::jlimit (0.0f, 1.0f, resonance01);
         return butterworthK() - r * (2.9504896f + r * (-2.979486f + r * 1.4707224f));
+        // @end
     }
 
     /** Drive 0..1 -> D, 1 (exactly) at 0 up to 10 (20 dB) at 1, exponential. */
@@ -140,9 +144,11 @@ public:
 
     static Drive makeDrive (float drive01) noexcept
     {
+        // @code filterDrive=drive01
         const double d = juce::jlimit (0.0f, 1.0f, drive01);
         const double quarter = 0.25 * (double) driveToGain ((float) d);
         return { quarter, 1.0 / sat (quarter), std::min (1.0, dryBlendSlope * d) };
+        // @end
     }
 
     /** The drive stage, ahead of the filter: ceiling > 0. Call trackInput()
@@ -171,10 +177,12 @@ public:
     /** JUCE's update(), with k in place of R2. cutoffHz must be below half the sample rate. */
     void setCoefficients (float newCutoffHz, float k) noexcept
     {
+        // @code cutoff=newCutoffHz
         cutoffHz = newCutoffHz;
         R2 = k;
         g  = (float) std::tan (juce::MathConstants<double>::pi * cutoffHz / sampleRate);
         h  = (float) (1.0 / (1.0 + R2 * g + g * g));
+        // @end
     }
 
     /** JUCE's processSample(), operation for operation (bit-identical at the same g, R2, h). */

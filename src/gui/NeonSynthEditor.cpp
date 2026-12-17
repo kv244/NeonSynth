@@ -528,6 +528,28 @@ NeonSynthEditor::NeonSynthEditor (NeonSynthProcessor& p)
         helpButton.setTooltip ("Help: the user manual and update checks");
     }
 
+    // v1.18.0: the code panel, over the views and pages and under the update notice.
+    content.addChildComponent (codePanel);
+    if (updateNotice != nullptr)
+        updateNotice->toFront (false);
+    codePanel.ignoreGesture = [this] (int index)
+    {
+        // HARMONICS' own count, drawn inside the display the panel would cover.
+        const auto& params = synthProcessor.getParameters();
+        const auto* param = dynamic_cast<const juce::AudioProcessorParameterWithID*> (params[index]);
+        return param != nullptr && param->paramID == "harmonics" && harmonicsView.isVisible();
+    };
+    codeButton.setClickingTogglesState (true);
+    codeButton.setTooltip ("CODE: show the C++ behind a control while you move it");
+    codeButton.setTitle ("Code panel");
+    codeButton.setColour (juce::TextButton::buttonColourId,   juce::Colours::transparentBlack);
+    codeButton.setColour (juce::TextButton::buttonOnColourId, neon::cyan.withAlpha (0.16f));
+    codeButton.setColour (juce::TextButton::textColourOffId,  neon::cyan.withAlpha (0.55f));
+    codeButton.setColour (juce::TextButton::textColourOnId,   neon::phosphorOf (neon::cyan));
+    codeButton.setColour (juce::ComboBox::outlineColourId,    neon::cyan.withAlpha (0.70f));
+    codeButton.onClick = [this] { setCodePanel (codeButton.getToggleState()); };
+    content.addAndMakeVisible (codeButton);
+
     content.addAndMakeVisible (midiLearnOverlay);   // over the controls (right-clicks only)
     content.addChildComponent (scanlines);     // added last, over everything; clicks pass through it
 
@@ -555,6 +577,7 @@ NeonSynthEditor::NeonSynthEditor (NeonSynthProcessor& p)
         { &loadButton, "loadButton" }, { &padButton, "padButton" },
         { &voiceLeds, "voiceCount" }, { &helpButton, "helpButton" },
         { &scanlinesButton, "scanlinesButton" }, { &scanlines, "scanlines" },
+        { &codeButton, "codeButton" }, { &codePanel, "codePanel" },
         { &presetBar, "presetBar" }, { &holdButton, "hold" },
         { &ringRatioKnob, "ringRatio" }, { &ringHzKnob, "ringHz" }, { &ringTrackButton, "ringTrack" },
         { &ringMixKnob, "ringMix" }, { &fmIndexKnob, "fmIndex" }, { &fmVelKnob, "fmVel" },
@@ -570,6 +593,7 @@ NeonSynthEditor::NeonSynthEditor (NeonSynthProcessor& p)
     setDrawMode ((bool) apvts.state.getProperty (drawPropertyId, false));
     setSourceTab ((int) apvts.state.getProperty (sourceTabPropertyId, 0));
     setScanlines ((bool) apvts.state.getProperty (neon::crt::scanlinesPropertyId, true));
+    setCodePanel ((bool) apvts.state.getProperty (codePanelPropertyId, true));
 
     setPage ((int) apvts.state.getProperty (pagePropertyId, 0));   // shows the page and lays it out
     layout();

@@ -49,8 +49,10 @@ public:
     {
         pendingDepths   = s.depths;
         pendingComb     = juce::jlimit (1, ChopSettings::maxComb, s.comb);
+        // @code chopOvertone=s.overtone
         pendingOvertone = juce::jlimit (0.0f, ChopSettings::maxOvertone, s.overtone);
         gain.setTargetValue (1.0f - pendingOvertone);
+        // @end
     }
 
     /** Call when a new cycle starts: the pattern and Comb take effect. */
@@ -75,9 +77,11 @@ public:
             return x;   // Overtone 0: no CHOP, bit for bit
 
         const float chopGain = gain.getNextValue();
+        // @code chopComb=comb:int
         const int   segments = ChopSettings::stepsPerPattern * comb;
         const float position = t * (float) segments;
         const int   segment  = juce::jmin ((int) position, segments - 1);
+        // @end
         const float local    = position - (float) segment;
         const float segDt    = dt * (float) segments;   // phase step within a segment
 

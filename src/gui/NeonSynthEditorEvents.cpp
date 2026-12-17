@@ -104,8 +104,16 @@ void NeonSynthEditor::setScanlines (bool on)
     apvts.state.setProperty (neon::crt::scanlinesPropertyId, on, nullptr);
 }
 
+void NeonSynthEditor::setCodePanel (bool on)
+{
+    codePanel.setOn (on);
+    codeButton.setToggleState (on, juce::dontSendNotification);
+    apvts.state.setProperty (codePanelPropertyId, on, nullptr);
+}
+
 void NeonSynthEditor::setView (int view)
 {
+    codePanel.hideNow();   // v1.18.0: a new view, a clean display
     view = juce::jlimit (0, 2, view);
     oscilloscope.setVisible (view == 0);
     spectrum.setVisible (view == 1);
@@ -129,6 +137,8 @@ void NeonSynthEditor::setPage (int page)
     pageBar.setShown (page);
     apvts.state.setProperty (pagePropertyId, page, nullptr);
     const bool changed = std::exchange (shownPage, page) != page;
+    if (changed)
+        codePanel.hideNow();   // v1.18.0
     for (int i = 0; i < numPages; ++i)
         pages[(size_t) i]->setVisible (i == page);
     if (changed || ! pageLaidOut[(size_t) page])

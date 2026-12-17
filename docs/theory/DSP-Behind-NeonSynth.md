@@ -13,7 +13,9 @@
 
 *A companion mini textbook for musicians and programmers, with the Mathematical Compendium*
 
-Fourteenth edition • 13 December 2026 • Target instrument: NeonSynth v1.17.3
+**Volume 2 of the NeonSynth documentation, for programmers.** Volume 1, the [NeonSynth User Manual](../NeonSynth-User-Manual.md), is for musicians: it says what each control does.
+
+Fifteenth edition • 17 December 2026 • Target instrument: NeonSynth v1.18.0
 
 </div>
 
@@ -21,11 +23,13 @@ Fourteenth edition • 13 December 2026 • Target instrument: NeonSynth v1.17.3
 
 This book connects NeonSynth's controls, sounds, mathematics, implementation, and tests. It covers the four sources, waveform sculpting, ring modulation and FM, envelopes and the pitch envelope, modulation by the LFO, pitch bend and the mod wheel, glide, legato and hold, resonant multi-mode filtering with drive, the voice's feedback loops, the CHARACTER stage, the chorus and the echo, stereo placement, output protection, voice allocation, sequencing (with pattern length, ties, slides and the scale lock), presets, visualizers, and the JUCE development workflow.
 
+The fifteenth edition follows v1.18.0, "Show me the code". The release adds a live code panel to the editor: while a control moves, it shows the C++ lines behind it with the live value filled in, and links to those lines at the release tag (§20.7). The edition also carries the text written for it ahead of the release. The book is now Volume 2 of the documentation and the user manual Volume 1 (Julian, 30 November 2026); each names the other on its title page and in its opening. A new chapter, Chapter 21, "Programming NeonSynth from Python", closes Part III with eight scripts that load the plug-in, set parameters by name, send MIDI, render in chunks, save and restore a session, load a sample, set CUSTOM's harmonics and mix stems, with a section on how `docs/demo/render_all.py` renders the demos; the scripts are files in `docs/theory/listings`, run against the built VST3 in CI and compared with the chapter by `build_book.py --check`. Appendix G collects the references, which the text cites inline as [Author year]. Part IV moved up by one chapter (Chapters 22 to 25, then 21 to 24), and every cross-reference follows. It adds Table M3.1, the Fourier series of the common waveforms with their 1/n and 1/n² falloffs, in §M3.1. The audio is unchanged. Every repository link now points at v1.18.0.
+
 The fourteenth edition follows v1.17.3, "Heard". The release gives the SHAPE strip a second line, HEARD: one cycle of what the lowest sounding voice plays, after RING, the amplitude envelope, DRIVE and the filter, taken by a read-only tap in the voice through a lock-free triple buffer (`src/plugin/HeardCycle.h`). The audio is unchanged, and the book does not yet describe HEARD, so the edition adds no chapter for it; the user manual does. The edition's own changes since the v1.17.2 tag are in the book itself: eight theory and intuition callout boxes now stand in their chapters (§7.2 on interpolation in sample playback, the introduction to Chapter 8 on granular synthesis, §9.3 on FM, §12.1 on the state-variable filter, §14.2 on CHARACTER's odd harmonics, §15.3 on the echo, §15.9 on the reverb, and §16.1 on pitch-dependent pan), the print layout follows the manual's (Parts and Contents open on right-hand pages, and each chapter starts on a new page), and the book has a new cover. Repository links stay at the v1.17.0 tags.
 
 The thirteenth edition follows v1.17.2, "Favourites". The release adds favourite presets and a faster build (an include firewall), and the ? button opens the installed manual on Windows; none of these changes how a voice sounds, and the edition adds no chapter. The book itself is deduplicated: Part II cites Part I's derivations instead of restating them (157 passages moved or removed, 123 to 95 pages), and the edition carries two reviewers' errata and notation fixes. Repository links stay at the v1.17.0 tags.
 
-The twelfth edition merges the two companion books (Julian, 8 December 2026). The Mathematical Compendium, until now a separate LaTeX document with ten editions of its own, becomes Part I, "Mathematics", ahead of the chapters it underpins: the old Appendix A, the mathematics primer, is its first chapter (M1, "Foundations"), and the Compendium's thirteen sections follow as Chapters M2 to M14, in the order the signal meets them. Part II, "Architecture and DSP", keeps Chapters 1 to 19 as they were, each pointing to its Part I chapters; the JUCE and development chapter follows as Part III (Chapter 20, was 24), ahead of the listening laboratories, now Part IV (Chapters 21 to 24, were 20 to 23); the reference appendices close the book as A to F (they were B to G). All maths is now set as maths, in one notation: the display equations that were plain text, and the Compendium's, are typeset the same way, and Part I's equations are numbered by chapter, (M2.1). The edition notes below cite chapters and sections by their present numbers, and appendices by the eighth edition's letters with today's beside them; where a note tells how its own edition renumbered the book, the numbers of that time are marked "then". The programming manual joins the book in v1.18. The twelfth edition follows v1.17.1, "Upkeep", whose other changes (the ? button opening the user manual instead of a help page, the editor's code split into three files) add no mathematics; repository links stay at the v1.17.0 tags.
+The twelfth edition merges the two companion books (Julian, 8 December 2026). The Mathematical Compendium, until now a separate LaTeX document with ten editions of its own, becomes Part I, "Mathematics", ahead of the chapters it underpins: the old Appendix A, the mathematics primer, is its first chapter (M1, "Foundations"), and the Compendium's thirteen sections follow as Chapters M2 to M14, in the order the signal meets them. Part II, "Architecture and DSP", keeps Chapters 1 to 19 as they were, each pointing to its Part I chapters; the JUCE and development chapter follows as Part III (Chapter 20, was 24), ahead of the listening laboratories, now Part IV (Chapters 22 to 25; then Chapters 21 to 24, and were 20 to 23 before); the reference appendices close the book as A to F (they were B to G; Appendix G, the references, was added for Volume 2, below). All maths is now set as maths, in one notation: the display equations that were plain text, and the Compendium's, are typeset the same way, and Part I's equations are numbered by chapter, (M2.1). The edition notes below cite chapters and sections by their present numbers, and appendices by the eighth edition's letters with today's beside them; where a note tells how its own edition renumbered the book, the numbers of that time are marked "then". The programming chapter joined the book for v1.18 as Chapter 21, at the end of Part III, which moved the laboratories to Chapters 22 to 25. The twelfth edition follows v1.17.1, "Upkeep", whose other changes (the ? button opening the user manual instead of a help page, the editor's code split into three files) add no mathematics; repository links stay at the v1.17.0 tags.
 
 The eleventh edition follows v1.17.0, "The factory library". It adds no new mathematics and no chapter: the release grows the factory bank to 100 presets, each built from techniques the chapters already describe, and lets the sequencer's steps and the step keys play CHORD's chords (CHORD STEPS), which changes which notes start, not how a voice sounds (the user manual describes both). The text is as in the tenth edition, revised for v1.16.5; every repository link now points at v1.17.0.
 
@@ -33,7 +37,7 @@ The tenth edition follows v1.16.1, "Playing: velocity and step keys". Its new co
 
 The patch release v1.16.5, "Movement", adds two sections to this edition and no chapter: §8.1 on the grain cloud's pan spread, the constant-power pan laws and the stereo cloud's measured cost, and §17.8 on the sequencer's step chance, xorshift generators and why the seed comes from the transport's start; the Mathematical Compendium has a matching section on the play count of a chance (now Chapter M14).
 
-The ninth edition follows v1.15.1, "Space: reverb", which adds the reverb to chapter 15 (§15.9) and three presets (§15.7). The eighth edition followed v1.15.0, "Space". One chapter is new and takes its place in the signal path, after CHARACTER and before the output stage: the chorus and the echo, the first effects on the summed voices, as delay lines read at a fractional, moving point (Chapter 15). It covers Hermite interpolation of a moving delay, the Doppler shift a moving delay makes and the quadrature sweep that widens the chorus, the linear crossfade and its −3 dB, the echo as a feedback comb many periods long (the loop of §13.5 at another length), its poles, its decay per repeat and the tail it reports to the host, the low-pass and the clipper inside its loop, the synced divisions and the glide of its time. The chapters after it move up by one (Stereo and output protection became Chapter 16, as it still is; Part II, then the laboratories, started at Chapter 20, and Part IV, then the JUCE chapter, was Chapter 24: the laboratories are now Part IV, Chapters 21 to 24, and JUCE Part III, Chapter 20), and Part II then had twenty-two laboratories (Lab 22, now in Chapter 23). Also new: the pitch envelope, an exponential drop in semitones interpolated in straight lines, with its error bound (§11.9); the FX page and the PITCH tab among the displays (Chapter 18); the effects and the pitch envelope in the signal path (§1.1) and the cost table (§1.4); and a Section 12 in the Mathematical Compendium (now Chapter M12). The appendices are reordered so the mathematics comes first (Julian, 30 November 2026): filters as difference equations and modulation follow the mathematics primer as Appendices B and C (they were E and F), then troubleshooting, the feature-to-source index and model → algorithm as D, E and F (they were B, C and D); MIDI stays G, and every reference to them, older edition notes included, uses the new letters (the eighth edition's; the twelfth moved each one letter earlier, to A to F, as the notes below say where they name one). The reverb drawn dimmed on the FX page is not part of v1.15.0. Every repository link points at v1.15.0.
+The ninth edition follows v1.15.1, "Space: reverb", which adds the reverb to chapter 15 (§15.9) and three presets (§15.7). The eighth edition followed v1.15.0, "Space". One chapter is new and takes its place in the signal path, after CHARACTER and before the output stage: the chorus and the echo, the first effects on the summed voices, as delay lines read at a fractional, moving point (Chapter 15). It covers Hermite interpolation of a moving delay, the Doppler shift a moving delay makes and the quadrature sweep that widens the chorus, the linear crossfade and its −3 dB, the echo as a feedback comb many periods long (the loop of §13.5 at another length), its poles, its decay per repeat and the tail it reports to the host, the low-pass and the clipper inside its loop, the synced divisions and the glide of its time. The chapters after it move up by one (Stereo and output protection became Chapter 16, as it still is; Part II, then the laboratories, started at Chapter 20, and Part IV, then the JUCE chapter, was Chapter 24: the laboratories are now Part IV, Chapters 22 to 25, and JUCE Part III, Chapter 20), and Part II then had twenty-two laboratories (Lab 22, now in Chapter 24). Also new: the pitch envelope, an exponential drop in semitones interpolated in straight lines, with its error bound (§11.9); the FX page and the PITCH tab among the displays (Chapter 18); the effects and the pitch envelope in the signal path (§1.1) and the cost table (§1.4); and a Section 12 in the Mathematical Compendium (now Chapter M12). The appendices are reordered so the mathematics comes first (Julian, 30 November 2026): filters as difference equations and modulation follow the mathematics primer as Appendices B and C (they were E and F), then troubleshooting, the feature-to-source index and model → algorithm as D, E and F (they were B, C and D); MIDI stays G, and every reference to them, older edition notes included, uses the new letters (the eighth edition's; the twelfth moved each one letter earlier, to A to F, as the notes below say where they name one). The reverb drawn dimmed on the FX page is not part of v1.15.0. Every repository link points at v1.15.0.
 
 The seventh edition follows v1.14.0, "Feedback". One chapter is new and takes its place in the signal path, after the filter whose output it taps: each voice's output fed back into the voice by three routes, to the oscillator's phase (self-FM), to the fold's drive, and round a delay line tuned to the note (a comb filter with the filter inside its loop, the Karplus–Strong arrangement), with the one-sample delay every digital loop needs, the tanh that bounds its gain, and the DC blockers a nonlinear loop needs (Chapter 13). The chapters after it move up by one (CHARACTER became Chapter 14, as it still is; Part II, then the laboratories, started at Chapter 19, and Part IV, then the JUCE chapter, was Chapter 23), and Part II then had twenty-one laboratories (Lab 21). Also new: the FEEDBACK page and its live loop picture among the displays (Chapter 18), the feedback stage in the signal path (§1.1) and the cost table (§1.4), comb filters in Appendix B (§B.3; now Appendix A, §A.3), and a Section 11 in the Mathematical Compendium (now Chapter M11). Every repository link points at v1.14.0; the editor's ENVELOPE, FILTER and MODULATION panels now live in `src/gui/PlayPage.cpp`, and Appendix E (now D) names it.
 
@@ -45,11 +49,13 @@ The fourth edition followed v1.11.0, "Playing". The source now lives in five fol
 
 Equations and pseudocode are explanatory reformulations, not copied source listings. Listening settings are experiments rather than factory presets. Product comparisons establish documented feature families, not identical proprietary algorithms.
 
-Primary project material: [repository](https://github.com/kv244/NeonSynth/tree/v1.17.0), [release manual source](https://github.com/kv244/NeonSynth/blob/v1.17.0/docs/NeonSynth-User-Manual.md), [developer notes](https://github.com/kv244/NeonSynth/blob/v1.17.0/docs/DEVELOPMENT.md), and [figure-generation notes](https://github.com/kv244/NeonSynth/blob/v1.17.0/docs/figures/README.md).
+Primary project material: [repository](https://github.com/kv244/NeonSynth/tree/v1.18.0), [release manual source](https://github.com/kv244/NeonSynth/blob/v1.18.0/docs/NeonSynth-User-Manual.md), [developer notes](https://github.com/kv244/NeonSynth/blob/v1.18.0/docs/DEVELOPMENT.md), and [figure-generation notes](https://github.com/kv244/NeonSynth/blob/v1.18.0/docs/figures/README.md).
 
 ## How to use the book
 
-Musicians can begin with Chapters 1–2 of Part II, then follow the listening laboratories of Part IV. Programmers should read the shared voice architecture (Chapter 1) first, use the source index (Appendix D) to locate each implementation, and turn to Part I for the mathematics: each Part II chapter names the Part I chapters that derive it, and Part I can also be read on its own, from Chapter M1.
+This book is Volume 2 of NeonSynth's documentation. Volume 1, the [user manual](../NeonSynth-User-Manual.md), is for musicians and needs no programming; it says what each control does, and this book does not repeat it. This volume is for programmers: the mathematics, the code and the tests behind each control, and (Chapter 21) how to drive the plug-in from Python. Where the book relies on a published source, the text cites it as [Author year] and Appendix G gives the entry.
+
+Musicians can begin with Chapters 1–2 of Part II, then follow the listening laboratories of Part IV. Programmers should read the shared voice architecture (Chapter 1) first, turn to Chapter 21 to script the plug-in, use the source index (Appendix D) to locate each implementation, and turn to Part I for the mathematics: each Part II chapter names the Part I chapters that derive it, and Part I can also be read on its own, from Chapter M1.
 
 For every topic, distinguish three things: the ideal mathematical model, the practical algorithm, and the behavior measured from a particular build. A correct model does not prove a correct implementation; an attractive display does not replace a measurement.
 
@@ -184,13 +190,14 @@ The symbols below hold throughout the book, and each has one meaning in it. A sy
 **Part III — JUCE and development**
 
 - [20. Framework features and development flow](#20-framework-features-and-development-flow)
+- [21. Programming NeonSynth from Python](#21-programming-neonsynth-from-python)
 
 **Part IV — Listening laboratories**
 
-- [21. Experimental method](#21-experimental-method)
-- [22. Reading dependencies map](#22-reading-dependencies-map)
-- [23. Twenty-two guided laboratories](#23-twenty-two-guided-laboratories)
-- [24. Final sound-design exercise](#24-final-sound-design-exercise)
+- [22. Experimental method](#22-experimental-method)
+- [23. Reading dependencies map](#23-reading-dependencies-map)
+- [24. Twenty-two guided laboratories](#24-twenty-two-guided-laboratories)
+- [25. Final sound-design exercise](#25-final-sound-design-exercise)
 
 **Appendices**
 
@@ -200,6 +207,7 @@ The symbols below hold throughout the book, and each has one meaning in it. A sy
 - [Appendix D. Versioned feature-to-source index](#appendix-d-versioned-feature-to-source-index)
 - [Appendix E. Model → Algorithm → Verified Behavior](#appendix-e-model--algorithm--verified-behavior)
 - [Appendix F. MIDI messages](#appendix-f-midi-messages)
+- [Appendix G. References](#appendix-g-references)
 
 </div>
 
@@ -270,7 +278,7 @@ Noise density requires a different normalization and interpretation. Zero-paddin
 
 ### M1.5 Convolution and LTI systems
 
-An impulse is zero except at one sample. The impulse response h describes a linear time-invariant system:
+An impulse is zero except at one sample. The impulse response h describes a linear time-invariant system ([Oppenheim–Schafer 2010] is the textbook for it and for the z-transform of the sections that follow):
 
 $$
 y[n] = \sum_m h[m]\, x[n - m]
@@ -414,6 +422,31 @@ $$
 
 using $-\sin\theta = \sin(\theta+\pi)$ and $-\cos\theta = \sin(\theta + \tfrac{3\pi}{2})$; the sine preset is $a_1 = \pi/4$ with $\varphi_1 = 0$, and the triangle rises from $-1$ at $t = 0$.
 
+**Table M3.1 reads the same series for other waves.** Every common periodic wave has its coefficients in closed form. The table gives nine, over one cycle $t \in [0,1)$ (period 1, as everywhere in this chapter), with amplitude $A$; the sums run over $k = 1, 2, 3, \dots$ unless written otherwise. Rows 1, 4 and 6 are NeonSynth's SQUARE, TRIANGLE and SAWTOOTH in its own phase (eq. \eqref{eq:sq} to \eqref{eq:tri}, with $A = 1$). The others are the same shapes started at another phase, or waves NeonSynth does not have. Each series was checked against the FFT of one finely sampled period, for $A = 1$ and $A = 0.37$ and every harmonic up to 199 (`python docs/figures/fourier_table.py --verify`); each picture is the sum of the first 25 terms drawn over the ideal wave in grey.
+
+| Wave | One cycle | Series | In NeonSynth |
+|---|---|---|---|
+| 1. Square, sine form: $+A$ for $0<t<\tfrac12$, $-A$ for $\tfrac12<t<1$ | ![square, sine form](images/fourier-table-1-square-sin.svg) | $\displaystyle \frac{4A}{\pi}\sum_{k\ \mathrm{odd}} \frac{\sin 2\pi k t}{k}$ | The SQUARE wave, and the SQUARE preset: $a_k = 1/k$, $\varphi_k = 0$ |
+| 2. Square, cosine form: $+A$ for $-\tfrac14 < t < \tfrac14$ | ![square, cosine form](images/fourier-table-2-square-cos.svg) | $\displaystyle \frac{4A}{\pi}\sum_{k\ \mathrm{odd}} (-1)^{(k-1)/2}\,\frac{\cos 2\pi k t}{k}$ | Row 1 a quarter cycle earlier. Not a waveform; in CUSTOM, $a_k = 1/k$, $\varphi_k = k\pi/2$ |
+| 3. Pulse train, duty $p = \tau/T_0$: $A$ for $-p/2 < t < p/2$, else 0 | ![pulse train](images/fourier-table-3-pulse.svg) | $\displaystyle Ap + \sum_{k\ge1} \frac{2A}{k\pi}\sin(k\pi p)\,\cos 2\pi k t$ | CHOP's mask (below). Drawn for $p = \tfrac14$. For a pulse that starts at $t=0$, write $\cos 2\pi k (t - p/2)$ |
+| 4. Triangle: $-A$ at $t=0$, $+A$ at $t=\tfrac12$ | ![triangle](images/fourier-table-4-tri-ns.svg) | $\displaystyle -\frac{8A}{\pi^2}\sum_{k\ \mathrm{odd}} \frac{\cos 2\pi k t}{k^2}$ | The TRIANGLE wave, and its preset: $a_k = 2/(\pi k^2)$, $\varphi_k = 3\pi/2$. With $+A$ at $t=0$ the sign flips |
+| 5. Triangle, sine form: rises through 0 at $t=0$, $+A$ at $t=\tfrac14$ | ![triangle, sine form](images/fourier-table-5-tri-zero.svg) | $\displaystyle \frac{8A}{\pi^2}\sum_{k\ \mathrm{odd}} (-1)^{(k-1)/2}\,\frac{\sin 2\pi k t}{k^2}$ | Row 4 a quarter cycle earlier. In CUSTOM, $a_k = 2/(\pi k^2)$, $\varphi_k = 0$ for $k = 1, 5, 9, \dots$ and $\pi$ for $k = 3, 7, 11, \dots$ |
+| 6. Sawtooth, rising: $A(2t-1)$ for $0 \le t < 1$ | ![rising sawtooth](images/fourier-table-6-saw.svg) | $\displaystyle -\frac{2A}{\pi}\sum_{k\ge1} \frac{\sin 2\pi k t}{k}$ | The SAWTOOTH wave, and its preset: $a_k = 1/(2k)$, $\varphi_k = \pi$. Started at the zero instead ($2At$ for $-\tfrac12<t<\tfrac12$) the signs alternate: $\frac{2A}{\pi}\sum (-1)^{k+1}\sin(2\pi k t)/k$ |
+| 7. Sawtooth, backward: $A(1-t)$ for $0 < t < 1$ | ![backward sawtooth](images/fourier-table-7-saw-back.svg) | $\displaystyle \frac{A}{2} + \frac{A}{\pi}\sum_{k\ge1} \frac{\sin 2\pi k t}{k}$ | Row 6 turned upside down, halved, and lifted by $A/2$: same levels, every phase moved by $\pi$ (CUSTOM: $a_k = 1/(2k)$, $\varphi_k = 0$; it has no DC term, and DC is inaudible) |
+| 8. Full-wave rectified sine: $A\,\mathrm{abs}(\sin \pi t)$, the sine made positive | ![full-wave rectified sine](images/fourier-table-8-full.svg) | $\displaystyle \frac{2A}{\pi} - \frac{4A}{\pi}\sum_{k\ge1} \frac{\cos 2\pi k t}{4k^2 - 1}$ | None as a waveform. The cycle is one arch, so the sine that was rectified has frequency $\tfrac12$ in these units, and only even multiples of that frequency appear (DC and the even harmonics) |
+| 9. Half-wave rectified sine: $A\sin 2\pi t$ for $0 \le t < \tfrac12$, else 0 | ![half-wave rectified sine](images/fourier-table-9-half.svg) | $\displaystyle \frac{A}{\pi} + \frac{A}{2}\sin 2\pi t - \frac{2A}{\pi}\sum_{k\ \mathrm{even}} \frac{\cos 2\pi k t}{k^2-1}$ | None. Has a fundamental, a DC term, and even harmonics but no odd ones above the first |
+
+The sine, NeonSynth's fourth wave, is $x(t) = A\sin 2\pi t$: one term, $a_1 = \pi/4$ in the preset, because $g_h a_1 = 1$.
+
+**What the table says about the sound.** Look at how fast the amplitudes fall, not at the formulas. A jump in the wave (rows 1 to 3, 6 and 7) gives harmonics that fall as $1/k$: the level halves each time the harmonic number doubles, $-6.02$ dB per octave. A corner, where the wave is continuous but its slope jumps (rows 4, 5, 8 and 9), gives $1/k^2$: $-12.04$ dB per octave. In general each further continuous derivative buys one more power of $1/k$. The first sounds bright and edged; the second soft and nearly sine-like, its energy in the first few harmonics. Measured on the built plug-in (A3, 220 Hz, NAIVE on, filter off, one second after the attack, a Hann window), the sawtooth's harmonics 2, 3, 4, 5, 7, 9, 15 and 31 stand at $-6.02$, $-9.54$, $-12.04$, $-13.98$, $-16.90$, $-19.08$, $-23.52$ and $-29.83$ dB below the fundamental, exactly $-20\log_{10}k$ to the 0.01 dB; the square has the odd ones of those and its even harmonics are at or below $-88$ dB; the triangle's harmonics 3, 5, 9 and 31 are at $-19.08$, $-27.96$, $-38.17$ and $-59.66$ dB, which is $-40\log_{10}k$. A factor of 3 in $k$ is 1.58 octaves, and $-19.08/1.58 = -12.04$ dB per octave. With the band-limited oscillator the 31st harmonic is 0.4 dB low (saw $-29.40$, triangle $-59.23$): the 4-point residuals of Chapter M2 take a little off the top of the band. This slope is also why the triangle's aliasing is so much milder. With NAIVE a partial above Nyquist folds back at the level it would have had (§M3.3), so the first folded partial of a wave is about $1/k$ of the fundamental for a saw or square and $1/k^2$ for a triangle. At C#7, 2217.46 Hz at 48 kHz, the 11th harmonic folds to 23 607.9 Hz; measured, it stands at $-19.7$ dB below the fundamental for the sawtooth and $-40.5$ dB for the triangle (ideal: $-20.8$ and $-41.7$ dB). The band-limited oscillator lowers these to $-29.6$ and $-50.5$ dB: the slope is worth twenty decibels, the residuals ten more.
+
+**Which rows turn up in NeonSynth.**
+
+- **CHOP's mask is built from a pulse train (row 3).** The mask repeats $C$ times per cycle, so it is a Fourier series $g(t) = \sum_m c_m e^{j2\pi m C t}$ of period $1/C$ of a cycle. In the binary case (eq. \eqref{eq:chopdepth} with $d_k = 15\,p_k$) the mask is $1 - o\,q(t)$, where $q$ is 1 on the steps that cut and 0 elsewhere: row 3 with $A = 1$, $p$ the share of the pattern that cuts. So $c_0 = 1 - o\,p$ and, for $m \ge 1$, $\lvert c_m\rvert = o\,\sin(m\pi p)/(m\pi)$, with the sign reversed by the minus. A harmonic $k f_0$ of the source gains a sideband at each $(k \pm mC)f_0$, weighted by $c_m$ (where the cutting steps sit in the pattern moves the phases of the $c_m$, not their size). One cutting step in 16 is $p = 1/16$; the sinc envelope has its first zero at $m = 1/p = 16$, so the sidebands stay strong over many orders, and a wider cut (larger $p$) pulls them in towards the harmonic. Every other step cutting is $p = \tfrac12$: only odd $m$, $\lvert c_m\rvert = o/(m\pi)$. Overtone $o$ scales the sidebands and the mean, not their pattern; the sidebands always land on harmonics (§M6.4). Drawn depths are pulses of different heights, a sum of rows like this one.
+- **CUSTOM's presets are rows 1, 4 and 6.** The SQUARE, TRIANGLE and SAW buttons of HARMONICS set `HarmonicSpectrum::square`, `triangle` and `saw`, whose levels and phases are those of the table's rows. The sum $g_h\sum a_k\sin(2\pi k t+\varphi_k)$ with the levels and phases of `Wavetable.h` equals the table's series for 32 terms to $10^{-14}$, and a render of each preset (NAIVE on) matches the oscillator's own wave in the amplitude and phase of its harmonics. The same check holds for a different phase convention (rows 2, 5, 7): set $\varphi_k$ as the table's last column says.
+- **FOLD is not a rectifier.** FOLD feeds the wave through a sine (§M3.7). Rectification, $\lvert x\rvert$ (rows 8 and 9), is a different function, with a corner at the zero crossing; the folder has none, and a symmetric input leaves it only odd harmonics, while rows 8 and 9 have a DC term, and row 9 a first harmonic with even ones above it. The table's rows 8 and 9 are here for the falloff rule, and for what to expect from a corner, not as models of any NeonSynth stage.
+- **The SPECTRUM** draws level in dBFS against a logarithmic frequency axis (`SpectrumView`), so the peaks of a $1/k$ series lie on a line falling 6 dB per octave and those of a $1/k^2$ series on one falling 12 dB (the red alias marks use the same levels, §2.6). The numbers above are read from the plug-in's audio with an FFT, not from the display.
+
 ### M3.2 The Gibbs overshoot
 
 The partial sums of eq. \eqref{eq:sq} converge pointwise but not uniformly. Near the jump at $t=0$ the maximum of the $N$-term partial sum tends to
@@ -502,7 +535,7 @@ Each semitone scales the traversal rate by $2^{1/12}$, and transposing one octav
 
 ### M4.2 Catmull–Rom cubic interpolation
 
-At fractional sample offset $t \in [0,1)$ across four neighboring stored samples $P_0, P_1, P_2, P_3$, NeonSynth performs Catmull–Rom cubic interpolation passing through $P_1$ and $P_2$ with $C^1$ continuity (continuous first derivative), evaluated via Horner's nested multiplication:
+At fractional sample offset $t \in [0,1)$ across four neighboring stored samples $P_0, P_1, P_2, P_3$, NeonSynth performs Catmull–Rom cubic interpolation [Catmull–Rom 1974] passing through $P_1$ and $P_2$ with $C^1$ continuity (continuous first derivative), evaluated via Horner's nested multiplication:
 
 $$ (eq:horner)
 y(t) = c_0 + t\bigl(c_1 + t(c_2 + t \cdot c_3)\bigr)
@@ -1048,7 +1081,7 @@ $\omega_r = \tan(\omega/2)/\tan(\pi f_c/F_s)$ and $k$ the filter's damping (Chap
 
 ### M11.4 The filter inside the loop: Karplus–Strong
 
-The voice's filter is inside the comb's loop, so every trip multiplies each frequency by $F$ as well as by $a_D$. Karplus and Strong's plucked string (1983) is this arrangement with a two-point average as the filter:
+The voice's filter is inside the comb's loop, so every trip multiplies each frequency by $F$ as well as by $a_D$. Karplus and Strong's plucked string [Karplus–Strong 1983] is this arrangement with a two-point average as the filter:
 
 $$ (eq:ks)
 y[n] = x[n] + \tfrac12\bigl(y[n - N] + y[n - N - 1]\bigr).
@@ -1370,7 +1403,7 @@ A voice is an independently evolving sound instance with its own pitch, envelope
 
 One source per voice is not monophonic operation. A granular voice can itself contain many grains. CHOP, Noise, and Fold apply only to Oscillator and Random; Sample and Granular bypass them. Since v1.13.0 the ring modulator follows them on all four sources, and FM reaches Oscillator and Random only (Chapter 9); CHARACTER acts once on the summed stereo voices (Chapter 14). Since v1.14.0 the filter's output can feed back into the voice, one sample later, by three routes: to the oscillator's phase (→ PITCH, through FM's input) and to the fold's drive (→ FOLD), both on Oscillator and Random only, and round a delay line tuned to the note into the point after the amp envelope (→ DELAY, every source) (Chapter 13). Since v1.15.0 a pitch envelope in each voice multiplies the same pitch ratio as the glide (§11.9), and the summed voices pass, after the tremolo and before GAIN, through a chorus and an echo, and since v1.15.1 a reverb, each skipped entirely while its MIX is 0 (Chapter 15). In NeonSynth v1.9.0, the voice signal path routes the amplitude-enveloped signal into the pre-filter ADAA drive stage and multi-mode resonant state-variable filter (modulated by cutoff, filter envelope, velocity, and the LFO) before pitch-dependent stereo panning. The instrument has no live audio-input processing path: recordings enter through loading.
 
-A shared modulation stage (Chapter 11) runs once per block, before any voice renders. It reads pitch bend and the mod wheel from the block's incoming MIDI, renders the LFO, and hands every voice the same per-sample buffers: a pitch ratio that all four sources apply, an LFO cutoff that joins the filter's octave sum, and a tremolo gain that multiplies the sum of the voices. The manual draws the same path as [Figure 10](https://github.com/kv244/NeonSynth/blob/v1.17.0/docs/NeonSynth-User-Manual.md#signal-path).
+A shared modulation stage (Chapter 11) runs once per block, before any voice renders. It reads pitch bend and the mod wheel from the block's incoming MIDI, renders the LFO, and hands every voice the same per-sample buffers: a pitch ratio that all four sources apply, an LFO cutoff that joins the filter's octave sum, and a tremolo gain that multiplies the sum of the voices. The manual draws the same path as [Figure 10](https://github.com/kv244/NeonSynth/blob/v1.18.0/docs/NeonSynth-User-Manual.md#signal-path).
 
 Voice allocation assigns each note-on to a voice. JUCE's `Synthesiser` takes a free voice, or steals a sounding one when all are busy. With Voices at 16, NeonSynth leaves that choice to JUCE, so sessions saved before v1.9.0 allocate and steal exactly as before. Below 16, NeonSynth's own `findFreeVoice` looks only at the first N voices, in the order set out in §1.5. Voices above the limit keep their notes until those end, so lowering the limit never cuts a note off. With one voice the instrument is monophonic with retrigger: the new note takes over the sounding voice, whose envelope attacks from its current level and whose phase continues (Chapter 10), so there is no click. Since v1.11.0 that note can also glide from the old pitch (GLIDE, §11.7), and with LEGATO an overlapping key moves the voice without restarting its envelopes (§11.8).
 
@@ -1444,7 +1477,7 @@ At 16 voices JUCE's own policy applies. It tries the same note, then the oldest 
 
 The search is O(N) per note-on and runs under the synth's lock on the audio thread, with no allocation. Outside music, the same question is cache replacement: least-recently-used eviction is "oldest first", and preferring entries already marked invalid is "released first".
 
-**Repository reading:** [`src/plugin/NeonSynthVoice.h`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/plugin/NeonSynthVoice.h), [`src/plugin/VoiceAllocator.h`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/plugin/VoiceAllocator.h) (`LimitedSynthesiser::findFreeVoice`, moved from the processor in v1.11.1), [`src/plugin/NeonSynthProcessor.cpp`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/plugin/NeonSynthProcessor.cpp), [`src/plugin/PlayingSynthesiser.h`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/plugin/PlayingSynthesiser.h), [`src/dsp/Modulation.h`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/dsp/Modulation.h), [`src/state/SampleSlot.h`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/state/SampleSlot.h), [`src/dsp/CytomicSvf.h`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/dsp/CytomicSvf.h), [`tests/VoiceStealingTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.17.0/tests/VoiceStealingTests.cpp) at tag `v1.17.0`.
+**Repository reading:** [`src/plugin/NeonSynthVoice.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/NeonSynthVoice.h), [`src/plugin/VoiceAllocator.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/VoiceAllocator.h) (`LimitedSynthesiser::findFreeVoice`, moved from the processor in v1.11.1), [`src/plugin/NeonSynthProcessor.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/NeonSynthProcessor.cpp), [`src/plugin/PlayingSynthesiser.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/PlayingSynthesiser.h), [`src/dsp/Modulation.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/Modulation.h), [`src/state/SampleSlot.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/state/SampleSlot.h), [`src/dsp/CytomicSvf.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/CytomicSvf.h), [`tests/VoiceStealingTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/tests/VoiceStealingTests.cpp) at tag `v1.17.0`.
 
 ## 2. Oscillators, harmonics, and edge correction
 
@@ -1481,7 +1514,7 @@ Anti-aliasing reduces unwanted frequency folding. Band-limiting restricts freque
 
 ### 2.4 BLEP and BLAMP
 
-BLEP means band-limited step: a smoothed substitute for an instantaneous amplitude jump. A residual is the correction added to the naive waveform rather than a complete replacement waveform. BLAMP means band-limited ramp and corrects a change of slope. It is appropriate for triangle corners rather than saw resets.
+BLEP means band-limited step: a smoothed substitute for an instantaneous amplitude jump. A residual is the correction added to the naive waveform rather than a complete replacement waveform. BLAMP means band-limited ramp and corrects a change of slope. It is appropriate for triangle corners rather than saw resets. The ideas are those of the alias-suppressed oscillators of [Välimäki et al. 2010] (steps) and of [Esqueda et al. 2016] (corners).
 
 The corrected sample is the naive one plus the jump height times the step residual plus the slope change times the corner residual (eq. \eqref{eq:residuals}).
 
@@ -1510,7 +1543,7 @@ NeonSynth partly restores treble softened by the 4-point B-spline correction, wi
 
 The NAIVE switch removes everything §2.4 and §2.5 add. With it on, `PolyBlepOscillator` returns the textbook square, saw and triangle: no BLEP or BLAMP residual and no treble compensation. Random's steps (Chapter 3) and CHOP's cuts (Chapter 4, `Chop::setHardEdges`) become hard edges too. The sine has no discontinuity to correct, so it is unchanged. The switch takes effect at the next cycle boundary, like a waveform change, so switching never produces a step of its own; and because the naive and the corrected waves share their level, an A/B comparison isolates the aliasing.
 
-What NAIVE lets you hear is the folding formula, eq. \eqref{eq:fold}: a partial above Nyquist is indistinguishable from the one inside 0 … F<sub>s</sub>/2 that it folds to. A sawtooth at C#7 at 48 kHz has ten harmonics below Nyquist, and the 11th, 12th and 13th land between the note's own harmonics (the worked figures, and the manual's Figure 12 with its measured peaks, are in §M3.3). The aliases move against the note: as f<sub>0</sub> rises, F<sub>s</sub> − kf<sub>0</sub> falls, which is why a rising run with NAIVE on carries a falling whistle. The SPECTRUM marks each folded partial of the lowest sounding note in red, at the folded frequency and at the level the harmonic would have had (1/k for the saw and square, 1/k² for the triangle; `SpectrumView::aliasMarks`, checked in `EditorTests`: 25 kHz folds to 23 kHz at 48 kHz).
+What NAIVE lets you hear is the folding formula, eq. \eqref{eq:fold}: a partial above Nyquist is indistinguishable from the one inside 0 … F<sub>s</sub>/2 that it folds to. A sawtooth at C#7 at 48 kHz has ten harmonics below Nyquist, and the 11th, 12th and 13th land between the note's own harmonics (the worked figures, and the manual's Figure 12 with its measured peaks, are in §M3.3). The aliases move against the note: as f<sub>0</sub> rises, F<sub>s</sub> − kf<sub>0</sub> falls, which is why a rising run with NAIVE on carries a falling whistle. The SPECTRUM marks each folded partial of the lowest sounding note in red, at the folded frequency and at the level the harmonic would have had (1/k for the saw and square, 1/k² for the triangle; `SpectrumView::aliasMarks`, checked in `EditorTests`: 25 kHz folds to 23 kHz at 48 kHz). Why the triangle aliases so much less than the saw or square, with the levels measured on C#7, is in §M3.1: its harmonics fall as 1/k², theirs as 1/k.
 
 ### 2.7 The Fourier series and the Gibbs phenomenon (v1.12.0)
 
@@ -1545,7 +1578,7 @@ DRAW turns a drawn cycle of 256 points x[i] into the 32 levels and phases above 
 
 Outside music, direct digital synthesis uses phase accumulation for communications and test equipment; see [Analog Devices' DDS tutorial](https://www.analog.com/media/en/training-seminars/tutorials/MT-085.pdf).
 
-**Repository reading:** [`src/dsp/Oscillator.h`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/dsp/Oscillator.h) (`PolyBlepOscillator`, NAIVE and the custom wave), [`src/dsp/Blep4.h`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/dsp/Blep4.h) (the residuals), [`src/dsp/Wavetable.h`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/dsp/Wavetable.h) (the series and its tables) and [`src/dsp/CycleAnalysis.h`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/dsp/CycleAnalysis.h) (the DFT) at tag `v1.17.0`.
+**Repository reading:** [`src/dsp/Oscillator.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/Oscillator.h) (`PolyBlepOscillator`, NAIVE and the custom wave), [`src/dsp/Blep4.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/Blep4.h) (the residuals), [`src/dsp/Wavetable.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/Wavetable.h) (the series and its tables) and [`src/dsp/CycleAnalysis.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/CycleAnalysis.h) (the DFT) at tag `v1.17.0`.
 
 ## 3. The evolving Random source
 
@@ -1567,7 +1600,7 @@ Random's SHAPE follows the lowest sounding Random voice, or a fixed example when
 
 Pigments' Turing/random modulators and MicroFreak's random LFO shapes are conceptual relatives, not exact audio-rate equivalents. The exact evolving-wave algorithm has no established non-musical deployment in the sources reviewed; reproducible random stimulus generation is the broader connection, not an identity claim.
 
-**Repository reading:** `RandomStepOscillator` in [`src/dsp/Oscillator.h`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/dsp/Oscillator.h) at tag `v1.17.0`.
+**Repository reading:** `RandomStepOscillator` in [`src/dsp/Oscillator.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/Oscillator.h) at tag `v1.17.0`.
 
 ## 4. CHOP and periodic amplitude modulation
 
@@ -1587,13 +1620,13 @@ A step at depth 15 is unchanged at 0%, muted at 100%, and inverted at 200%; a st
 
 The 16 depths are four bits each, so the whole pattern fits one 64-bit word, which the editor writes and the audio thread reads as a single lock-free atomic (`ChopSettings::depthOf`, `ChopSettings::withDepth`); a voice takes the new word at its next cycle boundary, like Comb. A session stores the depths as a `depths` attribute of `<Chop>` only when some step is neither 0 nor 15; the `pattern` attribute is always written as well, with each step on at depth 8 or more (`ChopSettings::toPattern`), which is what an older version plays. In the SHAPE strip a click still turns a step on or off, and a drag draws the depths, shading each step up to its depth. `tests/ChopTests.cpp` checks that a ramp of depths 0 to 15 at Overtone 100% gives step levels 1 − k/15 (within 3% band-limited, exactly with NAIVE) and that depths 0 and 15 render bit for bit as the on/off pattern they stand for; `tests/SessionStateTests.cpp` that an on/off pattern is saved without `depths`, a ramp with them, that both load back exactly, and that a damaged depths list falls back to the on/off pattern.
 
-Convolution adds shifted and scaled copies of another sequence. Multiplication in time corresponds to convolution in frequency, explaining why a repeating mask redistributes harmonics instead of only lowering level: it adds sidebands at multiples of the mask's repeat rate and never an inharmonic one (§M6.4).
+Convolution adds shifted and scaled copies of another sequence. Multiplication in time corresponds to convolution in frequency, explaining why a repeating mask redistributes harmonics instead of only lowering level: it adds sidebands at multiples of the mask's repeat rate and never an inharmonic one (§M6.4). For a cut of one step in 16 the mask is a pulse train, and Table M3.1 in §M3.1 gives its coefficients and so the strength of every sideband.
 
 Each edge of the mask makes a jump in the output, and NeonSynth corrects it with the same BLEP residual as an oscillator edge (§2.4). To prevent ultrasonic aliasing when segments become narrower than the 4-point correction kernel, CHOP fades its effective modulation depth out as the segments shorten: full depth down to a segment of 4 samples, none at 2 (the fade of eq. \eqref{eq:chopdepth}). With NAIVE (§2.6) there is no fade and no residual: the mask changes from one sample to the next. The depths, the pattern and Comb wait for a cycle boundary; Overtone glides over 10 ms. Under FM (Chapter 9) the steps are counted on the phase the wave is read at, and the residuals see that read point's speed, so the cuts move with the modulated wave.
 
 [Roland S-1 OSC CHOP](https://static.roland.com/manuals/s-1_manual_v102/eng/87294783.html) is the direct hardware inspiration, although its high-frequency policy differs. NeonSynth itself is the software implementation established here; no second exact counterpart is asserted. Timed amplitude/polarity modulation has communications relatives, but those do not implement the musical control scheme merely because the algebra resembles it.
 
-**Repository reading:** `Chop` and `ChopSettings` in [`src/dsp/Chop.h`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/dsp/Chop.h) (moved from `Oscillator.h` in v1.11.1; `setHardEdges` is NAIVE's, v1.12.0; the depths and `depthScale` are v1.13.0's), the `<Chop>` attributes in [`src/state/SessionState.cpp`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/state/SessionState.cpp), the drawing in [`src/gui/ShapeView.cpp`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/gui/ShapeView.cpp), and the oscillator edge-value helpers in [`src/dsp/Oscillator.h`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/dsp/Oscillator.h) at tag `v1.17.0`.
+**Repository reading:** `Chop` and `ChopSettings` in [`src/dsp/Chop.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/Chop.h) (moved from `Oscillator.h` in v1.11.1; `setHardEdges` is NAIVE's, v1.12.0; the depths and `depthScale` are v1.13.0's), the `<Chop>` attributes in [`src/state/SessionState.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/state/SessionState.cpp), the drawing in [`src/gui/ShapeView.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/gui/ShapeView.cpp), and the oscillator edge-value helpers in [`src/dsp/Oscillator.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/Oscillator.h) at tag `v1.17.0`.
 
 ## 5. Noise and equal-power mixing
 
@@ -1613,7 +1646,7 @@ Noise follows CHOP. Muting a source segment therefore does not mute noise added 
 
 Pigments, amsynth, S-1, and Quantum offer noise-related generation. Outside synthesis, noise is used as an interference model or test stimulus, including [radar pulse-compression experiments](https://www.mathworks.com/help/signal/ug/radar-pulse-compression.html).
 
-**Repository reading:** [`src/dsp/Sculpt.h`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/dsp/Sculpt.h) at tag `v1.17.0`.
+**Repository reading:** [`src/dsp/Sculpt.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/Sculpt.h) at tag `v1.17.0`.
 
 ## 6. Wavefolding and oversampling
 
@@ -1650,7 +1683,7 @@ The sine equation is simple; the filters, history buffers, bypass transitions, a
 
 Outside synthesis, [oversampling/interpolation](https://www.analog.com/media/en/training-seminars/tutorials/MT-017.pdf) has broad conversion-system uses. No common non-musical use of this exact musical folder chain is established here.
 
-**Repository reading:** [`src/dsp/Sculpt.h`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/dsp/Sculpt.h) at tag `v1.17.0`.
+**Repository reading:** [`src/dsp/Sculpt.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/Sculpt.h) at tag `v1.17.0`.
 
 ## 7. Sample playback and resampling
 
@@ -1664,7 +1697,7 @@ Pitch modulation (Chapter 11) multiplies the read rate per sample, positionNext 
 
 ### 7.2 Interpolation
 
-Interpolation estimates between stored values. Catmull–Rom uses four neighbors to construct a cubic that passes through the central samples; it is smooth and efficient, but can overshoot and is not ideal reconstruction.
+Interpolation estimates between stored values. Catmull–Rom [Catmull–Rom 1974] uses four neighbors to construct a cubic that passes through the central samples; it is smooth and efficient, but can overshoot and is not ideal reconstruction. [Niemitalo 2001] compares this and other polynomial interpolators for audio.
 
 The cubic's four coefficients are given in eq. \eqref{eq:horner}. Horner form evaluates it with nested multiplication:
 
@@ -1708,13 +1741,13 @@ ROOT, Start, loop markers, and crossfade are captured at note-on. Retrigger afte
 
 Pigments and [FluidSynth](https://github.com/FluidSynth/fluidsynth) provide software sampling; Iridium and Quantum provide hardware sampling. Resampling is also a general communications and multirate-processing technique.
 
-**Repository reading:** [`src/state/SampleData.h`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/state/SampleData.h), [`src/state/SampleLoader.h`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/state/SampleLoader.h), [`src/dsp/SampleReader.h`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/dsp/SampleReader.h), [`src/state/SampleSlot.h`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/state/SampleSlot.h) at tag `v1.17.0`.
+**Repository reading:** [`src/state/SampleData.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/state/SampleData.h), [`src/state/SampleLoader.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/state/SampleLoader.h), [`src/dsp/SampleReader.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/SampleReader.h), [`src/state/SampleSlot.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/state/SampleSlot.h) at tag `v1.17.0`.
 
 ## 8. Granular synthesis
 
 *The mathematics of this chapter, in full: [Chapter M5](#m5-granular-synthesis).*
 
-A grain is a short excerpt multiplied by an amplitude window. Granular synthesis overlaps grains so source selection can evolve separately from playback inside each fragment. Each grain is a window of the sample read from its own start at its own rate, and the cloud is their sum (eq. \eqref{eq:grain}).
+A grain is a short excerpt multiplied by an amplitude window ([Roads 2001] is the standard account of such "microsound"). Granular synthesis overlaps grains so source selection can evolve separately from playback inside each fragment. Each grain is a window of the sample read from its own start at its own rate, and the cloud is their sum (eq. \eqref{eq:grain}).
 
 A window is a finite weighting shape that softens boundaries. Hann is a raised cosine. NeonSynth instead uses a Hann-like polynomial (eq. \eqref{eq:window}), which has zero value and slope at the endpoints and is cheap to evaluate, but is not exactly Hann.
 
@@ -1762,7 +1795,7 @@ Version 1.16.5 gives each grain two more random properties, drawn when the grain
 
 Pigments, Iridium, and Quantum offer granular relatives. Outside synthesis, windowing also supports radar sidelobe suppression, but windowed measurement is not granular synthesis.
 
-**Repository reading:** [`src/dsp/GrainCloud.h`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/dsp/GrainCloud.h) and [`tests/GranularTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.17.0/tests/GranularTests.cpp) at tag `v1.17.0`.
+**Repository reading:** [`src/dsp/GrainCloud.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/GrainCloud.h) and [`tests/GranularTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/tests/GranularTests.cpp) at tag `v1.17.0`.
 
 ## 9. Ring modulation and FM
 
@@ -1792,7 +1825,7 @@ When the pitch moves, the step angle changes every sample, and a small change tu
 
 ### 9.3 FM as phase modulation
 
-**Model.** Frequency modulation by a sine and phase modulation by the same sine differ only in how the depth is counted. Modulating the phase directly gives sidebands at f<sub>0</sub> ± n f<sub>m</sub> with the Bessel functions J<sub>n</sub>(I) as amplitudes (the Jacobi–Anger expansion, eq. \eqref{eq:jacobi}), and the FM index β = Δf / f<sub>m</sub> of that section is I itself: for a sine modulator the two descriptions are the same sound. Phase modulation is what Yamaha's FM synthesizers implement, and its depth does not depend on the modulator's frequency.
+**Model.** Frequency modulation of audio [Chowning 1973] and phase modulation by the same sine differ only in how the depth is counted. Modulating the phase directly gives sidebands at f<sub>0</sub> ± n f<sub>m</sub> with the Bessel functions J<sub>n</sub>(I) as amplitudes (the Jacobi–Anger expansion, eq. \eqref{eq:jacobi}), and the FM index β = Δf / f<sub>m</sub> of that section is I itself: for a sine modulator the two descriptions are the same sound. Phase modulation is what Yamaha's FM synthesizers implement, and its depth does not depend on the modulator's frequency.
 
 NeonSynth's INDEX (0 to 10) is I, the peak phase deviation in radians. The oscillator keeps its phase t advancing at the note's pitch and reads its wave at an offset (eq. \eqref{eq:pmread}). A sine read this way is the formula above with f<sub>m</sub> = f<sub>car</sub>, and a wave with harmonics is read at the same offset in cycles, so harmonic k is phase-modulated with index k I (§M6.3). FM applies to Oscillator and Random, CUSTOM included; Sample and Granular ignore INDEX (its knob dims, with a hint saying why), but the ring still applies to them.
 
@@ -1830,7 +1863,7 @@ then: amp envelope → drive → filter → pan, as before
 
 Ring modulators began as the diode rings of analog telephony and became a standard module of analog and modular synthesizers; FM synthesis was described by John Chowning and made commercial by Yamaha, whose instruments compute it as phase modulation. Pigments, the S-1 and MicroFreak offer ring-modulation and FM relatives, not necessarily these carriers or this band-limiting. Outside music a ring modulator is a balanced mixer, the double-sideband suppressed-carrier modulation of radio, and phase modulation carries data in communications systems; the Bessel sidebands are the same in both worlds.
 
-**Repository reading:** [`src/dsp/RingFm.h`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/dsp/RingFm.h) (`RingFmCarrier`, `RingFmSettings`), [`src/dsp/Oscillator.h`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/dsp/Oscillator.h) (`PhaseModulation`, the modulated reads of `PolyBlepOscillator` and `RandomStepOscillator`), [`src/plugin/NeonSynthVoice.h`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/plugin/NeonSynthVoice.h) (`nextRingFmSourceSample`), [`src/plugin/NeonSynthVoice.cpp`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/plugin/NeonSynthVoice.cpp) (`beginRingFmBlock`), [`src/gui/SpectrumView.cpp`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/gui/SpectrumView.cpp) (`aliasMarks`, `paintCarrier`), [`tests/RingFmTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.17.0/tests/RingFmTests.cpp) at tag `v1.17.0`.
+**Repository reading:** [`src/dsp/RingFm.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/RingFm.h) (`RingFmCarrier`, `RingFmSettings`), [`src/dsp/Oscillator.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/Oscillator.h) (`PhaseModulation`, the modulated reads of `PolyBlepOscillator` and `RandomStepOscillator`), [`src/plugin/NeonSynthVoice.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/NeonSynthVoice.h) (`nextRingFmSourceSample`), [`src/plugin/NeonSynthVoice.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/NeonSynthVoice.cpp) (`beginRingFmBlock`), [`src/gui/SpectrumView.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/gui/SpectrumView.cpp) (`aliasMarks`, `paintCarrier`), [`tests/RingFmTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/tests/RingFmTests.cpp) at tag `v1.17.0`.
 
 ## 10. Envelopes, velocity, and continuity
 
@@ -1860,7 +1893,7 @@ Voice stealing reassigns an already sounding voice, potentially changing phase, 
 
 Envelopes appear in amsynth, Pigments, S-1, and MicroFreak. Outside music, the relatives are state machines, ramps, and controlled trajectories. An envelope detector is different: it measures an existing signal instead of generating a control shape.
 
-**Repository reading:** [`src/dsp/VoiceEnvelope.h`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/dsp/VoiceEnvelope.h), [`src/plugin/NeonSynthVoice.h`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/plugin/NeonSynthVoice.h) (the per-sample loop), [`src/plugin/NeonSynthVoice.cpp`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/plugin/NeonSynthVoice.cpp) (`startNote`, `stopNote`) at tag `v1.17.0`.
+**Repository reading:** [`src/dsp/VoiceEnvelope.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/VoiceEnvelope.h), [`src/plugin/NeonSynthVoice.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/NeonSynthVoice.h) (the per-sample loop), [`src/plugin/NeonSynthVoice.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/NeonSynthVoice.cpp) (`startNote`, `stopNote`) at tag `v1.17.0`.
 
 ## 11. Modulation: the LFO, pitch bend and the mod wheel
 
@@ -2037,7 +2070,7 @@ v1.15.0 adds `pitch drop 16`: the same 16 notes with AMOUNT +24 and DECAY 100 ms
 
 Pigments, MicroFreak, and the S-1 offer LFO, vibrato, and tempo-synced relatives, not necessarily these shapes or smoothing rules. Outside music, vibrato is frequency modulation and tremolo is amplitude modulation, as in radio; sample-and-hold is the first stage of every analog-to-digital converter; and taking the LFO's phase from the song position is the timestamped scheduling of Chapter 17.
 
-**Repository reading:** [`src/dsp/Lfo.h`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/dsp/Lfo.h), [`src/dsp/Modulation.h`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/dsp/Modulation.h), [`src/plugin/NeonSynthVoice.h`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/plugin/NeonSynthVoice.h) (`setModulation`, `sourceSample`, `modulatedCutoffHz`), [`src/plugin/NeonSynthVoice.cpp`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/plugin/NeonSynthVoice.cpp) (`settleSampleCopy`, `renderCloud`; in the header up to v1.12.0), [`src/dsp/SampleReader.h`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/dsp/SampleReader.h) (`levelFor`, `moveToLevel`), [`src/dsp/GrainCloud.h`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/dsp/GrainCloud.h) (`setPitchRatio`, `stepNow`), [`tests/LfoTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.17.0/tests/LfoTests.cpp), [`tests/ModulationTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.17.0/tests/ModulationTests.cpp), [`tests/PitchTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.17.0/tests/PitchTests.cpp), [`tests/MidiModulationTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.17.0/tests/MidiModulationTests.cpp); for glide, legato, and HOLD, [`src/plugin/NeonSynthVoice.cpp`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/plugin/NeonSynthVoice.cpp) (`startNote`, `beginGlide`, `glideToNote`), [`src/plugin/NeonSynthVoice.h`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/plugin/NeonSynthVoice.h) (`advanceGlide`, `pitchRatioAt`, `advancePitch`), [`src/plugin/PlayingSynthesiser.h`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/plugin/PlayingSynthesiser.h), [`src/plugin/MidiRouter.cpp`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/plugin/MidiRouter.cpp) (`buildPlayMidi`, `releaseHeldNotes`), [`src/plugin/NeonSynthProcessor.cpp`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/plugin/NeonSynthProcessor.cpp) (`lfoTransport`), [`tests/PlayingTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.17.0/tests/PlayingTests.cpp), [`tests/SweepTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.17.0/tests/SweepTests.cpp); for the pitch envelope, [`src/dsp/PitchEnvelope.h`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/dsp/PitchEnvelope.h) (`PitchEnvelope`, `PitchEnvelopeSettings`), [`src/plugin/NeonSynthVoice.cpp`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/plugin/NeonSynthVoice.cpp) (`startNote`, `setParameters`), [`tests/PitchEnvelopeTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.17.0/tests/PitchEnvelopeTests.cpp) at tag `v1.17.0`.
+**Repository reading:** [`src/dsp/Lfo.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/Lfo.h), [`src/dsp/Modulation.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/Modulation.h), [`src/plugin/NeonSynthVoice.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/NeonSynthVoice.h) (`setModulation`, `sourceSample`, `modulatedCutoffHz`), [`src/plugin/NeonSynthVoice.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/NeonSynthVoice.cpp) (`settleSampleCopy`, `renderCloud`; in the header up to v1.12.0), [`src/dsp/SampleReader.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/SampleReader.h) (`levelFor`, `moveToLevel`), [`src/dsp/GrainCloud.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/GrainCloud.h) (`setPitchRatio`, `stepNow`), [`tests/LfoTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/tests/LfoTests.cpp), [`tests/ModulationTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/tests/ModulationTests.cpp), [`tests/PitchTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/tests/PitchTests.cpp), [`tests/MidiModulationTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/tests/MidiModulationTests.cpp); for glide, legato, and HOLD, [`src/plugin/NeonSynthVoice.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/NeonSynthVoice.cpp) (`startNote`, `beginGlide`, `glideToNote`), [`src/plugin/NeonSynthVoice.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/NeonSynthVoice.h) (`advanceGlide`, `pitchRatioAt`, `advancePitch`), [`src/plugin/PlayingSynthesiser.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/PlayingSynthesiser.h), [`src/plugin/MidiRouter.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/MidiRouter.cpp) (`buildPlayMidi`, `releaseHeldNotes`), [`src/plugin/NeonSynthProcessor.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/NeonSynthProcessor.cpp) (`lfoTransport`), [`tests/PlayingTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/tests/PlayingTests.cpp), [`tests/SweepTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/tests/SweepTests.cpp); for the pitch envelope, [`src/dsp/PitchEnvelope.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/PitchEnvelope.h) (`PitchEnvelope`, `PitchEnvelopeSettings`), [`src/plugin/NeonSynthVoice.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/NeonSynthVoice.cpp) (`startNote`, `setParameters`), [`tests/PitchEnvelopeTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/tests/PitchEnvelopeTests.cpp) at tag `v1.17.0`.
 
 ## 12. Multi-mode resonant filtering and drive
 
@@ -2047,7 +2080,7 @@ Pigments, MicroFreak, and the S-1 offer LFO, vibrato, and tempo-synced relatives
 
 A second-order filter provides 12 dB/octave asymptotic attenuation slopes and shapes the frequency spectrum around a characteristic cutoff frequency f<sub>c</sub>. The analog state-variable prototype (eq. \eqref{eq:svfcont}) gives low-pass, band-pass, and high-pass responses simultaneously from two coupled integrator stages.
 
-To discretize this analog network without inserting artificial unit delays in the feedback path, NeonSynth (since v1.8.0) implements a two-pole trapezoidal-integrator state-variable filter (`CytomicSvf.h`), one per voice. With the pre-warped gain, damping and loop normalization of eq. \eqref{eq:tpt}, each sample updates the two integrator states s<sub>1</sub>, s<sub>2</sub> algebraically, in the order of eq. \eqref{eq:svf}:
+To discretize this analog network without inserting artificial unit delays in the feedback path, NeonSynth (since v1.8.0) implements a two-pole trapezoidal-integrator state-variable filter (`CytomicSvf.h`), one per voice (the zero-delay-feedback design of [Zavalishin 2020]). With the pre-warped gain, damping and loop normalization of eq. \eqref{eq:tpt}, each sample updates the two integrator states s<sub>1</sub>, s<sub>2</sub> algebraically, in the order of eq. \eqref{eq:svf}:
 
 ```text
 g = (float) tan(pi * fc / fs)   // computed in double
@@ -2088,7 +2121,7 @@ The Resonance control sets the damping factor k directly (k = 1/Q only while k >
 
 ### 12.3 Van der Pol self-oscillation limiter and envelope homogeneity
 
-When k ≤ 0 (Resonance ≥ 98%), linear poles cross onto or outside the unit circle, causing unbounded exponential growth unless stabilized by a nonlinear restoring mechanism. Rather than hard-clipping an internal state, `CytomicSvf` implements smooth, amplitude-dependent van der Pol damping: the damping rises with the sensed amplitude A relative to a ceiling L (eq. \eqref{eq:amp}, eq. \eqref{eq:keff}).
+When k ≤ 0 (Resonance ≥ 98%), linear poles cross onto or outside the unit circle, causing unbounded exponential growth unless stabilized by a nonlinear restoring mechanism. Rather than hard-clipping an internal state, `CytomicSvf` implements smooth, amplitude-dependent van der Pol damping [van der Pol 1926] (the limit cycle it settles into is the subject of [Strogatz 2015]): the damping rises with the sensed amplitude A relative to a ceiling L (eq. \eqref{eq:amp}, eq. \eqref{eq:keff}).
 
 - **Phase-ripple-free amplitude sensing:** near the resonant cutoff the two integrator states have equal amplitude and sit 90° apart in phase, so their squared sum measures the envelope without rippling at twice the oscillation frequency, which would cause second-harmonic distortion in the damping loop (§M9.1).
 - **Measured self-oscillation stability:** At 48 kHz, self-oscillation settles cleanly at a peak amplitude of approximately 1.05 L, level within 1 dB from 100 Hz to 5 kHz and falling towards Nyquist, and the ringing pitch tracks the cutoff f<sub>c</sub> closely (the measured levels and pitch error are in §M9.2).
@@ -2100,7 +2133,7 @@ Three alternative limiter topologies were prototyped and rejected on measurement
 
 Following dead-end measurement 3 (§M9), nonlinear drive was placed *ahead* of the resonant filter loop rather than inside it. A saturating curve scaled by the ceiling L shares the filter limiter's degree-1 homogeneity: a signal already at the ceiling keeps its exact peak, and quieter ones are boosted by up to +8.6 dB at full drive (20 dB) (eq. \eqref{eq:drive}).
 
-To suppress aliasing without oversampling the entire filter loop, NeonSynth evaluates the curve with **first-order Antiderivative Anti-Aliasing (ADAA)**: the average of the curve across each sample step, worked out from its antiderivative (eq. \eqref{eq:antideriv}, eq. \eqref{eq:adaa}). Two numerical details are critical, both stated in §M10.3: the antiderivative is evaluated in 64-bit `double`, with a midpoint fallback for nearly equal inputs (eq. \eqref{eq:midpoint}); and the first 5% of the Drive knob crossfades from the undelayed dry signal into the ADAA output, so that the half-sample group delay does not comb-filter a subtle drive.
+To suppress aliasing without oversampling the entire filter loop, NeonSynth evaluates the curve with **first-order Antiderivative Anti-Aliasing (ADAA)** ([Parker et al. 2016], [Bilbao et al. 2017]): the average of the curve across each sample step, worked out from its antiderivative (eq. \eqref{eq:antideriv}, eq. \eqref{eq:adaa}). Two numerical details are critical, both stated in §M10.3: the antiderivative is evaluated in 64-bit `double`, with a midpoint fallback for nearly equal inputs (eq. \eqref{eq:midpoint}); and the first 5% of the Drive knob crossfades from the undelayed dry signal into the ADAA output, so that the half-sample group delay does not comb-filter a subtle drive.
 
 **Measured anti-aliasing performance:** at 100% drive on a PolyBLEP sawtooth, ADAA adds virtually zero measurable aliasing beyond the oscillator's own baseline and outperforms naive memoryless clipping (the figures are in §M10.3).
 
@@ -2120,7 +2153,7 @@ The Spectrum visualizer draws the filter frequency response with the same coeffi
 
 amsynth, Pigments, S-1, and MicroFreak provide multi-mode resonant filter relatives, not necessarily identical TPT/van der Pol topologies. Outside synthesis, state-variable and zero-delay feedback filters appear in control systems and digital audio equalizers.
 
-**Repository reading:** [`src/dsp/CytomicSvf.h`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/dsp/CytomicSvf.h) (header comment and core step), [`src/plugin/NeonSynthVoice.h`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/plugin/NeonSynthVoice.h) (`modulatedCutoffHz`, `filterStep`, `advanceFilterControls`, `filterEnvelopeMovesCutoff`), [`tests/FilterTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.17.0/tests/FilterTests.cpp), [`tests/compare_versions.py`](https://github.com/kv244/NeonSynth/blob/v1.17.0/tests/compare_versions.py) at tag `v1.17.0`.
+**Repository reading:** [`src/dsp/CytomicSvf.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/CytomicSvf.h) (header comment and core step), [`src/plugin/NeonSynthVoice.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/NeonSynthVoice.h) (`modulatedCutoffHz`, `filterStep`, `advanceFilterControls`, `filterEnvelopeMovesCutoff`), [`tests/FilterTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/tests/FilterTests.cpp), [`tests/compare_versions.py`](https://github.com/kv244/NeonSynth/blob/v1.18.0/tests/compare_versions.py) at tag `v1.17.0`.
 
 ## 13. Feedback: the voice into itself
 
@@ -2197,7 +2230,7 @@ The echo of v1.15.0 is this loop again at another length (§15.3). Its delay is 
 
 ### 13.6 The filter inside the loop: Karplus–Strong
 
-The voice's filter is inside the comb's loop, so every trip multiplies each frequency by F as well as by a<sub>D</sub>. Karplus and Strong's plucked string (1983) is this arrangement with a two-point average as the filter (eq. \eqref{eq:ks}). A burst of noise is the pluck; the delay line is the string, one period long; the average is a low-pass, so the high harmonics lose more on every trip and die first, the way a real string's do. The average also delays by half a sample, so the string sounds at F<sub>s</sub>/(N + ½), not F<sub>s</sub>/N: the same detuning by a filter's phase that NeonSynth corrects in §13.5.
+The voice's filter is inside the comb's loop, so every trip multiplies each frequency by F as well as by a<sub>D</sub>. Karplus and Strong's plucked string [Karplus–Strong 1983] (extended by [Jaffe–Smith 1983]; the family is in [J. O. Smith 2010]) is this arrangement with a two-point average as the filter (eq. \eqref{eq:ks}). A burst of noise is the pluck; the delay line is the string, one period long; the average is a low-pass, so the high harmonics lose more on every trip and die first, the way a real string's do. The average also delays by half a sample, so the string sounds at F<sub>s</sub>/(N + ½), not F<sub>s</sub>/N: the same detuning by a filter's phase that NeonSynth corrects in §13.5.
 
 With the low-pass on, harmonic k decays with its own time (eq. \eqref{eq:t60}, §M11.4): at 95% with CUTOFF at 2 kHz and RES 0 the fundamental of a C3 rings for about a second, while a harmonic at the cutoff keeps only part of itself per trip and lasts a fraction of that, so the ring darkens as it fades (the figures are in §M11.4). Lowering CUTOFF shortens and darkens the ring; Breathing Drone moves the cutoff with a slow LFO, so the comb is damped and released every ten seconds.
 
@@ -2254,7 +2287,7 @@ The voice's render loop is a template on `steady` and `feedback`; the stage is c
 
 Self-FM is the feedback operator of Yamaha's DX7 and its successors; Karplus–Strong began the family of waveguide models that Jaffe and Smith, and later Smith's digital waveguides, extended to strings, winds and reverberation. Comb filters with damping in their loops are also the building blocks of Schroeder's and Moorer's reverberators. MicroFreak has a Karplus–Strong oscillator and Pigments has comb filters: relatives, not necessarily these routes or this tuning. Outside music, feedback with a delay is the core of control theory's stability analysis (Nyquist's criterion is about exactly this loop gain), and comb filters remove mains hum and its harmonics from measurements.
 
-**Repository reading:** [`src/dsp/Feedback.h`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/dsp/Feedback.h) (`FeedbackStage`, `FeedbackSettings`), [`src/plugin/NeonSynthVoice.h`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/plugin/NeonSynthVoice.h) (`renderSamples`, `nextRingFmSourceSample`), [`src/plugin/NeonSynthVoice.cpp`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/plugin/NeonSynthVoice.cpp) (`updateFeedbackDelay`, `beginRingFmBlock`, `startNote`), [`src/dsp/Sculpt.h`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/dsp/Sculpt.h) (the scaled fold), [`src/dsp/Oscillator.h`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/dsp/Oscillator.h) (`PhaseModulation`), [`src/plugin/Parameters.cpp`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/plugin/Parameters.cpp) (`fbPitch`, `fbFold`, `fbDelay`, `fbTune`), [`tests/FeedbackTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.17.0/tests/FeedbackTests.cpp), [`tests/RenderBenchmark.cpp`](https://github.com/kv244/NeonSynth/blob/v1.17.0/tests/RenderBenchmark.cpp) at tag `v1.17.0`.
+**Repository reading:** [`src/dsp/Feedback.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/Feedback.h) (`FeedbackStage`, `FeedbackSettings`), [`src/plugin/NeonSynthVoice.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/NeonSynthVoice.h) (`renderSamples`, `nextRingFmSourceSample`), [`src/plugin/NeonSynthVoice.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/NeonSynthVoice.cpp) (`updateFeedbackDelay`, `beginRingFmBlock`, `startNote`), [`src/dsp/Sculpt.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/Sculpt.h) (the scaled fold), [`src/dsp/Oscillator.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/Oscillator.h) (`PhaseModulation`), [`src/plugin/Parameters.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/Parameters.cpp) (`fbPitch`, `fbFold`, `fbDelay`, `fbTune`), [`tests/FeedbackTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/tests/FeedbackTests.cpp), [`tests/RenderBenchmark.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/tests/RenderBenchmark.cpp) at tag `v1.17.0`.
 
 ## 14. CHARACTER: a Volterra series with memory
 
@@ -2264,9 +2297,9 @@ CHARACTER (v1.13.0) is the one nonlinear stage that acts on the whole instrument
 
 ### 14.1 Model: a pruned Volterra series
 
-A memoryless nonlinearity, such as FOLD (Chapter 6) or the soft clipper (§16.3), bends every frequency alike. A **Volterra series** adds memory: it is the polynomial counterpart of a convolution, a linear filter plus filters acting on products of two, three or more past input samples (eq. \eqref{eq:volterrafull}). The full kernels are far too many to design by hand or to run per sample, so CHARACTER uses the pruned, or diagonal, series with x|x| in place of x<sup>2</sup> in the second term (eq. \eqref{eq:volterra}): each term is a memoryless nonlinearity, the identity, x|x| or x<sup>3</sup>, followed by its own 64-tap FIR filter, three parallel branches whose outputs are added. This is what "the bending depends on frequency" means. The taps run at three times the sample rate (§14.3), so a set's frequency features move with the sample rate (§M6.5).
+A memoryless nonlinearity, such as FOLD (Chapter 6) or the soft clipper (§16.3), bends every frequency alike. A **Volterra series** [Schetzen 1980] adds memory: it is the polynomial counterpart of a convolution, a linear filter plus filters acting on products of two, three or more past input samples (eq. \eqref{eq:volterrafull}). The full kernels are far too many to design by hand or to run per sample, so CHARACTER uses the pruned, or diagonal, series with x|x| in place of x<sup>2</sup> in the second term (eq. \eqref{eq:volterra}): each term is a memoryless nonlinearity, the identity, x|x| or x<sup>3</sup>, followed by its own 64-tap FIR filter, three parallel branches whose outputs are added. This is what "the bending depends on frequency" means. The taps run at three times the sample rate (§14.3), so a set's frequency features move with the sample rate (§M6.5).
 
-Because the stage follows the sum, a chord is bent as one signal. That makes intermodulation products between its notes, which no per-voice stage makes, and it makes the result depend on how loud the sum is: more voices or higher velocities bend more, while the GAIN fader, which comes after it, changes the level of the result and not its character.
+The kernels of such a series can be identified from measurements of a device; [Schmitz–Embrechts 2016] describe a toolbox for the diagonal kernels of nonlinear audio devices. Because the stage follows the sum, a chord is bent as one signal. That makes intermodulation products between its notes, which no per-voice stage makes, and it makes the result depend on how loud the sum is: more voices or higher velocities bend more, while the GAIN fader, which comes after it, changes the level of the result and not its character.
 
 ### 14.2 Odd functions make odd harmonics
 
@@ -2329,7 +2362,7 @@ The 12 dB fall from −6 to −18 dBFS of Sub Octave's and Metallic Klang's harm
 
 Volterra series are a standard tool for modelling weakly nonlinear systems with memory, such as loudspeakers, amplifiers and tape, and for identifying them from measurements; the diagonal (or "memory polynomial") form is the usual compromise. Outside music the memory polynomial is a standard model for linearising radio-frequency power amplifiers, where the same odd-order terms describe intermodulation between channels. Software instruments and effects offer saturation with memory, but no product's kernels are claimed to match these.
 
-**Repository reading:** [`src/dsp/Volterra.h`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/dsp/Volterra.h) (`VolterraCharacters`, `VolterraCore`, `VolterraStage`), [`src/plugin/NeonSynthProcessor.cpp`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/plugin/NeonSynthProcessor.cpp) (`processBlock`, `updateLatency`), [`src/plugin/Parameters.cpp`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/plugin/Parameters.cpp) (`characterType`, `characterMix`), [`tests/VolterraTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.17.0/tests/VolterraTests.cpp) at tag `v1.17.0`.
+**Repository reading:** [`src/dsp/Volterra.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/Volterra.h) (`VolterraCharacters`, `VolterraCore`, `VolterraStage`), [`src/plugin/NeonSynthProcessor.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/NeonSynthProcessor.cpp) (`processBlock`, `updateLatency`), [`src/plugin/Parameters.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/Parameters.cpp) (`characterType`, `characterMix`), [`tests/VolterraTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/tests/VolterraTests.cpp) at tag `v1.17.0`.
 
 ## 15. Space: chorus and echo
 
@@ -2485,7 +2518,7 @@ Three presets are new in v1.15.1 (46 to 48), and all three use the reverb. Hall 
 
 The chorus is the electronic answer to the ensemble of real players slightly out of time and tune; bucket-brigade chips made it practical in the 1970s, in string machines' ensemble circuits and in the chorus built into Roland's Juno synthesizers, and the same moving delay, shorter and with feedback, is a flanger. Tape echoes moved a loop of tape past a record head and several playback heads, and their repeats darkened and wobbled with each pass; the bucket-brigade echoes that followed darkened them with the filters their clocks needed. Pigments has choruses and delays among its effects: relatives, not necessarily these sweeps, crossfades or loops. Outside music, the Doppler shift is how radar measures speed, and a delay line whose output is fed back to its input was the recirculating memory of the first stored-program computers.
 
-**Repository reading:** [`src/dsp/Chorus.h`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/dsp/Chorus.h) (`Chorus`, `ChorusSettings`), [`src/dsp/Echo.h`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/dsp/Echo.h) (`Echo`, `EchoSettings`, `Echo::tailSeconds`), [`src/plugin/NeonSynthProcessor.cpp`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/plugin/NeonSynthProcessor.cpp) (`updateEffects`, `echoSettings`, `renderOutputStage`), [`src/plugin/NeonSynthProcessor.h`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/plugin/NeonSynthProcessor.h) (`getTailLengthSeconds`, `effectsActive`), [`src/plugin/Parameters.cpp`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/plugin/Parameters.cpp) (`chorusRate` to `echoMix`), [`src/state/FactoryPresets.h`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/state/FactoryPresets.h), [`tests/ChorusTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.17.0/tests/ChorusTests.cpp), [`tests/EchoTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.17.0/tests/EchoTests.cpp), [`tests/RenderBenchmark.cpp`](https://github.com/kv244/NeonSynth/blob/v1.17.0/tests/RenderBenchmark.cpp) at tag `v1.17.0`.
+**Repository reading:** [`src/dsp/Chorus.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/Chorus.h) (`Chorus`, `ChorusSettings`), [`src/dsp/Echo.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/Echo.h) (`Echo`, `EchoSettings`, `Echo::tailSeconds`), [`src/plugin/NeonSynthProcessor.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/NeonSynthProcessor.cpp) (`updateEffects`, `echoSettings`, `renderOutputStage`), [`src/plugin/NeonSynthProcessor.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/NeonSynthProcessor.h) (`getTailLengthSeconds`, `effectsActive`), [`src/plugin/Parameters.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/Parameters.cpp) (`chorusRate` to `echoMix`), [`src/state/FactoryPresets.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/state/FactoryPresets.h), [`tests/ChorusTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/tests/ChorusTests.cpp), [`tests/EchoTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/tests/EchoTests.cpp), [`tests/RenderBenchmark.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/tests/RenderBenchmark.cpp) at tag `v1.17.0`.
 
 ### 15.9 The reverb
 
@@ -2577,7 +2610,7 @@ There is no lookahead or time-varying detector, so it avoids compressor-style pu
 
 A sample peak is the largest stored value. True peak concerns reconstructed values between samples; the ceiling is not a true-peak guarantee or hearing-safety guarantee. Other synths offer nonlinear shaping, but no exact proprietary match to this protective curve is asserted. Bounded nonlinear maps have broad mathematical uses; this precise curve's non-musical deployment is not established.
 
-**Repository reading:** voice panning in [`src/plugin/NeonSynthVoice.cpp`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/plugin/NeonSynthVoice.cpp) (`notePan`, set at each note) and [`src/plugin/NeonSynthVoice.h`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/plugin/NeonSynthVoice.h) (`updatePanGains`), `applyAmplitude` in [`src/dsp/Modulation.h`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/dsp/Modulation.h), `softClip` in [`src/plugin/NeonSynthProcessor.h`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/plugin/NeonSynthProcessor.h), and the end of the chain since v1.15.0, `renderOutputStage` in [`src/plugin/NeonSynthProcessor.cpp`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/plugin/NeonSynthProcessor.cpp), at tag `v1.17.0`.
+**Repository reading:** voice panning in [`src/plugin/NeonSynthVoice.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/NeonSynthVoice.cpp) (`notePan`, set at each note) and [`src/plugin/NeonSynthVoice.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/NeonSynthVoice.h) (`updatePanGains`), `applyAmplitude` in [`src/dsp/Modulation.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/Modulation.h), `softClip` in [`src/plugin/NeonSynthProcessor.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/NeonSynthProcessor.h), and the end of the chain since v1.15.0, `renderOutputStage` in [`src/plugin/NeonSynthProcessor.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/NeonSynthProcessor.cpp), at tag `v1.17.0`.
 
 ## 17. Sequencing
 
@@ -2704,7 +2737,7 @@ Each step has a chance c, 0 to 100, that it plays. Each time a step that is on a
 
 How close a step's play rate comes to c/100 over n cycles, and why the project's test uses 10,000 cycles and a bound of 1.5 points, is binomial arithmetic: see [Chapter M14](#m14-chance-the-play-count-of-a-step).
 
-**Repository reading:** [`src/sequencer/StepSequencer.h`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/sequencer/StepSequencer.h) (`StepSequencer`, `PatternTools`, `PatternHistory`, `NoteEntry`), [`src/sequencer/StepSequencer.cpp`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/sequencer/StepSequencer.cpp) (`StepSequencer::process`, `scaleMask`, `snapToScale`, `moveInScale`), [`src/plugin/MidiRouter.cpp`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/plugin/MidiRouter.cpp) MIDI routing and internal clock (`buildPlayMidi`), [`src/plugin/MidiRouter.h`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/plugin/MidiRouter.h) (`internalBeatAt`), [`src/gui/PatternRow.h`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/gui/PatternRow.h) and [`src/gui/PatternRow.cpp`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/gui/PatternRow.cpp) (the row's menus and their wiring, `fillPatternWithScale`), `Modulation::handleMidi` in [`src/dsp/Modulation.h`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/dsp/Modulation.h), [`tests/StepSequencerTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.17.0/tests/StepSequencerTests.cpp), [`tests/SweepTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.17.0/tests/SweepTests.cpp) at tag `v1.17.0`.
+**Repository reading:** [`src/sequencer/StepSequencer.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/sequencer/StepSequencer.h) (`StepSequencer`, `PatternTools`, `PatternHistory`, `NoteEntry`), [`src/sequencer/StepSequencer.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/sequencer/StepSequencer.cpp) (`StepSequencer::process`, `scaleMask`, `snapToScale`, `moveInScale`), [`src/plugin/MidiRouter.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/MidiRouter.cpp) MIDI routing and internal clock (`buildPlayMidi`), [`src/plugin/MidiRouter.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/MidiRouter.h) (`internalBeatAt`), [`src/gui/PatternRow.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/gui/PatternRow.h) and [`src/gui/PatternRow.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/gui/PatternRow.cpp) (the row's menus and their wiring, `fillPatternWithScale`), `Modulation::handleMidi` in [`src/dsp/Modulation.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/Modulation.h), [`tests/StepSequencerTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/tests/StepSequencerTests.cpp), [`tests/SweepTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/tests/SweepTests.cpp) at tag `v1.17.0`.
 
 ## 18. Displays and measurement
 
@@ -2752,7 +2785,7 @@ Neither fully predicts loudness. NeonSynth's clip light indicates proximity to t
 
 FFT/windowing has major non-musical applications, including radar. Label illustrations as measured audio, actual application capture, or explanatory schematic; those are different forms of evidence.
 
-**Repository reading:** [`src/gui/NeonStyle.h`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/gui/NeonStyle.h) (including `Afterglow`), [`src/gui/SignalHistory.h`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/gui/SignalHistory.h), [`src/gui/ScopeView.h`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/gui/ScopeView.h), [`src/gui/SpectrumView.h`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/gui/SpectrumView.h) and [`src/gui/SpectrumView.cpp`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/gui/SpectrumView.cpp), [`src/gui/LevelMeter.h`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/gui/LevelMeter.h), [`src/gui/AdsrView.h`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/gui/AdsrView.h) and [`src/gui/AdsrView.cpp`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/gui/AdsrView.cpp), [`src/gui/VoiceLights.h`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/gui/VoiceLights.h), [`src/gui/ShapeView.h`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/gui/ShapeView.h) and [`src/gui/ShapeView.cpp`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/gui/ShapeView.cpp), [`src/gui/SampleView.h`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/gui/SampleView.h) and [`src/gui/SampleView.cpp`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/gui/SampleView.cpp), [`src/gui/LfoView.h`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/gui/LfoView.h), and since v1.14.0 [`src/gui/Page.h`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/gui/Page.h), [`src/gui/PageBar.cpp`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/gui/PageBar.cpp), [`src/gui/FeedbackPage.cpp`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/gui/FeedbackPage.cpp) and [`src/gui/LoopView.h`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/gui/LoopView.h), and since v1.15.0 [`src/gui/FxPage.cpp`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/gui/FxPage.cpp), [`src/gui/FxViews.h`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/gui/FxViews.h) and [`src/gui/PitchEnvView.h`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/gui/PitchEnvView.h) at tag `v1.17.0` (until v1.10.1 the first seven were one file, `Visualisers.h`; since v1.13.0 the views' drawing and mouse handling are in their `.cpp` files).
+**Repository reading:** [`src/gui/NeonStyle.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/gui/NeonStyle.h) (including `Afterglow`), [`src/gui/SignalHistory.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/gui/SignalHistory.h), [`src/gui/ScopeView.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/gui/ScopeView.h), [`src/gui/SpectrumView.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/gui/SpectrumView.h) and [`src/gui/SpectrumView.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/gui/SpectrumView.cpp), [`src/gui/LevelMeter.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/gui/LevelMeter.h), [`src/gui/AdsrView.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/gui/AdsrView.h) and [`src/gui/AdsrView.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/gui/AdsrView.cpp), [`src/gui/VoiceLights.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/gui/VoiceLights.h), [`src/gui/ShapeView.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/gui/ShapeView.h) and [`src/gui/ShapeView.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/gui/ShapeView.cpp), [`src/gui/SampleView.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/gui/SampleView.h) and [`src/gui/SampleView.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/gui/SampleView.cpp), [`src/gui/LfoView.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/gui/LfoView.h), and since v1.14.0 [`src/gui/Page.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/gui/Page.h), [`src/gui/PageBar.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/gui/PageBar.cpp), [`src/gui/FeedbackPage.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/gui/FeedbackPage.cpp) and [`src/gui/LoopView.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/gui/LoopView.h), and since v1.15.0 [`src/gui/FxPage.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/gui/FxPage.cpp), [`src/gui/FxViews.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/gui/FxViews.h) and [`src/gui/PitchEnvView.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/gui/PitchEnvView.h) at tag `v1.17.0` (until v1.10.1 the first seven were one file, `Visualisers.h`; since v1.13.0 the views' drawing and mouse handling are in their `.cpp` files).
 
 ## 19. State, real-time engineering, and verification
 
@@ -2808,7 +2841,7 @@ Version 1.14.0 appends four more: Feedback Pitch, Feedback Fold and Feedback Del
 
 Version 1.15.0 appends twelve more: Chorus Rate (0.6 Hz), Chorus Depth (50%) and Chorus Mix (0%); Echo Sync (on), Echo Division (1/8 dotted), Echo Time (350 ms), Echo Feedback (35%), Echo Tone (6 kHz), Echo Ping-Pong (on) and Echo Mix (0%); Pitch Env Amount (0) and Pitch Env Decay (100 ms). The two MIX controls and AMOUNT are neutral by value, and the others do nothing while those are at 0, which `ChorusTests` and `PitchEnvelopeTests` check by moving them and requiring the defaults' output bit for bit; at ECHO MIX 0 the echo is not run at all (`EchoTests`). The echo's nine divisions are a choice list, complete as shipped. The page shown can now also be FX. The state format stays at version 4. One change is not a parameter: with ECHO MIX above 0 the reported tail grows by the echo's (§15.3).
 
-Safe sample replacement separates preparation, publication, reader acquisition, retirement, and later destruction. Avoiding allocation is not enough if an old object is freed in the callback.
+Safe sample replacement separates preparation, publication, reader acquisition, retirement, and later destruction. Avoiding allocation is not enough if an old object is freed in the callback. The rules behind these sections (no allocation, no locks and no waiting on the audio thread) are set out for programmers in [Bencina 2011] and [Doumler 2015].
 
 **A lock-free triple buffer (v1.12.0).** CUSTOM's tables (§2.8) change whenever the bars move, a preset is chosen or a drawing is analysed, and the audio thread must neither wait for a rebuild nor read a set while it is rewritten. `WavetableBank` keeps three preallocated sets. The builder owns one (the back), the audio thread another (the front), and the third waits in the middle, its index in one atomic integer with a "fresh" bit:
 
@@ -2846,7 +2879,7 @@ Sessions saved by v1.2, v1.4, v1.5 and v1.10 are kept as fixtures (`tests/fixtur
 - **Multiplication order and ULP regression testing:** During v1.8.0 development, refactoring amplitude scaling from `(source * level) * envelope` to `source * (level * envelope)` shifted legacy patch outputs by 1–2 ULP (units in the last place) due to IEEE-754 floating-point rounding non-associativity. The regression harness (`tests/compare_versions.py`) caught the discrepancy immediately, leading to the strict operation-order preservation rules used across both the voice gain path and `CytomicSvf.h`. Cross-platform exactness should still be limited to what tests and environments establish, not inferred blindly across all compilers and instruction sets.
 - **Null modulation buffers (v1.9.0):** The modulation stage hands the voices null buffers whenever nothing modulates (§11.5), and every source keeps its unmodulated code path for that case. `tests/compare_versions.py` renders the default sessions through the v1.8.0 and v1.9.0 builds and requires identical samples; `PitchTests` additionally checks that an all-1 pitch buffer renders exactly as no buffer.
 
-**Repository reading:** [`src/plugin/NeonSynthVoice.h`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/plugin/NeonSynthVoice.h), [`src/plugin/NeonSynthProcessor.cpp`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/plugin/NeonSynthProcessor.cpp) (including `updateLatency`), [`src/plugin/Parameters.cpp`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/plugin/Parameters.cpp) (the layout), [`src/state/SessionState.cpp`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/state/SessionState.cpp) (saving and loading), [`src/dsp/Modulation.h`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/dsp/Modulation.h), [`tests/FilterTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.17.0/tests/FilterTests.cpp), [`tests/RealtimeSafetyTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.17.0/tests/RealtimeSafetyTests.cpp), [`tests/ParameterLayoutTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.17.0/tests/ParameterLayoutTests.cpp), [`tests/StateFuzzTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.17.0/tests/StateFuzzTests.cpp), [`tests/SessionStateTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.17.0/tests/SessionStateTests.cpp), [`src/state/PresetManager.h`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/state/PresetManager.h) and [`src/state/PresetManager.cpp`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/state/PresetManager.cpp), [`src/state/FactoryPresets.h`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/state/FactoryPresets.h), [`tests/PresetTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.17.0/tests/PresetTests.cpp), [`tests/compare_versions.py`](https://github.com/kv244/NeonSynth/blob/v1.17.0/tests/compare_versions.py) at tag `v1.17.0`.
+**Repository reading:** [`src/plugin/NeonSynthVoice.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/NeonSynthVoice.h), [`src/plugin/NeonSynthProcessor.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/NeonSynthProcessor.cpp) (including `updateLatency`), [`src/plugin/Parameters.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/Parameters.cpp) (the layout), [`src/state/SessionState.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/state/SessionState.cpp) (saving and loading), [`src/dsp/Modulation.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/Modulation.h), [`tests/FilterTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/tests/FilterTests.cpp), [`tests/RealtimeSafetyTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/tests/RealtimeSafetyTests.cpp), [`tests/ParameterLayoutTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/tests/ParameterLayoutTests.cpp), [`tests/StateFuzzTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/tests/StateFuzzTests.cpp), [`tests/SessionStateTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/tests/SessionStateTests.cpp), [`src/state/PresetManager.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/state/PresetManager.h) and [`src/state/PresetManager.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/state/PresetManager.cpp), [`src/state/FactoryPresets.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/state/FactoryPresets.h), [`tests/PresetTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/tests/PresetTests.cpp), [`tests/compare_versions.py`](https://github.com/kv244/NeonSynth/blob/v1.18.0/tests/compare_versions.py) at tag `v1.17.0`.
 
 # Part III — JUCE and development
 
@@ -2972,11 +3005,11 @@ the newest N values are now one contiguous run starting at pos
 - **Housekeeping.** `ScopedNoDenormals` in `processBlock`; `jlimit`, `jmin` and `jmax` for clamping; `MathConstants` for π; and `JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR` on the processor.
 - **Build.** CMake fetches JUCE 9.0.0 pinned to its release's commit, unless `JUCE_DIR` names a copy (§20.3); precompiled headers, and on Linux the mold or lld linker, shorten rebuilds.
 
-**Repository reading:** [`src/dsp/Volterra.h`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/dsp/Volterra.h), [`src/dsp/RingFm.h`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/dsp/RingFm.h), [`src/dsp/Feedback.h`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/dsp/Feedback.h), [`src/dsp/Chorus.h`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/dsp/Chorus.h), [`src/dsp/Echo.h`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/dsp/Echo.h), [`src/plugin/NeonSynthProcessor.h`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/plugin/NeonSynthProcessor.h), [`src/plugin/NeonSynthProcessor.cpp`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/plugin/NeonSynthProcessor.cpp), [`src/plugin/NeonSynthVoice.h`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/plugin/NeonSynthVoice.h), [`src/plugin/NeonSynthVoice.cpp`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/plugin/NeonSynthVoice.cpp), [`src/plugin/PlayingSynthesiser.h`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/plugin/PlayingSynthesiser.h), [`src/state/SessionState.cpp`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/state/SessionState.cpp).
+**Repository reading:** [`src/dsp/Volterra.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/Volterra.h), [`src/dsp/RingFm.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/RingFm.h), [`src/dsp/Feedback.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/Feedback.h), [`src/dsp/Chorus.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/Chorus.h), [`src/dsp/Echo.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/Echo.h), [`src/plugin/NeonSynthProcessor.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/NeonSynthProcessor.h), [`src/plugin/NeonSynthProcessor.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/NeonSynthProcessor.cpp), [`src/plugin/NeonSynthVoice.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/NeonSynthVoice.h), [`src/plugin/NeonSynthVoice.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/NeonSynthVoice.cpp), [`src/plugin/PlayingSynthesiser.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/PlayingSynthesiser.h), [`src/state/SessionState.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/state/SessionState.cpp).
 
 ### 20.6 VST3 underneath the wrapper
 
-NeonSynth is written once, as a JUCE `AudioProcessor`, and JUCE's VST3 wrapper turns it into what a VST3 host expects. This section describes that format from Steinberg's interface headers (`pluginterfaces/vst`, which ship with JUCE as part of the VST3 SDK) and the developer portal, and then how the wrapper and NeonSynth meet it. It covers the core interfaces; units beyond the program list, note expression, MIDI mapping and the view interface (`IPlugView`) are left out.
+NeonSynth is written once, as a JUCE `AudioProcessor`, and JUCE's VST3 wrapper turns it into what a VST3 host expects. This section describes that format from Steinberg's interface headers (`pluginterfaces/vst`, which ship with JUCE as part of the VST3 SDK) and the developer portal [Steinberg VST 3], and then how the wrapper and NeonSynth meet it. It covers the core interfaces; units beyond the program list, note expression, MIDI mapping and the view interface (`IPlugView`) are left out.
 
 #### Two components and a module
 
@@ -3014,11 +3047,725 @@ These points come from NeonSynth's source and JUCE's VST3 wrapper (`juce_audio_p
 - **Latency.** CHARACTER's 60-sample latency follows its MIX. The wrapper sends `restartComponent (kLatencyChanged)` on the message thread itself (it defers the call with an `AsyncUpdater` if it is asked from another thread), but NeonSynth keeps the change off the audio thread entirely: a 10 Hz timer on the message thread compares MIX with the latency it reported, because a host may automate MIX from its audio thread.
 - **Tail.** NeonSynth reports its tail (`getTailLengthSeconds`, VST3's `getTailSamples`) as the RELEASE time plus a 5 ms fade, and, while → DELAY is on, `FeedbackStage::maxTailSeconds` more (about 1.6 s) for the comb's ring after the envelope ends (§13.5), and, while ECHO MIX is above 0, `Echo::tailSeconds` for the current FEEDBACK and time (§15.3: up to 819 s), so a host knows how long the sound can go on after the last key is released. v1.14.0 left the comb's ring out.
 
-**Repository reading:** [`src/plugin/NeonSynthProcessor.h`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/plugin/NeonSynthProcessor.h), [`src/plugin/NeonSynthProcessor.cpp`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/plugin/NeonSynthProcessor.cpp), [`src/state/PresetManager.cpp`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/state/PresetManager.cpp), [`src/state/SessionState.cpp`](https://github.com/kv244/NeonSynth/blob/v1.17.0/src/state/SessionState.cpp). In JUCE: `modules/juce_audio_plugin_client/juce_audio_plugin_client_VST3.cpp`; in the VST3 SDK: `pluginterfaces/vst/ivstaudioprocessor.h`, `ivstcomponent.h`, `ivsteditcontroller.h`.
+**Repository reading:** [`src/plugin/NeonSynthProcessor.h`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/NeonSynthProcessor.h), [`src/plugin/NeonSynthProcessor.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/plugin/NeonSynthProcessor.cpp), [`src/state/PresetManager.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/state/PresetManager.cpp), [`src/state/SessionState.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.0/src/state/SessionState.cpp). In JUCE: `modules/juce_audio_plugin_client/juce_audio_plugin_client_VST3.cpp`; in the VST3 SDK: `pluginterfaces/vst/ivstaudioprocessor.h`, `ivstcomponent.h`, `ivsteditcontroller.h`.
+
+### 20.7 The live code panel (v1.18.0)
+
+While you move a control, a panel rises over the bottom of the display and shows the few lines of C++ behind it. This section is for the programmer: how the lines are chosen, how the value gets into them, and what makes the panel appear. I put it in Chapter 20, not in Chapter 21, because it is a feature of the source and the build, not a way of scripting the plug-in; it needs a window and a hand on a control, and the Python of Chapter 21 has neither.
+
+**The markers.** The lines the panel shows are marked in the source where they live:
+
+```text
+// @code echoFeedback=feedback echoMix=mix
+...the lines the panel shows (2 to 8 rows once wrapped)...
+// @end
+```
+
+Each `id=ident` pairs a parameter id with the identifier, inside the block, that holds its value. The panel writes the value in place of every whole-word occurrence of that identifier. Choose an identifier that the block only reads: `newCutoffHz`, not `cutoffHz`, in `cutoffHz = newCutoffHz;`. One block may serve several parameters (ATTACK, DECAY, SUSTAIN and RELEASE share one), and a parameter has at most one block. All 103 host parameters have one.
+
+**The generated table.** `tests/code_panel.py` reads the markers under `src/dsp`, `src/plugin`, `src/sequencer` and `src/state` and writes `src/gui/CodePanelEntries.h`: for each parameter, the dedented lines, the file, the first and last line, and the identifier. `CodePanel` and `CodePanelText` (`src/gui/CodePanel.cpp`, `src/gui/CodePanelText.cpp`) only read that table. Nothing in it is typed by hand.
+
+**Why `--check` runs in CI.** The link at the foot of the panel carries line numbers, at the release's tag. An edit above a block moves them. So CI runs `python tests/code_panel.py --check --list` (the integrity workflow), which fails when the header differs from what the markers give, when a marker names an unknown parameter or an identifier that is not in its lines, when a parameter appears twice, when a block is not closed, or when a block needs more than eight rows. After you move code, run the script without `--check` and commit the new header. A unit test, `tests/CodePanelTests.cpp`, lays out every entry with its widest value and fails if it would not fit.
+
+**The value, as the code holds it.** The panel shows the number the DSP receives, written as a C++ literal, not the number on the knob. The script has a `SCALE` table with the processor's own scaling: a percentage parameter is times 0.01 (35% reads `0.35f`), a time in milliseconds times 0.001 (24 ms reads `0.024f`). `id=ident:int`, `:bool` and `:index` (the position of a choice) change the kind of literal. When the knob's readout differs from the literal, it is shown beside it in brackets. If the scaling in `processBlock` changes, change `SCALE` with it; otherwise the panel would show a number the code never sees.
+
+**A gesture is not automation.** The panel must show for a hand and never for a host, a preset or the LFO, and the processor cannot tell them apart by value. The difference is the change gesture. A control the user drags calls `beginChangeGesture` and `endChangeGesture`; a host writing automation, a preset load and the modulation do not. `CodePanel` is a parameter listener, and its `parameterGestureChanged` runs on whatever thread the caller uses, so it only stores atomics: the parameter's index, a gesture count and a "held" flag. A 30 Hz timer on the message thread reads them, picks the entry, and does the drawing and the fading (2.5 s hold, 0.5 s fade; the pointer over the panel holds it). A learnt MIDI controller sends no gesture, because the move happens on the audio thread inside `MidiLearn::process`. There it writes the parameter and bumps a move counter, `moveCount`, with the last parameter moved, both atomics and no lock (Chapter 19). The timer reads that counter too. The audio thread never calls the editor.
+
+**The switch.** `[CODE]` at the right end of the view's tab row is a view setting like SCANLINES: the property `codePanel` on `apvts.state`, saved with the session, default on. It is not a parameter, so a host cannot automate it and MIDI learn cannot map it. A page or view change hides the panel at once, and it never takes the keyboard.
+
+**Adding a marker for a new parameter.**
+
+1. Add the parameter as usual (§20.3).
+2. In the code that uses its value, put `// @code parameterId=identifier` above the two to eight lines that show it, and `// @end` below. Name the identifier in the lines that holds the value.
+3. If the processor scales the value, add the parameter to `SCALE` in `tests/code_panel.py`.
+4. Run `python tests/code_panel.py --list`. It rewrites the header and lists any parameter still without a block.
+5. Run the tests, then `--check`.
+
+**Repository reading:** `tests/code_panel.py` (the docstring is the specification), `src/gui/CodePanel.h`, `src/gui/CodePanel.cpp`, `src/gui/CodePanelText.h`, `src/gui/CodePanelText.cpp`, the generated `src/gui/CodePanelEntries.h`, `MidiLearn::getMoveCount` in `src/plugin/MidiLearn.h`, and `tests/CodePanelTests.cpp`.
+
+## 21. Programming NeonSynth from Python
+
+> **Volume 2 and Volume 1.** This book is Volume 2 of NeonSynth's documentation, for programmers. Volume 1, [the user manual](../NeonSynth-User-Manual.md), is for musicians and needs no programming: it says what each control does, and this chapter does not repeat it. Here the plug-in is a function from MIDI and parameter values to audio.
+
+NeonSynth is a VST3, and a VST3 is a file that Python can load. With the pedalboard library a script can open the plug-in, set its parameters, play it with MIDI, render the result to a file, and save or restore its whole session. No host, no sound card and no window is needed. The project does this for its own tests (`test_midi.py`), for its eleven demo pieces (`docs/demo`) and for the clips of every factory preset (`demos/`). This chapter shows how, with one short script for each step.
+
+The scripts are real files in [`docs/theory/listings`](listings/), and the listings below are copies of them. Two checks keep them honest. `build_book.py --check` fails if a listing in this chapter differs from its file, and `tests/run_listings.py` runs every file against the built VST3 in CI (§21.9). Each script takes the path of the VST3 as its first argument and, where it writes files, a folder as its second (a temporary one by default). They need numpy, mido and pedalboard (`pip install -r requirements-test.txt`), as the other Python tests do.
+
+A few facts hold for all of them.
+
+- **The path.** On Linux and macOS the argument is the `NeonSynth.vst3` bundle. On Windows pedalboard needs the DLL inside it, `NeonSynth.vst3/Contents/x86_64-win/NeonSynth.vst3`; the repository's scripts pick it with a small `plugin_path` function.
+- **No display.** The plug-in's editor is built into the same binary. On a Linux machine with no display, run the script under `xvfb-run -a`, as CI does.
+- **Time is in seconds.** MIDI messages carry their time in seconds from the start of the `process` call, and `process` returns an array of shape (channels, samples), at the sample rate you give it. NeonSynth's output is stereo.
+- **Offline is not real time.** A render runs as fast as the processor allows. Nothing here tests the real-time rules of Chapter 19: those are tested in C++ (`RealtimeSafetyTests`).
+
+### 21.1 Loading the VST3
+
+`pedalboard.load_plugin` returns an object that is the plug-in: its parameters are attributes, and `process` renders. The script prints what it finds and asserts the two facts the later sections rely on, that NeonSynth is an instrument and that it has at least the 103 parameters of the reference list.
+
+<!-- listing: 01_load.py -->
+```python
+"""Loads the NeonSynth VST3 with pedalboard and looks at it.
+
+python 01_load.py path/to/NeonSynth.vst3
+"""
+
+import sys
+
+import pedalboard
+
+plugin = pedalboard.load_plugin(sys.argv[1])
+print(plugin.name, "with", len(plugin.parameters), "parameters")
+print("the first five:", list(plugin.parameters)[:5])
+print("source is", plugin.source, "and cutoff is", plugin.cutoff, "Hz")
+programs = plugin.parameters["program"].valid_values
+print(len(programs), "factory presets; the first is", programs[0])
+assert plugin.is_instrument and len(plugin.parameters) >= 103
+```
+
+The count is 105 and not 103 because the host-facing wrapper adds two parameters of its own, `bypass` and `program`. `program` is the factory bank as the host sees it (§20.6): its `valid_values` are the preset names in menu order, and choosing one loads that preset.
+
+### 21.2 Setting parameters by name
+
+Every parameter is an attribute of the plug-in object, named after the control's display name: lower case, every run of other characters replaced by one underscore, and the unit appended when there is one. "Cutoff" is `cutoff`, "Filter Enabled" is `filter_enabled`, and "Output Gain" with the label dB is `output_gain_db`. Values are in the units the control shows: `cutoff` in hertz, `attack` in seconds, a choice by its text (`"Sawtooth"`, `"Granular"`), a switch as `True` or `False`. Underneath, each parameter's `raw_value` is the VST3's normalised 0 to 1, which is what a host automates; `test_midi.py` uses it where it needs the exact position on a skewed range.
+
+The parameter list is append-only. A parameter is never renamed, moved, re-ranged, given another default or another list of choices, or removed; a new one is added at the end (§19, and `ParameterLayoutTests`, which compares the plug-in with `tests/parameter-layout.txt` line by line). A script that sets parameters by name therefore keeps working across releases, and a session saved by an earlier release loads the same. The same file is the list of names to use: its lines are numbered, and the name of line n is the n-th key of `plugin.parameters`.
+
+<!-- listing: 02_params.py -->
+```python
+"""Sets parameters by name, and checks the names against tests/parameter-layout.txt.
+
+python 02_params.py path/to/NeonSynth.vst3
+"""
+
+import re
+import sys
+from pathlib import Path
+
+import mido
+import numpy as np
+import pedalboard
+
+SR = 48000
+
+
+def set_params(plugin, **values):
+    """Like setattr, but an unknown name is an error, not a silent no-op."""
+    for name, value in values.items():
+        plugin.parameters[name]  # KeyError if there is no such parameter
+        setattr(plugin, name, value)
+
+
+def note(plugin, key=57, seconds=1.0):
+    on = mido.Message("note_on", note=key, velocity=100, time=0.0)
+    off = mido.Message("note_off", note=key, time=seconds)
+    return plugin.process([on, off], seconds + 0.5, SR, reset=True)
+
+
+plugin = pedalboard.load_plugin(sys.argv[1])
+set_params(
+    plugin,
+    waveform="Sawtooth",
+    filter_enabled=True,
+    cutoff=300.0,
+    filter_resonance=20.0,
+)
+dark = note(plugin)
+set_params(plugin, cutoff=6000.0)
+bright = note(plugin)
+print("peak", abs(dark).max(), "then", abs(bright).max())
+assert abs(bright).max() > 0.01 and not np.array_equal(dark, bright)
+
+try:
+    set_params(plugin, cutof=300.0)
+except KeyError as error:
+    print("a misspelt name is caught:", error)
+else:
+    raise SystemExit("cutof was accepted")
+
+# The reference list is append-only: every name in it must still be there, in place.
+# pedalboard's name for a parameter: its display name and unit, lower case, with _.
+layout = Path(__file__).resolve().parents[3] / "tests" / "parameter-layout.txt"
+names = list(plugin.parameters)
+for index, line in enumerate(layout.read_text(encoding="utf-8").splitlines()):
+    shown = re.match(r'\d+ \w+ v\d+ "([^"]*)"', line).group(1)
+    unit = re.search(r'label "([^"]*)"', line)
+    expected = re.sub(
+        r"[^a-z0-9]+", "_", f"{shown} {unit.group(1) if unit else ''}".lower()
+    ).strip("_")
+    assert names[index] == expected, f"line {index}: {names[index]} is not {expected}"
+print("all", index + 1, "reference parameters are where the list puts them")
+```
+
+The script's `set_params` guards against one trap. Assigning to a name the plug-in does not have, as in `plugin.cutof = 300.0`, does not fail: Python simply makes a new attribute, and the sound stays as it was. Looking the parameter up first (`plugin.parameters[name]`) raises `KeyError` for a misspelt name. The demos assign directly, and a render that comes out unchanged is how a typing mistake shows itself; the guard is worth its one line. The last part of the script reads the reference list and checks that every name in it is still at its place, which is the append-only rule seen from Python.
+
+### 21.3 Sending MIDI
+
+pedalboard takes `mido` messages. `note_on`, `note_off`, `control_change` and `pitchwheel` all work, and their `time` attribute is the moment they happen, in seconds from the start of the call. A list for one call should be in time order (the demos sort theirs).
+
+<!-- listing: 03_midi.py -->
+```python
+"""Plays notes, the mod wheel, a pitch bend and a sustain pedal with mido messages.
+
+python 03_midi.py path/to/NeonSynth.vst3 [out_folder]
+"""
+
+import sys
+import tempfile
+from pathlib import Path
+
+import mido
+import numpy as np
+import pedalboard
+from pedalboard.io import AudioFile
+
+SR = 48000
+out = Path(sys.argv[2] if len(sys.argv) > 2 else tempfile.mkdtemp())
+
+plugin = pedalboard.load_plugin(sys.argv[1])
+plugin.waveform = "Sawtooth"
+plugin.sustain = 0.8
+plugin.release = 0.4
+
+# time is in seconds from the start of the call to process()
+events = [
+    mido.Message("note_on", note=57, velocity=100, time=0.0),  # A3
+    mido.Message("note_on", note=64, velocity=80, time=0.0),  # E4 with it
+    mido.Message("control_change", control=1, value=0, time=0.5),  # mod wheel (CC 1)
+    mido.Message("control_change", control=1, value=127, time=1.5),
+    mido.Message("pitchwheel", pitch=-4096, time=2.0),  # a bend, -8192 to 8191
+    mido.Message("pitchwheel", pitch=0, time=2.5),
+    mido.Message(
+        "control_change", control=64, value=127, time=2.6
+    ),  # sustain pedal down
+    mido.Message("note_off", note=57, time=2.8),
+    mido.Message("note_off", note=64, time=2.8),
+    mido.Message(
+        "control_change", control=64, value=0, time=3.2
+    ),  # the notes release here
+]
+audio = plugin.process(events, 4.5, SR, reset=True)  # (channels, samples), float32
+assert audio.shape == (2, int(4.5 * SR))
+
+
+def heard(a, b):
+    return float(np.sqrt(np.mean(audio[:, int(a * SR) : int(b * SR)] ** 2)))
+
+
+print(
+    "held",
+    heard(0.2, 2.8),
+    "; on the pedal",
+    heard(2.9, 3.1),
+    "; after it",
+    heard(4.0, 4.5),
+)
+assert min(heard(0.2, 2.8), heard(2.9, 3.1)) > 0.01 > heard(4.0, 4.5)
+
+with AudioFile(str(out / "midi.wav"), "w", SR, 2, bit_depth=24) as f:
+    f.write(audio)
+print("wrote", out / "midi.wav")
+```
+
+The mod wheel is controller 1 (vibrato depth, §11.2), the pitch wheel is `pitchwheel` from −8192 to 8191 (its range in semitones is BEND RANGE, 2 by default), and the sustain pedal is controller 64, which JUCE's synthesiser honours: the keys are up at 2.8 s in the script, the notes keep sounding until the pedal comes up at 3.2 s, and then the 0.4 s release runs out. Appendix F lists the messages the plug-in reads.
+
+One rule matters in longer scripts. A message timed at or after the end of the call is dropped, not carried over (a note-on at 0.5 s in a 0.5 s call is never heard), while a note that is already sounding does carry on into the next call when `reset` is false. So a note-off that lands past the end of a chunk is lost and the note hangs. §21.4 shows how the demos avoid it.
+
+### 21.4 Rendering offline in chunks
+
+One `process` call renders one stretch of audio with the parameters as they were at its start. To move a knob during a render, as an automation lane does, the script renders in short chunks and sets the parameters between them. The demos use 25 ms (`STEP = 0.025`). The plug-in smooths its own parameters (Chapter 19's table of application policies), so a step of 25 ms is heard as a smooth sweep.
+
+<!-- listing: 04_chunks.py -->
+```python
+"""Renders offline in 25 ms chunks, moving the cutoff between chunks (an automation lane).
+
+python 04_chunks.py path/to/NeonSynth.vst3 [out_folder]
+"""
+
+import sys
+import tempfile
+from pathlib import Path
+
+import mido
+import numpy as np
+import pedalboard
+from pedalboard.io import AudioFile
+
+SR = 48000
+STEP = 0.025  # seconds per chunk: how often the "knob" moves
+SECONDS = 4.0
+out = Path(sys.argv[2] if len(sys.argv) > 2 else tempfile.mkdtemp())
+
+plugin = pedalboard.load_plugin(sys.argv[1])
+plugin.waveform = "Sawtooth"
+plugin.sustain = 1.0
+
+# Whole samples, so that a message a rounding error before a chunk's end is not lost:
+# each message goes to the chunk its sample falls in, with its time inside that chunk.
+chunk = int(round(STEP * SR))
+chunks = int(round(SECONDS / STEP))
+queued = [[] for _ in range(chunks)]
+for key, on, off in [(45, 0.0, 3.5), (52, 0.0, 3.5)]:
+    for message, when in [
+        (mido.Message("note_on", note=key, velocity=100), on),
+        (mido.Message("note_off", note=key), off),
+    ]:
+        sample = int(round(when * SR))
+        index = min(chunks - 1, sample // chunk)
+        queued[index].append(message.copy(time=(sample - index * chunk) / SR))
+
+pieces = []
+for index in range(chunks):
+    t = index * STEP
+    plugin.cutoff = 200.0 * (40.0) ** (t / SECONDS)  # 200 Hz to 8 kHz, exponential
+    messages = sorted(queued[index], key=lambda m: m.time)
+    pieces.append(plugin.process(messages, STEP, SR, buffer_size=256, reset=index == 0))
+audio = np.concatenate(pieces, axis=1)
+assert audio.shape == (2, chunks * chunk)
+
+
+def bright(a, b):
+    """The share of the power above 2 kHz between a and b seconds."""
+    mono = audio[:, int(a * SR) : int(b * SR)].sum(axis=0)
+    power = np.abs(np.fft.rfft(mono * np.hanning(len(mono)))) ** 2
+    freqs = np.fft.rfftfreq(len(mono), 1 / SR)
+    return power[freqs > 2000].sum() / power.sum()
+
+
+print("above 2 kHz: first second", bright(0.2, 1.0), "last second", bright(2.5, 3.5))
+assert bright(2.5, 3.5) > 10 * bright(0.2, 1.0)
+
+with AudioFile(str(out / "chunks.wav"), "w", SR, 2, bit_depth=24) as f:
+    f.write(audio)
+```
+
+Three details in it are the lessons of the demo scripts.
+
+- **Whole samples.** Each message is converted to a sample number first, given to the chunk that sample falls in, and given a time relative to that chunk. Converting seconds to chunks with floating point gives, now and then, a message that lands a rounding error on the wrong side of a chunk's end, and it is dropped (§21.3).
+- **Reset once.** `reset=index == 0` clears the plug-in's state before the first chunk only. Resetting every chunk would cut every note.
+- **Concatenate at the end.** Each chunk is (2, 1200) at 48 kHz. `np.concatenate(..., axis=1)` joins them, and the assertion checks that no sample was lost.
+
+The script then proves it did what it says: it measures the share of the power above 2 kHz in the first and the last second, and requires the last to be ten times the first (as the exponential cutoff sweep from 200 Hz to 8 kHz makes it).
+
+### 21.5 Saving and restoring a session
+
+The whole session, parameters and everything else, is `plugin.raw_state`, a `bytes` object. It is what a host stores in a project file. Assigning it back restores the session, and the script checks that the restored plug-in plays the same samples as before.
+
+<!-- listing: 05_state.py -->
+```python
+"""Saves a session, changes the sound, restores it, and writes a pattern into it.
+
+python 05_state.py path/to/NeonSynth.vst3 [out_folder]
+"""
+
+import re
+import sys
+import tempfile
+from pathlib import Path
+
+import mido
+import numpy as np
+import pedalboard
+
+from neonstate import edit_state
+
+SR = 48000
+out = Path(sys.argv[2] if len(sys.argv) > 2 else tempfile.mkdtemp())
+
+
+def hold(plugin, key=57, seconds=1.0):
+    messages = [
+        mido.Message("note_on", note=key, velocity=100, time=0.0),
+        mido.Message("note_off", note=key, time=seconds),
+    ]
+    return plugin.process(messages, seconds + 0.5, SR, reset=True)
+
+
+plugin = pedalboard.load_plugin(sys.argv[1])
+plugin.waveform = "Square"
+plugin.cutoff = 900.0
+plugin.echo_mix = 20.0
+before = hold(plugin)
+
+saved = plugin.raw_state  # bytes: the whole session, as a host would save it
+(out / "session.bin").write_bytes(saved)
+
+plugin.waveform = "Sine"  # change the sound ...
+plugin.cutoff = 5000.0
+plugin.echo_mix = 0.0
+assert not np.allclose(hold(plugin), before)
+
+plugin.raw_state = (out / "session.bin").read_bytes()  # ... and bring it back
+assert plugin.waveform == "Square" and abs(plugin.cutoff - 900.0) < 9.0
+assert np.allclose(hold(plugin), before, atol=1e-6), (
+    "the restored session sounds different"
+)
+print("restored:", plugin.waveform, round(plugin.cutoff), "Hz, echo", plugin.echo_mix)
+
+# What is not a parameter lives in the state's XML: the pattern, CHOP's depths, the
+# harmonics and the sample. A pattern is sixteen <Step on note velocity [tie] [slide]/>.
+steps = [(48, 110, ""), (48, 70, ""), (60, 100, "slide"), (55, 90, "")] * 4
+pattern = (
+    "<Pattern>"
+    + "".join(
+        f'<Step on="1" note="{note}" velocity="{velocity}"'
+        + (f' {mark}="1"' if mark else "")
+        + "/>"
+        for note, velocity, mark in steps
+    )
+    + "</Pattern>"
+)
+
+
+def put_pattern(xml):
+    changed, count = re.subn(
+        r"<Pattern>.*?</Pattern>|<Pattern/>", pattern, xml, flags=re.S
+    )
+    assert count == 1, "no pattern in the state"
+    return changed
+
+
+edit_state(plugin, put_pattern)
+plugin.sequencer_sync = False  # no host transport in a render: use the internal clock
+plugin.sequencer_tempo = 120.0
+plugin.sequencer_on = True
+audio = plugin.process([], 3.0, SR, reset=True)
+assert abs(audio).max() > 0.01, "the pattern did not play"
+print("the sequencer played its pattern: peak", float(abs(audio).max()))
+```
+
+The restored cutoff reads 902 Hz and not 900: a parameter travels as a 32-bit float on its skewed range, so a value comes back to within a fraction of a percent, and the script compares with a tolerance. The audio, which is rendered from the restored value, is the same to 10<sup>−6</sup>.
+
+What is not a parameter is not in the host's parameter list, so a script that wants it has to edit the state. That takes some unwrapping, which the second listing does once. pedalboard wraps the VST3 state as `<VST3PluginState><IComponent>…</IComponent>`; the base64 in it is JUCE's own, with the size in front and a dot, and little-endian bit order (not RFC 4648); behind the decoding is JUCE's binary XML (`copyXmlToBinary`: the magic "VC2!", a size, the text), followed by data the VST3 wrapper adds, which must be put back untouched. The plug-in's XML is a `<Parameters stateVersion="4">` element with a `<PARAM id value/>` for each parameter, then the sequencer's `<Pattern>`, CHOP's `<Chop pattern/>` and the `<Sample/>`. The CUSTOM harmonics and the drawn cycle (§2.8, §2.9) appear as `<Harmonics>` and `<Drawing>` only when they differ from a new session's (`FourierState`).
+
+<!-- listing: neonstate.py -->
+```python
+"""Helpers for the plug-in's saved state, used by the listings that edit it.
+
+pedalboard hands over the VST3 state as <VST3PluginState><IComponent>base64</IComponent>,
+and JUCE's VST3 wrapper adds its own data after the plug-in's. The plug-in's block is
+JUCE's "binary XML" (magic, size, XML text) in JUCE's own base64, with the size in
+front and a dot.
+This is the code of docs/demo/make_demo.py and render_machine_remembers.py, in one place.
+"""
+
+import re
+import struct
+import tempfile
+from pathlib import Path
+
+import pedalboard.io
+
+MAGIC = 0x21324356  # "VC2!", JUCE's copyXmlToBinary
+ALPHABET = ".ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+"
+
+
+def xml_unwrap(data):
+    """JUCE binary XML -> (text, whatever follows it)."""
+    magic, length = struct.unpack("<II", data[:8])
+    assert magic == MAGIC, "not a JUCE binary XML block"
+    return data[8 : 8 + length].rstrip(b"\0").decode("utf-8"), data[8 + length :]
+
+
+def xml_wrap(text):
+    data = text.encode("utf-8") + b"\0"
+    return struct.pack("<II", MAGIC, len(data)) + data
+
+
+def b64encode(data):
+    """JUCE's base64, a little-endian bit stream, byte by byte (a sample is large)."""
+    chars, accumulator, bits = [], 0, 0
+    for byte in data:
+        accumulator |= byte << bits
+        bits += 8
+        while bits >= 6:
+            chars.append(ALPHABET[accumulator & 63])
+            accumulator >>= 6
+            bits -= 6
+    if bits:
+        chars.append(ALPHABET[accumulator & 63])
+    return f"{len(data)}." + "".join(chars)
+
+
+def b64decode(text):
+    size, chars = text.split(".", 1)
+    lookup = {c: i for i, c in enumerate(ALPHABET)}
+    data, accumulator, bits = bytearray(), 0, 0
+    for c in chars:
+        accumulator |= lookup[c] << bits
+        bits += 6
+        while bits >= 8:
+            data.append(accumulator & 255)
+            accumulator >>= 8
+            bits -= 8
+    assert len(data) == int(size), "the size in front does not match the data"
+    return bytes(data)
+
+
+def edit_state(plugin, edit):
+    """Runs edit(xml) -> xml on the plug-in's own XML and loads the result back."""
+    outer, tail = xml_unwrap(plugin.raw_state)
+    match = re.search(r"<IComponent>([^<]*)</IComponent>", outer)
+    inner, private = xml_unwrap(b64decode(match.group(1)))
+    component = b64encode(xml_wrap(edit(inner)) + private)
+    plugin.raw_state = (
+        xml_wrap(outer[: match.start(1)] + component + outer[match.end(1) :]) + tail
+    )
+
+
+def embedded_flac(path):
+    """A WAV as 24-bit FLAC in JUCE's base64: how a session carries a sample."""
+    with pedalboard.io.AudioFile(str(path)) as source:
+        audio, rate, channels = (
+            source.read(source.frames),
+            source.samplerate,
+            source.num_channels,
+        )
+    with tempfile.TemporaryDirectory() as folder:
+        flac = Path(folder) / "sample.flac"
+        with pedalboard.io.AudioFile(
+            str(flac), "w", rate, channels, bit_depth=24
+        ) as target:
+            target.write(audio)
+        return b64encode(flac.read_bytes())
+```
+
+`edit_state` is the whole interface: it decodes, hands the XML text to a function, and encodes and loads the result. The last part of the previous listing uses it to write a sixteen-step pattern with a slide, and then plays the pattern on the internal clock (`sequencer_sync=False`: a render has no host transport). One caution. The format is the plug-in's own and is read defensively (§19: a damaged element gives a new session's value), but a script that edits it depends on the element names, which are not part of the parameter list's append-only promise. An edit starts from the plug-in's current state, so the parameters set before it are kept.
+
+### 21.6 Loading a sample
+
+A sample is part of the session. The plug-in saves it inside the state as 24-bit FLAC in the same base64, in a `<Sample name flac hash/>` element; since v1.16.1 a path alone is not read, and the sample would show as missing. So a script loads a sample by writing that element, which is what `load_sample` in `render_machine_remembers.py` does. The listing makes its own sample, a decaying A3 with three overtones, so that it needs no file, and then checks what an ear would: the pitch.
+
+<!-- listing: 06_sample.py -->
+```python
+"""Loads a sample into the session: the WAV goes into the state as 24-bit FLAC.
+
+python 06_sample.py path/to/NeonSynth.vst3 [out_folder]
+"""
+
+import re
+import sys
+import tempfile
+from pathlib import Path
+from xml.sax.saxutils import quoteattr
+
+import mido
+import numpy as np
+import pedalboard
+from pedalboard.io import AudioFile
+
+from neonstate import edit_state, embedded_flac
+
+SR = 48000
+out = Path(sys.argv[2] if len(sys.argv) > 2 else tempfile.mkdtemp())
+
+# A one-second sample made here: a decaying A3 (220 Hz) with a few overtones.
+t = np.arange(SR) / SR
+tone = (
+    sum(np.sin(2 * np.pi * 220 * k * t) / k for k in (1, 2, 3, 5))
+    * np.exp(-3 * t)
+    * 0.3
+)
+wav = out / "pluck.wav"
+with AudioFile(str(wav), "w", SR, 1, bit_depth=24) as f:
+    f.write(tone.astype(np.float32)[None, :])
+
+plugin = pedalboard.load_plugin(sys.argv[1])
+element = f"<Sample name={quoteattr(wav.name)} flac={quoteattr(embedded_flac(wav))}/>"
+edit_state(
+    plugin, lambda xml: re.sub(r"<Sample\b[^>]*/>", lambda _: element, xml, count=1)
+)
+
+# The plug-in reads the sample when the state is set; the proof is in the sound, below.
+plugin.source = "Sample"
+plugin.sample_root = 57  # the sample is an A3: key 57 plays it unshifted
+plugin.sample_loop = "One-shot"
+
+
+def play(key):
+    messages = [
+        mido.Message("note_on", note=key, velocity=100, time=0.0),
+        mido.Message("note_off", note=key, time=0.8),
+    ]
+    return plugin.process(messages, 1.2, SR, reset=True)
+
+
+def pitch(audio):
+    mono = audio.sum(axis=0)[: SR // 2]
+    spectrum = np.abs(np.fft.rfft(mono * np.hanning(len(mono))))
+    return float(np.argmax(spectrum)) * SR / len(mono)
+
+
+a3, a4 = play(57), play(69)
+print("A3 plays at", round(pitch(a3)), "Hz; A4 at", round(pitch(a4)), "Hz")
+assert abs(pitch(a3) - 220) < 6 and abs(pitch(a4) - 440) < 12
+```
+
+The default state holds `<Sample default="1"/>`, the built-in pad; the script replaces that element with its own. ROOT (`sample_root`) says which key plays the sample unshifted (§7.1), so with ROOT 57 an A4 plays an octave up, at 440 Hz, and the script measures both. The Granular source reads the same sample, so the same script serves a grain cloud (`source="Granular"`).
+
+### 21.7 CUSTOM harmonics
+
+CUSTOM plays a wave built from up to 32 harmonics, each with a level from 0 to 1 and a phase in radians (§2.8). The levels and phases are not parameters: only the switch `custom` and the count `harmonics` are. The 32 numbers live in the state's `<Harmonics levels phases/>` element, which the script writes with the same `edit_state`.
+
+<!-- listing: 07_custom.py -->
+```python
+"""Sets CUSTOM's 32 harmonics (levels and phases) through the state, and measures them.
+
+python 07_custom.py path/to/NeonSynth.vst3
+"""
+
+import sys
+
+import mido
+import numpy as np
+import pedalboard
+
+from neonstate import edit_state
+
+SR = 48000
+A3 = 220.0
+
+# Level 1/k on odd k and 0 on even k is a square wave's series; phases are radians.
+levels = [1.0 / k if k % 2 else 0.0 for k in range(1, 33)]
+phases = [0.0] * 32
+element = '<Harmonics levels="{}" phases="{}"/>'.format(
+    " ".join(f"{x:.8g}" for x in levels), " ".join(f"{x:.8g}" for x in phases)
+)
+
+plugin = pedalboard.load_plugin(sys.argv[1])
+edit_state(plugin, lambda xml: xml.replace("</Parameters>", element + "</Parameters>"))
+plugin.custom = True  # play the harmonics instead of the waveform
+plugin.harmonics = 32  # how many of them (1 to 32)
+plugin.filter_enabled = False
+
+messages = [
+    mido.Message("note_on", note=57, velocity=100, time=0.0),
+    mido.Message("note_off", note=57, time=1.5),
+]
+audio = plugin.process(messages, 2.0, SR, reset=True)
+mono = audio.sum(axis=0)[SR // 2 : SR + SR // 2]  # one second, a whole number of cycles
+spectrum = np.abs(np.fft.rfft(mono * np.hanning(len(mono))))
+
+
+def level(k):
+    return float(spectrum[int(round(k * A3 * len(mono) / SR))])
+
+
+print("harmonics 1..6:", [round(level(k) / level(1), 3) for k in range(1, 7)])
+assert abs(level(3) / level(1) - 1 / 3) < 0.05 and level(2) / level(1) < 0.01
+```
+
+A level of 1 is the fundamental of a full-height square wave: the series is scaled by 4/π, so levels 1/k on the odd k are the square wave of the SQUARE preset. The script measures harmonics 1 to 6 of A3 with a window and an FFT bin per harmonic (one second holds 220 whole cycles, so each harmonic sits on a bin), and requires the third to be a third of the first and the second to be absent.
+
+### 21.8 Mixing stems to a WAV
+
+The demos render one instance of the plug-in for each part and sum the results. A single instance would do for a chord, but not for parts that need different voices, glide or sources; and a stem per part can be balanced, panned or left out later. The last listing renders a bass, a pad and a lead, gives each a gain, sums them and writes the stems and the mix as 24-bit WAVs.
+
+<!-- listing: 08_mix.py -->
+```python
+"""Renders three stems, one plug-in instance each, and mixes them to a WAV.
+
+python 08_mix.py path/to/NeonSynth.vst3 [out_folder]
+"""
+
+import sys
+import tempfile
+from pathlib import Path
+
+import mido
+import numpy as np
+import pedalboard
+from pedalboard.io import AudioFile
+
+SR = 48000
+BPM = 100.0
+BEAT = 60.0 / BPM
+out = Path(sys.argv[2] if len(sys.argv) > 2 else tempfile.mkdtemp())
+
+
+def stem(params, notes, seconds):
+    """notes: (key, start beat, beats, velocity). One instance per stem."""
+    plugin = pedalboard.load_plugin(sys.argv[1])
+    for name, value in params.items():
+        plugin.parameters[name]  # a misspelt name is an error
+        setattr(plugin, name, value)
+    messages = []
+    for key, start, length, velocity in notes:
+        messages.append(
+            mido.Message("note_on", note=key, velocity=velocity, time=start * BEAT)
+        )
+        messages.append(
+            mido.Message("note_off", note=key, time=(start + length) * BEAT)
+        )
+    return plugin.process(
+        sorted(messages, key=lambda m: m.time), seconds, SR, reset=True
+    )
+
+
+SECONDS = 8 * BEAT + 2.0
+bass = stem(
+    dict(source="Random", cutoff=400.0, attack=0.004, release=0.2),
+    [(33, 0, 1, 110), (33, 2, 1, 100), (36, 4, 1, 110), (31, 6, 1, 100)],
+    SECONDS,
+)
+pad = stem(
+    dict(waveform="Sawtooth", cutoff=1500.0, attack=0.4, release=1.2, stereo_width=1.0),
+    [(57, 0, 8, 70), (60, 0, 8, 70), (64, 0, 8, 70)],
+    SECONDS,
+)
+lead = stem(
+    dict(waveform="Square", cutoff=3000.0, glide=60.0, voices=1),
+    [(76, 1, 1, 100), (74, 2, 0.5, 90), (72, 2.5, 1.5, 95), (69, 5, 2, 100)],
+    SECONDS,
+)
+
+mix = 0.5 * bass + 0.3 * pad + 0.35 * lead  # a gain per stem, then the sum
+mix *= 10 ** (-1 / 20) / np.abs(mix).max()  # peak at -1 dBFS
+for name, audio in [("bass", bass), ("pad", pad), ("lead", lead), ("mix", mix)]:
+    assert np.isfinite(audio).all() and abs(audio).max() > 0.01, (
+        f"{name} is silent or broken"
+    )
+    with AudioFile(str(out / f"{name}.wav"), "w", SR, 2, bit_depth=24) as f:
+        f.write(np.ascontiguousarray(audio, dtype=np.float32))
+print("wrote", out / "mix.wav", "peak", float(abs(mix).max()))
+```
+
+The mix is scaled so that its peak is −1 dBFS, as `render_presets.py` does for its clips, and each stem is checked to be finite and audible before it is written. Two of the stems are random in part (the Random source) and the grain clouds of the demos are too, so two renders of the same script differ slightly.
+
+### 21.9 How the demos are rendered
+
+The scripts of `docs/demo` are these listings grown up. `make_demo.py` is §21.4 and §21.5 with nine instances; `render_machine_remembers.py` and its stereo edition add §21.6 (a sample per part) and a MIDI score that is also written as files; `render_phase_transitions.py` renders three stages and feeds the earlier ones back in as samples. Each runs on its own.
+
+`docs/demo/render_all.py` runs them all, at full length, and fills `demos/`, the folder the GitHub page plays:
+
+```text
+python docs/demo/render_all.py path/to/NeonSynth.vst3 [--wav-dir DIR] [--only NAME ...] [--zip]
+```
+
+It takes about 15 minutes. For each of the eleven pieces in its `DEMOS` table it does five things.
+
+1. It runs the piece's script as a separate process, with a folder of its own under the WAV folder (`build/demo-wav/<name>` unless `--wav-dir` says otherwise) as the working directory, so that a script's stems and reports land there.
+2. It encodes the piece's master WAV as a 128 kbps MP3 in `demos/<name>.mp3`, and copies the cue list (the start time of each part) where the script writes one. The MP3 is encoded in memory and written with up to five retries, because on Windows a player, Explorer's preview pane or a sync client can hold the old file open; a file that stays locked is reported at the end and keeps its old cue list.
+3. It stamps the run's folder with the build id (below).
+4. After the pieces it runs `render_presets.py`, which plays every factory preset with a phrase that suits its category and normalises each clip to −1 dBFS, and encodes those as `demos/presets/NNN-name.mp3`.
+5. It writes `demos/README.md`, the index, from what is in `demos/` at that moment, so that a partial run with `--only` keeps the other entries listed.
+
+The 24-bit WAVs stay out of git. They are left in the WAV folder, and with `--zip` they are packed into `NeonSynth-demos-v<version>-wav.zip`, which release prep attaches to the release.
+
+The script is careful that a stale plug-in cannot produce a bad release, and these are the checks added by the pull request "render_all.py: catch a stale plug-in early, survive locked MP3s" (#131):
+
+- **The bank check, at the start.** Before it renders anything, the script loads the plug-in and compares its list of program names with the list `render_presets.py` reads from `src/state/FactoryPresets.h` in the checkout. A plug-in built before the checkout's last preset change has a different bank; the case that prompted the check was a build from before v1.17.3, with 100 presets, against a source with 102. Without it the mistake was found only when the zip was refused, after 15 minutes of rendering. Now it stops at once, names the missing presets, and says to rebuild.
+- **The build id.** `build_id` is the SHA-256 of every binary inside the bundle (`.so`, `.vst3`, `.dylib`). It is written to a `.build-id` file in each run's folder as that run finishes.
+- **The zip check.** With `--zip`, the script refuses to pack unless every piece's folder has a `.build-id` equal to the current plug-in's, every master WAV is there, and every preset clip is there. A re-render of one piece with `--only` after rebuilding the plug-in would otherwise leave a zip of renders from two builds. The refusal names the pieces to re-render (`--only <names>`) and the missing preset clips.
+
+`tests/run_demos.py` is the short form for CI: it runs each demo script in a short form (a `--preview` option, or a few presets), and checks that every WAV written is finite and not silent, which is how "Silent part: 24_identity" in v1.12 would have been caught before the release.
+
+The listings of this chapter run in CI the same way. `tests/run_listings.py` runs each file in `docs/theory/listings` against the Linux VST3 that the build job has just made, under `xvfb-run`, after the demo step; a script passes if it exits with 0 (each asserts its own result) and the WAVs it wrote are finite and audible. The workflow's path filter lists `docs/theory/listings/**`, because the build and test jobs skip a pull request that changes only documentation, and a listing must not be skipped: it is code that runs against the plug-in. Finally `build_book.py --check` compares the text of this chapter with the files, so a listing cannot be changed in one place and not in the other.
+
+**Repository reading:** [`docs/theory/listings`](listings/), [`test_midi.py`](../../test_midi.py), [`docs/demo/make_demo.py`](../demo/make_demo.py), [`docs/demo/render_machine_remembers.py`](../demo/render_machine_remembers.py), [`docs/demo/render_machine_remembers_stereo.py`](../demo/render_machine_remembers_stereo.py), [`docs/demo/render_phase_transitions.py`](../demo/render_phase_transitions.py), [`docs/demo/render_presets.py`](../demo/render_presets.py), [`docs/demo/render_all.py`](../demo/render_all.py), [`tests/run_demos.py`](../../tests/run_demos.py), [`tests/run_listings.py`](../../tests/run_listings.py) and [`tests/parameter-layout.txt`](../../tests/parameter-layout.txt).
 
 # Part IV — Listening laboratories
 
-## 21. Experimental method
+## 22. Experimental method
 
 Start with a fresh instance or restore all relevant controls. Source switching alone is not a full reset.
 
@@ -3057,7 +3804,7 @@ Uncertainty:
 
 An honest inability to hear a difference is a valid observation.
 
-## 22. Reading dependencies map
+## 23. Reading dependencies map
 
 Use this map to pair each listening laboratory with its mathematical concepts, chapter sections, and source files before running experiments.
 
@@ -3086,7 +3833,7 @@ Use this map to pair each listening laboratory with its mathematical concepts, c
 | **Lab 21** | Feedback: the edge, the comb's two signs, and the filter in the loop | Ch. 6, Ch. 12 (§12.3), Ch. 13, Ch. 18, App. A (§A.3) | `src/dsp/Feedback.h`, `src/plugin/NeonSynthVoice.h`, `src/plugin/NeonSynthVoice.cpp`, `src/state/FactoryPresets.h`, `tests/FeedbackTests.cpp` |
 | **Lab 22** | Space: the moving delay, the echo's comb, and the pitch drop | Ch. 11 (§11.9), Ch. 13 (§13.5), Ch. 15, Ch. 16 (§16.2), Ch. 18, App. A (§A.3) | `src/dsp/Chorus.h`, `src/dsp/Echo.h`, `src/dsp/PitchEnvelope.h`, `src/plugin/NeonSynthProcessor.cpp`, `src/state/FactoryPresets.h`, `tests/ChorusTests.cpp`, `tests/EchoTests.cpp`, `tests/PitchEnvelopeTests.cpp` |
 
-## 23. Twenty-two guided laboratories
+## 24. Twenty-two guided laboratories
 
 ### Lab 1 — Recognize the waveforms
 
@@ -3331,7 +4078,7 @@ Gate ends → note-off → Release
 
 **Question:** Where does a loop stop decaying, why does a negative comb ring an octave lower, and what does CUTOFF do inside the loop?
 
-**Procedure:** Load Tuned Comb Pluck (program 38) and open the FEEDBACK page (Ctrl+2) beside SPECTRUM. *The edge:* hold C3 and listen to the ring with → DELAY at 50%, 80%, 95% and 98%. Then build the reference patch of Chapter 21 with a Sawtooth, the filter on (LP, CUTOFF 2 kHz, RES 0) and → DELAY at 90%; hold C3 and raise RES slowly on the PLAY page (Ctrl+1) until a tone near the cutoff stops fading while the key is held; release the key. *The two signs:* back on Tuned Comb Pluck, play C4 with → DELAY at +95%, then at −95%; then at +95% try TUNE 2 and TUNE 0.5. *The filter in the loop:* with → DELAY at 95%, play C3 with CUTOFF at 5 kHz, 1 kHz and 300 Hz. Load Breathing Drone (40) and hold a chord through one LFO cycle (10 s). Finally load Self-Oscillating Bell (36), Feedback Growl (37) and Fold Scream (39), and play each softly and then hard; on Feedback Growl, turn → FOLD to 0 and back, and then FOLD's MIX to 0.
+**Procedure:** Load Tuned Comb Pluck (program 38) and open the FEEDBACK page (Ctrl+2) beside SPECTRUM. *The edge:* hold C3 and listen to the ring with → DELAY at 50%, 80%, 95% and 98%. Then build the reference patch of Chapter 22 with a Sawtooth, the filter on (LP, CUTOFF 2 kHz, RES 0) and → DELAY at 90%; hold C3 and raise RES slowly on the PLAY page (Ctrl+1) until a tone near the cutoff stops fading while the key is held; release the key. *The two signs:* back on Tuned Comb Pluck, play C4 with → DELAY at +95%, then at −95%; then at +95% try TUNE 2 and TUNE 0.5. *The filter in the loop:* with → DELAY at 95%, play C3 with CUTOFF at 5 kHz, 1 kHz and 300 Hz. Load Breathing Drone (40) and hold a chord through one LFO cycle (10 s). Finally load Self-Oscillating Bell (36), Feedback Growl (37) and Fold Scream (39), and play each softly and then hard; on Feedback Growl, turn → FOLD to 0 and back, and then FOLD's MIX to 0.
 
 **Prediction:** The ring's 60 dB decay at C3 is about 0.08, 0.24, 1.03 and 2.6 s at 50, 80, 95 and 98% (§13.5: 6.908 trips / −ln a). Raising RES lifts the filter's peak above 1, so a comb peak near the cutoff gains more than it loses round the loop; past that point a tone there sustains, bounded, and dies when the key is released and the amplitude envelope ends. At +95% the C4 ring is at the note, with all harmonics; at −95% it drops to C3 (130.8 Hz) and is hollow, with lines at 131, 392, 654 Hz and on, the odd harmonics only. TUNE 2 rings an octave below the note with every harmonic, TUNE 0.5 an octave above. Lower CUTOFF shortens and darkens the ring, the upper harmonics dying first; the drone brightens and darkens with the LFO. The three other presets change character with velocity: → PITCH and → FOLD read the voice's level, so a hard note is brighter and more folded than a soft one, and a note grows duller as it fades. With FOLD's MIX at 0, → FOLD does nothing.
 
@@ -3345,7 +4092,7 @@ Gate ends → note-off → Release
 
 **Question:** What does a moving delay do to pitch, why does a chorus at MIX 50% sound thinner rather than louder, when is an echo a comb, and what does an exponential drop in semitones sound like?
 
-**Procedure:** *The pitch drop:* load Analog Kick (program 41) and play C1 to C2. On the PLAY page (Ctrl+1) open the ENVELOPE panel's PITCH tab and set DECAY to 10 ms, then 500 ms, then back to 60 ms; set AMOUNT to −36 and play again. Hold a note and turn AMOUNT while it sounds, then play the next note. Load Pitch-Drop Tom (45) and Laser Zap (42) and compare. *The chorus:* build the reference patch of Chapter 21 with a Sawtooth, WIDTH 0, and hold C3 with the scope and the spectrum open. On the FX page (Ctrl+3) set CHORUS MIX to 100% with DEPTH 0, then DEPTH 50% at RATE 0.6 Hz, then DEPTH 100% at RATE 5 Hz; return to 0.6 Hz and 50% and set MIX to 50%. Raise NOISE to 100% and compare MIX 0 and MIX 50% on the level meter. Load Chorused Strings (44), Orchestra Hit (26) and Swelling Brass Pad (27), and play each with CHORUS MIX at its preset value and at 0. *The echo:* load Dub Chord (43), set the host or the sequencer's TEMPO to 120 BPM and play short chords on the off-beats. Raise TONE from 1.8 to 20 kHz, then FEEDBACK from 62% to 95%, listening each time to how the repeats fall; turn PING-PONG off and on. Turn SYNC off and set TIME to 5 ms, then 2 ms, and play short notes; then, with TIME at 400 ms and repeats sounding, move TIME slowly to 200 ms and back. Finally load Tubular Bells (24) and play a slow melody.
+**Procedure:** *The pitch drop:* load Analog Kick (program 41) and play C1 to C2. On the PLAY page (Ctrl+1) open the ENVELOPE panel's PITCH tab and set DECAY to 10 ms, then 500 ms, then back to 60 ms; set AMOUNT to −36 and play again. Hold a note and turn AMOUNT while it sounds, then play the next note. Load Pitch-Drop Tom (45) and Laser Zap (42) and compare. *The chorus:* build the reference patch of Chapter 22 with a Sawtooth, WIDTH 0, and hold C3 with the scope and the spectrum open. On the FX page (Ctrl+3) set CHORUS MIX to 100% with DEPTH 0, then DEPTH 50% at RATE 0.6 Hz, then DEPTH 100% at RATE 5 Hz; return to 0.6 Hz and 50% and set MIX to 50%. Raise NOISE to 100% and compare MIX 0 and MIX 50% on the level meter. Load Chorused Strings (44), Orchestra Hit (26) and Swelling Brass Pad (27), and play each with CHORUS MIX at its preset value and at 0. *The echo:* load Dub Chord (43), set the host or the sequencer's TEMPO to 120 BPM and play short chords on the off-beats. Raise TONE from 1.8 to 20 kHz, then FEEDBACK from 62% to 95%, listening each time to how the repeats fall; turn PING-PONG off and on. Turn SYNC off and set TIME to 5 ms, then 2 ms, and play short notes; then, with TIME at 400 ms and repeats sounding, move TIME slowly to 200 ms and back. Finally load Tubular Bells (24) and play a slow melody.
 
 **Prediction:** Analog Kick's pitch falls three octaves, nine tenths of the way in its first 20 ms (τ<sub>p</sub> = 60 / 6.91 = 8.7 ms), a thump rather than a sweep; at DECAY 10 ms it is a click of pitch, at 500 ms a long fall. At AMOUNT −36 the note rises into its pitch instead. Turning AMOUNT during a note changes nothing until the next note. With CHORUS DEPTH 0 the copy is the note 15 ms late, which sounds the same; at DEPTH 50% and 0.6 Hz the two sides drift about ±33 cents in and out of tune, 90° apart, and the note spreads across the stereo field although WIDTH is 0; at 5 Hz and 100% the detuning is several semitones, a seasick vibrato. At MIX 50% notches sweep through the spectrum, and on noise the level drops by about 3 dB while the peaks stay where they were. The three chorused presets are wider and gently moving with their chorus, narrower and steadier without it. Dub Chord's repeats come 375 ms apart, alternately left and right, each about 4.2 dB quieter (62%) and darker; at TONE 20 kHz they stay bright; at 95% they last close to a minute. At TIME 5 ms the repeats fuse into a metallic ring at 200 Hz and its multiples after each note, at 2 ms at 500 Hz: the echo has become a comb. Tubular Bells' quiet ping-pong echo (MIX 18%) sets each strike's repeats left and right of the bell. Moving TIME bends the repeats in flight, upwards while the time shortens, by at most an octave, and down while it lengthens.
 
@@ -3355,7 +4102,7 @@ Gate ends → note-off → Release
 
 **Trap:** The effects act on the summed voices after CHARACTER and before GAIN: ECHO MIX 100% still plays the dry sound at full level and adds the repeats to it, so a chord into a loud echo can reach the soft clipper (§16.2); lower GAIN rather than blaming the echo's own clip. The FX pictures draw the settings, not the signal. A tempo change bends the synced repeats as TIME does. The dimmed third box on the FX page does nothing in v1.15.0. DECAY 1 ms is over within about 44 samples at 44.1 kHz: a click, not a drop.
 
-## 24. Final sound-design exercise
+## 25. Final sound-design exercise
 
 Choose a hollow pluck, evolving digital tone, frozen atmosphere, looped instrument, or rhythmic noise patch.
 
@@ -3565,7 +4312,7 @@ Include the smallest render/test that reproduces the problem. Preserve an unproc
 
 ### D.1 Scope
 
-This index targets release tag `v1.17.0` ([kv244/NeonSynth at v1.17.0](https://github.com/kv244/NeonSynth/tree/v1.17.0)). Paths are relative to the repository root; class names are more durable than line numbers. Since v1.11.0 the source is in five folders: `src/dsp` (sources, filter, envelopes, LFO and modulation), `src/sequencer`, `src/state` (samples, presets), `src/gui`, and `src/plugin` (the processor, the voice, and the synthesiser classes). The former `Visualisers.h` is split into `NeonStyle.h`, `SignalHistory.h`, `ScopeView.h`, `SpectrumView.h`, `LevelMeter.h`, `AdsrView.h`, and `VoiceLights.h`. Since v1.13.0 the per-sample DSP stays in headers (`src/dsp/*.h`, and the voice's sample loop in `NeonSynthVoice.h`), while message-thread code is in `.cpp` files beside them; where a feature spans both, the rows name both.
+This index targets release tag `v1.17.0` ([kv244/NeonSynth at v1.17.0](https://github.com/kv244/NeonSynth/tree/v1.18.0)). Paths are relative to the repository root; class names are more durable than line numbers. Since v1.11.0 the source is in five folders: `src/dsp` (sources, filter, envelopes, LFO and modulation), `src/sequencer`, `src/state` (samples, presets), `src/gui`, and `src/plugin` (the processor, the voice, and the synthesiser classes). The former `Visualisers.h` is split into `NeonStyle.h`, `SignalHistory.h`, `ScopeView.h`, `SpectrumView.h`, `LevelMeter.h`, `AdsrView.h`, and `VoiceLights.h`. Since v1.13.0 the per-sample DSP stays in headers (`src/dsp/*.h`, and the voice's sample loop in `NeonSynthVoice.h`), while message-thread code is in `.cpp` files beside them; where a feature spans both, the rows name both.
 
 ### D.2 DSP and sources
 
@@ -3635,6 +4382,7 @@ Test filenames above are under `tests/`. A processor-level check does not imply 
 | Scope | `src/gui/ScopeView.h` |
 | FFT and filter view, alias and ring marks, the carrier | `src/gui/SpectrumView.h`, `src/gui/SpectrumView.cpp` |
 | Meters | `src/gui/LevelMeter.h` |
+| Live code panel (v1.18.0) | `src/gui/CodePanel.h`, `src/gui/CodePanel.cpp`, `src/gui/CodePanelText.h`, `src/gui/CodePanelText.cpp`; the table `src/gui/CodePanelEntries.h`, generated by `tests/code_panel.py` from the `// @code` markers in `src/`; `MidiLearn::getMoveCount` in `src/plugin/MidiLearn.h`. Checks: `tests/CodePanelTests.cpp`, `python tests/code_panel.py --check` |
 | Envelope view | `src/gui/AdsrView.h`, `src/gui/AdsrView.cpp` |
 | Voice lights | `src/gui/VoiceLights.h` |
 | Ideal-cycle/CHOP view, drawn depths | `src/gui/ShapeView.h`, `src/gui/ShapeView.cpp` |
@@ -3738,3 +4486,28 @@ A control-change message carries a controller number and a value from 0 to 127. 
 MIDI's own synchronization uses single-byte real-time messages: timing clock, start, stop and continue, with the clock sent 24 times per quarter note. NeonSynth does not use them: as a plugin it reads the host's transport for each block (tempo, position and time signature; §11.1, §17.1), which is sample-accurate, and in the Standalone it runs on its own clock at TEMPO (§17.7).
 
 *Background reading: Audio Engineering Explained (Elsevier, 2010), Chapter 17, MIDI.*
+
+## Appendix G. References
+
+The text cites these as [Author year], where it relies on them. Each entry was checked against the source itself. Online sources are given as they were found; the reader may need a search engine if one has moved.
+
+- **Bencina 2011** R. Bencina, "Real-time audio programming 101: time waits for nothing", *rossbencina.com*, 2011 (lightly updated 13 August 2011). <http://www.rossbencina.com/code/real-time-audio-programming-101-time-waits-for-nothing>
+- **Bilbao et al. 2017** S. Bilbao, F. Esqueda, J. D. Parker and V. Välimäki, "Antiderivative antialiasing for memoryless nonlinearities", *IEEE Signal Processing Letters*, 2017. doi:10.1109/LSP.2017.2675541
+- **Catmull–Rom 1974** E. Catmull and R. Rom, "A class of local interpolating splines", in R. E. Barnhill and R. F. Riesenfeld (eds), *Computer Aided Geometric Design*, Academic Press, 1974, pp. 317–326. doi:10.1016/B978-0-12-079050-0.50020-5
+- **Chowning 1973** J. Chowning, "The synthesis of complex audio spectra by means of frequency modulation", *Journal of the Audio Engineering Society* 21(7), 1973, pp. 526–534.
+- **Doumler 2015** T. Doumler, "C++ in the audio industry", talk at CppCon 2015.
+- **Esqueda et al. 2016** F. Esqueda, V. Välimäki and S. Bilbao, "Rounding corners with BLAMP", *Proceedings of the 19th International Conference on Digital Audio Effects (DAFx-16)*, Brno, 2016.
+- **Jaffe–Smith 1983** D. A. Jaffe and J. O. Smith, "Extensions of the Karplus–Strong plucked-string algorithm", *Computer Music Journal* 7(2), 1983, pp. 56–69.
+- **J. O. Smith 2010** J. O. Smith III, *Physical Audio Signal Processing*, W3K Publishing, 2010, ISBN 978-0-9745607-2-4; online at <https://ccrma.stanford.edu/~jos/pasp/> (the Karplus–Strong algorithms are in its section of that name).
+- **Karplus–Strong 1983** K. Karplus and A. Strong, "Digital synthesis of plucked-string and drum timbres", *Computer Music Journal* 7(2), 1983, pp. 43–55.
+- **Niemitalo 2001** O. Niemitalo, "Polynomial interpolators for high-quality resampling of oversampled audio", October 2001 (revised). <https://yehar.com/blog/wp-content/uploads/2009/08/deip.pdf>
+- **Oppenheim–Schafer 2010** A. V. Oppenheim and R. W. Schafer, *Discrete-Time Signal Processing*, 3rd edition, Pearson, 2010, ISBN 978-0-13-198842-2.
+- **Parker et al. 2016** J. D. Parker, V. Zavalishin and E. Le Bivic, "Reducing the aliasing of nonlinear waveshaping using continuous-time convolution", *Proceedings of the 19th International Conference on Digital Audio Effects (DAFx-16)*, Brno, 2016.
+- **Roads 2001** C. Roads, *Microsound*, MIT Press, 2001, ISBN 978-0-262-18215-7.
+- **Schetzen 1980** M. Schetzen, *The Volterra and Wiener Theories of Nonlinear Systems*, Wiley, New York, 1980.
+- **Schmitz–Embrechts 2016** T. Schmitz and J.-J. Embrechts, "A new toolbox for the identification of diagonal Volterra kernels allowing the emulation of nonlinear audio devices", *Proceedings of the 22nd International Congress on Acoustics (ICA 2016)*, 5–9 September 2016.
+- **Steinberg VST 3** Steinberg Media Technologies, *VST 3 Developer Portal*. <https://steinbergmedia.github.io/vst3_dev_portal/>
+- **Strogatz 2015** S. H. Strogatz, *Nonlinear Dynamics and Chaos: With Applications to Physics, Biology, Chemistry, and Engineering*, 2nd edition, Westview Press, 2015, ISBN 978-0-8133-4910-7.
+- **Välimäki et al. 2010** V. Välimäki, J. Nam, J. O. Smith and J. S. Abel, "Alias-suppressed oscillators based on differentiated polynomial waveforms", *IEEE Transactions on Audio, Speech, and Language Processing* 18(4), 2010, pp. 786–798. doi:10.1109/TASL.2009.2026507
+- **van der Pol 1926** B. van der Pol, "On 'relaxation-oscillations'", *The London, Edinburgh, and Dublin Philosophical Magazine and Journal of Science*, 7th series, 2(11), 1926, pp. 978–992. doi:10.1080/14786442608564127
+- **Zavalishin 2020** V. Zavalishin, *The Art of VA Filter Design*, revision 2.1.2, Native Instruments, 2020. <https://www.native-instruments.com/fileadmin/ni_media/downloads/pdf/VAFilterDesign_2.1.0.pdf> (revision 2.1.0)

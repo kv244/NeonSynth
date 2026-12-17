@@ -137,6 +137,8 @@ void MidiLearn::apply (int controller, int value) noexcept
             break;
     }
     param->setValueNotifyingHost (juce::jlimit (0.0f, 1.0f, normalised));
+    lastMoved.store (index, std::memory_order_relaxed);
+    moveCount.fetch_add (1, std::memory_order_relaxed);
 }
 
 //==============================================================================

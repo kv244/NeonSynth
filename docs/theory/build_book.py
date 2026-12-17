@@ -16,6 +16,11 @@ The check fails (exit 1) when the book does not match the code it ships with:
   * every relative link and image must point at a file that exists, and a link to
     a #section (in the book or another Markdown file) at a heading that exists;
   * every \eqref must name a labelled equation, and no label may be used twice;
+  * each listing in Chapter 21 (an HTML comment `<!-- listing: NAME.py -->` and the code block after it)
+    must be the file docs/theory/listings/NAME.py, minus its licence header, and every listing
+    file must appear in the chapter (the files are run against the VST3 by tests/run_listings.py);
+  * every citation in the text, [Author year], must name an entry of Appendix G (References), and
+    every entry must be cited at least once outside the appendix;
   * the cover (docs/theory/images/cover.json), when there is one, must have been drawn
     for the edition's version (see below).
 The book in the repository is never changed; the PDF is built from it as it is, and is
@@ -108,7 +113,84 @@ def check(md, version):
         if drawn != target:
             problems.append(f"the cover says v{drawn} but the edition targets v{target}: redraw it with "
                             f"docs/figures/cover.py (the command is in this script's docstring)")
-    return problems + math_problems(md)
+    return problems + math_problems(md) + listing_problems(md) + citation_problems(md)
+
+
+# ---------------------------------------------------------------------------------------------
+# Listings (Chapter 21) and references (Appendix G)
+
+LISTINGS = HERE / "listings"
+LISTING = re.compile(r"<!-- listing: (\S+) -->\n```python\n(.*?)\n```", re.S)
+HEADER = 4                                  # the three licence lines and the blank line after them
+
+
+def listing_body(path):
+    """A listing file as the chapter prints it: without its licence header."""
+    return "\n".join(path.read_text(encoding="utf-8").split("\n")[HEADER:]).rstrip("\n")
+
+
+def listing_problems(md):
+    problems, shown = [], set()
+    for m in LISTING.finditer(md):
+        name = m.group(1)
+        shown.add(name)
+        path = LISTINGS / name
+        if not path.is_file():
+            problems.append(f"the chapter prints listing {name}, which is not in docs/theory/listings")
+        elif listing_body(path) != m.group(2).rstrip("\n"):
+            problems.append(f"the listing {name} in the chapter differs from docs/theory/listings/{name}: "
+                            f"copy the file's text (below its licence header) into the chapter")
+    on_disk = {p.name for p in LISTINGS.glob("*.py")} if LISTINGS.is_dir() else set()
+    problems += [f"docs/theory/listings/{name} is not printed in the chapter" for name in sorted(on_disk - shown)]
+    return problems
+
+
+REFERENCES = "## Appendix G. References"
+ENTRY = re.compile(r"^- \*\*([^*\n]+)\*\* ", re.M)
+# [Karplus–Strong 1983], [Parker et al. 2016], [Steinberg VST 3]: a bracket with a year, or the one
+# source without one; not a link ([..](..)) and not code.
+CITATION = re.compile(r"\[((?:[^\[\]\n]*?\b(?:1[89]|20)\d\d[a-z]?)|Steinberg VST 3)\](?!\()")
+
+
+def split_references(md):
+    """(text before Appendix G, its entries as {label: line}, text of the appendix)."""
+    start = md.find(REFERENCES)
+    if start < 0:
+        return md, {}, ""
+    end = md.find("\n## ", start + 1)
+    end = len(md) if end < 0 else end
+    section = md[start:end]
+    return md[:start] + md[end:], {m.group(1): m.group(0) for m in ENTRY.finditer(section)}, section
+
+
+def citations(text):
+    found = []
+    outside_code(text, lambda part: found.extend(CITATION.findall(part)) or part)
+    return found
+
+
+def citation_problems(md):
+    rest, entries, section = split_references(md)
+    if not section:
+        return ["Appendix G (References) is missing"]
+    cited = set(citations(rest))
+    problems = [f"the citation [{c}] names no entry of Appendix G" for c in sorted(cited - set(entries))]
+    problems += [f"the reference '{e}' is never cited" for e in sorted(set(entries) - cited)]
+    return problems
+
+
+def link_citations(md):
+    """[Label] -> a link to its entry in Appendix G, and an anchor in each entry (for the PDF)."""
+    _, entries, _ = split_references(md)
+    ids = {label: "ref-" + build_manual.github_slug(label) for label in entries}
+    start = md.find(REFERENCES)
+
+    def cite(text):
+        return CITATION.sub(lambda m: f"[{m.group(1)}](#{ids[m.group(1)]})" if m.group(1) in ids else m.group(0), text)
+    body = outside_code(md[:start], cite) if start >= 0 else md
+    appendix = md[start:] if start >= 0 else ""
+    appendix = ENTRY.sub(lambda m: f'- <a id="{ids[m.group(1)]}"></a>{m.group(0)[2:]}', appendix)
+    return body + appendix
 
 
 MARKDOWN_SPECIAL = {"*": "&#42;", "_": "&#95;", "[": "&#91;", "]": "&#93;", "`": "&#96;", "\\": "&#92;"}
@@ -301,6 +383,7 @@ code { font-family: 'Liberation Mono', Consolas, 'DejaVu Sans Mono', monospace; 
        background: #f3f5f8; border: 0.5pt solid #dbe1e8; border-radius: 1.5pt; padding: 0.2mm 0.8mm; }
 pre { background: var(--panel); border: 0.5pt solid var(--rule); border-left: 3pt solid var(--blue);
       padding: 3mm 4mm; margin: 0 0 3.6mm; break-inside: avoid; white-space: pre; overflow: hidden; }
+pre:has(code.language-python) { break-inside: auto; }   /* Chapter 21's listings run long: they may cross a page */
 pre code { background: none; border: 0; padding: 0; font-size: 8.4pt; line-height: 1.45; color: #1a202c; }
 .eq { display: block; white-space: pre-wrap; background: var(--panel); border: 0.5pt solid #e1e6ed;
       border-left: 3pt solid #26354a; padding: 2.4mm 4mm; margin: 0.5mm 0 0; break-inside: avoid; line-height: 1.6; }
@@ -326,6 +409,7 @@ blockquote { margin: 1mm 0 4mm; padding: 3mm 4.5mm 0.5mm; background: var(--pane
              border-left: 3pt solid var(--blue); break-inside: avoid; }
 blockquote p:first-child strong { font-size: 10.8pt; }
 img { max-width: 100%; }
+td img { min-width: 27mm; display: block; }   /* the Fourier table's thumbnails (M3.1) */
 """
 
 HEAD = re.compile(r'<h([12]) id="([^"]+)">(.*?)</h\1>', re.S)
@@ -339,7 +423,7 @@ def plain(text):
 def render_body(md):
     import markdown
     return markdown.markdown(
-        maths_to_html(md), extensions=["tables", "fenced_code", "toc", "sane_lists", "md_in_html"],
+        maths_to_html(link_citations(md)), extensions=["tables", "fenced_code", "toc", "sane_lists", "md_in_html"],
         extension_configs={"toc": {"slugify": build_manual.github_slug}})
 
 

@@ -139,6 +139,7 @@ void NeonSynthEditor::layout()
     scopeButton.setBounds (444, 92, 92, 28);
     spectrumButton.setBounds (536, 92, 110, 28);
     harmonicsButton.setBounds (646, 92, 120, 28);
+    codeButton.setBounds (868, 92, 68, 28);   // v1.18.0: the free end of the view's tab row
     oscilloscope.setBounds (444, 128, 492, 204);
     spectrum.setBounds (444, 128, 492, 204);
     harmonicsView.setBounds (444, 128, 492, 204);

@@ -118,8 +118,10 @@ public:
         re *= lengthCorrection;
         im *= lengthCorrection;
 
+        // @code ringTrack=settings.track:bool ringRatio=settings.ratio ringHz=settings.hz
         const double step = settings.track ? (double) settings.ratio * noteStep : (double) settings.hz / sampleRate;
         baseTurn = juce::MathConstants<double>::twoPi * juce::jlimit (0.0, maxStep, step);
+        // @end
         setTurn (baseTurn);
     }
 
@@ -146,9 +148,11 @@ public:
     /** Ring modulation of x by the carrier sample c, with MIX advanced one sample. Call only while ringActive(). */
     float ring (float x, float c) noexcept
     {
+        // @code ringMix=mix.getNextValue()
         const float m = mix.getNextValue();
         lastRingFactor = 1.0f + m * (c - 1.0f);
         return x * lastRingFactor;   // (1 - m) x + m x c, with one multiply on x
+        // @end
     }
 
     /** What the last ring() multiplied by; 1 after clearRingFactor() (v1.16.5: the stereo
@@ -162,7 +166,9 @@ public:
     /** The phase offset, in cycles, for carrier sample c at INDEX `indexNow`: INDEX c / 2 pi. */
     static float phaseOffset (float c, float indexNow) noexcept
     {
+        // @code fmIndex=indexNow
         return indexNow * c * (1.0f / juce::MathConstants<float>::twoPi);
+        // @end
     }
 
     /**

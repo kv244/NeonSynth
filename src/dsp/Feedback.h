@@ -334,10 +334,12 @@ public:
     {
         // The mean of the last two taps (as the DX7's operator feedback): a zero at Nyquist, so the
         // one-sample loop cannot break into the period-2 oscillation that turns self-FM to noise.
+        // @code fbPitch=pitchNow
         const float averaged = 0.5f * (shapedTap + previousShapedTap);
         pitchSmoothed += pitchLowpass * (averaged - pitchSmoothed);
         float offset = gain * pitchNow * pitchPeakCycles * pitchDc.process (pitchSmoothed, dcCoefficient);
         offset = std::max (offset, lastPitchOffset - maxBackwardSlew * oscillatorStep);
+        // @end
         // How fast the offset moves, for CUSTOM's table choice: the largest recent change, held
         // and let go over about 10 ms (the tap is the voice's own, band-limited output).
         pitchSlope = std::max (std::abs (offset - lastPitchOffset), pitchSlope * slopeRelease);
@@ -365,10 +367,12 @@ public:
     float pitchOffsetSlope() const noexcept   { return pitchSlope; }
 
     /** -> FOLD: the factor the fold's DRIVE is multiplied by this sample (the fold clamps the result to 1..10). */
+    // @code fbFold=foldNow
     float foldScale() noexcept
     {
         return 1.0f + gain * foldNow * foldDc.process (shapedTap, dcCoefficient);
     }
+    // @end
 
     /**
         -> DELAY: the comb's return this sample, to add to the voice after the amp envelope.
@@ -376,9 +380,11 @@ public:
     */
     float delayReturn() noexcept
     {
+        // @code fbDelay=delayNow
         delaySamples += delayGlide * (targetDelay - delaySamples);
         const float read = readDelay (delaySamples);
         const float out = tailGain * gain * delayNow * tapScale * delayDc.process (softClip (read * (1.0f / tapScale)), dcCoefficient);
+        // @end
         if (tailing)
             tailGain *= tailFade;
         lastReturn = out;
@@ -402,10 +408,12 @@ public:
         added: the voice uses it for the phase the loop's filters add at the comb's lowest
         peak, so the peaks land on the note (see loopCorrection()).
     */
+    // @code fbTune=tuneNow
     void setDelayTarget (float periodSamples, float correction) noexcept
     {
         targetDelay = juce::jlimit (minDelaySamples, maxDelaySamples, periodSamples * tuneNow + correction);
     }
+    // @end
 
     /** Jumps the delay to its target (a note on a silent voice). */
     void snapDelay() noexcept   { delaySamples = targetDelay; }

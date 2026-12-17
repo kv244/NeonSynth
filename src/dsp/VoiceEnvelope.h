@@ -160,6 +160,7 @@ private:
 
     void recalculateRates() noexcept
     {
+        // @code attack=parameters.attack decay=parameters.decay sustain=parameters.sustain filterAttack=parameters.attack filterDecay=parameters.decay filterSustain=parameters.sustain
         const auto rate = [this] (float distance, float seconds)
         {
             return seconds > 0.0f ? (float) (distance / (seconds * sampleRate)) : -1.0f;
@@ -168,15 +169,18 @@ private:
         attackRate = rate (1.0f, parameters.attack);
         decayRate  = rate (1.0f - parameters.sustain, parameters.decay);
         // releaseRate is set by startRelease(), from the level at the time of release.
+        // @end
     }
 
     void startRelease() noexcept
     {
+        // @code release=parameters.release filterRelease=parameters.release
         if (parameters.release > 0.0f && level > 0.0f)
         {
             releaseRate = (float) (level / (parameters.release * sampleRate));
             state = State::release;
         }
+        // @end
         else
         {
             reset();

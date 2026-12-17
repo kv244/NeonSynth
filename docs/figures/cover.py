@@ -10,9 +10,9 @@ are written to cover.json, and docs/build_manual.py --check fails when that
 version is not the one in CMakeLists.txt, so REDRAW THE COVER ON EVERY VERSION
 BUMP, with the new release date.
 
-The book's cover is the same picture with its own title (v1.17.3):
+The book's cover is the same picture with its own title (v1.18.0):
 
-    python docs/figures/cover.py --out docs/theory/images --version 1.17.3 --date "<date>" \
+    python docs/figures/cover.py --out docs/theory/images --version 1.18.0 --date "<date>" \
         --title "THE DSP BEHIND NEONSYNTH" --subtitle "The mathematics and signal processing inside the instrument"
 
 --title is the line after the prompt (upper case), --subtitle the grey line under it, and

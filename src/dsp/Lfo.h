@@ -148,10 +148,12 @@ public:
         // A bar is between 1/16 and 64 beats long; anything else (a host bug) counts as 4/4.
         const bool   sensibleBar = transport.beatsPerBar >= minBeatsPerBar && transport.beatsPerBar <= maxBeatsPerBar;
         const double beatsPerBar = sensibleBar ? transport.beatsPerBar : commonTimeBeatsPerBar;
+        // @code lfoRate=settings.rateHz lfoSync=settings.sync:bool lfoDivision=settings.division:index
         const double beats = divisionBeats (settings.division, beatsPerBar);
         const double rate = settings.sync ? transport.bpm / 60.0 / beats
                                           : (double) juce::jlimit (minRateHz, maxRateHz, settings.rateHz);
         const double increment = rate / sampleRate;
+        // @end
 
         if (settings.sync && transport.hostPlaying)
             followHost (songPositionInCycles (transport, beats, beatsPerBar, isBarDivision (settings.division)));
@@ -189,6 +191,7 @@ public:
     /** The raw shape at phase p (0..1) with the given held Random value, before slew and crossfade. */
     static float shapeValue (Shape shape, double p, float heldRandom) noexcept
     {
+        // @code lfoShape=shape:index
         switch (shape)
         {
             case Shape::sine:      return (float) std::sin (juce::MathConstants<double>::twoPi * p);
@@ -196,6 +199,7 @@ public:
                                                  : p < 0.75 ? 2.0 - 4.0 * p
                                                             : 4.0 * p - 4.0);
             case Shape::square:    return p < 0.5 ? 1.0f : -1.0f;
+        // @end
             case Shape::saw:       return (float) (2.0 * p - 1.0);
             case Shape::random:    return heldRandom;
         }
