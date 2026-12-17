@@ -94,7 +94,9 @@ LABELS = {
 
 def load(plugin, name):
     """Chooses a factory preset by name and waits until its parameters have landed."""
-    snapshot = lambda: tuple(p.raw_value for p in plugin.parameters.values())
+    def snapshot():
+        return tuple(p.raw_value for p in plugin.parameters.values())
+
     names = list(plugin.parameters["program"].valid_values)
     other = next(n for n in names[:3] if n not in (name, str(plugin.program)))
     for target in (other, name):
