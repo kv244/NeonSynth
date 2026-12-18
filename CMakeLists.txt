@@ -229,10 +229,10 @@ endif()
 
 juce_add_plugin(NeonSynth
     VERSION                     1.18.1
-    COMPANY_NAME                "AudioDSP"
+    COMPANY_NAME                "NeonResearch"
     COMPANY_WEBSITE             "https://github.com/kv244/NeonSynth"   # until a company site is decided (A12)
-    BUNDLE_ID                   "com.audiodsp.neonsynth"
-    PLUGIN_MANUFACTURER_CODE    AuDs
+    BUNDLE_ID                   "com.neonresearch.neonsynth"
+    PLUGIN_MANUFACTURER_CODE    AuDs   # from the AudioDSP days; part of the plugin ID, so it stays
     PLUGIN_CODE                 BaSy
     FORMATS                     Standalone VST3
     PRODUCT_NAME                "NeonSynth"

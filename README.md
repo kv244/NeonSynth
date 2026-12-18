@@ -7,7 +7,7 @@
 [![Latest release](https://img.shields.io/github/v/release/kv244/NeonSynth)](https://github.com/kv244/NeonSynth/releases/latest)
 
 A virtual analog synthesizer with the look of an old phosphor monitor, built with JUCE and C++20,
-by **Razvan Julian Petrescu** / **AudioDSP**.
+by **Razvan Julian Petrescu** / **NeonResearch**.
 
 NeonSynth is a learning synthesizer for musicians and coders: every control shows what it does to the sound,
 and the **[user manual](docs/NeonSynth-User-Manual.md)** teaches it by ear and maps it to the C++ source.
@@ -108,10 +108,10 @@ Windows 10 or 11, 64-bit. Download `NeonSynth-x.y.z-Windows-Setup.exe` from the
 | Installed | Where |
 |---|---|
 | VST3 instrument | `C:\Program Files\Common Files\VST3\NeonSynth.vst3` |
-| Standalone application (optional) | `C:\Program Files\AudioDSP\NeonSynth\NeonSynth.exe` |
-| User manual as a PDF (optional) | `C:\Program Files\AudioDSP\NeonSynth\NeonSynth-User-Manual-x.y.z.pdf`, with a Start menu shortcut |
+| Standalone application (optional) | `C:\Program Files\NeonResearch\NeonSynth\NeonSynth.exe` |
+| User manual as a PDF (optional) | `C:\Program Files\NeonResearch\NeonSynth\NeonSynth-User-Manual-x.y.z.pdf`, with a Start menu shortcut |
 
-In a DAW, rescan your VST3 plugins and look for **NeonSynth** under the manufacturer **AudioDSP**. In the
+In a DAW, rescan your VST3 plugins and look for **NeonSynth** under the manufacturer **NeonResearch**. In the
 Standalone, choose your audio output and MIDI input under **Options → Audio/MIDI Settings**; with no MIDI
 keyboard, press **RUN** and the sequencer plays. The installer is not code-signed yet, so Windows SmartScreen
 may ask you to confirm. At start the Standalone checks GitHub for a newer release (the plugin never goes

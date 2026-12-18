@@ -221,7 +221,7 @@ def draw(out_dir, version, date, title="USER MANUAL",
               ha="left", va="bottom", zorder=46)
 
     # author, version and date: terminal lines at the foot of the screen, with a cursor
-    glow_text(ax, gl[0] + ins, y["author"], "RAZVAN JULIAN PETRESCU / AUDIODSP", PHOSPHOR, 8.5, PLEX_SEMI,
+    glow_text(ax, gl[0] + ins, y["author"], "RAZVAN JULIAN PETRESCU / NEONRESEARCH", PHOSPHOR, 8.5, PLEX_SEMI,
               ha="left", va="center")
     line = f"VERSION {version}  ·  {date.upper()}"
     t = glow_text(ax, gl[0] + ins, y["line"], line, CYAN, 8.5, PLEX_SEMI, halo=CYAN, ha="left", va="center")

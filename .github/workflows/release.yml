@@ -190,7 +190,7 @@ jobs:
           tag_name: "v${{ steps.version.outputs.tag }}"
           body: |
             ## NeonSynth v${{ steps.version.outputs.tag }}
-            **Author:** Razvan Julian Petrescu / AudioDSP
+            **Author:** Razvan Julian Petrescu / NeonResearch
 
             ### Installation
             Run **NeonSynth-${{ steps.version.outputs.tag }}-Windows-Setup.exe**.
@@ -199,8 +199,8 @@ jobs:
             | Component | Destination |
             |---|---|
             | VST3 plugin | `C:\Program Files\Common Files\VST3\NeonSynth.vst3` |
-            | Standalone app | `C:\Program Files\AudioDSP\NeonSynth\NeonSynth.exe` |
-            | User manual (PDF) | `C:\Program Files\AudioDSP\NeonSynth\NeonSynth-User-Manual-${{ steps.version.outputs.tag }}.pdf` |
+            | Standalone app | `C:\Program Files\NeonResearch\NeonSynth\NeonSynth.exe` |
+            | User manual (PDF) | `C:\Program Files\NeonResearch\NeonSynth\NeonSynth-User-Manual-${{ steps.version.outputs.tag }}.pdf` |
 
             Upgrading from BasicSynth (v1.3 and earlier)? The installer removes the old
             `BasicSynth.vst3`; projects saved with BasicSynth open with NeonSynth.
