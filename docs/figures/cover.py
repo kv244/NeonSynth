@@ -13,7 +13,7 @@ BUMP, with the new release date.
 The screen fills the whole page, with no casing or bezel around it (both covers since v1.18.1;
 --bezel draws the old monitor casing). The book's cover is the same picture with its own title:
 
-    python docs/figures/cover.py --out docs/theory/images --version 1.18.0 --date "<date>" \
+    python docs/figures/cover.py --out docs/theory/images --version 1.18.1 --date "<date>" \
         --title "THE DSP BEHIND NEONSYNTH" --subtitle "The mathematics and signal processing inside the instrument"
 
 --title is the line after the prompt (upper case), --subtitle the grey line under it, and

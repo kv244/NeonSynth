@@ -55,8 +55,8 @@
 54 glide v1 "Glide" float 0 to 2000 step 1 skew 0.4 default 0
 55 legato v1 "Legato" bool default off
 56 seqLength v1 "Sequencer Length" int 1 to 16 step 1 skew 1 default 16
-57 seqKey v1 "Sequencer Key" choice [C, C#, D, D#, E, F, F#, G, G#, A, A#, B] default C
-58 seqScale v1 "Sequencer Scale" choice [Off, Major, Dorian, Phrygian, Lydian, Mixolydian, Natural minor, Locrian, Harmonic minor, Major pentatonic, Minor pentatonic, Blues, Whole tone] default Off
+57 seqKey v1 "Key" choice [C, C#, D, D#, E, F, F#, G, G#, A, A#, B] default C
+58 seqScale v1 "Scale" choice [Off, Major, Dorian, Phrygian, Lydian, Mixolydian, Natural minor, Locrian, Harmonic minor, Major pentatonic, Minor pentatonic, Blues, Whole tone] default Off
 59 naive v1 "Naive" bool default off
 60 custom v1 "Custom" bool default off
 61 harmonics v1 "Harmonics" int 1 to 32 step 1 skew 1 default 32
@@ -94,7 +94,7 @@
 93 atCutoff v1 "AT Cutoff" float -5 to 5 step 0.01 skew 1 default 0
 94 atAmp v1 "AT Amp" float 0 to 100 step 0.1 skew 1 default 0
 95 atVibrato v1 "AT Vibrato" float 0 to 100 step 0.1 skew 1 default 0
-96 chord v1 "Chord" choice [Off, Diatonic, Major, Minor, Dim, Aug, Sus2, Sus4, 7, Maj7, Min7, Min7b5, Dim7, Add9] default Off
+96 chord v1 "Chord" choice [Off, Diatonic, Major triad, Minor triad, Dim triad, Aug triad, Sus2, Sus4, Dom 7, Major 7, Minor 7, Min7b5, Dim 7, Add 9] default Off
 97 grSizeSpread v1 "Grain Size Spread" float 0 to 100 step 0.1 skew 1 default 0
 98 grPanSpread v1 "Grain Pan Spread" float 0 to 100 step 0.1 skew 1 default 0
 99 grFreeze v1 "Grain Freeze" bool default off

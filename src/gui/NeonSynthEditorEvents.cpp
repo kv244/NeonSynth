@@ -295,6 +295,13 @@ void NeonSynthEditor::timerCallback()
 
     voiceLeds.update (voices);
     voiceLeds.setLimit (voiceCount());
+    {
+        // v1.18.1: KEY and SCALE for the lights' amber and spelling, and the CHORD menu's greyed types.
+        const int seqKey = juce::roundToInt (apvts.getRawParameterValue ("seqKey")->load());
+        const auto seqScale = (StepSequencer::Scale) juce::roundToInt (apvts.getRawParameterValue ("seqScale")->load());
+        voiceLeds.setScale (seqKey, seqScale);
+        chordBox.setScale (seqScale);
+    }
     chordReadout.refresh (midiLearnOverlay.tick());   // MIDI learn's status, while armed, replaces the chord
 
     pages[(size_t) shownPage]->refresh();   // the page shown (PLAY: the envelopes, the LFO, the wheels, the cutoff band)

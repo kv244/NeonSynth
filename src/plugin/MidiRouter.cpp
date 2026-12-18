@@ -41,6 +41,9 @@ void MidiRouter::prepare (int maximumBlockSize)
     shownBy = ShownBy::keyboard;
     shownRoot = -1;
     chordShown.store (0, std::memory_order_relaxed);
+    keysDown = {};
+    for (auto& word : keysDownShown)
+        word.store (0, std::memory_order_relaxed);
 }
 
 void MidiRouter::keyboardNoteOff (int note, int position) noexcept
@@ -67,6 +70,17 @@ void MidiRouter::chordKeyDown (int root, juce::uint8 velocity, int position, con
 
     const auto notes = Chord::build (controls.chord, root, controls.key, controls.scale);
     const int played = juce::jmin (notes.count, juce::jmax (1, controls.voiceLimit));   // the top notes drop
+
+    // v1.18.1 scale-only chords: with SCALE on, a chord with a note outside the scale is not
+    // played. The key stays silent and the header says why (Diatonic always fits).
+    if (! Harmony::fits (notes, controls.key, controls.scale))
+    {
+        chordRoot = root;
+        publishChord (controls.chord, notes, 0, true);
+        shownBy = ShownBy::keyboard;
+        shownRoot = root;
+        return;
+    }
 
     for (int i = 0; i < played; ++i)
     {
@@ -114,6 +128,13 @@ bool MidiRouter::playStepChordEvent (StepChords& chords, int channel, bool isNot
 
     if (! isNoteOn)
     {
+        if (chords.silenced[(size_t) root])   // a chord SCALE kept silent: nothing to end
+        {
+            chords.silenced[(size_t) root] = false;
+            if (&chords == &stepKeyChords && shownBy == ShownBy::stepKey && shownRoot == root)
+                chordShown.store (0, std::memory_order_relaxed);
+            return true;
+        }
         if (chords.byRoot[(size_t) root].count == 0)
             return false;   // a note started before CHORD STEPS: its own note-off
         releaseStepChord (chords, channel, root, position);
@@ -133,6 +154,16 @@ bool MidiRouter::playStepChordEvent (StepChords& chords, int channel, bool isNot
 
     const auto notes = Chord::build (controls.chord, root, controls.key, controls.scale);
     const int played = juce::jmin (notes.count, juce::jmax (1, controls.voiceLimit));   // the top notes drop, as on the keyboard
+
+    // v1.18.1 scale-only chords, as on the keyboard: the step or step key stays silent.
+    if (! Harmony::fits (notes, controls.key, controls.scale))
+    {
+        chords.silenced[(size_t) root] = true;
+        publishChord (controls.chord, notes, 0, true);
+        shownBy = &chords == &stepKeyChords ? ShownBy::stepKey : ShownBy::sequencer;
+        shownRoot = root;
+        return true;
+    }
 
     // SLIDE: each note of the new chord moves the voice of its counterpart in the chord it slides
     // from (the top one when that chord had fewer notes), as a single step moves its one voice.
@@ -175,8 +206,8 @@ void MidiRouter::releaseStepChord (StepChords& chords, int channel, int root, in
 }
 
 // ChordShown packed in 64 bits: bytes 0-3 the notes, byte 4 their count, byte 5 how many
-// play, byte 6 the type (0 = Off: nothing sounding).
-void MidiRouter::publishChord (Chord::Type type, const Chord::Notes& notes, int played) noexcept
+// play, byte 6 the type (0 = Off: nothing sounding), byte 7 bit 0 silent (v1.18.1).
+void MidiRouter::publishChord (Chord::Type type, const Chord::Notes& notes, int played, bool silent) noexcept
 {
     juce::uint64 packed = 0;
     for (int i = 0; i < notes.count; ++i)
@@ -184,6 +215,7 @@ void MidiRouter::publishChord (Chord::Type type, const Chord::Notes& notes, int 
     packed |= (juce::uint64) notes.count << 32;
     packed |= (juce::uint64) played << 40;
     packed |= (juce::uint64) type << 48;
+    packed |= (juce::uint64) (silent ? 1 : 0) << 56;
     chordShown.store (packed, std::memory_order_relaxed);
 }
 
@@ -198,7 +230,21 @@ MidiRouter::ChordShown MidiRouter::getChordShown() const noexcept
     for (int i = 0; i < shown.notes.count; ++i)
         shown.notes.note[(size_t) i] = (int) ((packed >> (8 * i)) & 0xff);
     shown.played = juce::jlimit (0, shown.notes.count, (int) ((packed >> 40) & 0xff));
+    shown.silent = ((packed >> 56) & 1) != 0;
     return shown;
+}
+
+int MidiRouter::getHeldKeys (std::array<int, 16>& held) const noexcept
+{
+    int count = 0;
+    for (int w = 0; w < 2; ++w)
+    {
+        const auto word = keysDownShown[(size_t) w].load (std::memory_order_relaxed);
+        for (int b = 0; b < 64 && count < (int) held.size(); ++b)
+            if ((word >> b) & 1)
+                held[(size_t) count++] = w * 64 + b;
+    }
+    return count;
 }
 
 void MidiRouter::trackHeldKey (int note, bool isDown) noexcept
@@ -238,6 +284,7 @@ void MidiRouter::releaseHeldNotes (SequencerMode mode) noexcept
         if (! notesHeldByHold[(size_t) note])
             continue;
         notesHeldByHold[(size_t) note] = false;
+        setKeyDown (note, false);
         synth.forgetKey (note);   // its key is up: the note-off below must not step a LEGATO voice back to it
         keyboardNoteOff (note, 0);   // a CHORD root's ends its chord
         if (mode == SequencerMode::transpose)
@@ -355,6 +402,11 @@ const juce::MidiBuffer& MidiRouter::buildPlayMidi (const juce::MidiBuffer& input
         const int  status  = numBytes >= 3 ? (bytes[0] & 0xf0) : 0;
         const bool noteOn  = status == 0x90 && bytes[2] > 0;
         const bool noteOff = status == 0x80 || (status == 0x90 && bytes[2] == 0);
+
+        if (noteOn)
+            setKeyDown (bytes[1], true);
+        else if (noteOff && ! holding)
+            setKeyDown (bytes[1], false);
 
         // @code hold=holding:bool
         // HOLD: the key stays down for the synth, and for Transpose mode too
@@ -509,6 +561,9 @@ const juce::MidiBuffer& MidiRouter::buildPlayMidi (const juce::MidiBuffer& input
         chordShown.store (0, std::memory_order_relaxed);
         shownRoot = -1;
     }
+
+    for (size_t w = 0; w < keysDown.size(); ++w)
+        keysDownShown[w].store (keysDown[w], std::memory_order_relaxed);
 
     // Record how much this block needed, for the next prepare() to reserve (no allocation here).
     size_t used = 0;

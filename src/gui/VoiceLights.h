@@ -7,6 +7,7 @@
 #include "plugin/NeonSynthProcessor.h"
 #include "gui/AdsrView.h"
 #include "gui/NeonStyle.h"
+#include "plugin/Harmony.h"
 
 //==============================================================================
 /** One light per voice; brightness follows that voice's envelope, with a short afterglow.
@@ -29,6 +30,14 @@ public:
     {
         newLimit = juce::jlimit (1, (int) glow.size(), newLimit);
         if (std::exchange (limit, newLimit) != newLimit)
+            repaint();
+    }
+
+    /** v1.18.1: KEY and SCALE, for the names' spelling (Bb3 in F) and the amber of a lit note
+        outside the scale (SCALE Off: none). The editor's timer pushes them. */
+    void setScale (int newKey, StepSequencer::Scale newScale)
+    {
+        if (std::exchange (key, newKey) != newKey || std::exchange (scale, newScale) != newScale)
             repaint();
     }
 
@@ -83,14 +92,19 @@ public:
             if (level > litThreshold && notes[i] >= 0)
             {
                 // A lit voice is a pill holding its note's name, dark on the phosphor.
+                // v1.18.1: a note outside SCALE is drawn amber, fading as the phosphor ones do.
                 const auto pill = juce::Rectangle<float> (step - 1.0f, bounds.getHeight() - 1.0f).withCentre (c);
-                g.setColour (neon::crt::phosphorGlow.withAlpha (0.40f * level));
+                const bool outside = isOutsideScale (notes[i]);
+                const auto glowColour = outside ? neon::amber : neon::crt::phosphorGlow;
+                const auto dim  = outside ? neon::amber.interpolatedWith (neon::background, 0.62f) : idle;
+                const auto full = outside ? neon::amber : lit;
+                g.setColour (glowColour.withAlpha (0.40f * level));
                 g.fillRoundedRectangle (pill.expanded (1.5f), 5.0f);
-                g.setColour (idle.interpolatedWith (lit, 0.5f + 0.5f * std::sqrt (level)));
+                g.setColour (dim.interpolatedWith (full, 0.5f + 0.5f * std::sqrt (level)));
                 g.fillRoundedRectangle (pill, 4.0f);
                 g.setColour (neon::background);
                 g.setFont (neon::font (12.0f, true));
-                g.drawFittedText (noteName (notes[i]), pill.toNearestInt(), juce::Justification::centred, 1, 0.8f);
+                g.drawFittedText (Harmony::noteName (notes[i], key, scale), pill.toNearestInt(), juce::Justification::centred, 1, 0.8f);
             }
             else if (level > litThreshold)
             {
@@ -119,6 +133,13 @@ public:
         return juce::isPositiveAndBelow (light, (int) glow.size()) && glow[(size_t) light] > litThreshold ? notes[(size_t) light] : -1;
     }
 
+    /** True if light i (0..15) is lit with a note outside SCALE: drawn amber (for tests). */
+    bool isShownOutsideScale (int light) const noexcept
+    {
+        const int note = getShownNote (light);
+        return note >= 0 && isOutsideScale (note);
+    }
+
     /** "C#4": the name and octave, middle C (MIDI 60) being C4, as the step sequencer writes it. */
     static juce::String noteName (int note)   { return juce::MidiMessage::getMidiNoteName (note, true, true, 4); }
 
@@ -130,4 +151,11 @@ private:
     std::array<float, NeonSynthProcessor::numVoices> glow {};
     std::array<int, NeonSynthProcessor::numVoices> notes = [] { std::array<int, NeonSynthProcessor::numVoices> n {}; n.fill (-1); return n; }();
     int limit = NeonSynthProcessor::numVoices;
+    int key = 0;
+    StepSequencer::Scale scale = StepSequencer::Scale::off;
+
+    bool isOutsideScale (int note) const noexcept
+    {
+        return scale != StepSequencer::Scale::off && ! StepSequencer::isInScale (note, key, scale);
+    }
 };

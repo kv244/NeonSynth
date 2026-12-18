@@ -3,6 +3,7 @@
 // Licensed under the GNU Affero General Public License v3; see LICENSE.
 
 #include "state/PresetManager.h"
+#include "plugin/Chord.h"
 #include "sequencer/StepSequencer.h"
 
 const juce::StringArray& PresetManager::categories()
@@ -416,6 +417,12 @@ void PresetManager::keepScaleLock (const ScaleLock& before)
         return;
     if (before.scale == (int) StepSequencer::Scale::off || scale->getIndex() != (int) StepSequencer::Scale::off)
         return;   // no lock to keep, or the preset plays in its own scale
+
+    // v1.18.1 (Julian, 17 Dec 2026): a preset with a fixed CHORD type and no scale of its own plays
+    // as it was made. With SCALE on, scale-only chords would leave some of its keys silent.
+    if (auto* chord = dynamic_cast<juce::AudioParameterChoice*> (apvts.getParameter ("chord"));
+        chord != nullptr && chord->getIndex() >= (int) Chord::Type::major)
+        return;
 
     // Set as the host would set them, so the window and an automation lane follow. Only the
     // parameters change: the preset's pattern keeps its notes (only picking a SCALE or KEY in the

@@ -63,7 +63,7 @@ EXCERPT_BAR, EXCERPT_SECONDS = 30, 12.0
 rng = random.Random(1162)
 
 CH_ROOTS = [57, 53, 48, 55]                       # Am7, Fmaj7, Cadd9, Gsus4 on one key each
-CH_TYPES = ["Min7", "Maj7", "Add9", "Sus4"]
+CH_TYPES = ["Minor 7", "Major 7", "Add 9", "Sus4"]
 ARP_TONES = [[57, 60, 64, 67], [53, 57, 60, 64], [55, 60, 62, 64], [55, 60, 62, 67]]
 DORIAN = [57, 59, 60, 62, 64, 66, 67]             # A Dorian from A3
 ACID = [(45, 127, ""), (45, 68, ""), (57, 100, "slide"), (55, 84, ""),
@@ -158,7 +158,7 @@ def chords_part():
             msgs.append((on + k * .05, mido.Message("aftertouch", value=clamp7(level))))
     params = dict(waveform="Sawtooth", voices=16, glide=90., attack=.08, decay=.6, sustain=.7, release=1.4,
                   cutoff=700., filter_resonance=18., filter_env_amount=1.2, filter_decay=.8, filter_sustain=.4,
-                  stereo_width=1., chord="Min7", at_cutoff=2., at_amp=40., at_vibrato=30.,
+                  stereo_width=1., chord="Minor 7", at_cutoff=2., at_amp=40., at_vibrato=30.,
                   chorus_rate=.35, chorus_depth=60., chorus_mix=45.,
                   echo_sync=True, echo_division="1/4.", echo_feedback=40., echo_tone=3500., echo_ping_pong=True,
                   echo_mix=14., reverb_size=70., reverb_damping=45., reverb_mix=28.)
@@ -173,7 +173,7 @@ def organ_part():
         a, b = plan[bar % 4]
         msgs += note(DORIAN[a], at(bar), at(bar, 2) - .05, 92) + note(DORIAN[b], at(bar, 2), at(bar + 1) - .05, 80)
     params = dict(waveform="Square", voices=16, attack=.004, decay=.35, sustain=.6, release=.25, cutoff=2400.,
-                  chord="Diatonic", sequencer_key="A", sequencer_scale="Dorian", stereo_width=.8,
+                  chord="Diatonic", key="A", scale="Dorian", stereo_width=.8,
                   lfo_shape="Sine", lfo_rate=5.5, lfo_pitch=.10, lfo_amp=12., amp_velocity=60.,
                   chorus_rate=.8, chorus_depth=35., chorus_mix=30., reverb_size=40., reverb_mix=16.)
     return part("organ", params, msgs)
