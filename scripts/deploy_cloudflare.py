@@ -13,7 +13,9 @@ What it does (each step is skipped if already done, so it can be run again):
 
 Needs: node/npm (npx wrangler), gh logged in (gh auth login), and one Cloudflare API token.
 Make the token in the dashboard (My Profile > API Tokens > Create Token > Custom token) with
-  Account > Web Analytics > Edit   and   Account > Account Analytics > Read.
+  Account > Account Analytics > Read   (add Web Analytics > Edit only if you want step 5 to create the site).
+If you already made the Web Analytics site by hand, pass the token from its snippet:
+  python3 scripts/deploy_cloudflare.py --beacon-token <token>   (add --site-tag and --account-id if asked)
 It is also stored as the secret CF_API_TOKEN, which the daily stats email uses to read countries.
 It is read from the CF_API_TOKEN environment variable, or asked for (hidden).
 
@@ -140,6 +142,28 @@ def step_endpoint(url):
     print("  done")
 
 
+def step_existing_site(token, beacon, tag, acct):
+    """The Web Analytics site was made by hand: take its beacon token, find or ask for the rest."""
+    print("5. Web Analytics site (made by hand, using the token you gave)")
+    if DRY:
+        return acct or "ACCOUNT", tag or "TAG", beacon
+    if not (tag and acct):
+        # Best effort: a read-only token may not be allowed to list the sites; then ask.
+        try:
+            accounts = api("GET", "/accounts", token)
+            for a in accounts:
+                for site in api("GET", f"/accounts/{a['id']}/rum/site_info/list?per_page=100", token):
+                    if site.get("site_token") == beacon:
+                        acct, tag = a["id"], site["site_tag"]
+        except SystemExit:
+            print("  could not look the site up with this token; please type the values")
+    if not acct:
+        acct = input("  Cloudflare account id (32 characters, in the dashboard URL after /): ").strip()
+    if not tag:
+        tag = input("  Web Analytics site tag (Web Analytics > your site > Manage site; also called siteTag): ").strip()
+    return acct, tag, beacon
+
+
 def step_analytics(token):
     print("5. Web Analytics site")
     if DRY:
@@ -173,6 +197,9 @@ def main():
     global DRY
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--dry-run", action="store_true", help="print the commands, change nothing")
+    ap.add_argument("--beacon-token", help="token from the Web Analytics snippet, if you made the site by hand (skips creating it)")
+    ap.add_argument("--site-tag", help="the site's tag, if the script cannot look it up")
+    ap.add_argument("--account-id", help="Cloudflare account id, if the script cannot look it up")
     args = ap.parse_args()
     DRY = args.dry_run
     if not WORKER.is_dir() or not APP_JS.is_file():
@@ -187,7 +214,10 @@ def main():
     step_secret()
     url = step_deploy()
     step_endpoint(url)
-    acct, tag, beacon = step_analytics(token)
+    if args.beacon_token:
+        acct, tag, beacon = step_existing_site(token, args.beacon_token, args.site_tag, args.account_id)
+    else:
+        acct, tag, beacon = step_analytics(token)
     step_github(token, acct, tag, beacon)
     print("\nDone. Next:\n"
           "  git add site/app.js workers/signup/wrangler.toml && git commit -m 'Cloudflare: sign-up Worker URL and KV id' && git push\n"
