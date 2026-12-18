@@ -47,7 +47,7 @@ API = "https://api.cloudflare.com/client/v4"
 DRY = False
 
 
-def run(cmd, cwd=None, stdin=None, capture=True):
+def run(cmd, cwd=None, stdin=None, capture=True, check=True):
     """Run a command; in --dry-run only print it."""
     shown = " ".join(cmd)
     if DRY:
@@ -56,9 +56,11 @@ def run(cmd, cwd=None, stdin=None, capture=True):
     print(f"  $ {shown}")
     # On Windows npx is npx.cmd, which subprocess only finds by its full path.
     cmd = [shutil.which(cmd[0]) or cmd[0]] + cmd[1:]
-    p = subprocess.run(cmd, cwd=cwd, input=stdin, text=True, capture_output=capture)
+    # wrangler prints UTF-8 (emoji); Windows would otherwise decode it as cp1252 and crash.
+    p = subprocess.run(cmd, cwd=cwd, input=stdin, text=True, encoding="utf-8", errors="replace",
+                       capture_output=capture)
     out = (p.stdout or "") + (p.stderr or "")
-    if p.returncode:
+    if p.returncode and check:
         sys.exit(f"command failed ({p.returncode}): {shown}\n{out}")
     return out
 
@@ -67,6 +69,18 @@ def find_kv_id(text):
     """Pull the namespace id out of wrangler's output (TOML snippet or JSON)."""
     m = re.search(r'"?id"?\s*[=:]\s*"([0-9a-f]{32})"', text)
     return m.group(1) if m else None
+
+
+def find_listed_kv(text):
+    """Id of the namespace whose title ends in SIGNUPS, from `wrangler kv namespace list` (JSON)."""
+    try:
+        items = json.loads(text[text.index("["):text.rindex("]") + 1])
+    except ValueError:
+        return None
+    for it in items:
+        if str(it.get("title", "")).endswith("SIGNUPS"):
+            return it.get("id")
+    return None
 
 
 def find_worker_url(text):
@@ -104,10 +118,15 @@ def step_kv():
     if PLACEHOLDER not in text:
         print("  already set in wrangler.toml, skipping")
         return
-    out = run(["npx", "--yes", "wrangler", "kv", "namespace", "create", "SIGNUPS"], cwd=WORKER)
+    out = run(["npx", "--yes", "wrangler", "kv", "namespace", "create", "SIGNUPS"], cwd=WORKER, check=False)
     if DRY:
         return
     kv = find_kv_id(out)
+    if not kv:
+        # Already created by an earlier run (or its output was unreadable): look it up by title.
+        print("  looking for an existing SIGNUPS namespace")
+        out = run(["npx", "--yes", "wrangler", "kv", "namespace", "list"], cwd=WORKER, check=False)
+        kv = find_listed_kv(out)
     if not kv:
         sys.exit("could not find the namespace id in wrangler's output:\n" + out +
                  "\nIf it already exists, run `npx wrangler kv namespace list`, then paste the id into wrangler.toml.")
