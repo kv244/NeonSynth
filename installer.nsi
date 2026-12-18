@@ -1,16 +1,17 @@
 ; NeonSynth — NSIS installer script
-; Build:  makensis /DPRODUCT_VERSION=1.18.0 installer.nsi
+; Build:  makensis /DPRODUCT_VERSION=1.18.1 installer.nsi
 
 Unicode True
 
 ; ── Version (override from CI with /DPRODUCT_VERSION=x.y.z) ──────────────────
 !ifndef PRODUCT_VERSION
-  !define PRODUCT_VERSION "1.18.0"
+  !define PRODUCT_VERSION "1.18.1"
 !endif
 
 ; ── Constants ────────────────────────────────────────────────────────────────
 !define PRODUCT_NAME      "NeonSynth"
-!define PRODUCT_PUBLISHER "AudioDSP"
+!define PRODUCT_PUBLISHER "NeonResearch"
+!define OLD_PUBLISHER     "AudioDSP"       ; the publisher folder up to v1.18.1
 !define PRODUCT_AUTHOR    "Razvan Julian Petrescu"
 !define UNINST_KEY        "Software\Microsoft\Windows\CurrentVersion\Uninstall\NeonSynth"
 
@@ -53,6 +54,31 @@ SetCompressor       /SOLID lzma
 !insertmacro MUI_LANGUAGE "English"
 
 ; ── Sections ─────────────────────────────────────────────────────────────────
+
+; Up to v1.18.1 the default folder was Program Files\AudioDSP\NeonSynth. InstallDirRegKey brings
+; that folder back on an upgrade, so move an install that sits at the old default to the new one
+; (a folder the user chose is kept), and clear the old folder and Start menu group.
+Function .onInit
+  StrCmp $INSTDIR "$PROGRAMFILES64\${OLD_PUBLISHER}\${PRODUCT_NAME}" 0 +2
+    StrCpy $INSTDIR "$PROGRAMFILES64\${PRODUCT_PUBLISHER}\${PRODUCT_NAME}"
+FunctionEnd
+
+Section "-Old AudioDSP folder"
+  StrCmp $INSTDIR "$PROGRAMFILES64\${OLD_PUBLISHER}\${PRODUCT_NAME}" old_done
+    Delete "$PROGRAMFILES64\${OLD_PUBLISHER}\${PRODUCT_NAME}\NeonSynth.exe"
+    Delete "$PROGRAMFILES64\${OLD_PUBLISHER}\${PRODUCT_NAME}\NeonSynth-User-Manual-*.pdf"
+    Delete "$PROGRAMFILES64\${OLD_PUBLISHER}\${PRODUCT_NAME}\Licences\OFL-*.txt"
+    RMDir  "$PROGRAMFILES64\${OLD_PUBLISHER}\${PRODUCT_NAME}\Licences"
+    Delete "$PROGRAMFILES64\${OLD_PUBLISHER}\${PRODUCT_NAME}\uninstall.exe"
+    RMDir  "$PROGRAMFILES64\${OLD_PUBLISHER}\${PRODUCT_NAME}"
+    RMDir  "$PROGRAMFILES64\${OLD_PUBLISHER}"
+  old_done:
+  Delete "$SMPROGRAMS\${OLD_PUBLISHER}\Neon Synth.lnk"
+  Delete "$SMPROGRAMS\${OLD_PUBLISHER}\Neon Synth User Manual.lnk"
+  Delete "$SMPROGRAMS\${OLD_PUBLISHER}\${PRODUCT_NAME}.lnk"
+  Delete "$SMPROGRAMS\${OLD_PUBLISHER}\${PRODUCT_NAME} User Manual.lnk"
+  RMDir  "$SMPROGRAMS\${OLD_PUBLISHER}"
+SectionEnd
 
 Section "VST3 Plugin" SEC_VST3
   ; Required — cannot be deselected
