@@ -32,6 +32,10 @@ xvfb-run -a build/ScreenshotTests_artefacts/Release/ScreenshotTests --heard DIR
 
 For each of five cases the tool sets parameters, plays a note into the processor for about 1.3 s while the editor's timer runs, and writes a 736 × 580 px PNG of the SHAPE strip (the strip at 200%; the area is set in `writeHeardFigures` in `tests/ScreenshotTests.cpp`) and a `-scope` crop. The three used are copied untouched to `docs/images/captures/`: `ui-heard-open-soft` (Sawtooth, CUTOFF 20 kHz, SUSTAIN 50%, velocity 60), `ui-heard-resonant` (Sawtooth, CUTOFF 500 Hz, RES 80%, velocity 127) and `ui-heard-ring` (Sine, filter off, RING RATIO 1.5x, MIX 60%, velocity 127), all with a held low note (MIDI 45). `compose_ui.py --only fig22` lays them side by side and adds the titles, the arrows and the labels SHAPE and HEARD; the arrow positions are in `HEARD_PANELS` in pixels of each 736 × 580 capture. Figures 10 and 20 are remade with `signal_flow.py` and `signal_overview.py`.
 
+## v1.18.2 figure
+
+Figure 24 is new: the twelve limits presets (programs 124 to 135) as spectrograms, four rows of three. `limits_spectrograms.py` loads each preset by name through the VST3, with the plugin's Scale set to Off first (a preset with no scale of its own keeps the one set before it), plays the phrase written beside it in the script (the sequences on their own clock, SYNC off, at pedalboard's 120 BPM), and draws a Hann-windowed spectrogram (4096 points, 512-sample hop) from 40 Hz to 8 kHz on a log axis, each panel scaled from its own loudest point down 70 dB, in greys so it prints in grayscale; the labels and arrows are amber. The chance steps repeat from a reset, so a rerun draws the same figure. The PNG is reduced to 128 colours to keep it near 1 MB.
+
 ## What each figure is
 
 | Figure | File | Kind | Made by |
@@ -59,6 +63,7 @@ For each of five cases the tool sets parameters, plays a note into the processor
 | 21 The GRAIN page (v1.16.5) | `fig21-grain-page` | Actual application capture (`ui-grain`) | the v1.16.5 Standalone at 150%, page GRAIN (session property page = 3), Source Granular on the built-in pad, SCAN +0.50x, SIZE SPREAD 60%, PAN SPREAD 70%, RUN on with SYNC off; the page's panel cropped from the capture (1264 × 430 at x 631, y 521 of the 1920 × 1290 plugin area), no callouts |
 | 22 The SHAPE strip with SHAPE and HEARD (v1.17.3) | `fig22-heard` | Actual application capture (`ui-heard-open-soft`, `ui-heard-resonant`, `ui-heard-ring`) | `compose_ui.py --only fig22` |
 | 23 The code panel while CUTOFF is dragged (v1.18.0) | `fig23-code-panel` | Actual application capture | the display's crop of the built panel, scaled to 780 px wide |
+| 24 The twelve limits presets as spectrograms (v1.18.2) | `fig24-limits-spectrograms` | Plot derived from rendered audio | `limits_spectrograms.py --vst3 PATH` (the record: `limits-spectrograms.json`) |
 | Cover | `cover` | Drawn artwork in the editor's CRT look, with the version and release date | `cover.py --date "<release date>"` (redraw on every version bump; CI checks the version) |
 | Fourier-series table (the book's §M3.1) | `fourier-table-<n>-<name>` in `docs/theory/images/` | Waveform thumbnails drawn from the table's own series; `--verify` checks every formula against an FFT (no audio, no plug-in) | `fourier_table.py` |
 | Book Figure 1.1 The DSP architecture and signal flow (the book's §1.1; v1.18.0) | `dsp-architecture` in `docs/theory/images/` | Explanatory schematic, drawn from the source code (not from audio), checked against the v1.18.0 source | `dsp_architecture.py` |

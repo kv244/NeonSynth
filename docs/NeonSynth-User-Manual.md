@@ -39,7 +39,7 @@ What the project's checks confirm on every build:
 
 - **The manual itself:** the manual check confirms that the manual names the version it ships with and that every link, image and section reference in it resolves; the integrity check confirms that every parameter is named in the manual and has a row in the [parameter reference](#parameter-reference), and that the factory bank table lists exactly the presets in the code.
 - **Old sounds stay the same:** each release starts its new controls at neutral settings, and the compare test renders a fixed set of sessions and the factory bank through the previous release and the new one and requires them to be identical sample for sample. For v1.17.1: nothing in the sound changed, and the sessions and the factory bank render bit-identically to v1.17.0. For v1.17.0: with STEPS unlit, the sessions and the 59 earlier factory presets render as v1.16.5 does, and the 41 new presets must render the same twice. New features have test programs of their own (for v1.17.0: CHORD on the sequencer's steps and the step keys, slides between chords included; for v1.16.5: the grain controls, the GRAIN page, the step chance, measured over 10,000 cycles, and LFO FEEDBACK; for v1.16.2: aftertouch, CHORD and MIDI learn).
-- **The factory bank:** each of the 124 factory presets loads, renders below −6 dBFS, under the output soft clipper, and ends in silence.
+- **The factory bank:** each of the 136 factory presets loads, renders below −6 dBFS, under the output soft clipper, and ends in silence.
 - **The recipes:** every recipe in the sound-design chapter was rendered through the plugin to confirm that it sounds, releases cleanly to silence and stays clear of the soft clipper: the first six through v1.6.0, the wind recipe through v1.9.0, and the later ones through the release that added them.
 - **The plugin:** the release workflow runs pluginval at strictness 10 on the VST3 before it publishes.
 
@@ -324,6 +324,7 @@ Earlier versions: [CHANGELOG](https://github.com/kv244/NeonSynth/blob/master/CHA
   - [Save your own](#save-your-own)
   - [Presets in a DAW](#presets-in-a-daw)
   - [The factory bank](#the-factory-bank)
+  - [The limits presets, seen](#the-limits-presets-seen)
 - [Saving, automation, and MIDI](#saving-automation-and-midi)
   - [Save the sound and pattern](#save-the-sound-and-pattern)
   - [Keep sample-based sessions portable](#keep-sample-based-sessions-portable)
@@ -343,6 +344,7 @@ Earlier versions: [CHANGELOG](https://github.com/kv244/NeonSynth/blob/master/CHA
   - [Generative bells](#generative-bells)
   - [Broken arpeggio](#broken-arpeggio)
   - [Breathing feedback](#breathing-feedback)
+  - [Stacking stages: pitch out of noise](#stacking-stages-pitch-out-of-noise)
 - [Troubleshooting](#troubleshooting)
   - [No sound](#no-sound)
   - [A control seems to do nothing](#a-control-seems-to-do-nothing)
@@ -1907,8 +1909,43 @@ Each release adds its new factory presets after the others, so a preset's progra
 | 121 | Touch FM Lead | Lead | FM at RATIO 2 that answers your touch: soft notes are a pure flute, hard ones bark (FM VEL +6, AMP VEL 70%, FILTER VEL 1); mono with a little glide, play C3 to C5 at different strengths (v1.18.1). |
 | 122 | Fold Touch | Lead | A triangle folded harder the harder you play (FOLD VEL +6 from a gentle DRIVE of 1.2): soft notes are mellow, hard ones grow bright ripples; play C3 to C5 at different strengths (v1.18.1). |
 | 123 | Glide Singer | Lead | A mono saw with LEGATO and a 140 ms GLIDE: overlapping notes slide like a voice; press the key after it sounds and aftertouch adds vibrato (AT VIBRATO 80%); play C3 to C5 (v1.18.1). |
+| 124 | Event Horizon | Pad | CUSTOM odd harmonics with FM at RATIO 2, a comb of half a period (→ DELAY 70%, TUNE 0.5) that rings on the even harmonics and that LFO FEEDBACK swings in and out every 12 s, then Glass Harmonic, chorus, echo and a huge hall; press to open the filter, and listen for the even harmonics swelling and fading (v1.18.2). |
+| 125 | Tuned Cloud Cathedral | Pad | A wide grain cloud given pitch by → DELAY at 85% with TUNE 1, ringed an octave up, under CHORD Minor 7, Tape Slap and a long hall: the comb pulls notes out of the cloud; lower → DELAY and hear it dissolve back into air (v1.18.2). |
+| 126 | Probability Acid Storm | Sequence | E Phrygian acid on a sawtooth: harder steps fold more (FOLD VEL) and open the filter (FILTER VEL), some steps play only by chance, → FOLD and → PITCH feedback, Bitecrusher and a ping-pong 1/8T echo; it starts on load and no two bars are the same (v1.18.2). |
+| 127 | Inharmonic Bell Garden | Sequence | Fibonacci CUSTOM harmonics ringed at RATIO 2.76, so whole-number partials become an inharmonic bell, with → DELAY at TUNE 1.5, a PITCH envelope strike, CHORD Aug triad on STEPS in C Whole tone, steps by chance, echo and hall; listen to the chords never settle (v1.18.2). |
+| 128 | Chaos Fold Lead | Lead | A folded square whose → FOLD and → PITCH feedback is redrawn seven times a second by a Random LFO on LFO FEEDBACK, so each moment has a different amount of chaos; mono with LEGATO and GLIDE, a pitch blip on each attack; play C3 to C5 (v1.18.2). |
+| 129 | Clangor Choir | Pad | A CUSTOM vowel through a ring at a fixed 97 Hz (TRACK off) under CHORD Add 9: each note of the chord gets different sidebands, so one shape clangs differently in every key; band-pass, Metallic Klang, tremolo and chorus; hold chords (v1.18.2). |
+| 130 | Comb Nebula | FX | Random source plus NOISE into → DELAY at 96%, TUNE 1: noise becomes plucked strings at each note's pitch; CHORD Sus4, and the PITCH envelope starts the whole comb two octaves down and lifts it to the note over three seconds, into a 1/2 echo and a vast hall (recipe: [Stacking stages: pitch out of noise](#stacking-stages-pitch-out-of-noise)) (v1.18.2). |
+| 131 | Tectonic Sub | Bass | A sawtooth with FM at RATIO 0.5 (a sub-harmonic), FOLD driven by velocity, → FOLD feedback, a 12-semitone PITCH thump, a hard filter envelope and CHARACTER Sub Octave; mono with LEGATO; play C1 to C2 softly, then hard, and hear the fold open (v1.18.2). |
+| 132 | Harmonic Minor Machine | Sequence | The built-in pad looped as the source, CHORD Diatonic on STEPS in A Harmonic minor: Am, F, Dm and E, where the scale's G# makes E major; ringed an octave up, a comb at 40%, chorus, echo and hall; listen for the G# in the fourth chord (v1.18.2). |
+| 133 | Pressure Beast | Lead | Pressure does three jobs at once, AT CUTOFF opens the filter, AT AMP swells the level and AT VIBRATO widens the pitch, while velocity sets the FM and the feedback (FM VEL, VEL beside FEEDBACK); hold a note and lean into the key; for a keyboard with aftertouch (v1.18.2). |
+| 134 | Carved Fourier Pulse | Sequence | CUSTOM harmonics cut by drawn CHOP depths at COMB 3 inside each note, a D Dorian 1/16T line and a synced 1/8 LFO on the cutoff: three rhythms at three time scales, the cycle, the step and the bar; it starts on load (v1.18.2). |
+| 135 | Total Signal Path | FX | Nearly every stage at once: CUSTOM, CHOP, NOISE, FOLD, RING and FM, all three feedback routes swung by LFO FEEDBACK, both envelopes, CHORD Min7b5, aftertouch, CHARACTER, chorus, echo and reverb; hold chords and turn stages off one at a time to hear each leave (v1.18.2). |
 
-The numbers are the DAW's program numbers. Presets 16 to 23 are new in v1.12.0, 24 to 35 in v1.13.0, 36 to 40 in v1.14.0 and 41 to 45 in v1.15.0, 46 to 48 in v1.15.1, 49 and 50 in v1.16.1, 51 to 53 in v1.16.2, 54 to 58 in v1.16.5, 59 to 99 in v1.17.0, 100 and 101 in v1.17.3 and 102 and 103 in v1.18.0 and 104 to 123 in v1.18.1; each release adds its presets after the others, so the earlier ones keep their numbers.
+The numbers are the DAW's program numbers. Presets 16 to 23 are new in v1.12.0, 24 to 35 in v1.13.0, 36 to 40 in v1.14.0 and 41 to 45 in v1.15.0, 46 to 48 in v1.15.1, 49 and 50 in v1.16.1, 51 to 53 in v1.16.2, 54 to 58 in v1.16.5, 59 to 99 in v1.17.0, 100 and 101 in v1.17.3 and 102 and 103 in v1.18.0 and 104 to 123 in v1.18.1 and 124 to 135 in v1.18.2; each release adds its presets after the others, so the earlier ones keep their numbers.
+
+### The limits presets, seen
+
+Presets 124 to 135 push NeonSynth as far as it goes: each one stacks as many stages as it can and still plays as music. Figure 24 shows each of them as a **spectrogram**, a picture of the sound over time. Time runs left to right in seconds; pitch runs bottom to top, from 40 Hz to 8 kHz on a log scale, so each octave takes the same height; and the darker a point, the louder that frequency is at that moment. A steady note is a stack of horizontal lines, its harmonics, evenly spaced on a linear scale and closer together towards the top on this one. A hit is a vertical stroke, and noise is a grey fog with no lines in it. Each panel is played the way its row in the table above says, and is scaled to its own loudest moment, so the panels show shape, not level.
+
+![Twelve spectrograms in four rows of three, one per limits preset, programs 124 to 135, time in seconds across and frequency from 40 Hz to 8 kHz up, darker meaning louder. Each has one amber label with an arrow. 124 Event Horizon: a dense stack of horizontal lines that changes at the second chord, labelled second chord, key pressed. 125 Tuned Cloud Cathedral: grey fog with horizontal lines through it, labelled comb lines: pitch out of the cloud. 126 Probability Acid Storm: rows of short vertical strokes of different heights, labelled accent: the fold opens. 127 Inharmonic Bell Garden: stacks of lines unevenly spaced, labelled partials off the harmonic ladder. 128 Chaos Fold Lead: dark fog with a stepped melody line through it, labelled the melody under the chaos. 129 Clangor Choir: a band of lines that rearranges at each new chord, labelled new key, new sidebands. 130 Comb Nebula: lines that curve up from low to their pitch over a few seconds, twice, labelled the comb rises into tune. 131 Tectonic Sub: blocks of strokes, the tall ones on the hard notes, labelled hard note: more harmonics. 132 Harmonic Minor Machine: four chord blocks repeating, labelled E major: its G sharp, 208 Hz. 133 Pressure Beast: two notes whose upper lines wobble more and reach higher while the key is pressed, labelled pressure: vibrato. 134 Carved Fourier Pulse: a regular grid of short marks, labelled CHOP and the steps: a grid. 135 Total Signal Path: three chords, the loud middle one reaching highest, labelled hard note, pressed.](images/fig24-limits-spectrograms.png)
+
+Figure 24. The twelve limits presets as spectrograms (v1.18.2). *Plot derived from rendered audio.* Each panel: the preset's program number and name, one phrase played through the VST3 at 48 kHz, and an amber label on the thing to look for. Made by `docs/figures/limits_spectrograms.py`.
+
+What to look for, panel by panel:
+
+- **124 Event Horizon.** Four notes of a Major 7 chord give a dense, even stack of lines. At 8 s the second chord, on A, starts lower and the stack moves down with it; that key is pressed, so AT CUTOFF and AT VIBRATO act on it.
+- **125 Tuned Cloud Cathedral.** The grain cloud alone would be fog. The comb (→ DELAY 85%, TUNE 1) draws sharp lines through it at the chord's pitches: it pulls notes out of noise.
+- **126 Probability Acid Storm.** Each step is a short stroke. The accented steps reach higher, because velocity drives the fold (FOLD VEL) and the filter (FILTER VEL); the gaps move because some steps play by chance.
+- **127 Inharmonic Bell Garden.** The harmonics of a note are evenly spaced; here the ring at RATIO 2.76 adds partials between them, so the stacks are uneven: the ear hears a bell, not a string.
+- **128 Chaos Fold Lead.** Feedback redrawn seven times a second fills the picture with fog, but the melody still runs through it as a stepped dark line: chaos on top, a playable line underneath.
+- **129 Clangor Choir.** The ring's fixed 97 Hz is added to and taken from every note, so each new chord (C, F♯, A, D) rearranges the band of lines instead of moving it up or down.
+- **130 Comb Nebula.** The PITCH envelope starts every string two octaves low; the lines curve up into tune over three seconds, once per note.
+- **131 Tectonic Sub.** Soft notes stay low; the hard ones (velocity 120 and 127) are tall strokes, because velocity raises both the fold and the FM.
+- **132 Harmonic Minor Machine.** Four chord blocks repeat. In the fourth, E major, the line at 208 Hz is G♯, the raised seventh of A harmonic minor.
+- **133 Pressure Beast.** While the key is pressed the upper lines wobble (AT VIBRATO) and reach higher (AT CUTOFF), then settle when the pressure is let go.
+- **134 Carved Fourier Pulse.** CHOP cuts each cycle and the sequencer cuts each step, so the sound becomes a regular grid of short marks.
+- **135 Total Signal Path.** The soft first chord stays low; the second, played hard and then pressed, reaches the top of the picture; the third falls back.
 
 ## Saving, automation, and MIDI
 
@@ -2310,6 +2347,20 @@ Hold single keys. Whole tone is the one scale that can make an augmented triad (
 - **Output:** WIDTH 60%; GAIN −14 dB.
 
 Press RUN. A diminished seventh chord is four notes a minor third apart, so G♯, B, D and F make the same chord whichever of them is the root. In A harmonic minor those four are the only roots whose Dim 7 stays in the scale (the raised G♯ is what makes it), so the steps on them sound, and the steps on A, C and E, whose chords would leave the scale, are silent. The header names each chord by its lowest note and says where it stands: `G#dim7` is vii°7, `Bdim7` is ii°7, `Ddim7` is iv°7 and `Fdim7` is vi°7, four numerals for one set of pitches, which is why it can resolve in so many directions. Choose Natural minor in the SCALE menu and the Dim 7 entry in the CHORD menu is greyed: no root of that scale makes a Dim 7, so no step can sound while that scale is chosen. (The menu also refills the steps with the scale; UNDO brings yours back.) This is the factory preset Dim7 Harmonic (program 117).
+
+### Stacking stages: pitch out of noise
+
+- **Source:** Random. **Shape:** NOISE 15%.
+- **Feedback page:** → DELAY 96%, TUNE 1.
+- **Envelope:** ATTACK 10 ms, DECAY 3 s, SUSTAIN 60%, RELEASE 4 s. **PITCH tab:** AMOUNT −24 semitones, DECAY 3000 ms.
+- **Filter:** On; Cutoff 6 kHz.
+- **Sequencer:** CHORD Sus4 (SCALE Off, as it comes).
+- **FX:** ECHO SYNC 1/2, FEEDBACK 60%, MIX 30%; REVERB SIZE 90%, MIX 45%.
+- **Output:** WIDTH 100%.
+
+Start from the default sound. Choose the **Random** source and turn **NOISE** up to about 15%: hold a note and hear a pitched buzz with a hiss over it. Now open the FEEDBACK page and raise **→ DELAY** to 96%, with **TUNE** at 1 (its initial value). The delay is one period of the note long, so it reinforces exactly the frequencies the note's own harmonics sit on, and 96% of the sound goes round the loop again: the hiss that goes in rings at the note's pitch, and each key now plucks a string out of noise. Play a few notes and listen for the pluck.
+
+Next open the PITCH tab on the ENVELOPE panel, set **AMOUNT** to −24 semitones and **DECAY** to 3000 ms. The comb follows the note's pitch, so the whole ringing string starts two octaves down and slides up to the note over about three seconds. Set AMOUNT to +24 for the slide the other way round. Then set the CHORD menu to Sus4 (SCALE stays Off) so that each key plays three strings at once, and add the echo and the reverb from the list above to let the slides smear into a nebula. This is the factory preset Comb Nebula (program 130).
 
 ## Troubleshooting
 
