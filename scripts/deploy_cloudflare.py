@@ -30,6 +30,7 @@ import os
 import pathlib
 import re
 import secrets
+import shutil
 import subprocess
 import sys
 import urllib.error
@@ -53,6 +54,8 @@ def run(cmd, cwd=None, stdin=None, capture=True):
         print(f"  [dry-run] {shown}")
         return ""
     print(f"  $ {shown}")
+    # On Windows npx is npx.cmd, which subprocess only finds by its full path.
+    cmd = [shutil.which(cmd[0]) or cmd[0]] + cmd[1:]
     p = subprocess.run(cmd, cwd=cwd, input=stdin, text=True, capture_output=capture)
     out = (p.stdout or "") + (p.stderr or "")
     if p.returncode:
