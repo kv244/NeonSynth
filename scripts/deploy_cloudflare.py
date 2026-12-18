@@ -134,8 +134,13 @@ def step_kv():
     print(f"  wrote id {kv} into wrangler.toml")
 
 
-def step_secret():
+def step_secret(renew=False):
     print("2. EXPORT_TOKEN secret")
+    if not renew and not DRY:
+        have = run(["npx", "--yes", "wrangler", "secret", "list"], cwd=WORKER, check=False)
+        if "EXPORT_TOKEN" in have:
+            print("  already set, keeping it (use --new-export-token to replace it with a new one)")
+            return
     token = secrets.token_hex(24)
     run(["npx", "--yes", "wrangler", "secret", "put", "EXPORT_TOKEN"], cwd=WORKER, stdin=token)
     if not DRY:
@@ -220,6 +225,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--dry-run", action="store_true", help="print the commands, change nothing")
     ap.add_argument("--beacon-token", help="token from the Web Analytics snippet, if you made the site by hand (skips creating it)")
+    ap.add_argument("--new-export-token", action="store_true", help="replace an existing EXPORT_TOKEN with a new one")
     ap.add_argument("--site-tag", help="the site's tag, if the script cannot look it up")
     ap.add_argument("--account-id", help="Cloudflare account id, if the script cannot look it up")
     args = ap.parse_args()
@@ -233,7 +239,7 @@ def main():
         run(["gh", "auth", "status"])
         print("Make sure `npx wrangler login` has been done once (it opens the browser).")
     step_kv()
-    step_secret()
+    step_secret(args.new_export_token)
     url = step_deploy()
     step_endpoint(url)
     if args.beacon_token:
