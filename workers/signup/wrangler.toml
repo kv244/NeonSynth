@@ -11,4 +11,4 @@ ALLOWED_ORIGINS = "https://kv244.github.io"
 # then paste the printed id below.
 [[kv_namespaces]]
 binding = "SIGNUPS"
-id = "REPLACE_WITH_KV_NAMESPACE_ID"
+id = "36595ef20be9424484b5eb5a87a3bc2c"

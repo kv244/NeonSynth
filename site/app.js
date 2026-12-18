@@ -172,7 +172,7 @@
   const status = document.getElementById("form-status");
   if (form && status) {
     const WEB3FORMS = "https://api.web3forms.com/submit";
-    const SIGNUP_ENDPOINT = "";
+    const SIGNUP_ENDPOINT = "https://neonsynth-signup.neonresearch.workers.dev";
     const ACCESS_KEY = "e584b2ea-fec1-4160-9459-9f8ffb5d9a01";
 
     // Honeypot: hidden from people, ticked by bots that fill every field; Web3Forms drops those.
