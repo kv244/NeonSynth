@@ -10,6 +10,8 @@ origins in `ALLOWED_ORIGINS` may post.
 
 ## Deploy (once)
 
+Easiest: `python3 scripts/deploy_cloudflare.py` does all of the below plus the Web Analytics and GitHub settings (`--dry-run` shows what it would run). The manual steps:
+
 ```sh
 cd workers/signup
 npm install
