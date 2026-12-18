@@ -8,7 +8,7 @@ NeonSynth is a learning synthesizer: a place to hear what a waveform sounds like
 
 For musicians, begin with one note and one waveform, without stacked oscillator layers obscuring what you are hearing. For coders, follow the same sound into the C++ implementation, from waveform generation through envelope, filter, and output; the interface and the code become two views of the same instrument ([voice architecture](https://github.com/kv244/NeonSynth/blob/v1.18.1/src/plugin/NeonSynthVoice.h)).
 
-**Instrument:** NeonSynth by Razvan Julian Petrescu / AudioDSP  
+**Instrument:** NeonSynth by Razvan Julian Petrescu / NeonResearch  
 **Version:** NeonSynth v1.18, updated 18 December 2026 (what earlier versions of the manual added is listed under [Manual history](#manual-history))<br>
 **Applies to:** NeonSynth v1.18.1, source tag `v1.18.1`  
 **Formats:** VST3 instrument and standalone application; a Windows installer is supplied with each release ([latest release](https://github.com/kv244/NeonSynth/releases/latest)).  
@@ -376,10 +376,12 @@ The installer is not code-signed yet (signing is planned for v1.19.2), so Window
 | Component | Default location |
 |---|---|
 | VST3 instrument | `C:\Program Files\Common Files\VST3\NeonSynth.vst3` |
-| Standalone application | `C:\Program Files\AudioDSP\NeonSynth\NeonSynth.exe` |
-| This manual as a PDF (optional) | `C:\Program Files\AudioDSP\NeonSynth\NeonSynth-User-Manual-x.y.z.pdf`, with a Start menu shortcut |
+| Standalone application | `C:\Program Files\NeonResearch\NeonSynth\NeonSynth.exe` |
+| This manual as a PDF (optional) | `C:\Program Files\NeonResearch\NeonSynth\NeonSynth-User-Manual-x.y.z.pdf`, with a Start menu shortcut |
 
 These are the documented default installation locations; the standalone installation directory can be changed in the installer.
+
+Up to v1.18.1 the default folder was `C:\Program Files\AudioDSP\NeonSynth`. From v1.18.2 the publisher is NeonResearch: installing over an older version moves the Standalone and the manual from the AudioDSP folder to the NeonResearch folder, removes the old folder and its Start menu group, and keeps a folder you chose yourself.
 
 ### Make your first sound without a MIDI keyboard
 
@@ -407,7 +409,7 @@ The main editor does not provide an on-screen piano keyboard. If you have no har
 
 ### Use NeonSynth in a DAW
 
-Rescan your DAW's VST3 instruments if NeonSynth does not appear after installation, then look for the **AudioDSP** manufacturer. With **SYNC** enabled, press **RUN** in NeonSynth and start the DAW transport to hear its sequence; the **HOST** tempo readout indicates that the host clock is being used.
+Rescan your DAW's VST3 instruments if NeonSynth does not appear after installation, then look for the **NeonResearch** manufacturer. Versions up to v1.18.1 were listed under **AudioDSP**; it is the same plug-in with the same plug-in ID, so saved projects and their presets open as before. With **SYNC** enabled, press **RUN** in NeonSynth and start the DAW transport to hear its sequence; the **HOST** tempo readout indicates that the host clock is being used.
 
 NeonSynth is an instrument, not an effect for processing a live audio input. To use recorded audio as a sound source, load it into the Sample or Granular engine.
 
@@ -2681,7 +2683,7 @@ Keys held with Ctrl, Alt or Cmd do not play steps, and while a text field has th
 Launch the standalone application with `--midilog`, or set `NEONSYNTH_MIDILOG` before starting a host, to log received MIDI messages. Use an absolute path to avoid uncertainty about the working directory; logging is a diagnostic facility, not an audio recorder (see [MIDI Logging](DEVELOPMENT.md#midi-logging) in the developer notes).
 
 ```powershell
-& "C:\Program Files\AudioDSP\NeonSynth\NeonSynth.exe" --midilog "C:\Users\YourName\Documents\NeonSynth-midi.log"
+& "C:\Program Files\NeonResearch\NeonSynth\NeonSynth.exe" --midilog "C:\Users\YourName\Documents\NeonSynth-midi.log"
 ```
 
 The included `log_to_midi.py` utility converts a captured text log into a MIDI file, while `test_midi.py` can render demonstration audio when its optional dependencies are installed. These are developer/support tools rather than controls in the instrument editor.
