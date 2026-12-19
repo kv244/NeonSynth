@@ -47,6 +47,8 @@ def runs(vst: str):
                              "--file", "{out}/Favourites.txt", "--preview"], "favourites.wav"),
         ("factory_library_tour", [str(DEMO / "factory_library_tour.py"), vst, "{out}/tour.wav", "--preview"],
          "tour.wav"),
+        # v1.18.2: the limits one-shots, written as mono FLAC (the files demos/samples/ holds)
+        ("render_one_shots", [str(DEMO / "render_one_shots.py"), vst, "{out}/samples"], "samples"),
     ]
 
 
@@ -88,7 +90,7 @@ def main() -> int:
                 print(f"  FAIL  {name}: exit code {result.returncode}\n{result.stdout[-2000:]}{result.stderr[-2000:]}")
                 continue
             target = Path(out) / wrote
-            wavs = [target] if target.suffix == ".wav" else sorted(target.rglob("*.wav"))
+            wavs = [target] if target.suffix == ".wav" else sorted([*target.rglob("*.wav"), *target.rglob("*.flac")])
             problems = [f"{w.relative_to(out)}: {p}" for w in wavs if (p := check_wav(w))]
             if not wavs:
                 problems = ["wrote no WAV"]
