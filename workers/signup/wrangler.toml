@@ -1,0 +1,14 @@
+# NeonSynth sign-up Worker. Deploy steps: README.md in this folder.
+name = "neonsynth-signup"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+# Pages allowed to post the form (CORS + Origin check). Add a custom domain here if you get one.
+[vars]
+ALLOWED_ORIGINS = "https://kv244.github.io"
+
+# Create with: npx wrangler kv namespace create SIGNUPS
+# then paste the printed id below.
+[[kv_namespaces]]
+binding = "SIGNUPS"
+id = "36595ef20be9424484b5eb5a87a3bc2c"

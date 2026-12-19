@@ -37,6 +37,13 @@ follow the version link to get them.
 | [v1.0.1](https://github.com/kv244/NeonSynth/releases/tag/v1.0.1) | 21 Jun 2026 | Licence file, CI and README badges |
 | [v1.0.0](https://github.com/kv244/NeonSynth/releases/tag/v1.0.0) | 2 Jun 2026 | First release: four waveforms, a low-pass filter, 8 voices |
 
+## Unreleased
+
+Site only, ships when merged (no plug-in change, so no release needed):
+
+- Site sign-ups: a Cloudflare Worker (workers/signup) stores the "Stay in the loop" form's sign-ups in KV and serves a token-protected CSV export; the form posts to it once `SIGNUP_ENDPOINT` in site/app.js is set (until then it posts to Web3Forms), with a privacy line saying the address stays in our own Cloudflare account ([#137](https://github.com/kv244/NeonSynth/pull/137)). No change to the plug-in.
+- Download countries: the site's download buttons (installer, manual, book, release page; all pages including the Learn lessons) go through /download/ pages that redirect to the release asset, so Cloudflare Web Analytics counts each one with the visitor's country; the pages are noindex and not in the sitemap. scripts/build_download_pages.py writes them and adds the Cloudflare beacon at deploy when the repository variable CF_BEACON_TOKEN is set; the daily stats email reads the countries. No cookies; no change to the plug-in.
+
 Releases up to and including v1.3.0 were published under the MIT license; from v1.4.0 NeonSynth is
 licensed under the AGPLv3 (see [LICENSE](LICENSE)). Before v1.4.0 the plugin was called BasicSynth;
 [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md#upgrading-from-basicsynth) explains the rename.

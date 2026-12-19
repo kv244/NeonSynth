@@ -8,6 +8,7 @@ on:
       - 'docs/images/*.png'
       - 'docs/demo/neonsynth.mp4'
       - 'scripts/fetch_news.py'
+      - 'scripts/build_download_pages.py'
       - '.github/workflows/pages.yml'
   schedule:
     - cron: '17 3 * * *'   # daily (was every six hours)
@@ -59,6 +60,16 @@ jobs:
           echo "Latest release: $tag"
           grep -rl '@VERSION@' _site --include='*.html' | xargs sed -i "s/@VERSION@/$ver/g"
           if grep -rq '@VERSION@' _site; then echo "unreplaced @VERSION@"; exit 1; fi
+
+      - name: Download pages and analytics beacon
+        env:
+          # Site token from Cloudflare Web Analytics (public once on the page). Repository variable.
+          CF_BEACON_TOKEN: ${{ vars.CF_BEACON_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(gh api repos/${{ github.repository }}/releases/latest --jq .tag_name)
+          python3 scripts/build_download_pages.py _site "${tag#v}"
+          grep -rq '@CF_BEACON@' _site && { echo "unreplaced beacon marker"; exit 1; } || true
 
       - name: Fetch latest news headlines
         run: python3 scripts/fetch_news.py _site/news.json
