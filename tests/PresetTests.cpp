@@ -208,6 +208,9 @@ namespace
             // v1.18.1: hand-played scale-only chords (one key in the scale each) and the Lead gap; the rest are sequences
             { "Mixolydian Sus2", { 50, 57 } }, { "Whole Tone Aug", { 60, 66 } },
             { "Pulse Chorus", { 60 } }, { "Touch FM Lead", { 60 } }, { "Fold Touch", { 60 } }, { "Glide Singer", { 60, 64 } },
+            // v1.18.2: the limits presets, one key each for the CHORD ones (the four sequences play alone)
+            { "Event Horizon", { 48 } }, { "Tuned Cloud Cathedral", { 48 } }, { "Chaos Fold Lead", { 60 } }, { "Clangor Choir", { 48 } },
+            { "Comb Nebula", { 48 } }, { "Tectonic Sub", { 36 } }, { "Pressure Beast", { 60 } }, { "Total Signal Path", { 48 } },
         };
         const auto found = notes.find (name);
         return found != notes.end() ? found->second : std::vector<int> {};
