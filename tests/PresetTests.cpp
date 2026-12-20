@@ -211,6 +211,9 @@ namespace
             // v1.18.2: the limits presets, one key each for the CHORD ones (the four sequences play alone)
             { "Event Horizon", { 48 } }, { "Tuned Cloud Cathedral", { 48 } }, { "Chaos Fold Lead", { 60 } }, { "Clangor Choir", { 48 } },
             { "Comb Nebula", { 48 } }, { "Tectonic Sub", { 36 } }, { "Pressure Beast", { 60 } }, { "Total Signal Path", { 48 } },
+            // v1.18.2: the SLOW studies and A/B twins (a held note each); the two Record Loops play alone
+            { "Slow Staircase", { 48 } }, { "Slow Fold Bloom", { 48 } }, { "Slow Ringing Stack", { 36 } },
+            { "Twin Drive Bass", { 36 } }, { "Twin Character Keys", { 60 } }, { "Twin Chorus Pad", { 48, 55, 60 } },
         };
         const auto found = notes.find (name);
         return found != notes.end() ? found->second : std::vector<int> {};
