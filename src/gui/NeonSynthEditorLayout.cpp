@@ -107,12 +107,14 @@ void NeonSynthEditor::layoutKnobRow()
 void NeonSynthEditor::layout()
 {
     // Header
-    // The page tabs after SCANLINES; the preset box narrower (130 of 166) and everything moved left:
-    // [<] box [>] [SAVE] [HOLD] [SCANLINES] [PLAY] [FEEDBACK] [FX] [GRAIN] "16 V" and the lights, then [?].
+    // The page tabs after HOLD; the preset box narrower (130 of 166) and everything moved left:
+    // [<] box [>] [SAVE] [A] [B] [A>B] [HOLD] [PLAY] [FEEDBACK] [FX] [GRAIN] "16 V" and the lights, then [?].
     // v1.16.5: the GRAIN tab's 62 units come from the preset bar (30: SAVE 50, the name 120) and the lights (32).
+    // v1.18.2: A/B compare right of SAVE, [A] [B] [A>B]; HOLD after it, ending where SCANLINES did;
+    // SCANLINES moved to the view's tab row.
     presetBar.setBounds (228, 26, 242, 32);
-    holdButton.setBounds (474, 26, 52, 32);
-    scanlinesButton.setBounds (530, 26, 84, 32);
+    abCompare.setBounds (474, 26, 90, 32);
+    holdButton.setBounds (568, 26, 46, 32);
     pageBar.setBounds (618, 26, pageBar.getTotalWidth(), 32);   // PLAY 50, FEEDBACK 78, FX 42, GRAIN 58: 618 to 858
     voiceCountReadout.setBounds (860, 33, 30, 18);   // "16 V" or "MONO"
     voiceLeds.setBounds (892, 31, 336, 22);          // 21 px a light, room for "C#4"
@@ -139,6 +141,7 @@ void NeonSynthEditor::layout()
     scopeButton.setBounds (444, 92, 92, 28);
     spectrumButton.setBounds (536, 92, 110, 28);
     harmonicsButton.setBounds (646, 92, 120, 28);
+    scanlinesButton.setBounds (776, 92, 88, 28);   // v1.18.2: between HARMONICS and [CODE]
     codeButton.setBounds (868, 92, 68, 28);   // v1.18.0: the free end of the view's tab row
     oscilloscope.setBounds (444, 128, 492, 204);
     spectrum.setBounds (444, 128, 492, 204);

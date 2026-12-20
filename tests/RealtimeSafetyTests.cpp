@@ -223,6 +223,14 @@ int main()
         processor.getStateInformation (stateWithSample);
     }
 
+    // v1.18.2 A/B compare: B 6 dB quieter, so choosing A turns the loudness match's trim on (a
+    // glide at the end of the chain); the "GUI" thread below chooses A and B in turn.
+    auto& ab = processor.getAbSnapshots();
+    ab.choose (AbSnapshots::Slot::b);
+    setParameter (processor, "gain", -6.0f);
+    ab.choose (AbSnapshots::Slot::a);
+    check (ab.getTrimDb() < -1.0f, "A/B: A, the louder, is trimmed while the test runs");
+
     // The "GUI" thread: replaces the sample over and over while audio renders.
     std::atomic<bool> stop { false };
     std::atomic<int>  swaps { 0 };
@@ -231,11 +239,12 @@ int main()
         juce::String error;
         while (! stop.load())
         {
-            switch (swaps.load() % 3)
+            switch (swaps.load() % 4)
             {
                 case 0:  processor.loadSampleFile (wavFile, error); break;
                 case 1:  processor.useDefaultSample(); break;
-                default: processor.setStateInformation (stateWithSample.getData(), (int) stateWithSample.getSize()); break;
+                case 2:  processor.setStateInformation (stateWithSample.getData(), (int) stateWithSample.getSize()); break;
+                default: ab.choose ((swaps.load() / 4) % 2 == 0 ? AbSnapshots::Slot::b : AbSnapshots::Slot::a); break;   // v1.18.2
             }
             processor.setChopStep (swaps.load() % 16, (swaps.load() / 16) % 2 == 0);   // the editor toggling CHOP steps
             // v1.12.0: the HARMONICS view publishing new spectra (the WavetableBank's builder side).

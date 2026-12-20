@@ -263,6 +263,7 @@ juce_add_binary_data(NeonSynthFonts
 set(neonsynth_cpp_sources
     src/state/SessionState.cpp
     src/state/PresetManager.cpp
+    src/state/AbSnapshots.cpp
     src/state/Favourites.cpp
     src/state/UpdateCheck.cpp
     src/sequencer/StepSequencer.cpp
@@ -279,6 +280,7 @@ set(neonsynth_cpp_sources
     src/gui/PatternRow.cpp
     src/gui/StepKeys.cpp
     src/gui/PresetBar.cpp
+    src/gui/AbCompare.cpp
     src/gui/SampleView.cpp
     src/gui/PageBar.cpp
     src/gui/PlayPage.cpp
@@ -339,6 +341,8 @@ target_sources(NeonSynth
         src/state/SampleSlot.h
         src/state/PresetManager.h
         src/state/PresetManager.cpp
+        src/state/AbSnapshots.h
+        src/state/AbSnapshots.cpp
         src/state/Favourites.h
         src/state/Favourites.cpp
         src/state/UpdateCheck.h
@@ -383,6 +387,8 @@ target_sources(NeonSynth
         src/gui/StepKeys.cpp
         src/gui/PresetBar.h
         src/gui/PresetBar.cpp
+        src/gui/AbCompare.h
+        src/gui/AbCompare.cpp
         src/gui/Page.h
         src/gui/PageBar.h
         src/gui/PageBar.cpp
@@ -616,11 +622,13 @@ if(NEONSYNTH_BUILD_TESTS)
     #   UpdateCheckTests      v1.18.2: the Standalone's update check with saved replies (never online), its settings
     #                         file, the notice, and that a plug-in never checks (an X display on Linux)
     #   CodePanelTests        v1.18.0: the live code panel's table (every parameter, lines as in the source), values, wrapping, links
+    #   AbCompareTests        v1.18.2: A/B compare (state/AbSnapshots.h, gui/AbCompare.h): the snapshots, the loudness
+    #                         match, nothing in the session, the header control (an X display on Linux)
     set(NEONSYNTH_ENGINE_TESTS RealtimeSafetyTests ParameterLayoutTests SessionStateTests StateFuzzTests EditorTests PitchTests MidiModulationTests
         PlayingTests PresetTests VoiceStealingTests SweepTests RouterTests FourierTests FourierDspTests RingFmTests VolterraTests
         ScreenshotTests PageTests EditorViewTests EditorLookTests HarmonicsViewTests FeedbackTests ChorusTests EchoTests PitchEnvelopeTests ReverbTests
         VelocityTests StepKeysTests AftertouchTests ChordTests MidiLearnTests GrainMovementTests GrainPageTests
-        FavouritesTests HeardCycleTests UpdateCheckTests CodePanelTests)
+        FavouritesTests HeardCycleTests UpdateCheckTests CodePanelTests AbCompareTests)
     if(NEONSYNTH_TSAN)
         # RealtimeSafetyTests replaces operator new to catch allocations, and so does TSan's
         # runtime: the two cannot be linked together. The other jobs run it.

@@ -462,19 +462,21 @@ NeonSynthEditor::NeonSynthEditor (NeonSynthProcessor& p)
     };
     content.addAndMakeVisible (helpButton);
 
-    // SCANLINES: a view setting saved with the session, like SCOPE / SPECTRUM.
+    // SCANLINES: a view setting saved with the session, like SCOPE / SPECTRUM. v1.18.2: in the view's
+    // tab row beside [CODE], drawn as it is (A/B compare took its place in the header).
     scanlinesButton.setClickingTogglesState (true);
     scanlinesButton.setTooltip ("The CRT's scanlines on or off");
     scanlinesButton.setColour (juce::TextButton::buttonColourId,   juce::Colours::transparentBlack);
-    scanlinesButton.setColour (juce::TextButton::buttonOnColourId, neon::cyan.withAlpha (0.25f));
+    scanlinesButton.setColour (juce::TextButton::buttonOnColourId, neon::cyan.withAlpha (0.16f));
     scanlinesButton.setColour (juce::TextButton::textColourOffId,  neon::cyan.withAlpha (0.55f));
-    scanlinesButton.setColour (juce::TextButton::textColourOnId,   neon::cyan);
-    scanlinesButton.setColour (juce::ComboBox::outlineColourId,    neon::cyan.withAlpha (0.6f));
+    scanlinesButton.setColour (juce::TextButton::textColourOnId,   neon::phosphorOf (neon::cyan));
+    scanlinesButton.setColour (juce::ComboBox::outlineColourId,    neon::cyan.withAlpha (0.70f));
     scanlinesButton.onClick = [this] { setScanlines (scanlinesButton.getToggleState()); };
     content.addAndMakeVisible (scanlinesButton);
 
-    // The preset bar (PresetBar.h) and HOLD.
+    // The preset bar (PresetBar.h), A/B compare (AbCompare.h, v1.18.2) and HOLD.
     content.addAndMakeVisible (presetBar);
+    content.addAndMakeVisible (abCompare);
     holdButton.setClickingTogglesState (true);
     holdButton.setColour (juce::TextButton::buttonColourId,   juce::Colours::transparentBlack);
     holdButton.setColour (juce::TextButton::buttonOnColourId, neon::cyan.withAlpha (0.25f));
@@ -580,7 +582,7 @@ NeonSynthEditor::NeonSynthEditor (NeonSynthProcessor& p)
         { &voiceLeds, "voiceCount" }, { &helpButton, "helpButton" },
         { &scanlinesButton, "scanlinesButton" }, { &scanlines, "scanlines" },
         { &codeButton, "codeButton" }, { &codePanel, "codePanel" },
-        { &presetBar, "presetBar" }, { &holdButton, "hold" },
+        { &presetBar, "presetBar" }, { &abCompare, "abCompare" }, { &holdButton, "hold" },
         { &ringRatioKnob, "ringRatio" }, { &ringHzKnob, "ringHz" }, { &ringTrackButton, "ringTrack" },
         { &ringMixKnob, "ringMix" }, { &fmIndexKnob, "fmIndex" }, { &fmVelKnob, "fmVel" },
         { &sourceTabButton, "sourceTabButton" }, { &ringTabButton, "ringTabButton" } };

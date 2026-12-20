@@ -20,6 +20,7 @@
 #include "gui/ShapeView.h"
 #include "gui/HarmonicsView.h"
 #include "gui/PresetBar.h"
+#include "gui/AbCompare.h"
 #include "gui/PageBar.h"
 #include "gui/PlayPage.h"
 #include "gui/FeedbackPage.h"
@@ -340,6 +341,7 @@ private:
 
     // The header's preset bar (PresetBar.h) and HOLD
     PresetBar        presetBar { synthProcessor.getPresetManager() };
+    AbCompare        abCompare { synthProcessor.getAbSnapshots() };   // v1.18.2: [A] [B] [A>B]
     juce::TextButton holdButton { "HOLD" };
     std::unique_ptr<ButtonAttachment> holdAttachment;
 

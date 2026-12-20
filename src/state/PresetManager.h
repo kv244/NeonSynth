@@ -156,6 +156,32 @@ public:
     bool step (int delta);
 
     //==========================================================================
+    // A/B compare (state/AbSnapshots.h, v1.18.2). Message thread.
+
+    /** The whole sound: exactly what a preset file holds (the session's state, as SAVE writes it,
+        with the current preset's name, category and program left in), and the file it came from. */
+    struct Snapshot
+    {
+        juce::MemoryBlock state;
+        juce::File file;
+    };
+
+    /** A property of the state's root that belongs to the window (the view, SCANLINES ...), not
+        the sound: everything but the preset's name, category, program and the state version. */
+    static bool isViewProperty (const juce::Identifier& id);
+
+    /** The sound now, as a Snapshot. */
+    Snapshot takeSnapshot() const;
+
+    /**
+        Puts a snapshot back as the current sound, with its preset's name: a preset load without
+        the scale lock (the compare restores KEY and SCALE as they were) that keeps the window's
+        view settings, as every preset load does. It goes through setStateInformation(), so it is
+        counted as a state load (the pattern is part of the snapshot, so UNDO starts afresh).
+    */
+    bool restoreSnapshot (const Snapshot& snapshot);
+
+    //==========================================================================
     // What is loaded now (any thread except the audio thread)
 
     juce::String getCurrentName() const       { const juce::ScopedLock sl (lock); return currentName; }
@@ -183,7 +209,9 @@ private:
     */
     bool endsLikeAPreset (const juce::MemoryBlock& data) const;
 
-    static bool isViewProperty (const juce::Identifier& id);
+    /** A state as setStateInformation() takes it, keeping the view settings, and with `lockScale`
+        the scale lock (keepScaleLock()). False if it was refused. */
+    bool loadState (const juce::MemoryBlock& block, bool lockScale);
 
     static inline const juce::String seqKeyId { "seqKey" }, seqScaleId { "seqScale" };
 

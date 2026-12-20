@@ -370,27 +370,8 @@ bool PresetManager::loadText (const void* text, size_t numBytes, const juce::Str
         out.writeByte (0);
     }
 
-    // The view settings now, to put back afterwards.
-    juce::NamedValueSet view;
-    for (int i = 0; i < apvts.state.getNumProperties(); ++i)
-        if (const auto id = apvts.state.getPropertyName (i); isViewProperty (id))
-            view.set (id, apvts.state.getProperty (id));
-
-    // The scale lock now, to keep if the preset brings no scale of its own (keepScaleLock()).
-    const auto scaleLock = currentScaleLock();
-
-    stateReplaced = false;
-    processor.setStateInformation (block.getData(), (int) block.getSize());
-    if (! stateReplaced)
-        return false;   // refused by setStateInformation's checks: nothing changed
-
-    keepScaleLock (scaleLock);
-
-    for (int i = apvts.state.getNumProperties(); --i >= 0;)
-        if (const auto id = apvts.state.getPropertyName (i); isViewProperty (id))
-            apvts.state.removeProperty (id, nullptr);
-    for (const auto& v : view)
-        apvts.state.setProperty (v.name, v.value, nullptr);
+    if (! loadState (block, true))
+        return false;
 
     // valueTreeRedirected() has read the file's own category; the name and program come from here.
     setCurrent (name, program >= 0 ? getFactoryCategory (program) : getCurrentCategory(), program, file);
@@ -407,6 +388,54 @@ PresetManager::ScaleLock PresetManager::currentScaleLock() const
     if (auto* scale = dynamic_cast<juce::AudioParameterChoice*> (apvts.getParameter (seqScaleId)))
         now.scale = scale->getIndex();
     return now;
+}
+
+bool PresetManager::loadState (const juce::MemoryBlock& block, bool lockScale)
+{
+    // The view settings now, to put back afterwards.
+    juce::NamedValueSet view;
+    for (int i = 0; i < apvts.state.getNumProperties(); ++i)
+        if (const auto id = apvts.state.getPropertyName (i); isViewProperty (id))
+            view.set (id, apvts.state.getProperty (id));
+
+    // The scale lock now, to keep if the preset brings no scale of its own (keepScaleLock()).
+    const auto scaleLock = currentScaleLock();
+
+    stateReplaced = false;
+    processor.setStateInformation (block.getData(), (int) block.getSize());
+    if (! stateReplaced)
+        return false;   // refused by setStateInformation's checks: nothing changed
+
+    if (lockScale)
+        keepScaleLock (scaleLock);
+
+    for (int i = apvts.state.getNumProperties(); --i >= 0;)
+        if (const auto id = apvts.state.getPropertyName (i); isViewProperty (id))
+            apvts.state.removeProperty (id, nullptr);
+    for (const auto& v : view)
+        apvts.state.setProperty (v.name, v.value, nullptr);
+    return true;
+}
+
+PresetManager::Snapshot PresetManager::takeSnapshot() const
+{
+    Snapshot snapshot;
+    processor.getStateInformation (snapshot.state);
+    snapshot.file = getCurrentFile();
+    return snapshot;
+}
+
+bool PresetManager::restoreSnapshot (const Snapshot& snapshot)
+{
+    // No scale lock: a compare puts back exactly the sound it took, KEY and SCALE included.
+    if (snapshot.state.isEmpty() || ! loadState (snapshot.state, false))
+        return false;
+
+    // valueTreeRedirected() has read the name, category and program the snapshot carries (they
+    // stay in the state as they were); the file it came from is not in the state.
+    setCurrent (getCurrentName(), getCurrentCategory(), getCurrentProgramIndex(), snapshot.file);
+    triggerAsyncUpdate();
+    return true;
 }
 
 void PresetManager::keepScaleLock (const ScaleLock& before)

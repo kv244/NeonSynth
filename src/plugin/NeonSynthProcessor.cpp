@@ -149,6 +149,8 @@ void NeonSynthProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
 
     outputGain.reset (sampleRate, outputGainGlideSeconds);
     outputGain.setCurrentAndTargetValue (juce::Decibels::decibelsToGain (parameters.gain->get()));
+    abTrim.reset (sampleRate, abTrimGlideSeconds);
+    abTrim.setCurrentAndTargetValue (abSnapshots.getTrimGain());
 
     character.setCharacter (parameters.characterType->getIndex());
     character.setMix (parameters.characterMix->get() * 0.01f);
@@ -281,6 +283,11 @@ void NeonSynthProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::M
     outputGain.setTargetValue (juce::Decibels::decibelsToGain (parameters.gain->get()));
     renderOutputStage (buffer, numSamples);
     // @end
+
+    // v1.18.2: A/B compare's loudness match (state/AbSnapshots.h): one atomic read, a glide.
+    abTrim.setTargetValue (abSnapshots.getTrimGain());
+    if (abTrim.isSmoothing() || ! juce::exactlyEqual (abTrim.getTargetValue(), 1.0f))
+        abTrim.applyGain (buffer, numSamples);
 
     pushScope (buffer.getReadPointer (0),
                buffer.getReadPointer (buffer.getNumChannels() > 1 ? 1 : 0),   // mono bus: L == R

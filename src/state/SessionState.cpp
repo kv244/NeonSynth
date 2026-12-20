@@ -246,7 +246,7 @@ SessionState::SampleStatus SessionState::getSampleStatus() const
 //==============================================================================
 // State
 
-void SessionState::save (juce::MemoryBlock& destData)
+void SessionState::save (juce::MemoryBlock& destData, bool embedSample)
 {
     // Parameters and GUI state come from the APVTS; the pattern is added as a
     // child tree because its 16 steps are not host parameters.
@@ -302,7 +302,7 @@ void SessionState::save (juce::MemoryBlock& destData)
             sampleTree.setProperty (sampleNameId, sample->getOrigin().name, nullptr);
             sampleTree.setProperty (samplePathId, sample->getOrigin().path, nullptr);
             sampleTree.setProperty (sampleHashId, sample->getHash(), nullptr);
-            if (sample->getEmbeddedFlac().getSize() > 0)
+            if (embedSample && sample->getEmbeddedFlac().getSize() > 0)
             {
                 // Encoded once per sample; the tree shares the kept text (juce::String is reference-counted).
                 if (! embeddedSampleText.isFor (*sample))
