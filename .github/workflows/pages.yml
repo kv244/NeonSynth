@@ -7,6 +7,7 @@ on:
       - 'site/**'
       - 'docs/images/*.png'
       - 'docs/demo/neonsynth.mp4'
+      - 'demos/limits/*.mp3'
       - 'scripts/fetch_news.py'
       - 'scripts/build_download_pages.py'
       - '.github/workflows/pages.yml'
@@ -39,6 +40,9 @@ jobs:
           cp docs/images/*.png _site/assets/images/
           # The teaser on all three pages (./assets/video/neonsynth-teaser.mp4) is docs/demo/neonsynth.mp4.
           cp docs/demo/neonsynth.mp4 _site/assets/video/neonsynth-teaser.mp4
+          # The "At the limits" clips (v1.18.2) are served from demos/limits/, made by docs/demo/render_all.py.
+          mkdir -p _site/assets/limits
+          cp demos/limits/*.mp3 _site/assets/limits/
 
       - name: WebP copies of the page images
         run: |
@@ -68,6 +72,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           tag=$(gh api repos/${{ github.repository }}/releases/latest --jq .tag_name)
+          # The demo WAV zip is uploaded by hand after the tag; its card appears once it is there.
+          bytes=$(gh api repos/${{ github.repository }}/releases/latest \
+            --jq ".assets[] | select(.name == \"NeonSynth-demos-${tag}-wav.zip\") | .size")
+          export DEMO_WAVS_MB=${bytes:+$(( (bytes + 524288) / 1048576 ))}
           python3 scripts/build_download_pages.py _site "${tag#v}"
           grep -rq '@CF_BEACON@' _site && { echo "unreplaced beacon marker"; exit 1; } || true
 

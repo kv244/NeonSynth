@@ -6,7 +6,8 @@ Renders every demo in docs/demo at full length and fills demos/ (v1.17.2).
 
 demos/ holds what the GitHub page plays: a 128 kbps MP3 of each demo piece, its cue list where
 the script writes one, a clip of every factory preset in demos/presets/, the limits presets'
-one-shots in demos/samples/ (mono FLAC, to LOAD as a Sample or Granular source; v1.18.2), and
+one-shots in demos/samples/ (mono FLAC, to LOAD as a Sample or Granular source; v1.18.2), a musical
+clip of each limits preset in demos/limits/ (the page's "At the limits" section; v1.18.2), and
 README.md, the index (written here, with each clip's length and the script that makes it). The full-quality
 24-bit WAVs stay out of git: they are left in the WAV folder (with --zip, packed into one zip)
 to be attached to the release.
@@ -14,8 +15,8 @@ to be attached to the release.
     python docs/demo/render_all.py path/to/NeonSynth.vst3 [--wav-dir DIR] [--only NAME ...] [--zip]
 
 --wav-dir   where the scripts write their WAVs, stems and reports (default build/demo-wav)
---only      renders only the named demos (the names in DEMOS below, "presets" or "samples")
---zip       also packs the master WAVs and the preset WAVs into NeonSynth-demos-v<version>-wav.zip
+--only      renders only the named demos (the names in DEMOS below, "presets", "samples" or "limits")
+--zip       also packs the master WAVs, the preset WAVs and the limits clips into NeonSynth-demos-v<version>-wav.zip
 
 About 15 minutes. Needs the Python test requirements (numpy, mido, pedalboard) and, for the
 kosmische suite, soundfile.
@@ -208,12 +209,24 @@ def main() -> int:
         if result.returncode != 0:
             return 1
 
+    if not only or "limits" in only:
+        print("=== limits: render_limits.py", flush=True)
+        limits = wav_dir / "limits"
+        result = subprocess.run([sys.executable, str(DEMO / "render_limits.py"), vst, str(limits)])
+        if result.returncode != 0:
+            return 1
+        for wav in sorted(limits.glob("*.wav")):
+            if not to_mp3(wav, OUT / "limits" / f"{wav.stem}.mp3"):
+                failed.append(f"limits/{wav.stem}.mp3")
+        (limits / STAMP).write_text(build, encoding="utf-8")
+
     write_index(set(failed))
     if "--zip" in sys.argv:
         archive = wav_dir / f"NeonSynth-demos-v{version()}-wav.zip"
         # Every master in the WAV folder, so a partial re-render (--only) still packs the full set,
         # but only if every one is there and came from this same plug-in build.
-        folders = [(wav_dir / name, master) for name, _, _, _, master, _, _ in DEMOS] + [(wav_dir / "presets", None)]
+        folders = [(wav_dir / name, master) for name, _, _, _, master, _, _ in DEMOS] + [(wav_dir / "presets", None),
+                                                                                         (wav_dir / "limits", None)]
         stale = [f.name for f, master in folders
                  if not (f / STAMP).is_file() or (f / STAMP).read_text(encoding="utf-8") != build
                  or (master and not (f / master).is_file())]
@@ -222,14 +235,21 @@ def main() -> int:
         absent = [clip.name for clip in clips if not clip.is_file()]
         if absent and "presets" not in stale:
             stale.append("presets")
+        from render_limits import FIRST, PHRASES
+        limit_clips = [wav_dir / "limits" / f"{i}-{slug(n)}.wav" for i, n in enumerate(PHRASES, FIRST + 1)]
+        absent_limits = [clip.name for clip in limit_clips if not clip.is_file()]
+        if absent_limits and "limits" not in stale:
+            stale.append("limits")
+        absent += absent_limits
         if stale:
             print(f"no zip: {', '.join(stale)} missing or rendered by another build; re-render them "
                   f"(--only {' '.join(stale)}) with this plug-in first", file=sys.stderr)
             if absent:
-                print(f"  preset clips missing: {', '.join(absent)}", file=sys.stderr)
+                print(f"  clips missing: {', '.join(absent)}", file=sys.stderr)
             return 1
         packed = [(wav_dir / name / master, f"{name}.wav") for name, _, _, _, master, _, _ in DEMOS]
         packed += [(clip, f"presets/{clip.name}") for clip in clips]
+        packed += [(clip, f"limits/{clip.name}") for clip in limit_clips]
         with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as z:
             for path, inside in packed:
                 z.write(path, inside)
@@ -288,6 +308,20 @@ def write_index(failed: set = frozenset()) -> None:
         name, kind = names.get(rest, (rest, ""))
         lines.append(f"| {int(number)} | [{name}](presets/{mp3.name}) | {kind} | "
                      f"{clip_length(mp3)} |")
+    lines += [
+        "",
+        "## At the limits",
+        "",
+        "The limits presets (125 to 136 in the preset menu), each played the way it is meant to be heard: a phrase",
+        "written for it, or its own sequence, then its tail ([render_limits.py](../docs/demo/render_limits.py)).",
+        "These are the clips on the GitHub page. Normalised to -1 dBFS like the preset clips.",
+        "",
+        "| # | Preset | Length |",
+        "|---|---|---|",
+    ]
+    for mp3 in sorted((OUT / "limits").glob("*.mp3")):
+        number, _, rest = mp3.stem.partition("-")
+        lines.append(f"| {int(number)} | [{names.get(rest, (rest, ''))[0]}](limits/{mp3.name}) | {clip_length(mp3)} |")
     lines += [
         "",
         "## Samples to load",

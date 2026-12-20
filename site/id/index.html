@@ -136,7 +136,7 @@
           <h3>Siap Dimainkan Langsung</h3>
           <ul class="clean-list">
             <li>4 mesin: Oscillator, Sample, Granular, dan Random</li>
-            <li>104 preset bawaan: bass, bel, pad, dan drum</li>
+            <li>144 preset bawaan: bass, bel, pad, dan drum</li>
             <li>Sekuenser 16 langkah dengan kunci nada/skala, tie, slide, dan undo</li>
             <li>Saturasi Volterra CHARACTER, Chorus, dan Echo Ping-Pong tersinkron</li>
           </ul>
@@ -220,71 +220,146 @@
 
     <section id="presets" class="section container">
       <div class="section-head">
-        <h2>104 Preset Bawaan</h2>
-        <p>Bass, bel, pad, lead, sekuens, dan perkusi. Klip hanya dimuat saat Anda menekan play.</p>
-        <p class="muted">Dirender oleh skrip demo di <code>docs/demo</code> dari build VST3 Linux di CI, satu akor tahan per preset (bukan plugin Windows yang dirilis). Saya pengembangnya; ini render saya sendiri, bukan uji dengar.</p>
+        <h2>144 Preset Bawaan</h2>
+        <p>Bass, bel, pad, lead, sekuens, dan drum. Di bawah ini dua belas preset yang mendorong NeonSynth paling jauh: masing-masing menumpuk banyak tahap jalur sinyal dan dimainkan sebagaimana mestinya didengar. Klip baru dimuat saat Anda menekan play.</p>
+        <p class="muted">Dirender oleh <code>docs/demo/render_limits.py</code> dari build VST3 Linux (bukan plugin Windows yang dirilis), tiap klip dinormalisasi ke -1 dBFS. Saya pengembangnya; ini render saya sendiri, bukan uji dengar.</p>
       </div>
 
       <div class="grid-3">
-        <article class="card">
-          <span class="tag tag-magenta">PRESET BAWAAN</span>
-          <h3>Tur perpustakaan preset bawaan</h3>
-          <audio controls preload="none" aria-label="Demo audio: tur perpustakaan preset bawaan">
-            <source src="../assets/factory-library-tour.mp3" type="audio/mpeg">
+        <article class="card limit-card">
+          <span class="tag tag-magenta">DI BATAS &middot; PAD</span>
+          <h3>125&nbsp;Event Horizon</h3>
+          <p><strong>Mengapa menarik:</strong> Gelombang custom hanya punya harmonik ganjil; FM pada 2:1 menambahkan harmonik genap, dan filter comb yang disetel ke setengah periode beresonansi tepat pada harmonik itu. Modulasi feedback yang lambat lalu membuat dua keluarga harmonik itu bertukar tempat, bentuk yang hanya bisa didapat dengan menumpuk tiga tahap.</p>
+          <p class="muted"><strong>Dengarkan:</strong> harmonik genap yang membesar dan memudar kira-kira tiap 12 detik; tekanan pada akor kedua membuka filter.</p>
+          <audio controls preload="none" aria-label="Event Horizon demo audio">
+            <source src="../assets/limits/125-event-horizon.mp3" type="audio/mpeg">
           </audio>
-          <p class="muted"><a href="../assets/factory-library-tour.txt">Daftar penanda dengan waktu mulai dan level puncak (teks)</a></p>
         </article>
-
-        <article class="card">
-          <span class="tag tag-magenta">FAVORIT</span>
-          <h3>Rangkaian favorit</h3>
-          <p>Daftar favorit contoh berisi empat preset (Touch FM Keys, Warm Sub, Glass Bell, Pressure Swell), dimainkan berurutan dengan akor tahan yang sama, seperti yang dilakukan skrip pada preset bertanda hati. Preset pengguna dilewati.</p>
-          <audio controls preload="none" aria-label="Demo audio: rangkaian favorit">
-            <source src="../assets/favourites-reel.mp3" type="audio/mpeg">
+        <article class="card limit-card">
+          <span class="tag tag-magenta">DI BATAS &middot; PAD</span>
+          <h3>126&nbsp;Tuned Cloud Cathedral</h3>
+          <p><strong>Mengapa menarik:</strong> Awan granular biasanya mengaburkan nada. Di sini filter comb yang disetel ke nada (feedback 85%) beresonansi seperti senar dan menarik nada yang jelas keluar dari awan yang berdesah: gagasan Karplus&ndash;Strong yang diterapkan pada grain, dengan ring modulator 2:1 di atasnya.</p>
+          <p class="muted"><strong>Dengarkan:</strong> nada seperti paduan suara di dalam awan. Di synth, turunkan DELAY dan suaranya larut ke udara.</p>
+          <audio controls preload="none" aria-label="Tuned Cloud Cathedral demo audio">
+            <source src="../assets/limits/126-tuned-cloud-cathedral.mp3" type="audio/mpeg">
           </audio>
-          <p class="muted"><a href="../assets/favourites-reel.txt">Daftar penanda waktu (teks)</a></p>
         </article>
-
-        <article class="card">
-          <span class="tag tag-magenta">VELOCITY</span>
-          <h3>Velocity sebagai kontrol nada</h3>
-          <p>Touch FM Keys dimainkan pada velocity 25, 55, 90 dan 127, lalu Accent Fold Bass memainkan sekuens miliknya dengan volume sama, sehingga aksennya berasal dari wavefolder.</p>
-          <audio controls preload="none" aria-label="Demo audio: velocity sebagai kontrol nada">
-            <source src="../assets/velocity-demo.mp3" type="audio/mpeg">
+        <article class="card limit-card">
+          <span class="tag tag-magenta">DI BATAS &middot; SEKUENS</span>
+          <h3>127&nbsp;Probability Acid Storm</h3>
+          <p><strong>Mengapa menarik:</strong> Velocity menggerakkan wavefolder, FM, dan filter sekaligus, dan langkah peluang menentukan nada mana yang berbunyi, sehingga garis acid klasik menjadi generatif: tidak pernah berulang, tetapi tetap di E Frigia dengan swing, slide, dan bitcrusher.</p>
+          <p class="muted"><strong>Dengarkan:</strong> aksen yang melipat gelombang lebih keras dan membuka filter; tidak ada dua bar yang sama.</p>
+          <audio controls preload="none" aria-label="Probability Acid Storm demo audio">
+            <source src="../assets/limits/127-probability-acid-storm.mp3" type="audio/mpeg">
           </audio>
-          <details class="preset-list">
-            <summary>Daftar penanda waktu</summary>
-            <ul class="clean-list">
-              <li>0.0 s: Touch FM Keys, velocity 25</li>
-              <li>3.1 s: velocity 55</li>
-              <li>6.2 s: velocity 90</li>
-              <li>9.3 s: velocity 127</li>
-              <li>13.9 s: Accent Fold Bass, hanya sekuens</li>
-            </ul>
-          </details>
+        </article>
+        <article class="card limit-card">
+          <span class="tag tag-magenta">DI BATAS &middot; SEKUENS</span>
+          <h3>128&nbsp;Inharmonic Bell Garden</h3>
+          <p><strong>Mengapa menarik:</strong> Setiap osilator di sini hanya bisa membuat harmonik bilangan bulat, yang terdengar bernada, bukan seperti lonceng. Ring modulator pada rasio 2,76 menambahkan frekuensi jumlah dan selisih yang jatuh di antara harmonik itu, trik klasik yang mengubah nada harmonis menjadi lonceng logam.</p>
+          <p class="muted"><strong>Dengarkan:</strong> akor augmented pada langkah sekuenser di atas garis nada utuh, tiap pukulan sedikit sumbang terhadap dirinya sendiri, seperti lonceng sungguhan.</p>
+          <audio controls preload="none" aria-label="Inharmonic Bell Garden demo audio">
+            <source src="../assets/limits/128-inharmonic-bell-garden.mp3" type="audio/mpeg">
+          </audio>
+        </article>
+        <article class="card limit-card">
+          <span class="tag tag-magenta">DI BATAS &middot; LEAD</span>
+          <h3>129&nbsp;Chaos Fold Lead</h3>
+          <p><strong>Mengapa menarik:</strong> Feedback di sekitar wavefolder adalah sistem kaotis: perubahan kecil pada jumlahnya mengubahnya dari nada menjadi derau. LFO acak mengubah jumlah itu tujuh kali per detik, sehingga tiap saat punya tingkat kekacauan berbeda, dijaga tepat di bawah white noise.</p>
+          <p class="muted"><strong>Dengarkan:</strong> kekasaran yang berubah di bawah melodi yang bisa Anda mainkan, dengan langkah velocity dan glide legato.</p>
+          <audio controls preload="none" aria-label="Chaos Fold Lead demo audio">
+            <source src="../assets/limits/129-chaos-fold-lead.mp3" type="audio/mpeg">
+          </audio>
+        </article>
+        <article class="card limit-card">
+          <span class="tag tag-magenta">DI BATAS &middot; PAD</span>
+          <h3>130&nbsp;Clangor Choir</h3>
+          <p><strong>Mengapa menarik:</strong> Dengan pelacakan KEY mati, ring modulator memakai satu carrier tetap 97 Hz untuk semua nada, sehingga sideband-nya jatuh di tempat berbeda terhadap tiap akor. Warna suaranya bergantung pada kunci yang Anda mainkan, hal yang tidak pernah dilakukan patch biasa.</p>
+          <p class="muted"><strong>Dengarkan:</strong> bentuk akor yang sama di C, F#, A, dan D, dengan dentang berbeda setiap kali.</p>
+          <audio controls preload="none" aria-label="Clangor Choir demo audio">
+            <source src="../assets/limits/130-clangor-choir.mp3" type="audio/mpeg">
+          </audio>
+        </article>
+        <article class="card limit-card">
+          <span class="tag tag-magenta">DI BATAS &middot; FX</span>
+          <h3>131&nbsp;Comb Nebula</h3>
+          <p><strong>Mengapa menarik:</strong> Sama sekali tidak ada nada osilator: derau masuk ke filter comb dengan feedback 96%, yang beresonansi pada nada not itu. Itu pemodelan fisik dari derau. Lalu pitch envelope menyapu seluruh comb naik dua oktaf dalam tiga detik.</p>
+          <p class="muted"><strong>Dengarkan:</strong> desis yang berubah menjadi senar petik yang naik hingga selaras.</p>
+          <audio controls preload="none" aria-label="Comb Nebula demo audio">
+            <source src="../assets/limits/131-comb-nebula.mp3" type="audio/mpeg">
+          </audio>
+        </article>
+        <article class="card limit-card">
+          <span class="tag tag-magenta">DI BATAS &middot; BASS</span>
+          <h3>132&nbsp;Tectonic Sub</h3>
+          <p><strong>Mengapa menarik:</strong> FM pada rasio 0,5 menaruh modulator satu oktaf di bawah nada, sehingga menambahkan subharmonik di bawah nada dasar, bukan overtone di atasnya. Velocity membuka FM dan wavefolder bersamaan.</p>
+          <p class="muted"><strong>Dengarkan:</strong> nada lembut tetap bulat dan nada keras pecah terbuka; nada yang tumpang tindih meluncur.</p>
+          <audio controls preload="none" aria-label="Tectonic Sub demo audio">
+            <source src="../assets/limits/132-tectonic-sub.mp3" type="audio/mpeg">
+          </audio>
+        </article>
+        <article class="card limit-card">
+          <span class="tag tag-magenta">DI BATAS &middot; SEKUENS</span>
+          <h3>133&nbsp;Harmonic Minor Machine</h3>
+          <p><strong>Mengapa menarik:</strong> Sekuenser membangun akor diatonik di tiap langkah dari tangga nada yang Anda pilih. Di A minor harmonik, nada ketujuh yang dinaikkan, G#, mengubah akor di E menjadi E mayor, leading tone yang menarik kembali ke A: teori musik yang bisa didengar dalam satu bar.</p>
+          <p class="muted"><strong>Dengarkan:</strong> G# pada akor keempat (Am, F, Dm, E).</p>
+          <audio controls preload="none" aria-label="Harmonic Minor Machine demo audio">
+            <source src="../assets/limits/133-harmonic-minor-machine.mp3" type="audio/mpeg">
+          </audio>
+        </article>
+        <article class="card limit-card">
+          <span class="tag tag-magenta">DI BATAS &middot; LEAD</span>
+          <h3>134&nbsp;Pressure Beast</h3>
+          <p><strong>Mengapa menarik:</strong> Satu gerakan, menekan lebih keras tuts yang ditahan, menggerakkan cutoff, volume, dan vibrato bersamaan, sehingga suaranya merespons seperti alat gesek atau tiup, bukan seperti sakelar.</p>
+          <p class="muted"><strong>Dengarkan:</strong> tiap nada yang tumbuh dan mulai bernyanyi seiring tekanan naik.</p>
+          <audio controls preload="none" aria-label="Pressure Beast demo audio">
+            <source src="../assets/limits/134-pressure-beast.mp3" type="audio/mpeg">
+          </audio>
+        </article>
+        <article class="card limit-card">
+          <span class="tag tag-magenta">DI BATAS &middot; SEKUENS</span>
+          <h3>135&nbsp;Carved Fourier Pulse</h3>
+          <p><strong>Mengapa menarik:</strong> Tiga ritme pada tiga skala waktu: kedalaman CHOP yang digambar memotong anak tangga di setiap siklus gelombang, sekuenser berjalan dalam triplet 1/16, dan LFO gergaji yang tersinkron menggerakkan filter setiap seperdelapan.</p>
+          <p class="muted"><strong>Dengarkan:</strong> warna suara yang berdenyut di dalam tiap nada dan ritme di sekelilingnya.</p>
+          <audio controls preload="none" aria-label="Carved Fourier Pulse demo audio">
+            <source src="../assets/limits/135-carved-fourier-pulse.mp3" type="audio/mpeg">
+          </audio>
+        </article>
+        <article class="card limit-card">
+          <span class="tag tag-magenta">DI BATAS &middot; FX</span>
+          <h3>136&nbsp;Total Signal Path</h3>
+          <p><strong>Mengapa menarik:</strong> Semua tahap instrumen sekaligus: harmonik custom, CHOP, derau, wavefolder, ring dan FM, ketiga jalur feedback di bawah LFO, envelope pitch dan filter, velocity dan tekanan. Ini seluruh jalur sinyal dalam satu patch.</p>
+          <p class="muted"><strong>Dengarkan:</strong> bagaimana ia tetap musik, bukan bubur. Di synth, matikan tahapnya satu per satu dan dengar masing-masing pergi.</p>
+          <audio controls preload="none" aria-label="Total Signal Path demo audio">
+            <source src="../assets/limits/136-total-signal-path.mp3" type="audio/mpeg">
+          </audio>
         </article>
       </div>
 
+      <!-- @DEMO_WAVS_START@ The Pages build keeps this card only once the release has the demo WAV zip (scripts/build_download_pages.py). -->
       <article class="card card-cyan" style="margin-top: 1.5rem;">
-        <span class="tag tag-cyan">RUANG &amp; GERAK</span>
-        <h3>Chorus stereo, echo ping-pong, pitch envelope</h3>
-        <p>Chorus stereo, echo ping-pong tersinkron, dan pitch envelope untuk kick, tom, dan pad.</p>
-        <picture><source srcset="../assets/images/fig17-fx-page.webp" type="image/webp"><img class="plot" src="../assets/images/fig17-fx-page.png" alt="Halaman FX NeonSynth" width="1264" height="430" decoding="async" loading="lazy"></picture>
-        <audio controls preload="none" aria-label="Demo audio: ruang dan gerak">
-          <source src="../assets/space-fx.mp3" type="audio/mpeg">
-          <source src="https://github.com/kv244/NeonSynth/releases/download/demo/neonsynth-demo.wav" type="audio/wav">
-        </audio>
+        <span class="tag tag-cyan">KUALITAS PENUH</span>
+        <h3>Semua demo dalam WAV</h3>
+        <p>Semua karya demo, satu klip untuk setiap preset bawaan, dan dua belas ini, sebagai WAV 48 kHz 24-bit dalam satu zip (sekitar @DEMO_WAVS_MB@ MB), terlampir pada rilis v@VERSION@.</p>
+        <p><a class="btn btn-outline" href="../download/demo-wavs/">Unduh zip WAV</a></p>
+      </article>
+      <!-- @DEMO_WAVS_END@ -->
+
+      <article class="card card-cyan" style="margin-top: 1.5rem;">
+        <span class="tag tag-cyan">DAFTAR PRESET</span>
+        <h3>Seluruh 144 preset bawaan</h3>
+        <p class="muted">MP3 semua demo ada di <a href="https://github.com/kv244/NeonSynth/tree/master/demos">folder demos di GitHub</a>.</p>
         <details class="preset-list">
-          <summary>Seluruh 104 preset bawaan, menurut kategori</summary>
+          <summary>Seluruh 144 preset bawaan, menurut kategori</summary>
           <p class="muted">Bernomor sesuai menu preset synthesizer.</p>
           <ul class="clean-list">
-          <li><strong>Keyboard</strong>: 1&nbsp;Glass Bell, 2&nbsp;Comb Chime, 3&nbsp;Marimba Chop, 17&nbsp;Drawbar Organ, 18&nbsp;Square Ladder, 25&nbsp;Tubular Bells, 27&nbsp;Orchestra Hit, 31&nbsp;FM Electric Piano, 37&nbsp;Self-Oscillating Bell, 39&nbsp;Tuned Comb Pluck, 44&nbsp;Dub Chord, 48&nbsp;Damped Room Keys, 50&nbsp;Touch FM Keys, 53&nbsp;Minor Seventh Stabs, 54&nbsp;Dorian Organ Chords, 61&nbsp;Rave Minor Stab, 62&nbsp;Major Key Progression, 68&nbsp;Saw Ramp Wah, 77&nbsp;Pitch-Click Pluck, 85&nbsp;Pad One-Shot, 88&nbsp;Tape Slap Keys, 93&nbsp;Major Triad Brass, 94&nbsp;Diminished Tension, 96&nbsp;Sus2 Pluck, 97&nbsp;Dominant Seventh Keys, 99&nbsp;Silent Film Dim7, 102&nbsp;Ring Beat Organ, 104&nbsp;Code: Fold by Hand</li>
-          <li><strong>Bass</strong>: 4&nbsp;Warm Sub, 5&nbsp;Folded Growl, 19&nbsp;Octave Stack, 32&nbsp;FM Bass, 38&nbsp;Feedback Growl, 70&nbsp;Sample-and-Hold Burble, 90&nbsp;Sub Octave Saturator, 92&nbsp;Velocity Growl</li>
-          <li><strong>Lead</strong>: 6&nbsp;Chopped Lead, 20&nbsp;Hollow Reed, 21&nbsp;Phase Matters, 22&nbsp;Aliased Arcade, 33&nbsp;FM Brass, 40&nbsp;Fold Scream, 66&nbsp;Square Octave Flip, 76&nbsp;Swoop-Up Lead, 89&nbsp;Klang Brass, 91&nbsp;Bitecrushed Lead, 101&nbsp;Resonant Saw Sweep, 103&nbsp;Code: Cutoff by Hand</li>
-          <li><strong>Pad</strong>: 7&nbsp;Sampled Pad, 8&nbsp;Shimmer Cloud, 9&nbsp;Frozen Cloud, 23&nbsp;Vowel Ah, 28&nbsp;Swelling Brass Pad, 34&nbsp;Warm Console, 35&nbsp;Glass Choir, 41&nbsp;Breathing Drone, 45&nbsp;Chorused Strings, 47&nbsp;Hall Pad, 52&nbsp;Pressure Swell, 55&nbsp;Frozen Choir, 60&nbsp;One-Finger Strings, 64&nbsp;Pressure Chord Swell, 65&nbsp;Grain Chord Cloud, 67&nbsp;Square Trance Gate, 69&nbsp;Backwards Swell, 73&nbsp;Random Drift Pad, 74&nbsp;Four-Bar Tide, 86&nbsp;Pad Release Tail, 87&nbsp;Notch Sweep, 95&nbsp;Augmented Dream, 98&nbsp;Half-Diminished Pad</li>
-          <li><strong>Sekuens</strong>: 10&nbsp;Rounded Bass, 11&nbsp;Random Pluck, 12&nbsp;Broken Radio, 26&nbsp;Acid Line, 36&nbsp;Gated Ramp, 51&nbsp;Accent Fold Bass, 57&nbsp;Generative Bells, 58&nbsp;Broken Arp, 63&nbsp;Harmonic Minor Pulse, 78&nbsp;Swung Blues Bass, 79&nbsp;Phrygian Triplets, 80&nbsp;Lydian Rolls, 81&nbsp;Mixolydian Shuffle, 82&nbsp;Locrian Clock, 83&nbsp;Whole-Tone Dream, 84&nbsp;Latched Transpose, 100&nbsp;Sequenced Chord Progression</li>
-          <li><strong>Perkusi</strong>: 13&nbsp;Closed Hat Loop, 29&nbsp;Ring Clang, 42&nbsp;Analog Kick, 46&nbsp;Pitch-Drop Tom</li>
-          <li><strong>FX</strong>: 14&nbsp;Wind Sweep, 15&nbsp;Gale, 16&nbsp;Drifting Cloud, 24&nbsp;Fold-back Siren, 30&nbsp;Fixed Robot, 43&nbsp;Laser Zap, 49&nbsp;Swell Echo Wash, 56&nbsp;Tempo Cloud, 59&nbsp;Breathing Feedback, 71&nbsp;Computer Bleeps, 72&nbsp;Saw Siren, 75&nbsp;Rising Chirp</li>
+          <li><strong>Keyboard</strong>: 1&nbsp;Glass Bell, 2&nbsp;Comb Chime, 3&nbsp;Marimba Chop, 17&nbsp;Drawbar Organ, 18&nbsp;Square Ladder, 25&nbsp;Tubular Bells, 27&nbsp;Orchestra Hit, 31&nbsp;FM Electric Piano, 37&nbsp;Self-Oscillating Bell, 39&nbsp;Tuned Comb Pluck, 44&nbsp;Dub Chord, 48&nbsp;Damped Room Keys, 50&nbsp;Touch FM Keys, 53&nbsp;Minor Seventh Stabs, 54&nbsp;Dorian Organ Chords, 61&nbsp;Rave Minor Stab, 62&nbsp;Major Key Progression, 68&nbsp;Saw Ramp Wah, 77&nbsp;Pitch-Click Pluck, 85&nbsp;Pad One-Shot, 88&nbsp;Tape Slap Keys, 93&nbsp;Major Triad Brass, 94&nbsp;Diminished Tension, 96&nbsp;Sus2 Pluck, 97&nbsp;Dominant Seventh Keys, 99&nbsp;Silent Film Dim7, 102&nbsp;Ring Beat Organ, 104&nbsp;Code: Fold by Hand, 137&nbsp;Slow Staircase, 141&nbsp;Twin Character Keys</li>
+          <li><strong>Bass</strong>: 4&nbsp;Warm Sub, 5&nbsp;Folded Growl, 19&nbsp;Octave Stack, 32&nbsp;FM Bass, 38&nbsp;Feedback Growl, 70&nbsp;Sample-and-Hold Burble, 90&nbsp;Sub Octave Saturator, 92&nbsp;Velocity Growl, 105&nbsp;Drive Sub, 106&nbsp;Reese, 107&nbsp;Acid, 108&nbsp;Wub, 109&nbsp;Pluck Bass, 110&nbsp;Crush Bass, 132&nbsp;Tectonic Sub, 140&nbsp;Twin Drive Bass</li>
+          <li><strong>Lead</strong>: 6&nbsp;Chopped Lead, 20&nbsp;Hollow Reed, 21&nbsp;Phase Matters, 22&nbsp;Aliased Arcade, 33&nbsp;FM Brass, 40&nbsp;Fold Scream, 66&nbsp;Square Octave Flip, 76&nbsp;Swoop-Up Lead, 89&nbsp;Klang Brass, 91&nbsp;Bitecrushed Lead, 101&nbsp;Resonant Saw Sweep, 103&nbsp;Code: Cutoff by Hand, 121&nbsp;Pulse Chorus, 122&nbsp;Touch FM Lead, 123&nbsp;Fold Touch, 124&nbsp;Glide Singer, 129&nbsp;Chaos Fold Lead, 134&nbsp;Pressure Beast, 138&nbsp;Slow Fold Bloom</li>
+          <li><strong>Pad</strong>: 7&nbsp;Sampled Pad, 8&nbsp;Shimmer Cloud, 9&nbsp;Frozen Cloud, 23&nbsp;Vowel Ah, 28&nbsp;Swelling Brass Pad, 34&nbsp;Warm Console, 35&nbsp;Glass Choir, 41&nbsp;Breathing Drone, 45&nbsp;Chorused Strings, 47&nbsp;Hall Pad, 52&nbsp;Pressure Swell, 55&nbsp;Frozen Choir, 60&nbsp;One-Finger Strings, 64&nbsp;Pressure Chord Swell, 65&nbsp;Grain Chord Cloud, 67&nbsp;Square Trance Gate, 69&nbsp;Backwards Swell, 73&nbsp;Random Drift Pad, 74&nbsp;Four-Bar Tide, 86&nbsp;Pad Release Tail, 87&nbsp;Notch Sweep, 95&nbsp;Augmented Dream, 98&nbsp;Half-Diminished Pad, 117&nbsp;Mixolydian Sus2, 119&nbsp;Whole Tone Aug, 125&nbsp;Event Horizon, 126&nbsp;Tuned Cloud Cathedral, 130&nbsp;Clangor Choir, 142&nbsp;Twin Chorus Pad</li>
+          <li><strong>Sekuens</strong>: 10&nbsp;Rounded Bass, 11&nbsp;Random Pluck, 12&nbsp;Broken Radio, 26&nbsp;Acid Line, 36&nbsp;Gated Ramp, 51&nbsp;Accent Fold Bass, 57&nbsp;Generative Bells, 58&nbsp;Broken Arp, 63&nbsp;Harmonic Minor Pulse, 78&nbsp;Swung Blues Bass, 79&nbsp;Phrygian Triplets, 80&nbsp;Lydian Rolls, 81&nbsp;Mixolydian Shuffle, 82&nbsp;Locrian Clock, 83&nbsp;Whole-Tone Dream, 84&nbsp;Latched Transpose, 100&nbsp;Sequenced Chord Progression, 116&nbsp;Dorian Gaps, 118&nbsp;Dim7 Harmonic, 120&nbsp;Lydian Numerals, 127&nbsp;Probability Acid Storm, 128&nbsp;Inharmonic Bell Garden, 133&nbsp;Harmonic Minor Machine, 135&nbsp;Carved Fourier Pulse, 143&nbsp;Record Loop Dorian, 144&nbsp;Record Loop Stack</li>
+          <li><strong>Perkusi</strong>: 13&nbsp;Closed Hat Loop, 29&nbsp;Ring Clang, 42&nbsp;Analog Kick, 46&nbsp;Pitch-Drop Tom, 111&nbsp;808 Kick, 112&nbsp;Snare, 113&nbsp;Open Hat, 114&nbsp;Cowbell, 115&nbsp;Clap</li>
+          <li><strong>FX</strong>: 14&nbsp;Wind Sweep, 15&nbsp;Gale, 16&nbsp;Drifting Cloud, 24&nbsp;Fold-back Siren, 30&nbsp;Fixed Robot, 43&nbsp;Laser Zap, 49&nbsp;Swell Echo Wash, 56&nbsp;Tempo Cloud, 59&nbsp;Breathing Feedback, 71&nbsp;Computer Bleeps, 72&nbsp;Saw Siren, 75&nbsp;Rising Chirp, 131&nbsp;Comb Nebula, 136&nbsp;Total Signal Path, 139&nbsp;Slow Ringing Stack</li>
           </ul>
         </details>
       </article>

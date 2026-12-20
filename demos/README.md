@@ -166,6 +166,27 @@ normalised to -1 dBFS, so the clips are equally loud side by side.
 | 135 | [Carved Fourier Pulse](presets/135-carved-fourier-pulse.mp3) | Sequence | 0:10 |
 | 136 | [Total Signal Path](presets/136-total-signal-path.mp3) | FX | 0:14 |
 
+## At the limits
+
+The limits presets (125 to 136 in the preset menu), each played the way it is meant to be heard: a phrase
+written for it, or its own sequence, then its tail ([render_limits.py](../docs/demo/render_limits.py)).
+These are the clips on the GitHub page. Normalised to -1 dBFS like the preset clips.
+
+| # | Preset | Length |
+|---|---|---|
+| 125 | [Event Horizon](limits/125-event-horizon.mp3) | 0:24 |
+| 126 | [Tuned Cloud Cathedral](limits/126-tuned-cloud-cathedral.mp3) | 0:26 |
+| 127 | [Probability Acid Storm](limits/127-probability-acid-storm.mp3) | 0:18 |
+| 128 | [Inharmonic Bell Garden](limits/128-inharmonic-bell-garden.mp3) | 0:20 |
+| 129 | [Chaos Fold Lead](limits/129-chaos-fold-lead.mp3) | 0:14 |
+| 130 | [Clangor Choir](limits/130-clangor-choir.mp3) | 0:21 |
+| 131 | [Comb Nebula](limits/131-comb-nebula.mp3) | 0:24 |
+| 132 | [Tectonic Sub](limits/132-tectonic-sub.mp3) | 0:17 |
+| 133 | [Harmonic Minor Machine](limits/133-harmonic-minor-machine.mp3) | 0:20 |
+| 134 | [Pressure Beast](limits/134-pressure-beast.mp3) | 0:19 |
+| 135 | [Carved Fourier Pulse](limits/135-carved-fourier-pulse.mp3) | 0:14 |
+| 136 | [Total Signal Path](limits/136-total-signal-path.mp3) | 0:23 |
+
 ## Samples to load
 
 The limits presets (programs 124 to 135) as one-shots to use as a source: each plays one held

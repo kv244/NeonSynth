@@ -136,7 +136,7 @@
           <h3>Playable Out of the Box</h3>
           <ul class="clean-list">
             <li>4 engines: Oscillator, Sample, Granular, and Random</li>
-            <li>104 factory presets covering basses, bells, pads, and drums</li>
+            <li>144 factory presets covering basses, bells, pads, and drums</li>
             <li>16-step sequencer with key/scale lock, ties, slides, and undo</li>
             <li>Volterra CHARACTER saturation, Chorus, and synced Ping-Pong Echo</li>
           </ul>
@@ -220,71 +220,146 @@
 
     <section id="presets" class="section container">
       <div class="section-head">
-        <h2>104 Factory Presets</h2>
-        <p>Basses, bells, pads, leads, sequences and drums. Clips load only when you press play.</p>
-        <p class="muted">Rendered by the demo scripts in <code>docs/demo</code> from the Linux VST3 build in CI, one held chord per preset (not the shipped Windows plugin). I'm the developer; these are my own renders, not a listening test.</p>
+        <h2>144 Factory Presets</h2>
+        <p>Basses, bells, pads, leads, sequences and drums. Below are the twelve presets that push NeonSynth furthest, each stacking many stages of the signal path and each played the way it is meant to be heard. Clips load only when you press play.</p>
+        <p class="muted">Rendered by <code>docs/demo/render_limits.py</code> from the Linux VST3 build (not the shipped Windows plugin), each clip normalised to -1 dBFS. I'm the developer; these are my own renders, not a listening test.</p>
       </div>
 
       <div class="grid-3">
-        <article class="card">
-          <span class="tag tag-magenta">FACTORY LIBRARY</span>
-          <h3>Factory Library Tour</h3>
-          <audio controls preload="none" aria-label="Factory Library Tour audio demo">
-            <source src="./assets/factory-library-tour.mp3" type="audio/mpeg">
+        <article class="card limit-card">
+          <span class="tag tag-magenta">AT THE LIMITS &middot; PAD</span>
+          <h3>125&nbsp;Event Horizon</h3>
+          <p><strong>Why it's interesting:</strong> The custom wave has only odd harmonics; FM at 2:1 adds the even ones, and a comb filter tuned to half the period rings on exactly those. Slow feedback modulation then makes the two families of harmonics trade places, a shape you can only get by stacking three stages.</p>
+          <p class="muted"><strong>Listen for:</strong> the even harmonics swelling and fading about every 12 seconds; pressure on the second chord opens the filter.</p>
+          <audio controls preload="none" aria-label="Event Horizon audio demo">
+            <source src="./assets/limits/125-event-horizon.mp3" type="audio/mpeg">
           </audio>
-          <p class="muted"><a href="./assets/factory-library-tour.txt">Cue list with start times and peak levels (text)</a></p>
         </article>
-
-        <article class="card">
-          <span class="tag tag-magenta">FAVOURITES</span>
-          <h3>Favourites Reel</h3>
-          <p>A sample favourites list of four presets (Touch FM Keys, Warm Sub, Glass Bell, Pressure Swell), played one after another on the same held chord, as the script does for the presets marked with the heart. User presets are skipped.</p>
-          <audio controls preload="none" aria-label="Favourites Reel audio demo">
-            <source src="./assets/favourites-reel.mp3" type="audio/mpeg">
+        <article class="card limit-card">
+          <span class="tag tag-magenta">AT THE LIMITS &middot; PAD</span>
+          <h3>126&nbsp;Tuned Cloud Cathedral</h3>
+          <p><strong>Why it's interesting:</strong> Granular clouds usually blur pitch away. Here a comb filter tuned to the note (85% feedback) resonates like a string and pulls a clear pitch back out of the breathy cloud: Karplus&ndash;Strong thinking applied to grains, with a ring modulator at 2:1 on top.</p>
+          <p class="muted"><strong>Listen for:</strong> a choir-like pitch inside the cloud. In the synth, lower DELAY and it dissolves into air.</p>
+          <audio controls preload="none" aria-label="Tuned Cloud Cathedral audio demo">
+            <source src="./assets/limits/126-tuned-cloud-cathedral.mp3" type="audio/mpeg">
           </audio>
-          <p class="muted"><a href="./assets/favourites-reel.txt">Cue list (text)</a></p>
         </article>
-
-        <article class="card">
-          <span class="tag tag-magenta">VELOCITY</span>
-          <h3>Velocity as a Tone Control</h3>
-          <p>Touch FM Keys played at velocity 25, 55, 90 and 127, then Accent Fold Bass playing its own sequence at equal loudness, so the accents come from the wavefolder.</p>
-          <audio controls preload="none" aria-label="Velocity as a Tone Control audio demo">
-            <source src="./assets/velocity-demo.mp3" type="audio/mpeg">
+        <article class="card limit-card">
+          <span class="tag tag-magenta">AT THE LIMITS &middot; SEQUENCE</span>
+          <h3>127&nbsp;Probability Acid Storm</h3>
+          <p><strong>Why it's interesting:</strong> Velocity drives the wavefolder, FM and the filter at once, and chance steps decide which notes play, so a classic acid line becomes generative: it never repeats, yet stays in E Phrygian with swing, slides and a bitcrusher.</p>
+          <p class="muted"><strong>Listen for:</strong> the accents folding harder and opening the filter; no two bars are the same.</p>
+          <audio controls preload="none" aria-label="Probability Acid Storm audio demo">
+            <source src="./assets/limits/127-probability-acid-storm.mp3" type="audio/mpeg">
           </audio>
-          <details class="preset-list">
-            <summary>Cue list</summary>
-            <ul class="clean-list">
-              <li>0.0 s: Touch FM Keys, velocity 25</li>
-              <li>3.1 s: velocity 55</li>
-              <li>6.2 s: velocity 90</li>
-              <li>9.3 s: velocity 127</li>
-              <li>13.9 s: Accent Fold Bass, sequence alone</li>
-            </ul>
-          </details>
+        </article>
+        <article class="card limit-card">
+          <span class="tag tag-magenta">AT THE LIMITS &middot; SEQUENCE</span>
+          <h3>128&nbsp;Inharmonic Bell Garden</h3>
+          <p><strong>Why it's interesting:</strong> Every oscillator here can only make whole-number harmonics, which sound pitched, not bell-like. A ring modulator at the ratio 2.76 adds sum and difference frequencies that fall between those harmonics, the classic trick that turns a harmonic tone into a metallic bell.</p>
+          <p class="muted"><strong>Listen for:</strong> augmented chords on the sequencer steps over a whole-tone line, each strike a little out of tune with itself, like real bells.</p>
+          <audio controls preload="none" aria-label="Inharmonic Bell Garden audio demo">
+            <source src="./assets/limits/128-inharmonic-bell-garden.mp3" type="audio/mpeg">
+          </audio>
+        </article>
+        <article class="card limit-card">
+          <span class="tag tag-magenta">AT THE LIMITS &middot; LEAD</span>
+          <h3>129&nbsp;Chaos Fold Lead</h3>
+          <p><strong>Why it's interesting:</strong> Feedback around a wavefolder is a chaotic system: a small change in the amount flips it from tone to noise. A random LFO changes that amount seven times a second, so every moment has a different degree of chaos, kept just short of white noise.</p>
+          <p class="muted"><strong>Listen for:</strong> the grit changing under a melody you could play, with velocity steps and legato glides.</p>
+          <audio controls preload="none" aria-label="Chaos Fold Lead audio demo">
+            <source src="./assets/limits/129-chaos-fold-lead.mp3" type="audio/mpeg">
+          </audio>
+        </article>
+        <article class="card limit-card">
+          <span class="tag tag-magenta">AT THE LIMITS &middot; PAD</span>
+          <h3>130&nbsp;Clangor Choir</h3>
+          <p><strong>Why it's interesting:</strong> With KEY tracking off, the ring modulator uses one fixed 97 Hz carrier for every note, so its sidebands land somewhere different against each chord. The timbre depends on the key you play in, something an ordinary patch never does.</p>
+          <p class="muted"><strong>Listen for:</strong> the same chord shape in C, F#, A and D, with a different clang each time.</p>
+          <audio controls preload="none" aria-label="Clangor Choir audio demo">
+            <source src="./assets/limits/130-clangor-choir.mp3" type="audio/mpeg">
+          </audio>
+        </article>
+        <article class="card limit-card">
+          <span class="tag tag-magenta">AT THE LIMITS &middot; FX</span>
+          <h3>131&nbsp;Comb Nebula</h3>
+          <p><strong>Why it's interesting:</strong> There is no oscillator pitch at all: noise goes into a comb filter with 96% feedback, which rings at the note's pitch. That is physical modelling from noise. A pitch envelope then sweeps the whole comb up two octaves over three seconds.</p>
+          <p class="muted"><strong>Listen for:</strong> hiss turning into plucked strings that rise into tune.</p>
+          <audio controls preload="none" aria-label="Comb Nebula audio demo">
+            <source src="./assets/limits/131-comb-nebula.mp3" type="audio/mpeg">
+          </audio>
+        </article>
+        <article class="card limit-card">
+          <span class="tag tag-magenta">AT THE LIMITS &middot; BASS</span>
+          <h3>132&nbsp;Tectonic Sub</h3>
+          <p><strong>Why it's interesting:</strong> FM at a ratio of 0.5 puts the modulator an octave below the note, so it adds sub-harmonics under the fundamental instead of overtones above it. Velocity opens the FM and the wavefolder together.</p>
+          <p class="muted"><strong>Listen for:</strong> soft notes staying round and hard ones cracking open; overlapping notes glide.</p>
+          <audio controls preload="none" aria-label="Tectonic Sub audio demo">
+            <source src="./assets/limits/132-tectonic-sub.mp3" type="audio/mpeg">
+          </audio>
+        </article>
+        <article class="card limit-card">
+          <span class="tag tag-magenta">AT THE LIMITS &middot; SEQUENCE</span>
+          <h3>133&nbsp;Harmonic Minor Machine</h3>
+          <p><strong>Why it's interesting:</strong> The sequencer builds diatonic chords on each step from the scale you choose. In A harmonic minor the raised seventh, G#, turns the chord on E into E major, the leading tone that pulls back home to A: music theory you can hear in one bar.</p>
+          <p class="muted"><strong>Listen for:</strong> the G# in the fourth chord (Am, F, Dm, E).</p>
+          <audio controls preload="none" aria-label="Harmonic Minor Machine audio demo">
+            <source src="./assets/limits/133-harmonic-minor-machine.mp3" type="audio/mpeg">
+          </audio>
+        </article>
+        <article class="card limit-card">
+          <span class="tag tag-magenta">AT THE LIMITS &middot; LEAD</span>
+          <h3>134&nbsp;Pressure Beast</h3>
+          <p><strong>Why it's interesting:</strong> One gesture, pressing harder on a held key, moves cutoff, level and vibrato together, so the sound answers like a bowed or blown instrument rather than a switch.</p>
+          <p class="muted"><strong>Listen for:</strong> each note growing and starting to sing as the pressure rises.</p>
+          <audio controls preload="none" aria-label="Pressure Beast audio demo">
+            <source src="./assets/limits/134-pressure-beast.mp3" type="audio/mpeg">
+          </audio>
+        </article>
+        <article class="card limit-card">
+          <span class="tag tag-magenta">AT THE LIMITS &middot; SEQUENCE</span>
+          <h3>135&nbsp;Carved Fourier Pulse</h3>
+          <p><strong>Why it's interesting:</strong> Three rhythms at three time scales: drawn CHOP depths cut steps into every single cycle of the wave, the sequencer runs in 1/16 triplets, and a synced sawtooth LFO moves the filter every eighth note.</p>
+          <p class="muted"><strong>Listen for:</strong> a timbre that pulses inside each note and a rhythm around it.</p>
+          <audio controls preload="none" aria-label="Carved Fourier Pulse audio demo">
+            <source src="./assets/limits/135-carved-fourier-pulse.mp3" type="audio/mpeg">
+          </audio>
+        </article>
+        <article class="card limit-card">
+          <span class="tag tag-magenta">AT THE LIMITS &middot; FX</span>
+          <h3>136&nbsp;Total Signal Path</h3>
+          <p><strong>Why it's interesting:</strong> Every stage in the instrument at once: custom harmonics, CHOP, noise, the wavefolder, ring and FM, all three feedback routes under the LFO, pitch and filter envelopes, velocity and pressure. It is the whole signal path in one patch.</p>
+          <p class="muted"><strong>Listen for:</strong> how it stays music rather than mush. In the synth, turn the stages off one at a time and hear each one leave.</p>
+          <audio controls preload="none" aria-label="Total Signal Path audio demo">
+            <source src="./assets/limits/136-total-signal-path.mp3" type="audio/mpeg">
+          </audio>
         </article>
       </div>
 
+      <!-- @DEMO_WAVS_START@ The Pages build keeps this card only once the release has the demo WAV zip (scripts/build_download_pages.py). -->
       <article class="card card-cyan" style="margin-top: 1.5rem;">
-        <span class="tag tag-cyan">SPACE &amp; MOTION</span>
-        <h3>Stereo Chorus, Ping-Pong Echo, Pitch Envelope</h3>
-        <p>Stereo chorus, synced ping-pong echo, and a pitch envelope for kicks, toms, and pads.</p>
-        <picture><source srcset="./assets/images/fig17-fx-page.webp" type="image/webp"><img class="plot" src="./assets/images/fig17-fx-page.png" alt="NeonSynth FX page" width="1264" height="430" decoding="async" loading="lazy"></picture>
-        <audio controls preload="none" aria-label="Space and Motion audio demo">
-          <source src="./assets/space-fx.mp3" type="audio/mpeg">
-          <source src="https://github.com/kv244/NeonSynth/releases/download/demo/neonsynth-demo.wav" type="audio/wav">
-        </audio>
+        <span class="tag tag-cyan">FULL QUALITY</span>
+        <h3>Every demo as WAV</h3>
+        <p>All the demo pieces, a clip of every factory preset and these twelve, as 48 kHz 24-bit WAV in one zip (about @DEMO_WAVS_MB@ MB), attached to the v@VERSION@ release.</p>
+        <p><a class="btn btn-outline" href="./download/demo-wavs/">Download the WAV zip</a></p>
+      </article>
+      <!-- @DEMO_WAVS_END@ -->
+
+      <article class="card card-cyan" style="margin-top: 1.5rem;">
+        <span class="tag tag-cyan">PRESET LIST</span>
+        <h3>All 144 factory presets</h3>
+        <p class="muted">The MP3s of every demo are in the <a href="https://github.com/kv244/NeonSynth/tree/master/demos">demos folder on GitHub</a>.</p>
         <details class="preset-list">
-          <summary>All 104 factory presets, by category</summary>
+          <summary>All 144 factory presets, by category</summary>
           <p class="muted">Numbered as in the synth's preset menu.</p>
           <ul class="clean-list">
-          <li><strong>Keys</strong>: 1&nbsp;Glass Bell, 2&nbsp;Comb Chime, 3&nbsp;Marimba Chop, 17&nbsp;Drawbar Organ, 18&nbsp;Square Ladder, 25&nbsp;Tubular Bells, 27&nbsp;Orchestra Hit, 31&nbsp;FM Electric Piano, 37&nbsp;Self-Oscillating Bell, 39&nbsp;Tuned Comb Pluck, 44&nbsp;Dub Chord, 48&nbsp;Damped Room Keys, 50&nbsp;Touch FM Keys, 53&nbsp;Minor Seventh Stabs, 54&nbsp;Dorian Organ Chords, 61&nbsp;Rave Minor Stab, 62&nbsp;Major Key Progression, 68&nbsp;Saw Ramp Wah, 77&nbsp;Pitch-Click Pluck, 85&nbsp;Pad One-Shot, 88&nbsp;Tape Slap Keys, 93&nbsp;Major Triad Brass, 94&nbsp;Diminished Tension, 96&nbsp;Sus2 Pluck, 97&nbsp;Dominant Seventh Keys, 99&nbsp;Silent Film Dim7, 102&nbsp;Ring Beat Organ, 104&nbsp;Code: Fold by Hand</li>
-          <li><strong>Bass</strong>: 4&nbsp;Warm Sub, 5&nbsp;Folded Growl, 19&nbsp;Octave Stack, 32&nbsp;FM Bass, 38&nbsp;Feedback Growl, 70&nbsp;Sample-and-Hold Burble, 90&nbsp;Sub Octave Saturator, 92&nbsp;Velocity Growl</li>
-          <li><strong>Lead</strong>: 6&nbsp;Chopped Lead, 20&nbsp;Hollow Reed, 21&nbsp;Phase Matters, 22&nbsp;Aliased Arcade, 33&nbsp;FM Brass, 40&nbsp;Fold Scream, 66&nbsp;Square Octave Flip, 76&nbsp;Swoop-Up Lead, 89&nbsp;Klang Brass, 91&nbsp;Bitecrushed Lead, 101&nbsp;Resonant Saw Sweep, 103&nbsp;Code: Cutoff by Hand</li>
-          <li><strong>Pad</strong>: 7&nbsp;Sampled Pad, 8&nbsp;Shimmer Cloud, 9&nbsp;Frozen Cloud, 23&nbsp;Vowel Ah, 28&nbsp;Swelling Brass Pad, 34&nbsp;Warm Console, 35&nbsp;Glass Choir, 41&nbsp;Breathing Drone, 45&nbsp;Chorused Strings, 47&nbsp;Hall Pad, 52&nbsp;Pressure Swell, 55&nbsp;Frozen Choir, 60&nbsp;One-Finger Strings, 64&nbsp;Pressure Chord Swell, 65&nbsp;Grain Chord Cloud, 67&nbsp;Square Trance Gate, 69&nbsp;Backwards Swell, 73&nbsp;Random Drift Pad, 74&nbsp;Four-Bar Tide, 86&nbsp;Pad Release Tail, 87&nbsp;Notch Sweep, 95&nbsp;Augmented Dream, 98&nbsp;Half-Diminished Pad</li>
-          <li><strong>Sequence</strong>: 10&nbsp;Rounded Bass, 11&nbsp;Random Pluck, 12&nbsp;Broken Radio, 26&nbsp;Acid Line, 36&nbsp;Gated Ramp, 51&nbsp;Accent Fold Bass, 57&nbsp;Generative Bells, 58&nbsp;Broken Arp, 63&nbsp;Harmonic Minor Pulse, 78&nbsp;Swung Blues Bass, 79&nbsp;Phrygian Triplets, 80&nbsp;Lydian Rolls, 81&nbsp;Mixolydian Shuffle, 82&nbsp;Locrian Clock, 83&nbsp;Whole-Tone Dream, 84&nbsp;Latched Transpose, 100&nbsp;Sequenced Chord Progression</li>
-          <li><strong>Percussion</strong>: 13&nbsp;Closed Hat Loop, 29&nbsp;Ring Clang, 42&nbsp;Analog Kick, 46&nbsp;Pitch-Drop Tom</li>
-          <li><strong>FX</strong>: 14&nbsp;Wind Sweep, 15&nbsp;Gale, 16&nbsp;Drifting Cloud, 24&nbsp;Fold-back Siren, 30&nbsp;Fixed Robot, 43&nbsp;Laser Zap, 49&nbsp;Swell Echo Wash, 56&nbsp;Tempo Cloud, 59&nbsp;Breathing Feedback, 71&nbsp;Computer Bleeps, 72&nbsp;Saw Siren, 75&nbsp;Rising Chirp</li>
+          <li><strong>Keys</strong>: 1&nbsp;Glass Bell, 2&nbsp;Comb Chime, 3&nbsp;Marimba Chop, 17&nbsp;Drawbar Organ, 18&nbsp;Square Ladder, 25&nbsp;Tubular Bells, 27&nbsp;Orchestra Hit, 31&nbsp;FM Electric Piano, 37&nbsp;Self-Oscillating Bell, 39&nbsp;Tuned Comb Pluck, 44&nbsp;Dub Chord, 48&nbsp;Damped Room Keys, 50&nbsp;Touch FM Keys, 53&nbsp;Minor Seventh Stabs, 54&nbsp;Dorian Organ Chords, 61&nbsp;Rave Minor Stab, 62&nbsp;Major Key Progression, 68&nbsp;Saw Ramp Wah, 77&nbsp;Pitch-Click Pluck, 85&nbsp;Pad One-Shot, 88&nbsp;Tape Slap Keys, 93&nbsp;Major Triad Brass, 94&nbsp;Diminished Tension, 96&nbsp;Sus2 Pluck, 97&nbsp;Dominant Seventh Keys, 99&nbsp;Silent Film Dim7, 102&nbsp;Ring Beat Organ, 104&nbsp;Code: Fold by Hand, 137&nbsp;Slow Staircase, 141&nbsp;Twin Character Keys</li>
+          <li><strong>Bass</strong>: 4&nbsp;Warm Sub, 5&nbsp;Folded Growl, 19&nbsp;Octave Stack, 32&nbsp;FM Bass, 38&nbsp;Feedback Growl, 70&nbsp;Sample-and-Hold Burble, 90&nbsp;Sub Octave Saturator, 92&nbsp;Velocity Growl, 105&nbsp;Drive Sub, 106&nbsp;Reese, 107&nbsp;Acid, 108&nbsp;Wub, 109&nbsp;Pluck Bass, 110&nbsp;Crush Bass, 132&nbsp;Tectonic Sub, 140&nbsp;Twin Drive Bass</li>
+          <li><strong>Lead</strong>: 6&nbsp;Chopped Lead, 20&nbsp;Hollow Reed, 21&nbsp;Phase Matters, 22&nbsp;Aliased Arcade, 33&nbsp;FM Brass, 40&nbsp;Fold Scream, 66&nbsp;Square Octave Flip, 76&nbsp;Swoop-Up Lead, 89&nbsp;Klang Brass, 91&nbsp;Bitecrushed Lead, 101&nbsp;Resonant Saw Sweep, 103&nbsp;Code: Cutoff by Hand, 121&nbsp;Pulse Chorus, 122&nbsp;Touch FM Lead, 123&nbsp;Fold Touch, 124&nbsp;Glide Singer, 129&nbsp;Chaos Fold Lead, 134&nbsp;Pressure Beast, 138&nbsp;Slow Fold Bloom</li>
+          <li><strong>Pad</strong>: 7&nbsp;Sampled Pad, 8&nbsp;Shimmer Cloud, 9&nbsp;Frozen Cloud, 23&nbsp;Vowel Ah, 28&nbsp;Swelling Brass Pad, 34&nbsp;Warm Console, 35&nbsp;Glass Choir, 41&nbsp;Breathing Drone, 45&nbsp;Chorused Strings, 47&nbsp;Hall Pad, 52&nbsp;Pressure Swell, 55&nbsp;Frozen Choir, 60&nbsp;One-Finger Strings, 64&nbsp;Pressure Chord Swell, 65&nbsp;Grain Chord Cloud, 67&nbsp;Square Trance Gate, 69&nbsp;Backwards Swell, 73&nbsp;Random Drift Pad, 74&nbsp;Four-Bar Tide, 86&nbsp;Pad Release Tail, 87&nbsp;Notch Sweep, 95&nbsp;Augmented Dream, 98&nbsp;Half-Diminished Pad, 117&nbsp;Mixolydian Sus2, 119&nbsp;Whole Tone Aug, 125&nbsp;Event Horizon, 126&nbsp;Tuned Cloud Cathedral, 130&nbsp;Clangor Choir, 142&nbsp;Twin Chorus Pad</li>
+          <li><strong>Sequence</strong>: 10&nbsp;Rounded Bass, 11&nbsp;Random Pluck, 12&nbsp;Broken Radio, 26&nbsp;Acid Line, 36&nbsp;Gated Ramp, 51&nbsp;Accent Fold Bass, 57&nbsp;Generative Bells, 58&nbsp;Broken Arp, 63&nbsp;Harmonic Minor Pulse, 78&nbsp;Swung Blues Bass, 79&nbsp;Phrygian Triplets, 80&nbsp;Lydian Rolls, 81&nbsp;Mixolydian Shuffle, 82&nbsp;Locrian Clock, 83&nbsp;Whole-Tone Dream, 84&nbsp;Latched Transpose, 100&nbsp;Sequenced Chord Progression, 116&nbsp;Dorian Gaps, 118&nbsp;Dim7 Harmonic, 120&nbsp;Lydian Numerals, 127&nbsp;Probability Acid Storm, 128&nbsp;Inharmonic Bell Garden, 133&nbsp;Harmonic Minor Machine, 135&nbsp;Carved Fourier Pulse, 143&nbsp;Record Loop Dorian, 144&nbsp;Record Loop Stack</li>
+          <li><strong>Percussion</strong>: 13&nbsp;Closed Hat Loop, 29&nbsp;Ring Clang, 42&nbsp;Analog Kick, 46&nbsp;Pitch-Drop Tom, 111&nbsp;808 Kick, 112&nbsp;Snare, 113&nbsp;Open Hat, 114&nbsp;Cowbell, 115&nbsp;Clap</li>
+          <li><strong>FX</strong>: 14&nbsp;Wind Sweep, 15&nbsp;Gale, 16&nbsp;Drifting Cloud, 24&nbsp;Fold-back Siren, 30&nbsp;Fixed Robot, 43&nbsp;Laser Zap, 49&nbsp;Swell Echo Wash, 56&nbsp;Tempo Cloud, 59&nbsp;Breathing Feedback, 71&nbsp;Computer Bleeps, 72&nbsp;Saw Siren, 75&nbsp;Rising Chirp, 131&nbsp;Comb Nebula, 136&nbsp;Total Signal Path, 139&nbsp;Slow Ringing Stack</li>
           </ul>
         </details>
       </article>

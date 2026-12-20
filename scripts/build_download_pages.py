@@ -12,7 +12,15 @@ is %download%, which matches these pages.
 The pages are noindex and not in the sitemap. The beacon is added to every HTML page when the
 environment variable CF_BEACON_TOKEN (the site token from Cloudflare Web Analytics) is set;
 otherwise the placeholder comment is simply removed.
+
+The demo WAV zip (v1.18.2): the pages carry a card between <!-- @DEMO_WAVS_START@ ... --> and
+<!-- @DEMO_WAVS_END@ -->. The workflow looks for NeonSynth-demos-v<version>-wav.zip on the latest
+release and passes its size in MB as DEMO_WAVS_MB. With it, the card stays (its markers and the
+@DEMO_WAVS_MB@ placeholder filled in) and /download/demo-wavs/ is written; without it (the zip is
+uploaded by hand after the tag) the card is cut out, so the page never links to a missing file.
+The daily scheduled build picks the zip up, or run the workflow by hand after the upload.
 """
+import re
 import html
 import os
 import pathlib
@@ -55,9 +63,35 @@ PAGE = """<!DOCTYPE html>
 """
 
 
+DEMO_WAVS = re.compile(r"[ \t]*<!-- @DEMO_WAVS_START@.*?-->\n(.*?)[ \t]*<!-- @DEMO_WAVS_END@ -->\n?", re.S)
+
+
+def demo_wavs(site, ver, mb):
+    """Keeps or cuts the WAV zip card; returns how many pages had one."""
+    n = 0
+    for page in site.rglob("*.html"):
+        s = page.read_text(encoding="utf-8")
+        if "@DEMO_WAVS_START@" not in s:
+            continue
+        s = DEMO_WAVS.sub((lambda m: m.group(1).replace("@DEMO_WAVS_MB@", mb)) if mb else "", s)
+        if "@DEMO_WAVS" in s:
+            sys.exit(f"{page}: unbalanced @DEMO_WAVS@ markers")
+        page.write_text(s, encoding="utf-8")
+        n += 1
+    return n
+
+
 def main(site, ver):
     site = pathlib.Path(site)
-    for kind, (url, what) in targets(ver).items():
+    mb = os.environ.get("DEMO_WAVS_MB", "").strip()
+    if mb and not mb.isdigit():
+        sys.exit("DEMO_WAVS_MB must be a whole number")
+    links = targets(ver)
+    if mb:
+        links["demo-wavs"] = (f"{REL}/download/v{ver}/NeonSynth-demos-v{ver}-wav.zip", "the demo WAV zip")
+    cards = demo_wavs(site, ver, mb)
+    print(f"demo WAV zip card {'kept' if mb else 'cut'} on {cards} pages")
+    for kind, (url, what) in links.items():
         d = site / "download" / kind
         d.mkdir(parents=True, exist_ok=True)
         (d / "index.html").write_text(PAGE.format(
