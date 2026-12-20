@@ -190,6 +190,7 @@ namespace
 
 int main()
 {
+    std::setvbuf (stdout, nullptr, _IONBF, 0);   // a crash on a CI runner still shows the last line printed
     juce::ScopedJuceInitialiser_GUI juceInit;   // the processor's editor code needs the message manager
 
     // The hooks must see an allocation made on the "audio" thread, or a pass below would mean nothing.

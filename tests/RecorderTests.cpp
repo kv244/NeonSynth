@@ -411,6 +411,7 @@ namespace
 
 int main()
 {
+    std::setvbuf (stdout, nullptr, _IONBF, 0);   // a crash on a CI runner still shows the last line printed
     juce::ScopedJuceInitialiser_GUI juceInit;
     testRecorderAlone();
     testLimit();

@@ -79,8 +79,8 @@ TakeDialog::TakeDialog()
 
     // Tab order: NAME, CHANGE, tick, DISCARD, SAVE.
     int order = 1;
-    for (juce::Component* c : { (juce::Component*) &nameField, (juce::Component*) &changeButton, (juce::Component*) &presetToggle,
-                                (juce::Component*) &discardButton, (juce::Component*) &saveButton })
+    for (juce::Component* c : std::initializer_list<juce::Component*> { &nameField, &changeButton, &presetToggle,
+                                                                        &discardButton, &saveButton })
     {
         c->setExplicitFocusOrder (order++);
         addAndMakeVisible (c);

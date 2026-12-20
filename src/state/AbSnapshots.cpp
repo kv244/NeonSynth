@@ -195,7 +195,7 @@ float AbSnapshots::measureDb (const juce::MemoryBlock& state)
     renderer->releaseResources();
 
     const double meanSquare = values > 0 ? sumOfSquares / (double) values : 0.0;
-    return meanSquare > 0.0 ? (float) (10.0 * std::log10 (meanSquare)) : -200.0f;
+    return meanSquare > 0.0 ? (float) (10.0 * std::log10 (juce::jmax (meanSquare, 1.0e-30))) : -200.0f;
 }
 
 juce::String AbSnapshots::soundOf (const juce::MemoryBlock& state)
