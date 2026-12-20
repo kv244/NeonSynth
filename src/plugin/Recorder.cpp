@@ -5,6 +5,8 @@
 #include "plugin/Recorder.h"
 #include <thread>
 
+size_t Recorder::compiledSize() noexcept   { return sizeof (Recorder); }
+
 bool Recorder::arm (double sampleRate)
 {
     if (state.load() != State::idle || sampleRate <= 0.0)
