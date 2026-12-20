@@ -205,7 +205,8 @@ jobs:
   # warn about code that is clean in the normal build (the build job checks warnings).
   sanitizers:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    # 75, not 45, like tsan: ASan/UBSan runs reached 45 minutes on PRs 152 and 153 and were cut off.
+    timeout-minutes: 75
 
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4.4.0
