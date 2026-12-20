@@ -412,6 +412,15 @@ namespace
 }
 
 #if JUCE_WINDOWS
+ #ifndef NOGDI
+  #define NOGDI   // wingdi.h's Chord() would clash with plugin/Chord.h's namespace
+ #endif
+ #ifndef NOMINMAX
+  #define NOMINMAX
+ #endif
+ #ifndef WIN32_LEAN_AND_MEAN
+  #define WIN32_LEAN_AND_MEAN
+ #endif
  #include <windows.h>
 namespace
 {
