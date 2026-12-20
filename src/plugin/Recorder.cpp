@@ -45,9 +45,15 @@ std::unique_ptr<Recorder::Take> Recorder::collect()
         return nullptr;
 
     auto t = std::make_unique<Take>();
-    if (buffer != nullptr)
-        t->audio = std::move (*buffer);
     t->numSamples = length.load();
+    if (buffer != nullptr)
+    {
+        // A copy of the samples taken, not a move of the whole buffer: the take owns plain,
+        // freshly sized storage (moving the 1:00 buffer crashed on MSVC builds).
+        t->audio.setSize (2, juce::jmax (1, t->numSamples));
+        for (int ch = 0; ch < 2; ++ch)
+            t->audio.copyFrom (ch, 0, *buffer, ch, 0, t->numSamples);
+    }
     t->sampleRate = rate;
     freeBuffer();
     state.store (State::idle);
