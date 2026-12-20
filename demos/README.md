@@ -1,6 +1,6 @@
 # NeonSynth demos
 
-Rendered from NeonSynth v1.17.2 by `python docs/demo/render_all.py path/to/NeonSynth.vst3`;
+Rendered from NeonSynth v1.18.1 by `python docs/demo/render_all.py path/to/NeonSynth.vst3`;
 do not edit by hand. Each piece is a 128 kbps MP3 made by the script named beside it, from the
 VST3 alone (no other instruments or effects). The full-quality 24-bit WAVs are attached to the
 release on GitHub. A cue list (.txt) gives the start time of each part where the piece has parts.
@@ -91,7 +91,7 @@ normalised to -1 dBFS, so the clips are equally loud side by side.
 | 60 | [One-Finger Strings](presets/060-one-finger-strings.mp3) | Pad | 0:13 |
 | 61 | [Rave Minor Stab](presets/061-rave-minor-stab.mp3) | Keys | 0:09 |
 | 62 | [Major Key Progression](presets/062-major-key-progression.mp3) | Keys | 0:11 |
-| 63 | [Harmonic Minor Pulse](presets/063-harmonic-minor-pulse.mp3) | Sequence | 0:10 |
+| 63 | [Harmonic Minor Pulse](presets/063-harmonic-minor-pulse.mp3) | Sequence | 0:09 |
 | 64 | [Pressure Chord Swell](presets/064-pressure-chord-swell.mp3) | Pad | 0:12 |
 | 65 | [Grain Chord Cloud](presets/065-grain-chord-cloud.mp3) | Pad | 0:14 |
 | 66 | [Square Octave Flip](presets/066-square-octave-flip.mp3) | Lead | 0:05 |
@@ -129,6 +129,42 @@ normalised to -1 dBFS, so the clips are equally loud side by side.
 | 98 | [Half-Diminished Pad](presets/098-half-diminished-pad.mp3) | Pad | 0:12 |
 | 99 | [Silent Film Dim7](presets/099-silent-film-dim7.mp3) | Keys | 0:11 |
 | 100 | [Sequenced Chord Progression](presets/100-sequenced-chord-progression.mp3) | Sequence | 0:12 |
+| 101 | [Resonant Saw Sweep](presets/101-resonant-saw-sweep.mp3) | Lead | 0:05 |
+| 102 | [Ring Beat Organ](presets/102-ring-beat-organ.mp3) | Keys | 0:06 |
+| 103 | [Code: Cutoff by Hand](presets/103-code-cutoff-by-hand.mp3) | Lead | 0:05 |
+| 104 | [Code: Fold by Hand](presets/104-code-fold-by-hand.mp3) | Keys | 0:06 |
+| 105 | [Drive Sub](presets/105-drive-sub.mp3) | Bass | 0:05 |
+| 106 | [Reese](presets/106-reese.mp3) | Bass | 0:06 |
+| 107 | [Acid](presets/107-acid.mp3) | Bass | 0:08 |
+| 108 | [Wub](presets/108-wub.mp3) | Bass | 0:05 |
+| 109 | [Pluck Bass](presets/109-pluck-bass.mp3) | Bass | 0:05 |
+| 110 | [Crush Bass](presets/110-crush-bass.mp3) | Bass | 0:05 |
+| 111 | [808 Kick](presets/111-808-kick.mp3) | Percussion | 0:03 |
+| 112 | [Snare](presets/112-snare.mp3) | Percussion | 0:10 |
+| 113 | [Open Hat](presets/113-open-hat.mp3) | Percussion | 0:09 |
+| 114 | [Cowbell](presets/114-cowbell.mp3) | Percussion | 0:03 |
+| 115 | [Clap](presets/115-clap.mp3) | Percussion | 0:10 |
+| 116 | [Dorian Gaps](presets/116-dorian-gaps.mp3) | Sequence | 0:11 |
+| 117 | [Mixolydian Sus2](presets/117-mixolydian-sus2.mp3) | Pad | 0:13 |
+| 118 | [Dim7 Harmonic](presets/118-dim7-harmonic.mp3) | Sequence | 0:12 |
+| 119 | [Whole Tone Aug](presets/119-whole-tone-aug.mp3) | Pad | 0:07 |
+| 120 | [Lydian Numerals](presets/120-lydian-numerals.mp3) | Sequence | 0:14 |
+| 121 | [Pulse Chorus](presets/121-pulse-chorus.mp3) | Lead | 0:05 |
+| 122 | [Touch FM Lead](presets/122-touch-fm-lead.mp3) | Lead | 0:06 |
+| 123 | [Fold Touch](presets/123-fold-touch.mp3) | Lead | 0:05 |
+| 124 | [Glide Singer](presets/124-glide-singer.mp3) | Lead | 0:07 |
+| 125 | [Event Horizon](presets/125-event-horizon.mp3) | Pad | 0:14 |
+| 126 | [Tuned Cloud Cathedral](presets/126-tuned-cloud-cathedral.mp3) | Pad | 0:14 |
+| 127 | [Probability Acid Storm](presets/127-probability-acid-storm.mp3) | Sequence | 0:10 |
+| 128 | [Inharmonic Bell Garden](presets/128-inharmonic-bell-garden.mp3) | Sequence | 0:11 |
+| 129 | [Chaos Fold Lead](presets/129-chaos-fold-lead.mp3) | Lead | 0:06 |
+| 130 | [Clangor Choir](presets/130-clangor-choir.mp3) | Pad | 0:14 |
+| 131 | [Comb Nebula](presets/131-comb-nebula.mp3) | FX | 0:14 |
+| 132 | [Tectonic Sub](presets/132-tectonic-sub.mp3) | Bass | 0:05 |
+| 133 | [Harmonic Minor Machine](presets/133-harmonic-minor-machine.mp3) | Sequence | 0:11 |
+| 134 | [Pressure Beast](presets/134-pressure-beast.mp3) | Lead | 0:07 |
+| 135 | [Carved Fourier Pulse](presets/135-carved-fourier-pulse.mp3) | Sequence | 0:10 |
+| 136 | [Total Signal Path](presets/136-total-signal-path.mp3) | FX | 0:14 |
 
 ## Samples to load
 

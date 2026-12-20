@@ -16,12 +16,12 @@
   57.0 s  Rising Chirp   peak   -9.3 dBFS
   60.8 s  Swoop-Up Lead   peak   -7.8 dBFS
   64.6 s  Pitch-Click Pluck   peak  -13.8 dBFS
-  68.4 s  Swung Blues Bass   peak  -11.7 dBFS
+  68.4 s  Swung Blues Bass   peak  -10.8 dBFS
   72.2 s  Phrygian Triplets   peak   -9.2 dBFS
   76.0 s  Lydian Rolls   peak  -12.4 dBFS
-  79.8 s  Mixolydian Shuffle   peak   -9.7 dBFS
+  79.8 s  Mixolydian Shuffle   peak   -9.6 dBFS
   83.6 s  Locrian Clock   peak  -15.6 dBFS
-  87.4 s  Whole-Tone Dream   peak  -16.0 dBFS
+  87.4 s  Whole-Tone Dream   peak  -16.6 dBFS
   91.2 s  Latched Transpose   peak  -16.3 dBFS
   95.0 s  Pad One-Shot   peak  -15.6 dBFS
   98.8 s  Pad Release Tail   peak  -15.9 dBFS
@@ -38,4 +38,4 @@
  140.6 s  Dominant Seventh Keys   peak  -15.2 dBFS
  144.4 s  Half-Diminished Pad   peak  -17.9 dBFS
  148.2 s  Silent Film Dim7   peak  -17.7 dBFS
- 152.0 s  Sequenced Chord Progression   peak   -7.9 dBFS
+ 152.0 s  Sequenced Chord Progression   peak   -8.8 dBFS
