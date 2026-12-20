@@ -14,10 +14,14 @@ mail or analytics service is down.
 Environment (repository secrets):
   STATS_SMTP_HOST, STATS_SMTP_PORT (465 = SSL, else STARTTLS),
   STATS_SMTP_USER, STATS_SMTP_PASSWORD, STATS_EMAIL_TO, STATS_EMAIL_FROM (optional)
-  CF_API_TOKEN, CF_ACCOUNT_ID, CF_SITE_TAG, CF_DOWNLOAD_PATH (optional, SQL LIKE
-  pattern for the download pages, default %download%)
+  CF_API_TOKEN (Account Analytics: Read), CF_ACCOUNT_ID, CF_SITE_TAG (the Web
+  Analytics site for kv244.github.io; set by scripts/deploy_cloudflare.py)
+  CF_DOWNLOAD_PATH (optional repository variable, SQL LIKE pattern for the
+  download pages that scripts/build_download_pages.py writes; default
+  /NeonSynth/download/%)
 """
 import collections
+import re
 import csv
 import datetime as dt
 import json
@@ -28,13 +32,15 @@ import sys
 import urllib.request
 from email.message import EmailMessage
 
+DOWNLOAD_PATH = "/NeonSynth/download/%"
+KIND = re.compile(r"/download/([^/]+)")
 CF_GRAPHQL = "https://api.cloudflare.com/client/v4/graphql"
 CF_QUERY = """
 query ($account: String!, $filter: AccountRumPageloadEventsAdaptiveGroupsFilter_InputObject!) {
   viewer { accounts(filter: {accountTag: $account}) {
     rumPageloadEventsAdaptiveGroups(limit: 200, filter: $filter, orderBy: [count_DESC]) {
       count
-      dimensions { countryName }
+      dimensions { countryName requestPath }
     }
   } }
 }
@@ -69,10 +75,10 @@ def cloudflare_countries(day):
     """Country counts of download-page views for the 24 h before `day` 01:00 UTC."""
     token, account, site = (os.environ.get(k, "") for k in ("CF_API_TOKEN", "CF_ACCOUNT_ID", "CF_SITE_TAG"))
     if not (token and account and site):
-        return None, "Countries: not set up yet (Cloudflare Web Analytics, planned for v1.19.1)."
+        return None, "Countries: not set up (no CF_API_TOKEN / CF_ACCOUNT_ID / CF_SITE_TAG secret)."
     end = dt.datetime.fromisoformat(day).replace(hour=1, tzinfo=dt.timezone.utc)
     flt = {"siteTag": site,
-           "requestPath_like": os.environ.get("CF_DOWNLOAD_PATH") or "%download%",
+           "requestPath_like": os.environ.get("CF_DOWNLOAD_PATH") or DOWNLOAD_PATH,
            "datetime_geq": (end - dt.timedelta(days=1)).strftime("%Y-%m-%dT%H:%M:%SZ"),
            "datetime_lt": end.strftime("%Y-%m-%dT%H:%M:%SZ")}
     body = json.dumps({"query": CF_QUERY, "variables": {"account": account, "filter": flt}}).encode()
@@ -86,7 +92,13 @@ def cloudflare_countries(day):
         groups = data["data"]["viewer"]["accounts"][0]["rumPageloadEventsAdaptiveGroups"]
     except Exception as e:  # noqa: BLE001 - a report without countries beats no report
         return None, f"Countries: Cloudflare query failed ({e.__class__.__name__}: {e})."
-    return [(g["dimensions"]["countryName"] or "Unknown", g["count"]) for g in groups], None
+    return [parse_group(g) for g in groups], None
+
+
+def parse_group(g):
+    """(country, download kind, views) from one GraphQL group; kind is installer, manual, book or release."""
+    kind = KIND.search(g["dimensions"]["requestPath"] or "")
+    return g["dimensions"]["countryName"] or "Unknown", kind.group(1) if kind else "other", g["count"]
 
 
 def countries_section(day):
@@ -95,8 +107,16 @@ def countries_section(day):
         return [note]
     if not rows:
         return ["Download clicks by country (last 24 h): none recorded."]
-    lines = [f"Download clicks by country (last 24 h, Cloudflare, sampled): {sum(c for _, c in rows)}"]
-    lines += [f"  {name:<24}{count:>6}" for name, count in rows]
+    by_kind, by_country = collections.Counter(), collections.defaultdict(collections.Counter)
+    for country, kind, count in rows:
+        by_kind[kind] += count
+        by_country[country][kind] += count
+    kinds = ", ".join(f"{k} {n}" for k, n in by_kind.most_common())
+    lines = [f"Download clicks (last 24 h, Cloudflare, sampled): {sum(by_kind.values())} ({kinds})",
+             "By country:"]
+    for country, c in sorted(by_country.items(), key=lambda kv: (-sum(kv[1].values()), kv[0])):
+        detail = ", ".join(f"{k} {n}" for k, n in c.most_common())
+        lines.append(f"  {country:<24}{sum(c.values()):>5}  ({detail})")
     return lines
 
 
