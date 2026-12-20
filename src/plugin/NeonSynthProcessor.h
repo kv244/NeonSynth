@@ -218,7 +218,7 @@ public:
 
     /** CHORD: the chord sounding now, for the header (v1.16.2; lock-free). */
     MidiRouter::ChordShown getChordShown() const noexcept   { return router.getChordShown(); }
-    int getHeldKeys (std::array<int, 16>& held) const noexcept   { return router.getHeldKeys (held); }   // v1.18.1
+    int getHeldKeys (std::array<int, 16>& held) const noexcept   { return router.getHeldKeys (held); }   // v1.18.2
 
     /** MIDI learn (v1.16.2): the editor arms, forgets and marks through this. */
     MidiLearn& getMidiLearn() noexcept           { return midiLearn; }

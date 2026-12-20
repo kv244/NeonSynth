@@ -113,7 +113,7 @@ def load(plugin, name):
 
 
 def render(plugin, name, events, seconds, tail):
-    plugin.scale = "Off"   # v1.18.1 host name "Scale": a preset with no scale of its own keeps the one set before
+    plugin.scale = "Off"   # v1.18.2 host name "Scale": a preset with no scale of its own keeps the one set before
     load(plugin, name)
     assert str(plugin.program) == name and str(plugin.scale) in ("Off", "Whole tone", "Phrygian", "Harmonic minor", "Dorian"), name
     sequenced = bool(plugin.sequencer_on)

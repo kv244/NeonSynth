@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)   # JUCE 9.0.7 needs 3.22
-project(NeonSynth VERSION 1.18.1 LANGUAGES C CXX)
+project(NeonSynth VERSION 1.18.2 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -228,7 +228,7 @@ if(NEONSYNTH_SPLIT_DWARF AND CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_CXX_CO
 endif()
 
 juce_add_plugin(NeonSynth
-    VERSION                     1.18.1
+    VERSION                     1.18.2
     COMPANY_NAME                "NeonResearch"
     COMPANY_WEBSITE             "https://github.com/kv244/NeonSynth"   # until a company site is decided (A12)
     BUNDLE_ID                   "com.neonresearch.neonsynth"
@@ -632,7 +632,7 @@ if(NEONSYNTH_BUILD_TESTS)
     #   VelocityTests         v1.16.1: VEL -> AMP, and velocity's FM, fold, pitch and feedback routes (applyVelocity): 0 = v1.15, extremes finite
     #   StepKeysTests         v1.16.1: the computer keyboard's step keys through the editor and the synth (an X display on Linux)
     #   AftertouchTests       v1.16.2: AT -> CUTOFF, AMP, VIBRATO through the processor: 0 = v1.16.1, the swell, poly AT per key
-    #   ChordTests            v1.16.2: CHORD's types and Diatonic (plugin/Chord.h), and the router's chord path; v1.18.1 Harmony, FIND, scale-only chords
+    #   ChordTests            v1.16.2: CHORD's types and Diatonic (plugin/Chord.h), and the router's chord path; v1.18.2 Harmony, FIND, scale-only chords
     #   MidiLearnTests        v1.16.2: learning, absolute and relative controllers, the state, the MiniLab 3 map
     #   GrainMovementTests    v1.16.5: SIZE / PAN SPREAD, FREEZE, the stereo cloud and its telemetry through the processor
     #   GrainPageTests        v1.16.5: the GRAIN page's controls, readouts and head (an X display on Linux)

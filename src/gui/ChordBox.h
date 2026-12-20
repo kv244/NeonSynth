@@ -28,7 +28,7 @@ public:
         attachment = std::make_unique<juce::AudioProcessorValueTreeState::ComboBoxAttachment> (apvts, "chord", *this);
     }
 
-    /** v1.18.1 scale-only chords: CHORD types SCALE cannot make on any of its roots are greyed
+    /** v1.18.2 scale-only chords: CHORD types SCALE cannot make on any of its roots are greyed
         (Aug triad and Dim 7 in Major), and a last line says why. The value itself may still be
         one of them (a preset, the host): then the closed box dims. The editor's timer calls this. */
     void setScale (StepSequencer::Scale newScale)

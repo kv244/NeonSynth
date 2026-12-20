@@ -344,7 +344,7 @@ private:
     ChordBox           chordBox { apvts };
     ChordStepsButton   chordStepsButton { apvts };   // v1.17.0: CHORD on the steps too
     ChordReadout       chordReadout { synthProcessor, voiceLeds };
-    ScaleFinder        scaleFinder { synthProcessor };   // v1.18.1: FIND, right of UNDO
+    ScaleFinder        scaleFinder { synthProcessor };   // v1.18.2: FIND, right of UNDO
     MidiLearnOverlay   midiLearnOverlay { synthProcessor, content };
 
     // The header's preset bar (PresetBar.h) and HOLD

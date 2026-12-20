@@ -416,7 +416,7 @@ NeonSynthEditor::NeonSynthEditor (NeonSynthProcessor& p)
     content.addAndMakeVisible (chordBox);       // v1.16.2: CHORD, right of the pattern row
     content.addAndMakeVisible (chordStepsButton);   // v1.17.0: STEPS, right of CHORD
     content.addAndMakeVisible (chordReadout);
-    content.addAndMakeVisible (scaleFinder);    // v1.18.1: FIND, right of UNDO
+    content.addAndMakeVisible (scaleFinder);    // v1.18.2: FIND, right of UNDO
     scaleFinder.onPick = [this] { patternRow.fillPatternWithScale(); };
 
     content.addAndMakeVisible (stepGrid);

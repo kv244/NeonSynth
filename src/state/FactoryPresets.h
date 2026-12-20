@@ -865,7 +865,7 @@ namespace FactoryPresets
                 { "width", 0.4f }, { "gain", 3.0f } },
               "-C4 -C4 -C4 -C4 C4:120 -C4 -C4 -C4 -C4 -C4 -C4 -C4 C4:120 -C4 -C4 C4:50?40" },
 
-            // v1.18.1: scale-only chords and the Harmony header, programs 116-124. A fixed CHORD with SCALE on
+            // v1.18.2: scale-only chords and the Harmony header, programs 116-124. A fixed CHORD with SCALE on
             // keeps a key or step silent when its chord leaves the scale; these set KEY and SCALE themselves.
             // seqKey 2 D, 9 A, 5 F; seqScale 2 Dorian, 4 Lydian, 5 Mixolydian, 8 Harmonic minor, 12 Whole tone.
             { "Dorian Gaps", "Sequence", "Minor 7 CHORD STEPS in A Dorian: only A, B and E make a Minor 7 inside the scale, so steps whose chord leaves the scale stay silent and the gaps are the rhythm; watch the header turn amber on them",

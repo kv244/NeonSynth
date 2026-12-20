@@ -466,7 +466,7 @@ void PresetManager::keepScaleLock (const ScaleLock& before)
     if (before.scale == (int) StepSequencer::Scale::off || scale->getIndex() != (int) StepSequencer::Scale::off)
         return;   // no lock to keep, or the preset plays in its own scale
 
-    // v1.18.1 (Julian, 17 Dec 2026): a preset with a fixed CHORD type and no scale of its own plays
+    // v1.18.2 (Julian, 17 Dec 2026): a preset with a fixed CHORD type and no scale of its own plays
     // as it was made. With SCALE on, scale-only chords would leave some of its keys silent.
     if (auto* chord = dynamic_cast<juce::AudioParameterChoice*> (apvts.getParameter ("chord"));
         chord != nullptr && chord->getIndex() >= (int) Chord::Type::major)

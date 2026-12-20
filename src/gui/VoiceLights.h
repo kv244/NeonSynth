@@ -33,7 +33,7 @@ public:
             repaint();
     }
 
-    /** v1.18.1: KEY and SCALE, for the names' spelling (Bb3 in F) and the amber of a lit note
+    /** v1.18.2: KEY and SCALE, for the names' spelling (Bb3 in F) and the amber of a lit note
         outside the scale (SCALE Off: none). The editor's timer pushes them. */
     void setScale (int newKey, StepSequencer::Scale newScale)
     {
@@ -92,7 +92,7 @@ public:
             if (level > litThreshold && notes[i] >= 0)
             {
                 // A lit voice is a pill holding its note's name, dark on the phosphor.
-                // v1.18.1: a note outside SCALE is drawn amber, fading as the phosphor ones do.
+                // v1.18.2: a note outside SCALE is drawn amber, fading as the phosphor ones do.
                 const auto pill = juce::Rectangle<float> (step - 1.0f, bounds.getHeight() - 1.0f).withCentre (c);
                 const bool outside = isOutsideScale (notes[i]);
                 const auto glowColour = outside ? neon::amber : neon::crt::phosphorGlow;

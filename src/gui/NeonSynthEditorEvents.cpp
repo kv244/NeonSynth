@@ -322,7 +322,7 @@ void NeonSynthEditor::timerCallback()
     voiceLeds.update (voices);
     voiceLeds.setLimit (voiceCount());
     {
-        // v1.18.1: KEY and SCALE for the lights' amber and spelling, and the CHORD menu's greyed types.
+        // v1.18.2: KEY and SCALE for the lights' amber and spelling, and the CHORD menu's greyed types.
         const int seqKey = juce::roundToInt (apvts.getRawParameterValue ("seqKey")->load());
         const auto seqScale = (StepSequencer::Scale) juce::roundToInt (apvts.getRawParameterValue ("seqScale")->load());
         voiceLeds.setScale (seqKey, seqScale);

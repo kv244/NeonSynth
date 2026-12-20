@@ -65,6 +65,8 @@ import build_manual  # noqa: E402  (docs/build_manual.py: project_version, headi
 
 REPO_TAG_LINK = re.compile(r"github\.com/kv244/NeonSynth/(?:blob|tree)/v(\d+\.\d+\.\d+)")
 TARGET = re.compile(r"Target instrument:\s*NeonSynth v(\d+\.\d+\.\d+)")
+# From v1.18.2 the edition is named by its release (Julian, 20 Dec 2026): "Edition v1.18.2 • <date> • Target ...".
+EDITION = re.compile(r"^Edition v(\d+\.\d+\.\d+) • .*Target instrument:", re.MULTILINE)
 
 
 def parse(version):
@@ -87,6 +89,9 @@ def check(md, version):
     target = target_version(md)
     if not target:
         problems.append("the 'Target instrument: NeonSynth vX.Y.Z' line is missing")
+    elif (edition := EDITION.search(md)) is None or edition.group(1) != target:
+        problems.append(f"the edition line must name its release: 'Edition v{target} • <date> • Target instrument: "
+                        f"NeonSynth v{target}' (the edition is named by the release it describes, from v1.18.2)")
     elif not same_minor(target, version):
         problems.append(f"the book targets v{target} but CMakeLists.txt says v{version}: "
                         f"update the edition line (and the text) for this release "
@@ -539,7 +544,7 @@ def print_pdf(html_text, pdf_path):
             page.wait_for_load_state("networkidle")
             page.evaluate("document.fonts.ready.then(() => true)")
             # Chromium shrinks the whole printed document to fit its widest element, so one wide
-            # display equation would shrink every page (v1.18.1: the body printed at 73%). Fit
+            # display equation would shrink every page (v1.18.2: the body printed at 73%). Fit
             # each equation, diagram and table to the text block on its own instead; the page is laid out at the
             # text block's width (A4 less margins, 168 mm) so the measurements are the printed ones.
             page.set_viewport_size({"width": 635, "height": 900})

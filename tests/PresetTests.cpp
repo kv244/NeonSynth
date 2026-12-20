@@ -205,7 +205,7 @@ namespace
             // The Bass and Percussion gaps (Acid, Snare, Open Hat and Clap are sequences, played with no notes)
             { "Drive Sub", { 36 } }, { "Reese", { 36, 43 } }, { "Wub", { 36 } }, { "Pluck Bass", { 36, 48 } },
             { "Crush Bass", { 36 } }, { "808 Kick", { 24 } }, { "Cowbell", { 72 } },
-            // v1.18.1: hand-played scale-only chords (one key in the scale each) and the Lead gap; the rest are sequences
+            // v1.18.2: hand-played scale-only chords (one key in the scale each) and the Lead gap; the rest are sequences
             { "Mixolydian Sus2", { 50, 57 } }, { "Whole Tone Aug", { 60, 66 } },
             { "Pulse Chorus", { 60 } }, { "Touch FM Lead", { 60 } }, { "Fold Touch", { 60 } }, { "Glide Singer", { 60, 64 } },
             // v1.18.2: the limits presets, one key each for the CHORD ones (the four sequences play alone)
@@ -624,7 +624,7 @@ namespace
         presets.loadFile (presets.userFileFor ("No Scale"), error);
         check (keyScale() == std::make_pair (5, 4), "a user preset without one keeps F Lydian");
 
-        // v1.18.1: a preset with a fixed CHORD and no scale of its own plays as made: SCALE Off.
+        // v1.18.2: a preset with a fixed CHORD and no scale of its own plays as made: SCALE Off.
         if (const int strings = factoryIndex ("Minor Seventh Stabs"); strings >= 0)
         {
             setParameter (p, "seqKey", 5.0f);

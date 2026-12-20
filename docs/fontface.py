@@ -1,6 +1,6 @@
 # NeonSynth - Copyright (C) 2026 Razvan Julian Petrescu
 # SPDX-License-Identifier: AGPL-3.0-only
-"""One typeface for the user manual and the DSP book (v1.18.1).
+"""One typeface for the user manual and the DSP book (v1.18.2).
 
 Both PDFs print their text in STIX Two Text (the same family as the STIX Two Math that draws the
 book's equations), embedded from docs/fonts/ so the result does not depend on what the build

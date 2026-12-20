@@ -22,12 +22,12 @@
         shared notes; a slide ends with exactly the new chord sounding, three voices not six;
         switching CHORD STEPS off, or stopping the sequencer, leaves nothing sounding; Diatonic
         follows KEY and SCALE on the steps; the header shows a step chord and clears on stop.
-      - Harmony (v1.18.1): naming held notes (root position, inversions, no chord), spelling for
+      - Harmony (v1.18.2): naming held notes (root position, inversions, no chord), spelling for
         the key (Bbmaj7 in F, A#m7b5 with SCALE off), roman numerals, the types each scale
         can make, FIND's key/scale map, the header line's words.
-      - Scale-only chords (v1.18.1): with SCALE on, a key or step whose chord leaves the scale
+      - Scale-only chords (v1.18.2): with SCALE on, a key or step whose chord leaves the scale
         plays nothing and the display says silent; Diatonic and SCALE Off always play.
-      - Held keys (v1.18.1): the router's snapshot of the keyboard keys down, with HOLD's.
+      - Held keys (v1.18.2): the router's snapshot of the keyboard keys down, with HOLD's.
 
     Build with CMake:  cmake --build build --target ChordTests; run it, it exits non-zero on failure.
 */
@@ -56,7 +56,7 @@ namespace
 
     constexpr double rate = 48000.0;
 
-    /** v1.18.1: the name Harmony gives `notes` (a function, not a lambda: MSVC rejects a lambda's
+    /** v1.18.2: the name Harmony gives `notes` (a function, not a lambda: MSVC rejects a lambda's
         default argument naming the scale enum). */
     juce::String nameOf (const std::vector<int>& notes, int key = 0, StepSequencer::Scale scale = StepSequencer::Scale::off)
     {
@@ -478,7 +478,7 @@ int main()
 
 
     //==========================================================================
-    std::printf ("\nHarmony (v1.18.1): naming, spelling, numerals, what a scale can make\n");
+    std::printf ("\nHarmony (v1.18.2): naming, spelling, numerals, what a scale can make\n");
     {
         using Sc = StepSequencer::Scale;
         const auto romanOf = [] (const std::vector<int>& notes, int key, StepSequencer::Scale scale)
@@ -543,7 +543,7 @@ int main()
                "CHORD's labels cannot be read as SCALE's, and there are still 14");
     }
 
-    std::printf ("\nScale-only chords and held keys (v1.18.1)\n");
+    std::printf ("\nScale-only chords and held keys (v1.18.2)\n");
     {
         Rig rig;
         rig.controls.chord = Chord::Type::major;

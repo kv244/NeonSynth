@@ -40,7 +40,7 @@ Figure 24 is new: the twelve limits presets (programs 124 to 135) as spectrogram
 
 | Figure | File | Kind | Made by |
 |---|---|---|---|
-| 1 Main window, fifteen numbered regions (retaken for v1.16.5) | `fig01-interface` | Actual application capture | `compose_ui.py --only fig01` |
+| 1 Main window, sixteen numbered regions (retaken for v1.18.2 from `CodePanelTests --shot`, which writes `ui-oscillator-running.png`) | `fig01-interface` | Actual application capture | `CodePanelTests --shot DIR`, then `compose_ui.py --only fig01` |
 | 2 The four waveforms and their spectra | `fig02-waveforms` | Plot derived from rendered audio | `render_plots.py` |
 | 3 The SOURCE panel with the SHAPE strip (retaken for v1.16.5) | `fig03-shape-strip` | Actual application capture | `compose_ui.py --only fig03` |
 | 4 Amplitude envelope | `fig04-envelope` | Plot derived from rendered audio | `render_plots.py` |
