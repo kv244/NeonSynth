@@ -314,10 +314,25 @@ public:
     // v1.17.3: the SHAPE strip's HEARD trace, one cycle of the lowest sounding Oscillator or
     // Random voice after RING, the envelope, DRIVE and the FILTER (HeardCycle.h).
 
-    /** Message thread: the editor turns the tap on while SHAPE is shown. Off, no voice taps. */
-    void setHeardCycleWanted (bool wanted) noexcept   { heardWanted.store (wanted, std::memory_order_relaxed); }
+    /** v1.18.2: who wants the tap. It runs while any of them does (the wishes are ORed). */
+    enum class HeardWish { shape = 1, slow = 2 };
 
-    /** Message thread: copies the newest cycle into `dest` if one arrived; returns true then. */
+    /** Message thread: the editor wants the tap while SHAPE is shown, and while the scope's SLOW is on
+        (v1.18.2). With no wish left, no voice taps. */
+    void setHeardCycleWanted (HeardWish who, bool wanted) noexcept
+    {
+        if (wanted) heardWishes.fetch_or (static_cast<int> (who), std::memory_order_relaxed);
+        else        heardWishes.fetch_and (~static_cast<int> (who), std::memory_order_relaxed);
+    }
+
+    /** SHAPE's wish (the tests and benchmarks turn the tap on and off with this). */
+    void setHeardCycleWanted (bool wanted) noexcept   { setHeardCycleWanted (HeardWish::shape, wanted); }
+
+    /** True while any wish stands. */
+    bool isHeardCycleWanted() const noexcept   { return heardWishes.load (std::memory_order_relaxed) != 0; }
+
+    /** Message thread: copies the newest cycle into `dest` if one arrived; returns true then. One
+        reader only (it takes the frame): the editor reads once a tick for SHAPE and SLOW both. */
     bool readHeardCycle (HeardCycle::Frame& dest) noexcept   { return heardCycle.read (dest); }
 
 private:
@@ -328,7 +343,7 @@ private:
     void updateHeardTap() noexcept;
 
     HeardCycle heardCycle;
-    std::atomic<bool> heardWanted { false };
+    std::atomic<int> heardWishes { 0 };   // HeardWish bits
 
     std::unique_ptr<Recorder> recorder;   // v1.18.2, Standalone only (made in the constructor)
     bool heardTapGiven = false;   // audio thread: the voices hold the tap

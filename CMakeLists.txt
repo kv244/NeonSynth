@@ -275,6 +275,7 @@ set(neonsynth_cpp_sources
     src/gui/SpectrumView.cpp
     src/gui/HarmonicsView.cpp
     src/gui/ShapeView.cpp
+    src/gui/SlowScope.cpp
     src/gui/SequencerView.cpp
     src/gui/StepChance.cpp
     src/gui/AdsrView.cpp
@@ -381,6 +382,9 @@ target_sources(NeonSynth
         src/gui/SampleView.cpp
         src/gui/ShapeView.h
         src/gui/ShapeView.cpp
+        src/gui/SlowScope.h
+        src/gui/SlowScope.cpp
+        src/gui/SlowScopeModel.h
         src/gui/HarmonicsView.h
         src/gui/HarmonicsView.cpp
         src/gui/LfoView.h
@@ -643,11 +647,14 @@ if(NEONSYNTH_BUILD_TESTS)
     #                         the first note or the sequencer's start, the 1:00 limit, the tail, output unchanged, the WAV bit-exact
     #   TakeDialogTests       v1.18.2: the ? menu's Record entry, the strip over the logo and the Save dialog's states
     #                         (Standalone editor; an X display on Linux)
+    #   SlowScopeTests        v1.18.2: SLOW, the scope's slow motion (gui/SlowScopeModel.h, gui/SlowScope.h): sweeps, STEP,
+    #                         PIN, the view setting, the tap's two wishes, one read for SHAPE and SLOW, audio unchanged, layout
     set(NEONSYNTH_ENGINE_TESTS RealtimeSafetyTests ParameterLayoutTests SessionStateTests StateFuzzTests EditorTests PitchTests MidiModulationTests
         PlayingTests PresetTests VoiceStealingTests SweepTests RouterTests FourierTests FourierDspTests RingFmTests VolterraTests
         ScreenshotTests PageTests EditorViewTests EditorLookTests HarmonicsViewTests FeedbackTests ChorusTests EchoTests PitchEnvelopeTests ReverbTests
         VelocityTests StepKeysTests AftertouchTests ChordTests MidiLearnTests GrainMovementTests GrainPageTests
-        FavouritesTests HeardCycleTests UpdateCheckTests CodePanelTests AbCompareTests RecorderTests TakeDialogTests)
+        FavouritesTests HeardCycleTests UpdateCheckTests CodePanelTests AbCompareTests RecorderTests TakeDialogTests
+        SlowScopeTests)
     if(NEONSYNTH_TSAN)
         # RealtimeSafetyTests replaces operator new to catch allocations, and so does TSan's
         # runtime: the two cannot be linked together. The other jobs run it.

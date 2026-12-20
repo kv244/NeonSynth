@@ -230,9 +230,20 @@ namespace
         check (panel.getValueText() == "2000.0f", "with its value as the code holds it: " + panel.getValueText());
         check (panel.getUrl().startsWith ("https://github.com/kv244/NeonSynth/blob/v" + CodePanel::versionString() + "/src/dsp/CytomicSvf.h#L"),
                "linked at the release's tag: " + panel.getUrl());
-        check (panel.getBottom() == CodePanel::bottom && panel.getX() == CodePanel::left && panel.getWidth() == CodePanel::width,
+        check (panel.getBottom() == CodePanel::defaultBottom && panel.getX() == CodePanel::left && panel.getWidth() == CodePanel::width,
                "over the bottom of the view's display");
         check (panel.getY() >= 168, "below the update notice's strip (bottom 166)");
+
+        // v1.18.2: SLOW's bar takes the bottom of the scope; the panel moves up to sit above it.
+        if (auto* scope = dynamic_cast<OscilloscopeView*> (find (*ed, "scopeView")))
+        {
+            scope->getSlow().setSlow (true);
+            check (panel.getBottom() == CodePanel::slowBottom && panel.getBottom() == 296 && panel.getY() >= 128,
+                   "SLOW on: bottom-anchored at 296, still inside the display");
+            scope->getSlow().setSlow (false);
+            check (panel.getBottom() == CodePanel::defaultBottom && panel.getBottom() == 332, "SLOW off: back at 332");
+        }
+        else check (false, "the scope is an OscilloscopeView");
 
         // The value follows the knob while it shows.
         cutoff->setValueNotifyingHost (cutoff->convertTo0to1 (500.0f));

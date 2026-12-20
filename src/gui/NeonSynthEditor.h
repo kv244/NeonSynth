@@ -120,6 +120,10 @@ public:
     RecordControls* getRecordControls() const noexcept   { return recordControls.get(); }
     CodePanel& getCodePanel() noexcept               { return codePanel; }   // v1.18.0, for the tests
 
+    // v1.18.2 SLOW: view settings saved in the state like [CODE] (not parameters, not in presets).
+    static inline const juce::Identifier slowViewPropertyId { "slowView" };   // bool, default off
+    static inline const juce::Identifier slowRatePropertyId { "slowRate" };   // 1..20 Hz, default 4
+
 private:
     using SliderAttachment   = juce::AudioProcessorValueTreeState::SliderAttachment;
     using ButtonAttachment   = juce::AudioProcessorValueTreeState::ButtonAttachment;
@@ -375,6 +379,13 @@ private:
     CodePanel        codePanel { synthProcessor, &synthProcessor.getMidiLearn() };
     juce::TextButton codeButton { "CODE" };
     void setCodePanel (bool on);
+
+    // v1.18.2 SLOW (SlowScope, a child of the scope). The HEARD tap has one reader: the timer reads
+    // it once into heardFrame and hands the frame to the SHAPE strip and to SLOW.
+    HeardCycle::Frame heardFrame;
+    void setSlowView (bool on);
+    /** SLOW's wish for the tap and the code panel's bottom: both follow SLOW on and the SCOPE view shown. */
+    void updateSlowView();
 
     // The pages and their tabs. Adding a page: its class, a slot here and a tab below.
     static constexpr int numPages = 4;

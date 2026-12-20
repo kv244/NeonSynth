@@ -412,7 +412,7 @@ void NeonSynthProcessor::pushScope (const float* left, const float* right, int n
 void NeonSynthProcessor::updateHeardTap() noexcept
 {
     const auto& voices = engine->voices;
-    const bool wanted = heardWanted.load (std::memory_order_relaxed);
+    const bool wanted = heardWishes.load (std::memory_order_relaxed) != 0;
     if (wanted != heardTapGiven)
     {
         for (auto* v : voices)

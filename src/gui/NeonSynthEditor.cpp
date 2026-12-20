@@ -608,6 +608,11 @@ NeonSynthEditor::NeonSynthEditor (NeonSynthProcessor& p)
     setSourceTab ((int) apvts.state.getProperty (sourceTabPropertyId, 0));
     setScanlines ((bool) apvts.state.getProperty (neon::crt::scanlinesPropertyId, true));
     setCodePanel ((bool) apvts.state.getProperty (codePanelPropertyId, true));
+    auto& slow = oscilloscope.getSlow();   // v1.18.2 SLOW, a view setting like [CODE]
+    slow.setRate ((int) apvts.state.getProperty (slowRatePropertyId, SlowScopeModel::defaultRate), juce::dontSendNotification);
+    slow.onRateChanged = [this] (int hz) { apvts.state.setProperty (slowRatePropertyId, hz, nullptr); };
+    slow.onSlowChanged = [this] (bool on) { setSlowView (on); };
+    setSlowView ((bool) apvts.state.getProperty (slowViewPropertyId, false));
 
     setPage ((int) apvts.state.getProperty (pagePropertyId, 0));   // shows the page and lays it out
     layout();
@@ -666,6 +671,7 @@ void NeonSynthEditor::helpMenuItemChosen (int item)
 NeonSynthEditor::~NeonSynthEditor()
 {
     stopTimer();   // the Timer base outlives our members; make sure no tick can arrive mid-teardown
+    synthProcessor.setHeardCycleWanted (NeonSynthProcessor::HeardWish::slow, false);   // v1.18.2
     content.setLookAndFeel (nullptr);   // before crtLook goes, while every control still exists
 }
 

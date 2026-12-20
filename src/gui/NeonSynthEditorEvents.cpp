@@ -112,6 +112,20 @@ void NeonSynthEditor::setCodePanel (bool on)
     apvts.state.setProperty (codePanelPropertyId, on, nullptr);
 }
 
+void NeonSynthEditor::setSlowView (bool on)
+{
+    oscilloscope.getSlow().setSlow (on, juce::dontSendNotification);
+    apvts.state.setProperty (slowViewPropertyId, on, nullptr);
+    updateSlowView();
+}
+
+void NeonSynthEditor::updateSlowView()
+{
+    const bool shown = oscilloscope.getSlow().isSlow() && oscilloscope.isVisible();
+    synthProcessor.setHeardCycleWanted (NeonSynthProcessor::HeardWish::slow, shown);
+    codePanel.setBottom (shown ? CodePanel::slowBottom : CodePanel::defaultBottom);   // above SLOW's bar
+}
+
 void NeonSynthEditor::setView (int view)
 {
     codePanel.hideNow();   // v1.18.0: a new view, a clean display
@@ -123,6 +137,7 @@ void NeonSynthEditor::setView (int view)
     spectrumButton.setToggleState (view == 1, juce::dontSendNotification);
     harmonicsButton.setToggleState (view == 2, juce::dontSendNotification);
     apvts.state.setProperty (viewPropertyId, view, nullptr);
+    updateSlowView();   // v1.18.2: SLOW lives on the SCOPE view
 }
 
 void NeonSynthEditor::setDrawMode (bool on)
@@ -285,9 +300,17 @@ void NeonSynthEditor::timerCallback()
             lowestHz = hz;
     }
 
+    // v1.18.2: the HEARD tap read once a tick, for the SHAPE strip and SLOW both (one reader).
+    const HeardCycle::Frame* heard = synthProcessor.readHeardCycle (heardFrame) ? &heardFrame : nullptr;
+
     const double sampleRate = synthProcessor.getSampleRate();
     if (oscilloscope.isVisible())
+    {
         oscilloscope.update (history, sampleRate, lowestHz);
+        const int source = juce::roundToInt (sourceValue->load());
+        oscilloscope.getSlow().update (heard, lowestHz, source == (int) VoiceInfo::Source::oscillator || source == (int) VoiceInfo::Source::random,
+                                       juce::Time::getMillisecondCounterHiRes());
+    }
     else
     {
         spectrum.update (history, sampleRate, cutoffValue->load(), filterValue->load() >= 0.5f,
@@ -311,7 +334,7 @@ void NeonSynthEditor::timerCallback()
     stepGrid.refresh();   // pattern + playhead
     updateStepKeys();     // held step keys
     sampleView.refresh(); // sample, markers, playheads
-    shapeView.refresh();  // the sculpted cycle, CHOP's steps
+    shapeView.refresh (heard);  // the sculpted cycle, CHOP's steps, HEARD
     harmonicsView.refresh();
     updateReadouts();
     synthProcessor.freeReplacedSamples();   // a sample replaced while notes played it, once they have ended
