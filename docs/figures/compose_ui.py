@@ -87,10 +87,10 @@ def px(box):
 
 # ---------------------------------------------------------------- figure 1
 FIG1_REGIONS = [                     # number, box (design px), marker (design px): on a corner or edge
-    # Retaken for v1.16.5: the header is NeonSynthEditor::layout()'s since
-    # v1.16.5 (preset bar 228-470, HOLD 474-526, SCANLINES 530-614, page tabs 618-858, voice
-    # lights 860-1228 with the chord line under them, help 1230-1264); the header markers sit
-    # just under the header's rule, between it and the panels.
+    # Retaken for v1.18.2: the header is NeonSynthEditor::layout()'s since
+    # v1.18.2 (preset bar 228-470, A/B 474-564, HOLD 568-614, page tabs 618-858, voice
+    # lights 860-1228 with the chord line under them, help 1230-1264; SCANLINES moved to the
+    # display's tab row beside CODE); the header markers sit just under the header's rule.
     (1, (28, 114, 404, 154), (6, 134)),        # with nothing under it, never on a label
     (2, (28, 186, 404, 610), (6, 400)),        # from v1.12.0 with the CUSTOM / NAIVE / DRAW row above the strip
     (3, (440, 88, 940, 336), (946, 88)),
@@ -102,28 +102,30 @@ FIG1_REGIONS = [                     # number, box (design px), marker (design p
     (9, (1230, 26, 1264, 58), (1212, 76)),      # left of 6, which sits on the right edge
     (10, (28, 648, 1252, 838), (6, 760)),
     (11, (228, 26, 470, 58), (349, 76)),        # the preset bar (v1.11.0)
-    (12, (474, 26, 526, 58), (500, 76)),        # HOLD
+    (12, (568, 26, 614, 58), (591, 76)),        # HOLD (v1.18.2: right of A/B)
     (13, (1088, 540, 1250, 630), (1256, 585)),  # GLIDE and LEGATO, MODULATION's second row
     (14, (150, 688, 1250, 716), (6, 702)),      # the pattern row, CHORD at its right (v1.16.2)
     (15, (618, 26, 858, 58), (738, 76)),        # the page tabs (v1.14.0; FX v1.15.0, GRAIN v1.16.5)
+    (16, (474, 26, 564, 58), (519, 76)),        # A/B compare (v1.18.2)
 ]
 FIG1_LEFT = 30                       # white strip left of the capture, capture px: the left markers sit in it
 FIG1_KEY = [
     (1, "Source and waveform. The left menu picks Oscillator, Sample, Granular or Random; the right menu picks the oscillator waveform."),
     (2, "The strip and its knob row: the SHAPE strip for Oscillator and Random (Figure 3), with CUSTOM, NAIVE and DRAW above it (v1.12.0); the sample for Sample and Granular (Figure 6)."),
-    (3, "Display: SCOPE or SPECTRUM view of the mix, or the HARMONICS view (Figure 11)."),
+    (3, "Display: SCOPE or SPECTRUM view of the mix, or the HARMONICS view (Figure 11); SCANLINES and CODE at the right of its tab row, SLOW in the scope's corner."),
     (4, "Envelope. AMP or FILTER: drag the four points, or turn ATTACK, DECAY, SUSTAIN and RELEASE."),
     (5, "Filter. ON, CUTOFF, the mode, and RES, DRIVE, ENV and VEL. The green band under CUTOFF is the LFO's sweep."),
     (6, "Output: WIDTH, the GAIN fader and the left and right level meters."),
     (7, "Modulation: the LFO (shape, SYNC, RATE, and its PITCH, CUTOFF and AMP depths), or with the TOUCH tab the aftertouch routes; BEND and VIBRATO, with bars for the pitch bend and mod wheel (Figure 9)."),
     (8, "Voice lights: one for each of the 16 voices, lit with its note while it sounds. Click one to set how many voices can play (1 = MONO). A chord's name appears under them."),
-    (9, "Quick help. Click it, or anywhere on the help page, or press Esc to close."),
+    (9, "The ? button: opens this manual (the installed PDF, or the manual on GitHub)."),
     (10, "Step sequencer: RUN, SYNC, rate, keyboard mode, TEMPO, SWING and GATE above; the 16 steps below (Figure 8)."),
     (11, "Preset bar: the current preset and its category, < and > to step through the presets, the name for the menu, SAVE."),
     (12, "HOLD: keys keep sounding after you let go, until HOLD is switched off."),
     (13, "GLIDE, the time to slide to a new note, and LEGATO (with one voice: overlapping keys glide without restarting)."),
     (14, "The pattern row: LENGTH, KEY and SCALE, then TOOLS, ENTER and UNDO; the CHORD menu at the right."),
     (15, "Page tabs: PLAY, FEEDBACK, FX and GRAIN (Ctrl+1 to Ctrl+4) swap the panels between the display and the sequencer."),
+    (16, "A/B compare: two versions of the whole sound; click A or B to hear one, and the copy button (A>B or B>A) copies the one you hear onto the other."),
 ]
 
 

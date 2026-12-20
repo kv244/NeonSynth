@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Licensed under the GNU Affero General Public License v3; see LICENSE.
 
-// The header line's words (v1.18.1): see HarmonyText.h.
+// The header line's words (v1.18.2): see HarmonyText.h.
 
 #include "gui/HarmonyText.h"
 #include "gui/NeonStyle.h"

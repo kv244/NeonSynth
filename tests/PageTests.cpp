@@ -13,7 +13,8 @@
         only on FEEDBACK, and its content area lies inside it, under the title;
       - the page shown is kept with the session ("page"), restored by a new editor, PLAY when
         the session has none;
-      - the header: [<] box [>] [SAVE] [HOLD] [SCANLINES] [PLAY] [FEEDBACK] [FX] [GRAIN] "16 V" lights [?],
+      - the header: [<] box [>] [SAVE] [A] [B] [A>B] [HOLD] [PLAY] [FEEDBACK] [FX] [GRAIN] "16 V" lights [?]
+        (v1.18.2: A/B compare; SCANLINES moved to the view's tab row),
         in that order, none overlapping, inside the header band and the window, and every
         button's text at its full size (not shrunk to fit), at 75%, 100% and 150%;
       - on each page, no two shown controls overlap;
@@ -60,7 +61,7 @@ namespace
                                           "helpButton", "playPageTab", "feedbackPageTab", "fxPageTab", "grainPageTab", "seqOn", "stepGrid" };
 
     // The header, left to right.
-    constexpr const char* headerOrder[] = { "presetBar", "hold", "scanlinesButton", "playPageTab", "feedbackPageTab", "fxPageTab",
+    constexpr const char* headerOrder[] = { "presetBar", "abCompare", "hold", "playPageTab", "feedbackPageTab", "fxPageTab",
                                             "grainPageTab", "voiceCountReadout", "voiceCount", "helpButton" };
     const juce::Rectangle<int> headerBand (16, 14, 1248, 56);   // drawHeaderRule's band
 
@@ -284,7 +285,7 @@ int main()
             previous = r;
             previousId = id;
         }
-        check (problems.isEmpty(), where + ": [<] box [>] [SAVE] [HOLD] [SCANLINES] [PLAY] [FEEDBACK] [FX] [GRAIN] 16 V, the lights, [?] in order, "
+        check (problems.isEmpty(), where + ": [<] box [>] [SAVE] [A] [B] [HOLD] [PLAY] [FEEDBACK] [FX] [GRAIN] 16 V, the lights, [?] in order, "
                                            "none overlapping, inside the header" + (problems.isEmpty() ? juce::String() : " (" + problems.joinIntoString ("; ") + ")"));
 
         // The preset bar's own five parts (<, the heart, the name, >, SAVE), in order inside it.

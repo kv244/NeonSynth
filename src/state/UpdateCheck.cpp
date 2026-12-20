@@ -8,7 +8,7 @@ namespace update
 {
 namespace
 {
-    const juce::String checkPrefix { "check-at-start:" }, skipPrefix { "skip:" };
+    const juce::String checkPrefix { "check-at-start:" }, skipPrefix { "skip:" }, recordingsPrefix { "recordings-folder:" };
 
     /** A version part: 1 to 4 digits, no sign, no spaces. */
     std::optional<int> part (const juce::String& s)
@@ -168,6 +168,21 @@ bool Settings::skip (const Version& v)
 bool Settings::shouldAnnounce (const Version& latest) const
 {
     return skippedVersion() != latest;
+}
+
+juce::File Settings::recordingsFolder() const
+{
+    for (const auto& line : readLines())
+        if (line.startsWith (recordingsPrefix))
+            if (const auto path = line.fromFirstOccurrenceOf (recordingsPrefix, false, false).trim();
+                juce::File::isAbsolutePath (path))
+                return juce::File (path);
+    return {};
+}
+
+bool Settings::setRecordingsFolder (const juce::File& f)
+{
+    return replaceLine (recordingsPrefix, f == juce::File() ? juce::String() : recordingsPrefix + " " + f.getFullPathName());
 }
 
 // ---------------------------------------------------------------------------------------------

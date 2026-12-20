@@ -6,6 +6,7 @@
 #include <JuceHeader.h>
 #include "gui/NeonStyle.h"
 #include "gui/SignalHistory.h"
+#include "gui/SlowScope.h"
 
 //==============================================================================
 /**
@@ -14,12 +15,26 @@
     Starts each frame on a rising zero crossing so the trace stands still. When
     notes are held it locks to the lowest note's period (the synth knows it
     exactly) and shows two cycles; otherwise it free-runs over ~20 ms.
+
+    v1.18.2: SLOW (SlowScope) is a child covering it. While SLOW is on this trace is neither
+    built nor painted; SLOW draws the heard cycle instead.
 */
 class OscilloscopeView : public juce::Component
 {
 public:
+    OscilloscopeView()
+    {
+        addAndMakeVisible (slow);
+    }
+
+    /** v1.18.2: the slow-motion view and its [SLOW] button. */
+    SlowScope& getSlow() noexcept   { return slow; }
+
     void update (const SignalHistory& history, double sampleRate, float lowestNoteHz)
     {
+        if (slow.isSlow())
+            return;   // SLOW covers the trace
+
         // Window lengths scale with the sample rate, so the scope shows the same span of time at every rate.
         const int factor = displayRateFactor (sampleRate);
         const int searchLength = baseSearchLength * factor, maxDisplay = baseMaxDisplay * factor;
@@ -76,12 +91,16 @@ public:
 
     void resized() override
     {
+        slow.setBounds (getLocalBounds());
         afterglow.clear();   // the old traces were drawn for the old size
         buildTrace();
     }
 
     void paint (juce::Graphics& g) override
     {
+        if (slow.isSlow())
+            return;   // SLOW paints the whole view
+
         // The inset and graticule never change: drawn once, then copied.
         backdrop.paint (g, getLocalBounds(), [this] (juce::Graphics& bg)
         {
@@ -175,4 +194,5 @@ private:
     juce::Path trace;            // the frame on screen
     neon::Afterglow afterglow;   // the frames before it, fading
     neon::crt::CachedPainter backdrop;
+    SlowScope slow;
 };

@@ -50,8 +50,9 @@ public:
                   FourierState& fourierState);
     ~SessionState();
 
-    /** The processor's getStateInformation(). */
-    void save (juce::MemoryBlock& destData);
+    /** The processor's getStateInformation(). Without `embedSample` an embedded sample is left
+        out (its hash stays): A/B compare (AbSnapshots.h) compares sounds this way, cheaply. */
+    void save (juce::MemoryBlock& destData, bool embedSample = true);
 
     /** The processor's setStateInformation(). A session is untrusted input: anything that
         cannot be read is ignored and leaves the current state as it was. */

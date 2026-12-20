@@ -599,7 +599,7 @@ int main()
         set (processor, "chord", 1.0f);   // Diatonic in C Major: D gives D minor
         set (processor, "seqScale", 1.0f);
         chordAfter (62, "Dm: D4 F4 A4   ii in C Major");
-        // v1.18.1: CHORD types the scale cannot make are greyed; FIND sits right of UNDO.
+        // v1.18.2: CHORD types the scale cannot make are greyed; FIND sits right of UNDO.
         pump (60);
         if (auto* box = dynamic_cast<juce::ComboBox*> (find (ed, "chord")))
             check (! box->isItemEnabled (6) && ! box->isItemEnabled (13) && box->isItemEnabled (3) && box->getItemText (2) == "Major triad",

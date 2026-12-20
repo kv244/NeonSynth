@@ -1,7 +1,7 @@
 # NeonSynth - Copyright (C) 2026 Razvan Julian Petrescu
 # SPDX-License-Identifier: AGPL-3.0-only
 # Licensed under the GNU Affero General Public License v3; see LICENSE.
-"""The companion book's drawn diagrams after Figure 1.1 (v1.18.1): they replace the text
+"""The companion book's drawn diagrams after Figure 1.1 (v1.18.2): they replace the text
 diagrams of Chapters 13 and 15, in Figure 1.1's house style (dsp_architecture.py's boxes and
 arrows, figstyle.py's colours). Drawn from the source, not from audio:
 

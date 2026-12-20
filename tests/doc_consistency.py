@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # NeonSynth - Copyright (C) 2026 Razvan Julian Petrescu
 # SPDX-License-Identifier: AGPL-3.0-only
-"""The documents against the code (v1.18.1): what a reviewer's audit of v1.18.0 found by hand.
+"""The documents against the code (v1.18.2): what a reviewer's audit of v1.18.0 found by hand.
 
 The user manual, the companion book, README.md and docs/DEVELOPMENT.md describe the code; this
 script reads the facts from the code and looks for current-state text that disagrees. It runs in
@@ -129,7 +129,7 @@ def current_sentences(path, version):
             yield no, sentence
 
 
-EDITION_NOTE = re.compile(r"^The \w+ edition (follows|merges|adds)\b")
+EDITION_NOTE = re.compile(r"^The (\w+|v\d+\.\d+\.\d+) edition (follows|merges|adds)\b")   # "The v1.18.2 edition" from v1.18.2
 
 
 # ------------------------------------------------------------------------------- 1. counts

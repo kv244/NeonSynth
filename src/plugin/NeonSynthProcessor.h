@@ -8,6 +8,7 @@
 #include <memory>
 #include "plugin/VoiceInfo.h"
 #include "plugin/HeardCycle.h"
+#include "plugin/Recorder.h"
 #include "plugin/MidiRouter.h"
 #include "plugin/MidiLogger.h"
 #include "plugin/Parameters.h"
@@ -16,6 +17,7 @@
 #include "state/SessionState.h"
 #include "plugin/MidiLearn.h"
 #include "state/PresetManager.h"
+#include "state/AbSnapshots.h"
 
 // The include firewall (v1.17.2): the voice, the modulation and the effects are only named here.
 // They live in NeonSynthProcessor::Engine, defined in NeonSynthProcessor.cpp, so a DSP header is
@@ -86,6 +88,17 @@ public:
 
     /** Presets: the factory bank, the user folder, loading and saving (message thread). */
     PresetManager& getPresetManager() noexcept            { return presetManager; }
+
+    /** v1.18.2: A/B compare, two versions of the sound and the loudness match (state/AbSnapshots.h).
+        Message thread. Kept while the processor lives, never saved. */
+    AbSnapshots& getAbSnapshots() noexcept                { return abSnapshots; }
+
+    /** v1.18.2: Record what you play (plugin/Recorder.h). Only the Standalone has one: nullptr in a
+        plug-in, which never records. */
+    Recorder* getRecorder() noexcept                      { return recorder.get(); }
+
+    /** The session as A/B compare compares sounds: getStateInformation() without an embedded sample's text. */
+    void getSoundForComparison (juce::MemoryBlock& destData)   { session.save (destData, false); }
 
     void getStateInformation (juce::MemoryBlock& destData) override        { session.save (destData); }
     void setStateInformation (const void* data, int sizeInBytes) override  { session.load (data, sizeInBytes); updateLatency(); }
@@ -205,7 +218,7 @@ public:
 
     /** CHORD: the chord sounding now, for the header (v1.16.2; lock-free). */
     MidiRouter::ChordShown getChordShown() const noexcept   { return router.getChordShown(); }
-    int getHeldKeys (std::array<int, 16>& held) const noexcept   { return router.getHeldKeys (held); }   // v1.18.1
+    int getHeldKeys (std::array<int, 16>& held) const noexcept   { return router.getHeldKeys (held); }   // v1.18.2
 
     /** MIDI learn (v1.16.2): the editor arms, forgets and marks through this. */
     MidiLearn& getMidiLearn() noexcept           { return midiLearn; }
@@ -301,10 +314,25 @@ public:
     // v1.17.3: the SHAPE strip's HEARD trace, one cycle of the lowest sounding Oscillator or
     // Random voice after RING, the envelope, DRIVE and the FILTER (HeardCycle.h).
 
-    /** Message thread: the editor turns the tap on while SHAPE is shown. Off, no voice taps. */
-    void setHeardCycleWanted (bool wanted) noexcept   { heardWanted.store (wanted, std::memory_order_relaxed); }
+    /** v1.18.2: who wants the tap. It runs while any of them does (the wishes are ORed). */
+    enum class HeardWish { shape = 1, slow = 2 };
 
-    /** Message thread: copies the newest cycle into `dest` if one arrived; returns true then. */
+    /** Message thread: the editor wants the tap while SHAPE is shown, and while the scope's SLOW is on
+        (v1.18.2). With no wish left, no voice taps. */
+    void setHeardCycleWanted (HeardWish who, bool wanted) noexcept
+    {
+        if (wanted) heardWishes.fetch_or (static_cast<int> (who), std::memory_order_relaxed);
+        else        heardWishes.fetch_and (~static_cast<int> (who), std::memory_order_relaxed);
+    }
+
+    /** SHAPE's wish (the tests and benchmarks turn the tap on and off with this). */
+    void setHeardCycleWanted (bool wanted) noexcept   { setHeardCycleWanted (HeardWish::shape, wanted); }
+
+    /** True while any wish stands. */
+    bool isHeardCycleWanted() const noexcept   { return heardWishes.load (std::memory_order_relaxed) != 0; }
+
+    /** Message thread: copies the newest cycle into `dest` if one arrived; returns true then. One
+        reader only (it takes the frame): the editor reads once a tick for SHAPE and SLOW both. */
     bool readHeardCycle (HeardCycle::Frame& dest) noexcept   { return heardCycle.read (dest); }
 
 private:
@@ -315,7 +343,9 @@ private:
     void updateHeardTap() noexcept;
 
     HeardCycle heardCycle;
-    std::atomic<bool> heardWanted { false };
+    std::atomic<int> heardWishes { 0 };   // HeardWish bits
+
+    std::unique_ptr<Recorder> recorder;   // v1.18.2, Standalone only (made in the constructor)
     bool heardTapGiven = false;   // audio thread: the voices hold the tap
 
     // Stereo frames, interleaved L/R: index i of the FIFO lives at 2i and 2i + 1.
@@ -347,6 +377,7 @@ private:
     Parameters    parameters { apvts };            // after apvts, whose parameters it looks up
     PresetManager presetManager { *this, apvts };   // after apvts, whose state it listens to
     MidiLearn     midiLearn { *this, apvts };       // after apvts, whose state keeps the mapping
+    AbSnapshots   abSnapshots { *this, presetManager };   // after presetManager, which takes and restores its snapshots
 
     static constexpr int latencyCheckHz = 10;   // how often the timer compares MIX with the reported latency
     void timerCallback() override   { updateLatency(); }
@@ -368,6 +399,11 @@ private:
 
     juce::SmoothedValue<float> outputGain { 1.0f };
     static constexpr double outputGainGlideSeconds = 0.02;   // GAIN glides over 20 ms, so automating it doesn't zipper
+
+    /** v1.18.2: A/B compare's loudness match, the very end of the chain (after the clipper; it only
+        ever lowers the level). At 1, B empty or the quieter slot heard, it is not applied at all. */
+    juce::SmoothedValue<float> abTrim { 1.0f };
+    static constexpr double abTrimGlideSeconds = 0.05;
 
     /** CUSTOM's harmonics, the drawn cycle and their wavetables. */
     FourierState fourier;

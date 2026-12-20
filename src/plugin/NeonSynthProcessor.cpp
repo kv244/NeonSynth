@@ -67,6 +67,10 @@ NeonSynthProcessor::NeonSynthProcessor()
 
     SessionState::loadDefaultPattern (sequencer);   // the session has published the built-in pad already
 
+    // v1.18.2: Record what you play exists only in the Standalone (a plug-in's host records).
+    if (wrapperType == wrapperType_Standalone)
+        recorder = std::make_unique<Recorder>();
+
     if (const auto path = MidiLogger::findMidiLogPath (wrapperType); path.isNotEmpty())
         midiLogger.start (MidiLogger::midiLogFileForNewInstance (path));
 
@@ -131,6 +135,8 @@ void NeonSynthProcessor::reset()
 void NeonSynthProcessor::releaseResources()
 {
     session.getSampleSlot().setAudioRunning (false);   // nothing reads the sample while stopped: replaced ones can be freed now
+    if (recorder != nullptr)
+        recorder->audioStopped();   // v1.18.2: a take being recorded ends with the audio
 }
 
 void NeonSynthProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
@@ -149,6 +155,8 @@ void NeonSynthProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
 
     outputGain.reset (sampleRate, outputGainGlideSeconds);
     outputGain.setCurrentAndTargetValue (juce::Decibels::decibelsToGain (parameters.gain->get()));
+    abTrim.reset (sampleRate, abTrimGlideSeconds);
+    abTrim.setCurrentAndTargetValue (abSnapshots.getTrimGain());
 
     character.setCharacter (parameters.characterType->getIndex());
     character.setMix (parameters.characterMix->get() * 0.01f);
@@ -167,6 +175,8 @@ void NeonSynthProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
     router.prepare (samplesPerBlock);
 
     session.getSampleSlot().setAudioRunning (true);
+    if (recorder != nullptr)
+        recorder->audioStarting (sampleRate);
 }
 
 void NeonSynthProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midiMessages)
@@ -261,6 +271,7 @@ void NeonSynthProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::M
 
     // Voices render straight into 'buffer', so any host block size is safe.
     // The synth plays the keyboard (filtered by the sequencer mode) plus the sequencer.
+    const bool sequencerWasStopped = sequencer.getCurrentStep() < 0;   // v1.18.2: a take can start with the sequencer
     const auto& playMidi = router.buildPlayMidi (midiMessages, numSamples, routerControls(), getPlayHead());
     updateHeardTap();   // v1.17.3: read only, the audio is the same with or without it
     synth.renderNextBlock (buffer, playMidi, 0, numSamples);
@@ -282,9 +293,17 @@ void NeonSynthProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::M
     renderOutputStage (buffer, numSamples);
     // @end
 
+    // v1.18.2: A/B compare's loudness match (state/AbSnapshots.h): one atomic read, a glide.
+    abTrim.setTargetValue (abSnapshots.getTrimGain());
+    if (abTrim.isSmoothing() || ! juce::exactlyEqual (abTrim.getTargetValue(), 1.0f))
+        abTrim.applyGain (buffer, numSamples);
+
     pushScope (buffer.getReadPointer (0),
                buffer.getReadPointer (buffer.getNumChannels() > 1 ? 1 : 0),   // mono bus: L == R
                numSamples);
+    if (recorder != nullptr)   // v1.18.2, Standalone: copies exactly what goes to the device
+        recorder->process (buffer.getReadPointer (0), buffer.getReadPointer (buffer.getNumChannels() > 1 ? 1 : 0),
+                           numSamples, playMidi, sequencerWasStopped && sequencer.getCurrentStep() >= 0);
     publishVoiceViews();
     samplesProcessed += numSamples;
 }
@@ -393,7 +412,7 @@ void NeonSynthProcessor::pushScope (const float* left, const float* right, int n
 void NeonSynthProcessor::updateHeardTap() noexcept
 {
     const auto& voices = engine->voices;
-    const bool wanted = heardWanted.load (std::memory_order_relaxed);
+    const bool wanted = heardWishes.load (std::memory_order_relaxed) != 0;
     if (wanted != heardTapGiven)
     {
         for (auto* v : voices)

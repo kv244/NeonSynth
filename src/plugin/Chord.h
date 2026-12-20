@@ -24,7 +24,7 @@ namespace Chord
     static constexpr int maxNotes = 4;
 
     /** The parameter's choices. "Min7b5" with a plain b: the window's font has no flat sign.
-        v1.18.1: labels that cannot be read as SCALE's ("Major triad" beside the scale "Major");
+        v1.18.2: labels that cannot be read as SCALE's ("Major triad" beside the scale "Major");
         the stored choices, their count and order are v1.16.2's, so sessions and presets keep them. */
     inline juce::StringArray typeNames()
     {

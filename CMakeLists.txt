@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)   # JUCE 9.0.7 needs 3.22
-project(NeonSynth VERSION 1.18.1 LANGUAGES C CXX)
+project(NeonSynth VERSION 1.18.2 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -228,7 +228,7 @@ if(NEONSYNTH_SPLIT_DWARF AND CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_CXX_CO
 endif()
 
 juce_add_plugin(NeonSynth
-    VERSION                     1.18.1
+    VERSION                     1.18.2
     COMPANY_NAME                "NeonResearch"
     COMPANY_WEBSITE             "https://github.com/kv244/NeonSynth"   # until a company site is decided (A12)
     BUNDLE_ID                   "com.neonresearch.neonsynth"
@@ -263,8 +263,10 @@ juce_add_binary_data(NeonSynthFonts
 set(neonsynth_cpp_sources
     src/state/SessionState.cpp
     src/state/PresetManager.cpp
+    src/state/AbSnapshots.cpp
     src/state/Favourites.cpp
     src/state/UpdateCheck.cpp
+    src/state/TakeFiles.cpp
     src/sequencer/StepSequencer.cpp
     src/gui/NeonSynthEditor.cpp
     src/gui/NeonSynthEditorLayout.cpp
@@ -273,12 +275,14 @@ set(neonsynth_cpp_sources
     src/gui/SpectrumView.cpp
     src/gui/HarmonicsView.cpp
     src/gui/ShapeView.cpp
+    src/gui/SlowScope.cpp
     src/gui/SequencerView.cpp
     src/gui/StepChance.cpp
     src/gui/AdsrView.cpp
     src/gui/PatternRow.cpp
     src/gui/StepKeys.cpp
     src/gui/PresetBar.cpp
+    src/gui/AbCompare.cpp
     src/gui/SampleView.cpp
     src/gui/PageBar.cpp
     src/gui/PlayPage.cpp
@@ -296,6 +300,9 @@ set(neonsynth_cpp_sources
     src/gui/ScaleFinder.cpp
     src/gui/MidiLearnOverlay.cpp
     src/gui/UpdateNotice.cpp
+    src/gui/RecordStrip.cpp
+    src/gui/TakeDialog.cpp
+    src/gui/RecordControls.cpp
     src/gui/CodePanelText.cpp
     src/gui/CodePanel.cpp
     src/plugin/NeonSynthProcessor.cpp
@@ -303,7 +310,8 @@ set(neonsynth_cpp_sources
     src/plugin/MidiRouter.cpp
     src/plugin/MidiLearn.cpp
     src/plugin/NeonSynthVoice.cpp
-    src/plugin/MidiLogger.cpp)
+    src/plugin/MidiLogger.cpp
+    src/plugin/Recorder.cpp)
 
 target_sources(NeonSynth
     PRIVATE
@@ -339,10 +347,14 @@ target_sources(NeonSynth
         src/state/SampleSlot.h
         src/state/PresetManager.h
         src/state/PresetManager.cpp
+        src/state/AbSnapshots.h
+        src/state/AbSnapshots.cpp
         src/state/Favourites.h
         src/state/Favourites.cpp
         src/state/UpdateCheck.h
         src/state/UpdateCheck.cpp
+        src/state/TakeFiles.h
+        src/state/TakeFiles.cpp
         src/state/FactoryPresets.h
         src/state/SessionState.h
         src/state/FourierState.h
@@ -370,6 +382,9 @@ target_sources(NeonSynth
         src/gui/SampleView.cpp
         src/gui/ShapeView.h
         src/gui/ShapeView.cpp
+        src/gui/SlowScope.h
+        src/gui/SlowScope.cpp
+        src/gui/SlowScopeModel.h
         src/gui/HarmonicsView.h
         src/gui/HarmonicsView.cpp
         src/gui/LfoView.h
@@ -383,6 +398,8 @@ target_sources(NeonSynth
         src/gui/StepKeys.cpp
         src/gui/PresetBar.h
         src/gui/PresetBar.cpp
+        src/gui/AbCompare.h
+        src/gui/AbCompare.cpp
         src/gui/Page.h
         src/gui/PageBar.h
         src/gui/PageBar.cpp
@@ -417,6 +434,12 @@ target_sources(NeonSynth
         src/gui/MidiLearnOverlay.cpp
         src/gui/UpdateNotice.h
         src/gui/UpdateNotice.cpp
+        src/gui/RecordStrip.h
+        src/gui/RecordStrip.cpp
+        src/gui/TakeDialog.h
+        src/gui/TakeDialog.cpp
+        src/gui/RecordControls.h
+        src/gui/RecordControls.cpp
         src/gui/CodePanel.h
         src/gui/CodePanel.cpp
         src/gui/CodePanelText.h
@@ -441,6 +464,8 @@ target_sources(NeonSynth
         src/plugin/NeonSynthVoice.cpp
         src/plugin/MidiLogger.h
         src/plugin/MidiLogger.cpp
+        src/plugin/Recorder.h
+        src/plugin/Recorder.cpp
 )
 
 target_compile_definitions(NeonSynth
@@ -607,7 +632,7 @@ if(NEONSYNTH_BUILD_TESTS)
     #   VelocityTests         v1.16.1: VEL -> AMP, and velocity's FM, fold, pitch and feedback routes (applyVelocity): 0 = v1.15, extremes finite
     #   StepKeysTests         v1.16.1: the computer keyboard's step keys through the editor and the synth (an X display on Linux)
     #   AftertouchTests       v1.16.2: AT -> CUTOFF, AMP, VIBRATO through the processor: 0 = v1.16.1, the swell, poly AT per key
-    #   ChordTests            v1.16.2: CHORD's types and Diatonic (plugin/Chord.h), and the router's chord path; v1.18.1 Harmony, FIND, scale-only chords
+    #   ChordTests            v1.16.2: CHORD's types and Diatonic (plugin/Chord.h), and the router's chord path; v1.18.2 Harmony, FIND, scale-only chords
     #   MidiLearnTests        v1.16.2: learning, absolute and relative controllers, the state, the MiniLab 3 map
     #   GrainMovementTests    v1.16.5: SIZE / PAN SPREAD, FREEZE, the stereo cloud and its telemetry through the processor
     #   GrainPageTests        v1.16.5: the GRAIN page's controls, readouts and head (an X display on Linux)
@@ -616,11 +641,20 @@ if(NEONSYNTH_BUILD_TESTS)
     #   UpdateCheckTests      v1.18.2: the Standalone's update check with saved replies (never online), its settings
     #                         file, the notice, and that a plug-in never checks (an X display on Linux)
     #   CodePanelTests        v1.18.0: the live code panel's table (every parameter, lines as in the source), values, wrapping, links
+    #   AbCompareTests        v1.18.2: A/B compare (state/AbSnapshots.h, gui/AbCompare.h): the snapshots, the loudness
+    #                         match, nothing in the session, the header control (an X display on Linux)
+    #   RecorderTests         v1.18.2: Record what you play (plugin/Recorder.h, state/TakeFiles.h): the take starts at
+    #                         the first note or the sequencer's start, the 1:00 limit, the tail, output unchanged, the WAV bit-exact
+    #   TakeDialogTests       v1.18.2: the ? menu's Record entry, the strip over the logo and the Save dialog's states
+    #                         (Standalone editor; an X display on Linux)
+    #   SlowScopeTests        v1.18.2: SLOW, the scope's slow motion (gui/SlowScopeModel.h, gui/SlowScope.h): sweeps, STEP,
+    #                         PIN, the view setting, the tap's two wishes, one read for SHAPE and SLOW, audio unchanged, layout
     set(NEONSYNTH_ENGINE_TESTS RealtimeSafetyTests ParameterLayoutTests SessionStateTests StateFuzzTests EditorTests PitchTests MidiModulationTests
         PlayingTests PresetTests VoiceStealingTests SweepTests RouterTests FourierTests FourierDspTests RingFmTests VolterraTests
         ScreenshotTests PageTests EditorViewTests EditorLookTests HarmonicsViewTests FeedbackTests ChorusTests EchoTests PitchEnvelopeTests ReverbTests
         VelocityTests StepKeysTests AftertouchTests ChordTests MidiLearnTests GrainMovementTests GrainPageTests
-        FavouritesTests HeardCycleTests UpdateCheckTests CodePanelTests)
+        FavouritesTests HeardCycleTests UpdateCheckTests CodePanelTests AbCompareTests RecorderTests TakeDialogTests
+        SlowScopeTests)
     if(NEONSYNTH_TSAN)
         # RealtimeSafetyTests replaces operator new to catch allocations, and so does TSan's
         # runtime: the two cannot be linked together. The other jobs run it.
@@ -638,6 +672,11 @@ if(NEONSYNTH_BUILD_TESTS)
         # Kept where they were before v1.11.1, so the test programs land in the same place.
         set_target_properties(${program} PROPERTIES
             RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/${program}_artefacts/$<CONFIG>)
+        # The processor is about 400 KB, and several test programs keep two or three on the stack:
+        # more than Windows' default 1 MB stack (a stack overflow on MSVC, v1.18.2). 16 MB, as Linux allows.
+        if(MSVC)
+            target_link_options(${program} PRIVATE /STACK:16777216)
+        endif()
     endforeach()
 
     foreach(test ${NEONSYNTH_UNIT_TESTS})

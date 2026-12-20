@@ -1,6 +1,6 @@
 # NeonSynth demos
 
-Rendered from NeonSynth v1.18.1 by `python docs/demo/render_all.py path/to/NeonSynth.vst3`;
+Rendered from NeonSynth v1.18.2 by `python docs/demo/render_all.py path/to/NeonSynth.vst3`;
 do not edit by hand. Each piece is a 128 kbps MP3 made by the script named beside it, from the
 VST3 alone (no other instruments or effects). The full-quality 24-bit WAVs are attached to the
 release on GitHub. A cue list (.txt) gives the start time of each part where the piece has parts.
@@ -165,6 +165,14 @@ normalised to -1 dBFS, so the clips are equally loud side by side.
 | 134 | [Pressure Beast](presets/134-pressure-beast.mp3) | Lead | 0:07 |
 | 135 | [Carved Fourier Pulse](presets/135-carved-fourier-pulse.mp3) | Sequence | 0:10 |
 | 136 | [Total Signal Path](presets/136-total-signal-path.mp3) | FX | 0:14 |
+| 137 | [Slow Staircase](presets/137-slow-staircase.mp3) | Keys | 0:06 |
+| 138 | [Slow Fold Bloom](presets/138-slow-fold-bloom.mp3) | Lead | 0:05 |
+| 139 | [Slow Ringing Stack](presets/139-slow-ringing-stack.mp3) | FX | 0:06 |
+| 140 | [Twin Drive Bass](presets/140-twin-drive-bass.mp3) | Bass | 0:06 |
+| 141 | [Twin Character Keys](presets/141-twin-character-keys.mp3) | Keys | 0:06 |
+| 142 | [Twin Chorus Pad](presets/142-twin-chorus-pad.mp3) | Pad | 0:11 |
+| 143 | [Record Loop Dorian](presets/143-record-loop-dorian.mp3) | Sequence | 0:10 |
+| 144 | [Record Loop Stack](presets/144-record-loop-stack.mp3) | Sequence | 0:11 |
 
 ## At the limits
 

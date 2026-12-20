@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Licensed under the GNU Affero General Public License v3; see LICENSE.
 
-// FIND and its scale map (v1.18.1): see ScaleFinder.h.
+// FIND and its scale map (v1.18.2): see ScaleFinder.h.
 
 #include "gui/ScaleFinder.h"
 #include "gui/CrtFrame.h"

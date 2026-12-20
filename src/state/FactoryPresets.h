@@ -865,7 +865,7 @@ namespace FactoryPresets
                 { "width", 0.4f }, { "gain", 3.0f } },
               "-C4 -C4 -C4 -C4 C4:120 -C4 -C4 -C4 -C4 -C4 -C4 -C4 C4:120 -C4 -C4 C4:50?40" },
 
-            // v1.18.1: scale-only chords and the Harmony header, programs 116-124. A fixed CHORD with SCALE on
+            // v1.18.2: scale-only chords and the Harmony header, programs 116-124. A fixed CHORD with SCALE on
             // keeps a key or step silent when its chord leaves the scale; these set KEY and SCALE themselves.
             // seqKey 2 D, 9 A, 5 F; seqScale 2 Dorian, 4 Lydian, 5 Mixolydian, 8 Harmonic minor, 12 Whole tone.
             { "Dorian Gaps", "Sequence", "Minor 7 CHORD STEPS in A Dorian: only A, B and E make a Minor 7 inside the scale, so steps whose chord leaves the scale stay silent and the gaps are the rhythm; watch the header turn amber on them",
@@ -1083,6 +1083,64 @@ namespace FactoryPresets
                 { "echoSync", 1.0f }, { "echoDivision", 1.0f }, { "echoFeedback", 50.0f }, { "echoPingPong", 1.0f }, { "echoMix", 25.0f },
                 { "reverbSize", 85.0f }, { "reverbMix", 40.0f }, { "width", 1.0f }, { "gain", -14.3f } },
               nullptr, nullptr, "1:1 2:0.3 3:0.5 4:0.15 5:0.4 6:0.1 7:0.3 8:0.1 9:0.2 11:0.15 13:0.1" },
+
+            // ── v1.18.2: slow-motion studies (SLOW), A/B twins (A/B) and recordable sequences (Record) ──
+            { "Slow Staircase", "Keys", "One held note whose cycle is cut into 16 steps by drawn CHOP depths, from none to full: turn SLOW on (RATE 2 to 4) and watch the triangle lose a little more of itself at each step, a staircase of steps in one cycle; hold C3",
+              { { "waveform", 2.0f }, { "chopOvertone", 100.0f }, { "chopComb", 1.0f },
+                { "cutoff", 9000.0f }, { "attack", 0.01f }, { "decay", 0.5f }, { "sustain", 0.9f }, { "release", 0.5f },
+                { "reverbSize", 40.0f }, { "reverbMix", 12.0f }, { "gain", -2.9f } },
+              nullptr, nullptr, nullptr, "0 2 4 6 8 10 12 14 15 13 11 9 7 5 3 1" },
+
+            { "Slow Fold Bloom", "Lead", "A pure sine folded back on itself (FOLD 100%, DRIVE 6): turn SLOW on and watch each cycle sprout extra ripples where the wave is folded; lower FOLD DRIVE and the ripples smooth out into the sine again; hold C3",
+              { { "waveform", 0.0f }, { "foldMix", 100.0f }, { "foldDrive", 6.0f },
+                { "cutoff", 12000.0f }, { "attack", 0.01f }, { "decay", 0.3f }, { "sustain", 0.9f }, { "release", 0.4f },
+                { "glide", 60.0f }, { "chorusMix", 15.0f }, { "reverbSize", 40.0f }, { "reverbMix", 12.0f }, { "gain", -3.5f } } },
+
+            { "Slow Ringing Stack", "FX", "RING at 1.5, FOLD, CHOP and a resonant low-pass stacked on one sawtooth: turn SLOW on and watch the filter ring after each edge of the cycle, then the fold, the ring and the chop each reshape what it rings on; turn stages off one at a time; hold C2",
+              { { "waveform", 3.0f }, { "ringRatio", 1.5f }, { "ringMix", 40.0f },
+                { "foldMix", 35.0f }, { "foldDrive", 2.0f },
+                { "chopOvertone", 40.0f }, { "chopComb", 2.0f },
+                { "cutoff", 1400.0f }, { "filterRes", 75.0f }, { "filterDrive", 20.0f },
+                { "attack", 0.02f }, { "decay", 0.5f }, { "sustain", 0.9f }, { "release", 0.8f },
+                { "chorusMix", 25.0f }, { "reverbSize", 60.0f }, { "reverbMix", 20.0f }, { "width", 0.8f }, { "gain", -6.0f } } },
+
+            { "Twin Drive Bass", "Bass", "An A/B starting point: a sawtooth through a resonant low-pass with filter DRIVE at 0. Store this as A, then in B turn only filter DRIVE up to 70%: A/B matches the loudness, so what you hear change is the growl added to the resonance; play C1 to C2",
+              { { "waveform", 3.0f }, { "cutoff", 700.0f }, { "filterRes", 55.0f }, { "filterDrive", 0.0f },
+                { "filterEnvAmt", 2.0f }, { "filterDecay", 0.35f }, { "filterSustain", 0.2f },
+                { "attack", 0.005f }, { "decay", 0.4f }, { "sustain", 0.8f }, { "release", 0.25f },
+                { "gain", -9.2f } } },
+
+            { "Twin Character Keys", "Keys", "An A/B starting point: a plain triangle key with CHARACTER set to Glass Harmonic at MIX 0. Store this as A, then in B turn only CHARACTER MIX up to 100%: the same note gains bright glassy overtones at the same loudness; play C4 to C5",
+              { { "waveform", 2.0f }, { "characterType", 2.0f }, { "characterMix", 0.0f },
+                { "cutoff", 6000.0f }, { "attack", 0.003f }, { "decay", 1.2f }, { "sustain", 0.1f }, { "release", 0.6f },
+                { "reverbSize", 40.0f }, { "reverbMix", 10.0f }, { "gain", -1.1f } } },
+
+            { "Twin Chorus Pad", "Pad", "An A/B starting point: a sawtooth pad with the CHORUS set slow and deep but its MIX at 0. Store this as A, then in B turn only CHORUS MIX up to 60%: the loudness stays the same, the pad starts to move and widen; hold chords",
+              { { "waveform", 3.0f }, { "cutoff", 1800.0f }, { "filterRes", 15.0f },
+                { "attack", 0.6f }, { "decay", 0.8f }, { "sustain", 0.8f }, { "release", 1.5f },
+                { "chorusRate", 0.4f }, { "chorusDepth", 70.0f }, { "chorusMix", 0.0f },
+                { "width", 0.8f }, { "gain", -9.4f } } },
+
+            { "Record Loop Dorian", "Sequence", "A D Dorian pluck line, one bar of 1/16 at 120 BPM that starts on load and loops every 2 s: press Record in the Standalone for four bars, then load the take as a Sample or Granular source and play it back at any pitch",
+              { { "waveform", 3.0f }, { "cutoff", 1500.0f }, { "filterRes", 30.0f }, { "filterEnvAmt", 2.0f }, { "filterDecay", 0.18f }, { "filterSustain", 0.0f },
+                { "attack", 0.002f }, { "decay", 0.25f }, { "sustain", 0.0f }, { "release", 0.15f },
+                { "seqOn", 1.0f }, { "seqRate", 1.0f }, { "seqGate", 0.5f }, { "seqTempo", 120.0f }, { "seqKey", 2.0f }, { "seqScale", 2.0f },
+                { "echoSync", 1.0f }, { "echoDivision", 5.0f }, { "echoFeedback", 35.0f }, { "echoMix", 20.0f },
+                { "reverbSize", 45.0f }, { "reverbMix", 15.0f }, { "width", 0.7f }, { "gain", -7.1f } },
+              "D3:110 F3:80 A3:90 C4:100 D4:90 C4:70 A3:90 F3:80 "
+              "G3:110 A3:80 C4:90 D4:100 F4:90 D4:70 C4:90 A3:80" },
+
+            { "Record Loop Stack", "Sequence", "Stacked stages on a four-second A minor pentatonic line (1/8 at 120 BPM, it starts on load): a sawtooth with FM, a ring at RATIO 2, FOLD, a comb at 30%, Tape Slap, chorus, echo and hall; press Record for one pass of the line and load the take as a Granular source for a cloud of it",
+              { { "waveform", 3.0f }, { "fmIndex", 0.5f }, { "ringRatio", 2.0f }, { "ringMix", 20.0f },
+                { "foldMix", 30.0f }, { "foldDrive", 2.5f }, { "fbDelay", 30.0f }, { "fbTune", 1.0f },
+                { "cutoff", 2200.0f }, { "filterRes", 35.0f }, { "filterEnvAmt", 1.5f }, { "filterDecay", 0.3f }, { "filterSustain", 0.1f },
+                { "attack", 0.004f }, { "decay", 0.35f }, { "sustain", 0.2f }, { "release", 0.3f },
+                { "seqOn", 1.0f }, { "seqRate", 0.0f }, { "seqGate", 0.6f }, { "seqTempo", 120.0f }, { "seqKey", 9.0f }, { "seqScale", 10.0f },
+                { "characterType", 1.0f }, { "characterMix", 30.0f }, { "chorusMix", 30.0f },
+                { "echoSync", 1.0f }, { "echoDivision", 2.0f }, { "echoFeedback", 40.0f }, { "echoPingPong", 1.0f }, { "echoMix", 25.0f },
+                { "reverbSize", 70.0f }, { "reverbMix", 30.0f }, { "width", 0.9f }, { "gain", -4.1f } },
+              "A2:110 C3:80 E3:90 G3:100 A3:90 G3:70 E3:90 C3:80 "
+              "D3:110 E3:80 G3:90 A3:100 C4:90 A3:70 G3:90 E3:80" },
         };
         return presets;
     }

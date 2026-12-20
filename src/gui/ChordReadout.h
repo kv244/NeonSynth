@@ -11,7 +11,7 @@
 /**
     The header's line under the voice lights (v1.16.2, layout-spec.md sections 2 and 3): the
     chord CHORD plays ("Cmaj7: C3 E3 G3 B3", the notes VOICES dropped in amber), or, while a
-    control waits for a MIDI controller, MIDI learn's status in its place. v1.18.1: with CHORD
+    control waits for a MIDI controller, MIDI learn's status in its place. v1.18.2: with CHORD
     Off it names the chord the hand holds, with SCALE on its place in the scale, and why a
     chord SCALE keeps silent (HarmonyText builds the words). With no chord sounding,
     CHORD on, STEPS off and the sequencer running, a dim hint says that the pattern plays single

@@ -8,7 +8,7 @@
 #include "plugin/NeonSynthProcessor.h"
 
 /**
-    FIND (v1.18.1, layout-spec.md section 7): hold notes, press FIND, and a map lights every
+    FIND (v1.18.2, layout-spec.md section 7): hold notes, press FIND, and a map lights every
     key and scale on the SCALE list that has them all (C E G: C Major, F Major, G Major, C
     Lydian, C Mixolydian, ...: one chord cannot decide the key). The map is a fixed 12 x 12
     grid, rows SCALE's list, columns KEY's, so nothing jumps as notes change; it follows the
