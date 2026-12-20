@@ -5,15 +5,16 @@
 Renders every demo in docs/demo at full length and fills demos/ (v1.17.2).
 
 demos/ holds what the GitHub page plays: a 128 kbps MP3 of each demo piece, its cue list where
-the script writes one, a clip of every factory preset in demos/presets/, and README.md, the
-index (written here, with each clip's length and the script that makes it). The full-quality
+the script writes one, a clip of every factory preset in demos/presets/, the limits presets'
+one-shots in demos/samples/ (mono FLAC, to LOAD as a Sample or Granular source; v1.18.2), and
+README.md, the index (written here, with each clip's length and the script that makes it). The full-quality
 24-bit WAVs stay out of git: they are left in the WAV folder (with --zip, packed into one zip)
 to be attached to the release.
 
     python docs/demo/render_all.py path/to/NeonSynth.vst3 [--wav-dir DIR] [--only NAME ...] [--zip]
 
 --wav-dir   where the scripts write their WAVs, stems and reports (default build/demo-wav)
---only      renders only the named demos (the names in DEMOS below, or "presets")
+--only      renders only the named demos (the names in DEMOS below, "presets" or "samples")
 --zip       also packs the master WAVs and the preset WAVs into NeonSynth-demos-v<version>-wav.zip
 
 About 15 minutes. Needs the Python test requirements (numpy, mido, pedalboard) and, for the
@@ -199,6 +200,14 @@ def main() -> int:
                 failed.append(f"presets/{wav.stem}.mp3")
         (presets / STAMP).write_text(build, encoding="utf-8")
 
+    if not only or "samples" in only:
+        # Lossless and small (mono, about 0.7 MB each), so the files themselves go in git: a sample
+        # to load should not be an MP3.
+        print("=== samples: render_one_shots.py", flush=True)
+        result = subprocess.run([sys.executable, str(DEMO / "render_one_shots.py"), vst, str(OUT / "samples")])
+        if result.returncode != 0:
+            return 1
+
     write_index(set(failed))
     if "--zip" in sys.argv:
         archive = wav_dir / f"NeonSynth-demos-v{version()}-wav.zip"
@@ -279,6 +288,27 @@ def write_index(failed: set = frozenset()) -> None:
         name, kind = names.get(rest, (rest, ""))
         lines.append(f"| {int(number)} | [{name}](presets/{mp3.name}) | {kind} | "
                      f"{clip_length(mp3)} |")
+    lines += [
+        "",
+        "## Samples to load",
+        "",
+        "The limits presets (programs 124 to 135) as one-shots to use as a source: each plays one held",
+        "C4 (MIDI 60), dry (no echo, reverb or sequencer), as mono 24-bit FLAC normalised to -1 dBFS",
+        "([render_one_shots.py](../docs/demo/render_one_shots.py)). Click LOAD (or drag the file onto",
+        "the window), choose Source Sample or Granular, and set ROOT to C4 (60) so it plays in tune.",
+        "Seven of them hold the preset's chord on C, so set CHORD Off when you play them back.",
+        "",
+        "| # | Sample | Best as | Length |",
+        "|---|---|---|---|",
+    ]
+    best = {"event-horizon": "Granular", "tuned-cloud-cathedral": "Granular", "clangor-choir": "Granular",
+            "comb-nebula": "Granular or Sample", "total-signal-path": "Granular", "inharmonic-bell-garden": "Sample (a bell)"}
+    for flac in sorted((OUT / "samples").glob("*.flac")):
+        number, _, rest = flac.stem.partition("-")
+        key = rest.removesuffix("-C4")
+        name = names.get(key, (key, ""))[0]
+        lines.append(f"| {int(number)} | [{name}](samples/{flac.name}) | {best.get(key, 'Sample or Granular')} | "
+                     f"{length(seconds(flac))} |")
     (OUT / "README.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 

@@ -129,3 +129,26 @@ normalised to -1 dBFS, so the clips are equally loud side by side.
 | 98 | [Half-Diminished Pad](presets/098-half-diminished-pad.mp3) | Pad | 0:12 |
 | 99 | [Silent Film Dim7](presets/099-silent-film-dim7.mp3) | Keys | 0:11 |
 | 100 | [Sequenced Chord Progression](presets/100-sequenced-chord-progression.mp3) | Sequence | 0:12 |
+
+## Samples to load
+
+The limits presets (programs 124 to 135) as one-shots to use as a source: each plays one held
+C4 (MIDI 60), dry (no echo, reverb or sequencer), as mono 24-bit FLAC normalised to -1 dBFS
+([render_one_shots.py](../docs/demo/render_one_shots.py)). Click LOAD (or drag the file onto
+the window), choose Source Sample or Granular, and set ROOT to C4 (60) so it plays in tune.
+Seven of them hold the preset's chord on C, so set CHORD Off when you play them back.
+
+| # | Sample | Best as | Length |
+|---|---|---|---|
+| 124 | [Event Horizon](samples/124-event-horizon-C4.flac) | Granular | 0:11 |
+| 125 | [Tuned Cloud Cathedral](samples/125-tuned-cloud-cathedral-C4.flac) | Granular | 0:12 |
+| 126 | [Probability Acid Storm](samples/126-probability-acid-storm-C4.flac) | Sample or Granular | 0:06 |
+| 127 | [Inharmonic Bell Garden](samples/127-inharmonic-bell-garden-C4.flac) | Sample (a bell) | 0:02 |
+| 128 | [Chaos Fold Lead](samples/128-chaos-fold-lead-C4.flac) | Sample or Granular | 0:06 |
+| 129 | [Clangor Choir](samples/129-clangor-choir-C4.flac) | Granular | 0:10 |
+| 130 | [Comb Nebula](samples/130-comb-nebula-C4.flac) | Granular or Sample | 0:10 |
+| 131 | [Tectonic Sub](samples/131-tectonic-sub-C4.flac) | Sample or Granular | 0:06 |
+| 132 | [Harmonic Minor Machine](samples/132-harmonic-minor-machine-C4.flac) | Sample or Granular | 0:07 |
+| 133 | [Pressure Beast](samples/133-pressure-beast-C4.flac) | Sample or Granular | 0:07 |
+| 134 | [Carved Fourier Pulse](samples/134-carved-fourier-pulse-C4.flac) | Sample or Granular | 0:06 |
+| 135 | [Total Signal Path](samples/135-total-signal-path-C4.flac) | Granular | 0:09 |

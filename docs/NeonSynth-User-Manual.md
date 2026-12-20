@@ -1240,6 +1240,8 @@ Click **LOAD**, or drag one WAV, AIFF, or FLAC file onto the window, then select
 
 Click **PAD** to restore the built-in sample. This is a four-second pad rooted at MIDI note 60, labelled C4, and provides a ready-made source for both Sample and Granular operation.
 
+**Ready-made samples (v1.18.2).** The repository's [demos/samples](https://github.com/kv244/NeonSynth/tree/master/demos/samples) folder holds twelve more sources to load: one held C4 of each limits preset (programs 124 to 135), dry, as mono FLAC. Load one, set **ROOT** to C4 (60) and it plays in tune. The long, changing ones (Event Horizon, Tuned Cloud Cathedral, Clangor Choir, Comb Nebula and Total Signal Path) make the richest grain clouds; the shorter ones, such as Inharmonic Bell Garden, Tectonic Sub and Chaos Fold Lead, suit Sample playback. Seven of them hold their preset's chord on C, so set CHORD to Off when you play them, or each key plays a chord of chords. The folder's README lists them all.
+
 ### What happens to an imported file
 
 NeonSynth averages the input channels to mono, keeps at most the first 60 seconds, and normalises the resulting sample to a −1 dBFS peak before preparing its internal 24-bit representation. Importing a stereo file therefore does not preserve its original stereo image; stereo output is subsequently created through voice panning.
