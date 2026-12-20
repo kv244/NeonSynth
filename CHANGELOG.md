@@ -39,6 +39,14 @@ follow the version link to get them.
 
 ## Unreleased
 
+Planned for v1.18.2 "Harmonies" (v1.18.1 will not be released; its content ships in v1.18.2):
+
+- A/B compare: [A], [B] and a copy button ([A>B] or [B>A]) right of SAVE; the first click on B copies the sound into B, a click on either puts back that whole version (as a preset load does, UNDO starting afresh); a right-click menu has Copy A to B, Copy B to A and Clear B. Loudness match while B is set: each version is measured by an offline reference render (a C major chord, 1.5 s, on the message thread) and the louder one is played quieter by the difference, as one smoothed gain at the end of the chain (one atomic float, not applied while it is 1; at most 24 dB; the lit button's hint gives it). Not saved with the session, no parameter. HOLD moves right and SCANLINES moves to the display's tab row.
+- Record what you play (Standalone only): **?** > Record what you play... arms a strip over the logo; the take starts with the first note the synth plays or the sequencer's start, is limited to 1:00, keeps the release tail (until 100 ms under -80 dBFS), and a save dialog writes a 24-bit stereo WAV (and, ticked by default, the preset) to Documents/NeonSynth/Recordings, or a folder chosen with CHANGE... The buffer is allocated on arming; the audio thread only copies. The output is unchanged.
+- SLOW: [SLOW] on the SCOPE view traces the HEARD cycle of the lowest voice at 1 to 20 sweeps a second, with a ghost ("before", or the amber PIN), PAUSE, STEP and RATE; it shares the HEARD tap (the editor reads it once per tick). A view setting, saved with the session.
+- Eight factory presets, 136 to 143 (the bank holds 144): Slow Staircase, Slow Fold Bloom, Slow Ringing Stack, Twin Drive Bass, Twin Character Keys, Twin Chorus Pad, Record Loop Dorian and Record Loop Stack.
+- Documentation: the manual's sections on A/B, recording and SLOW, three recipes, and book sections 20.8 and 20.9.
+
 Site only, ships when merged (no plug-in change, so no release needed):
 
 - Site sign-ups: a Cloudflare Worker (workers/signup) stores the "Stay in the loop" form's sign-ups in KV and serves a token-protected CSV export; the form posts to it once `SIGNUP_ENDPOINT` in site/app.js is set (until then it posts to Web3Forms), with a privacy line saying the address stays in our own Cloudflare account ([#137](https://github.com/kv244/NeonSynth/pull/137)). No change to the plug-in.

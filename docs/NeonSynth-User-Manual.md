@@ -22,6 +22,7 @@ Each feature section carries a short tag under its heading, so you can tell what
 
 | Last checked against | Chapters |
 |---|---|
+| v1.18.2 | [A/B compare: two versions of the sound](#ab-compare-two-versions-of-the-sound), [Record what you play (Standalone)](#record-what-you-play-standalone), [SLOW: the scope in slow motion](#slow-the-scope-in-slow-motion), [Finding your way around](#finding-your-way-around) (SCANLINES and HOLD moved, the ? menu), [Keyboard and mouse shortcuts](#keyboard-and-mouse-shortcuts), [Sound-design starting points](#sound-design-starting-points) (three recipes), [Troubleshooting](#troubleshooting) |
 | v1.18.1 | [The scale lock: KEY and SCALE](#the-scale-lock-key-and-scale) (FIND), [CHORD: one key plays a chord](#chord-one-key-plays-a-chord) (scale-only chords, the new names), [Chord names: what the header line says](#chord-names-what-the-header-line-says), [Scope, spectrum, voices, and meters](#scope-spectrum-voices-and-meters) (the voice lights), [The factory bank](#the-factory-bank) (presets 104 to 123), [Sound-design starting points](#sound-design-starting-points), [Troubleshooting](#troubleshooting) (CHORD), the [parameter reference](#parameter-reference) (Key, Scale and Chord), and [Signal path](#signal-path) (Figure 10 as history) |
 | v1.18.0 | [The code panel: the C++ behind a control](#the-code-panel-the-c-behind-a-control) (in [Output and visual feedback](#output-and-visual-feedback)), [Presets](#presets) (the factory bank, presets 102 and 103), [Finding your way around](#finding-your-way-around) (the display's tab row, and [Update check (Standalone)](#update-check-standalone)), [Getting started](#getting-started) ([Install the Windows release](#install-the-windows-release), the installer's not-code-signed notice), [Keyboard and mouse shortcuts](#keyboard-and-mouse-shortcuts) (the code panel), [Learning through the source code](#learning-through-the-source-code) |
 | v1.17.3 | [Sculpting a waveform](#sculpting-a-waveform) ([The SHAPE strip](#the-shape-strip), HEARD and Figure 22), [Output and visual feedback](#output-and-visual-feedback) (the SCOPE's caption, apart from the code panel), the signal-flow Figures 10 and 20 (the HEARD and SCOPE markers) |
@@ -52,6 +53,17 @@ The sound-design settings are starting points to set by hand; most of them are a
 ## What's new in this version
 
 Each release adds its entry at the top of this section; the full history, fixes and internal changes included, is in the [CHANGELOG](https://github.com/kv244/NeonSynth/blob/master/CHANGELOG.md).
+
+### Unreleased: v1.18.2 "Harmonies"
+
+- **A/B compare.** Three buttons right of SAVE in the preset bar: **[A]**, **[B]** and a copy button that reads **[A>B]** (or **[B>A]** while B is heard). Click B and NeonSynth copies the sound you hear into B; change B, then click A and B to hear the two versions of the whole sound, pattern included. NeonSynth plays the louder one a little quieter, so that you judge the sound and not the level. Nothing is saved with the session. See [A/B compare: two versions of the sound](#ab-compare-two-versions-of-the-sound).
+- **Record what you play (Standalone only).** The **?** menu gains **Record what you play...**. A strip over the logo shows the take; it starts with your first note or the sequencer's start, holds up to 1:00, keeps the release tail, and a save dialog writes a 24-bit WAV to Documents/NeonSynth/Recordings, with the preset beside it if you leave **Save the preset too** ticked. See [Record what you play (Standalone)](#record-what-you-play-standalone).
+- **SLOW.** A **[SLOW]** button on the SCOPE view draws the cycle a voice plays, filter and all, once per RATE (1 to 20 times a second) as a bright trace with a beam, so you can watch FOLD, CHOP, RING and the filter work. PAUSE, STEP and PIN hold a cycle still and keep a reference to compare with. See [SLOW: the scope in slow motion](#slow-the-scope-in-slow-motion).
+- **Two controls moved.** **HOLD** sits a little to the right in the header, and **SCANLINES** is now at the right end of the display's tab row, beside **[CODE]**; neither works differently. See [Finding your way around](#finding-your-way-around).
+- **Eight new factory presets** (programs 136 to 143, so the bank now holds 144): three SLOW studies, three A/B twins and two sequences made to record. See [The factory bank](#the-factory-bank).
+- **Three new recipes** in [Sound-design starting points](#sound-design-starting-points): [Record a pattern, freeze it into a pad](#record-a-pattern-freeze-it-into-a-pad), [Learn one control with A/B](#learn-one-control-with-ab) and [Watch FOLD, CHOP and the filter in slow motion](#watch-fold-chop-and-the-filter-in-slow-motion).
+- **Publisher.** NeonSynth is published by NeonResearch: the installer's default folder and the VST3 manufacturer name change, and the plug-in ID does not. See [Install the Windows release](#install-the-windows-release).
+- **Nothing changes in the sound:** no new parameter, and sessions and presets render as before. A/B's level match acts only while B holds a sound.
 
 ### v1.18.1 "Harmony"
 
@@ -318,16 +330,19 @@ Earlier versions: [CHANGELOG](https://github.com/kv244/NeonSynth/blob/master/CHA
   - [CHARACTER and MIX](#character-and-mix)
   - [Scope, spectrum, voices, and meters](#scope-spectrum-voices-and-meters)
   - [The code panel: the C++ behind a control](#the-code-panel-the-c-behind-a-control)
+  - [SLOW: the scope in slow motion](#slow-the-scope-in-slow-motion)
 - [Presets](#presets)
   - [The preset bar](#the-preset-bar)
   - [Favourites](#favourites)
   - [Save your own](#save-your-own)
+  - [A/B compare: two versions of the sound](#ab-compare-two-versions-of-the-sound)
   - [Presets in a DAW](#presets-in-a-daw)
   - [The factory bank](#the-factory-bank)
   - [The limits presets, seen](#the-limits-presets-seen)
 - [Saving, automation, and MIDI](#saving-automation-and-midi)
   - [Save the sound and pattern](#save-the-sound-and-pattern)
   - [Keep sample-based sessions portable](#keep-sample-based-sessions-portable)
+  - [Record what you play (Standalone)](#record-what-you-play-standalone)
   - [Automate controls](#automate-controls)
   - [MIDI learn: map a knob to a control](#midi-learn-map-a-knob-to-a-control)
   - [MIDI scope and limitations](#midi-scope-and-limitations)
@@ -345,6 +360,9 @@ Earlier versions: [CHANGELOG](https://github.com/kv244/NeonSynth/blob/master/CHA
   - [Broken arpeggio](#broken-arpeggio)
   - [Breathing feedback](#breathing-feedback)
   - [Stacking stages: pitch out of noise](#stacking-stages-pitch-out-of-noise)
+  - [Record a pattern, freeze it into a pad](#record-a-pattern-freeze-it-into-a-pad)
+  - [Learn one control with A/B](#learn-one-control-with-ab)
+  - [Watch FOLD, CHOP and the filter in slow motion](#watch-fold-chop-and-the-filter-in-slow-motion)
 - [Troubleshooting](#troubleshooting)
   - [No sound](#no-sound)
   - [A control seems to do nothing](#a-control-seems-to-do-nothing)
@@ -460,19 +478,19 @@ Only after those differences become familiar should you add chords, sequencing, 
 
 ![The NeonSynth window with fifteen numbered regions: 1 source and waveform menus, 2 the strip with the CUSTOM, NAIVE and DRAW switches above it and its knobs, 3 the display with its SCOPE, SPECTRUM and HARMONICS tabs, 4 envelope graph and knobs with the AMP, FILTER and PITCH tabs, 5 filter, 6 output with the width slider, CHARACTER, gain fader and meters, 7 modulation with its LFO and TOUCH tabs, 8 voice lights, 9 the ? button, which opens the manual, 10 the step sequencer, 11 the preset bar, 12 HOLD, 13 GLIDE and LEGATO, 14 the sequencer's pattern row with the CHORD menu, 15 the page tabs PLAY, FEEDBACK, FX and GRAIN.](images/fig01-interface.png)
 
-Figure 1. The main window (v1.16.5 at 150%, the PLAY page, Source set to Oscillator, Sawtooth, with the sequencer running, and LFO CUTOFF at +1.5 octaves at 2 Hz, so the green band under CUTOFF and the dot in the LFO view show). *Actual application capture; the numbered outlines and the key below the picture were added.* Regions 1–15 are explained in the key, and the window is described panel by panel in the table below. The header holds the name with the version under it, the preset bar (11), HOLD (12), SCANLINES, the four page tabs (15), the voice lights (8) and the ? button (9), which opens this manual.
+Figure 1. The main window (v1.16.5 at 150%, the PLAY page, Source set to Oscillator, Sawtooth, with the sequencer running, and LFO CUTOFF at +1.5 octaves at 2 Hz, so the green band under CUTOFF and the dot in the LFO view show). *Actual application capture; the numbered outlines and the key below the picture were added.* Regions 1–15 are explained in the key, and the window is described panel by panel in the table below. The header holds the name with the version under it, the preset bar (11), HOLD (12), the four page tabs (15), the voice lights (8) and the ? button (9), which opens this manual.
 
 The window looks like an old computer monitor: glowing phosphor text and traces on a dark green screen, behind a grey bezel, with faint scanlines across it. It has six panels, each outlined in its own colour. SOURCE, on the left, is where the sound starts: what plays, and how it is shaped before the envelope. The middle column shows the sound (scope or spectrum) above the envelope and filter. On the right, OUTPUT sets and measures the level, and MODULATION below it makes the sound move. SEQUENCER runs along the bottom. Above them all, the header holds the preset bar, HOLD, SCANLINES, the page tabs (v1.14.0; FX since v1.15.0; GRAIN since v1.16.5), the voice lights and the ? button, which opens the manual. Colours carry the same meaning everywhere: cyan for the source and output, amber for the envelope and sequencer, magenta for the filter and the granular controls, and green for modulation.
 
 | Panel | What you do there |
 |---|---|
 | SOURCE | Pick the sound source and waveform. For Sample and Granular, load audio, choose the loop mode, and set the markers on the waveform; for Oscillator and Random, the SHAPE strip and its knobs chop, fold and add noise to the wave. The **RING** tab in the title row (v1.13.0) swaps the knob row for the ring modulator and FM. |
-| Display | Switch between SCOPE, SPECTRUM and HARMONICS to see the mix. **[CODE]** at the right end of the tab row (v1.18.0) shows or hides the code panel, which names the lines of C++ behind a control while you move it (see [The code panel](#the-code-panel-the-c-behind-a-control)). |
+| Display | Switch between SCOPE, SPECTRUM and HARMONICS to see the mix. **SCANLINES** (v1.18.2, it was in the header) and **[CODE]** sit at the right end of the tab row; on the SCOPE, **[SLOW]** draws one cycle in slow motion (see [SLOW](#slow-the-scope-in-slow-motion)). **[CODE]** (v1.18.0) shows or hides the code panel, which names the lines of C++ behind a control while you move it (see [The code panel](#the-code-panel-the-c-behind-a-control)). |
 | ENVELOPE | Set the shape of each note: drag the points on the graph or turn ATTACK, DECAY, SUSTAIN and RELEASE. The **AMP** tab shapes the level, the **FILTER** tab the filter's own envelope, the **PITCH** tab (v1.15.0) a drop in pitch at the start of each note. |
 | FILTER | Switch the filter in with ON, set its CUTOFF and mode, and the RES, DRIVE, ENV and VEL knobs. |
 | OUTPUT | Set WIDTH, colour the whole sound with CHARACTER and its MIX, raise or lower the volume with the GAIN fader beside the meters, and watch the left and right levels. |
 | MODULATION | Set the LFO (shape, rate, sync) and how far it moves the pitch, cutoff and level; set the pitch-bend range and the mod wheel's vibrato; set **GLIDE** and switch **LEGATO**. The **TOUCH** tab (v1.16.2) swaps the LFO for the aftertouch controls. |
-| Header | The name, NeonSynth, with the version you are running in small type under it (the same number as in the installer and the manual, so a question or a screenshot says which release it is). Choose, step through and save presets in the preset bar, and mark favourites with its heart; latch your keys with **HOLD**; switch between the **PLAY**, **FEEDBACK**, **FX** and **GRAIN** pages; see which of the 16 voices are sounding, click a light to set how many voices can play, switch the scanlines with **SCANLINES**, and open this manual with **?**. While a chord plays, a line under the voice lights names it. |
+| Header | The name, NeonSynth, with the version you are running in small type under it (the same number as in the installer and the manual, so a question or a screenshot says which release it is). Choose, step through and save presets in the preset bar, and mark favourites with its heart; latch your keys with **HOLD**, which sits right of **SAVE**, **[A]**, **[B]** and the copy button (v1.18.2; see [A/B compare](#ab-compare-two-versions-of-the-sound)); switch between the **PLAY**, **FEEDBACK**, **FX** and **GRAIN** pages; see which of the 16 voices are sounding, click a light to set how many voices can play, and open this manual with **?**. In the Standalone, **?** also starts a recording (see [Record what you play](#record-what-you-play-standalone)); a strip over the logo shows it. The scanlines are switched in the display's tab row. While a chord plays, a line under the voice lights names it. |
 | SEQUENCER | Start a pattern, edit its steps, and set timing and keyboard interaction. The pattern row above the grid sets the pattern's **LENGTH**, its **KEY** and **SCALE**, and holds **TOOLS**, **ENTER** and **UNDO**, and the **CHORD** menu (v1.16.2) with **STEPS** beside it, which lets the pattern and the step keys play chords too. |
 
 ### The signal flow at a glance
@@ -500,16 +518,16 @@ What works without a mouse, what does not yet, and what helps with a small or di
 - **Keyboard:** the pages (Ctrl+1 to Ctrl+4), pattern undo (Ctrl+Z), the step keys (Q to I and A to K) and Esc (cancels a waiting MIDI learn) work from the keyboard once the window has it; see [Keyboard and mouse shortcuts](#keyboard-and-mouse-shortcuts). Everything else needs a mouse or another pointer: NeonSynth sets no keyboard focus order of its own, and its knobs, sliders, envelope graphs and step grid cannot be operated from the keyboard in this version.
 - **Without the window:** every host parameter can be set and automated from the DAW's own parameter list or generic editor, which hosts usually make keyboard and screen-reader friendly, and MIDI learn maps any of them to a controller; see the [parameter reference](#parameter-reference) for what each one does. The step pattern, the CHOP pattern, the harmonics and the drawn cycle are not host parameters and need the window.
 - **Screen readers:** NeonSynth has not been tested with one, and its controls are not given names for one, so a screen reader cannot be relied on in this version.
-- **Size and reading:** the window scales from 75% to 150% (960 × 645 to 1920 × 1290 pixels), text included; see [Window size](#window-size). Labels are at least 12 pixels at 100%. Values are shown as text next to every knob, not only as a position. **SCANLINES** can be switched off for a plainer screen, and **[CODE]** switches off the panel that appears over the display when you move a control. The panel never takes the keyboard.
+- **Size and reading:** the window scales from 75% to 150% (960 × 645 to 1920 × 1290 pixels), text included; see [Window size](#window-size). Labels are at least 12 pixels at 100%. Values are shown as text next to every knob, not only as a position. **SCANLINES** can be switched off for a plainer screen, **[SLOW]** is off until you switch it on, and **[CODE]** switches off the panel that appears over the display when you move a control. The panel never takes the keyboard. A/B, SLOW and the recorder's strip are mouse controls and have no keyboard shortcut; the recorder's save dialog is the exception (Return saves).
 - **Colour:** each panel has its own colour, but the controls are labelled in words and their values shown as text, so no setting is told by colour alone.
 
 ### Scanlines
 
-**SCANLINES** in the header switches the faint horizontal lines across the screen on or off. They are on in a new instance. The choice is saved with the session, like the SCOPE / SPECTRUM choice; it is a view setting, not a parameter, so a DAW cannot automate it and it never changes the sound. Clicks pass straight through the lines to the controls under them.
+**SCANLINES**, at the right end of the display's tab row (v1.18.2; it was in the header), switches the faint horizontal lines across the screen on or off. They are on in a new instance. The choice is saved with the session, like the SCOPE / SPECTRUM choice; it is a view setting, not a parameter, so a DAW cannot automate it and it never changes the sound. Clicks pass straight through the lines to the controls under them.
 
 ### Quick help
 
-Click **?** in the top-right corner of the window. In the Standalone, **?** opens a small menu. Its first choice, **Open the user manual**, opens this manual: the PDF installed beside the Standalone when it finds one, and the manual on GitHub when it does not. The other two choices control the update check, described in the next section. In the plug-in, **?** opens the manual directly. To learn what a control does, rest the pointer on it for its hint.
+Click **?** in the top-right corner of the window. In the Standalone, **?** opens a small menu. Its first choices, **Record what you play...** and **Show the recordings folder** (v1.18.2; see [Record what you play](#record-what-you-play-standalone)), open the recorder. **Open the user manual** opens this manual: the PDF installed beside the Standalone when it finds one, and the manual on GitHub when it does not. The last two choices control the update check, described in the next section. In the plug-in, **?** opens the manual directly. To learn what a control does, rest the pointer on it for its hint.
 
 ### Update check (Standalone)
 
@@ -1733,6 +1751,25 @@ Two factory presets are built to try it with. **Code: Cutoff by Hand** (program 
 
 The code is explained in Volume 2, [The DSP Behind NeonSynth](theory/DSP-Behind-NeonSynth.md); the same book says how the panel is made (§20.7).
 
+### SLOW: the scope in slow motion
+
+*(advanced)*
+
+The scope draws the sum of all voices too fast to follow. **SLOW** draws one cycle of one voice at a pace you can watch. Click **[SLOW]**, at the lower right of the SCOPE view, and the scope is replaced by a trace of the cycle that the lowest sounding voice plays: the same HEARD cycle that the [SHAPE strip](#the-shape-strip) draws, after RING, the envelope, DRIVE and the filter, but larger and at your pace. It needs a note: with none sounding, it says "play a note: SLOW draws its cycle". With the Sample or Granular source it says that they have no single cycle, because only the Oscillator and Random sources have one.
+
+What you see and what you set:
+
+- **The beam.** The bright trace is drawn from left to right by a beam, once every 1/RATE seconds. When it reaches the right end, the next sweep takes the newest cycle the voice has played.
+- **RATE**, 1 to 20 sweeps a second (4 in a new instance). At 1 you see each cycle for a second; at 20 it looks like a steady, shimmering wave. It does not change the sound.
+- **The ghost.** A faint cyan copy, labelled "before", is the cycle the last sweep drew. Turn a control and the gap between the two lines is what the control just changed.
+- **PAUSE** holds the cycle still, with the beam parked at the right. **STEP**, while paused, takes the next cycle the editor receives (not every consecutive cycle) and keeps the one you were looking at as "before".
+- **PIN** keeps the cycle on screen as an amber reference, labelled "pinned", while you change the sound; it replaces "before" as the ghost until you release it.
+- **CHOP's ticks.** The 15 steps of the CHOP pattern are marked along the cycle, so you can see which part of the wave each one cuts.
+
+The trace is what [HEARD](#listening-exercise-watch-the-heard-line) shows, so it leaves out what HEARD leaves out: CHARACTER, the LFO's tremolo, the effects, GAIN and the other voices. It is for looking at one sound's shape, not at the mix.
+
+**[SLOW]** is a view setting, like [CODE]: it, and RATE, are saved with the session, it is off in a new instance, and a DAW cannot automate it. It never changes the sound. While it is on, the code panel sits a little higher so that the bar stays visible. Three factory presets are made for it: **Slow Staircase** (136), **Slow Fold Bloom** (137) and **Slow Ringing Stack** (138). See [Watch FOLD, CHOP and the filter in slow motion](#watch-fold-chop-and-the-filter-in-slow-motion).
+
 ## Presets
 
 ### The preset bar
@@ -1774,6 +1811,28 @@ Click **SAVE**, type a name, choose a category (Bass, Lead, Pad, Keys, Sequence,
 Presets are saved as `.neonpreset` files in **Documents/NeonSynth/Presets**, a folder created on the first save. To remove or rename one, use the folder: **Show the preset folder** opens it.
 
 A preset file is an ordinary NeonSynth session, so you can send one to someone, and they load it with **Load a preset file...** or by copying it into their own preset folder. A damaged file is refused with a message, and the current sound stays as it was.
+
+### A/B compare: two versions of the sound
+
+*(regular)*
+
+**[A]**, **[B]** and a copy button sit right of **SAVE** in the preset bar. They let you change a sound and compare it with how it was, by ear and at the same loudness.
+
+How it works:
+
+1. A new instance hears **A**, with B empty. Set a sound you like.
+2. Click **[B]**. NeonSynth stores the sound you hear and copies it into B, which is then the sound you hear. Change something in B, for example one knob.
+3. Click **[A]** and **[B]** by turns. Each click puts back the whole sound of that version: every control, the step pattern, the CHOP and harmonic tables and the sample, as a preset holds them. The version you leave keeps your edits.
+
+The version you hear is the live one: every edit, preset load and SAVE acts on it. The other waits as a stored copy. Because a click loads a stored sound as a preset load does, **UNDO** starts afresh after it, and the window's own settings (the page, the display's view, SCANLINES, [CODE] and [SLOW]) do not change.
+
+**The copy button** says **[A>B]** while A is heard and **[B>A]** while B is. It copies what you hear onto the other version. Right-click **[A]**, **[B]** or the copy button for **Copy A to B**, **Copy B to A** and **Clear B**; Clear B empties B, and while B was heard, A is loaded and heard.
+
+**Loudness match.** A louder sound nearly always seems better, so NeonSynth evens the level out. It plays a short test chord (C major, 1.5 seconds) through each version, measures its level, and plays the louder version quieter by the difference, at the very end of the signal chain, with a smooth change. It never makes a version louder. The match is on whenever B holds a sound, and with B empty nothing in the signal changes. When a trim is in force, the hint of the lit button says so, for example "B: played 1.8 dB quieter, to match A's loudness". The measure is repeated for the sound you hear once you have left it alone for a second. A sound that makes no sound for the chord (for example a sequencer mode that ignores the keyboard) is not matched.
+
+What it does not do: it measures a chord, not the pattern or your playing, so a version that is loud only on high notes can still seem louder. It matches the level at the chain's end, so your own **GAIN** is part of what is matched.
+
+**What is kept.** A and B live in the plug-in instance while it lives, and survive closing the window. They are not saved with the session, a project or a preset, and they are not parameters, so a DAW cannot automate them. To keep a version, load it, then **SAVE** it as a preset. Three factory presets are made as A/B starting points: **Twin Drive Bass** (139), **Twin Character Keys** (140) and **Twin Chorus Pad** (141). See [Learn one control with A/B](#learn-one-control-with-ab).
 
 ### Presets in a DAW
 
@@ -1974,6 +2033,20 @@ Custom samples are stored inside the plugin state as prepared mono 24-bit FLAC w
 On restoration, NeonSynth tries the embedded audio first, then the saved path; if neither can be loaded, it uses the built-in pad and retains the missing-file reference. Hearing a pad instead of your recording can therefore indicate a missing sample rather than a lost pattern or envelope setting.
 
 For dependable archiving, keep original samples with the DAW project even when embedding appears to work. For a missing recording, load the intended file again, retrigger notes, and resave the session.
+
+### Record what you play (Standalone)
+
+*(regular)*
+
+The Standalone can record what it plays to a WAV file, with the sound as a preset beside it. The plug-in has no recorder: in a DAW, record the track as usual. The recorder takes the final output, after GAIN, the soft clipper and the A/B level match, so the file is what you hear.
+
+1. Click **?** and choose **Record what you play...**. A strip over the logo, at the top left, shows **REC** and "play to start": NeonSynth is armed. The recorder reserves its 1:00 of memory now, so nothing is slowed later.
+2. Play. The take begins at the first note the synth plays (keys, MIDI in, the sequencer, a chord, a held key) or at the sequencer's start, whichever comes first, so there is no silence at the start. The strip counts down "m:ss left" of the 1:00 limit.
+3. Click **STOP** in the strip, or choose **Stop recording** in the **?** menu, which has taken the place of the Record entry. The recording does not stop at once: the **release tail** is kept, so the last notes die away, until the sound has stayed under -80 dBFS for 0.1 seconds, or the 1:00 limit is reached. Stop again ("Stop now (cut the tail)") cuts the tail. At 1:00 the take ends by itself.
+4. The **SAVE THE TAKE** dialog opens, with the take's length. **NAME** starts as "NeonSynth 2026-12-20 14-05-31" (the date and time of the first note) and takes any name that a file can have; a name already in the folder saves as the name followed by 2, and the dialog says so. **FOLDER** is Documents/NeonSynth/Recordings (created on the first take); **CHANGE...** picks another, which is remembered. **Save the preset too** is ticked by default. **DISCARD** throws the take away; **SAVE** (or Return) writes it. Esc and a click outside the dialog do nothing, so a take cannot be lost by a slip.
+5. The file is a 24-bit stereo WAV at the session's sample rate, and, with the tick, the preset with the same name and the `.neonpreset` extension beside it, holding the sound as it was **when the take ended**. The strip then shows SAVED, with **SHOW**, which reveals the WAV in its folder, for a few seconds. If the file cannot be written (a full disk), the strip says NOT SAVED and the reason.
+
+**Show the recordings folder** in the **?** menu opens the folder. A take can be loaded back as a sample (see [Record a pattern, freeze it into a pad](#record-a-pattern-freeze-it-into-a-pad)); a sample longer than 60 seconds is cut, and a take never exceeds that. The recording does not change the sound, and nothing about it is saved in a session: only the folder you chose is remembered, in the Standalone's settings. Two factory presets are made to record: **Record Loop Dorian** (142) and **Record Loop Stack** (143).
 
 ### Automate controls
 
@@ -2374,6 +2447,33 @@ Start from the default sound. Choose the **Random** source and turn **NOISE** up
 
 Next open the PITCH tab on the ENVELOPE panel, set **AMOUNT** to −24 semitones and **DECAY** to 3000 ms. The comb follows the note's pitch, so the whole ringing string starts two octaves down and slides up to the note over about three seconds. Set AMOUNT to +24 for the slide the other way round. Then set the CHORD menu to Sus4 (SCALE stays Off) so that each key plays three strings at once, and add the echo and the reverb from the list above to let the slides smear into a nebula. This is the factory preset Comb Nebula (program 130).
 
+### Record a pattern, freeze it into a pad
+
+*(Standalone only for the recording.)*
+
+- **Start:** load **Record Loop Dorian** (142) or build a short CHORD STEPS pattern: CHORD on a Minor 7 or Sus2 with **STEPS** lit, SCALE to match, a few steps on, 1/8, 90 to 100 BPM.
+- **Record:** **?** > **Record what you play...**, press **RUN**, let the pattern play for two or four bars, click **STOP** and let the tail ring out. Save the take with a name you will find.
+- **Load it back:** set Source to **Sample**, press **LOAD** and choose the WAV from Documents/NeonSynth/Recordings. Set ROOT to **C4** and stop the sequencer.
+- **Freeze it:** change Source to **Granular**, set SIZE to about 200 ms, DENS high, POS in the middle of the take, then press **FREEZE** on the GRAIN page. Raise PAN SPREAD to 60% and set the REVERB's MIX to 35%.
+
+Play one key. The chords you recorded are now a single held cloud that never moves on; scrub POS to move through the progression, or switch FREEZE off and set SCAN to make it travel.
+
+### Learn one control with A/B
+
+- **Start:** load **Twin Drive Bass** (139): a sawtooth through a resonant low-pass, filter DRIVE at 0.
+- **A:** the sound as loaded. **B:** click **[B]**, then turn only DRIVE up to 70%.
+
+Hold a low note and click **[A]** and **[B]** by turns. A/B has made them equally loud, so what you hear is the colour DRIVE adds, not a louder sound. Make a second change in B (RES, say), click A, and notice what you can no longer say about each change alone: that is why changing one thing at a time, and comparing, finds what a control does. The same method works with **Twin Character Keys** (140), where only CHARACTER's MIX changes, and **Twin Chorus Pad** (141), where only CHORUS MIX does. **[A>B]** copies the version you like onto the other, so you can go on from it.
+
+### Watch FOLD, CHOP and the filter in slow motion
+
+- **Source:** Oscillator; Sine.
+- **Envelope:** ATTACK 5 ms, DECAY 200 ms, SUSTAIN 90%, RELEASE 300 ms.
+- **Filter:** Off.
+- **SOURCE:** FOLD 100%, DRIVE 1.
+
+Hold C3, click **[SLOW]** on the SCOPE and set RATE to 2. The trace is a sine. Raise FOLD DRIVE slowly: the peaks fold back into ripples, one more for each step up. Click **PIN** to keep the amber reference, set the filter On, Low-pass, CUTOFF 2 kHz and RES 70%, and watch the ripples soften and the line ring after each fold. With the Sawtooth, draw a few CHOP depths and see the 15 ticks mark which parts of the wave they cut. The presets **Slow Staircase** (136), **Slow Fold Bloom** (137) and **Slow Ringing Stack** (138) set this up for you.
+
 ## Troubleshooting
 
 ### No sound
@@ -2421,7 +2521,11 @@ Work through the signal path rather than changing several settings at once. In s
 - **Some steps don't play:** They are beyond LENGTH (drawn faded); set LENGTH back to 16 steps.
 - **A note won't move to where I drag it:** The scale lock is on, so the drag jumps between scale notes; set SCALE to Scale off for every note.
 - **Choosing program 0 in the DAW does nothing:** On a fresh instance the VST3 wrapper ignores it (see [Presets in a DAW](#presets-in-a-daw)); use the preset bar.
-- **The window looks striped or a little dim:** Those are the scanlines; click **SCANLINES** in the header to turn them off.
+- **There is no Record entry in the ? menu:** The recorder is part of the Standalone; the plug-in has none. Record the track in your DAW.
+- **A recording starts late or not at all:** It starts with the first note NeonSynth plays or when the sequencer starts, not when you click Record. Play a key or press RUN.
+- **[SLOW] shows no cycle:** SLOW follows a sounding Oscillator or Random voice; play a note, and set the source to one of those.
+- **A and B do not seem different:** with the version you changed equal to the other, nothing differs; B must hold a change. The level is matched on purpose.
+- **The window looks striped or a little dim:** Those are the scanlines; click **SCANLINES** in the display's tab row to turn them off.
 
 These are expected behaviours, not faults.
 
@@ -2705,6 +2809,7 @@ Every shortcut and gesture in one place, gathered from the chapters that explain
 | A S D F G H J K | While held, play steps 9 to 16. | [Step keys](#try-the-steps-on-the-computer-keyboard-step-keys) |
 | Esc | Cancel a MIDI learn that is waiting for a controller. | [MIDI learn](#midi-learn-map-a-knob-to-a-control) |
 | Enter / Esc | In the preset SAVE window: save, or cancel. | [Save your own](#save-your-own) |
+| Return | In the recorder's save dialog: save the take. Esc does nothing there; use DISCARD. | [Record what you play](#record-what-you-play-standalone) |
 
 Keys held with Ctrl, Alt or Cmd do not play steps, and while a text field has the keyboard (a preset name) letters go into it.
 
@@ -2715,6 +2820,9 @@ Keys held with Ctrl, Alt or Cmd do not play steps, and while a text field has th
 | Drag a knob or slider | Changes its value. | |
 | Mouse wheel over a knob or slider | Nudges its value. | |
 | Move any control that has code behind it | Shows the code panel over the display for 2.5 seconds; click its link to open the lines on GitHub. **[CODE]** switches it off. | [The code panel](#the-code-panel-the-c-behind-a-control) |
+| Click **[A]** or **[B]** | Hear that version of the sound; the first click on B copies the sound into B. | [A/B compare](#ab-compare-two-versions-of-the-sound) |
+| Right-click **[A]**, **[B]** or the copy button | Opens Copy A to B, Copy B to A and Clear B. | [A/B compare](#ab-compare-two-versions-of-the-sound) |
+| Click **[SLOW]** on the SCOPE | Draws the heard cycle in slow motion, with PAUSE, STEP, PIN and RATE. | [SLOW](#slow-the-scope-in-slow-motion) |
 | Right-click any control | Opens its MIDI learn menu: LEARN, FORGET, Load MiniLab 3 map and Forget all. | [MIDI learn](#midi-learn-map-a-knob-to-a-control) |
 | Double-click the GAIN fader | Returns it to 0 dB. | [Gain and stereo width](#gain-and-stereo-width) |
 | Click the heart in the preset bar | Marks or unmarks the current preset as a favourite. Disabled until a preset is loaded. | [Favourites](#favourites) |
@@ -2774,6 +2882,7 @@ This manual is for v1.18. The manual carries the version of the release it ships
 
 | Release | What the manual added |
 |---|---|
+| v1.18.2 "Harmonies" (unreleased) | A/B compare, the recorder, SLOW, the new places of HOLD and SCANLINES, three recipes and the factory presets 136 to 143 |
 | v1.18.1 "Harmony" | The chord names in the header line, the amber voice lights, FIND, scale-only chords and the greyed CHORD types, the CHORD menu's new labels and the Key and Scale host names, 20 more factory presets (104 to 123) and four recipes; Figure 10 labelled as history, the repository links moved to the current release, the two older recipes that set a fixed CHORD with SCALE on corrected, fixed-CHORD presets loading with SCALE off, and one typeface with the book |
 | v1.18.0 "Show me the code" | The code panel section with Figure 23, the [CODE] switch in the display's tab row and the shortcuts, the two code presets (102 and 103), the update check and the installer's not-code-signed notice, the (regular), (unusual) and (advanced) feature tags, and the pointers to Volume 2's Chapter 21 and Table M3.1 |
 | v1.17.3 "Heard" | The SHAPE strip's second line, HEARD, with its legend, Figure 22, a listening exercise, two recipes, the scope's caption, and the HEARD and SCOPE markers in Figures 10 and 20 |
