@@ -79,7 +79,6 @@ namespace
     void testRecorderAlone()
     {
         std::printf ("The recorder alone\n");
-        check (Recorder::compiledSize() == sizeof (Recorder), "one layout: Recorder.cpp sees " + juce::String ((int) Recorder::compiledSize()) + " bytes, the test " + juce::String ((int) sizeof (Recorder)));
         Recorder r;
         check (! r.arm (0.0) && r.getState() == Recorder::State::idle, "no rate, no arming");
         check (r.arm (rate) && r.getState() == Recorder::State::armed, "Record arms it");
@@ -212,7 +211,6 @@ namespace
         auto take = r.collect();
         if (take != nullptr)
             check (sameSamples (take->audio, 0, sound.data(), take->numSamples), "the tail is kept, sample for sample");
-        std::printf ("  (end of the tail test)\n");
     }
 
     //==============================================================================
@@ -411,40 +409,8 @@ namespace
     }
 }
 
-#if JUCE_WINDOWS
- #ifndef NOGDI
-  #define NOGDI   // wingdi.h's Chord() would clash with plugin/Chord.h's namespace
- #endif
- #ifndef NOMINMAX
-  #define NOMINMAX
- #endif
- #ifndef WIN32_LEAN_AND_MEAN
-  #define WIN32_LEAN_AND_MEAN
- #endif
- #include <windows.h>
-namespace
-{
-    // CI diagnosis (v1.18.2): say which exception ends the program on Windows, and where.
-    // cppcheck-suppress constParameterCallback
-    LONG WINAPI reportCrash (EXCEPTION_POINTERS* info)
-    {
-        const auto* record = info->ExceptionRecord;
-        HMODULE module = nullptr;
-        GetModuleHandleExA (GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
-                            static_cast<LPCSTR> (record->ExceptionAddress), &module);
-        std::printf ("CRASH: exception 0x%08lx at module offset 0x%llx\n", static_cast<unsigned long> (record->ExceptionCode),
-                     static_cast<unsigned long long> (static_cast<const char*> (record->ExceptionAddress) - reinterpret_cast<const char*> (module)));
-        return EXCEPTION_CONTINUE_SEARCH;
-    }
-}
-#endif
-
 int main()
 {
-#if JUCE_WINDOWS
-    SetUnhandledExceptionFilter (reportCrash);
-    AddVectoredExceptionHandler (1, reportCrash);
-#endif
     std::setvbuf (stdout, nullptr, _IONBF, 0);   // a crash on a CI runner still shows the last line printed
     juce::ScopedJuceInitialiser_GUI juceInit;
     testRecorderAlone();

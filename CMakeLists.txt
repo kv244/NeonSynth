@@ -672,6 +672,11 @@ if(NEONSYNTH_BUILD_TESTS)
         # Kept where they were before v1.11.1, so the test programs land in the same place.
         set_target_properties(${program} PROPERTIES
             RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/${program}_artefacts/$<CONFIG>)
+        # The processor is about 400 KB, and several test programs keep two or three on the stack:
+        # more than Windows' default 1 MB stack (a stack overflow on MSVC, v1.18.2). 16 MB, as Linux allows.
+        if(MSVC)
+            target_link_options(${program} PRIVATE /STACK:16777216)
+        endif()
     endforeach()
 
     foreach(test ${NEONSYNTH_UNIT_TESTS})

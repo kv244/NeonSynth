@@ -82,9 +82,6 @@ public:
     /** maxSeconds of samples at `sampleRate`: exactly where the take is cut. */
     static int maxSamplesFor (double sampleRate) noexcept   { return juce::roundToInt (maxSeconds * sampleRate); }
 
-    /** sizeof (Recorder) as Recorder.cpp sees it: a test compares it with its own (one layout everywhere). */
-    static size_t compiledSize() noexcept;
-
     //==========================================================================
     // Audio thread
 

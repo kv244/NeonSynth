@@ -5,8 +5,6 @@
 #include "plugin/Recorder.h"
 #include <thread>
 
-size_t Recorder::compiledSize() noexcept   { return sizeof (Recorder); }
-
 bool Recorder::arm (double sampleRate)
 {
     if (state.load() != State::idle || sampleRate <= 0.0)
@@ -51,7 +49,7 @@ std::unique_ptr<Recorder::Take> Recorder::collect()
     if (buffer != nullptr)
     {
         // A copy of the samples taken, not a move of the whole buffer: the take owns plain,
-        // freshly sized storage (moving the 1:00 buffer crashed on MSVC builds).
+        // freshly sized storage, exactly as long as the take.
         t->audio.setSize (2, juce::jmax (1, t->numSamples));
         for (int ch = 0; ch < 2; ++ch)
             t->audio.copyFrom (ch, 0, *buffer, ch, 0, t->numSamples);
