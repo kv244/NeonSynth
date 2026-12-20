@@ -33,6 +33,7 @@
 #include "gui/CodePanel.h"
 
 class UpdateNotice;
+class RecordControls;
 
 /**
     NeonSynth editor.
@@ -109,11 +110,14 @@ public:
     void openManual();
 
     /** The Standalone's "?" menu (v1.18.2); a plug-in's "?" opens the manual directly. */
-    enum HelpMenuItem { helpOpenManual = 1, helpCheckAtStart, helpCheckNow };
+    enum HelpMenuItem { helpOpenManual = 1, helpCheckAtStart, helpCheckNow,
+                        helpRecord, helpRecordingsFolder };   // v1.18.2 Record what you play (appended: 1-3 keep their values)
     juce::PopupMenu createHelpMenu() const;
     void helpMenuItemChosen (int item);
     /** The update notice: only in the Standalone, nullptr in a plug-in. */
     UpdateNotice* getUpdateNotice() const noexcept   { return updateNotice.get(); }
+    /** v1.18.2 Record what you play: only in the Standalone, nullptr in a plug-in. */
+    RecordControls* getRecordControls() const noexcept   { return recordControls.get(); }
     CodePanel& getCodePanel() noexcept               { return codePanel; }   // v1.18.0, for the tests
 
 private:
@@ -362,6 +366,7 @@ private:
     // "?": opens the user manual (openManual)
     juce::TextButton helpButton { "?" };
     std::unique_ptr<UpdateNotice> updateNotice;   // v1.18.2, Standalone only
+    std::unique_ptr<RecordControls> recordControls;   // v1.18.2, Standalone only: the strip over the logo and the Save dialog
     juce::TextButton scanlinesButton { "SCANLINES" };
     neon::crt::ScanlineOverlay scanlines;
 

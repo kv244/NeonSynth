@@ -8,6 +8,7 @@
 #include <memory>
 #include "plugin/VoiceInfo.h"
 #include "plugin/HeardCycle.h"
+#include "plugin/Recorder.h"
 #include "plugin/MidiRouter.h"
 #include "plugin/MidiLogger.h"
 #include "plugin/Parameters.h"
@@ -91,6 +92,10 @@ public:
     /** v1.18.2: A/B compare, two versions of the sound and the loudness match (state/AbSnapshots.h).
         Message thread. Kept while the processor lives, never saved. */
     AbSnapshots& getAbSnapshots() noexcept                { return abSnapshots; }
+
+    /** v1.18.2: Record what you play (plugin/Recorder.h). Only the Standalone has one: nullptr in a
+        plug-in, which never records. */
+    Recorder* getRecorder() noexcept                      { return recorder.get(); }
 
     /** The session as A/B compare compares sounds: getStateInformation() without an embedded sample's text. */
     void getSoundForComparison (juce::MemoryBlock& destData)   { session.save (destData, false); }
@@ -324,6 +329,8 @@ private:
 
     HeardCycle heardCycle;
     std::atomic<bool> heardWanted { false };
+
+    std::unique_ptr<Recorder> recorder;   // v1.18.2, Standalone only (made in the constructor)
     bool heardTapGiven = false;   // audio thread: the voices hold the tap
 
     // Stereo frames, interleaved L/R: index i of the FIFO lives at 2i and 2i + 1.

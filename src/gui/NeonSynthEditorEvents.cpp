@@ -7,6 +7,7 @@
 
 #include "plugin/NeonSynthProcessor.h"
 #include "gui/NeonSynthEditor.h"
+#include "gui/RecordControls.h"
 
 juce::File NeonSynthEditor::findInstalledManual() const
 {
@@ -272,6 +273,8 @@ void NeonSynthEditor::timerCallback()
     history.push (scratchMid.data(), n);
 
     meter.update (scratchLeft.data(), scratchRight.data(), n, timerHz);
+    if (recordControls != nullptr)
+        recordControls->tick (scratchLeft.data(), scratchRight.data(), n);   // v1.18.2: the strip, from the same frames
 
     const auto& voices = synthProcessor.getVoiceViews();
     float lowestHz = 0.0f;

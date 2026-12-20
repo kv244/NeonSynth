@@ -11,6 +11,7 @@
 #include "plugin/NeonSynthProcessor.h"
 #include "gui/NeonSynthEditor.h"
 #include "gui/UpdateNotice.h"
+#include "gui/RecordControls.h"
 
 NeonSynthEditor::NeonSynthEditor (NeonSynthProcessor& p)
     : AudioProcessorEditor (&p), synthProcessor (p), apvts (p.getAPVTS()), harmonicsView (p, p.getAPVTS()),
@@ -530,6 +531,13 @@ NeonSynthEditor::NeonSynthEditor (NeonSynthProcessor& p)
         updateNotice->setComponentID ("updateNotice");
         content.addChildComponent (*updateNotice);
         helpButton.setTooltip ("Help: the user manual and update checks");
+        if (auto* recorder = synthProcessor.getRecorder())   // v1.18.2: Record what you play, the strip over the logo
+        {
+            recordControls = std::make_unique<RecordControls> (*recorder, synthProcessor.getPresetManager(), updateNotice->getSettings(),
+                                                               [this] { return synthProcessor.getSampleRate(); });
+            content.addChildComponent (recordControls->strip);
+            helpButton.setTooltip ("Help: record what you play, the user manual, update checks");
+        }
     }
 
     // v1.18.0: the code panel, over the views and pages and under the update notice.
@@ -554,6 +562,8 @@ NeonSynthEditor::NeonSynthEditor (NeonSynthProcessor& p)
     codeButton.onClick = [this] { setCodePanel (codeButton.getToggleState()); };
     content.addAndMakeVisible (codeButton);
 
+    if (recordControls != nullptr)
+        content.addChildComponent (recordControls->dialog);   // v1.18.2: the take's Save dialog, over all but MIDI learn
     content.addAndMakeVisible (midiLearnOverlay);   // over the controls (right-clicks only)
     content.addChildComponent (scanlines);     // added last, over everything; clicks pass through it
 
@@ -623,6 +633,12 @@ NeonSynthEditor::NeonSynthEditor (NeonSynthProcessor& p)
 juce::PopupMenu NeonSynthEditor::createHelpMenu() const
 {
     juce::PopupMenu menu;
+    if (recordControls != nullptr)   // v1.18.2: Record first; its text follows the recorder (Stop while recording)
+    {
+        menu.addItem (recordControls->recordMenuItem (helpRecord));
+        menu.addItem (recordControls->folderMenuItem (helpRecordingsFolder));
+        menu.addSeparator();
+    }
     menu.addItem (helpOpenManual, "Open the user manual");
     if (updateNotice != nullptr)
     {
@@ -641,6 +657,10 @@ void NeonSynthEditor::helpMenuItemChosen (int item)
         updateNotice->getSettings().setChecksAtStart (! updateNotice->getSettings().checksAtStart());
     else if (updateNotice != nullptr && item == helpCheckNow)
         updateNotice->checkNow();
+    else if (recordControls != nullptr && item == helpRecord)
+        recordControls->recordOrStop();
+    else if (recordControls != nullptr && item == helpRecordingsFolder)
+        recordControls->showRecordingsFolder();
 }
 
 NeonSynthEditor::~NeonSynthEditor()

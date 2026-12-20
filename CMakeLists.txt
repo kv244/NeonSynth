@@ -266,6 +266,7 @@ set(neonsynth_cpp_sources
     src/state/AbSnapshots.cpp
     src/state/Favourites.cpp
     src/state/UpdateCheck.cpp
+    src/state/TakeFiles.cpp
     src/sequencer/StepSequencer.cpp
     src/gui/NeonSynthEditor.cpp
     src/gui/NeonSynthEditorLayout.cpp
@@ -298,6 +299,9 @@ set(neonsynth_cpp_sources
     src/gui/ScaleFinder.cpp
     src/gui/MidiLearnOverlay.cpp
     src/gui/UpdateNotice.cpp
+    src/gui/RecordStrip.cpp
+    src/gui/TakeDialog.cpp
+    src/gui/RecordControls.cpp
     src/gui/CodePanelText.cpp
     src/gui/CodePanel.cpp
     src/plugin/NeonSynthProcessor.cpp
@@ -305,7 +309,8 @@ set(neonsynth_cpp_sources
     src/plugin/MidiRouter.cpp
     src/plugin/MidiLearn.cpp
     src/plugin/NeonSynthVoice.cpp
-    src/plugin/MidiLogger.cpp)
+    src/plugin/MidiLogger.cpp
+    src/plugin/Recorder.cpp)
 
 target_sources(NeonSynth
     PRIVATE
@@ -347,6 +352,8 @@ target_sources(NeonSynth
         src/state/Favourites.cpp
         src/state/UpdateCheck.h
         src/state/UpdateCheck.cpp
+        src/state/TakeFiles.h
+        src/state/TakeFiles.cpp
         src/state/FactoryPresets.h
         src/state/SessionState.h
         src/state/FourierState.h
@@ -423,6 +430,12 @@ target_sources(NeonSynth
         src/gui/MidiLearnOverlay.cpp
         src/gui/UpdateNotice.h
         src/gui/UpdateNotice.cpp
+        src/gui/RecordStrip.h
+        src/gui/RecordStrip.cpp
+        src/gui/TakeDialog.h
+        src/gui/TakeDialog.cpp
+        src/gui/RecordControls.h
+        src/gui/RecordControls.cpp
         src/gui/CodePanel.h
         src/gui/CodePanel.cpp
         src/gui/CodePanelText.h
@@ -447,6 +460,8 @@ target_sources(NeonSynth
         src/plugin/NeonSynthVoice.cpp
         src/plugin/MidiLogger.h
         src/plugin/MidiLogger.cpp
+        src/plugin/Recorder.h
+        src/plugin/Recorder.cpp
 )
 
 target_compile_definitions(NeonSynth
@@ -624,11 +639,15 @@ if(NEONSYNTH_BUILD_TESTS)
     #   CodePanelTests        v1.18.0: the live code panel's table (every parameter, lines as in the source), values, wrapping, links
     #   AbCompareTests        v1.18.2: A/B compare (state/AbSnapshots.h, gui/AbCompare.h): the snapshots, the loudness
     #                         match, nothing in the session, the header control (an X display on Linux)
+    #   RecorderTests         v1.18.2: Record what you play (plugin/Recorder.h, state/TakeFiles.h): the take starts at
+    #                         the first note or the sequencer's start, the 1:00 limit, the tail, output unchanged, the WAV bit-exact
+    #   TakeDialogTests       v1.18.2: the ? menu's Record entry, the strip over the logo and the Save dialog's states
+    #                         (Standalone editor; an X display on Linux)
     set(NEONSYNTH_ENGINE_TESTS RealtimeSafetyTests ParameterLayoutTests SessionStateTests StateFuzzTests EditorTests PitchTests MidiModulationTests
         PlayingTests PresetTests VoiceStealingTests SweepTests RouterTests FourierTests FourierDspTests RingFmTests VolterraTests
         ScreenshotTests PageTests EditorViewTests EditorLookTests HarmonicsViewTests FeedbackTests ChorusTests EchoTests PitchEnvelopeTests ReverbTests
         VelocityTests StepKeysTests AftertouchTests ChordTests MidiLearnTests GrainMovementTests GrainPageTests
-        FavouritesTests HeardCycleTests UpdateCheckTests CodePanelTests AbCompareTests)
+        FavouritesTests HeardCycleTests UpdateCheckTests CodePanelTests AbCompareTests RecorderTests TakeDialogTests)
     if(NEONSYNTH_TSAN)
         # RealtimeSafetyTests replaces operator new to catch allocations, and so does TSan's
         # runtime: the two cannot be linked together. The other jobs run it.

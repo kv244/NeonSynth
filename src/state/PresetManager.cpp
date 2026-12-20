@@ -281,18 +281,37 @@ bool PresetManager::saveFile (const juce::File& file, const juce::String& catego
     xml->setAttribute (presetId, name);
     if (checkedCategory.isNotEmpty()) xml->setAttribute (categoryId, checkedCategory);
     else                              xml->removeAttribute (categoryId);
-
-    if (! file.getParentDirectory().createDirectory() || ! xml->writeTo (file))
-    {
-        error = "Could not write " + file.getFullPathName();
+    if (! writePresetXml (*xml, file, error))
         return false;
-    }
 
     setCurrent (name, checkedCategory, -1, file);
     writeMetaToState();
     triggerAsyncUpdate();   // the session's preset name changed
     error = {};
     return true;
+}
+
+bool PresetManager::writePresetXml (const juce::XmlElement& xml, const juce::File& file, juce::String& error)
+{
+    if (! file.getParentDirectory().createDirectory() || ! xml.writeTo (file))
+    {
+        error = "Could not write " + file.getFullPathName();
+        return false;
+    }
+    return true;
+}
+
+bool PresetManager::writeSnapshotFile (const Snapshot& snapshot, const juce::File& file, juce::String& error)
+{
+    auto xml = juce::AudioProcessor::getXmlFromBinary (snapshot.state.getData(), (int) snapshot.state.getSize());
+    if (xml == nullptr)
+    {
+        error = "The session could not be written";
+        return false;
+    }
+    xml->removeAttribute (programId);   // as SAVE writes a user preset
+    xml->setAttribute (presetId, file.getFileNameWithoutExtension());
+    return writePresetXml (*xml, file, error);
 }
 
 juce::File PresetManager::userFileFor (const juce::String& name) const

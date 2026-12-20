@@ -174,6 +174,13 @@ public:
     Snapshot takeSnapshot() const;
 
     /**
+        v1.18.2 Record what you play: writes a snapshot as a .neonpreset file, as SAVE writes one
+        (named after the file, no host program, the snapshot's category kept), without making it
+        the current preset. Any thread (the take's writer runs it on its own). False, with `error`.
+    */
+    static bool writeSnapshotFile (const Snapshot& snapshot, const juce::File& file, juce::String& error);
+
+    /**
         Puts a snapshot back as the current sound, with its preset's name: a preset load without
         the scale lock (the compare restores KEY and SCALE as they were) that keeps the window's
         view settings, as every preset load does. It goes through setStateInformation(), so it is
@@ -192,6 +199,9 @@ public:
     int getCurrentProgramIndex() const        { const juce::ScopedLock sl (lock); return currentProgram; }
 
 private:
+    /** Writes a user preset's XML to its file (its folder created first). */
+    static bool writePresetXml (const juce::XmlElement& xml, const juce::File& file, juce::String& error);
+
     /** The 4-byte header copyXmlToBinary() puts before XML, read from JUCE itself once rather
         than copied as a number, so it cannot drift from the JUCE version in use. */
     static int xmlBinaryMagic();
