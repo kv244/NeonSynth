@@ -31,6 +31,7 @@
 
         check-at-start: off       only when the check is switched off (on is the default)
         skip: 1.18.3              the version whose notice "SKIP THIS VERSION" dismissed
+        recordings-folder: <path> v1.18.2: where takes are saved, once one was chosen with CHANGE...
 
     Not a parameter, not in the session or a preset: every Standalone on the computer shares it.
     Unknown lines are kept, so a later version's settings survive an older NeonSynth.
@@ -97,6 +98,10 @@ namespace update
 
         /** Show a notice for `latest` at start? Not if it is the skipped version. */
         bool shouldAnnounce (const Version& latest) const;
+
+        /** v1.18.2 Record what you play: the folder chosen for takes, or a default File (none chosen). */
+        juce::File recordingsFolder() const;
+        bool setRecordingsFolder (const juce::File& f);   // a default File forgets it
 
     private:
         juce::StringArray readLines() const;

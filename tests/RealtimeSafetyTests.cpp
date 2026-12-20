@@ -11,6 +11,7 @@
     every source and loop mode, parameter changes, CUSTOM and NAIVE (v1.12.0) - while a second
     thread keeps replacing the sample (file loads, the default pad, embedded FLAC via state) and
     publishing new CUSTOM spectra, as the GUI or a host would. Any allocation or free on the audio thread is a failure.
+    v1.18.2: the Standalone's recorder too, armed, recording, in the tail and at the 1:00 limit.
 
     It also holds the processor-level check of the filter envelope (v1.8.0),
     since this is the program that already renders the whole processor: a
@@ -189,6 +190,7 @@ namespace
 
 int main()
 {
+    std::setvbuf (stdout, nullptr, _IONBF, 0);   // a crash on a CI runner still shows the last line printed
     juce::ScopedJuceInitialiser_GUI juceInit;   // the processor's editor code needs the message manager
 
     // The hooks must see an allocation made on the "audio" thread, or a pass below would mean nothing.
@@ -223,6 +225,14 @@ int main()
         processor.getStateInformation (stateWithSample);
     }
 
+    // v1.18.2 A/B compare: B 6 dB quieter, so choosing A turns the loudness match's trim on (a
+    // glide at the end of the chain); the "GUI" thread below chooses A and B in turn.
+    auto& ab = processor.getAbSnapshots();
+    ab.choose (AbSnapshots::Slot::b);
+    setParameter (processor, "gain", -6.0f);
+    ab.choose (AbSnapshots::Slot::a);
+    check (ab.getTrimDb() < -1.0f, "A/B: A, the louder, is trimmed while the test runs");
+
     // The "GUI" thread: replaces the sample over and over while audio renders.
     std::atomic<bool> stop { false };
     std::atomic<int>  swaps { 0 };
@@ -231,11 +241,12 @@ int main()
         juce::String error;
         while (! stop.load())
         {
-            switch (swaps.load() % 3)
+            switch (swaps.load() % 4)
             {
                 case 0:  processor.loadSampleFile (wavFile, error); break;
                 case 1:  processor.useDefaultSample(); break;
-                default: processor.setStateInformation (stateWithSample.getData(), (int) stateWithSample.getSize()); break;
+                case 2:  processor.setStateInformation (stateWithSample.getData(), (int) stateWithSample.getSize()); break;
+                default: ab.choose ((swaps.load() / 4) % 2 == 0 ? AbSnapshots::Slot::b : AbSnapshots::Slot::a); break;   // v1.18.2
             }
             processor.setChopStep (swaps.load() % 16, (swaps.load() / 16) % 2 == 0);   // the editor toggling CHOP steps
             // v1.12.0: the HARMONICS view publishing new spectra (the WavetableBank's builder side).
@@ -467,6 +478,58 @@ int main()
                    audioThreadAllocations.load(), audioThreadFrees.load(), blocks, swaps.load());
     check (audioThreadAllocations.load() == 0 && audioThreadFrees.load() == 0, what);
     check (swaps.load() > 10, "the other thread really did replace the sample while audio ran");
+
+    // v1.18.2 Record what you play (Standalone): armed, recording, the tail and the 1:00 limit on
+    // the audio thread copy into the buffer allocated when Record was chosen, nothing more.
+    std::printf ("\nRecord what you play\n");
+    {
+        juce::AudioProcessor::setTypeOfNextNewPlugin (juce::AudioProcessor::wrapperType_Standalone);
+        NeonSynthProcessor standalone;
+        juce::AudioProcessor::setTypeOfNextNewPlugin (juce::AudioProcessor::wrapperType_Undefined);
+        standalone.getMidiLearn().setDefaultFile ({});
+        setParameter (standalone, "seqSync", 0.0f);
+        standalone.setRateAndBufferSizeDetails (testRate, testBlockSize);
+        standalone.prepareToPlay (testRate, testBlockSize);
+        auto* recorder = standalone.getRecorder();
+        check (recorder != nullptr && recorder->arm (testRate), "the Standalone's recorder arms (its buffer allocated here, not in processBlock)");
+
+        audioThreadAllocations = 0;
+        audioThreadFrees = 0;
+        bool sawTail = false, sawTake = false;
+        for (int round = 0; round < 3; ++round)
+        {
+            for (int b = 0; b < (int) (70.0 * testRate / testBlockSize) && ! sawTake; ++b)
+            {
+                midi.clear();
+                if (b == 20)
+                    midi.addEvent (juce::MidiMessage::noteOn (1, 60, (juce::uint8) 100), 33);
+                if (b == 200)
+                    midi.addEvent (juce::MidiMessage::noteOff (1, 60), 0);
+                if (round == 1 && b == 10)
+                    setParameter (standalone, "seqOn", 1.0f);   // the second take starts with the sequencer
+                if (round == 0 && b == 150)
+                    recorder->stop();   // the tail, ended by the release dying away
+                if (round == 1 && (b == 400 || b == 402))
+                    recorder->stop();   // the tail, then cut
+                sawTail = sawTail || recorder->getState() == Recorder::State::tail;
+                inAudioCallback = true;
+                standalone.processBlock (buffer, midi);   // round 2: the 1:00 limit (the sequencer plays on)
+                inAudioCallback = false;
+                sawTake = recorder->getState() == Recorder::State::take;
+            }
+            check (sawTake, round == 0 ? "take 1 completes (the tail dies away)" : round == 1 ? "take 2 completes (the tail cut)" : "take 3 completes at the limit");
+            if (round == 2)
+                check (recorder->getNumSamples() == Recorder::maxSamplesFor (testRate), "cut at exactly 1:00");
+            recorder->collect();
+            recorder->arm (testRate);
+            sawTake = false;
+        }
+        recorder->stop();
+        char recWhat[160];
+        std::snprintf (recWhat, sizeof (recWhat), "recording made no allocations (%ld) and no frees (%ld) on the audio thread",
+                       audioThreadAllocations.load(), audioThreadFrees.load());
+        check (sawTail && audioThreadAllocations.load() == 0 && audioThreadFrees.load() == 0, recWhat);
+    }
 
     // Not about allocation: the filter envelope (v1.8.0) through the whole processor.
     std::printf ("\nFilter envelope\n");

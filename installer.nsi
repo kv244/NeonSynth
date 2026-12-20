@@ -1,17 +1,17 @@
 ; NeonSynth — NSIS installer script
-; Build:  makensis /DPRODUCT_VERSION=1.18.1 installer.nsi
+; Build:  makensis /DPRODUCT_VERSION=1.18.2 installer.nsi
 
 Unicode True
 
 ; ── Version (override from CI with /DPRODUCT_VERSION=x.y.z) ──────────────────
 !ifndef PRODUCT_VERSION
-  !define PRODUCT_VERSION "1.18.1"
+  !define PRODUCT_VERSION "1.18.2"
 !endif
 
 ; ── Constants ────────────────────────────────────────────────────────────────
 !define PRODUCT_NAME      "NeonSynth"
 !define PRODUCT_PUBLISHER "NeonResearch"
-!define OLD_PUBLISHER     "AudioDSP"       ; the publisher folder up to v1.18.1
+!define OLD_PUBLISHER     "AudioDSP"       ; the publisher folder up to v1.18.2
 !define PRODUCT_AUTHOR    "Razvan Julian Petrescu"
 !define UNINST_KEY        "Software\Microsoft\Windows\CurrentVersion\Uninstall\NeonSynth"
 
@@ -55,7 +55,7 @@ SetCompressor       /SOLID lzma
 
 ; ── Sections ─────────────────────────────────────────────────────────────────
 
-; Up to v1.18.1 the default folder was Program Files\AudioDSP\NeonSynth. InstallDirRegKey brings
+; Up to v1.18.2 the default folder was Program Files\AudioDSP\NeonSynth. InstallDirRegKey brings
 ; that folder back on an upgrade, so move an install that sits at the old default to the new one
 ; (a folder the user chose is kept), and clear the old folder and Start menu group.
 Function .onInit

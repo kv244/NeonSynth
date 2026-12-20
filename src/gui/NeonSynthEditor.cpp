@@ -11,6 +11,7 @@
 #include "plugin/NeonSynthProcessor.h"
 #include "gui/NeonSynthEditor.h"
 #include "gui/UpdateNotice.h"
+#include "gui/RecordControls.h"
 
 NeonSynthEditor::NeonSynthEditor (NeonSynthProcessor& p)
     : AudioProcessorEditor (&p), synthProcessor (p), apvts (p.getAPVTS()), harmonicsView (p, p.getAPVTS()),
@@ -415,7 +416,7 @@ NeonSynthEditor::NeonSynthEditor (NeonSynthProcessor& p)
     content.addAndMakeVisible (chordBox);       // v1.16.2: CHORD, right of the pattern row
     content.addAndMakeVisible (chordStepsButton);   // v1.17.0: STEPS, right of CHORD
     content.addAndMakeVisible (chordReadout);
-    content.addAndMakeVisible (scaleFinder);    // v1.18.1: FIND, right of UNDO
+    content.addAndMakeVisible (scaleFinder);    // v1.18.2: FIND, right of UNDO
     scaleFinder.onPick = [this] { patternRow.fillPatternWithScale(); };
 
     content.addAndMakeVisible (stepGrid);
@@ -462,19 +463,21 @@ NeonSynthEditor::NeonSynthEditor (NeonSynthProcessor& p)
     };
     content.addAndMakeVisible (helpButton);
 
-    // SCANLINES: a view setting saved with the session, like SCOPE / SPECTRUM.
+    // SCANLINES: a view setting saved with the session, like SCOPE / SPECTRUM. v1.18.2: in the view's
+    // tab row beside [CODE], drawn as it is (A/B compare took its place in the header).
     scanlinesButton.setClickingTogglesState (true);
     scanlinesButton.setTooltip ("The CRT's scanlines on or off");
     scanlinesButton.setColour (juce::TextButton::buttonColourId,   juce::Colours::transparentBlack);
-    scanlinesButton.setColour (juce::TextButton::buttonOnColourId, neon::cyan.withAlpha (0.25f));
+    scanlinesButton.setColour (juce::TextButton::buttonOnColourId, neon::cyan.withAlpha (0.16f));
     scanlinesButton.setColour (juce::TextButton::textColourOffId,  neon::cyan.withAlpha (0.55f));
-    scanlinesButton.setColour (juce::TextButton::textColourOnId,   neon::cyan);
-    scanlinesButton.setColour (juce::ComboBox::outlineColourId,    neon::cyan.withAlpha (0.6f));
+    scanlinesButton.setColour (juce::TextButton::textColourOnId,   neon::phosphorOf (neon::cyan));
+    scanlinesButton.setColour (juce::ComboBox::outlineColourId,    neon::cyan.withAlpha (0.70f));
     scanlinesButton.onClick = [this] { setScanlines (scanlinesButton.getToggleState()); };
     content.addAndMakeVisible (scanlinesButton);
 
-    // The preset bar (PresetBar.h) and HOLD.
+    // The preset bar (PresetBar.h), A/B compare (AbCompare.h, v1.18.2) and HOLD.
     content.addAndMakeVisible (presetBar);
+    content.addAndMakeVisible (abCompare);
     holdButton.setClickingTogglesState (true);
     holdButton.setColour (juce::TextButton::buttonColourId,   juce::Colours::transparentBlack);
     holdButton.setColour (juce::TextButton::buttonOnColourId, neon::cyan.withAlpha (0.25f));
@@ -528,6 +531,13 @@ NeonSynthEditor::NeonSynthEditor (NeonSynthProcessor& p)
         updateNotice->setComponentID ("updateNotice");
         content.addChildComponent (*updateNotice);
         helpButton.setTooltip ("Help: the user manual and update checks");
+        if (auto* recorder = synthProcessor.getRecorder())   // v1.18.2: Record what you play, the strip over the logo
+        {
+            recordControls = std::make_unique<RecordControls> (*recorder, synthProcessor.getPresetManager(), updateNotice->getSettings(),
+                                                               [this] { return synthProcessor.getSampleRate(); });
+            content.addChildComponent (recordControls->strip);
+            helpButton.setTooltip ("Help: record what you play, the user manual, update checks");
+        }
     }
 
     // v1.18.0: the code panel, over the views and pages and under the update notice.
@@ -552,6 +562,8 @@ NeonSynthEditor::NeonSynthEditor (NeonSynthProcessor& p)
     codeButton.onClick = [this] { setCodePanel (codeButton.getToggleState()); };
     content.addAndMakeVisible (codeButton);
 
+    if (recordControls != nullptr)
+        content.addChildComponent (recordControls->dialog);   // v1.18.2: the take's Save dialog, over all but MIDI learn
     content.addAndMakeVisible (midiLearnOverlay);   // over the controls (right-clicks only)
     content.addChildComponent (scanlines);     // added last, over everything; clicks pass through it
 
@@ -580,7 +592,7 @@ NeonSynthEditor::NeonSynthEditor (NeonSynthProcessor& p)
         { &voiceLeds, "voiceCount" }, { &helpButton, "helpButton" },
         { &scanlinesButton, "scanlinesButton" }, { &scanlines, "scanlines" },
         { &codeButton, "codeButton" }, { &codePanel, "codePanel" },
-        { &presetBar, "presetBar" }, { &holdButton, "hold" },
+        { &presetBar, "presetBar" }, { &abCompare, "abCompare" }, { &holdButton, "hold" },
         { &ringRatioKnob, "ringRatio" }, { &ringHzKnob, "ringHz" }, { &ringTrackButton, "ringTrack" },
         { &ringMixKnob, "ringMix" }, { &fmIndexKnob, "fmIndex" }, { &fmVelKnob, "fmVel" },
         { &sourceTabButton, "sourceTabButton" }, { &ringTabButton, "ringTabButton" } };
@@ -596,6 +608,11 @@ NeonSynthEditor::NeonSynthEditor (NeonSynthProcessor& p)
     setSourceTab ((int) apvts.state.getProperty (sourceTabPropertyId, 0));
     setScanlines ((bool) apvts.state.getProperty (neon::crt::scanlinesPropertyId, true));
     setCodePanel ((bool) apvts.state.getProperty (codePanelPropertyId, true));
+    auto& slow = oscilloscope.getSlow();   // v1.18.2 SLOW, a view setting like [CODE]
+    slow.setRate ((int) apvts.state.getProperty (slowRatePropertyId, SlowScopeModel::defaultRate), juce::dontSendNotification);
+    slow.onRateChanged = [this] (int hz) { apvts.state.setProperty (slowRatePropertyId, hz, nullptr); };
+    slow.onSlowChanged = [this] (bool on) { setSlowView (on); };
+    setSlowView ((bool) apvts.state.getProperty (slowViewPropertyId, false));
 
     setPage ((int) apvts.state.getProperty (pagePropertyId, 0));   // shows the page and lays it out
     layout();
@@ -621,6 +638,12 @@ NeonSynthEditor::NeonSynthEditor (NeonSynthProcessor& p)
 juce::PopupMenu NeonSynthEditor::createHelpMenu() const
 {
     juce::PopupMenu menu;
+    if (recordControls != nullptr)   // v1.18.2: Record first; its text follows the recorder (Stop while recording)
+    {
+        menu.addItem (recordControls->recordMenuItem (helpRecord));
+        menu.addItem (recordControls->folderMenuItem (helpRecordingsFolder));
+        menu.addSeparator();
+    }
     menu.addItem (helpOpenManual, "Open the user manual");
     if (updateNotice != nullptr)
     {
@@ -639,11 +662,16 @@ void NeonSynthEditor::helpMenuItemChosen (int item)
         updateNotice->getSettings().setChecksAtStart (! updateNotice->getSettings().checksAtStart());
     else if (updateNotice != nullptr && item == helpCheckNow)
         updateNotice->checkNow();
+    else if (recordControls != nullptr && item == helpRecord)
+        recordControls->recordOrStop();
+    else if (recordControls != nullptr && item == helpRecordingsFolder)
+        recordControls->showRecordingsFolder();
 }
 
 NeonSynthEditor::~NeonSynthEditor()
 {
     stopTimer();   // the Timer base outlives our members; make sure no tick can arrive mid-teardown
+    synthProcessor.setHeardCycleWanted (NeonSynthProcessor::HeardWish::slow, false);   // v1.18.2
     content.setLookAndFeel (nullptr);   // before crtLook goes, while every control still exists
 }
 

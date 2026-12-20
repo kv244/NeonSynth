@@ -296,7 +296,7 @@ namespace neon::codepanel
           "    playSequencerChords (numSamples, transport, settings, controls);\n"
           "else\n"
           "    sequencer.process (playMidi, numSamples, transport, settings);" },
-        { "src/plugin/NeonSynthProcessor.cpp", 281, 282,
+        { "src/plugin/NeonSynthProcessor.cpp", 292, 293,
           "outputGain.setTargetValue (juce::Decibels::decibelsToGain (parameters.gain->get()));\n"
           "renderOutputStage (buffer, numSamples);" },
         { "src/plugin/NeonSynthVoice.cpp", 141, 142,

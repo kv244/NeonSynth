@@ -28,6 +28,8 @@
     control and its menu), for review; it compares nothing.
     v1.17.3: ScreenshotTests --heard DIR renders the SHAPE strip and the scope at 200% with a note
     sounding (a resonant low-pass saw, a soft saw, a ring at RATIO 1.5, a high-passed square), for review.
+    v1.18.2: slow.png, PLAY with the scope's SLOW on (no note), is compared like the pages; ScreenshotTests
+    --slow DIR renders SLOW at 200% with a note sounding (running, paused + pinned + STEP, [CODE], Sample), for review.
     On Linux it needs an X display, as EditorTests does (in CI: xvfb-run).
 */
 #include "plugin/NeonSynthProcessor.h"
@@ -44,14 +46,15 @@ namespace
     // ... and a page fails when more than this share of its pixels differ (0.05%: about 550 pixels).
     constexpr double maxDifferingShare = 0.0005;
 
-    struct Page { const char* name; int index; int envelopeTab = 0; int modTab = 0; bool granular = false; };
+    struct Page { const char* name; int index; int envelopeTab = 0; int modTab = 0; bool granular = false; bool slow = false; };
     // The page shown, as kept in the session ("page", see NeonSynthEditor). v1.15.0: FX, and PLAY
     // with the ENVELOPE panel's PITCH tab (at AMOUNT +24, DECAY 80 ms, so the curve shows).
     // v1.16.2: PLAY with MODULATION's TOUCH tab. v1.16.5: GRAIN, with Source Granular (else the
     // page is dimmed), the default pad, POS 50%, FREEZE and SCAN SYNC on, spreads 40% / 60%; no note
     // plays, so the cloud is empty (live grains would make the picture unrepeatable).
     constexpr Page pages[] = { { "play", 0 }, { "feedback", 1 }, { "fx", 2 }, { "pitch", 0, 2 }, { "touch", 0, 0, 1 },
-                               { "grain", 3, 0, 0, true } };
+                               { "grain", 3, 0, 0, true }, { "slow", 0, 0, 0, false, true } };
+    // v1.18.2: slow.png, PLAY with the scope's SLOW on (no note: its faint "play a note" state, the bar dimmed).
 
     juce::File referenceDir() { return juce::File (NEONSYNTH_TESTS_DIR).getChildFile ("screenshots"); }
 
@@ -78,6 +81,8 @@ namespace
         processor.getAPVTS().state.setProperty ("page", page.index, nullptr);
         processor.getAPVTS().state.setProperty ("envelopeTab", page.envelopeTab, nullptr);
         processor.getAPVTS().state.setProperty ("modTab", page.modTab, nullptr);
+        if (page.slow)
+            processor.getAPVTS().state.setProperty ("slowView", true, nullptr);
         processor.getMidiLearn().setDefaultFile ({});   // v1.16.2: no MIDI learn tags from the user's last mapping
         processor.getMidiLearn().forgetAll();
         if (page.envelopeTab == 2)
@@ -317,6 +322,92 @@ namespace
         return ok;
     }
 
+    /** --slow (v1.18.2): SLOW on the scope with a resonant saw sounding, at 200%, as PNGs in `dir`, for review:
+        running at 4 Hz, paused and pinned after a change and two STEPs, [CODE] over it, and Sample's state. */
+    bool writeSlowFigures (const juce::File& dir)
+    {
+        NeonSynthProcessor processor;
+        processor.setRateAndBufferSizeDetails (48000.0, 512);
+        processor.prepareToPlay (48000.0, 512);
+        auto& apvts = processor.getAPVTS();
+        const auto setValue = [&apvts] (const char* id, float value)
+        {
+            if (auto* p = apvts.getParameter (id))
+                p->setValueNotifyingHost (p->convertTo0to1 (value));
+        };
+        setValue ("waveform", 3.0f);
+        setValue ("cutoff", 700.0f);
+        setValue ("filterRes", 70.0f);
+        apvts.state.setProperty ("slowView", true, nullptr);
+        std::unique_ptr<juce::AudioProcessorEditor> editor (processor.createEditorAndMakeActive());
+        auto* ed = dynamic_cast<NeonSynthEditor*> (editor.get());
+        std::function<juce::Component* (juce::Component&)> findScope = [&findScope] (juce::Component& root) -> juce::Component*
+        {
+            for (auto* child : root.getChildren())
+                if (auto* found = child->getComponentID() == "scopeView" ? child : findScope (*child))
+                    return found;
+            return nullptr;
+        };
+        auto* scope = ed != nullptr ? dynamic_cast<OscilloscopeView*> (findScope (*ed)) : nullptr;
+        if (scope == nullptr)
+            return false;
+        editor->setSize (baseWidth, baseHeight);
+        pump (200);
+        juce::AudioBuffer<float> buffer (2, 512);
+        const auto play = [&] (int frames, bool noteOn)
+        {
+            for (int frame = 0; frame < frames; ++frame)
+            {
+                for (int b = 0; b < 3; ++b)
+                {
+                    juce::MidiBuffer midi;
+                    if (noteOn && frame == 0 && b == 0)
+                        midi.addEvent (juce::MidiMessage::noteOn (1, 45, (juce::uint8) 127), 0);
+                    processor.processBlock (buffer, midi);
+                }
+                pump (34);
+            }
+        };
+        bool ok = true;
+        const auto shoot = [&] (const char* name)
+        {
+            const auto image = editor->createComponentSnapshot ({ 436, 84, 508, 256 }, true, 2.0f);
+            const bool written = writePng (image, dir.getChildFile (juce::String (name) + ".png"));
+            std::printf ("  %s  %s.png\n", written ? "WROTE" : "FAIL ", name);
+            ok = ok && written;
+        };
+        auto& slow = scope->getSlow();
+        shoot ("slow-1-no-note");
+        play (30, true);
+        setValue ("cutoff", 2500.0f);
+        play (8, false);
+        play (3, false);
+        shoot ("slow-2-running-after-cutoff");
+        slow.getPauseButton().triggerClick();
+        pump (40);
+        slow.getPinButton().triggerClick();
+        pump (40);
+        setValue ("foldMix", 60.0f);
+        setValue ("foldDrive", 6.0f);
+        for (int i = 0; i < 2; ++i)
+        {
+            slow.getStepButton().triggerClick();
+            play (3, false);
+        }
+        shoot ("slow-3-paused-pinned-stepped");
+        ed->getCodePanel().showFor (processor.getAPVTS().getParameter ("cutoff")->getParameterIndex());
+        play (2, false);
+        shoot ("slow-4-code-panel");
+        ed->getCodePanel().hideNow();
+        setValue ("source", 1.0f);
+        play (4, false);
+        shoot ("slow-5-sample");
+        processor.editorBeingDeleted (editor.get());
+        editor.reset();
+        processor.releaseResources();
+        return ok;
+    }
+
     struct Comparison
     {
         int differing = 0, largest = 0;
@@ -377,9 +468,11 @@ int main (int argc, char** argv)
             return writeFigures (juce::File::getCurrentWorkingDirectory().getChildFile (argv[++i])) ? 0 : 1;
         else if (arg == "--heard" && i + 1 < argc)
             return writeHeardFigures (juce::File::getCurrentWorkingDirectory().getChildFile (argv[++i])) ? 0 : 1;
+        else if (arg == "--slow" && i + 1 < argc)
+            return writeSlowFigures (juce::File::getCurrentWorkingDirectory().getChildFile (argv[++i])) ? 0 : 1;
         else
         {
-            std::printf ("usage: ScreenshotTests [--write] [--out DIR] [--figures DIR] [--heard DIR]\n");
+            std::printf ("usage: ScreenshotTests [--write] [--out DIR] [--figures DIR] [--heard DIR] [--slow DIR]\n");
             return 2;
         }
     }

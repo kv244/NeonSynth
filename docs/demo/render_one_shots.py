@@ -36,7 +36,7 @@ NAMES = ["Event Horizon", "Tuned Cloud Cathedral", "Probability Acid Storm", "In
 
 
 def one_shot(plugin, names: list, name: str) -> np.ndarray:
-    plugin.scale = "Off"   # host name "Scale" (v1.18.1); a preset without a scale keeps the one set before
+    plugin.scale = "Off"   # host name "Scale" (v1.18.2); a preset without a scale keeps the one set before
     load(plugin, names, name)
     plugin.sequencer_on = False
     plugin.echo_mix = 0.0

@@ -53,7 +53,7 @@ class PresetManager : public juce::ChangeBroadcaster,
 {
 public:
     static constexpr const char* fileExtension = ".neonpreset";
-    static constexpr int numFactoryPresets = 136;   // 16 in v1.11; v1.12.0 appended 8, v1.13.0, v1.14.0, v1.15.0 more, v1.15.1 three with the reverb, v1.16.1 two with velocity, v1.16.2 three with aftertouch and CHORD, v1.16.5 five for Movement, v1.17.0 six with CHORD and twelve for the LFO shapes and the PITCH envelope, seven for the sequencer, fifteen for the sample, Notch, CHARACTER, the echo and the chord types, one for CHORD STEPS, v1.17.3 two for the HEARD trace, v1.18.0 two for the code panel, eleven for the Bass and Percussion gaps, v1.18.1 five for scale-only chords and four Leads, v1.18.2 twelve that push the synth to its limits
+    static constexpr int numFactoryPresets = 144;   // 16 in v1.11; v1.12.0 appended 8, v1.13.0, v1.14.0, v1.15.0 more, v1.15.1 three with the reverb, v1.16.1 two with velocity, v1.16.2 three with aftertouch and CHORD, v1.16.5 five for Movement, v1.17.0 six with CHORD and twelve for the LFO shapes and the PITCH envelope, seven for the sequencer, fifteen for the sample, Notch, CHARACTER, the echo and the chord types, one for CHORD STEPS, v1.17.3 two for the HEARD trace, v1.18.0 two for the code panel, eleven for the Bass and Percussion gaps, v1.18.2 five for scale-only chords and four Leads, v1.18.2 twelve that push the synth to its limits and eight for SLOW, A/B and Record
 
     /** Largest preset file read: a session with the largest embedded sample is about 14 MB. */
     static constexpr juce::int64 maxFileBytes = juce::int64 { 32 } * 1024 * 1024;
@@ -156,6 +156,39 @@ public:
     bool step (int delta);
 
     //==========================================================================
+    // A/B compare (state/AbSnapshots.h, v1.18.2). Message thread.
+
+    /** The whole sound: exactly what a preset file holds (the session's state, as SAVE writes it,
+        with the current preset's name, category and program left in), and the file it came from. */
+    struct Snapshot
+    {
+        juce::MemoryBlock state;
+        juce::File file;
+    };
+
+    /** A property of the state's root that belongs to the window (the view, SCANLINES ...), not
+        the sound: everything but the preset's name, category, program and the state version. */
+    static bool isViewProperty (const juce::Identifier& id);
+
+    /** The sound now, as a Snapshot. */
+    Snapshot takeSnapshot() const;
+
+    /**
+        v1.18.2 Record what you play: writes a snapshot as a .neonpreset file, as SAVE writes one
+        (named after the file, no host program, the snapshot's category kept), without making it
+        the current preset. Any thread (the take's writer runs it on its own). False, with `error`.
+    */
+    static bool writeSnapshotFile (const Snapshot& snapshot, const juce::File& file, juce::String& error);
+
+    /**
+        Puts a snapshot back as the current sound, with its preset's name: a preset load without
+        the scale lock (the compare restores KEY and SCALE as they were) that keeps the window's
+        view settings, as every preset load does. It goes through setStateInformation(), so it is
+        counted as a state load (the pattern is part of the snapshot, so UNDO starts afresh).
+    */
+    bool restoreSnapshot (const Snapshot& snapshot);
+
+    //==========================================================================
     // What is loaded now (any thread except the audio thread)
 
     juce::String getCurrentName() const       { const juce::ScopedLock sl (lock); return currentName; }
@@ -166,6 +199,9 @@ public:
     int getCurrentProgramIndex() const        { const juce::ScopedLock sl (lock); return currentProgram; }
 
 private:
+    /** Writes a user preset's XML to its file (its folder created first). */
+    static bool writePresetXml (const juce::XmlElement& xml, const juce::File& file, juce::String& error);
+
     /** The 4-byte header copyXmlToBinary() puts before XML, read from JUCE itself once rather
         than copied as a number, so it cannot drift from the JUCE version in use. */
     static int xmlBinaryMagic();
@@ -183,7 +219,9 @@ private:
     */
     bool endsLikeAPreset (const juce::MemoryBlock& data) const;
 
-    static bool isViewProperty (const juce::Identifier& id);
+    /** A state as setStateInformation() takes it, keeping the view settings, and with `lockScale`
+        the scale lock (keepScaleLock()). False if it was refused. */
+    bool loadState (const juce::MemoryBlock& block, bool lockScale);
 
     static inline const juce::String seqKeyId { "seqKey" }, seqScaleId { "seqScale" };
 

@@ -20,6 +20,7 @@
 #include "gui/ShapeView.h"
 #include "gui/HarmonicsView.h"
 #include "gui/PresetBar.h"
+#include "gui/AbCompare.h"
 #include "gui/PageBar.h"
 #include "gui/PlayPage.h"
 #include "gui/FeedbackPage.h"
@@ -32,6 +33,7 @@
 #include "gui/CodePanel.h"
 
 class UpdateNotice;
+class RecordControls;
 
 /**
     NeonSynth editor.
@@ -108,12 +110,19 @@ public:
     void openManual();
 
     /** The Standalone's "?" menu (v1.18.2); a plug-in's "?" opens the manual directly. */
-    enum HelpMenuItem { helpOpenManual = 1, helpCheckAtStart, helpCheckNow };
+    enum HelpMenuItem { helpOpenManual = 1, helpCheckAtStart, helpCheckNow,
+                        helpRecord, helpRecordingsFolder };   // v1.18.2 Record what you play (appended: 1-3 keep their values)
     juce::PopupMenu createHelpMenu() const;
     void helpMenuItemChosen (int item);
     /** The update notice: only in the Standalone, nullptr in a plug-in. */
     UpdateNotice* getUpdateNotice() const noexcept   { return updateNotice.get(); }
+    /** v1.18.2 Record what you play: only in the Standalone, nullptr in a plug-in. */
+    RecordControls* getRecordControls() const noexcept   { return recordControls.get(); }
     CodePanel& getCodePanel() noexcept               { return codePanel; }   // v1.18.0, for the tests
+
+    // v1.18.2 SLOW: view settings saved in the state like [CODE] (not parameters, not in presets).
+    static inline const juce::Identifier slowViewPropertyId { "slowView" };   // bool, default off
+    static inline const juce::Identifier slowRatePropertyId { "slowRate" };   // 1..20 Hz, default 4
 
 private:
     using SliderAttachment   = juce::AudioProcessorValueTreeState::SliderAttachment;
@@ -335,11 +344,12 @@ private:
     ChordBox           chordBox { apvts };
     ChordStepsButton   chordStepsButton { apvts };   // v1.17.0: CHORD on the steps too
     ChordReadout       chordReadout { synthProcessor, voiceLeds };
-    ScaleFinder        scaleFinder { synthProcessor };   // v1.18.1: FIND, right of UNDO
+    ScaleFinder        scaleFinder { synthProcessor };   // v1.18.2: FIND, right of UNDO
     MidiLearnOverlay   midiLearnOverlay { synthProcessor, content };
 
     // The header's preset bar (PresetBar.h) and HOLD
     PresetBar        presetBar { synthProcessor.getPresetManager() };
+    AbCompare        abCompare { synthProcessor.getAbSnapshots() };   // v1.18.2: [A] [B] [A>B]
     juce::TextButton holdButton { "HOLD" };
     std::unique_ptr<ButtonAttachment> holdAttachment;
 
@@ -360,6 +370,7 @@ private:
     // "?": opens the user manual (openManual)
     juce::TextButton helpButton { "?" };
     std::unique_ptr<UpdateNotice> updateNotice;   // v1.18.2, Standalone only
+    std::unique_ptr<RecordControls> recordControls;   // v1.18.2, Standalone only: the strip over the logo and the Save dialog
     juce::TextButton scanlinesButton { "SCANLINES" };
     neon::crt::ScanlineOverlay scanlines;
 
@@ -368,6 +379,13 @@ private:
     CodePanel        codePanel { synthProcessor, &synthProcessor.getMidiLearn() };
     juce::TextButton codeButton { "CODE" };
     void setCodePanel (bool on);
+
+    // v1.18.2 SLOW (SlowScope, a child of the scope). The HEARD tap has one reader: the timer reads
+    // it once into heardFrame and hands the frame to the SHAPE strip and to SLOW.
+    HeardCycle::Frame heardFrame;
+    void setSlowView (bool on);
+    /** SLOW's wish for the tap and the code panel's bottom: both follow SLOW on and the SCOPE view shown. */
+    void updateSlowView();
 
     // The pages and their tabs. Adding a page: its class, a slot here and a tab below.
     static constexpr int numPages = 4;

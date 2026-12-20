@@ -8,7 +8,7 @@
 #include "plugin/MidiRouter.h"
 
 /**
-    The header line's words (v1.18.1, layout-spec.md section 3), as coloured segments that
+    The header line's words (v1.18.2, layout-spec.md section 3), as coloured segments that
     ChordReadout paints left to right. Pure: everything it needs comes in, so the tests build
     lines without an editor.
 

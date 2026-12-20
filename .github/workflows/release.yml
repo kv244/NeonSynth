@@ -110,7 +110,7 @@ jobs:
           done
           python docs/theory/build_book.py --check
 
-      # v1.18.1: the manual, the book, README and DEVELOPMENT.md against the code (counts, effect
+      # v1.18.2: the manual, the book, README and DEVELOPMENT.md against the code (counts, effect
       # order, mix laws, pages and effects, version references); what a reviewer found by hand.
       - name: Check the documents against the code
         run: python tests/doc_consistency.py --list

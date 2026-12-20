@@ -281,18 +281,37 @@ bool PresetManager::saveFile (const juce::File& file, const juce::String& catego
     xml->setAttribute (presetId, name);
     if (checkedCategory.isNotEmpty()) xml->setAttribute (categoryId, checkedCategory);
     else                              xml->removeAttribute (categoryId);
-
-    if (! file.getParentDirectory().createDirectory() || ! xml->writeTo (file))
-    {
-        error = "Could not write " + file.getFullPathName();
+    if (! writePresetXml (*xml, file, error))
         return false;
-    }
 
     setCurrent (name, checkedCategory, -1, file);
     writeMetaToState();
     triggerAsyncUpdate();   // the session's preset name changed
     error = {};
     return true;
+}
+
+bool PresetManager::writePresetXml (const juce::XmlElement& xml, const juce::File& file, juce::String& error)
+{
+    if (! file.getParentDirectory().createDirectory() || ! xml.writeTo (file))
+    {
+        error = "Could not write " + file.getFullPathName();
+        return false;
+    }
+    return true;
+}
+
+bool PresetManager::writeSnapshotFile (const Snapshot& snapshot, const juce::File& file, juce::String& error)
+{
+    auto xml = juce::AudioProcessor::getXmlFromBinary (snapshot.state.getData(), (int) snapshot.state.getSize());
+    if (xml == nullptr)
+    {
+        error = "The session could not be written";
+        return false;
+    }
+    xml->removeAttribute (programId);   // as SAVE writes a user preset
+    xml->setAttribute (presetId, file.getFileNameWithoutExtension());
+    return writePresetXml (*xml, file, error);
 }
 
 juce::File PresetManager::userFileFor (const juce::String& name) const
@@ -370,27 +389,8 @@ bool PresetManager::loadText (const void* text, size_t numBytes, const juce::Str
         out.writeByte (0);
     }
 
-    // The view settings now, to put back afterwards.
-    juce::NamedValueSet view;
-    for (int i = 0; i < apvts.state.getNumProperties(); ++i)
-        if (const auto id = apvts.state.getPropertyName (i); isViewProperty (id))
-            view.set (id, apvts.state.getProperty (id));
-
-    // The scale lock now, to keep if the preset brings no scale of its own (keepScaleLock()).
-    const auto scaleLock = currentScaleLock();
-
-    stateReplaced = false;
-    processor.setStateInformation (block.getData(), (int) block.getSize());
-    if (! stateReplaced)
-        return false;   // refused by setStateInformation's checks: nothing changed
-
-    keepScaleLock (scaleLock);
-
-    for (int i = apvts.state.getNumProperties(); --i >= 0;)
-        if (const auto id = apvts.state.getPropertyName (i); isViewProperty (id))
-            apvts.state.removeProperty (id, nullptr);
-    for (const auto& v : view)
-        apvts.state.setProperty (v.name, v.value, nullptr);
+    if (! loadState (block, true))
+        return false;
 
     // valueTreeRedirected() has read the file's own category; the name and program come from here.
     setCurrent (name, program >= 0 ? getFactoryCategory (program) : getCurrentCategory(), program, file);
@@ -409,6 +409,54 @@ PresetManager::ScaleLock PresetManager::currentScaleLock() const
     return now;
 }
 
+bool PresetManager::loadState (const juce::MemoryBlock& block, bool lockScale)
+{
+    // The view settings now, to put back afterwards.
+    juce::NamedValueSet view;
+    for (int i = 0; i < apvts.state.getNumProperties(); ++i)
+        if (const auto id = apvts.state.getPropertyName (i); isViewProperty (id))
+            view.set (id, apvts.state.getProperty (id));
+
+    // The scale lock now, to keep if the preset brings no scale of its own (keepScaleLock()).
+    const auto scaleLock = currentScaleLock();
+
+    stateReplaced = false;
+    processor.setStateInformation (block.getData(), (int) block.getSize());
+    if (! stateReplaced)
+        return false;   // refused by setStateInformation's checks: nothing changed
+
+    if (lockScale)
+        keepScaleLock (scaleLock);
+
+    for (int i = apvts.state.getNumProperties(); --i >= 0;)
+        if (const auto id = apvts.state.getPropertyName (i); isViewProperty (id))
+            apvts.state.removeProperty (id, nullptr);
+    for (const auto& v : view)
+        apvts.state.setProperty (v.name, v.value, nullptr);
+    return true;
+}
+
+PresetManager::Snapshot PresetManager::takeSnapshot() const
+{
+    Snapshot snapshot;
+    processor.getStateInformation (snapshot.state);
+    snapshot.file = getCurrentFile();
+    return snapshot;
+}
+
+bool PresetManager::restoreSnapshot (const Snapshot& snapshot)
+{
+    // No scale lock: a compare puts back exactly the sound it took, KEY and SCALE included.
+    if (snapshot.state.isEmpty() || ! loadState (snapshot.state, false))
+        return false;
+
+    // valueTreeRedirected() has read the name, category and program the snapshot carries (they
+    // stay in the state as they were); the file it came from is not in the state.
+    setCurrent (getCurrentName(), getCurrentCategory(), getCurrentProgramIndex(), snapshot.file);
+    triggerAsyncUpdate();
+    return true;
+}
+
 void PresetManager::keepScaleLock (const ScaleLock& before)
 {
     auto* key   = dynamic_cast<juce::AudioParameterChoice*> (apvts.getParameter (seqKeyId));
@@ -418,7 +466,7 @@ void PresetManager::keepScaleLock (const ScaleLock& before)
     if (before.scale == (int) StepSequencer::Scale::off || scale->getIndex() != (int) StepSequencer::Scale::off)
         return;   // no lock to keep, or the preset plays in its own scale
 
-    // v1.18.1 (Julian, 17 Dec 2026): a preset with a fixed CHORD type and no scale of its own plays
+    // v1.18.2 (Julian, 17 Dec 2026): a preset with a fixed CHORD type and no scale of its own plays
     // as it was made. With SCALE on, scale-only chords would leave some of its keys silent.
     if (auto* chord = dynamic_cast<juce::AudioParameterChoice*> (apvts.getParameter ("chord"));
         chord != nullptr && chord->getIndex() >= (int) Chord::Type::major)

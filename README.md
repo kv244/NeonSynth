@@ -13,7 +13,7 @@ NeonSynth is a learning synthesizer for musicians and coders: every control show
 and the **[user manual](docs/NeonSynth-User-Manual.md)** teaches it by ear and maps it to the C++ source.
 
 **[Project site](https://kv244.github.io/NeonSynth/)**: the download, sound demos (including a tour of the
-136 factory presets), the manual, the companion book and synth news, on one page.
+144 factory presets), the manual, the companion book and synth news, on one page.
 
 ![NeonSynth in its spectrum view, with the code panel showing the C++ lines behind CUTOFF, the live value 1503.4f filled in, over the resonant filter curve](docs/images/hero-v1.18.png)
 
@@ -71,7 +71,7 @@ and a final pitch bend. [`docs/demo/make_demo.py`](docs/demo/make_demo.py) rende
   sequencer's steps and the step keys play chords too, sliding voice by voice from one to the next.
   The header names the chord you hold, with its roman numeral in the scale, and FIND shows every key and
   scale that has the notes you hold.
-- **Presets**: a preset bar with 136 factory presets in seven categories (also the DAW's program list), and
+- **Presets**: a preset bar with 144 factory presets in seven categories (also the DAW's program list), and
   SAVE for your own, as `.neonpreset` files you can send to someone; a heart marks your favourites, and
   the preset menu lists them first.
 - **You see what you hear**: the SHAPE strip draws the cycle you built and, beside it, HEARD, one cycle of
@@ -148,7 +148,7 @@ MIDI logging and the layout of the source.
 
 | Version | Date | What changed |
 |---|---|---|
-| [v1.18.1](https://github.com/kv244/NeonSynth/releases/tag/v1.18.1) | 18 Dec 2026 | "Harmony": the header names the chord you hold (with its roman numeral in the scale), FIND shows every key and scale that has the notes you hold, scale-only chords (with SCALE on, a fixed CHORD that leaves the scale is silent), clearer CHORD names, 20 new factory presets (124 in all), and a corrected, easier-to-read manual and companion book |
+| [v1.18.2](https://github.com/kv244/NeonSynth/releases/tag/v1.18.2) | 20 Dec 2026 | "Harmonies": the header names the chord you hold (with its roman numeral in the scale), FIND shows every key and scale that has the notes you hold, scale-only chords, A/B compare with loudness match, Record what you play (Standalone), SLOW (the scope in slow motion), 40 new factory presets (144 in all) including twelve limits presets, and a corrected, easier-to-read manual and companion book |
 | [v1.18.0](https://github.com/kv244/NeonSynth/releases/tag/v1.18.0) | 17 Dec 2026 | "Show me the code": a live code panel (the C++ behind a control, with its live value and a link to the source), the Python programming chapter in the companion book, two teaching presets, and the Standalone update check |
 | [v1.17.3](https://github.com/kv244/NeonSynth/releases/tag/v1.17.3) | 13 Dec 2026 | "Heard": the SHAPE strip draws a second, bright line, HEARD: one cycle of what the lowest voice actually plays after RING, the envelope, DRIVE and the filter, beside the faint cycle you built; the SCOPE gains a caption; two new factory presets; the companion book gains eight theory and intuition callouts. No change to the sound |
 | [v1.17.2](https://github.com/kv244/NeonSynth/releases/tag/v1.17.2) | 9 Dec 2026 | "Favourites": a heart on the preset bar and a Favourites list in the preset menu; faster rebuilds; a deduplicated companion book; the manual's PDF laid out for print. No change to the sound |

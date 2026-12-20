@@ -166,6 +166,12 @@ void CodePanel::refreshValue()
     }
 }
 
+void CodePanel::setBottom (int newBottom)
+{
+    if (std::exchange (bottom, newBottom) != newBottom && getHeight() > 0)
+        setTopLeftPosition (left, bottom - getHeight());
+}
+
 void CodePanel::layOutRows()
 {
     rows = cp::layOut (entry, value);

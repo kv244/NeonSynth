@@ -8,6 +8,7 @@
 #include "plugin/NeonSynthProcessor.h"
 #include "gui/NeonSynthEditor.h"
 #include "gui/UpdateNotice.h"
+#include "gui/RecordControls.h"
 
 namespace
 {
@@ -107,12 +108,14 @@ void NeonSynthEditor::layoutKnobRow()
 void NeonSynthEditor::layout()
 {
     // Header
-    // The page tabs after SCANLINES; the preset box narrower (130 of 166) and everything moved left:
-    // [<] box [>] [SAVE] [HOLD] [SCANLINES] [PLAY] [FEEDBACK] [FX] [GRAIN] "16 V" and the lights, then [?].
+    // The page tabs after HOLD; the preset box narrower (130 of 166) and everything moved left:
+    // [<] box [>] [SAVE] [A] [B] [A>B] [HOLD] [PLAY] [FEEDBACK] [FX] [GRAIN] "16 V" and the lights, then [?].
     // v1.16.5: the GRAIN tab's 62 units come from the preset bar (30: SAVE 50, the name 120) and the lights (32).
+    // v1.18.2: A/B compare right of SAVE, [A] [B] [A>B]; HOLD after it, ending where SCANLINES did;
+    // SCANLINES moved to the view's tab row.
     presetBar.setBounds (228, 26, 242, 32);
-    holdButton.setBounds (474, 26, 52, 32);
-    scanlinesButton.setBounds (530, 26, 84, 32);
+    abCompare.setBounds (474, 26, 90, 32);
+    holdButton.setBounds (568, 26, 46, 32);
     pageBar.setBounds (618, 26, pageBar.getTotalWidth(), 32);   // PLAY 50, FEEDBACK 78, FX 42, GRAIN 58: 618 to 858
     voiceCountReadout.setBounds (860, 33, 30, 18);   // "16 V" or "MONO"
     voiceLeds.setBounds (892, 31, 336, 22);          // 21 px a light, room for "C#4"
@@ -139,12 +142,18 @@ void NeonSynthEditor::layout()
     scopeButton.setBounds (444, 92, 92, 28);
     spectrumButton.setBounds (536, 92, 110, 28);
     harmonicsButton.setBounds (646, 92, 120, 28);
+    scanlinesButton.setBounds (776, 92, 88, 28);   // v1.18.2: between HARMONICS and [CODE]
     codeButton.setBounds (868, 92, 68, 28);   // v1.18.0: the free end of the view's tab row
     oscilloscope.setBounds (444, 128, 492, 204);
     spectrum.setBounds (444, 128, 492, 204);
     harmonicsView.setBounds (444, 128, 492, 204);
     if (updateNotice != nullptr)
         updateNotice->setBounds (452, 136, 476, 30);   // v1.18.2: over the top of the scope's trace area
+    if (recordControls != nullptr)   // v1.18.2: the strip over the logo; the Save dialog over the whole window
+    {
+        recordControls->strip.setBounds (RecordStrip::designX, RecordStrip::designY, RecordStrip::width, RecordStrip::height);
+        recordControls->dialog.setBounds (0, 0, baseWidth, baseHeight);
+    }
 
     // OUTPUT panel (the top of the right-hand column): WIDTH across the top, CHARACTER and its
     // MIX under it, then a channel strip: the GAIN fader (dB marks to its left,
@@ -172,7 +181,7 @@ void NeonSynthEditor::layout()
     // The pattern row, then the grid, 30 px shorter than before.
     patternRow.setBounds (150, 690, 604, 24);   // LENGTH 150, KEY 262, SCALE 326, TOOLS 502, ENTER 594, UNDO 682
     stepGrid.setBounds (32, 722, 1216, 112);
-    scaleFinder.setBounds (762, 690, 64, 24);   // v1.18.1: FIND, the free gap right of UNDO
+    scaleFinder.setBounds (762, 690, 64, 24);   // v1.18.2: FIND, the free gap right of UNDO
     chordBox.setBounds (1092, 690, 100, 24);
     chordStepsButton.setBounds (1196, 690, 52, 24);
     chordReadout.setBounds (828, 58, 420, 13);   // under the lights, above the header's rule

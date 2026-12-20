@@ -269,7 +269,9 @@ jobs:
   # tests/tsan-suppressions.txt may list reports inside JUCE only, each with its reason.
   tsan:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    # 75, not 45 (v1.18.2): the suite grew to 54 programs and takes 30 to 44 minutes under TSan
+    # (SweepTests alone about 13), so runs were being cut off at 45 with nothing failing.
+    timeout-minutes: 75
 
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4.4.0

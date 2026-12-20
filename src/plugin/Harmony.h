@@ -9,7 +9,7 @@
 #include "sequencer/StepSequencer.h"
 
 /**
-    Harmony (v1.18.1): what a set of notes is, as names. Pure functions, no state.
+    Harmony (v1.18.2): what a set of notes is, as names. Pure functions, no state.
 
     - identify(): which CHORD type the held notes make, and on which root (the bass first, then
       the other notes bottom up; the first type in CHORD's order wins). C E G A reads Am7/C.
@@ -20,7 +20,7 @@
     - fits() / scaleCanMake(): the scale-only chords and FIND. These two allocate nothing and
       run on the audio thread (MidiRouter); the names are for the message thread.
 
-    The chord-naming rules are the GUI design agent's (v1.18.1 layout-spec.md, section 2).
+    The chord-naming rules are the GUI design agent's (v1.18.2 layout-spec.md, section 2).
 */
 namespace Harmony
 {

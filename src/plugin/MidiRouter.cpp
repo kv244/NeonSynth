@@ -71,7 +71,7 @@ void MidiRouter::chordKeyDown (int root, juce::uint8 velocity, int position, con
     const auto notes = Chord::build (controls.chord, root, controls.key, controls.scale);
     const int played = juce::jmin (notes.count, juce::jmax (1, controls.voiceLimit));   // the top notes drop
 
-    // v1.18.1 scale-only chords: with SCALE on, a chord with a note outside the scale is not
+    // v1.18.2 scale-only chords: with SCALE on, a chord with a note outside the scale is not
     // played. The key stays silent and the header says why (Diatonic always fits).
     if (! Harmony::fits (notes, controls.key, controls.scale))
     {
@@ -155,7 +155,7 @@ bool MidiRouter::playStepChordEvent (StepChords& chords, int channel, bool isNot
     const auto notes = Chord::build (controls.chord, root, controls.key, controls.scale);
     const int played = juce::jmin (notes.count, juce::jmax (1, controls.voiceLimit));   // the top notes drop, as on the keyboard
 
-    // v1.18.1 scale-only chords, as on the keyboard: the step or step key stays silent.
+    // v1.18.2 scale-only chords, as on the keyboard: the step or step key stays silent.
     if (! Harmony::fits (notes, controls.key, controls.scale))
     {
         chords.silenced[(size_t) root] = true;
@@ -206,7 +206,7 @@ void MidiRouter::releaseStepChord (StepChords& chords, int channel, int root, in
 }
 
 // ChordShown packed in 64 bits: bytes 0-3 the notes, byte 4 their count, byte 5 how many
-// play, byte 6 the type (0 = Off: nothing sounding), byte 7 bit 0 silent (v1.18.1).
+// play, byte 6 the type (0 = Off: nothing sounding), byte 7 bit 0 silent (v1.18.2).
 void MidiRouter::publishChord (Chord::Type type, const Chord::Notes& notes, int played, bool silent) noexcept
 {
     juce::uint64 packed = 0;

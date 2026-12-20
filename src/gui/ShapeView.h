@@ -57,8 +57,13 @@ public:
     /** True while the pointer draws the cycle: DRAW and CUSTOM on, with the Oscillator source. */
     bool isDrawing() const noexcept;
 
-    /** Re-reads the settings and, for Random, the sounding levels. Message thread. */
+    /** Re-reads the settings and, for Random, the sounding levels, and reads the HEARD tap itself
+        (for the tests; the editor uses the overload). Message thread. */
     void refresh();
+
+    /** v1.18.2: as refresh(), with the HEARD cycle the editor read this tick (nullptr: none came).
+        The tap has one reader, so the editor reads it once and hands the frame to SHAPE and SLOW. */
+    void refresh (const HeardCycle::Frame* heard);
 
     void paint (juce::Graphics& g) override;
 
@@ -180,8 +185,8 @@ private:
     /** The HEARD frame as a path across the strip, NaN bins (short periods) interpolated. */
     juce::Path heardPathOf (const HeardCycle::Frame& frame) const;
 
-    /** Reads a new HEARD cycle if one came, and moves the trace, its afterglow and the dimming on. */
-    bool refreshHeard();
+    /** Takes a new HEARD cycle if one came, and moves the trace, its afterglow and the dimming on. */
+    bool refreshHeard (const HeardCycle::Frame* heard);
 
     /** The small plate naming the two traces, top right (below a caption if they would meet). */
     void paintLegend (juce::Graphics& g, juce::Rectangle<float> inner) const;

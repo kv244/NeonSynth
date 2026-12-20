@@ -230,9 +230,20 @@ namespace
         check (panel.getValueText() == "2000.0f", "with its value as the code holds it: " + panel.getValueText());
         check (panel.getUrl().startsWith ("https://github.com/kv244/NeonSynth/blob/v" + CodePanel::versionString() + "/src/dsp/CytomicSvf.h#L"),
                "linked at the release's tag: " + panel.getUrl());
-        check (panel.getBottom() == CodePanel::bottom && panel.getX() == CodePanel::left && panel.getWidth() == CodePanel::width,
+        check (panel.getBottom() == CodePanel::defaultBottom && panel.getX() == CodePanel::left && panel.getWidth() == CodePanel::width,
                "over the bottom of the view's display");
         check (panel.getY() >= 168, "below the update notice's strip (bottom 166)");
+
+        // v1.18.2: SLOW's bar takes the bottom of the scope; the panel moves up to sit above it.
+        if (auto* scope = dynamic_cast<OscilloscopeView*> (find (*ed, "scopeView")))
+        {
+            scope->getSlow().setSlow (true);
+            check (panel.getBottom() == CodePanel::slowBottom && panel.getBottom() == 296 && panel.getY() >= 128,
+                   "SLOW on: bottom-anchored at 296, still inside the display");
+            scope->getSlow().setSlow (false);
+            check (panel.getBottom() == CodePanel::defaultBottom && panel.getBottom() == 332, "SLOW off: back at 332");
+        }
+        else check (false, "the scope is an OscilloscopeView");
 
         // The value follows the knob while it shows.
         cutoff->setValueNotifyingHost (cutoff->convertTo0to1 (500.0f));
@@ -355,6 +366,55 @@ static int shots (const juce::File& folder)
     folder.getChildFile ("hero-v1.18.png").deleteFile();
     juce::FileOutputStream heroOut (folder.getChildFile ("hero-v1.18.png"));
     juce::PNGImageFormat().writeImageToStream (heroImage, heroOut);
+
+    // The manual's Figure 1 capture (docs/figures/compose_ui.py fig01, ui-oscillator-running.png at
+    // 1.5x = 1920 x 1290): every parameter at its default except Sawtooth, LFO CUTOFF +1.5 oct, LFO
+    // RATE 2 Hz and RUN on, rendered until the playhead reaches step 9 so voices, scope and meters are live.
+    NeonSynthProcessor figProcessor;
+    auto& apvts = figProcessor.getAPVTS();
+    const auto setPlain = [&] (const char* id, float plain)
+    {
+        auto* p = apvts.getParameter (id);
+        p->setValueNotifyingHost (p->convertTo0to1 (plain));
+    };
+    setPlain ("waveform", 3.0f);
+    setPlain ("lfoCutoff", 1.5f);
+    setPlain ("lfoRate", 2.0f);
+    setPlain ("seqOn", 1.0f);
+    setPlain ("seqSync", 0.0f);        // no host here: the internal clock, as the Standalone runs; SYNC shown on below
+    constexpr double rate = 48000.0;
+    constexpr int block = 256;
+    figProcessor.setRateAndBufferSizeDetails (rate, block);
+    figProcessor.prepareToPlay (rate, block);
+    std::unique_ptr<juce::AudioProcessorEditor> figEditor (figProcessor.createEditorAndMakeActive());
+    juce::AudioBuffer<float> buffer (2, block);
+    juce::MidiBuffer none;
+    bool reached = false;
+    for (int i = 0; i < 20 * static_cast<int> (rate) / block; ++i)
+    {
+        buffer.clear();
+        figProcessor.processBlock (buffer, none);
+        if (i % 8 == 0)
+            pump (5);
+        if (figProcessor.getSequencerPlayhead() == 8)
+        {
+            for (int k = 0; k < 12; ++k)       // a little into step 9, so the voice and scope are under way
+            {
+                buffer.clear();
+                figProcessor.processBlock (buffer, none);
+            }
+            reached = true;
+            break;
+        }
+    }
+    if (! reached)
+        return 1;
+    setPlain ("seqSync", 1.0f);        // the default the figure shows; no block runs after this
+    pump (200);
+    const auto figImage = figEditor->createComponentSnapshot (figEditor->getLocalBounds(), true, 1.5f);
+    folder.getChildFile ("ui-oscillator-running.png").deleteFile();
+    juce::FileOutputStream figOut (folder.getChildFile ("ui-oscillator-running.png"));
+    juce::PNGImageFormat().writeImageToStream (figImage, figOut);
     return 0;
 }
 

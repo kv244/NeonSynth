@@ -29,12 +29,12 @@ ShapeView::ShapeView (NeonSynthProcessor& p, juce::AudioProcessorValueTreeState&
 
 ShapeView::~ShapeView()
 {
-    processor.setHeardCycleWanted (false);
+    processor.setHeardCycleWanted (NeonSynthProcessor::HeardWish::shape, false);
 }
 
 void ShapeView::visibilityChanged()
 {
-    processor.setHeardCycleWanted (isVisible());
+    processor.setHeardCycleWanted (NeonSynthProcessor::HeardWish::shape, isVisible());
 }
 
 void ShapeView::setDrawMode (bool on)
@@ -53,6 +53,12 @@ bool ShapeView::isDrawing() const noexcept
 }
 
 void ShapeView::refresh()
+{
+    HeardCycle::Frame frame;
+    refresh (processor.readHeardCycle (frame) ? &frame : nullptr);
+}
+
+void ShapeView::refresh (const HeardCycle::Frame* heard)
 {
     Shown now;
     now.random   = juce::roundToInt (sourceValue->load()) == (int) VoiceInfo::Source::random;
@@ -84,7 +90,7 @@ void ShapeView::refresh()
         }
     }
 
-    const bool heardChanged = refreshHeard();
+    const bool heardChanged = refreshHeard (heard);
 
     if (now.overtone > 0.0f)
         choppedAtZeroOvertone = false;   // the chop is heard now; the hint goes (the change repaints)
@@ -112,15 +118,16 @@ void ShapeView::refresh()
     }
 }
 
-bool ShapeView::refreshHeard()
+bool ShapeView::refreshHeard (const HeardCycle::Frame* heard)
 {
     const double now = juce::Time::getMillisecondCounterHiRes();
     const double elapsed = juce::jlimit (0.0, 100.0, now - lastRefreshMs);
     lastRefreshMs = now;
     bool changed = false;
 
-    if (processor.readHeardCycle (heardFrame) && ! drawMode)
+    if (heard != nullptr && ! drawMode)
     {
+        heardFrame = *heard;
         if (heardShown)
             heardGlow.push (heardPath, now);   // the last cycle fades behind the new one (a ring's beat smears)
         heardPath = heardPathOf (heardFrame);
