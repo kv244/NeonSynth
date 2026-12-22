@@ -66,15 +66,15 @@
     At FEEDBACK 95% that is 270 repeats (273 with the first and tailMarginRepeats), 102 s at
     375 ms and 819 s at 3 s: maxTailSeconds is the longest. The host is told the tail for what
     the loop holds now (NeonSynthProcessor::getTailLengthSeconds()): the envelope of the loop's
-    content (its largest level over the last delay, falling by FEEDBACK per delay) gives the tail
+    content (its largest level over at least the last delay, then falling by FEEDBACK per delay) gives the tail
     that ends on silence, so a quiet or finished echo reports none. Before any audio has been
     processed (after reset()) the bound above is reported.
 
     MIX 0 skips the stage: the processor does not call process() while isActive() is false.
     Turning MIX to 0 fades the wet signal out over smoothingSeconds; isActive() stays true
     until the fade has ended. The lines then hold what was in them; the next process() after
-    MIX rises again clears the part that was written (the old repeats do not come back) and
-    starts every glide at its target. reset() clears the lines.
+    MIX rises again takes them as silence until they have been written over (the old repeats do
+    not come back; see start()) and starts every glide at its target. reset() clears the lines.
 
     Nothing here allocates or locks on the audio thread.
 */
@@ -210,8 +210,8 @@ public:
         for (auto& side : sides)
             side = {};
         writeIndex = 0;
-        written = 0;
-        envelope = 0.0f;
+        written = (int) lines[0].size();   // all of it is silence
+        clearEnvelope();
         envelopeLevel.store (-1.0f, std::memory_order_relaxed);
         fresh = true;
     }
@@ -249,6 +249,8 @@ public:
         const float envelopeDecay = feedbackGain.getTargetValue() > 0.0f
             ? (float) std::pow ((double) feedbackGain.getTargetValue(), 1.0 / juce::jmax (1.0, currentDelay)) : 0.0f;
 
+        const int envelopeWindow = juce::jmax (1, (int) std::ceil (juce::jmax (currentDelay, targetDelay)));
+
         for (int n = 0; n < numSamples; ++n)
         {
             if (toneHz.isSmoothing())
@@ -266,8 +268,9 @@ public:
             if (base < 0)
                 base += length;
 
-            const float wetL = shape (sideL, readHermite (lineL, length, base, t));
-            const float wetR = shape (sideR, readHermite (lineR, length, base, t));
+            const bool heard = whole <= written + guardSamples;   // else from before start(): silence
+            const float wetL = shape (sideL, heard ? readHermite (lineL, length, base, t) : 0.0f);
+            const float wetR = shape (sideR, heard ? readHermite (lineR, length, base, t) : 0.0f);
 
             const float inL = left[n], inR = right[n];
             // @code echoFeedback=feedback echoPingPong=pingPong
@@ -276,7 +279,20 @@ public:
             lineL[writeIndex] = straight * (inL + feedback * wetL) + pingPong * (mono + feedback * wetR);
             lineR[writeIndex] = straight * (inR + feedback * wetR) + pingPong * (feedback * wetL);
             // @end
-            envelope = juce::jmax (juce::jmax (std::abs (lineL[writeIndex]), std::abs (lineR[writeIndex])), envelope * envelopeDecay);
+
+            // What was written in this window and the one before (each a delay long) is still to be
+            // heard, whatever FEEDBACK is; older content has been round at least once.
+            windowPeak = juce::jmax (windowPeak, std::abs (lineL[writeIndex]), std::abs (lineR[writeIndex]));
+            envelope = juce::jmax (windowPeak, previousWindowPeak, envelope * envelopeDecay);
+            if (++windowSamples >= envelopeWindow)
+            {
+                previousWindowPeak = windowPeak;
+                windowPeak = 0.0f;
+                windowSamples = 0;
+            }
+
+            if (written < length)
+                ++written;
             if (++writeIndex == length)
                 writeIndex = 0;
 
@@ -285,11 +301,10 @@ public:
             right[n] = inR + mix * wetR;
             // @end
         }
-        written = juce::jmin (written + numSamples, length);
         envelopeLevel.store (envelope, std::memory_order_relaxed);
 
         if (settings.mix <= 0.0f && mixGain.getCurrentValue() <= 0.0f)
-            fresh = true;   // faded out: the stage is skipped from here, and the lines are cleared when it comes back
+            fresh = true;   // faded out: the stage is skipped from here, and the lines count as silent when it comes back
     }
 
 private:
@@ -298,17 +313,19 @@ private:
         float lowpass = 0.0f;
     };
 
-    /** The first process() after reset() or after a fade to 0: clears what was written and puts every glide at its target. */
+    /** The first process() after reset() or after a fade to 0: an empty line, and every glide at its target.
+        Clearing up to 3 s of samples here cost more than a small block's time (v1.18.3), so only the few
+        samples a tap can straddle are cleared, and process() takes anything older as silence. */
     void start() noexcept
     {
         const int length = (int) lines[0].size();
         for (auto& line : lines)
-            for (int i = 1; i <= written; ++i)
+            for (int i = 1; i <= 2 * guardSamples; ++i)
                 line[(size_t) ((writeIndex - i + length) % length)] = 0.0f;
         for (auto& side : sides)
             side = {};
         written = 0;
-        envelope = 0.0f;
+        clearEnvelope();
         currentDelay = targetDelay;
         mixGain.setCurrentAndTargetValue (mixGain.getTargetValue());
         feedbackGain.setCurrentAndTargetValue (feedbackGain.getTargetValue());
@@ -316,6 +333,12 @@ private:
         pingPongAmount.setCurrentAndTargetValue (pingPongAmount.getTargetValue());
         updateTone (toneHz.getCurrentValue());
         fresh = false;
+    }
+
+    void clearEnvelope() noexcept
+    {
+        envelope = windowPeak = previousWindowPeak = 0.0f;
+        windowSamples = 0;
     }
 
     /** The one-pole's coefficient for this cutoff, and its group delay at low frequencies in samples. */
@@ -374,6 +397,8 @@ private:
     int writeIndex = 0, written = 0;
     bool fresh = true;
     float envelope = 0.0f;                        // the loudest content of the loop, falling by FEEDBACK per delay (audio thread)
+    float windowPeak = 0.0f, previousWindowPeak = 0.0f;   // the loudest sample written in this delay-long window, and in the last
+    int windowSamples = 0;
     std::atomic<float> envelopeLevel { -1.0f };   // the envelope after the last process(), for the host's tail (message thread reads)
 
     double maxDelay = maxDelaySeconds * 44100.0;

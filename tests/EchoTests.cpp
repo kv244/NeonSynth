@@ -115,6 +115,44 @@ namespace
     }
 
     //==========================================================================
+    /** v1.18.3: MIX from 0 again starts with an empty line without clearing it: nothing old is heard at any
+        TIME, and what follows is a new echo's sound, sample for sample. */
+    void restartTests()
+    {
+        std::printf ("\nMIX to 0 and back\n");
+        for (const double rate : { 44100.0, 192000.0 })
+            for (const float timeMs : { 1.0f, 333.3f, 2000.0f })
+                for (const bool pingPong : { false, true })
+                {
+                    auto s = settingsWith (false, 0, timeMs, 0.8f, 9000.0f, pingPong, 1.0f);
+                    Echo used, unused;
+                    used.prepare (rate);
+                    unused.prepare (rate);
+                    auto tone = silence ((size_t) (3.5 * rate));   // longer than the line: all of it is written
+                    for (size_t i = 0; i < tone.left.size(); ++i)
+                        tone.left[i] = tone.right[i] = 0.4f * (float) std::sin (twoPi * 330.0 * (double) i / rate);
+                    used.setSettings (s, 120.0);
+                    run (used, tone);
+                    s.mix = 0.0f;
+                    used.setSettings (s, 120.0);
+                    run (used, silence ((size_t) (0.1 * rate)));
+                    const bool skipped = ! used.isActive();
+
+                    s.mix = 1.0f;
+                    used.setSettings (s, 120.0);
+                    unused.setSettings (s, 120.0);
+                    auto input = silence ((size_t) (5.0 * rate));
+                    for (size_t i = 0; i < (size_t) (0.05 * rate); ++i)   // a short burst, then the repeats
+                        input.left[(size_t) rate + i] = 0.4f * (float) std::sin (twoPi * 500.0 * (double) i / rate);
+                    const auto a = run (used, input), b = run (unused, input);
+                    char text[200];
+                    std::snprintf (text, sizeof (text), "%.1f kHz, TIME %.1f ms%s: the old repeats stay away and the new ones are a fresh echo's, bit for bit",
+                                   rate / 1000.0, (double) timeMs, pingPong ? ", PING-PONG" : "");
+                    check (skipped && a.left == b.left && a.right == b.right, text);
+                }
+    }
+
+    //==========================================================================
     void activityTests()
     {
         std::printf ("Activity\n");
@@ -388,6 +426,41 @@ namespace
             check (echo.getEnvelopeLevel() < 0.0f && std::abs (Echo::tailSeconds (s, echo.getEnvelopeLevel()) - bound) < 1.0e-9,
                    "reset() goes back to the bound until audio is processed again");
         }
+
+        // v1.18.3: the repeats still in the line count, whatever FEEDBACK is. At 0 the envelope fell to
+        // the input at once, so the host was told of no tail while the one repeat was still to come.
+        for (const float feedback : { 0.0f, 0.001f, 0.35f })
+            for (const float level : { 0.5f, 1.0e-4f })
+            {
+                const auto s = settingsWith (false, 0, 1000.0f, feedback, 20000.0f, false, 1.0f);
+                Echo echo;
+                echo.prepare (48000.0);
+                echo.setSettings (s, 120.0);
+                auto burst = silence (4800);
+                for (size_t i = 0; i < burst.left.size(); ++i)
+                    burst.left[i] = burst.right[i] = level * (float) std::sin (twoPi * 440.0 * (double) i / 48000.0);
+                run (echo, burst);
+
+                // Every 1024 samples for 20 s: what is still to come above -120 dBFS must be inside the tail told then.
+                std::vector<double> told;
+                size_t lastHeard = 0;
+                constexpr size_t step = 1024;
+                for (size_t at = 0; at < 960000; at += step)
+                {
+                    told.push_back (Echo::tailSeconds (s, echo.getEnvelopeLevel()));
+                    const auto out = run (echo, silence (step));
+                    for (size_t i = 0; i < step; ++i)
+                        if (std::abs (out.left[i]) > Echo::silenceLevel)
+                            lastHeard = at + i;
+                }
+                bool covered = true;
+                for (size_t k = 0; k < told.size() && k * step < lastHeard; ++k)
+                    covered = covered && told[k] >= (double) (lastHeard - k * step) / 48000.0;
+                char text[200];
+                std::snprintf (text, sizeof (text), "FEEDBACK %.1f%%, input %.0f dBFS: the tail told covers every repeat still to come (the last %.2f s after the input), and ends at 0",
+                               100.0 * feedback, 20.0 * std::log10 (level), (double) lastHeard / 48000.0);
+                check (covered && lastHeard > 40000 && told.back() == 0.0, text);
+            }
     }
 
     //==========================================================================
@@ -756,6 +829,7 @@ int main()
     juce::ScopedJuceInitialiser_GUI juceInit;   // the processor's message-thread parts
 
     activityTests();
+    restartTests();
     timingTests();
     pingPongTests();
     decayTests();

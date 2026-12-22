@@ -45,9 +45,10 @@
     (blockOutputDc()). The voice also corrects the comb's length for the phase its loop's
     filters add, so the peaks land on the note (NeonSynthVoice::updateFeedbackDelay()).
 
-    After the amp envelope has ended the comb rings on; its return then fades 60 dB a second,
-    and the voice ends once it has been under -90 dBFS for 10 ms (tailHasEnded()). A new note on
-    a voice whose loop sounds fades the loop out over 2 ms and clears it.
+    After the amp envelope has ended the comb rings on; it then fades 60 dB a second on top of its
+    own decay (each trip round the loop loses 60 dB x the delay's length in seconds), and the voice
+    ends once it has been under -90 dBFS for 10 ms (tailHasEnded()). A new note on a voice whose
+    loop sounds fades the loop out over 2 ms and clears it.
 
     The buffer is allocated in prepare() for a 20 Hz period x 4 (200 ms) at the session's
     rate; longer periods clamp to it. Nothing here allocates on the audio thread.
@@ -119,18 +120,21 @@ public:
     static constexpr double silenceSeconds = 0.01;
 
     /**
-        Once the amp envelope has ended, the comb's return fades by this much per second (on top
-        of its own decay), so even a 98% comb on a 20 Hz note has fallen from full scale to
-        -90 dBFS within 1.5 s: the voice ends within RELEASE + 2 s. (A 98% comb on its own loses
-        only 0.18 dB a period, about 7 s at 65 Hz.)
+        Once the amp envelope has ended, the comb fades by this much per second (on top of its own
+        decay), so even a 98% comb on a 20 Hz note has fallen from full scale to -90 dBFS within
+        about 1.7 s: the voice ends within RELEASE + 2 s. The return is inside the loop, so the fade
+        is a fixed loss per trip (setTailLoss()), not a gain that keeps falling: until v1.18.2 it
+        was, each trip multiplied it in again, and the ring died 5 to 7 times too soon. (A 98% comb
+        on its own loses only 0.18 dB a period, about 7 s at 65 Hz.)
     */
     static constexpr double tailFadeDbPerSecond = 60.0;
 
-    /** The longest the comb can ring on after the amp envelope ends: its return fades from at most
-        +6 dBFS to the -90 dBFS at which the voice ends, then the 10 ms of quiet it waits for. The
-        processor adds this to the tail it reports while -> DELAY is on (measured tails are
-        far shorter, under 0.3 s, as the comb decays by itself too). */
-    static constexpr double maxTailSeconds = (6.0 + 90.0) / tailFadeDbPerSecond + silenceSeconds;
+    /** The longest the comb can ring on after the amp envelope ends: it fades from at most +6 dBFS
+        to the -90 dBFS at which the voice ends, a trip at a time (so up to one longest delay later),
+        then the 10 ms of quiet it waits for. The processor adds this to the tail it reports while
+        -> DELAY is on. */
+    static constexpr double maxTailSeconds = (6.0 + 90.0) / tailFadeDbPerSecond
+                                           + (double) FeedbackSettings::maxTune / lowestPeriodHz + silenceSeconds;
 
     //==============================================================================
     /** Allocates the delay line for this rate (message thread, audio stopped) and clears everything. */
@@ -153,7 +157,7 @@ public:
         silenceSamples = juce::jmax (1, (int) (silenceSeconds * newSampleRate));
         slopeRelease = (float) std::exp (-1.0 / (silenceSeconds * newSampleRate));   // about 10 ms
         pitchLowpass = (float) (1.0 - std::exp (-juce::MathConstants<double>::twoPi * pitchLowpassHz / newSampleRate));
-        tailFade = (float) std::pow (10.0, -tailFadeDbPerSecond / 20.0 / newSampleRate);
+        tailFadePerSample = (float) (-tailFadeDbPerSecond / 20.0 * std::log2 (10.0) / newSampleRate);
         written = (int) size;   // clear() below clears the whole buffer once
         clear();
     }
@@ -246,10 +250,17 @@ public:
         lastReturn = 0.0f;
         tailGain = 1.0f;
         tailing = false;
+        if (snapWhenCleared)
+            delaySamples = targetDelay;
+        snapWhenCleared = false;
     }
 
-    /** The amp envelope has ended and the comb rings on: from now its return fades (tailFadeDbPerSecond). */
-    void beginTail() noexcept   { tailing = true; }
+    /** The amp envelope has ended and the comb rings on: from now it fades (tailFadeDbPerSecond). */
+    void beginTail() noexcept
+    {
+        tailing = true;
+        setTailLoss();
+    }
 
     /** A note starts on a voice whose loop sounds: fade it out over 2 ms, clear it, then fade the routes back in. */
     void fadeOutAndClear() noexcept
@@ -386,7 +397,7 @@ public:
         const float out = tailGain * gain * delayNow * tapScale * delayDc.process (softClip (read * (1.0f / tapScale)), dcCoefficient);
         // @end
         if (tailing)
-            tailGain *= tailFade;
+            tailGain += delayGlide * (tailLoss - tailGain);   // the loss per trip comes in over 5 ms: no step
         lastReturn = out;
         return out;
     }
@@ -412,11 +423,20 @@ public:
     void setDelayTarget (float periodSamples, float correction) noexcept
     {
         targetDelay = juce::jlimit (minDelaySamples, maxDelaySamples, periodSamples * tuneNow + correction);
+        if (tailing)
+            setTailLoss();
     }
     // @end
 
-    /** Jumps the delay to its target (a note on a silent voice). */
-    void snapDelay() noexcept   { delaySamples = targetDelay; }
+    /** Jumps the delay to its target (a note on a silent voice). While the last note's comb is
+        still fading out it waits for the clear: moving the tap under the ring would click. */
+    void snapDelay() noexcept
+    {
+        if (fadingOut)
+            snapWhenCleared = true;
+        else
+            delaySamples = targetDelay;
+    }
 
     /** TUNE as it glides now. */
     float getTune() const noexcept   { return tuneNow; }
@@ -464,6 +484,9 @@ public:
     }
 
 private:
+    /** The gain one trip round the loop needs for the ring to fall tailFadeDbPerSecond. */
+    void setTailLoss() noexcept   { tailLoss = std::exp2 (tailFadePerSample * targetDelay); }
+
     struct DcBlocker
     {
         float in = 0.0f, out = 0.0f;
@@ -513,6 +536,7 @@ private:
     float gain = 1.0f, fadeStep = 1.0f;
     bool fadingOut = false, fadingIn = false, clearWhenFaded = false;
     int quietSamples = 0, silenceSamples = 441;
-    float tailGain = 1.0f, tailFade = 1.0f;
-    bool tailing = false;
+    float tailGain = 1.0f, tailLoss = 1.0f;
+    float tailFadePerSample = 0.0f;   // log2 of the tail's gain per sample
+    bool tailing = false, snapWhenCleared = false;
 };

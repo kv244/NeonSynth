@@ -386,6 +386,33 @@ namespace
                        + juce::String (mismatches) + " on another voice than " + (limit == 16 ? "juce::Synthesiser's" : "the rule's"));
         }
     }
+
+    //==========================================================================
+    /** v1.18.3: at SUSTAIN 0 the envelope is over before the key is up; the voice must still be freed
+        (until v1.18.2 it was held until stolen), so note after note takes the first voice again. */
+    void testVoicesAreFreed()
+    {
+        std::printf ("\nVoices freed after their notes\n");
+        for (const int limit : { 4, 16 })
+            for (const float sustain : { 0.0f, 0.5f })
+                for (const float comb : { 0.0f, 95.0f })
+                {
+                    ProcessorRun run (limit, 0.05f);
+                    setParameter (run.p, "decay", 0.05f);
+                    setParameter (run.p, "sustain", sustain);
+                    setParameter (run.p, "fbDelay", comb);
+                    bool first = true;
+                    for (int n = 0; n < 20; ++n)
+                    {
+                        first = first && run.play (on (48 + n)) == 0;
+                        run.play (waitSeconds (0.15));
+                        run.play (off (48 + n));
+                        run.play (waitSeconds (2.0));   // RELEASE and the comb's longest tail
+                    }
+                    check (first, limitName (limit) + ", SUSTAIN " + juce::String (juce::roundToInt (sustain * 100.0f)) + "%, -> DELAY "
+                                      + juce::String (juce::roundToInt (comb)) + "%: each of 20 separate notes takes voice 1");
+                }
+    }
 }
 
 int main()
@@ -395,6 +422,7 @@ int main()
     testFreeVoicesFirst();
     testStealingOrder();
     testAgainstReference();
+    testVoicesAreFreed();
 
     if (failures == 0)
         std::printf ("VoiceStealingTests: all passed\n");

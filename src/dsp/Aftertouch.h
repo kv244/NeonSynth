@@ -40,6 +40,8 @@ public:
     {
         pressure.reset (sampleRate, glideSeconds);
         pressure.setCurrentAndTargetValue (0.0f);
+        ampDepth.reset (sampleRate, glideSeconds);
+        ampDepth.setCurrentAndTargetValue (settings.ampDepth);
     }
 
     void set (const AftertouchSettings& s) noexcept
@@ -47,6 +49,7 @@ public:
         settings.cutoffOctaves = juce::jlimit (-AftertouchSettings::maxCutoffOctaves, AftertouchSettings::maxCutoffOctaves, s.cutoffOctaves);
         settings.ampDepth      = juce::jlimit (0.0f, 1.0f, s.ampDepth);
         settings.vibratoCents  = juce::jlimit (0.0f, AftertouchSettings::maxVibratoCents, s.vibratoCents);
+        ampDepth.setTargetValue (settings.ampDepth);   // glides: a jump in level would click (v1.18.3)
     }
 
     /** A new note: the key's own pressure starts at 0, the channel's is whatever it is now
@@ -56,22 +59,29 @@ public:
         channel = juce::jlimit (0.0f, 1.0f, channelPressureNow);
         poly = 0.0f;
         pressure.setCurrentAndTargetValue (juce::jmax (channel, poly));
+        ampDepth.setCurrentAndTargetValue (settings.ampDepth);
     }
 
     void setChannelPressure (int value) noexcept   { channel = (float) juce::jlimit (0, 127, value) / 127.0f; retarget(); }
     void setPolyPressure (int value) noexcept      { poly    = (float) juce::jlimit (0, 127, value) / 127.0f; retarget(); }
 
     /** True if any route is on: only then does the voice read the pressure at all. */
-    bool active() const noexcept          { return settings.any(); }
+    bool active() const noexcept          { return settings.any() || ampDepth.isSmoothing(); }
     bool cutoffActive() const noexcept    { return settings.cutoffOctaves != 0.0f; }
-    bool ampActive() const noexcept       { return settings.ampDepth != 0.0f; }
+    bool ampActive() const noexcept       { return settings.ampDepth != 0.0f || ampDepth.isSmoothing(); }
     bool vibratoActive() const noexcept   { return settings.vibratoCents != 0.0f; }
 
-    /** True while the pressure glides and a route hears it: the voice renders its gliding version. */
-    bool moving() const noexcept          { return active() && pressure.isSmoothing(); }
+    /** True while the pressure glides and a route hears it, or AT -> AMP's depth glides: the voice renders its gliding version. */
+    bool moving() const noexcept          { return ampDepth.isSmoothing() || (active() && pressure.isSmoothing()); }
 
-    /** One sample along the pressure's glide. */
-    void step() noexcept                  { if (pressure.isSmoothing()) pressure.getNextValue(); }
+    /** One sample along the glides of the pressure and AT -> AMP's depth. */
+    void step() noexcept
+    {
+        if (pressure.isSmoothing())
+            pressure.getNextValue();
+        if (ampDepth.isSmoothing())
+            ampDepth.getNextValue();
+    }
 
     float value() const noexcept          { return pressure.getCurrentValue(); }
 
@@ -80,10 +90,10 @@ public:
     float cutoffOctaves() const noexcept  { return settings.cutoffOctaves * value(); }
     // @end
 
-    // @code atAmp=settings.ampDepth
+    // @code atAmp=ampDepth.getCurrentValue()
     /** AT -> AMP: the swell, 1 - depth x (1 - pressure). Never above 1, so pressure brings a
         note up to its own level and no further; at depth 1 a note without pressure is silent. */
-    float gain() const noexcept           { return 1.0f - settings.ampDepth * (1.0f - value()); }
+    float gain() const noexcept           { return 1.0f - ampDepth.getCurrentValue() * (1.0f - value()); }
     // @end
 
     // @code atVibrato=settings.vibratoCents
@@ -99,5 +109,5 @@ private:
 
     AftertouchSettings settings;
     float channel = 0.0f, poly = 0.0f;
-    juce::SmoothedValue<float> pressure { 0.0f };
+    juce::SmoothedValue<float> pressure { 0.0f }, ampDepth { 0.0f };
 };

@@ -265,6 +265,7 @@ void NeonSynthVoice::startNote (int midiNote, float velocity, juce::SynthesiserS
 
     // Notes don't inherit each other's loop. A sounding loop fades out over 2 ms and
     // is cleared (no click); a silent voice's is cleared at once.
+    const bool combRinging = feedbackTail;
     if ((adsr.isActive() || feedbackTail) && (feedbackOn || feedbackTail))
         feedbackStage.fadeOutAndClear();
     else
@@ -280,7 +281,10 @@ void NeonSynthVoice::startNote (int midiNote, float velocity, juce::SynthesiserS
     else
     {
         level.setCurrentAndTargetValue (newLevel);
-        pan.setCurrentAndTargetValue (notePan * width);
+        if (combRinging)
+            pan.setTargetValue (notePan * width);   // the last note's comb is fading out where it was: no jump
+        else
+            pan.setCurrentAndTargetValue (notePan * width);
         updatePanGains (pan.getCurrentValue());
         cutoff.setCurrentAndTargetValue (cutoff.getTargetValue());
         resonance.setCurrentAndTargetValue (resonance.getTargetValue());
@@ -319,6 +323,22 @@ void NeonSynthVoice::stopNote (float, bool allowTailOff)
         reader.keyReleased();   // Loop until release: play on to the end
         adsr.noteOff();
         filterEnvelope.noteOff();
+
+        // SUSTAIN 0 with the decay over (v1.18.3): the amp envelope had already reached silence, so
+        // the release ends at once and the render loop, which ends a voice, never sees it. End it
+        // here; a comb still sounding rings on, as after any other release.
+        if (! adsr.isActive() && ! feedbackTail)
+        {
+            if (feedbackOn && feedbackStage.delayOn())
+            {
+                feedbackStage.beginTail();
+                feedbackTail = true;
+            }
+            else
+            {
+                endVoice();
+            }
+        }
         return;
     }
 

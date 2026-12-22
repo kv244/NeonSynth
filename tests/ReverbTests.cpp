@@ -376,6 +376,56 @@ namespace
                 peak = std::max (peak, std::max (std::abs (zl[i]), std::abs (zr[i])));
             check (peak == 0.0f, "reset() leaves nothing behind: silence in, silence out afterwards");
         }
+
+        std::printf ("MIX to 0 and back (v1.18.3)\n");
+        for (const double sampleRate : { 44100.0, 48000.0, 192000.0 })
+            for (const float size : { 0.0f, 0.5f, 1.0f })
+            {
+                // Noise plays, MIX goes to 0 (the stage fades out and is skipped), then comes back.
+                FdnReverb used, empty;
+                for (auto* r : { &used, &empty })
+                {
+                    r->setSettings ({ size, 0.4f, 0.0f });   // before prepare(): no glide from the default SIZE
+                    r->prepare (sampleRate);
+                }
+                std::mt19937 rng (7);
+                std::uniform_real_distribution<float> dist (-0.5f, 0.5f);
+                const auto feed = [&] (FdnReverb& r, double seconds, float mix, bool noise)
+                {
+                    std::vector<float> left ((size_t) (seconds * sampleRate), 0.0f), right (left.size(), 0.0f);
+                    if (noise)
+                        for (size_t i = 0; i < left.size(); ++i)
+                        {
+                            left[i] = dist (rng);
+                            right[i] = dist (rng);
+                        }
+                    for (size_t start = 0; start < left.size(); start += block)
+                    {
+                        r.setSettings ({ size, 0.4f, mix });
+                        if (r.isActive())   // as the processor does
+                            r.process (left.data() + start, right.data() + start, (int) std::min (block, left.size() - start));
+                    }
+                    return left;
+                };
+                feed (used, 0.7, 1.0f, true);
+                feed (used, 0.3, 0.0f, false);
+                float peak = 0.0f;
+                for (const float x : feed (used, 1.0, 1.0f, false))
+                    peak = std::max (peak, std::abs (x));
+                check (peak == 0.0f, juce::String::formatted ("%.1f kHz, SIZE %.0f%%: the old room does not come back", sampleRate / 1000.0, 100.0 * size));
+
+                // ... and what it then plays is a new room's sound, sample for sample.
+                feed (used, 0.3, 0.0f, false);
+                feed (empty, 0.3, 0.0f, false);
+                rng.seed (11);
+                const auto a = feed (used, 1.0, 1.0f, true);
+                rng.seed (11);
+                const auto b = feed (empty, 1.0, 1.0f, true);
+                double worst = 0.0;
+                for (size_t i = 0; i < a.size(); ++i)
+                    worst = std::max (worst, (double) std::abs (a[i] - b[i]));
+                check (worst == 0.0, juce::String::formatted ("    and it sounds as a room never used (largest difference %.1e)", worst));
+            }
     }
 
     void processorTests()

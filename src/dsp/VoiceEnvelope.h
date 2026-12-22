@@ -128,13 +128,15 @@ public:
                 if (level >= 1.0f)
                 {
                     level = 1.0f;
-                    state = decayRate > 0.0f ? State::decay : State::sustain;
+                    // At SUSTAIN 100% there is nothing to decay to, unless the sustain level is still
+                    // slewing up to it: the decay stage then holds the level until they meet.
+                    state = decayRate > 0.0f || (! decaysAtOnce() && level > sustainLevel) ? State::decay : State::sustain;
                 }
                 break;
 
             case State::decay:
                 level -= juce::jmax (decayRate, 0.0f);
-                if (level <= sustainLevel || decayRate <= 0.0f)
+                if (level <= sustainLevel || decaysAtOnce())
                 {
                     level = sustainLevel;
                     state = State::sustain;
@@ -157,6 +159,10 @@ public:
 
 private:
     enum class State { idle, attack, decay, sustain, release };
+
+    /** DECAY 0: the level goes straight to the sustain level. (A rate of 0 is SUSTAIN 100%:
+        the level holds and the sustain level slews up to it.) */
+    bool decaysAtOnce() const noexcept   { return decayRate < 0.0f; }
 
     void recalculateRates() noexcept
     {

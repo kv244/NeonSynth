@@ -37,7 +37,9 @@
     dry + MIX x room); MIX glides over 20 ms, linear like the chorus's, so moving it never clicks.
 
     MIX 0 skips the stage: the processor does not call process() while isActive() is false, so
-    the output is v1.15.0's sample for sample. isActive() stays true while MIX fades to 0.
+    the output is v1.15.0's sample for sample. isActive() stays true while MIX fades to 0. When MIX
+    rises again the room starts empty (v1.18.3): what the lines held before counts as silence
+    until it has been written over (see start()), so nothing has to be cleared on the audio thread.
 
     The delay lines are allocated in prepare() for the longest line at the session's rate (any
     rate), rounded up to a power of two; nothing here allocates or locks on the audio thread.
@@ -140,6 +142,8 @@ public:
             std::fill (line.begin(), line.end(), 0.0f);
         lowpass.fill (0.0f);
         writeIndex = 0;
+        written = mask + 1;   // all of it is silence
+        fresh = false;
         samplesSinceUpdate = 0;
         sizeValue.setCurrentAndTargetValue (settings.size);
         dampingValue.setCurrentAndTargetValue (settings.damping);
@@ -169,6 +173,9 @@ public:
     /** Reverberates a block of stereo samples in place. Call only while isActive(). */
     void process (float* left, float* right, int numSamples) noexcept
     {
+        if (fresh)
+            start();
+
         for (int n = 0; n < numSamples; ++n)
         {
             const float sizeNow = sizeValue.getNextValue();
@@ -202,6 +209,8 @@ public:
                 buffers[i][(size_t) writeIndex] = input + feedback[i];
             }
             writeIndex = (writeIndex + 1) & mask;
+            if (written <= mask)
+                ++written;
 
             // @code reverbMix=mixNow
             const float wetL = outputScale * (tap[0] + tap[2] + tap[4] + tap[6]);
@@ -210,9 +219,25 @@ public:
             right[n] = inR + mixNow * wetR;
             // @end
         }
+
+        if (settings.mix <= 0.0f && mixValue.getCurrentValue() <= 0.0f)
+            fresh = true;   // faded out: the stage is skipped from here, and the room is empty when it comes back
     }
 
 private:
+    /** The first process() after a fade to 0: an empty room. Clearing the lines here would cost up to
+        a megabyte of writes in one block, so only the few samples a tap can straddle are cleared, and
+        readFractional() gives silence for anything older than this. */
+    void start() noexcept
+    {
+        for (auto& line : buffers)
+            for (int i = 1; i <= 2 * guardSamples; ++i)
+                line[(size_t) ((writeIndex - i) & mask)] = 0.0f;
+        lowpass.fill (0.0f);
+        written = 0;
+        fresh = false;
+    }
+
     /** A line's length in samples at this SIZE: the base length, scaled from minScale to maxScale. */
     double delaySamples (size_t line, float size) const noexcept
     {
@@ -238,6 +263,9 @@ private:
     /** The sample that was written `delay` samples ago, read at a fractional point with a Hermite tap. */
     float readFractional (size_t line, double delay) const noexcept
     {
+        if (delay > (double) (written + guardSamples))
+            return 0.0f;   // from before start(): the room was off
+
         const double position = (double) writeIndex - delay;
         const double whole = std::floor (position);
         const float x = (float) (position - whole);
@@ -261,6 +289,8 @@ private:
     int mask = 0;
     int writeIndex = 0;
     int samplesSinceUpdate = 0;
+    int written = 0;      // samples written since start(), up to the lines' length
+    bool fresh = false;   // the stage has faded out: the next process() starts with an empty room
     double sampleRate = 48000.0;
 
     ReverbSettings settings;

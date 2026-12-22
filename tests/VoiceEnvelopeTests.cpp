@@ -266,6 +266,40 @@ int main()
         check (silentInTime, "a note-off always reaches silence within the Release time (+1% + 16 samples)");
     }
 
+    std::printf ("Sustain moved to 100%% during the decay (v1.18.3)\n");
+    {
+        // Until v1.18.2 the level dropped to the old sustain level in one sample.
+        bool smooth = true, never = true, arrives = true;
+        for (const float before : { 0.0f, 0.3f, 0.8f })
+            for (const int moveAt : { 40, 60, 5000, 20000 })   // in the attack (1 ms), just into the decay, and later
+            {
+                VoiceEnvelope env;
+                env.setSampleRate (testSampleRate);
+                VoiceEnvelope::Parameters p { 0.001f, 1.0f, before, 0.1f };
+                env.setParameters (p);
+                env.noteOn();
+                float previous = 0.0f, lowest = 1.0f, atMove = 0.0f;
+                for (int i = 0; i < 48000; ++i)
+                {
+                    if (i == moveAt)
+                    {
+                        p.sustain = 1.0f;
+                        env.setParameters (p);
+                        atMove = previous;
+                    }
+                    const float x = env.getNextSample();
+                    smooth = smooth && std::abs (x - previous) < 0.022f;   // the attack's own step is 1/48
+                    if (i >= moveAt)
+                        lowest = std::min (lowest, x);
+                    previous = x;
+                }
+                never = never && lowest >= std::min (atMove, 1.0f) - 1.0e-6f;
+                arrives = arrives && previous == 1.0f;
+            }
+        check (smooth && never, "the level never drops: it holds until the sustain level reaches it");
+        check (arrives, "and the note ends up at full level");
+    }
+
     std::printf ("\n%s (%d failure%s)\n", failures == 0 ? "ALL PASSED" : "FAILED", failures, failures == 1 ? "" : "s");
     return failures == 0 ? 0 : 1;
 }
