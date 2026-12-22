@@ -280,6 +280,7 @@ Earlier versions: [CHANGELOG](https://github.com/kv244/NeonSynth/blob/master/CHA
   - [Filter](#filter)
 - [Movement: LFO, pitch bend and mod wheel](#movement-lfo-pitch-bend-and-mod-wheel)
   - [The LFO](#the-lfo)
+  - [Listening exercise: hear the LFO clearly](#listening-exercise-hear-the-lfo-clearly)
   - [Pitch bend and mod wheel](#pitch-bend-and-mod-wheel)
   - [Aftertouch: press a held key](#aftertouch-press-a-held-key)
   - [Voices: from mono to 16](#voices-from-mono-to-16)
@@ -1129,6 +1130,21 @@ With all three depths at 0 the LFO does nothing, and the LFO view in the panel i
 
 Figure 9. The five LFO shapes, heard as tremolo. *Plot derived from rendered audio:* a sine at A4 held, filter off, rendered at 48 kHz with LFO AMP at 100% and RATE 2 Hz (a cycle every 0.5 s); the level is the peak of each 2 ms frame, with 1 the level when AMP is 0 (the dashed line), and every row has the same scales. The measured cycle is 0.499 s; Sine, Triangle, Square and Saw reach from 0.00 to 1.00 (Triangle's lowest point 0.003, Saw's 0.007), and Random held 0.24, then 0.93, then 0.53, changing at each new cycle. The level never rises above the dashed line, and the 2 ms smoothing shows as the slight slope on each jump.
 
+### Listening exercise: hear the LFO clearly
+
+The clearest preset for hearing the LFO is **Wub** (program 107): a sawtooth bass through a resonant low-pass, with a Triangle LFO on CUTOFF at ±2.5 octaves, synced to 1/8. Nothing else in it moves once the note has settled, so all the movement you hear is the LFO.
+
+1. **Hold one low note.** Play C2 and keep it down, or turn HOLD on to free your hands. The sound opens and closes in a steady wobble: four times a second at the initial TEMPO of 120 BPM. In a DAW it follows the song's tempo.
+2. **Take the LFO away.** Drag the MODULATION panel's CUTOFF to 0. The wobble stops and the note stands still. Bring it back to +2.5 and the wobble returns. Measured on this note, the part of the sound above 500 Hz rises and falls by about 35 dB with the LFO, and by nothing without it.
+3. **Watch it.** The green band under the filter's CUTOFF slider shows how far the LFO swings the cutoff, and on the SPECTRUM the high harmonics rise and fall with it. The filter's curve there stays still, because it shows the CUTOFF knob's own setting.
+4. **Slow it down.** Switch the LFO's SYNC off. RATE takes over at 1 Hz, slow enough to follow each sweep up and down.
+5. **Change the shape.** Choose Square: the smooth sweep becomes a jump between dark and bright.
+
+Wub moves the filter. To hear the LFO's other two depths as clearly, hold a note or a chord with these presets, and bring the depth to 0 to compare:
+
+- **PITCH: Square Octave Flip** (program 65). The note jumps between an octave below and an octave above the key you hold.
+- **AMP: Square Trance Gate** (program 66). The LFO chops a held chord fully on and off, four times a second at 120 BPM.
+
 ### Pitch bend and mod wheel
 
 *(regular)*
@@ -1949,7 +1965,7 @@ Each release adds its new factory presets after the others, so a preset's progra
 | 87 | Tape Slap Keys | Keys | CHARACTER Tape Slap at MIX 100% and a slapback echo on its own clock (SYNC off, TIME 110 ms, FEEDBACK 10%, PING-PONG off): dull, soft keys with a 1950s echo (v1.17.0). |
 | 88 | Klang Brass | Lead | CHARACTER Metallic Klang at MIX 100% on a soft square: the strongest odd harmonics, so loud notes turn hard and brassy while soft ones stay round (v1.17.0). |
 | 89 | Sub Octave Saturator | Bass | CHARACTER Sub Octave at MIX 100% on a sine bass: despite its name it adds no octave below, but odd harmonics that thicken the sine as you play harder (v1.17.0). |
-| 90 | Bitecrushed Lead | Lead | CHARACTER Bitecrusher at MIX 80% on a sawtooth lead: clean when you play softly, bright and biting when you play hard (v1.17.0). |
+| 90 | Bitecrushed Lead | Lead | A bright sawtooth lead with CHARACTER Bitecrusher at MIX 80%: a subtle colour, because the sawtooth's own harmonics hide most of what it adds; loud chords bring out a little more (v1.17.0). |
 | 91 | Velocity Growl | Bass | The VEL beside FEEDBACK at +100%: the → PITCH and → FOLD routes feed back up to twice as hard on hard notes, so a soft note is round and a hard one growls (v1.17.0). |
 | 92 | Major Triad Brass | Keys | CHORD Major triad: one key plays a major triad (root, major third, fifth) on brassy sawtooths, with an echo synced to 1/4; play short notes (v1.17.0). |
 | 93 | Diminished Tension | Keys | CHORD Dim triad: a minor third and a flat fifth, the tense chord of a film's suspense, with an echo synced to 1/4T; play slow chords (v1.17.0). |

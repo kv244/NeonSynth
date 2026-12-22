@@ -699,7 +699,7 @@ namespace FactoryPresets
                 { "cutoff", 2000.0f }, { "characterType", 4.0f }, { "characterMix", 100.0f },
                 { "width", 0.0f }, { "gain", -4.0f } } },
 
-            { "Bitecrushed Lead", "Lead", "CHARACTER Bitecrusher at 80% on a sawtooth lead: clean when you play softly, bright and biting when you play hard",
+            { "Bitecrushed Lead", "Lead", "A bright sawtooth lead with CHARACTER Bitecrusher at 80%: a subtle colour, because the sawtooth's own harmonics hide most of what it adds; loud chords bring out a little more",
               { { "waveform", 3.0f }, { "attack", 0.005f }, { "decay", 0.3f }, { "sustain", 0.7f }, { "release", 0.2f },
                 { "cutoff", 4000.0f }, { "filterRes", 15.0f },
                 { "characterType", 5.0f }, { "characterMix", 80.0f }, { "width", 0.3f }, { "gain", -6.0f } } },
