@@ -341,6 +341,35 @@ namespace presettest
         return nullptr;
     }
 
+    /** v1.18.3: every control of SAVE PRESET has a mouse-over hint, and the window can show it: it is a
+        desktop window of its own, which TooltipTests' scan of the editor does not reach. */
+    void checkSaveWindowHints (juce::AlertWindow& window)
+    {
+        int controls = 0;
+        juce::StringArray missing;
+        for (auto* child : window.getChildren())
+            if (dynamic_cast<juce::Button*> (child) != nullptr || dynamic_cast<juce::ComboBox*> (child) != nullptr
+                || dynamic_cast<juce::TextEditor*> (child) != nullptr)
+                if (child->isVisible())
+                {
+                    ++controls;
+                    if (auto* tip = dynamic_cast<juce::TooltipClient*> (child); tip == nullptr || tip->getTooltip().isEmpty())
+                        missing.add (child->getName());
+                }
+        check (controls == 4 && missing.isEmpty(), "SAVE PRESET's name, category, SAVE and CANCEL have mouse-over hints"
+                                                       + (missing.isEmpty() ? juce::String() : " (missing: " + missing.joinIntoString (", ") + ")"));
+        juce::TooltipWindow* tips = nullptr;
+        for (auto* child : window.getChildren())
+            if (auto* t = dynamic_cast<juce::TooltipWindow*> (child))
+                tips = t;
+        check (tips != nullptr, "SAVE PRESET shows its own hints");
+        if (tips != nullptr)
+        {
+            tips->displayTip (window.getScreenBounds().getCentre(), "Save the preset (Return). It asks before replacing one of the same name");
+            check (window.getLocalBounds().contains (tips->getBounds()), "a long hint fits inside SAVE PRESET");
+        }
+    }
+
     /** SAVE clicked, the name and category filled in and `button` pressed; false if no window came up. */
     bool saveThroughWindow (juce::Button& saveButton, const juce::String& name, const juce::String& category,
                             const juce::String& button, juce::String* shownName = nullptr)
@@ -350,6 +379,7 @@ namespace presettest
         auto* window = topModal<juce::AlertWindow>();
         if (window == nullptr || window->getName() != "SAVE PRESET")
             return false;
+        checkSaveWindowHints (*window);
         if (shownName != nullptr)
             *shownName = window->getTextEditorContents ("name");
         if (auto* editor = window->getTextEditor ("name"))

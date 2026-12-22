@@ -98,7 +98,7 @@ private:
     static constexpr float hoverGlow = 0.3f;
 
     /** A mouse-over hint's lines, wrapped and left-aligned: what getTooltipBounds measures and drawTooltip draws. */
-    static juce::TextLayout tooltipLayout (const juce::String& text, juce::Colour colour);
+    static juce::TextLayout tooltipLayout (const juce::String& text, juce::Colour colour, float maxWidth);
 
     /** Where a combo box's arrow sits: a square-ish zone at its right. */
     static juce::Rectangle<int> arrowZone (const juce::ComboBox& box);
