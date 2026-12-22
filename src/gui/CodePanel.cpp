@@ -12,8 +12,6 @@ namespace cp = neon::codepanel;
 
 namespace
 {
-    double now()   { return juce::Time::getMillisecondCounterHiRes() * 0.001; }
-
     float textWidth (const juce::Font& font, const juce::String& text)
     {
         return juce::GlyphArrangement::getStringWidth (font, text);
@@ -30,11 +28,15 @@ namespace
 CodePanel::CodePanel (juce::AudioProcessor& p, MidiLearn* learn)
     : processor (p), midiLearn (learn)
 {
-    setInterceptsMouseClicks (true, false);
+    setInterceptsMouseClicks (true, true);
     setWantsKeyboardFocus (false);
-    setMouseClickGrabsKeyboardFocus (false);
     setVisible (false);
     setTitle ("Code panel");
+    scrollBar.setTitle ("Scroll the source");
+    scrollBar.setAutoHide (false);
+    scrollBar.setWantsKeyboardFocus (false);
+    scrollBar.addListener (this);
+    addAndMakeVisible (scrollBar);
     for (auto* param : processor.getParameters())
         param->addListener (this);
     if (midiLearn != nullptr)
@@ -44,6 +46,7 @@ CodePanel::CodePanel (juce::AudioProcessor& p, MidiLearn* learn)
 
 CodePanel::~CodePanel()
 {
+    scrollBar.removeListener (this);
     for (auto* param : processor.getParameters())
         param->removeListener (this);
 }
@@ -84,13 +87,7 @@ void CodePanel::parameterGestureChanged (int parameterIndex, bool starting)
     if (starting)
     {
         gestureParameter.store (parameterIndex, std::memory_order_relaxed);
-        gestureHeld.store (true, std::memory_order_relaxed);
         gestureCount.fetch_add (1, std::memory_order_release);
-    }
-    else if (gestureParameter.load (std::memory_order_relaxed) == parameterIndex)
-    {
-        gestureHeld.store (false, std::memory_order_relaxed);
-        gestureCount.fetch_add (1, std::memory_order_release);   // the end of a change restarts the hold
     }
 }
 
@@ -108,12 +105,15 @@ void CodePanel::showFor (int parameterIndex)
     if (parameterIndex != shown)
     {
         shown = parameterIndex;
+        if (! entry || juce::StringRef (entry.block->file) != juce::StringRef (found.block->file))
+            sourceLines = cp::sourceLines (found.block->file);
         entry = found;
+        scrolling = false;   // its own block first
+        wheelRows = 0.0f;
         value = {};
-        refreshValue();
-        layOutRows();
+        refreshValue();      // lays the rows out
+        scrollBar.setColour (juce::ScrollBar::thumbColourId, hueFor (parameterIdOf (params[shown])).withAlpha (0.55f));
     }
-    changed = true;   // the timer's clock starts the hold
     if (alpha < 1.0f && ! fadingIn)
         fadingIn = true;
     setVisible (true);
@@ -126,7 +126,17 @@ void CodePanel::hideNow()
     setVisible (false);
     shown = -1;
     entry = {};
-    hovered = linkHovered = false;
+    scrolling = false;
+    linkHovered = closeHovered = false;
+    setMouseCursor (juce::MouseCursor::NormalCursor);
+}
+
+bool CodePanel::dismiss()
+{
+    if (! isVisible())
+        return false;
+    hideNow();
+    return true;
 }
 
 void CodePanel::refreshValue()
@@ -152,17 +162,9 @@ void CodePanel::refreshValue()
         newReadout = trimmed (real, 1) + " dB";
     if (newValue != value || newReadout != readout)
     {
-        const bool relayout = newValue.length() != value.length();
         value = newValue;
         readout = newReadout;
-        if (relayout)
-            layOutRows();
-        else
-            for (auto& row : rows)
-                for (auto& piece : row.pieces)
-                    if (piece.isValue)
-                        piece.text = value;
-        repaint();
+        layOutRows();
     }
 }
 
@@ -172,13 +174,76 @@ void CodePanel::setBottom (int newBottom)
         setTopLeftPosition (left, bottom - getHeight());
 }
 
+int CodePanel::rowsOnShow() const
+{
+    return scrolling ? cp::maxRows : juce::jlimit (2, cp::maxRows, (int) rows.size());
+}
+
 void CodePanel::layOutRows()
 {
     rows = cp::layOut (entry, value);
-    const int count = juce::jlimit (2, cp::maxRows, (int) rows.size());
-    const int h = 30 + headerHeight + rowHeight * count;   // 52 + 14 x rows
+    document = cp::layOutFile (entry, value, sourceLines);
+    const int h = 30 + headerHeight + rowHeight * rowsOnShow();   // 52 + 14 x rows
     setBounds (left, bottom - h, width, h);
+    updateScrollBar();
     repaint();
+}
+
+void CodePanel::updateScrollBar()
+{
+    // At rest it shows where the block is in its file; a press on it opens the panel (mouseDown),
+    // so the bar never changes size under a drag.
+    const int total = (int) document.rows.size(), visible = rowsOnShow();
+    topRow = juce::jlimit (0, juce::jmax (0, total - visible), scrolling ? topRow : document.blockRow);
+    scrollBar.setInterceptsMouseClicks (scrolling, scrolling);
+    scrollBar.setRangeLimits (0.0, total, juce::dontSendNotification);
+    scrollBar.setCurrentRange (topRow, visible, juce::dontSendNotification);
+}
+
+void CodePanel::resized()
+{
+    scrollBar.setBounds (getWidth() - 8, headerHeight + 3, 7, getHeight() - headerHeight - 28);
+}
+
+void CodePanel::scrollRows (int count)
+{
+    if (! entry || document.rows.empty())
+        return;
+    if (! scrolling)
+    {
+        // Opens upwards, the block staying where it is at the bottom.
+        scrolling = true;
+        topRow = document.blockRow - juce::jmax (0, cp::maxRows - document.blockRows);
+        layOutRows();
+    }
+    topRow += count;
+    updateScrollBar();
+    repaint();
+}
+
+void CodePanel::scrollBarMoved (juce::ScrollBar*, double newRangeStart)
+{
+    topRow = juce::roundToInt (newRangeStart);
+    repaint();
+}
+
+const cp::Row* CodePanel::rowAt (int row) const
+{
+    const auto& from = scrolling ? document.rows : rows;
+    const int index = scrolling ? topRow + row : row;
+    return row >= 0 && row < rowsOnShow() && index < (int) from.size() ? &from[(size_t) index] : nullptr;
+}
+
+juce::String CodePanel::getRowText (int row) const
+{
+    const auto* r = rowAt (row);
+    return r != nullptr ? r->plainText() : juce::String();
+}
+
+int CodePanel::getFirstLine() const
+{
+    const auto* r = rowAt (0);
+    return r != nullptr ? r->lineNumber : 0;
 }
 
 void CodePanel::setAlpha (float a)
@@ -190,9 +255,9 @@ void CodePanel::setAlpha (float a)
     }
 }
 
-void CodePanel::timerCallback()   { tick (now()); }
+void CodePanel::timerCallback()   { tick(); }
 
-void CodePanel::tick (double t)
+void CodePanel::tick()
 {
     // A learnt controller moved a knob.
     if (midiLearn != nullptr)
@@ -208,7 +273,7 @@ void CodePanel::tick (double t)
             hideNow();   // learning: the overlay has the window
     }
 
-    // A control's gesture began or ended.
+    // A control's gesture began.
     const int gestures = gestureCount.load (std::memory_order_acquire);
     if (gestures != seenGestureCount)
     {
@@ -221,35 +286,12 @@ void CodePanel::tick (double t)
 
     if (! isVisible())
         return;
-    if (std::exchange (changed, false))
-        lastChange = t;
-    if (std::exchange (leftHover, false))
-        hoverLeft = t;
-    if (gestureHeld.load (std::memory_order_relaxed) && gestureParameter.load (std::memory_order_relaxed) == shown)
-        lastChange = t;   // a knob held still keeps it up
     refreshValue();
-
-    const float step = 1.0f / (float) timerHz;
     if (fadingIn)
     {
-        setAlpha (juce::jmin (1.0f, alpha + step / (float) fadeInSeconds));
+        setAlpha (juce::jmin (1.0f, alpha + 1.0f / (float) (timerHz * fadeInSeconds)));
         fadingIn = alpha < 1.0f;
-        return;
     }
-    if (hovered)
-    {
-        setAlpha (1.0f);
-        return;
-    }
-    const double holdUntil = juce::jmax (lastChange + holdSeconds, hoverLeft + hoverReleaseSeconds);
-    if (t < holdUntil)
-    {
-        setAlpha (1.0f);
-        return;
-    }
-    setAlpha (juce::jmax (0.0f, alpha - step / (float) fadeOutSeconds));
-    if (alpha <= 0.0f)
-        hideNow();
 }
 
 juce::String CodePanel::getUrl() const
@@ -262,20 +304,16 @@ juce::Rectangle<int> CodePanel::getLinkArea() const
     return { 8, getHeight() - 22, 380, 18 };
 }
 
-void CodePanel::mouseEnter (const juce::MouseEvent&)
+juce::Rectangle<int> CodePanel::getCloseArea() const
 {
-    hovered = true;
-    setAlpha (1.0f);
-    fadingIn = false;
+    return { getWidth() - 21, 2, 18, 18 };
 }
 
 void CodePanel::mouseExit (const juce::MouseEvent&)
 {
-    hovered = false;
-    leftHover = true;
-    if (linkHovered)
+    if (linkHovered || closeHovered)
     {
-        linkHovered = false;
+        linkHovered = closeHovered = false;
         setMouseCursor (juce::MouseCursor::NormalCursor);
         repaint();
     }
@@ -283,20 +321,43 @@ void CodePanel::mouseExit (const juce::MouseEvent&)
 
 void CodePanel::mouseMove (const juce::MouseEvent& e)
 {
-    const bool overLink = getLinkArea().contains (e.getPosition());
-    if (overLink != linkHovered)
+    const bool overLink = getLinkArea().contains (e.getPosition()), overClose = getCloseArea().contains (e.getPosition());
+    if (overLink != linkHovered || overClose != closeHovered)
     {
         linkHovered = overLink;
-        setMouseCursor (overLink ? juce::MouseCursor::PointingHandCursor : juce::MouseCursor::NormalCursor);
-        setTooltip (overLink ? getUrl() : juce::String());
+        closeHovered = overClose;
+        setMouseCursor (overLink || overClose ? juce::MouseCursor::PointingHandCursor : juce::MouseCursor::NormalCursor);
+        setTooltip (overLink ? getUrl() : overClose ? juce::String ("Close (Esc)") : juce::String());
         repaint();
     }
 }
 
+void CodePanel::mouseDown (const juce::MouseEvent& e)
+{
+    if (! scrolling && scrollBar.getBounds().contains (e.getPosition()))
+        scrollRows (0);
+}
+
 void CodePanel::mouseUp (const juce::MouseEvent& e)
 {
-    if (entry && getLinkArea().contains (e.getPosition()) && ! e.mouseWasDraggedSinceMouseDown())
+    if (! entry || e.mouseWasDraggedSinceMouseDown())
+        return;
+    if (getCloseArea().contains (e.getPosition()))
+        dismiss();
+    else if (getLinkArea().contains (e.getPosition()))
         openUrl (juce::URL (getUrl()));
+}
+
+void CodePanel::mouseWheelMove (const juce::MouseEvent&, const juce::MouseWheelDetails& wheel)
+{
+    // A mouse's notch is 2 to 4 rows; a trackpad's small steps add up.
+    wheelRows -= wheel.deltaY * 8.0f;
+    const int whole = (int) wheelRows;
+    if (whole != 0)
+    {
+        wheelRows -= (float) whole;
+        scrollRows (whole);
+    }
 }
 
 void CodePanel::paint (juce::Graphics& g)
@@ -324,13 +385,10 @@ void CodePanel::paint (juce::Graphics& g)
                        juce::Justification::centredLeft, 0.22f);
     const float nameW = textWidth (bold, name);
     g.setFont (small);
-    g.setColour (crt::phosphorDim);
-    g.drawText ("the code behind it", juce::Rectangle<float> (16.0f + nameW, 0.0f, 160.0f, (float) headerHeight),
-                juce::Justification::centredLeft, false);
 
     const auto ident = juce::String (entry.binding->identifier);
     const auto readoutText = readout.isNotEmpty() ? " (" + readout + ")" : juce::String();
-    float x = w - 8.0f - textWidth (small, readoutText);
+    float x = (float) getCloseArea().getX() - 4.0f - textWidth (small, readoutText);
     g.setColour (crt::phosphorDim);
     g.drawText (readoutText, juce::Rectangle<float> (x, 0.0f, w, (float) headerHeight), juce::Justification::centredLeft, false);
     const float chipW = textWidth (small, value) + 6.0f;
@@ -349,16 +407,43 @@ void CodePanel::paint (juce::Graphics& g)
     x -= identW;
     g.setColour (crt::frame::lit (hue).withAlpha (0.9f));
     g.drawText (ident, juce::Rectangle<float> (x, 0.0f, identW + 2.0f, (float) headerHeight), juce::Justification::centredLeft, false);
+    const juce::String tagline ("the code behind it");
+    if (const float tagW = textWidth (small, tagline); 16.0f + nameW + tagW + 8.0f < x)
+    {
+        g.setColour (crt::phosphorDim);
+        g.drawText (tagline, juce::Rectangle<float> (16.0f + nameW, 0.0f, tagW + 2.0f, (float) headerHeight),
+                    juce::Justification::centredLeft, false);
+    }
+
+    // The x that closes it.
+    const auto cross = getCloseArea().toFloat().withSizeKeepingCentre (7.0f, 7.0f);
+    g.setColour (closeHovered ? neon::phosphorOf (hue) : crt::phosphorDim);
+    g.drawLine ({ cross.getTopLeft(), cross.getBottomRight() }, 1.5f);
+    g.drawLine ({ cross.getBottomLeft(), cross.getTopRight() }, 1.5f);
 
     g.setColour (hue.withAlpha (0.25f));
     g.fillRect (juce::Rectangle<float> (8.0f, (float) headerHeight, w - 16.0f, 1.0f));
 
     // The code: line numbers in the gutter, the value as a chip wherever the identifier stood.
-    const int shownRows = juce::jmin ((int) rows.size(), cp::maxRows);
-    for (int i = 0; i < shownRows; ++i)
+    // Scrolled, a bar beside the block's lines; the rest of the file is dimmer.
+    g.setColour (hue.withAlpha (0.18f));   // the scroll bar's track
+    g.fillRect (scrollBar.getBounds().toFloat().withSizeKeepingCentre (1.0f, (float) scrollBar.getHeight()));
+    bool inComment = false;
+    for (int i = 0; i < rowsOnShow(); ++i)
     {
-        const auto& row = rows[(size_t) i];
+        const auto* shownRow = rowAt (i);
+        if (shownRow == nullptr)
+            break;
+        const auto& row = *shownRow;
         const float y = (float) (headerHeight + 4 + rowHeight * i);
+        const int blockIndex = topRow + i - document.blockRow;
+        const bool inBlock = ! scrolling || (blockIndex >= 0 && blockIndex < document.blockRows);
+        const float strength = inBlock ? 1.0f : 0.65f;
+        if (scrolling && inBlock)
+        {
+            g.setColour (hue.withAlpha (0.8f));
+            g.fillRect (juce::Rectangle<float> (3.0f, y, 2.0f, (float) rowHeight));
+        }
         g.setFont (tiny);
         if (row.lineNumber > 0)
         {
@@ -374,7 +459,8 @@ void CodePanel::paint (juce::Graphics& g)
         }
 
         float cx = 38.0f;
-        bool inComment = false;
+        if (row.lineNumber > 0)
+            inComment = false;   // a wrapped comment goes on
         for (const auto& piece : row.pieces)
         {
             const float pw = textWidth (small, piece.text);
@@ -394,15 +480,15 @@ void CodePanel::paint (juce::Graphics& g)
                 g.setFont (small);
                 if (comment < 0)
                 {
-                    g.setColour (crt::phosphor.withAlpha (0.92f));
+                    g.setColour (crt::phosphor.withAlpha (0.92f * strength));
                     g.drawText (piece.text, area, juce::Justification::centredLeft, false);
                 }
                 else
                 {
                     const auto code = piece.text.substring (0, comment), rest = piece.text.substring (comment);
-                    g.setColour (crt::phosphor.withAlpha (0.92f));
+                    g.setColour (crt::phosphor.withAlpha (0.92f * strength));
                     g.drawText (code, area, juce::Justification::centredLeft, false);
-                    g.setColour (crt::phosphorDim.withAlpha (0.9f));
+                    g.setColour (crt::phosphorDim.withAlpha (0.9f * strength));
                     g.drawText (rest, area.withTrimmedLeft (textWidth (small, code)), juce::Justification::centredLeft, false);
                     inComment = true;
                 }
@@ -431,7 +517,7 @@ void CodePanel::paint (juce::Graphics& g)
     }
     g.setFont (tiny);
     g.setColour (crt::phosphorDim.withAlpha (0.8f));
-    g.drawText ("hover to keep", juce::Rectangle<float> (w - 120.0f, linkArea.getY(), 112.0f, linkArea.getHeight()),
+    g.drawText ("wheel scrolls, Esc closes", juce::Rectangle<float> (w - 160.0f, linkArea.getY(), 152.0f, linkArea.getHeight()),
                 juce::Justification::centredRight, false);
 }
 
