@@ -268,7 +268,7 @@ private:
 
     juce::TextButton scopeButton { "SCOPE" }, spectrumButton { "SPECTRUM" }, harmonicsButton { "HARMONICS" };
     HarmonicsView    harmonicsView;   // the third view
-    juce::TooltipWindow tooltipWindow { this };
+    juce::TooltipWindow tooltipWindow { &content };   // in the content, so it has the CRT look and the window's zoom
 
     // Controls
     juce::ComboBox waveformCombo;

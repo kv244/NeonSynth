@@ -649,12 +649,14 @@ if(NEONSYNTH_BUILD_TESTS)
     #                         (Standalone editor; an X display on Linux)
     #   SlowScopeTests        v1.18.2: SLOW, the scope's slow motion (gui/SlowScopeModel.h, gui/SlowScope.h): sweeps, STEP,
     #                         PIN, the view setting, the tap's two wishes, one read for SHAPE and SLOW, audio unchanged, layout
+    #   TooltipTests          v1.18.3: every control and view has a mouse-over hint (the window scanned point by point),
+    #                         and the hints' look: bright green, left-aligned (an X display on Linux)
     set(NEONSYNTH_ENGINE_TESTS RealtimeSafetyTests ParameterLayoutTests SessionStateTests StateFuzzTests EditorTests PitchTests MidiModulationTests
         PlayingTests PresetTests VoiceStealingTests SweepTests RouterTests FourierTests FourierDspTests RingFmTests VolterraTests
         ScreenshotTests PageTests EditorViewTests EditorLookTests HarmonicsViewTests FeedbackTests ChorusTests EchoTests PitchEnvelopeTests ReverbTests
         VelocityTests StepKeysTests AftertouchTests ChordTests MidiLearnTests GrainMovementTests GrainPageTests
         FavouritesTests HeardCycleTests UpdateCheckTests CodePanelTests AbCompareTests RecorderTests TakeDialogTests
-        SlowScopeTests)
+        SlowScopeTests TooltipTests)
     if(NEONSYNTH_TSAN)
         # RealtimeSafetyTests replaces operator new to catch allocations, and so does TSan's
         # runtime: the two cannot be linked together. The other jobs run it.

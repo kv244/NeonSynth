@@ -47,6 +47,7 @@ TakeDialog::TakeDialog()
     nameField.setIndents (6, 4);
     nameField.setInputFilter (new LegalNameFilter(), true);
     nameField.setTitle ("Name");
+    nameField.setTooltip ("The recording's file name (and the preset's, with the box below ticked)");
     nameField.onTextChange = [this] { update(); };
     nameField.onReturnKey = [this] { save(); };
     nameField.onEscapeKey = [] {};   // Esc does nothing: a take is never lost by a stray key

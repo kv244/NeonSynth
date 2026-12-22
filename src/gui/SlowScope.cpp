@@ -39,6 +39,8 @@ SlowScope::SlowScope()
     stepButton.setTitle ("Step one cycle");
     pinButton.setTitle ("Pin reference cycle");
     rateSlider.setTitle ("Slow motion rate");
+    setTooltip ("Slow motion: one cycle of the lowest voice, after the filter, drawn slowly enough to follow. "
+                "PAUSE holds it, STEP takes the next cycle, PIN keeps one to compare with");
     slowButton.setTooltip ("SLOW: one cycle at a pace you can watch");
     pauseButton.setTooltip ("Hold the cycle still; STEP then takes the next one");
     stepButton.setTooltip ("STEP: take the next cycle the voice plays (keeps this one as 'before')");
