@@ -455,19 +455,21 @@ namespace
     constexpr int   tooltipPadX = 9, tooltipPadY = 6;   // from the frame to the text
 }
 
-juce::TextLayout CrtLookAndFeel::tooltipLayout (const juce::String& text, juce::Colour colour)
+juce::TextLayout CrtLookAndFeel::tooltipLayout (const juce::String& text, juce::Colour colour, float maxWidth)
 {
     juce::AttributedString s;
     s.setJustification (juce::Justification::topLeft);
     s.append (text, neon::crt::labelFont (tooltipFontHeight), colour);
     juce::TextLayout layout;
-    layout.createLayout (s, tooltipMaxWidth);
+    layout.createLayout (s, maxWidth);
     return layout;
 }
 
 juce::Rectangle<int> CrtLookAndFeel::getTooltipBounds (const juce::String& text, juce::Point<int> mouse, juce::Rectangle<int> parentArea)
 {
-    const auto layout = tooltipLayout (text, juce::Colours::black);
+    // A window narrower than a full hint (SAVE PRESET's) wraps it sooner.
+    const auto layout = tooltipLayout (text, juce::Colours::black,
+                                       juce::jmin (tooltipMaxWidth, (float) (parentArea.getWidth() - 2 * tooltipPadX)));
     const int w = (int) std::ceil (layout.getWidth())  + 2 * tooltipPadX;
     const int h = (int) std::ceil (layout.getHeight()) + 2 * tooltipPadY;
 
@@ -483,6 +485,6 @@ void CrtLookAndFeel::drawTooltip (juce::Graphics& g, const juce::String& text, i
     g.fillAll (findColour (juce::TooltipWindow::backgroundColourId));
     g.setColour (findColour (juce::TooltipWindow::outlineColourId));
     g.drawRect (area, 1);
-    tooltipLayout (text, findColour (juce::TooltipWindow::textColourId))
+    tooltipLayout (text, findColour (juce::TooltipWindow::textColourId), (float) (width - 2 * tooltipPadX))
         .draw (g, area.withTrimmedLeft (tooltipPadX).withTrimmedTop (tooltipPadY).toFloat());
 }
