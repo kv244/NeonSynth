@@ -104,6 +104,7 @@ against the release it names, and each release carries it as a PDF.
 
 Windows 10 or 11, 64-bit. Download `NeonSynth-x.y.z-Windows-Setup.exe` from the
 **[latest release](https://github.com/kv244/NeonSynth/releases/latest)** and run it.
+A macOS version is scheduled for release in v1.19.x.
 
 | Installed | Where |
 |---|---|
