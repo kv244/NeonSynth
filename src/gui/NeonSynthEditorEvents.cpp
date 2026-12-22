@@ -29,6 +29,8 @@ bool NeonSynthEditor::keyPressed (const juce::KeyPress& key)
 {
     if (key == juce::KeyPress::escapeKey && midiLearnOverlay.cancelArm())
         return true;
+    if (key == juce::KeyPress::escapeKey && codePanel.dismiss())   // v1.18.3
+        return true;
     if (patternRow.handleUndoKey (key)) return true;   // Ctrl+Z, pattern undo
     // Ctrl+1 .. Ctrl+4 show PLAY, FEEDBACK, FX, GRAIN.
     if (key.getModifiers() == juce::ModifierKeys::commandModifier)

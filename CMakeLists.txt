@@ -258,6 +258,19 @@ juce_add_binary_data(NeonSynthFonts
         fonts/IBMPlexMono-Regular.ttf
         fonts/IBMPlexMono-SemiBold.ttf)
 
+# The source files the code panel scrolls through (v1.18.3), compiled in as text: every file that
+# CodePanelEntries.h names, so a new // @code marker brings its file along.
+set(neonsynth_panel_entries ${CMAKE_CURRENT_LIST_DIR}/src/gui/CodePanelEntries.h)
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${neonsynth_panel_entries})
+file(READ ${neonsynth_panel_entries} neonsynth_panel_text)
+string(REGEX MATCHALL "{ \"src/[A-Za-z0-9_/]+[.](h|cpp)\"" neonsynth_panel_files "${neonsynth_panel_text}")
+list(TRANSFORM neonsynth_panel_files REPLACE "{ \"|\"" "")
+list(REMOVE_DUPLICATES neonsynth_panel_files)
+juce_add_binary_data(NeonSynthPanelSources
+    HEADER_NAME NeonPanelSources.h
+    NAMESPACE NeonPanelSources
+    SOURCES ${neonsynth_panel_files})
+
 # Every .cpp file of the plugin, in one list: the plugin, the tests' engine library and the
 # integrity build all compile the same files (v1.13.0, when message-thread code left the headers).
 set(neonsynth_cpp_sources
@@ -479,6 +492,7 @@ target_compile_definitions(NeonSynth
 target_link_libraries(NeonSynth
     PRIVATE
         NeonSynthFonts
+        NeonSynthPanelSources
         juce::juce_core
         juce::juce_gui_basics
         juce::juce_audio_basics
@@ -590,6 +604,7 @@ if(NEONSYNTH_BUILD_TESTS)
         PUBLIC
             neonsynth_test_juce
             NeonSynthFonts
+            NeonSynthPanelSources
         PRIVATE
             juce::juce_recommended_warning_flags
             neonsynth_warning_tweaks)

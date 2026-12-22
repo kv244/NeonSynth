@@ -13,8 +13,8 @@
         with the continuation indented; every entry fits in 8 rows with the widest value.
       - The link: github.com/kv244/NeonSynth/blob/v<version>/<file>#L<first>-L<last>.
       - The panel in the editor: a gesture shows it with the value; automation and a preset load
-        do not; a learnt controller does; it holds 2.5 s, stays while hovered, fades in 0.5 s;
-        [CODE] off, a page change and MIDI learn hide it; [CODE] is kept with the state; the
+        do not; a learnt controller does; it stays until Esc or its x; the wheel and the
+        scroll bar go through the block's whole file, which matches the source; [CODE] off, a page change and MIDI learn hide it; [CODE] is kept with the state; the
         link opens the URL; it never overlaps the update notice's strip.
 
     Build with CMake:  cmake --build build --target CodePanelTests; run it, it exits non-zero on failure.
@@ -176,6 +176,38 @@ namespace
                "the link is the lines at the release's tag");
     }
 
+    void testSources()
+    {
+        std::printf ("\nThe files it scrolls through\n");
+        int wrong = 0;
+        for (const auto& b : cp::bindings)
+        {
+            const auto entry = cp::find (b.parameterID);
+            const auto lines = cp::sourceLines (entry.block->file);
+            juce::StringArray onDisk;
+            onDisk.addTokens (sourceRoot().getChildFile (entry.block->file).loadFileAsString(), "\n", {});
+            if (lines.isEmpty() || lines.size() != onDisk.size() - 1)
+                ++wrong;
+            for (int i = 0; i < lines.size(); ++i)
+                if (lines[i] != onDisk[i].replace ("\t", "    ").trimEnd())
+                {
+                    ++wrong;
+                    break;
+                }
+            const auto document = cp::layOutFile (entry, "VALUE", lines);
+            const auto first = (size_t) document.blockRow;
+            bool sawValue = false, outside = false;
+            for (size_t i = 0; i < document.rows.size(); ++i)
+                for (const auto& p : document.rows[i].pieces)
+                    if (p.isValue)
+                        (i >= first && i < first + (size_t) document.blockRows ? sawValue : outside) = true;
+            if (! sawValue || outside || document.rows[first].lineNumber != entry.block->first)
+                ++wrong;
+        }
+        check (wrong == 0, "every entry's file is compiled in, line for line, with the value in its block only");
+        check (cp::sourceLines ("src/none.h").isEmpty(), "an unknown file is empty");
+    }
+
     int indexOf (juce::AudioProcessor& p, const juce::String& id)
     {
         const auto& params = p.getParameters();
@@ -218,14 +250,13 @@ namespace
 
         // Automation: no gesture, no panel.
         processor.getParameters()[indexOf (processor, "cutoff")]->setValueNotifyingHost (0.5f);
-        double t = 1000.0;
-        panel.tick (t);
+        panel.tick();
         check (! panel.isVisible(), "host automation does not show it");
 
         // A user's change.
         auto* cutoff = dynamic_cast<juce::RangedAudioParameter*> (processor.getParameters()[indexOf (processor, "cutoff")]);
         gesture (processor, "cutoff", cutoff->convertTo0to1 (2000.0f));
-        panel.tick (t);
+        panel.tick();
         check (panel.isVisible() && panel.getShownParameter() == indexOf (processor, "cutoff"), "moving CUTOFF shows its code");
         check (panel.getValueText() == "2000.0f", "with its value as the code holds it: " + panel.getValueText());
         check (panel.getUrl().startsWith ("https://github.com/kv244/NeonSynth/blob/v" + CodePanel::versionString() + "/src/dsp/CytomicSvf.h#L"),
@@ -247,27 +278,69 @@ namespace
 
         // The value follows the knob while it shows.
         cutoff->setValueNotifyingHost (cutoff->convertTo0to1 (500.0f));
-        panel.tick (t + 0.1);
+        panel.tick();
         check (panel.getValueText() == "500.0f", "the value follows the knob");
 
-        // Hold, then fade.
-        const double last = t + 0.1;   // the last change
-        for (int i = 0; i < 68; ++i)
-            panel.tick (last + 0.1 + i / 30.0);   // to 2.4 s
-        check (panel.isVisible() && panel.getAlpha() == 1.0f, "still shown 2.5 s after the change");
-        for (int i = 0; i < 30; ++i)
-            panel.tick (last + 3.0 + i / 30.0);
-        check (! panel.isVisible(), "faded out after 2.5 s and 0.5 s");
+        // It stays: no timer closes it, only Esc.
+        for (int i = 0; i < 600; ++i)
+            panel.tick();   // 20 s
+        check (panel.isVisible() && panel.getAlpha() == 1.0f, "still there 20 s after the change");
+        const juce::KeyPress esc (juce::KeyPress::escapeKey);
+        check (ed->keyPressed (esc) && ! panel.isVisible(), "Esc closes it");
+        panel.tick();
+        check (! panel.isVisible(), "and it stays closed");
+        check (! ed->keyPressed (esc), "Esc with no panel is not used: the host may have it");
 
-        // Hover keeps it.
+        // Esc in the middle of a drag: the end of the gesture does not bring it back.
+        cutoff->beginChangeGesture();
+        panel.tick();
+        check (panel.isVisible(), "a new change shows it again");
+        ed->keyPressed (esc);
+        cutoff->endChangeGesture();
+        panel.tick();
+        check (! panel.isVisible(), "letting go of the knob after Esc does not");
+
+        // The x, for a host that keeps Esc.
         gesture (processor, "echoMix", 0.5f);
-        t += 10.0;
-        panel.tick (t);
+        panel.tick();
         check (panel.isVisible() && panel.getValueText() == "0.5f", "ECHO MIX shows 0.5f (50%)");
-        panel.mouseEnter (mouseAt (panel, {}));
-        for (int i = 0; i < 150; ++i)
-            panel.tick (t + i / 30.0);
-        check (panel.isVisible() && panel.getAlpha() == 1.0f, "kept while the pointer is over it");
+        panel.mouseUp (mouseAt (panel, panel.getCloseArea().getCentre().toFloat()));
+        check (! panel.isVisible(), "the x closes it");
+
+        // Scrolling: the whole file, the block's lines marked by their numbers.
+        gesture (processor, "cutoff", cutoff->convertTo0to1 (2000.0f));
+        panel.tick();
+        const auto entry = cp::find ("cutoff");
+        const auto lines = cp::sourceLines (entry.block->file);
+        const int closedHeight = panel.getHeight();
+        check (! panel.isScrolling() && panel.getFirstLine() == entry.block->first, "it opens on the block");
+        juce::MouseWheelDetails wheel {};
+        wheel.deltaY = 0.5f;   // up
+        panel.mouseWheelMove (mouseAt (panel, { 100.0f, 40.0f }), wheel);
+        check (panel.isScrolling() && panel.getHeight() == 52 + 14 * cp::maxRows && panel.getHeight() > closedHeight
+                   && panel.getBottom() == CodePanel::defaultBottom,
+               "the wheel opens it to 8 rows, its bottom where it was");
+        check (panel.getFirstLine() > 0 && panel.getFirstLine() < entry.block->first
+                   && panel.getRowText (0) == lines[panel.getFirstLine() - 1], "and shows the lines above the block");
+        for (int i = 0; i < 100; ++i)
+            panel.tick();
+        check (panel.isVisible() && panel.isScrolling(), "it stays where it was scrolled to");
+        panel.scrollRows (-100000);
+        check (panel.getFirstLine() == 1 && panel.getRowText (0) == lines[0], "up to the file's first line");
+        panel.scrollRows (100000);
+        check (panel.getRowText (cp::maxRows - 1) == lines[lines.size() - 1], "down to its last");
+        if (auto* bar = dynamic_cast<juce::ScrollBar*> (panel.getChildComponent (0)))
+        {
+            bar->setCurrentRangeStart (0.0, juce::sendNotificationSync);
+            check (panel.getFirstLine() == 1, "the scroll bar moves it too");
+        }
+        else check (false, "the panel has a scroll bar");
+        gesture (processor, "cutoff", cutoff->convertTo0to1 (3000.0f));
+        panel.tick();
+        check (panel.isScrolling() && panel.getFirstLine() == 1, "the same control leaves it scrolled");
+        gesture (processor, "echoMix", 0.5f);
+        panel.tick();
+        check (! panel.isScrolling() && panel.getFirstLine() == cp::find ("echoMix").block->first, "another control shows its own block");
 
         // The link.
         juce::Array<juce::URL> opened;
@@ -279,7 +352,7 @@ namespace
 
         // A page change hides it.
         ed->keyPressed (juce::KeyPress ('2', juce::ModifierKeys::commandModifier, 0));
-        panel.tick (t + 6.0);
+        panel.tick();
         check (! panel.isVisible(), "a page change hides it");
 
         // A learnt controller shows it.
@@ -289,12 +362,12 @@ namespace
         juce::MidiBuffer m;
         m.addEvent (juce::MidiMessage::controllerEvent (1, 71, 10), 0);
         learn.process (m);   // learnt
-        panel.tick (t + 7.0);
+        panel.tick();
         check (! panel.isVisible(), "learning itself shows nothing");
         m.clear();
         m.addEvent (juce::MidiMessage::controllerEvent (1, 71, 64), 0);
         learn.process (m);
-        panel.tick (t + 7.1);
+        panel.tick();
         check (panel.isVisible() && panel.getShownParameter() == res, "a learnt controller shows its code");
         learn.forgetAll();
 
@@ -303,7 +376,7 @@ namespace
         pump (50);
         check (! panel.isVisible() && ! panel.isOn(), "[CODE] off hides it");
         gesture (processor, "cutoff", 0.3f);
-        panel.tick (t + 20.0);
+        panel.tick();
         check (! panel.isVisible(), "and moving a control then shows nothing");
         check (! (bool) processor.getAPVTS().state.getProperty ("codePanel", true),
                "[CODE] is kept with the state");
@@ -313,7 +386,7 @@ namespace
 
         // A control with no parameter shows nothing; a preset load shows nothing.
         processor.setCurrentProgram (1);
-        panel.tick (t + 30.0);
+        panel.tick();
         check (! panel.isVisible(), "a preset load does not show it");
     }
 }
@@ -329,24 +402,32 @@ static int shots (const juce::File& folder)
         return 1;
     folder.createDirectory();
     ed->getCodePanel().useManualClock();
-    const auto write = [&] (const juce::String& name, const juce::String& id, float value01, double t)
+    const auto save = [&] (const juce::String& name)
     {
-        gesture (processor, id, value01);
-        for (int i = 0; i < 8; ++i)
-            ed->getCodePanel().tick (t + i / 30.0);
-        pump (100);
         const auto image = ed->createComponentSnapshot (ed->getLocalBounds(), true, 2.0f);
         folder.getChildFile (name).deleteFile();
         juce::FileOutputStream out (folder.getChildFile (name));
         juce::PNGImageFormat().writeImageToStream (image, out);
     };
-    write ("code-panel-cutoff.png", "cutoff", 0.62f, 100.0);
+    const auto write = [&] (const juce::String& name, const juce::String& id, float value01)
+    {
+        gesture (processor, id, value01);
+        for (int i = 0; i < 8; ++i)
+            ed->getCodePanel().tick();
+        pump (100);
+        save (name);
+    };
+    write ("code-panel-cutoff.png", "cutoff", 0.62f);
     ed->keyPressed (juce::KeyPress ('3', juce::ModifierKeys::commandModifier, 0));
     pump (100);
-    write ("code-panel-echo.png", "echoFeedback", 0.4f, 200.0);
+    write ("code-panel-echo.png", "echoFeedback", 0.4f);
     ed->keyPressed (juce::KeyPress ('1', juce::ModifierKeys::commandModifier, 0));
     pump (100);
-    write ("code-panel-attack.png", "attack", 0.2f, 300.0);
+    write ("code-panel-attack.png", "attack", 0.2f);
+
+    ed->getCodePanel().scrollRows (-3);   // v1.18.3: scrolled into the file around the block
+    pump (50);
+    save ("code-panel-scrolled.png");
 
     // The README's and the site's hero (docs/images/hero-v1.18.png, at 1x): preset 102, Code: Cutoff by
     // Hand, in the SPECTRUM view, with CUTOFF moved so the panel shows the filter's lines over its curve.
@@ -360,7 +441,7 @@ static int shots (const juce::File& folder)
     hero->getCodePanel().useManualClock();
     gesture (heroProcessor, "cutoff", 0.55f);
     for (int i = 0; i < 8; ++i)
-        hero->getCodePanel().tick (400.0 + i / 30.0);
+        hero->getCodePanel().tick();
     pump (100);
     const auto heroImage = hero->createComponentSnapshot (hero->getLocalBounds(), true, 1.0f);
     folder.getChildFile ("hero-v1.18.png").deleteFile();
@@ -427,6 +508,7 @@ int main (int argc, char** argv)
     testValues();
     testLayout();
     testLink();
+    testSources();
     testPanel();
     return finish();
 }
