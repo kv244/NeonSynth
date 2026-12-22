@@ -259,6 +259,7 @@ Earlier versions: [CHANGELOG](https://github.com/kv244/NeonSynth/blob/master/CHA
   - [Ring modulation: every partial splits in two](#ring-modulation-every-partial-splits-in-two)
   - [FM: sidebands by the Bessel functions](#fm-sidebands-by-the-bessel-functions)
   - [CHARACTER: a stage with memory](#character-a-stage-with-memory)
+  - [Listening exercise: hear CHARACTER clearly](#listening-exercise-hear-character-clearly)
   - [Drawn CHOP depths](#drawn-chop-depths)
   - [Listening exercise: split a harmonic, make a bell, count the sidebands](#listening-exercise-split-a-harmonic-make-a-bell-count-the-sidebands)
 - [Feedback: a sound that plays itself](#feedback-a-sound-that-plays-itself)
@@ -863,6 +864,22 @@ The six kernel sets are adapted from the author's VolterraFilter plugin (under t
 | Bitecrusher | −38 / −64 dB | Nearly flat | Bright and biting when loud, clean when soft; on loud chords it raises the level well above full scale (see below) |
 
 CHARACTER runs at three times the sample rate, because its cube makes harmonics up to three times as high and they would otherwise fold back as aliasing (measured at least 88 dB down for a full-scale 5 kHz sine; high notes alias more, and for a full-scale sine near 8 kHz Sub Octave's aliasing is 77 dB down, 82 dB at −6 dBFS). That costs 60 samples of delay, which NeonSynth reports to the DAW while MIX is above 0%. It runs once for the whole instrument, after the voices are mixed, so a chord is coloured as a chord: notes that share the stage also make intermodulation products, as they would through one amplifier.
+
+### Listening exercise: hear CHARACTER clearly
+
+CHARACTER is easy to miss. Its harmonics grow faster than the note, so soft or single notes pass nearly clean; many presets use only part of its MIX; and a bright wave such as a sawtooth already has strong harmonics that hide the new ones. The clearest test is the opposite: pure sines, played as a loud chord. Load **Sub Octave Saturator** (program 89), a sine bass with CHARACTER at MIX 100% and no other effect.
+
+1. **Hold a loud chord.** Turn HOLD on so that your hands are free, and play C2, G2, C3, E3 and G3 hard. Without CHARACTER this sound is five sines and nothing else, so every other line on the SPECTRUM comes from CHARACTER.
+2. **Take it away and bring it back.** Drag MIX, the bar under the CHARACTER menu, from 100% down to 0% and up again. At 0% the chord is smooth and hollow; at 100% it gains an edge and gets slightly louder (about 1 dB).
+3. **Play it softly.** Switch HOLD off and play the same chord as gently as you can. The effect nearly disappears. Measured on this chord, the strongest new partial is 29 dB below the loudest note at full velocity (127), and 39 dB below it at velocity 30.
+4. **Make it stronger.** Play the loud chord again and choose Metallic Klang in the CHARACTER menu, the set with the strongest odd harmonics. The strongest new partial rises to about 25 dB below the loudest note.
+
+Two more presets to compare, again moving MIX between its preset value and 0%:
+
+- **Klang Brass** (program 88) plays Metallic Klang on a square wave. The square has odd harmonics of its own, so a single note hardly changes, but a loud chord turns rougher and about 2 dB louder.
+- **Glass Choir** (program 34) shows the other half of CHARACTER, its filter. MIX darkens the sound by the same amount whether you play softly or loudly, because a filter doesn't depend on the level.
+
+**Bitecrushed Lead** (program 90) is not a good first test: its sawtooth hides nearly all that CHARACTER adds, and moving MIX changes very little, even on a loud chord.
 
 ### Drawn CHOP depths
 
