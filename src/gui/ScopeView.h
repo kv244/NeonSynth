@@ -19,12 +19,15 @@
     v1.18.2: SLOW (SlowScope) is a child covering it. While SLOW is on this trace is neither
     built nor painted; SLOW draws the heard cycle instead.
 */
-class OscilloscopeView : public juce::Component
+class OscilloscopeView : public juce::Component,
+                         public juce::SettableTooltipClient
 {
 public:
     OscilloscopeView()
     {
         addAndMakeVisible (slow);
+        setTooltip ("Scope: the sound leaving NeonSynth, all voices together, after CHARACTER, FX and GAIN. "
+                    "It locks to the lowest note held and shows two of its cycles");
     }
 
     /** v1.18.2: the slow-motion view and its [SLOW] button. */
