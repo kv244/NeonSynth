@@ -86,10 +86,19 @@ public:
 
     void drawLabel (juce::Graphics& g, juce::Label& label) override;
 
+    //==========================================================================
+    // Mouse-over hints: IBM Plex Mono Regular in bright green, left-aligned on the dark tube
+
+    juce::Rectangle<int> getTooltipBounds (const juce::String& text, juce::Point<int> mouse, juce::Rectangle<int> parentArea) override;
+    void drawTooltip (juce::Graphics& g, const juce::String& text, int width, int height) override;
+
 private:
     // How strongly a button's text glows: switched on, and under the mouse (text and toggle buttons alike).
     static constexpr float onGlow    = 0.55f;
     static constexpr float hoverGlow = 0.3f;
+
+    /** A mouse-over hint's lines, wrapped and left-aligned: what getTooltipBounds measures and drawTooltip draws. */
+    static juce::TextLayout tooltipLayout (const juce::String& text, juce::Colour colour);
 
     /** Where a combo box's arrow sits: a square-ish zone at its right. */
     static juce::Rectangle<int> arrowZone (const juce::ComboBox& box);

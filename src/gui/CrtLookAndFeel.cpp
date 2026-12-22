@@ -3,21 +3,22 @@
 // Licensed under the GNU Affero General Public License v3; see LICENSE.
 
 #include "gui/CrtLookAndFeel.h"
+#include "gui/NeonStyle.h"
 
 CrtLookAndFeel::CrtLookAndFeel()
 {
     using namespace neon::crt;
     setDefaultSansSerifTypeface (plexMono());
 
-    // Pop-up menus and tooltips: phosphor on the dark tube; the highlighted row is
-    // inverted (a lit block with dark text), like a terminal's selection.
+    // Pop-up menus: phosphor on the dark tube; the highlighted row is inverted (a lit block
+    // with dark text), like a terminal's selection. Tooltips: bright green on the same tube.
     setColour (juce::PopupMenu::backgroundColourId,            screenCentre);
     setColour (juce::PopupMenu::textColourId,                  phosphor);
     setColour (juce::PopupMenu::highlightedBackgroundColourId, phosphor.withAlpha (0.9f));
     setColour (juce::PopupMenu::highlightedTextColourId,       screenEdge);
     setColour (juce::TooltipWindow::backgroundColourId,        screenCentre);
-    setColour (juce::TooltipWindow::textColourId,              phosphor);
-    setColour (juce::TooltipWindow::outlineColourId,           phosphorDim);
+    setColour (juce::TooltipWindow::textColourId,              neon::green);
+    setColour (juce::TooltipWindow::outlineColourId,           neon::green.withAlpha (0.45f));
 
     // Defaults only: a control that sets its own colour keeps it.
     setColour (juce::ComboBox::backgroundColourId, screenEdge.withAlpha (0.6f));
@@ -446,4 +447,42 @@ void CrtLookAndFeel::strokeGlow (juce::Graphics& g, const juce::Path& path, juce
     };
     stroke (width + 5.0f, 0.10f);
     stroke (width + 2.0f, 0.22f);
+}
+
+namespace
+{
+    constexpr float tooltipFontHeight = 13.0f, tooltipMaxWidth = 380.0f;
+    constexpr int   tooltipPadX = 9, tooltipPadY = 6;   // from the frame to the text
+}
+
+juce::TextLayout CrtLookAndFeel::tooltipLayout (const juce::String& text, juce::Colour colour)
+{
+    juce::AttributedString s;
+    s.setJustification (juce::Justification::topLeft);
+    s.append (text, neon::crt::labelFont (tooltipFontHeight), colour);
+    juce::TextLayout layout;
+    layout.createLayout (s, tooltipMaxWidth);
+    return layout;
+}
+
+juce::Rectangle<int> CrtLookAndFeel::getTooltipBounds (const juce::String& text, juce::Point<int> mouse, juce::Rectangle<int> parentArea)
+{
+    const auto layout = tooltipLayout (text, juce::Colours::black);
+    const int w = (int) std::ceil (layout.getWidth())  + 2 * tooltipPadX;
+    const int h = (int) std::ceil (layout.getHeight()) + 2 * tooltipPadY;
+
+    // Beside the pointer, on the side with more room (as LookAndFeel_V2 places it).
+    return juce::Rectangle<int> (mouse.x > parentArea.getCentreX() ? mouse.x - (w + 12) : mouse.x + 24,
+                                 mouse.y > parentArea.getCentreY() ? mouse.y - (h + 6)  : mouse.y + 6, w, h)
+               .constrainedWithin (parentArea);
+}
+
+void CrtLookAndFeel::drawTooltip (juce::Graphics& g, const juce::String& text, int width, int height)
+{
+    const juce::Rectangle<int> area (width, height);
+    g.fillAll (findColour (juce::TooltipWindow::backgroundColourId));
+    g.setColour (findColour (juce::TooltipWindow::outlineColourId));
+    g.drawRect (area, 1);
+    tooltipLayout (text, findColour (juce::TooltipWindow::textColourId))
+        .draw (g, area.withTrimmedLeft (tooltipPadX).withTrimmedTop (tooltipPadY).toFloat());
 }

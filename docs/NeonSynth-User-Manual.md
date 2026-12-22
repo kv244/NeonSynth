@@ -525,7 +525,7 @@ What works without a mouse, what does not yet, and what helps with a small or di
 
 ### Quick help
 
-Click **?** in the top-right corner of the window. In the Standalone, **?** opens a small menu. Its first choices, **Record what you play...** and **Show the recordings folder** (v1.18.2; see [Record what you play](#record-what-you-play-standalone)), open the recorder. **Open the user manual** opens this manual: the PDF installed beside the Standalone when it finds one, and the manual on GitHub when it does not. The last two choices control the update check, described in the next section. In the plug-in, **?** opens the manual directly. To learn what a control does, rest the pointer on it for its hint.
+Click **?** in the top-right corner of the window. In the Standalone, **?** opens a small menu. Its first choices, **Record what you play...** and **Show the recordings folder** (v1.18.2; see [Record what you play](#record-what-you-play-standalone)), open the recorder. **Open the user manual** opens this manual: the PDF installed beside the Standalone when it finds one, and the manual on GitHub when it does not. The last two choices control the update check, described in the next section. In the plug-in, **?** opens the manual directly. To learn what a control does, rest the pointer on it for its hint, in green beside the pointer. Every control and every display has one.
 
 ### Update check (Standalone)
 
