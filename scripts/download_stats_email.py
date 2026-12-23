@@ -29,6 +29,7 @@ import os
 import smtplib
 import ssl
 import sys
+import urllib.error
 import urllib.request
 from email.message import EmailMessage
 
@@ -73,7 +74,7 @@ def github_section(snaps):
 
 def cloudflare_countries(day):
     """Country counts of download-page views for the 24 h before `day` 01:00 UTC."""
-    token, account, site = (os.environ.get(k, "") for k in ("CF_API_TOKEN", "CF_ACCOUNT_ID", "CF_SITE_TAG"))
+    token, account, site = (env(k) for k in ("CF_API_TOKEN", "CF_ACCOUNT_ID", "CF_SITE_TAG"))
     if not (token and account and site):
         return None, "Countries: not set up (no CF_API_TOKEN / CF_ACCOUNT_ID / CF_SITE_TAG secret)."
     end = dt.datetime.fromisoformat(day).replace(hour=1, tzinfo=dt.timezone.utc)
@@ -83,13 +84,17 @@ def cloudflare_countries(day):
            "datetime_lt": end.strftime("%Y-%m-%dT%H:%M:%SZ")}
     body = json.dumps({"query": CF_QUERY, "variables": {"account": account, "filter": flt}}).encode()
     req = urllib.request.Request(CF_GRAPHQL, data=body, headers={
-        "Authorization": f"Bearer {token}", "Content-Type": "application/json"})
+        "Authorization": f"Bearer {token}", "Content-Type": "application/json",
+        # Cloudflare refuses urllib's default User-Agent with 403 (error 1010).
+        "User-Agent": "NeonSynth-download-stats/1.0 (+https://github.com/kv244/NeonSynth)"})
     try:
         with urllib.request.urlopen(req, timeout=30) as r:
             data = json.load(r)
         if data.get("errors"):
             return None, f"Countries: Cloudflare returned an error: {data['errors'][0].get('message')}"
         groups = data["data"]["viewer"]["accounts"][0]["rumPageloadEventsAdaptiveGroups"]
+    except urllib.error.HTTPError as e:
+        return None, f"Countries: Cloudflare query failed (HTTP {e.code}: {e.read(300).decode(errors='replace')})."
     except Exception as e:  # noqa: BLE001 - a report without countries beats no report
         return None, f"Countries: Cloudflare query failed ({e.__class__.__name__}: {e})."
     return [parse_group(g) for g in groups], None
@@ -120,31 +125,54 @@ def countries_section(day):
     return lines
 
 
-def send(subject, text):
-    host, to = os.environ.get("STATS_SMTP_HOST", ""), os.environ.get("STATS_EMAIL_TO", "")
-    if not (host and to):
-        print("::notice::No STATS_SMTP_HOST / STATS_EMAIL_TO secret: report not emailed.")
-        return
-    port = int(os.environ.get("STATS_SMTP_PORT") or 465)
-    user, password = os.environ.get("STATS_SMTP_USER", ""), os.environ.get("STATS_SMTP_PASSWORD", "")
-    msg = EmailMessage()
-    msg["Subject"], msg["To"] = subject, to
-    msg["From"] = os.environ.get("STATS_EMAIL_FROM") or user or to
-    msg.set_content(text)
-    ctx = ssl.create_default_context()
+def env(name):
+    """A secret's value with stray whitespace (a pasted newline, say) removed."""
+    return os.environ.get(name, "").strip()
+
+
+def smtp_attempt(host, port, user, password, msg):
+    """Send once; return None, or the stage that failed and why."""
+    stage = "connect"
     try:
+        ctx = ssl.create_default_context()
         if port == 465:
             server = smtplib.SMTP_SSL(host, port, context=ctx, timeout=30)
         else:
             server = smtplib.SMTP(host, port, timeout=30)
+            stage = "starttls"
             server.starttls(context=ctx)
         with server:
             if user:
+                stage = "login"
                 server.login(user, password)
+            stage = "send"
             server.send_message(msg)
-        print("Report emailed.")
+        return None
     except Exception as e:  # noqa: BLE001
-        print(f"::warning::Email failed ({e.__class__.__name__}: {e}).")
+        return f"{stage} to {host}:{port} failed ({e.__class__.__name__}: {e})"
+
+
+def send(subject, text):
+    host, to = env("STATS_SMTP_HOST"), env("STATS_EMAIL_TO")
+    if not (host and to):
+        print("::notice::No STATS_SMTP_HOST / STATS_EMAIL_TO secret: report not emailed.")
+        return
+    port = int(env("STATS_SMTP_PORT") or 465)
+    # App passwords are shown in groups of four; the spaces are not part of them.
+    user, password = env("STATS_SMTP_USER"), env("STATS_SMTP_PASSWORD").replace(" ", "")
+    msg = EmailMessage()
+    msg["Subject"], msg["To"] = subject, to
+    msg["From"] = env("STATS_EMAIL_FROM") or user or to
+    msg.set_content(text)
+    errors = []
+    # Try the configured port, then the other standard one (SSL 465 / STARTTLS 587).
+    for p in dict.fromkeys([port, 587 if port == 465 else 465]):
+        err = smtp_attempt(host, p, user, password, msg)
+        if err is None:
+            print(f"Report emailed (port {p}).")
+            return
+        errors.append(err)
+    print(f"::warning::Email failed: {'; '.join(errors)}.")
 
 
 def main():
