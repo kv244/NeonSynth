@@ -10,7 +10,6 @@ Synthesizes a 10-second multi-part demo soundtrack matching the architectural si
 - Harmonics Arpeggiator: Band-pass pulse wave sequence with ping-pong echo
 - Percussion Section: Pitch-swept sine drop kick, noise-burst snare, high-pass hats
 """
-import os
 import numpy as np
 import scipy.signal as signal
 from scipy.io import wavfile
