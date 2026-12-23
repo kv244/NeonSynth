@@ -429,17 +429,55 @@ static int shots (const juce::File& folder)
     pump (50);
     save ("code-panel-scrolled.png");
 
-    // The README's and the site's hero (docs/images/hero-v1.18.png, at 1x): preset 102, Code: Cutoff by
-    // Hand, in the SPECTRUM view, with CUTOFF moved so the panel shows the filter's lines over its curve.
+    // The README's and the site's hero (docs/images/hero-v1.18.png, at 1x): preset 127, Inharmonic Bell
+    // Garden, playing (CUSTOM harmonics, RING, CHORD on STEPS, steps by chance), with FOLD, a resonant
+    // driven filter, its envelope and a Random LFO on CUTOFF added, in the SPECTRUM view. CUTOFF is
+    // nudged so the panel shows the filter's lines over its curve.
     NeonSynthProcessor heroProcessor;
-    heroProcessor.setCurrentProgram (102);
+    heroProcessor.setCurrentProgram (127);
     heroProcessor.getAPVTS().state.setProperty ("view", 1, nullptr);
+    const std::pair<const char*, float> heroSettings[] {
+        { "foldMix", 45.0f }, { "foldDrive", 4.0f }, { "foldVel", 2.0f }, { "chopOvertone", 35.0f },
+        { "cutoff", 2400.0f }, { "filterRes", 65.0f }, { "filterDrive", 30.0f }, { "filterEnvAmt", 1.5f },
+        { "lfoShape", 4.0f }, { "lfoRate", 6.0f }, { "lfoCutoff", 1.2f }, { "seqSwing", 0.25f },
+        { "seqSync", 0.0f } };             // no host here: the internal clock, as the Standalone runs
+    for (const auto& [id, plain] : heroSettings)
+    {
+        auto* p = heroProcessor.getAPVTS().getParameter (id);
+        p->setValueNotifyingHost (p->convertTo0to1 (plain));
+    }
+    constexpr double heroRate = 48000.0;
+    constexpr int heroBlock = 256;
+    heroProcessor.setRateAndBufferSizeDetails (heroRate, heroBlock);
+    heroProcessor.prepareToPlay (heroRate, heroBlock);
     std::unique_ptr<juce::AudioProcessorEditor> heroEditor (heroProcessor.createEditorAndMakeActive());
     auto* hero = dynamic_cast<NeonSynthEditor*> (heroEditor.get());
     if (hero == nullptr)
         return 1;
     hero->getCodePanel().useManualClock();
-    gesture (heroProcessor, "cutoff", 0.55f);
+    juce::AudioBuffer<float> heroBuffer (2, heroBlock);
+    juce::MidiBuffer noMidi;
+    const auto play = [&]
+    {
+        heroBuffer.clear();
+        heroProcessor.processBlock (heroBuffer, noMidi);
+    };
+    bool heroReached = false;
+    for (int i = 0; i < 20 * static_cast<int> (heroRate) / heroBlock && ! heroReached; ++i)
+    {
+        play();
+        if (i % 6 == 0)
+            pump (5);
+        heroReached = i > 750 && heroProcessor.getSequencerPlayhead() == 11;   // from 4 s: every voice has played
+    }
+    if (! heroReached)
+        return 1;
+    for (int k = 0; k < 8; ++k)            // a little into step 12, so its chord and the views are under way
+    {
+        play();
+        pump (20);
+    }
+    gesture (heroProcessor, "cutoff", heroProcessor.getAPVTS().getParameter ("cutoff")->getValue() + 0.004f);
     for (int i = 0; i < 8; ++i)
         hero->getCodePanel().tick();
     pump (100);
