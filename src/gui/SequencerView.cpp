@@ -4,16 +4,27 @@
 
 #include "gui/SequencerView.h"
 #include "gui/StepChance.h"
+#include "gui/HarmonyText.h"
+#include "plugin/Harmony.h"
+
+namespace
+{
+    constexpr const char* gridHint =
+        "Click: step on/off.  Drag up/down: note (in the scale when it is locked).  Drag the velocity bar "
+        "(or shift-drag): velocity, the step's accent.  TIE / SLD: hold into the next step / glide to it.  "
+        "Wheel: note (shift: velocity).  Alt-drag (or Ctrl-drag): the chance the step plays.  "
+        "Red and struck through: its chord has a note outside SCALE, so the step is silent.";
+}
 
 StepGrid::StepGrid (NeonSynthProcessor& p)
     : processor (p),
           lengthValue (p.getAPVTS().getRawParameterValue ("seqLength")),
           keyValue    (p.getAPVTS().getRawParameterValue ("seqKey")),
-          scaleValue  (p.getAPVTS().getRawParameterValue ("seqScale"))
+          scaleValue  (p.getAPVTS().getRawParameterValue ("seqScale")),
+          chordValue  (p.getAPVTS().getRawParameterValue ("chord")),
+          chordStepsValue (p.getAPVTS().getRawParameterValue ("chordSteps"))
 {
-    setTooltip ("Click: step on/off.  Drag up/down: note (in the scale when it is locked).  Drag the velocity bar "
-                "(or shift-drag): velocity, the step's accent.  TIE / SLD: hold into the next step / glide to it.  "
-                "Wheel: note (shift: velocity).  Alt-drag (or Ctrl-drag): the chance the step plays.");
+    setTooltip (gridHint);
     refresh();
 }
 
@@ -31,6 +42,51 @@ StepSequencer::Scale StepGrid::scale() const noexcept
 {
     return scaleValue != nullptr ? (StepSequencer::Scale) juce::jlimit (0, StepSequencer::numScales - 1, juce::roundToInt (scaleValue->load()))
                                  : StepSequencer::Scale::off;
+}
+
+Chord::Type StepGrid::chordType() const noexcept
+{
+    return chordValue != nullptr ? (Chord::Type) juce::jlimit (0, Chord::numTypes - 1, juce::roundToInt (chordValue->load())) : Chord::Type::off;
+}
+
+int StepGrid::chordRootOf (int step) const noexcept
+{
+    // A step tied into goes on with the chord before it; its own note is ignored, and a tied step
+    // that is off passes the chord on without starting one (StepSequencer::continueCarry).
+    int from = step;
+    for (int n = 1; n < shownLength; ++n)
+    {
+        const int before = (step + shownLength - n) % shownLength;
+        if (! steps[(size_t) before].tie)
+            break;
+        if (steps[(size_t) before].on)
+            from = before;
+    }
+    return steps[(size_t) from].note + shownTranspose;
+}
+
+juce::uint32 StepGrid::findSilentSteps() const noexcept
+{
+    if (chordStepsValue == nullptr || chordStepsValue->load() < 0.5f)
+        return 0;   // the steps play single notes, which SCALE never silences
+
+    juce::uint32 silent = 0;
+    for (int i = 0; i < shownLength; ++i)
+        if (steps[(size_t) i].on && Harmony::silencedByScale (chordType(), chordRootOf (i), key(), scale()))
+            silent |= 1u << i;
+    return silent;
+}
+
+juce::String StepGrid::hintForStep (int step) const
+{
+    if (juce::isPositiveAndBelow (step, StepSequencer::numSteps) && (silentSteps & (1u << step)) != 0)
+        return HarmonyText::silentStepHint (chordType(), chordRootOf (step), key(), scale());
+    return gridHint;
+}
+
+juce::String StepGrid::getTooltip()
+{
+    return hintForStep (stepAt (getMouseXYRelative().toFloat()));
 }
 
 int StepGrid::getLength() const noexcept
@@ -52,6 +108,9 @@ void StepGrid::refresh()
     if (head != playhead) { playhead = head; changed = true; }
 
     if (const int length = getLength(); length != shownLength) { shownLength = length; changed = true; }
+
+    shownTranspose = processor.getSequencerTranspose();
+    if (const auto silent = findSilentSteps(); silent != silentSteps) { silentSteps = silent; changed = true; }
 
     if (changed)
         repaint();
@@ -173,6 +232,11 @@ void StepGrid::paintCell (juce::Graphics& g, int i) const
     const bool  playing = i == playhead || (heldSteps & (1u << i)) != 0;   // a held step key lights its step too
     const float level   = (float) s.velocity / 127.0f;
 
+    // v1.18.3: a step that is on but silent (its chord leaves the scale) burns red, not amber.
+    const bool  silent  = (silentSteps & (1u << i)) != 0;
+    const auto  onText  = silent ? silentText : litText;
+    const auto  onGlow  = silent ? silentGlow : litGlow;
+
     // Cell: square, a 1 px line in amber with a faint halo when on. The playing
     // step is a solid block with a soft bloom around it. A handful of flat
     // fills and strokes, no gradients, and only when a step or the playhead moves.
@@ -188,12 +252,12 @@ void StepGrid::paintCell (juce::Graphics& g, int i) const
     {
         if (s.chance >= StepSequencer::maxChance)   // below 100% the wash fills only up to the chance (below)
         {
-            g.setColour (litGlow.withAlpha (0.05f + 0.10f * level));
+            g.setColour (onGlow.withAlpha (0.05f + 0.10f * level));
             g.fillRect (cell);
         }
-        g.setColour (litGlow.withAlpha (0.12f));
+        g.setColour (onGlow.withAlpha (0.12f));
         g.drawRect (cell.expanded (1.0f), 1.0f);
-        g.setColour (litText.withAlpha (0.75f));
+        g.setColour (onText.withAlpha (0.75f));
         g.drawRect (cell, 1.0f);
     }
     else
@@ -207,14 +271,14 @@ void StepGrid::paintCell (juce::Graphics& g, int i) const
     if (! playing && s.chance < StepSequencer::maxChance)
     {
         if (s.on)
-            StepChance::paintOnFill (g, cell, s.chance, litGlow, 0.05f + 0.10f * level, litText);
+            StepChance::paintOnFill (g, cell, s.chance, onGlow, 0.05f + 0.10f * level, onText);
         else
-            StepChance::paintOffLine (g, cell, s.chance, litText);
+            StepChance::paintOffLine (g, cell, s.chance, onText);
     }
 
     if (i % 4 == 0)   // beat mark
     {
-        g.setColour (playing ? headText.withAlpha (0.7f) : neon::amber.withAlpha (s.on ? 0.9f : 0.45f));
+        g.setColour (playing ? headText.withAlpha (0.7f) : (silent ? silentText : neon::amber).withAlpha (s.on ? 0.9f : 0.45f));
         g.fillRect (cell.getX() + 4.0f, cell.getY() + 3.0f, cell.getWidth() - 8.0f, 2.0f);
     }
 
@@ -231,10 +295,10 @@ void StepGrid::paintCell (juce::Graphics& g, int i) const
     else if (s.on)
     {
         // Halo: the text a pixel off in each direction, faint, then the text itself.
-        g.setColour (litGlow.withAlpha (0.22f));
+        g.setColour (onGlow.withAlpha (0.22f));
         for (const auto& [dx, dy] : { std::pair { -1.0f, 0.0f }, std::pair { 1.0f, 0.0f }, std::pair { 0.0f, -1.0f }, std::pair { 0.0f, 1.0f } })
             g.drawText (name, label.translated (dx, dy), juce::Justification::centred, false);
-        g.setColour (litText);
+        g.setColour (onText);
         g.drawText (name, label, juce::Justification::centred, false);
     }
     else
@@ -243,13 +307,16 @@ void StepGrid::paintCell (juce::Graphics& g, int i) const
         g.drawText (name, label, juce::Justification::centred, false);
     }
 
+    if (silent)
+        paintSilentMark (g, label, juce::GlyphArrangement::getStringWidth (font, name), playing ? headText : silentText);
+
     // Velocity: a row of blocks along the bottom. The last lit block is drawn
     // in proportion to what is left, so every change of velocity still shows.
     const auto  bar     = cell.reduced (5.0f, 0.0f).removeFromBottom (barTop).withTrimmedBottom (markerHeight + 3.0f).withTrimmedTop (2.0f);
     const int   blocks  = juce::jmax (1, (int) (bar.getWidth() / 5.0f));
     const float pitch   = bar.getWidth() / (float) blocks;
     const float filled  = level * (float) blocks;
-    const auto  barLit  = playing ? headText : (s.on ? litText : neon::amber);
+    const auto  barLit  = playing ? headText : (s.on ? onText : neon::amber);
     const float barOn   = playing ? 0.85f : (s.on ? 0.9f : 0.35f);
     const float barOff  = playing ? 0.18f : 0.10f;
     for (int b = 0; b < blocks; ++b)
@@ -287,6 +354,14 @@ void StepGrid::paintCell (juce::Graphics& g, int i) const
 
     if (chanceDrag && i == dragStep)   // the number, while the chance gesture is held
         StepChance::paintTag (g, cell, s.chance);
+}
+
+void StepGrid::paintSilentMark (juce::Graphics& g, juce::Rectangle<float> label, float noteWidth, juce::Colour ink) const
+{
+    g.setColour (ink);
+    g.fillRect (juce::Rectangle<float> (noteWidth + 10.0f, 2.0f).withCentre (label.getCentre().translated (0.0f, 1.0f)));
+    g.setFont (neon::crt::displayFont (markerHeight + 3.0f));
+    g.drawText ("SILENT", label.withTrimmedTop (label.getHeight() * 0.5f + 16.0f), juce::Justification::centred, false);
 }
 
 juce::Rectangle<float> StepGrid::cellBounds (int index) const

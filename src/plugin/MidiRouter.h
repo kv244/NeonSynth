@@ -130,6 +130,9 @@ public:
     float getSequencerTempo() const noexcept    { return sequencerTempo.load (std::memory_order_relaxed); }
 
     /** True when the last block was clocked by the host transport rather than the internal tempo. */
+    /** Semitones the pattern was shifted by in the last block: Transpose mode with a key down, else 0. */
+    int getSequencerTranspose() const noexcept   { return sequencerTranspose.load (std::memory_order_relaxed); }
+
     bool isSequencerFollowingHost() const noexcept   { return sequencerFollowsHost.load (std::memory_order_relaxed); }
 
 private:
@@ -235,6 +238,7 @@ private:
     void playStepKeys (const Controls& controls) noexcept;
     std::atomic<float> sequencerTempo { defaultTempo };
     std::atomic<bool>  sequencerFollowsHost { false };
+    std::atomic<int>   sequencerTranspose { 0 };   // v1.18.3, for display
 
     JUCE_DECLARE_NON_COPYABLE (MidiRouter)
 };

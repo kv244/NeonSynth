@@ -33,6 +33,11 @@
                                   with the chance and a tag shows the number while dragging; at
                                   100% the cell is drawn as before (StepChance.h)
 
+    v1.18.3: with STEPS lit, a step that is on but whose chord SCALE keeps silent (Harmony::fits)
+    is drawn in red, its note struck through over the word SILENT; the hint over it says which
+    notes are outside the scale and what to change. It keeps its frame, so it does not read as
+    a step that is off. In Transpose mode the mark follows the key held.
+
     A step whose step key is held (StepKeys.h) is drawn like the playing step, so the grid shows
     which note the computer keyboard is sounding. Steps beyond the pattern's LENGTH are drawn dim (they keep their notes and come
     back when the pattern is made longer), and while ENTER waits for notes the step the next
@@ -76,6 +81,15 @@ public:
 
     void paint (juce::Graphics& g) override;
 
+    /** Over a silent step, why it is silent; elsewhere the grid's own hint. */
+    juce::String getTooltip() override;
+
+    /** The steps CHORD and SCALE keep silent, bit n for step n: on, within LENGTH, STEPS lit. */
+    juce::uint32 getSilentSteps() const noexcept   { return silentSteps; }
+
+    /** The hint for a step: the reason it is silent, or the grid's own. */
+    juce::String hintForStep (int step) const;
+
     //==========================================================================
     void mouseDown (const juce::MouseEvent& e) override;
 
@@ -96,6 +110,8 @@ private:
     static inline const juce::Colour litText   { 0xffffd28a };
     static inline const juce::Colour litGlow   { 0xffffb03c };
     static inline const juce::Colour dimText   { 0xff8a6c38 };
+    static inline const juce::Colour silentText { 0xffff7a8c };   // a step its chord keeps silent, and its halo
+    static inline const juce::Colour silentGlow { 0xffff3355 };
     static inline const juce::Colour headBlock { 0xffffc15e };
     static inline const juce::Colour headText  { 0xff1a0f00 };
 
@@ -112,6 +128,15 @@ private:
 
     void paintCell (juce::Graphics& g, int i) const;
 
+    /** The strike through a silent step's note, and the word under it. */
+    void paintSilentMark (juce::Graphics& g, juce::Rectangle<float> label, float noteWidth, juce::Colour ink) const;
+
+    juce::uint32 findSilentSteps() const noexcept;
+
+    /** The note a step's chord stands on: its own, or, tied into, that of the step the tie began on. */
+    int chordRootOf (int step) const noexcept;
+    Chord::Type chordType() const noexcept;
+
     juce::Rectangle<float> cellBounds (int index) const;
 
     int stepAt (juce::Point<float> position) const;
@@ -122,10 +147,14 @@ private:
     std::atomic<float>* lengthValue = nullptr;   // the pattern row's parameters
     std::atomic<float>* keyValue    = nullptr;
     std::atomic<float>* scaleValue  = nullptr;
+    std::atomic<float>* chordValue  = nullptr;   // CHORD and its STEPS button
+    std::atomic<float>* chordStepsValue = nullptr;
     std::array<StepSequencer::Step, StepSequencer::numSteps> steps {};
     int   playhead = -1;
     int   shownLength = StepSequencer::numSteps;
     int   entryCursor = -1;
+    int   shownTranspose = 0;          // Transpose mode's shift, for the silent steps
+    juce::uint32 silentSteps = 0;      // v1.18.3: getSilentSteps()
     juce::uint32 heldSteps = 0;   // the step keys held (StepKeys.h)
     Zone  dragZone = Zone::body;
     bool  editNoted = false;   // onBeforeEdit has been called for this gesture

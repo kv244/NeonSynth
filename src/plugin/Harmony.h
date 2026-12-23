@@ -109,6 +109,13 @@ namespace Harmony
         return fits (chord.note.data(), chord.count, key, scale);
     }
 
+    /** True if CHORD on a step's note is kept silent: a fixed type with a note outside the scale.
+        For the step grid's mark (v1.18.3); MidiRouter puts the same question to the chord it built. */
+    inline bool silencedByScale (Chord::Type type, int note, int key, Scale scale) noexcept
+    {
+        return type != Chord::Type::off && ! fits (Chord::build (type, note, key, scale), key, scale);
+    }
+
     /** The fixed CHORD types (Major triad .. Add 9), in CHORD's order. */
     inline bool isFixedType (Chord::Type type) noexcept
     {

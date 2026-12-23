@@ -48,6 +48,10 @@ namespace HarmonyText
     /** The line for these inputs; empty when there is nothing to name. */
     Line build (const Inputs& in);
 
+    /** Why CHORD and SCALE keep a step silent, for the step grid's hint (v1.18.3): "Silent: Dm7
+        has F and C, which are not in D Major. ..." and what to set to hear it. */
+    juce::String silentStepHint (Chord::Type type, int note, int key, StepSequencer::Scale scale);
+
     /** The line as plain text (tests, accessibility). */
     juce::String plainText (const Line& line);
 }

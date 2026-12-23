@@ -543,6 +543,8 @@ const juce::MidiBuffer& MidiRouter::buildPlayMidi (const juce::MidiBuffer& input
         settings.transpose = numHeldKeys > 0 ? heldKeys[(size_t) (numHeldKeys - 1)] - transposeReferenceNote : 0;
     }
 
+    sequencerTranspose.store (settings.transpose, std::memory_order_relaxed);   // the grid marks silent steps by it
+
     // CHORD STEPS: the sequencer plays into a buffer of its own and each of its notes becomes a
     // chord on the way to the synth. Off with nothing sounding (the default), it plays straight
     // into playMidi, as before.
