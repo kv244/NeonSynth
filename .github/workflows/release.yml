@@ -252,3 +252,14 @@ jobs:
         run: |
           gh release upload "$GITHUB_REF_NAME" build/manual/*.pdf \
             docs/theory/The-DSP-Behind-NeonSynth-v*.pdf --clobber
+
+  # Renders the demos with the released plug-in and attaches the WAV zip (v1.18.3). Last, so a
+  # failed render cannot hold up the release; re-run this job, or run Demo WAVs by hand.
+  demo-wavs:
+    needs: attach-documents
+    permissions:
+      contents: write
+      actions: write
+    uses: ./.github/workflows/demo-wavs.yml
+    with:
+      tag: ${{ github.ref_name }}

@@ -1,0 +1,120 @@
+name: Demo WAVs
+
+# Renders every demo with the plug-in a release ships, packs the 24-bit WAVs into
+# NeonSynth-demos-v<version>-wav.zip and attaches it to that release (v1.18.3; before that the
+# zip was rendered and uploaded by hand). The site's "Every demo as WAV" card appears with the
+# Pages run started at the end.
+#
+# release.yml calls it once the release is published. To run it by hand (Actions, Demo WAVs, Run
+# workflow), give the release's tag and pick the branch or tag whose demo scripts to use: its
+# CMakeLists.txt must still have the release's version. A zip that is already on the release is
+# never replaced; delete it from the release page first to have it made again.
+#
+# Nothing is compiled: the VST3 comes out of the release's own installer, so the demos are what
+# users hear. That is a Windows build, hence the Windows runner.
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        type: string
+        required: true
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag, e.g. v1.18.2'
+        type: string
+        required: true
+
+permissions:
+  contents: write   # attach the zip to the release
+  actions: write    # start the Pages run
+
+concurrency:
+  group: demo-wavs-${{ inputs.tag }}
+
+jobs:
+  demo-wavs:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+    env:
+      TAG: ${{ inputs.tag }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4.4.0
+
+      - name: Check the version and whether the release already has the zip
+        id: check
+        run: |
+          VERSION=$(python -c "import re; print(re.search(r'project\(NeonSynth VERSION\s+(\d+\.\d+\.\d+)', open('CMakeLists.txt', encoding='utf-8').read()).group(1))")
+          if [[ "$TAG" != "v$VERSION" ]]; then
+            echo "::error::These demo scripts are v$VERSION, not $TAG. Pick the $TAG tag under 'Use workflow from'."
+            exit 1
+          fi
+          ZIP="NeonSynth-demos-$TAG-wav.zip"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "zip=$ZIP" >> "$GITHUB_OUTPUT"
+          ASSETS=$(gh release view "$TAG" --json assets --jq '.assets[] | select(.state == "uploaded") | .name')
+          if grep -qxF "$ZIP" <<< "$ASSETS"; then
+            echo "::notice::$TAG already has $ZIP; nothing to do"
+            echo "needed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "needed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Take the VST3 out of the release's installer
+        if: steps.check.outputs.needed == 'true'
+        env:
+          VERSION: ${{ steps.check.outputs.version }}
+        run: |
+          gh release download "$TAG" --pattern "NeonSynth-$VERSION-Windows-Setup.exe" --dir installer
+          7z x "installer/NeonSynth-$VERSION-Windows-Setup.exe" -oinstaller/files -y
+          mkdir plugin
+          find installer/files -type d -name NeonSynth.vst3 -exec cp -r {} plugin/ \;
+          test -f plugin/NeonSynth.vst3/Contents/x86_64-win/NeonSynth.vst3
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
+        if: steps.check.outputs.needed == 'true'
+        with:
+          python-version: '3.14'
+
+      - name: Install Python dependencies
+        if: steps.check.outputs.needed == 'true'
+        run: pip install -r requirements-test.txt
+
+      # Also rewrites demos/ in this checkout; those MP3s are not committed from here.
+      - name: Render the demos and pack the WAVs
+        if: steps.check.outputs.needed == 'true'
+        env:
+          PYTHONUTF8: '1'
+        run: python docs/demo/render_all.py plugin/NeonSynth.vst3 --wav-dir build/demo-wav --zip
+
+      - name: Attach the zip to the release
+        if: steps.check.outputs.needed == 'true'
+        env:
+          ZIP: ${{ steps.check.outputs.zip }}
+        run: |
+          # Again, because the render takes a while: someone may have uploaded it meanwhile.
+          ASSETS=$(gh release view "$TAG" --json assets --jq '.assets[] | select(.state == "uploaded") | .name')
+          if grep -qxF "$ZIP" <<< "$ASSETS"; then
+            echo "::notice::$TAG got $ZIP during the render; keeping that one"
+            exit 0
+          fi
+          # --clobber only clears the stub that an interrupted upload leaves behind.
+          for try in 1 2 3; do
+            gh release upload "$TAG" "build/demo-wav/$ZIP" --clobber && break
+            if [[ $try == 3 ]]; then exit 1; fi
+            sleep $((20 * try))
+          done
+          echo "Attached $ZIP to [$TAG](https://github.com/$GH_REPO/releases/tag/$TAG)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Rebuild the site, so its WAV card appears
+        if: steps.check.outputs.needed == 'true'
+        run: |
+          gh workflow run pages.yml --ref "${{ github.event.repository.default_branch }}" \
+            || echo "::warning::The Pages run did not start; the card appears with the next daily one"

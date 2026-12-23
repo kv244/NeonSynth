@@ -426,7 +426,8 @@ python docs/demo/render_all.py build/NeonSynth_artefacts/Release/VST3/NeonSynth.
 `render_all.py` runs every script in `docs/demo` at full length (about 15 minutes), turns each master
 into an MP3 in `demos/`, and renders the presets with `render_presets.py` (one phrase per category).
 The 24-bit WAVs stay in `build/demo-wav`, out of git; with `--zip` they are packed into
-`NeonSynth-demos-v<version>-wav.zip`, which is attached to the release. A new demo script gets a row in
+`NeonSynth-demos-v<version>-wav.zip`. Since v1.18.3 you need `--zip` only to look at the pack yourself: at
+each release `demo-wavs.yml` renders it with the released plug-in and attaches it. A new demo script gets a row in
 `DEMOS` at the top of `render_all.py`. The favourites reel reads `docs/demo/demo-favourites.txt`, a
 fixed list of hearted presets, so the render does not depend on your own Favourites.txt.
 
@@ -744,6 +745,7 @@ The include rule (v1.17.2): `src/plugin/NeonSynthProcessor.h` includes no header
 | `.github/workflows/manual.yml` | CI — checks the manual against the version and builds its PDF |
 | `.github/workflows/integrity.yml` | CI — `tests/integrity.py`, cppcheck, and a Clang build with the integrity warnings plus clang-tidy on a pull request's changed files, on every push and pull request; weekly and on demand, clang-tidy on every file |
 | `.github/workflows/release.yml` | Release on a version tag — manual check, all tests, pluginval (strictness 10), installer, GitHub Release with the manual PDF and the companion book's PDF (since v1.17.1 one book: The DSP Behind NeonSynth, with the Mathematical Compendium as its Part I; v1.14.0 to v1.17.0 attached two): only its latest edition, as committed in `docs/theory` (the release stops unless there is exactly one PDF, the edition for the tag's own version) |
+| `.github/workflows/demo-wavs.yml` | Called by release.yml after the release is published, or run by hand for a tag — takes the VST3 out of the release's installer, runs `docs/demo/render_all.py --zip`, attaches `NeonSynth-demos-v<version>-wav.zip` unless the release already has one, and starts the Pages workflow so the site's WAV card appears |
 | `requirements-test.in`, `.txt` | Python dependencies for `test_midi.py` and the compare test: the top-level list and the hash-pinned file compiled from it |
 | `.github/dependabot.yml` | Monthly update proposals for the three Python requirement sets |
 | `installer.nsi` | NSIS installer script (VST3 + Standalone) |

@@ -9,8 +9,8 @@ the script writes one, a clip of every factory preset in demos/presets/, the lim
 one-shots in demos/samples/ (mono FLAC, to LOAD as a Sample or Granular source; v1.18.2), a musical
 clip of each limits preset in demos/limits/ (the page's "At the limits" section; v1.18.2), and
 README.md, the index (written here, with each clip's length and the script that makes it). The full-quality
-24-bit WAVs stay out of git: they are left in the WAV folder (with --zip, packed into one zip)
-to be attached to the release.
+24-bit WAVs stay out of git: they are left in the WAV folder, and --zip packs them into one zip.
+.github/workflows/demo-wavs.yml runs this with --zip for each release and attaches the zip to it.
 
     python docs/demo/render_all.py path/to/NeonSynth.vst3 [--wav-dir DIR] [--only NAME ...] [--zip]
 
@@ -18,8 +18,7 @@ to be attached to the release.
 --only      renders only the named demos (the names in DEMOS below, "presets", "samples" or "limits")
 --zip       also packs the master WAVs, the preset WAVs and the limits clips into NeonSynth-demos-v<version>-wav.zip
 
-About 15 minutes. Needs the Python test requirements (numpy, mido, pedalboard) and, for the
-kosmische suite, soundfile.
+About 15 minutes. Needs the Python test requirements (numpy, mido, pedalboard).
 """
 import hashlib
 import io

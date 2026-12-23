@@ -3,7 +3,7 @@
 
     python docs/demo/kosmische_suite.py                         # writes NeonSynth-Kosmische-Suite.mid (no dependencies)
     python docs/demo/kosmische_suite.py --list-params [VST3]      # prints the plugin's parameter names (needs pedalboard)
-    python docs/demo/kosmische_suite.py --render [VST3]           # renders one WAV per track plus a mix (needs pedalboard, numpy, soundfile)
+    python docs/demo/kosmische_suite.py --render [VST3]           # renders one WAV per track plus a mix (needs pedalboard, numpy)
 
 VST3 is the path to NeonSynth.vst3 (the bundle folder or, on Windows, the binary inside it); if left out,
 the default install path below is used. Example: "C:/Program Files/Common Files/VST3/NeonSynth.vst3".
@@ -146,8 +146,14 @@ def render(tracks, vst_path, sr=48000, tail=6.0):
     Writes stem_N_name.wav (32-bit float) and NeonSynth-Kosmische-Suite.wav (24-bit, peak -3 dBFS)
     to the current folder. tail is extra seconds so release and reverb tails are not cut off.
     """
-    import numpy as np, soundfile as sf
+    import numpy as np
     from pedalboard import load_plugin
+    from pedalboard.io import AudioFile
+
+    def write(path, audio, bits):   # 32 bits is float
+        with AudioFile(path, "w", sr, 2, bit_depth=bits) as f:
+            f.write(audio.astype(np.float32))
+
     sec = 60.0 / BPM / PPQ    # seconds per tick
     length = BARS * BAR * sec + tail
     stems = []
@@ -163,12 +169,12 @@ def render(tracks, vst_path, sr=48000, tail=6.0):
         # pedalboard wants (raw MIDI bytes, time in seconds), in time order.
         msgs.sort(key=lambda m: m[1])
         audio = synth(msgs, duration=length, sample_rate=sr, num_channels=2, reset=True)
-        sf.write(f"stem_{i + 1}_{TRACKS[i].split(' ')[0].lower()}.wav", audio.T, sr, subtype="FLOAT")
+        write(f"stem_{i + 1}_{TRACKS[i].split(' ')[0].lower()}.wav", audio, 32)
         stems.append(audio * TRACK_GAIN[i])
     mix = sum(stems)
     # 0.708 = -3 dBFS: scale the mix so its loudest sample sits at that level.
     peak = float(np.max(np.abs(mix))) or 1.0
-    sf.write("NeonSynth-Kosmische-Suite.wav", (mix * (0.708 / peak)).T, sr, subtype="PCM_24")
+    write("NeonSynth-Kosmische-Suite.wav", mix * (0.708 / peak), 24)
     print(f"mix peak before normalising: {peak:.3f}")
 
 
