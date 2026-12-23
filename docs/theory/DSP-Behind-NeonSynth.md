@@ -3834,7 +3834,7 @@ It takes about 15 minutes. For each of the eleven pieces in its `DEMOS` table it
 4. After the pieces it runs `render_presets.py`, which plays every factory preset with a phrase that suits its category and normalises each clip to −1 dBFS, and encodes those as `demos/presets/NNN-name.mp3`.
 5. It writes `demos/README.md`, the index, from what is in `demos/` at that moment, so that a partial run with `--only` keeps the other entries listed.
 
-The 24-bit WAVs stay out of git. They are left in the WAV folder, and with `--zip` they are packed into `NeonSynth-demos-v<version>-wav.zip`, which release prep attaches to the release.
+The 24-bit WAVs stay out of git. They are left in the WAV folder, and with `--zip` they are packed into `NeonSynth-demos-v<version>-wav.zip`, which a GitHub Actions job (`.github/workflows/demo-wavs.yml`) renders and attaches to each release.
 
 The script is careful that a stale plug-in cannot produce a bad release, and these are the checks added by the pull request "render_all.py: catch a stale plug-in early, survive locked MP3s" (#131):
 

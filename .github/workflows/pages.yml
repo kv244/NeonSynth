@@ -72,7 +72,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           tag=$(gh api repos/${{ github.repository }}/releases/latest --jq .tag_name)
-          # The demo WAV zip is uploaded by hand after the tag; its card appears once it is there.
+          # demo-wavs.yml attaches the demo WAV zip after the tag, then starts this workflow; the
+          # card appears once the zip is there.
           bytes=$(gh api repos/${{ github.repository }}/releases/latest \
             --jq ".assets[] | select(.name == \"NeonSynth-demos-${tag}-wav.zip\") | .size")
           export DEMO_WAVS_MB=${bytes:+$(( (bytes + 524288) / 1048576 ))}
