@@ -352,6 +352,7 @@ target_sources(NeonSynth
         src/dsp/Echo.h
         src/dsp/Reverb.h
         # src/sequencer
+        src/sequencer/Arpeggiator.h
         src/sequencer/StepSequencer.h
         src/sequencer/StepSequencer.cpp
         # src/state
@@ -463,6 +464,7 @@ target_sources(NeonSynth
         src/plugin/NeonSynthProcessor.cpp
         src/plugin/Parameters.h
         src/plugin/Parameters.cpp
+        src/plugin/ArpSource.h
         src/plugin/MidiRouter.h
         src/plugin/MidiRouter.cpp
         src/plugin/MidiLearn.h
@@ -647,6 +649,7 @@ if(NEONSYNTH_BUILD_TESTS)
     #   VelocityTests         v1.16.1: VEL -> AMP, and velocity's FM, fold, pitch and feedback routes (applyVelocity): 0 = v1.15, extremes finite
     #   StepKeysTests         v1.16.1: the computer keyboard's step keys through the editor and the synth (an X display on Linux)
     #   AftertouchTests       v1.16.2: AT -> CUTOFF, AMP, VIBRATO through the processor: 0 = v1.16.1, the swell, poly AT per key
+    #   ArpTests              v1.18.3: the arpeggiator's orders, octaves and pool (sequencer/Arpeggiator.h), and the router playing it: clocks, HOLD, CHORD, block sizes, stuck notes
     #   ChordTests            v1.16.2: CHORD's types and Diatonic (plugin/Chord.h), and the router's chord path; v1.18.2 Harmony, FIND, scale-only chords
     #   MidiLearnTests        v1.16.2: learning, absolute and relative controllers, the state, the MiniLab 3 map
     #   GrainMovementTests    v1.16.5: SIZE / PAN SPREAD, FREEZE, the stereo cloud and its telemetry through the processor
@@ -669,7 +672,7 @@ if(NEONSYNTH_BUILD_TESTS)
     set(NEONSYNTH_ENGINE_TESTS RealtimeSafetyTests ParameterLayoutTests SessionStateTests StateFuzzTests EditorTests PitchTests MidiModulationTests
         PlayingTests PresetTests VoiceStealingTests SweepTests RouterTests FourierTests FourierDspTests RingFmTests VolterraTests
         ScreenshotTests PageTests EditorViewTests EditorLookTests HarmonicsViewTests FeedbackTests ChorusTests EchoTests PitchEnvelopeTests ReverbTests
-        VelocityTests StepKeysTests AftertouchTests ChordTests MidiLearnTests GrainMovementTests GrainPageTests
+        VelocityTests StepKeysTests AftertouchTests ChordTests ArpTests MidiLearnTests GrainMovementTests GrainPageTests
         FavouritesTests HeardCycleTests UpdateCheckTests CodePanelTests AbCompareTests RecorderTests TakeDialogTests
         SlowScopeTests TooltipTests)
     if(NEONSYNTH_TSAN)
@@ -702,6 +705,7 @@ if(NEONSYNTH_BUILD_TESTS)
     # Unit tests whose class has a .cpp of its own (v1.13.0) compile it in, still without the engine.
     target_sources(StepSequencerTests PRIVATE src/sequencer/StepSequencer.cpp tests/StepProbabilityTests.cpp)   # v1.16.5: probability, its own file
     target_sources(EditorTests PRIVATE tests/EditorMovementTests.cpp)   # v1.16.5: step probability and LFO FEEDBACK, its own file
+    target_sources(ArpTests PRIVATE tests/ArpRuleTests.cpp)   # v1.18.3: the arpeggiator's rules alone, their own file
     target_sources(PresetTests PRIVATE tests/PresetBarTests.cpp)   # v1.17.1: the preset bar and its windows, its own file
     target_sources(MidiLoggerTests PRIVATE src/plugin/MidiLogger.cpp)
 
