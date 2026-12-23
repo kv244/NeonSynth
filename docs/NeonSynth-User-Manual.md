@@ -259,6 +259,7 @@ Earlier versions: [CHANGELOG](https://github.com/kv244/NeonSynth/blob/master/CHA
   - [Ring modulation: every partial splits in two](#ring-modulation-every-partial-splits-in-two)
   - [FM: sidebands by the Bessel functions](#fm-sidebands-by-the-bessel-functions)
   - [CHARACTER: a stage with memory](#character-a-stage-with-memory)
+  - [Listening exercise: hear CHARACTER clearly](#listening-exercise-hear-character-clearly)
   - [Drawn CHOP depths](#drawn-chop-depths)
   - [Listening exercise: split a harmonic, make a bell, count the sidebands](#listening-exercise-split-a-harmonic-make-a-bell-count-the-sidebands)
 - [Feedback: a sound that plays itself](#feedback-a-sound-that-plays-itself)
@@ -279,6 +280,7 @@ Earlier versions: [CHANGELOG](https://github.com/kv244/NeonSynth/blob/master/CHA
   - [Filter](#filter)
 - [Movement: LFO, pitch bend and mod wheel](#movement-lfo-pitch-bend-and-mod-wheel)
   - [The LFO](#the-lfo)
+  - [Listening exercise: hear the LFO clearly](#listening-exercise-hear-the-lfo-clearly)
   - [Pitch bend and mod wheel](#pitch-bend-and-mod-wheel)
   - [Aftertouch: press a held key](#aftertouch-press-a-held-key)
   - [Voices: from mono to 16](#voices-from-mono-to-16)
@@ -511,10 +513,10 @@ Labels are at least 12 pixels at 100%, so they stay readable at 75%. On a small 
 
 What works without a mouse, what does not yet, and what helps with a small or distant screen:
 
-- **Keyboard:** the pages (Ctrl+1 to Ctrl+4), pattern undo (Ctrl+Z), the step keys (Q to I and A to K) and Esc (cancels a waiting MIDI learn) work from the keyboard once the window has it; see [Keyboard and mouse shortcuts](#keyboard-and-mouse-shortcuts). Everything else needs a mouse or another pointer: NeonSynth sets no keyboard focus order of its own, and its knobs, sliders, envelope graphs and step grid cannot be operated from the keyboard in this version.
+- **Keyboard:** the pages (Ctrl+1 to Ctrl+4), pattern undo (Ctrl+Z), the step keys (Q to I and A to K) and Esc (cancels a waiting MIDI learn, or closes the code panel) work from the keyboard once the window has it; see [Keyboard and mouse shortcuts](#keyboard-and-mouse-shortcuts). Everything else needs a mouse or another pointer: NeonSynth sets no keyboard focus order of its own, and its knobs, sliders, envelope graphs and step grid cannot be operated from the keyboard in this version.
 - **Without the window:** every host parameter can be set and automated from the DAW's own parameter list or generic editor, which hosts usually make keyboard and screen-reader friendly, and MIDI learn maps any of them to a controller; see the [parameter reference](#parameter-reference) for what each one does. The step pattern, the CHOP pattern, the harmonics and the drawn cycle are not host parameters and need the window.
 - **Screen readers:** NeonSynth has not been tested with one, and its controls are not given names for one, so a screen reader cannot be relied on in this version.
-- **Size and reading:** the window scales from 75% to 150% (960 × 645 to 1920 × 1290 pixels), text included; see [Window size](#window-size). Labels are at least 12 pixels at 100%. Values are shown as text next to every knob, not only as a position. **SCANLINES** can be switched off for a plainer screen, **[SLOW]** is off until you switch it on, and **[CODE]** switches off the panel that appears over the display when you move a control. The panel never takes the keyboard. A/B, SLOW and the recorder's strip are mouse controls and have no keyboard shortcut; the recorder's save dialog is the exception (Return saves).
+- **Size and reading:** the window scales from 75% to 150% (960 × 645 to 1920 × 1290 pixels), text included; see [Window size](#window-size). Labels are at least 12 pixels at 100%. Values are shown as text next to every knob, not only as a position. **SCANLINES** can be switched off for a plainer screen, **[SLOW]** is off until you switch it on, and **[CODE]** switches off the panel that appears over the display when you move a control. Esc closes that panel. A/B, SLOW and the recorder's strip are mouse controls and have no keyboard shortcut; the recorder's save dialog is the exception (Return saves).
 - **Colour:** each panel has its own colour, but the controls are labelled in words and their values shown as text, so no setting is told by colour alone.
 
 ### Scanlines
@@ -523,7 +525,7 @@ What works without a mouse, what does not yet, and what helps with a small or di
 
 ### Quick help
 
-Click **?** in the top-right corner of the window. In the Standalone, **?** opens a small menu. Its first choices, **Record what you play...** and **Show the recordings folder** (v1.18.2; see [Record what you play](#record-what-you-play-standalone)), open the recorder. **Open the user manual** opens this manual: the PDF installed beside the Standalone when it finds one, and the manual on GitHub when it does not. The last two choices control the update check, described in the next section. In the plug-in, **?** opens the manual directly. To learn what a control does, rest the pointer on it for its hint.
+Click **?** in the top-right corner of the window. In the Standalone, **?** opens a small menu. Its first choices, **Record what you play...** and **Show the recordings folder** (v1.18.2; see [Record what you play](#record-what-you-play-standalone)), open the recorder. **Open the user manual** opens this manual: the PDF installed beside the Standalone when it finds one, and the manual on GitHub when it does not. The last two choices control the update check, described in the next section. In the plug-in, **?** opens the manual directly. To learn what a control does, rest the pointer on it for its hint, in green beside the pointer. Every control and every display has one.
 
 ### Update check (Standalone)
 
@@ -864,6 +866,22 @@ The six kernel sets are adapted from the author's VolterraFilter plugin (under t
 
 CHARACTER runs at three times the sample rate, because its cube makes harmonics up to three times as high and they would otherwise fold back as aliasing (measured at least 88 dB down for a full-scale 5 kHz sine; high notes alias more, and for a full-scale sine near 8 kHz Sub Octave's aliasing is 77 dB down, 82 dB at −6 dBFS). That costs 60 samples of delay, which NeonSynth reports to the DAW while MIX is above 0%. It runs once for the whole instrument, after the voices are mixed, so a chord is coloured as a chord: notes that share the stage also make intermodulation products, as they would through one amplifier.
 
+### Listening exercise: hear CHARACTER clearly
+
+CHARACTER is easy to miss. Its harmonics grow faster than the note, so soft or single notes pass nearly clean; many presets use only part of its MIX; and a bright wave such as a sawtooth already has strong harmonics that hide the new ones. The clearest test is the opposite: pure sines, played as a loud chord. Load **Sub Octave Saturator** (program 89), a sine bass with CHARACTER at MIX 100% and no other effect.
+
+1. **Hold a loud chord.** Turn HOLD on so that your hands are free, and play C2, G2, C3, E3 and G3 hard. Without CHARACTER this sound is five sines and nothing else, so every other line on the SPECTRUM comes from CHARACTER.
+2. **Take it away and bring it back.** Drag MIX, the bar under the CHARACTER menu, from 100% down to 0% and up again. At 0% the chord is smooth and hollow; at 100% it gains an edge and gets slightly louder (about 1 dB).
+3. **Play it softly.** Switch HOLD off and play the same chord as gently as you can. The effect nearly disappears. Measured on this chord, the strongest new partial is 29 dB below the loudest note at full velocity (127), and 39 dB below it at velocity 30.
+4. **Make it stronger.** Play the loud chord again and choose Metallic Klang in the CHARACTER menu, the set with the strongest odd harmonics. The strongest new partial rises to about 25 dB below the loudest note.
+
+Two more presets to compare, again moving MIX between its preset value and 0%:
+
+- **Klang Brass** (program 88) plays Metallic Klang on a square wave. The square has odd harmonics of its own, so a single note hardly changes, but a loud chord turns rougher and about 2 dB louder.
+- **Glass Choir** (program 34) shows the other half of CHARACTER, its filter. MIX darkens the sound by the same amount whether you play softly or loudly, because a filter doesn't depend on the level.
+
+**Bitecrushed Lead** (program 90) is not a good first test: its sawtooth hides nearly all that CHARACTER adds, and moving MIX changes very little, even on a loud chord.
+
 ### Drawn CHOP depths
 
 *(unusual)*
@@ -1111,6 +1129,21 @@ With all three depths at 0 the LFO does nothing, and the LFO view in the panel i
 ![Five rows, one for each LFO shape at 2 Hz with AMP at 100%: the level of a held sine note rises and falls as a smooth wave for Sine, as straight ramps for Triangle, jumps between full and silence for Square, rises steadily then drops for Saw, and steps between held levels for Random.](images/fig09-lfo-shapes.png)
 
 Figure 9. The five LFO shapes, heard as tremolo. *Plot derived from rendered audio:* a sine at A4 held, filter off, rendered at 48 kHz with LFO AMP at 100% and RATE 2 Hz (a cycle every 0.5 s); the level is the peak of each 2 ms frame, with 1 the level when AMP is 0 (the dashed line), and every row has the same scales. The measured cycle is 0.499 s; Sine, Triangle, Square and Saw reach from 0.00 to 1.00 (Triangle's lowest point 0.003, Saw's 0.007), and Random held 0.24, then 0.93, then 0.53, changing at each new cycle. The level never rises above the dashed line, and the 2 ms smoothing shows as the slight slope on each jump.
+
+### Listening exercise: hear the LFO clearly
+
+The clearest preset for hearing the LFO is **Wub** (program 107): a sawtooth bass through a resonant low-pass, with a Triangle LFO on CUTOFF at ±2.5 octaves, synced to 1/8. Nothing else in it moves once the note has settled, so all the movement you hear is the LFO.
+
+1. **Hold one low note.** Play C2 and keep it down, or turn HOLD on to free your hands. The sound opens and closes in a steady wobble: four times a second at the initial TEMPO of 120 BPM. In a DAW it follows the song's tempo.
+2. **Take the LFO away.** Drag the MODULATION panel's CUTOFF to 0. The wobble stops and the note stands still. Bring it back to +2.5 and the wobble returns. Measured on this note, the part of the sound above 500 Hz rises and falls by about 35 dB with the LFO, and by nothing without it.
+3. **Watch it.** The green band under the filter's CUTOFF slider shows how far the LFO swings the cutoff, and on the SPECTRUM the high harmonics rise and fall with it. The filter's curve there stays still, because it shows the CUTOFF knob's own setting.
+4. **Slow it down.** Switch the LFO's SYNC off. RATE takes over at 1 Hz, slow enough to follow each sweep up and down.
+5. **Change the shape.** Choose Square: the smooth sweep becomes a jump between dark and bright.
+
+Wub moves the filter. To hear the LFO's other two depths as clearly, hold a note or a chord with these presets, and bring the depth to 0 to compare:
+
+- **PITCH: Square Octave Flip** (program 65). The note jumps between an octave below and an octave above the key you hold.
+- **AMP: Square Trance Gate** (program 66). The LFO chops a held chord fully on and off, four times a second at 120 BPM.
 
 ### Pitch bend and mod wheel
 
@@ -1726,7 +1759,7 @@ The output soft clipper leaves signals below −6 dBFS unchanged and constrains 
 
 ![The display with the SCOPE tab and [CODE] at the right end of the tab row. Over the bottom of the display, the code panel is titled CUTOFF. Its header reads newCutoffHz, an arrow and 2517.9f. Four lines of code follow, numbered 181 to 184, with 2517.9f in place of the cutoff. A link under them names src/dsp/CytomicSvf.h, lines 181 to 184.](images/fig23-code-panel.png)
 
-Figure 23. The code panel while CUTOFF is dragged (v1.18.2, the PLAY page). *Actual application capture.* The panel covers the bottom of the display; nothing else moves.
+Figure 23. The code panel while CUTOFF is dragged (the PLAY page), with the x that closes it and the scroll bar at the right. *Actual application capture.* The panel covers the bottom of the display; nothing else moves.
 
 While you move a control, a panel rises from the bottom of the display, over SCOPE, SPECTRUM or HARMONICS, and shows the lines of C++ that use the control's value. It is a way to see where a knob goes in the program. You do not need to read the code to use it.
 
@@ -1734,14 +1767,18 @@ What you see:
 
 - **The header.** The control's name on the left. On the right, the name the code gives the value, an arrow and the value.
 - **The value in the code.** In the lines, the value stands where the code holds it, in a box. It is written as the code holds it, not as the knob shows it: 35% is `0.35f`, and 24 ms is `0.024f`, because the code counts in fractions and seconds. Where the knob's own readout differs, it is shown beside the value in brackets.
-- **The link.** The line at the bottom gives the file, the line numbers and the release, such as `src/dsp/CytomicSvf.h  L181-L184  @ v1.18.2`. Click it to open those lines on GitHub, at the tag of the release you are running, so the lines match your copy. The panel stays while you do.
+- **The link.** The line at the bottom gives the file, the line numbers and the release, such as `src/dsp/CytomicSvf.h  L181-L184  @ v1.18.2`. Click it to open those lines on GitHub, at the tag of the release you are running, so the lines match your copy.
 - **The colour.** The panel's frame has the colour of the control's section: cyan, magenta, amber, green, red or violet, as in [Finding your way around](#finding-your-way-around).
 
-When it shows: while you drag, turn the wheel over, click or pick from a menu a control, and while a controller you taught with [MIDI learn](#midi-learn-map-a-knob-to-a-control) moves one. It stays for 2.5 seconds after the last change, and as long as the pointer is over it, then fades. Move the pointer onto it to read for longer or to click the link. A different control replaces it at once.
+When it shows: while you drag, turn the wheel over, click or pick from a menu a control, and while a controller you taught with [MIDI learn](#midi-learn-map-a-knob-to-a-control) moves one. A different control replaces it at once.
+
+To close it, press **Esc**, or click the **x** in its top right corner if your DAW keeps Esc for itself. It stays until you do (from v1.18.3; before that it faded after 2.5 seconds), and the next control you move brings it back. If Esc does nothing, click anywhere in the NeonSynth window first, so that the window has the keyboard.
+
+To see the code around those lines, turn the **wheel** over the panel, or use the scroll bar at its right edge (from v1.18.3). The first turn opens the panel to eight rows, and you can then read the whole source file, from its first line to its last. The lines behind the control keep full brightness and a coloured bar at their left; the rest of the file is dimmer. Moving the same control leaves the file where you scrolled it, and moving another control shows that control's own lines.
 
 When it does not show: host automation, loading a preset, the LFO and the envelopes moving a control by themselves, and the sequencer playing never show it. Drawing on the HARMONICS bars does not either, because the panel would cover your hand. Changing the page or the view hides it, and so does MIDI learn while it waits for a controller. A control with no code behind it, such as the step grid, the pattern row and the preset bar, shows nothing. Every one of the host parameters has an entry.
 
-**[CODE]**, at the right end of the tab row, switches the panel off and on. It is on in a new instance. The choice is saved with the session, like SCANLINES. It is a view setting, not a parameter, so a DAW cannot automate it and MIDI learn cannot map it, and it never changes the sound. The panel never takes the keyboard.
+**[CODE]**, at the right end of the tab row, switches the panel off and on. It is on in a new instance. The choice is saved with the session, like SCANLINES. It is a view setting, not a parameter, so a DAW cannot automate it and MIDI learn cannot map it, and it never changes the sound. The panel takes no key but Esc, and that only while it shows, so the step keys go on playing.
 
 Two factory presets are built to try it with. **Code: Cutoff by Hand** (program 102) holds a resonant saw with the filter nearly shut: turn CUTOFF slowly and watch `g = tan(pi * cutoffHz / sampleRate)` take your value while the sound opens. **Code: Fold by Hand** (103) is a sine through FOLD at MIX 100% and DRIVE 1, where it barely bends: raise DRIVE and watch `fastSin(halfPi * c * x)` take it as `c`, while the sine's peaks fold back on the SHAPE strip.
 
@@ -1932,7 +1969,7 @@ Each release adds its new factory presets after the others, so a preset's progra
 | 87 | Tape Slap Keys | Keys | CHARACTER Tape Slap at MIX 100% and a slapback echo on its own clock (SYNC off, TIME 110 ms, FEEDBACK 10%, PING-PONG off): dull, soft keys with a 1950s echo (v1.17.0). |
 | 88 | Klang Brass | Lead | CHARACTER Metallic Klang at MIX 100% on a soft square: the strongest odd harmonics, so loud notes turn hard and brassy while soft ones stay round (v1.17.0). |
 | 89 | Sub Octave Saturator | Bass | CHARACTER Sub Octave at MIX 100% on a sine bass: despite its name it adds no octave below, but odd harmonics that thicken the sine as you play harder (v1.17.0). |
-| 90 | Bitecrushed Lead | Lead | CHARACTER Bitecrusher at MIX 80% on a sawtooth lead: clean when you play softly, bright and biting when you play hard (v1.17.0). |
+| 90 | Bitecrushed Lead | Lead | A bright sawtooth lead with CHARACTER Bitecrusher at MIX 80%: a subtle colour, because the sawtooth's own harmonics hide most of what it adds; loud chords bring out a little more (v1.17.0). |
 | 91 | Velocity Growl | Bass | The VEL beside FEEDBACK at +100%: the → PITCH and → FOLD routes feed back up to twice as hard on hard notes, so a soft note is round and a hard one growls (v1.17.0). |
 | 92 | Major Triad Brass | Keys | CHORD Major triad: one key plays a major triad (root, major third, fifth) on brassy sawtooths, with an echo synced to 1/4; play short notes (v1.17.0). |
 | 93 | Diminished Tension | Keys | CHORD Dim triad: a minor third and a flat fifth, the tense chord of a film's suspense, with an echo synced to 1/4T; play slow chords (v1.17.0). |
@@ -2804,6 +2841,7 @@ Every shortcut and gesture in one place, gathered from the chapters that explain
 | Q W E R T Y U I | While held, play steps 1 to 8 at their note and velocity. | [Step keys](#try-the-steps-on-the-computer-keyboard-step-keys) |
 | A S D F G H J K | While held, play steps 9 to 16. | [Step keys](#try-the-steps-on-the-computer-keyboard-step-keys) |
 | Esc | Cancel a MIDI learn that is waiting for a controller. | [MIDI learn](#midi-learn-map-a-knob-to-a-control) |
+| Esc | Close the code panel. | [The code panel](#the-code-panel-the-c-behind-a-control) |
 | Enter / Esc | In the preset SAVE window: save, or cancel. | [Save your own](#save-your-own) |
 | Return | In the recorder's save dialog: save the take. Esc does nothing there; use DISCARD. | [Record what you play](#record-what-you-play-standalone) |
 
@@ -2815,7 +2853,7 @@ Keys held with Ctrl, Alt or Cmd do not play steps, and while a text field has th
 |---|---|---|
 | Drag a knob or slider | Changes its value. | |
 | Mouse wheel over a knob or slider | Nudges its value. | |
-| Move any control that has code behind it | Shows the code panel over the display for 2.5 seconds; click its link to open the lines on GitHub. **[CODE]** switches it off. | [The code panel](#the-code-panel-the-c-behind-a-control) |
+| Move any control that has code behind it | Shows the code panel over the display until you press Esc or click its x; turn the wheel over it to scroll through the source file, and click its link to open the lines on GitHub. **[CODE]** switches it off. | [The code panel](#the-code-panel-the-c-behind-a-control) |
 | Click **[A]** or **[B]** | Hear that version of the sound; the first click on B copies the sound into B. | [A/B compare](#ab-compare-two-versions-of-the-sound) |
 | Right-click **[A]**, **[B]** or the copy button | Opens Copy A to B, Copy B to A and Clear B. | [A/B compare](#ab-compare-two-versions-of-the-sound) |
 | Click **[SLOW]** on the SCOPE | Draws the heard cycle in slow motion, with PAUSE, STEP, PIN and RATE. | [SLOW](#slow-the-scope-in-slow-motion) |

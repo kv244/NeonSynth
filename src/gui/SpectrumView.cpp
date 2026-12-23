@@ -12,6 +12,8 @@ SpectrumView::SpectrumView()
 {
     setFftOrder (baseFftOrder);
     levels.fill (minDb);
+    setTooltip ("Spectrum: how loud each frequency of the output is, low on the left, high on the right. The line over it "
+                "is the filter's response; red marks are aliases, the dashed line is the ring or FM carrier");
 }
 
 void SpectrumView::update (const SignalHistory& history, double newSampleRate, float newCutoffHz, bool newFilterOn,

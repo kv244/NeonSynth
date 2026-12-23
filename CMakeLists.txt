@@ -258,6 +258,19 @@ juce_add_binary_data(NeonSynthFonts
         fonts/IBMPlexMono-Regular.ttf
         fonts/IBMPlexMono-SemiBold.ttf)
 
+# The source files the code panel scrolls through (v1.18.3), compiled in as text: every file that
+# CodePanelEntries.h names, so a new // @code marker brings its file along.
+set(neonsynth_panel_entries ${CMAKE_CURRENT_LIST_DIR}/src/gui/CodePanelEntries.h)
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${neonsynth_panel_entries})
+file(READ ${neonsynth_panel_entries} neonsynth_panel_text)
+string(REGEX MATCHALL "{ \"src/[A-Za-z0-9_/]+[.](h|cpp)\"" neonsynth_panel_files "${neonsynth_panel_text}")
+list(TRANSFORM neonsynth_panel_files REPLACE "{ \"|\"" "")
+list(REMOVE_DUPLICATES neonsynth_panel_files)
+juce_add_binary_data(NeonSynthPanelSources
+    HEADER_NAME NeonPanelSources.h
+    NAMESPACE NeonPanelSources
+    SOURCES ${neonsynth_panel_files})
+
 # Every .cpp file of the plugin, in one list: the plugin, the tests' engine library and the
 # integrity build all compile the same files (v1.13.0, when message-thread code left the headers).
 set(neonsynth_cpp_sources
@@ -479,6 +492,7 @@ target_compile_definitions(NeonSynth
 target_link_libraries(NeonSynth
     PRIVATE
         NeonSynthFonts
+        NeonSynthPanelSources
         juce::juce_core
         juce::juce_gui_basics
         juce::juce_audio_basics
@@ -590,6 +604,7 @@ if(NEONSYNTH_BUILD_TESTS)
         PUBLIC
             neonsynth_test_juce
             NeonSynthFonts
+            NeonSynthPanelSources
         PRIVATE
             juce::juce_recommended_warning_flags
             neonsynth_warning_tweaks)
@@ -649,12 +664,14 @@ if(NEONSYNTH_BUILD_TESTS)
     #                         (Standalone editor; an X display on Linux)
     #   SlowScopeTests        v1.18.2: SLOW, the scope's slow motion (gui/SlowScopeModel.h, gui/SlowScope.h): sweeps, STEP,
     #                         PIN, the view setting, the tap's two wishes, one read for SHAPE and SLOW, audio unchanged, layout
+    #   TooltipTests          v1.18.3: every control and view has a mouse-over hint (the window scanned point by point),
+    #                         and the hints' look: bright green, left-aligned (an X display on Linux)
     set(NEONSYNTH_ENGINE_TESTS RealtimeSafetyTests ParameterLayoutTests SessionStateTests StateFuzzTests EditorTests PitchTests MidiModulationTests
         PlayingTests PresetTests VoiceStealingTests SweepTests RouterTests FourierTests FourierDspTests RingFmTests VolterraTests
         ScreenshotTests PageTests EditorViewTests EditorLookTests HarmonicsViewTests FeedbackTests ChorusTests EchoTests PitchEnvelopeTests ReverbTests
         VelocityTests StepKeysTests AftertouchTests ChordTests MidiLearnTests GrainMovementTests GrainPageTests
         FavouritesTests HeardCycleTests UpdateCheckTests CodePanelTests AbCompareTests RecorderTests TakeDialogTests
-        SlowScopeTests)
+        SlowScopeTests TooltipTests)
     if(NEONSYNTH_TSAN)
         # RealtimeSafetyTests replaces operator new to catch allocations, and so does TSan's
         # runtime: the two cannot be linked together. The other jobs run it.

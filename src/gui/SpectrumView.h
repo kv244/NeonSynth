@@ -30,7 +30,8 @@
     k f0 + fc above Nyquist land once they fold back (the ring makes them after the
     band-limiting, so nothing removes them).
 */
-class SpectrumView : public juce::Component
+class SpectrumView : public juce::Component,
+                     public juce::SettableTooltipClient
 {
 public:
     SpectrumView();

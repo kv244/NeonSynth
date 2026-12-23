@@ -205,7 +205,8 @@ jobs:
   # warn about code that is clean in the normal build (the build job checks warnings).
   sanitizers:
     runs-on: ubuntu-latest
-    # 75, not 45, like tsan: ASan/UBSan runs reached 45 minutes on PRs 152 and 153 and were cut off.
+    # 75, not 45 (v1.18.3), as tsan below: the 55 programs take about 34 minutes on a fast runner and
+    # over 45 on a slow one (every test 1.4 times slower), so runs were cut off with nothing failing.
     timeout-minutes: 75
 
     steps:

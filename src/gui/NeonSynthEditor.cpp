@@ -140,7 +140,7 @@ NeonSynthEditor::NeonSynthEditor (NeonSynthProcessor& p)
         sampleKnobAttachments[i] = std::make_unique<SliderAttachment> (apvts, sampleKnobs[i].second, *knob);
     }
     smpRootKnob.setTooltip ("Root: the key at which the sample plays at its own pitch");
-    smpXfadeKnob.setTooltip ("Loop crossfade length");
+    smpXfadeKnob.setTooltip ("Crossfade: how long the loop's end is blended into its start, to hide a click at the join");
     smpStartKnob.setTooltip ("Start: where in the sample each note begins playing");
     smpLoopStartKnob.setTooltip ("Loop start: where the loop begins (in Loop and Loop until release)");
     smpLoopEndKnob.setTooltip ("Loop end: where the loop jumps back to its start");
@@ -337,6 +337,9 @@ NeonSynthEditor::NeonSynthEditor (NeonSynthProcessor& p)
         button->setColour (juce::ComboBox::outlineColourId,    neon::cyan.withAlpha (0.5f));
         content.addAndMakeVisible (button);
     }
+    scopeButton.setTooltip ("SCOPE: show the sound as a wave over time");
+    spectrumButton.setTooltip ("SPECTRUM: show how loud each frequency is, with the filter's response over it");
+    harmonicsButton.setTooltip ("HARMONICS: build the oscillator's wave from up to 32 harmonics, or watch BUILD add them one by one");
     scopeButton.setConnectedEdges (juce::Button::ConnectedOnRight);
     spectrumButton.setConnectedEdges (juce::Button::ConnectedOnLeft | juce::Button::ConnectedOnRight);
     harmonicsButton.setConnectedEdges (juce::Button::ConnectedOnLeft);
@@ -387,7 +390,7 @@ NeonSynthEditor::NeonSynthEditor (NeonSynthProcessor& p)
         toggle->setColour (juce::ComboBox::outlineColourId,    neon::amber.withAlpha (0.6f));
         content.addAndMakeVisible (toggle);
     }
-    seqOnButton.setTooltip ("Run the step sequencer");
+    seqOnButton.setTooltip ("Run: start or stop the step sequencer");
     seqSyncButton.setTooltip ("Follow the host's tempo and transport when it has one; otherwise use TEMPO");
     seqOnAttachment   = std::make_unique<ButtonAttachment> (apvts, "seqOn",   seqOnButton);
     seqSyncAttachment = std::make_unique<ButtonAttachment> (apvts, "seqSync", seqSyncButton);
@@ -405,7 +408,7 @@ NeonSynthEditor::NeonSynthEditor (NeonSynthProcessor& p)
     }
     seqRateCombo.addItemList ({ "1/8", "1/16", "1/32", "1/8T", "1/16T" }, 1);   // same order as the parameter
     seqModeCombo.addItemList ({ "Layer", "Replace", "Transpose" }, 1);
-    seqRateCombo.setTooltip ("Step length");
+    seqRateCombo.setTooltip ("Step length: the note value of one step, at the tempo. Shorter values run the pattern faster");
     seqModeCombo.setTooltip ("Layer: sequencer + keyboard.  Replace: keyboard ignored.  "
                              "Transpose: the pattern plays while a key is held, shifted by (key - C4).");
     seqRateAttachment = std::make_unique<ComboBoxAttachment> (apvts, "seqRate", seqRateCombo);
@@ -552,7 +555,7 @@ NeonSynthEditor::NeonSynthEditor (NeonSynthProcessor& p)
         return param != nullptr && param->paramID == "harmonics" && harmonicsView.isVisible();
     };
     codeButton.setClickingTogglesState (true);
-    codeButton.setTooltip ("CODE: show the C++ behind a control while you move it");
+    codeButton.setTooltip ("CODE: show the C++ behind a control when you move it. The wheel scrolls the file, Esc closes the panel");
     codeButton.setTitle ("Code panel");
     codeButton.setColour (juce::TextButton::buttonColourId,   juce::Colours::transparentBlack);
     codeButton.setColour (juce::TextButton::buttonOnColourId, neon::cyan.withAlpha (0.16f));

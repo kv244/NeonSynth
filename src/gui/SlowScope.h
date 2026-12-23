@@ -23,7 +23,8 @@
     editor-wide layout tests see only "scopeView"; the tests reach them through the getters.
     Nothing here touches the audio. Message thread only.
 */
-class SlowScope : public juce::Component
+class SlowScope : public juce::Component,
+                  public juce::SettableTooltipClient
 {
 public:
     SlowScope();
