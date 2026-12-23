@@ -57,6 +57,12 @@ def load_snapshots(path):
     return snaps
 
 
+def version_key(tag):
+    """Newest release first (v1.17.10 after v1.17.9); tags that are not versions, like demo, last."""
+    m = re.fullmatch(r"v?(\d+(?:\.\d+)*)", tag)
+    return (0, [-int(n) for n in m.group(1).split(".")]) if m else (1, tag)
+
+
 def github_section(snaps):
     dates = sorted(snaps)
     today = snaps[dates[-1]]
@@ -66,7 +72,7 @@ def github_section(snaps):
     lines = [f"GitHub release downloads on {dates[-1]}: {total} "
              f"(+{total - prev_total} since {since})", "",
              f"{'Release':<12}{'Total':>8}{'New':>6}"]
-    for tag in sorted(today, key=lambda t: (-today[t], t)):
+    for tag in sorted(today, key=version_key):
         new = today[tag] - prev.get(tag, 0)
         lines.append(f"{tag:<12}{today[tag]:>8}{('+' + str(new)) if new else '':>6}")
     return dates[-1], total, total - prev_total, lines
