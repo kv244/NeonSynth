@@ -141,7 +141,7 @@ def main() -> int:
     out.parent.mkdir(parents=True, exist_ok=True)
     plugin = pedalboard.load_plugin(plugin_path(args[0]))
 
-    play = BARS * 4 * BEAT
+    bars_seconds = BARS * 4 * BEAT
     fade = np.cos(np.linspace(0.0, np.pi / 2, int(FADE * SR))) ** 2
     pieces, cues, t = [], [], 0.0
     for index in (PREVIEW if preview else range(len(PASSES))):
@@ -153,7 +153,7 @@ def main() -> int:
                 set_param(plugin, name, value)
             # The pattern runs on its own clock (the preset's TEMPO, not BPM): play 4 of its bars,
             # so it stops at the end of a cycle.
-            length = BARS * 4 * 60.0 / float(plugin.sequencer_tempo) if kind == "seq" else play
+            length = BARS * 4 * 60.0 / float(plugin.sequencer_tempo) if kind == "seq" else bars_seconds
             audio = play(plugin, events, length)
             if kind == "seq":
                 set_param(plugin, "Sequencer On", False)   # the pattern stops; its last step releases
