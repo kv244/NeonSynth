@@ -49,7 +49,7 @@ namespace
         std::printf ("Factory data\n");
         NeonSynthProcessor p;
         const auto& presets = FactoryPresets::all();
-        check (presets.size() == (size_t) PresetManager::numFactoryPresets, "46 factory presets (16 until v1.12.0, then appended)");
+        check (presets.size() == (size_t) PresetManager::numFactoryPresets, "156 factory presets (16 until v1.12.0, then appended)");
 
         std::set<juce::String> names;
         bool categoriesKnown = true, idsKnown = true, valuesInRange = true, patternsValid = true, slidesPlay = true, chopValid = true,
@@ -214,6 +214,11 @@ namespace
             // v1.18.2: the SLOW studies and A/B twins (a held note each); the two Record Loops play alone
             { "Slow Staircase", { 48 } }, { "Slow Fold Bloom", { 48 } }, { "Slow Ringing Stack", { 36 } },
             { "Twin Drive Bass", { 36 } }, { "Twin Character Keys", { 60 } }, { "Twin Chorus Pad", { 48, 55, 60 } },
+            // v1.18.3: the arpeggiator presets, held keys as each description says (one key for the CHORD ones)
+            { "Broken Chord Pad", { 48, 52, 55 } }, { "One-Finger Min7 Arp", { 45 } }, { "Sliding Acid Arp", { 36, 43, 39 } },
+            { "Random Bell Arp", { 60, 64, 67 } }, { "Falling Glass Arp", { 48, 52, 55 } }, { "Rolling Octave Bass", { 40 } },
+            { "Four-Octave Climber", { 36 } }, { "Fold Ladder", { 60, 64, 67 } }, { "Tuned Tick Arp", { 48, 52, 55 } },
+            { "Arp Cathedral", { 48 } }, { "Grain Arp Storm", { 48, 52, 55 } }, { "Arp Feedback Engine", { 36, 43, 39 } },
         };
         const auto found = notes.find (name);
         return found != notes.end() ? found->second : std::vector<int> {};
@@ -360,6 +365,29 @@ namespace
         check (allFinite, "each renders finite audio");
         check (allUnderClipper, "each sounds, and peaks under the output soft clipper (-6 dBFS)");
         check (allSilent, "each ends in silence once released (sequenced ones: once the sequencer stops)");
+
+        // v1.18.3: an ARP preset plays only from held keys, so each must sound from one key and from a triad.
+        bool arpSounds = true;
+        int arpPresets = 0;
+        for (int index = 0; index < PresetManager::numFactoryPresets; ++index)
+        {
+            const auto& preset = FactoryPresets::all()[(size_t) index];
+            p.reset();
+            if (! presets.loadFactory (index) || plainValue (p, "arp") < 0.5f)
+                continue;
+            ++arpPresets;
+            for (const auto& keys : { std::vector<int> { 48 }, std::vector<int> { 48, 52, 55 } })
+            {
+                p.reset();
+                const auto result = renderPreset (p, keys, false, 3.0, juce::jmax (8.0, p.getTailLengthSeconds()));
+                if (! (result.finite && result.peak > 0.01f && result.peak < NeonSynthProcessor::softClipKnee && result.tail < 1.0e-5f))
+                {
+                    arpSounds = false;
+                    std::printf ("        %s with %d keys: peak %g, tail %g\n", preset.name, (int) keys.size(), result.peak, result.tail);
+                }
+            }
+        }
+        check (arpPresets >= 12 && arpSounds, "each ARP preset sounds from one key and from a triad, under the clipper, and ends in silence");
 
         // A preset is the whole session: what was loaded before it leaves nothing behind.
         presets.loadFactory (13);

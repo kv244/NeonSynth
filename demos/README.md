@@ -11,6 +11,7 @@ release on GitHub. A cue list (.txt) gives the start time of each part where the
 |---|---|---|---|
 | [Hear it in action](neonsynth-demo.mp3) | 0:42 | [make_demo.py](../docs/demo/make_demo.py) | The first demo piece: six parts, one VST3 instance each, from a Random-source bass to a granular cloud |
 | [One finger, many harmonies](chord-demo.mp3) ([cues](chord-demo.txt)) | 0:58 | [chord_demo.py](../docs/demo/chord_demo.py) | The same four keys through five CHORD settings, from single notes to Diatonic in C major and C Dorian |
+| [The keys give the pitches](arp-demo.mp3) ([cues](arp-demo.txt)) | 1:26 | [arp_demo.py](../docs/demo/arp_demo.py) | The arpeggiator: its six orders, two and four octaves, CHORD from one key, slides, chance and HOLD adding up (v1.18.3) |
 | [Movement, pressure and chords](movement-demo.mp3) ([cues](movement-demo.txt)) | 3:05 | [movement_demo.py](../docs/demo/movement_demo.py) | Six A/B passes: grain spread, grain freeze, aftertouch, CHORD STEPS, LFO FEEDBACK, reverb and echo |
 | [A Machine Remembers](a-machine-remembers.mp3) | 8:50 | [render_machine_remembers.py](../docs/demo/render_machine_remembers.py) | A composition by Julian, one instance per part, with its MIDI score |
 | [A Machine Remembers (stereo edition)](a-machine-remembers-stereo.mp3) | 8:50 | [render_machine_remembers_stereo.py](../docs/demo/render_machine_remembers_stereo.py) | The same piece with LFO tremolo, vibrato, a moving stereo balance and stereo cross-delays |
@@ -173,6 +174,18 @@ normalised to -1 dBFS, so the clips are equally loud side by side.
 | 142 | [Twin Chorus Pad](presets/142-twin-chorus-pad.mp3) | Pad | 0:11 |
 | 143 | [Record Loop Dorian](presets/143-record-loop-dorian.mp3) | Sequence | 0:10 |
 | 144 | [Record Loop Stack](presets/144-record-loop-stack.mp3) | Sequence | 0:11 |
+| 145 | [Broken Chord Pad](presets/145-broken-chord-pad.mp3) | Pad | 0:15 |
+| 146 | [One-Finger Min7 Arp](presets/146-one-finger-min7-arp.mp3) | Keys | 0:11 |
+| 147 | [Sliding Acid Arp](presets/147-sliding-acid-arp.mp3) | Bass | 0:08 |
+| 148 | [Random Bell Arp](presets/148-random-bell-arp.mp3) | Sequence | 0:13 |
+| 149 | [Falling Glass Arp](presets/149-falling-glass-arp.mp3) | Keys | 0:13 |
+| 150 | [Rolling Octave Bass](presets/150-rolling-octave-bass.mp3) | Bass | 0:09 |
+| 151 | [Four-Octave Climber](presets/151-four-octave-climber.mp3) | Lead | 0:10 |
+| 152 | [Fold Ladder](presets/152-fold-ladder.mp3) | Lead | 0:11 |
+| 153 | [Tuned Tick Arp](presets/153-tuned-tick-arp.mp3) | Percussion | 0:10 |
+| 154 | [Arp Cathedral](presets/154-arp-cathedral.mp3) | Pad | 0:13 |
+| 155 | [Grain Arp Storm](presets/155-grain-arp-storm.mp3) | FX | 0:13 |
+| 156 | [Arp Feedback Engine](presets/156-arp-feedback-engine.mp3) | Sequence | 0:10 |
 
 ## At the limits
 
