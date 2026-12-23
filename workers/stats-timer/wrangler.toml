@@ -1,0 +1,21 @@
+# Starts the daily download-stats workflow on time. Deploy steps: README.md in this folder.
+name = "neonsynth-stats-timer"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+# Only the timer runs this Worker: no public URL.
+workers_dev = false
+preview_urls = false
+
+# UTC. 01:00 is 08:00 in Jakarta.
+[triggers]
+crons = ["0 1 * * *"]
+
+# Keeps the log lines, so a failed run can be read in the dashboard.
+[observability]
+enabled = true
+
+[vars]
+REPO = "kv244/NeonSynth"
+WORKFLOW = "download-stats.yml"
+BRANCH = "master"

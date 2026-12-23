@@ -2,16 +2,26 @@ name: Download stats
 
 on:
   schedule:
-    # Daily snapshot. GitHub delays or drops scheduled runs at busy times, worst on the
-    # hour (the 15 Dec 01:00 run started at 19:59; 16 Dec's had not started by 10:00), so
-    # run off the hour, with a backup later in the day. A day already recorded is skipped,
-    # and the email goes out only with a new snapshot.
+    # Backup only. The Worker in workers/stats-timer starts this workflow at 01:00 UTC, because
+    # GitHub runs its own schedule 5 to 6 hours late, or more. These cover a day when the Worker
+    # or its token fails. A day already recorded is skipped, and the email goes out only with a
+    # new snapshot, so there is one email a day whichever run comes first.
     - cron: "17 1 * * *"
     - cron: "17 13 * * *"
   workflow_dispatch:
+    inputs:
+      timer:
+        description: "Started by the daily timer: no email if today is already recorded"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
+
+# One at a time, so that two runs cannot both find the day missing.
+concurrency:
+  group: download-stats
+  cancel-in-progress: false
 
 jobs:
   stats:
@@ -58,10 +68,11 @@ jobs:
           git push origin stats
           echo "recorded=true" >> "$GITHUB_OUTPUT"
 
-      # Skipped when no new snapshot was written, except on a manual run (to test the mail).
+      # Skipped when no new snapshot was written, except on a run started by hand
+      # (to test the mail).
       # Missing secrets are not an error: the script then only prints the report.
       - name: Email the report
-        if: steps.record.outputs.recorded == 'true' || github.event_name == 'workflow_dispatch'
+        if: steps.record.outputs.recorded == 'true' || (github.event_name == 'workflow_dispatch' && !inputs.timer)
         env:
           STATS_SMTP_HOST: ${{ secrets.STATS_SMTP_HOST }}
           STATS_SMTP_PORT: ${{ secrets.STATS_SMTP_PORT }}
