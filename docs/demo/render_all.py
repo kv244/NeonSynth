@@ -43,7 +43,7 @@ OUT = ROOT / "demos"
 DEMOS = [
     ("neonsynth-demo", "Hear it in action", "make_demo.py",
      ["{vst}", "{run}/neonsynth-demo.wav"], "neonsynth-demo.wav", None,
-     "The README's demo piece: six parts, one VST3 instance each, from a Random-source bass to a granular cloud"),
+     "The first demo piece: six parts, one VST3 instance each, from a Random-source bass to a granular cloud"),
     ("chord-demo", "One finger, many harmonies", "chord_demo.py",
      ["{vst}", "{run}/chord-demo.wav"], "chord-demo.wav", "chord-demo.txt",
      "The same four keys through five CHORD settings, from single notes to Diatonic in C major and C Dorian"),
