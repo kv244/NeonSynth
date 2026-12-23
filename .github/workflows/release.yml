@@ -6,7 +6,9 @@ name: Release
 #      user manual ("Applies to", the Version line, and the testing paragraph under "About this manual",
 #      which names the release its compare test, preset test and pluginval run were for) and
 #      redraw its cover
-#      (python docs/figures/cover.py --date "<release date>"), and merge to master.
+#      (python docs/figures/cover.py --date "<release date>"). Check the README's sound diagram
+#      ("How the sound is made", the book's Figure 1.1) against the code, redraw it if anything
+#      changed, and set the release in docs/figures/dsp_architecture.py. Merge to master.
 #   2. git tag vX.Y.Z && git push origin vX.Y.Z
 #
 # The job refuses to run if the tag doesn't match the CMakeLists.txt version, if

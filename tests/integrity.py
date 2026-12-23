@@ -10,8 +10,9 @@
 
 1. Version: the same x.y.z in CMakeLists.txt (project and plugin), installer.nsi, the manual's
    "Applies to" line, the newest entry of its "What's new in this version" section (v1.11.1),
-   the cover (docs/images/cover.json, written by docs/figures/cover.py) and the newest
-   CHANGELOG row.
+   the cover (docs/images/cover.json, written by docs/figures/cover.py), the newest
+   CHANGELOG row and the release the README's sound diagram was last checked against
+   ("Checked against the vX.Y.Z source" in docs/figures/dsp_architecture.py, v1.18.3).
 2. Parameters: every parameter in tests/parameter-layout.txt is named in the user manual, by
    the label it has in the window (v1.17.1: the help page is gone). PARAMETER_TERMS
    below says which words count for each; a new parameter needs a line there. The manual's
@@ -268,6 +269,11 @@ def check_version():
     # 23 Nov 2026: every release adds its entry there).
     m = re.search(r"^## What's new in this version\s*$.*?^### v(\d+\.\d+\.\d+)", read(MANUAL), flags=re.M | re.S)
     found["manual, newest What's new entry"] = m.group(1) if m else None
+
+    # The README's sound diagram is checked against the code at every release (Julian, 23 Dec
+    # 2026). The line is changed by hand, after that check, so a release cannot skip it unnoticed.
+    m = re.search(r"Checked against the v(\d+\.\d+\.\d+) source", read(ROOT / "docs" / "figures" / "dsp_architecture.py"))
+    found["README sound diagram, last checked (docs/figures/dsp_architecture.py)"] = m.group(1) if m else None
 
     expected = found["CMakeLists.txt project()"]
     for where, version in found.items():
