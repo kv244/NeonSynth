@@ -358,6 +358,11 @@ namespace neon::codepanel
           "for (int i = 0; i < limit; ++i)\n"
           "    if (auto* v = getVoice (i); ! v->isVoiceActive() && v->canPlaySound (sound))\n"
           "        return v;" },
+        { "src/sequencer/Arpeggiator.h", 178, 181,
+          "const Candidates all { pool, std::clamp (octaves, 1, maxOctaves) };   // the held notes and their repeats, going up\n"
+          "last = pick (all, order);   // the one after the last played\n"
+          "started = true;\n"
+          "return last;" },
         { "src/sequencer/StepSequencer.cpp", 70, 73,
           "const float  swing       = std::isfinite (settings.swing) ? juce::jlimit (0.0f, 1.0f, settings.swing) : 0.0f;\n"
           "const float  gate        = std::isfinite (settings.gate)  ? juce::jlimit (minGate, 1.0f, settings.gate) : defaultGate;\n"
@@ -479,11 +484,13 @@ namespace neon::codepanel
         { "filterVel", 67, "filterVelOctaves.getCurrentValue()", 1.0f, Kind::real },
         { "legato", 68, "monoLegato", 1.0f, Kind::boolean },
         { "voiceCount", 69, "voiceLimit", 1.0f, Kind::integer },
-        { "seqSwing", 70, "settings.swing", 1.0f, Kind::real },
-        { "seqGate", 70, "settings.gate", 1.0f, Kind::real },
-        { "seqLength", 71, "settings.length", 1.0f, Kind::integer },
-        { "seqKey", 72, "key", 1.0f, Kind::index },
-        { "seqScale", 72, "scale", 1.0f, Kind::index },
-        { "seqRate", 73, "rate", 1.0f, Kind::index },
+        { "arp", 70, "order", 1.0f, Kind::index },
+        { "arpOct", 70, "octaves", 1.0f, Kind::integer },
+        { "seqSwing", 71, "settings.swing", 1.0f, Kind::real },
+        { "seqGate", 71, "settings.gate", 1.0f, Kind::real },
+        { "seqLength", 72, "settings.length", 1.0f, Kind::integer },
+        { "seqKey", 73, "key", 1.0f, Kind::index },
+        { "seqScale", 73, "scale", 1.0f, Kind::index },
+        { "seqRate", 74, "rate", 1.0f, Kind::index },
     };
 }

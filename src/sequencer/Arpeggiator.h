@@ -174,10 +174,12 @@ public:
             restart();
             return {};
         }
-        const Candidates all { pool, std::clamp (octaves, 1, maxOctaves) };
-        last = pick (all, order);
+        // @code arp=order:index arpOct=octaves:int
+        const Candidates all { pool, std::clamp (octaves, 1, maxOctaves) };   // the held notes and their repeats, going up
+        last = pick (all, order);   // the one after the last played
         started = true;
         return last;
+        // @end
     }
 
 private:

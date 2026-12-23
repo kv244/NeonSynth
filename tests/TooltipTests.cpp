@@ -137,6 +137,9 @@ int main (int argc, char* argv[])
         click (ed, tab);
         checkHints (ed, tab);
     }
+    set (processor, "arp", 1.0f);   // v1.18.3: ARP swaps the hints of MODE, STEPS and the step grid
+    checkHints (ed, "ARP on", { 0, 640, baseWidth, 220 });
+    set (processor, "arp", 0.0f);
     click (ed, "scopeButton");
     if (auto* scope = findType<OscilloscopeView> (ed))
     {
@@ -197,7 +200,7 @@ int main (int argc, char* argv[])
             window->displayTip (c->localPointToGlobal (c->getLocalBounds().getCentre()), client->getTooltip());
         return client != nullptr;
     };
-    for (const auto* id : { "foldVel", "chord", "helpButton", "gain", "seqGate", "stepGrid" })
+    for (const auto* id : { "foldVel", "chord", "arp", "arpOct", "helpButton", "gain", "seqGate", "stepGrid" })
         check (showTipOf (id) && ed.getLocalBounds().contains (boundsIn (ed, *window)), juce::String (id) + ": the hint is inside the window");
 
     // Three lines whose first letters have a straight left edge: every line starts at the same x.

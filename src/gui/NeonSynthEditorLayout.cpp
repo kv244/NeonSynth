@@ -184,6 +184,7 @@ void NeonSynthEditor::layout()
     scaleFinder.setBounds (762, 690, 64, 24);   // v1.18.2: FIND, the free gap right of UNDO
     chordBox.setBounds (1092, 690, 100, 24);
     chordStepsButton.setBounds (1196, 690, 52, 24);
+    arpControls.layout();   // v1.18.3: ARP and ARP OCT, the gap between FIND and CHORD
     chordReadout.setBounds (828, 58, 420, 13);   // under the lights, above the header's rule
 
     if (auto& page = pages[(size_t) shownPage]; page != nullptr)
@@ -274,6 +275,7 @@ void NeonSynthEditor::paintContent (juce::Graphics& g)
     label ("TEMPO", neon::amber, 544, 656, 56, 20);
     label ("SWING", neon::amber, 830, 656, 52, 20);
     label ("GATE",  neon::amber, 1056, 656, 42, 20);
+    label ("ARP",   neon::amber, 832, 692, 24, 20);
     label ("CHORD", neon::amber, 1036, 692, 52, 20);
 
     pages[(size_t) shownPage]->paintLabels (g);

@@ -125,6 +125,7 @@ public:
         only pushes (lock-free, dropped when the queue is full).
     */
     void setNoteEntryArmed (bool armed) noexcept     { noteEntryArmed.store (armed, std::memory_order_relaxed); }
+    bool isNoteEntryArmed() const noexcept           { return noteEntryArmed.load (std::memory_order_relaxed); }
     bool popEnteredNote (int& note, int& velocity) noexcept;
 
     /**

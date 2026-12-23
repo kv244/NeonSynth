@@ -437,6 +437,7 @@ target_sources(NeonSynth
         src/gui/PitchEnvView.cpp
         src/gui/TouchControls.h
         src/gui/TouchControls.cpp
+        src/gui/ArpControls.h
         src/gui/ChordBox.h
         src/gui/ChordReadout.h
         src/gui/ChordReadout.cpp
@@ -669,12 +670,14 @@ if(NEONSYNTH_BUILD_TESTS)
     #                         PIN, the view setting, the tap's two wishes, one read for SHAPE and SLOW, audio unchanged, layout
     #   TooltipTests          v1.18.3: every control and view has a mouse-over hint (the window scanned point by point),
     #                         and the hints' look: bright green, left-aligned (an X display on Linux)
+    #   ArpGuiTests           v1.18.3: ARP in the window: the two menus, what it dims, the header line, the step grid's
+    #                         cells, ENTER's pause (an X display on Linux)
     set(NEONSYNTH_ENGINE_TESTS RealtimeSafetyTests ParameterLayoutTests SessionStateTests StateFuzzTests EditorTests PitchTests MidiModulationTests
         PlayingTests PresetTests VoiceStealingTests SweepTests RouterTests FourierTests FourierDspTests RingFmTests VolterraTests
         ScreenshotTests PageTests EditorViewTests EditorLookTests HarmonicsViewTests FeedbackTests ChorusTests EchoTests PitchEnvelopeTests ReverbTests
         VelocityTests StepKeysTests AftertouchTests ChordTests ArpTests MidiLearnTests GrainMovementTests GrainPageTests
         FavouritesTests HeardCycleTests UpdateCheckTests CodePanelTests AbCompareTests RecorderTests TakeDialogTests
-        SlowScopeTests TooltipTests)
+        SlowScopeTests TooltipTests ArpGuiTests)
     if(NEONSYNTH_TSAN)
         # RealtimeSafetyTests replaces operator new to catch allocations, and so does TSan's
         # runtime: the two cannot be linked together. The other jobs run it.

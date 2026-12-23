@@ -5,6 +5,7 @@
 #pragma once
 #include <JuceHeader.h>
 #include <vector>
+#include "plugin/ArpSource.h"
 #include "plugin/MidiRouter.h"
 
 /**
@@ -27,9 +28,11 @@ namespace HarmonyText
         juce::Colour colour;
         bool bold = false;
         float glow = 0.0f;   ///< drawGlowText's halo, 0 = plain text
+        bool pill = false;   ///< v1.18.3: ARP's sounding note, dark on a block of `colour`
         bool operator== (const Segment& other) const noexcept
         {
-            return text == other.text && colour == other.colour && bold == other.bold && juce::exactlyEqual (glow, other.glow);
+            return text == other.text && colour == other.colour && bold == other.bold && juce::exactlyEqual (glow, other.glow)
+                && pill == other.pill;
         }
     };
     using Line = std::vector<Segment>;
@@ -47,6 +50,25 @@ namespace HarmonyText
 
     /** The line for these inputs; empty when there is nothing to name. */
     Line build (const Inputs& in);
+
+    /** What the line shows while ARP has notes (v1.18.3). */
+    struct ArpInputs
+    {
+        ArpSource::Shown arp;                  ///< the pool in the line's order, and the note sounding
+        MidiRouter::ChordShown chord;          ///< CHORD's chord on the newest key (type Off: CHORD is Off)
+        int octaves = 1;                       ///< ARP OCT
+        int key = 0;
+        StepSequencer::Scale scale = StepSequencer::Scale::off;
+    };
+
+    /** ARP's line: the chord's name (or "ARP:"), the pool with the sounding note as a pill in the
+        octave it sounds in, "x2 oct", and the place in SCALE. In more than `width` units the place
+        goes first; then only a page of the pool shows, the one with the pill, with "+N" for the
+        notes before and after it. Empty when the pool is. */
+    Line buildArp (const ArpInputs& in, float width);
+
+    /** The line's width as ChordReadout draws it, unsqueezed. */
+    float widthOf (const Line& line);
 
     /** Why CHORD and SCALE keep a step silent, for the step grid's hint (v1.18.3): "Silent: Dm7
         has F and C, which are not in D Major. ..." and what to set to hear it. */

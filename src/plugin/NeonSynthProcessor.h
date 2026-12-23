@@ -224,6 +224,8 @@ public:
     MidiRouter::ChordShown getChordShown() const noexcept   { return router.getChordShown(); }
     int getHeldKeys (std::array<int, 16>& held) const noexcept   { return router.getHeldKeys (held); }   // v1.18.2
 
+    /** ARP (v1.18.3): whether it takes the keys: switched on, and not paused by ENTER. Any thread. */
+    bool isArpOn() const noexcept   { return parameters.arp->getIndex() > 0 && ! router.isNoteEntryArmed(); }
     /** ARP (v1.18.3): the pool in the header's order and the note sounding. Any thread, lock-free. */
     ArpSource::Shown getArpShown() const noexcept       { return router.getArpShown(); }
     /** ARP: the note step `index` (0..15) played, or held on by a tie, since step 1 last came round; -1 = none. */
