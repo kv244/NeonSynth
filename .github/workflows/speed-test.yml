@@ -31,7 +31,9 @@ jobs:
             $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
             $i = New-Object System.Drawing.Bitmap $b.Width, $b.Height
             [System.Drawing.Graphics]::FromImage($i).CopyFromScreen(0, 0, 0, 0, $i.Size)
-            $i.Save("$pwd/out/screen$n.png")
+            $m = New-Object IO.MemoryStream
+            $i.Save($m, [System.Drawing.Imaging.ImageFormat]::Jpeg)
+            "PICTURE$n " + [Convert]::ToBase64String($m.ToArray())   # looked at from the log
           }
           if (-not $p.WaitForExit(90000)) { $p.Kill(); throw 'still running' }
           "exit code $($p.ExitCode)"
@@ -42,5 +44,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: speed-test
-          path: out/
+          name: NeonSynth-SpeedTest
+          path: out/NeonSynth-SpeedTest.exe
+          retention-days: 90
