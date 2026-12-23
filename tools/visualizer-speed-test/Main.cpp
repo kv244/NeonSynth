@@ -151,7 +151,7 @@ private:
 class TestScreen final : public Component
 {
 public:
-    TestScreen (Rectangle<int> area, bool shortRun, std::function<void (String)> whenDone)
+    TestScreen (juce::Rectangle<int> area, bool shortRun, std::function<void (String)> whenDone)
         : done (std::move (whenDone)), pacedMs (shortRun ? 1500 : 13000), freeMs (shortRun ? 700 : 5000), warmUpMs (shortRun ? 300 : 1000)
     {
         sounds.emplace_back (BinaryData::_126probabilityacidstormC4_flac, BinaryData::_126probabilityacidstormC4_flacSize);
@@ -497,7 +497,7 @@ public:
     void systemRequestedQuit() override { quit(); }
 
 private:
-    void start (Rectangle<int> area, bool shortRun, std::function<void (String)> whenDone)
+    void start (juce::Rectangle<int> area, bool shortRun, std::function<void (String)> whenDone)
     {
         test = std::make_unique<TestScreen> (area, shortRun, std::move (whenDone));
     }
