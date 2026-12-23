@@ -1,0 +1,46 @@
+name: Visualizer speed test
+
+# Builds tools/visualizer-speed-test as one Windows .exe and runs it once. Lives on this branch only.
+on:
+  push:
+    branches: [claude/project-thread-bo4dcr]
+    paths: ['tools/visualizer-speed-test/**', '.github/workflows/speed-test.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4.4.0
+      - name: Build
+        run: |
+          cmake -S tools/visualizer-speed-test -B build-speed -A x64
+          cmake --build build-speed --config Release --parallel
+          mkdir out
+          copy build-speed/SpeedTest_artefacts/Release/NeonSynth-SpeedTest.exe out/
+      - name: Run it once, whole
+        shell: pwsh
+        run: |
+          $p = Start-Process out/NeonSynth-SpeedTest.exe -ArgumentList '--auto' -PassThru
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          foreach ($n in 1..3) {
+            Start-Sleep -Seconds $(if ($n -eq 1) { 9 } else { 18 })
+            $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+            $i = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+            [System.Drawing.Graphics]::FromImage($i).CopyFromScreen(0, 0, 0, 0, $i.Size)
+            $i.Save("$pwd/out/screen$n.png")
+          }
+          if (-not $p.WaitForExit(90000)) { $p.Kill(); throw 'still running' }
+          "exit code $($p.ExitCode)"
+          Copy-Item "$([Environment]::GetFolderPath('Desktop'))/NeonSynth speed test.txt" out/result.txt
+          Get-Content out/result.txt
+          & (Get-ChildItem "C:/Program Files*/Microsoft Visual Studio/*/*/VC/Tools/MSVC/*/bin/Hostx64/x64/dumpbin.exe" | Select-Object -First 1) /dependents out/NeonSynth-SpeedTest.exe
+          Get-FileHash out/NeonSynth-SpeedTest.exe
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: speed-test
+          path: out/
