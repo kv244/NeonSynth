@@ -112,7 +112,7 @@ cmake --build build --config Release --target unit_tests RenderBenchmark
 ctest --test-dir build -C Release --output-on-failure
 ```
 
-There are 48 programs. `ctest` knows 47 of them: the 13 unit tests in `NEONSYNTH_UNIT_TESTS`, which link only JUCE, and the 34 in `NEONSYNTH_ENGINE_TESTS`, which link the engine (every program in the table below except `RenderBenchmark`, which is run by hand). A new test needs only its name in one of the two lists.
+There are 58 programs. `ctest` knows 57 of them: the 13 unit tests in `NEONSYNTH_UNIT_TESTS`, which link only JUCE, and the 44 in `NEONSYNTH_ENGINE_TESTS`, which link the engine (every program in the table below except `RenderBenchmark`, which is run by hand). A new test needs only its name in one of the two lists.
 
 CI also configures with `-DNEONSYNTH_WARNINGS_AS_ERRORS=ON`, so a compiler warning in NeonSynth's own code fails the build. It is off by default, so a newer compiler cannot stop anyone from building locally. One warning is switched off for the project, `-Wfloat-equal` (GCC and Clang), because the code compares floats exactly on purpose; the CMake file says why.
 
@@ -164,6 +164,9 @@ CI also configures with `-DNEONSYNTH_WARNINGS_AS_ERRORS=ON`, so a compiler warni
 | `EditorMovementTests` | v1.16.5, compiled into the `EditorTests` program (`tests/EditorMovementTests.cpp`, so that `EditorTests.cpp` stays under 50 KB): Alt-drag and Ctrl-drag set a step's chance in one gesture (one UNDO step), Alt + wheel moves it by 5, Alt + click without a drag does nothing, the tag and the fill; and the LFO FEEDBACK knob on the FEEDBACK page with its readout and the tag on the loop picture |
 | `PresetBarTests` | v1.17.1, compiled into the `PresetTests` program (`tests/PresetBarTests.cpp`, with the shared helpers in `tests/PresetTestHelpers.h`, so that `PresetTests.cpp` stays under 50 KB): the preset bar, its menu and stepping, and with a display its windows (SAVE, the replace question, the warnings, Load a preset file...) |
 | `HeardCycleTests` | v1.17.3, the cycle behind SHAPE's HEARD trace (`src/plugin/HeardCycle.h`, `tests/HeardCycleTests.cpp`) |
+| `ArpTests` | v1.18.3, the arpeggiator: its orders, octaves and pool alone (`src/sequencer/Arpeggiator.h`, in `tests/ArpRuleTests.cpp`), and the router playing it: the clocks, HOLD, CHORD, ENTER, every block size, no stuck notes |
+| `ArpGuiTests` | v1.18.3, ARP in the window (needs an X display on Linux): the two menus' places and entries, none cut; what is dimmed and its hints; the header line in each state, and paged when too wide; the step grid's notes, boxes, dashes and STORED; ENTER's pause. `--write <folder>` saves pictures of it at 200% |
+| `TooltipTests` | v1.18.3, every control and view has a mouse-over hint, with ARP on too, and the hints' look (needs an X display on Linux) |
 | `CycleAnalysisTests` | v1.12.0, DRAW's analysis: known harmonics come back within 1e-5, DC is dropped, a drawn square gives the SQUARE levels, levels above 1 are scaled down together, phases stay in range, the resynthesis matches the tables |
 | `FavouritesTests` | v1.17.2, the favourites file (`src/state/Favourites.h`, `.cpp`) in a temporary folder, never the real Documents/NeonSynth: toggling marks and unmarking them, with `factory:` and `user:` keys kept apart and unusable keys refused; the file round trip (one line per entry, the "Favourites only" switch as its own line, no temporary file left); two instances sharing the file, each re-reading before a change; damaged files (binary, bad UTF-8, control characters, overlong lines, a BOM and CRLF) and a file over 64 KB taken as empty, a file that cannot be written; unknown lines kept in their places; marks kept after presets are appended to the bank; stepping through only the favourites, including with one and with none |
 | `MidiLoggerTests` | v1.15.0, the MIDI logger alone (`src/plugin/MidiLogger.h`, `.cpp`): one line per event in the format `log_to_midi.py` reads, timed from the sample counter (a rate of 0 counts as 1 Hz); SysEx over 16 bytes cut and marked; nothing logged before `start()` or after `stop()`, `start()` truncating the file and failing on one that cannot be opened; the writer thread writing while logging goes on; a full FIFO's dropped events counted, none lost uncounted; the log path from `NEONSYNTH_MIDILOG`, `BASICSYNTH_MIDILOG` and the Standalone's `--midilog`, and the -2, -3 suffixes of later instances |
@@ -638,6 +641,8 @@ The include rule (v1.17.2): `src/plugin/NeonSynthProcessor.h` includes no header
 | `src/dsp/Lfo.h` / `src/dsp/Modulation.h` | The LFO and the shared per-block modulation buffers (pitch, cutoff, tremolo), pitch bend and the mod wheel |
 | `src/dsp/VoiceEnvelope.h` | The voice's ADSR envelope (slewed sustain, release rate fixed at note-off) |
 | `src/sequencer/StepSequencer.h`, `.cpp` | Step sequencer engine — timing, swing, gate, LENGTH, ties and slides, the scale lock, note-off queue, lock-free pattern; the pattern tools, undo history and step entry |
+| `src/sequencer/Arpeggiator.h` | The arpeggiator's rules (v1.18.3): the keys held, the pool of notes they give, and which comes next in each order |
+| `src/plugin/ArpSource.h` | The arpeggiator between the router and the sequencer (v1.18.3): hands each step its note, and publishes lock-free what the header and the step grid show |
 | `src/state/SampleData.h` | A prepared sample: mono, normalised, 24-bit grid, with 1/2- and 1/4-rate copies |
 | `src/state/SampleSlot.h` | Lock-free hand-off of the current sample to the audio thread; frees replaced samples only when safe |
 | `src/state/SampleLoader.h` | Loads WAV, AIFF and FLAC files and embedded FLAC; renders the built-in pad |
@@ -679,7 +684,8 @@ The include rule (v1.17.2): `src/plugin/NeonSynthProcessor.h` includes no header
 | `src/plugin/MidiLearn.h`, `.cpp` | MIDI learn (v1.16.2): the map from controller numbers to parameters, learning, absolute and relative encoders, the MiniLab 3 map, saved with the session |
 | `src/gui/TouchControls.h`, `.cpp` | The MODULATION panel's TOUCH tab (v1.16.2): the PRES bar, the pressure picture and the three AT knobs |
 | `src/gui/ChordBox.h` | The CHORD menu in the sequencer's pattern row (v1.16.2) |
-| `src/gui/ChordReadout.h`, `.cpp` | The header line under the voice lights (v1.16.2): the chord's name and notes, with dropped notes in amber |
+| `src/gui/ArpControls.h` | The ARP and ARP OCT menus between FIND and CHORD (v1.18.3), and the dimming of ARP OCT, MODE and CHORD STEPS while they have no effect |
+| `src/gui/ChordReadout.h`, `.cpp` | The header line under the voice lights (v1.16.2): the chord's name and notes, with dropped notes in amber; while ARP is on, its notes with the sounding one lit (v1.18.3) |
 | `src/gui/MidiLearnOverlay.h`, `.cpp` | MIDI learn's right-click menu, the CC tags and the armed control's dashed outline (v1.16.2) |
 | `src/plugin/NeonSynthProcessor.h`, `.cpp` | `AudioProcessor` — `processBlock` (modulation, the voices, output gain, the soft clipper), the voice views, the scope FIFO, programs, and the glue between the parts below |
 | `src/plugin/Parameters.h`, `.cpp` | The host parameters (v1.11.1): `createParameterLayout()`, every range and default, and the typed parameter pointers the processor reads each block |
@@ -718,6 +724,7 @@ The include rule (v1.17.2): `src/plugin/NeonSynthProcessor.h` includes no header
 | `tests/AftertouchTests.cpp`, `tests/ChordTests.cpp`, `tests/MidiLearnTests.cpp` | Aftertouch, CHORD and MIDI learn (v1.16.2) |
 | `tests/GrainMovementTests.cpp`, `tests/GrainPageTests.cpp`, `tests/StepProbabilityTests.cpp`, `tests/EditorMovementTests.cpp` | The grain controls, the GRAIN page, step chance and the editor's side of it, and LFO FEEDBACK (v1.16.5) |
 | `tests/HeardCycleTests.cpp` | The cycle behind SHAPE's HEARD trace (`src/plugin/HeardCycle.h`, v1.17.3) |
+| `tests/ArpTests.cpp`, `tests/ArpRuleTests.cpp`, `tests/ArpGuiTests.cpp` | The arpeggiator: the router, its rules, and the window (v1.18.3) |
 | `tests/MidiLoggerTests.cpp` | The MIDI logger alone: the log's lines, start and stop, the writer thread, a full FIFO, the log's path |
 | `tests/integrity.py` | Versions, parameters described in the manual, links, constants defined once, the preset table, quoted code names, code file sizes, and filtered cppcheck |
 | `tests/doc_consistency.py` | The manual, the book, README and this file against the code: counts, effect order, mix laws, pages and effects, version references (v1.18.2) |
