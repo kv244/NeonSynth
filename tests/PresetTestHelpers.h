@@ -94,11 +94,14 @@ namespace presettest
         }
     };
 
+    /** Runs the message loop for 30 ms or more, in 30 turns. One call of 30 ms is not enough on a slow machine:
+        when a message takes over 100 ms, JUCE's Linux queue leaves the rest for the next turn, and by then the
+        30 ms are over (seen in the ThreadSanitizer job: the host's notification had not come yet). */
     inline void pumpMessages()
     {
-        juce::MessageManager::getInstance()->runDispatchLoopUntil (30);
+        for (int turn = 0; turn < 30; ++turn)
+            juce::MessageManager::getInstance()->runDispatchLoopUntil (1);
     }
-
 
     // In PresetBarTests.cpp: the preset bar, its menu and its windows (an X display on Linux).
     void testPresetBar (const juce::File& dir);

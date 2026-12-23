@@ -367,6 +367,7 @@ namespace
         check (allSilent, "each ends in silence once released (sequenced ones: once the sequencer stops)");
 
         // v1.18.3: an ARP preset plays only from held keys, so each must sound from one key and from a triad.
+        // The loop above has rendered one of the two (notesFor()), so only the other is rendered here.
         bool arpSounds = true;
         int arpPresets = 0;
         for (int index = 0; index < PresetManager::numFactoryPresets; ++index)
@@ -376,15 +377,13 @@ namespace
             if (! presets.loadFactory (index) || plainValue (p, "arp") < 0.5f)
                 continue;
             ++arpPresets;
-            for (const auto& keys : { std::vector<int> { 48 }, std::vector<int> { 48, 52, 55 } })
+            const auto keys = notesFor (preset.name).size() == 1 ? std::vector<int> { 48, 52, 55 } : std::vector<int> { 48 };
+            p.reset();
+            const auto result = renderPreset (p, keys, false, 3.0, juce::jmax (plainValue (p, "release") + 4.0, p.getTailLengthSeconds()));
+            if (! (result.finite && result.peak > 0.01f && result.peak < NeonSynthProcessor::softClipKnee && result.tail < 1.0e-5f))
             {
-                p.reset();
-                const auto result = renderPreset (p, keys, false, 3.0, juce::jmax (8.0, p.getTailLengthSeconds()));
-                if (! (result.finite && result.peak > 0.01f && result.peak < NeonSynthProcessor::softClipKnee && result.tail < 1.0e-5f))
-                {
-                    arpSounds = false;
-                    std::printf ("        %s with %d keys: peak %g, tail %g\n", preset.name, (int) keys.size(), result.peak, result.tail);
-                }
+                arpSounds = false;
+                std::printf ("        %s with %d keys: peak %g, tail %g\n", preset.name, (int) keys.size(), result.peak, result.tail);
             }
         }
         check (arpPresets >= 12 && arpSounds, "each ARP preset sounds from one key and from a triad, under the clipper, and ends in silence");
