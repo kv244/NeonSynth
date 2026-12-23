@@ -1,14 +1,15 @@
 # NeonSynth - Copyright (C) 2026 Razvan Julian Petrescu
 # SPDX-License-Identifier: AGPL-3.0-only
 # Licensed under the GNU Affero General Public License v3; see LICENSE.
-"""The book's Figure 1.1: the DSP architecture and signal flow (explanatory schematic, v1.18.0).
+"""The book's Figure 1.1: the DSP architecture and signal flow (explanatory schematic, v1.18.2).
 
 The companion book's counterpart of the manual's Figures 10 and 20 (signal_flow.py,
 signal_overview.py), in the same house style, with the whole path on one portrait page: the
 notes in, the shared modulation, one voice with its feedback loop, and the output stage.
-Drawn from the source, not from audio. Checked against the v1.18.0 source:
+Drawn from the source, not from audio. Checked against the v1.18.2 source:
 
-- notes in: MidiRouter (keyboard on channel 1 with HOLD and CHORD, the sequencer on channel 16,
+- notes in: MidiRouter (keyboard on channel 1 with HOLD and CHORD, a chord with a note outside
+  SCALE kept silent (Harmony::fits), the sequencer on channel 16,
   its CHANCE drawn from a xorshift64 generator in StepSequencer.h), then PlayingSynthesiser and
   VoiceAllocator (the first VOICES of NeonSynthProcessor::numVoices = 16; LEGATO and slides move
   a sounding voice);
@@ -21,10 +22,12 @@ Drawn from the source, not from audio. Checked against the v1.18.0 source:
   (noise, then the sine fold, 2x oversampled); the ring (1 - M) x + M x c[n] on every source; velocity
   level x amp envelope; the + of the -> DELAY return; drive (ADAA) and the SVF, crossfaded together
   by filter ON; the feedback tap (FeedbackStage::push); the output DC blocker, only while
-  -> PITCH or -> FOLD runs (blockOutputDc); AT -> AMP; the HEARD tap; the pitch-based pan;
+  -> PITCH or -> FOLD runs (blockOutputDc); AT -> AMP; the HEARD tap (the SHAPE strip and SLOW);
+  the pitch-based pan, which PAN SPREAD's stereo grains replace with their own (StereoCloud.h);
 - the output stage, processBlock() and renderOutputStage(): CHARACTER (Volterra.h), the
-  tremolo, chorus -> echo -> reverb (each skipped at MIX 0), GAIN, the soft clipper, then the
-  scope FIFO (pushScope).
+  tremolo, chorus -> echo -> reverb (each skipped at MIX 0), GAIN, the soft clipper, A/B
+  compare's loudness match (AbSnapshots::getTrimGain(), 0 dB or below), then the scope FIFO
+  (pushScope) and, in the Standalone, the Recorder.
 
 Run from the repository root:
 
@@ -93,8 +96,8 @@ def notes_and_modulation(ax):
     """Top: the notes in, voice allocation and the modulation worked out once per block."""
     box(ax, 2, 181, 33, 10, "Keyboard MIDI", ["ch. 1: velocity, pressure"])
     box(ax, 2, 167, 33, 12, "Step sequencer", ["16 steps, ch. 16: TIE,", "SLIDE, CHANCE (xorshift64)"])
-    box(ax, 39, 167, 31, 24, "MIDI routing", ["HOLD (keyboard)", "CHORD (keys; steps", "with CHORD STEPS)",
-                                              "sequencer mode"])
+    box(ax, 39, 167, 31, 24, "MIDI routing", ["HOLD (keyboard)", "CHORD (keys; steps", "with CHORD STEPS),",
+                                              "silent if out of SCALE", "sequencer mode"])
     box(ax, 74, 167, 30, 24, "Voice allocation", ["first N of 16 voices", "(VOICES; 1 = mono)", "LEGATO, slides:",
                                                   "move a sounding voice"])
     arrow(ax, [(35, 186), (37, 186), (37, 182), (39, 182)])
@@ -126,7 +129,7 @@ def voice(ax):
     box(ax, 5, 124, 32, 16, "Oscillator", ["sine, square, tri, saw", "BLEP, CUSTOM or NAIVE", "phase: FM, → PITCH"])
     box(ax, 5, 109, 32, 12, "Random", ["16 steps, evolving", "phase: FM, → PITCH"])
     box(ax, 5, 94, 32, 12, "Sample", ["Catmull-Rom; full,", "½- and ¼-rate copies"])
-    box(ax, 5, 80, 32, 11, "Granular", ["up to 32 grains"])
+    box(ax, 5, 80, 32, 11, "Granular", ["up to 32 grains; own", "pans with PAN SPREAD"])
 
     # CHOP (inside the oscillators), noise, fold: Oscillator and Random only.
     label(ax, 46, 138.6, "Oscillator and Random only", style="italic")
@@ -185,7 +188,7 @@ def voice(ax):
     arrow(ax, [(131, midc), (127, midc)])
     arrow(ax, [(104, midc), (94, midc)])
     tap_marker(ax, 99, midc)
-    label(ax, 99, 55.0, "HEARD (SHAPE strip)", color=fs.INK, ha="center", weight="bold")
+    label(ax, 99, 55.0, "HEARD (SHAPE strip, SLOW)", color=fs.INK, ha="center", weight="bold")
 
 
 def output(ax):
@@ -209,19 +212,21 @@ def output(ax):
     arrow(ax, [(158, 172), (159.4, 172), (159.4, 48.5), (71, 48.5), (71, yd + hd)], color=MOD, dashed=True)
     label(ax, 74, 50.3, "tremolo tr[n]", color=MOD)
 
-    # GAIN, the clipper, the output and the displays (right to left).
+    # GAIN, the clipper, A/B's loudness match, the output and the displays (right to left).
     ye, he = 8, 13
     mide = ye + he / 2
-    box(ax, 136, ye, 20, he, "GAIN", ["fader"])
-    box(ax, 106, ye, 26, he, "Soft clipper", ["−6 dBFS knee,", "−1 dBFS max"])
-    box(ax, 71, ye + 2, 26, 9, "Audio out", ["stereo or mono"], fill=fs.LIGHT)
-    box(ax, 36, 2, 31, 9, "Displays", ["scope, spectrum, meters"])
+    box(ax, 138, ye, 18, he, "GAIN", ["fader"])
+    box(ax, 111, ye, 23, he, "Soft clipper", ["−6 dBFS knee,", "−1 dBFS max"])
+    box(ax, 85, ye, 22, he, "A/B match", ["evens loudness,", "0 dB or less"])
+    box(ax, 52, ye + 2, 24, 9, "Audio out", ["stereo or mono"], fill=fs.LIGHT)
+    box(ax, 72 - 41, 0.6, 37, 8.2, "Displays, REC", ["scope, spectrum, meters"])
     arrow(ax, [(146, yd), (146, ye + he)])
-    arrow(ax, [(136, mide), (132, mide)])
-    arrow(ax, [(106, mide), (97, mide)])
-    arrow(ax, [(103, mide), (103, 6.5), (67, 6.5)])
-    tap_marker(ax, 103, mide)
-    label(ax, 104.5, 4.6, "SCOPE, SPECTRUM (FIFO)", color=fs.INK, weight="bold")
+    arrow(ax, [(138, mide), (134, mide)])
+    arrow(ax, [(111, mide), (107, mide)])
+    arrow(ax, [(85, mide), (76, mide)])
+    arrow(ax, [(80.5, mide), (80.5, 4.7), (68, 4.7)])
+    tap_marker(ax, 80.5, mide)
+    label(ax, 82.5, 4.6, "SCOPE, SPECTRUM (FIFO); REC in the Standalone", color=fs.INK, weight="bold")
 
     # Legend.
     for i, (text, color, dashed) in enumerate([("audio", fs.INK, False), ("modulation", MOD, True),
