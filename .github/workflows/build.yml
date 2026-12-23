@@ -205,7 +205,9 @@ jobs:
   # warn about code that is clean in the normal build (the build job checks warnings).
   sanitizers:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    # 75, not 45 (v1.18.3), as tsan below: the 55 programs take about 34 minutes on a fast runner and
+    # over 45 on a slow one (every test 1.4 times slower), so runs were cut off with nothing failing.
+    timeout-minutes: 75
 
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4.4.0

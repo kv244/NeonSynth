@@ -3,6 +3,7 @@
 // Licensed under the GNU Affero General Public License v3; see LICENSE.
 
 #include "gui/CodePanelText.h"
+#include "NeonPanelSources.h"
 
 namespace neon::codepanel
 {
@@ -51,6 +52,63 @@ namespace
                 row.pieces.back().text += c->text;
             else
                 row.pieces.push_back ({ c->text, c->isValue });
+        }
+    }
+
+    /** Adds one source line's rows. */
+    void addLine (std::vector<Row>& rows, const juce::String& line, int lineNumber,
+                  const juce::String& identifier, const juce::String& value, int width)
+    {
+        // Most of a file: nothing to replace and no need to wrap.
+        if (line.length() <= width && (identifier.isEmpty() || ! line.contains (identifier)))
+        {
+            rows.push_back ({ lineNumber, { { line, false } } });
+            return;
+        }
+        const int indent = line.length() - line.trimStart().length();
+        const auto cells = cellsOf (line, identifier, value);
+        auto from = cells.cbegin();
+        bool first = true;
+        for (;;)
+        {
+            const int limit = first ? width : juce::jmax (8, width - (indent + 4));
+            Row row;
+            row.lineNumber = first ? lineNumber : 0;
+            if (! first)
+                row.pieces.push_back ({ juce::String::repeatedString (" ", indent + 4), false });
+
+            // Fits as it is?
+            int used = 0;
+            auto end = from;
+            while (end != cells.cend() && used + end->width() <= limit)
+                used += (end++)->width();
+            if (end == cells.cend())
+            {
+                addCells (row, from, end);
+                rows.push_back (std::move (row));
+                break;
+            }
+
+            // Break at the last space that fits; with none, before the cell that does not fit
+            // (a value wider than the row goes alone, so the row always takes at least one cell).
+            auto cut = end;
+            for (auto c = end; c != from; --c)
+                if (c->isSpace())
+                {
+                    cut = c;
+                    break;
+                }
+            if (cut == from)
+                cut = std::next (from);
+            addCells (row, from, cut);
+            rows.push_back (std::move (row));
+
+            from = cut;
+            while (from != cells.cend() && from->isSpace())
+                ++from;
+            first = false;
+            if (from == cells.cend())
+                break;
         }
     }
 }
@@ -105,60 +163,52 @@ std::vector<Row> layOut (const Entry& entry, const juce::String& value, int widt
     std::vector<Row> rows;
     if (! entry)
         return rows;
-
-    const auto lines = juce::StringArray::fromLines (juce::String::fromUTF8 (entry.block->code));
-    const auto identifier = juce::String (entry.binding->identifier);
     int lineNumber = entry.block->first;
+    for (const auto& line : juce::StringArray::fromLines (juce::String::fromUTF8 (entry.block->code)))
+        addLine (rows, line, lineNumber++, entry.binding->identifier, value, width);
+    return rows;
+}
+
+juce::StringArray sourceLines (const juce::String& file)
+{
+    const auto name = file.fromLastOccurrenceOf ("/", false, false);
+    for (int i = 0; i < NeonPanelSources::namedResourceListSize; ++i)
+    {
+        if (name != NeonPanelSources::originalFilenames[i])
+            continue;
+        int size = 0;
+        const auto* data = NeonPanelSources::getNamedResource (NeonPanelSources::namedResourceList[i], size);
+        juce::StringArray lines;
+        // On '\n' only, as GitHub numbers lines; trimEnd drops a Windows checkout's '\r'.
+        lines.addTokens (juce::String::fromUTF8 (data, size), "\n", {});
+        for (auto& line : lines)
+            line = line.replace ("\t", "    ").trimEnd();
+        if (lines.size() > 0 && lines[lines.size() - 1].isEmpty())
+            lines.remove (lines.size() - 1);   // after the last newline
+        return lines;
+    }
+    return {};
+}
+
+Document layOutFile (const Entry& entry, const juce::String& value, const juce::StringArray& lines, int width)
+{
+    Document document;
+    if (! entry)
+        return document;
+    document.rows.reserve ((size_t) lines.size() + 64);
+    int lineNumber = 0;
     for (const auto& line : lines)
     {
-        const int indent = line.length() - line.trimStart().length();
-        const auto cells = cellsOf (line, identifier, value);
-        auto from = cells.cbegin();
-        bool first = true;
-        for (;;)
-        {
-            const int limit = first ? width : juce::jmax (8, width - (indent + 4));
-            Row row;
-            row.lineNumber = first ? lineNumber : 0;
-            if (! first)
-                row.pieces.push_back ({ juce::String::repeatedString (" ", indent + 4), false });
-
-            // Fits as it is?
-            int used = 0;
-            auto end = from;
-            while (end != cells.cend() && used + end->width() <= limit)
-                used += (end++)->width();
-            if (end == cells.cend())
-            {
-                addCells (row, from, end);
-                rows.push_back (std::move (row));
-                break;
-            }
-
-            // Break at the last space that fits; with none, before the cell that does not fit
-            // (a value wider than the row goes alone, so the row always takes at least one cell).
-            auto cut = end;
-            for (auto c = end; c != from; --c)
-                if (c->isSpace())
-                {
-                    cut = c;
-                    break;
-                }
-            if (cut == from)
-                cut = std::next (from);
-            addCells (row, from, cut);
-            rows.push_back (std::move (row));
-
-            from = cut;
-            while (from != cells.cend() && from->isSpace())
-                ++from;
-            first = false;
-            if (from == cells.cend())
-                break;
-        }
         ++lineNumber;
+        const bool inBlock = lineNumber >= entry.block->first && lineNumber <= entry.block->last;
+        const auto before = (int) document.rows.size();
+        if (lineNumber == entry.block->first)
+            document.blockRow = before;
+        addLine (document.rows, line, lineNumber, inBlock ? entry.binding->identifier : "", value, width);
+        if (inBlock)
+            document.blockRows += (int) document.rows.size() - before;
     }
-    return rows;
+    return document;
 }
 
 juce::String sourceUrl (const Block& block, const juce::String& version)

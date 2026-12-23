@@ -555,7 +555,7 @@ NeonSynthEditor::NeonSynthEditor (NeonSynthProcessor& p)
         return param != nullptr && param->paramID == "harmonics" && harmonicsView.isVisible();
     };
     codeButton.setClickingTogglesState (true);
-    codeButton.setTooltip ("CODE: show the C++ behind a control while you move it");
+    codeButton.setTooltip ("CODE: show the C++ behind a control when you move it. The wheel scrolls the file, Esc closes the panel");
     codeButton.setTitle ("Code panel");
     codeButton.setColour (juce::TextButton::buttonColourId,   juce::Colours::transparentBlack);
     codeButton.setColour (juce::TextButton::buttonOnColourId, neon::cyan.withAlpha (0.16f));

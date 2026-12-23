@@ -55,6 +55,19 @@ namespace neon::codepanel
         its line's own indent + 4. A value is never split. */
     std::vector<Row> layOut (const Entry& entry, const juce::String& value, int width = columns);
 
+    /** The lines of a source file a block names ("src/dsp/Echo.h"), from the copy compiled into the
+        plug-in (v1.18.3): the very text this build came from, tabs as 4 spaces. Empty if it has none. */
+    juce::StringArray sourceLines (const juce::String& file);
+
+    /** The whole file on rows (v1.18.3), wrapped as layOut does and with its own indentation. The
+        value stands for the identifier in the block's lines only. */
+    struct Document
+    {
+        std::vector<Row> rows;
+        int blockRow = 0, blockRows = 0;   // where the block's rows are
+    };
+    Document layOutFile (const Entry& entry, const juce::String& value, const juce::StringArray& lines, int width = columns);
+
     /** The source on GitHub at the tag of `version` ("1.18.0"), lines first to last. */
     juce::String sourceUrl (const Block& block, const juce::String& version);
 }

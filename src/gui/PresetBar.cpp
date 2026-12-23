@@ -360,19 +360,38 @@ void PresetBar::chooseFile()
                           });
 }
 
+namespace
+{
+    /** SAVE's window: a desktop window of its own, which the editor's hints do not reach, so it has its own. */
+    struct SaveWindow : juce::AlertWindow
+    {
+        using juce::AlertWindow::AlertWindow;
+        juce::TooltipWindow tooltips { this };
+    };
+}
+
 void PresetBar::askToSave()
 {
-    auto* window = new juce::AlertWindow ("SAVE PRESET", "Saved in " + presets.getUserFolder().getFullPathName(),
-                                          juce::MessageBoxIconType::NoIcon, this);
+    auto* window = new SaveWindow ("SAVE PRESET", "Saved in " + presets.getUserFolder().getFullPathName(),
+                                   juce::MessageBoxIconType::NoIcon, this);
     window->setLookAndFeel (&getLookAndFeel());
     window->addTextEditor ("name", presets.getCurrentName().isNotEmpty() ? presets.getCurrentName() : juce::String ("My preset"), "Name");
     juce::StringArray choices { "(none)" };
     choices.addArray (PresetManager::categories());
     window->addComboBox ("category", choices, "Category");
+    if (auto* name = window->getTextEditor ("name"))
+        name->setTooltip ("The preset's name, and its file's");
     if (auto* box = window->getComboBoxComponent ("category"))
+    {
+        box->setTooltip ("Category: the heading the preset is listed under in the preset menu");
         box->setSelectedItemIndex (juce::jmax (0, choices.indexOf (presets.getCurrentCategory())), juce::dontSendNotification);
+    }
     window->addButton ("SAVE", 1, juce::KeyPress (juce::KeyPress::returnKey));
     window->addButton ("CANCEL", 0, juce::KeyPress (juce::KeyPress::escapeKey));
+    if (auto* save = window->getButton ("SAVE"))
+        save->setTooltip ("Save the preset (Return). It asks before replacing one of the same name");
+    if (auto* cancel = window->getButton ("CANCEL"))
+        cancel->setTooltip ("Close without saving (Esc)");
 
     window->enterModalState (true, juce::ModalCallbackFunction::create (
         [safe = juce::Component::SafePointer<PresetBar> (this), window] (int result)
