@@ -60,7 +60,7 @@ namespace
     // The router
 
     constexpr double rate = 48000.0;
-    constexpr int step = 6000;        // 120 BPM, 1/16
+    constexpr juce::int64 stepSamples = 6000;      // 120 BPM, 1/16
     constexpr int sequenced = StepSequencer::midiChannel;
     constexpr int keyboard = MidiRouter::keyboardChannel;
 
@@ -112,7 +112,7 @@ namespace
             controls.arp = order;
         }
 
-        void setStep (int index, StepSequencer::Step s)      { sequencer.setStep (index, s); }
+        void setStep (int index, const StepSequencer::Step& s) { sequencer.setStep (index, s); }
         void down (juce::int64 at, int note)                 { keys.emplace (at, juce::MidiMessage::noteOn (1, note, (juce::uint8) 90)); }
         void up (juce::int64 at, int note)                   { keys.emplace (at, juce::MidiMessage::noteOff (1, note)); }
         void at (juce::int64 sample, std::function<void()> f) { changes.emplace (sample, std::move (f)); }
@@ -175,6 +175,7 @@ namespace
         std::vector<std::string> log() const
         {
             std::vector<std::string> lines;
+            lines.reserve (sent.size());
             for (const auto& s : sent)
                 lines.push_back (std::to_string (s.sample) + ": " + s.message.getDescription().toStdString());
             return lines;
@@ -192,7 +193,7 @@ namespace
             Rig r;
             for (const int n : { 60, 64, 67 })
                 r.down (100, n);
-            r.runTo (100 + 7 * step);
+            r.runTo (100 + 7 * stepSamples);
             checkNotes (r.notes(), { 60, 64, 67, 60, 64, 67, 60 }, "RUN off: the held keys play in turn");
             check (r.samples() == Samples ({ 100, 6100, 12100, 18100, 24100, 30100, 36100 }), "from beat 0 at the first key's sample");
             check (firstOf (r.samples (false)) == 3100, "with the step's gate");
@@ -206,11 +207,11 @@ namespace
             r.up (r.now + 1000, 64);
             r.up (r.now + 1000, 67);
             const auto last = r.now;
-            r.runTo (last + 4 * step);
+            r.runTo (last + 4 * stepSamples);
             check (r.samples (true, last).size() == 1 && r.sounding().empty() && r.router.getArpShown().count == 0
                        && r.sequencer.getCurrentStep() == -1,
                    "the keys up: the clock stops, the last note runs out its gate");
-            check (lastOf (r.samples (false)) == last + step / 2, "to its last sample");
+            check (lastOf (r.samples (false)) == last + stepSamples / 2, "to its last sample");
             r.down (r.now + 50, 72);
             const auto again = r.now + 50;
             r.runTo (again + 100);
@@ -222,7 +223,7 @@ namespace
             r.setStep (3, { true, 60, 100, false, false, 0 });
             for (const int n : { 60, 64, 67 })
                 r.down (0, n);
-            r.runTo (6 * step);
+            r.runTo (6 * stepSamples);
             checkNotes (r.notes(), { 60, 64, 67, 60 }, "a rest and a step chance skips do not advance the arp");
         }
         {
@@ -231,12 +232,12 @@ namespace
             r.setStep (2, { true, 60, 80, false, true });
             for (const int n : { 60, 64, 67 })
                 r.down (0, n);
-            r.runTo (4 * step);
+            r.runTo (4 * stepSamples);
             checkNotes (r.notes(), { 60, 64, 67 }, "a step tied into holds the note and does not advance; a slide goes to the next");
-            check (firstOf (r.samples (false)) == step + step / 2, "the tied note ends a gate into the step it holds over");
+            check (firstOf (r.samples (false)) == stepSamples + stepSamples / 2, "the tied note ends a gate into the step it holds over");
             std::vector<std::string> slide;
             for (const auto& s : r.sent)
-                if (s.sample == 3 * step)
+                if (s.sample == 3 * stepSamples)
                     slide.push_back (s.message.isController() ? "cc" + std::to_string (s.message.getControllerNumber()) + "=" + std::to_string (s.message.getControllerValue())
                                                               : (s.message.isNoteOn() ? "on" : "off") + std::to_string (s.message.getNoteNumber()));
             check (slide == std::vector<std::string> ({ "cc68=127", "on67", "off64", "cc68=0" }), "the slide is the CC 68 contract on channel 16");
@@ -246,11 +247,11 @@ namespace
             Rig r;
             r.controls.sequencerOn = true;
             r.controls.sequencerMode = mode;
-            r.runTo (2 * step);
+            r.runTo (2 * stepSamples);
             const bool silent = r.sent.empty();
-            r.down (2 * step + 10, 64);
-            r.runTo (4 * step + 1);
-            check (silent && r.notes() == Notes ({ 64, 64 }) && r.samples() == Samples ({ 3 * step, 4 * step }) && r.notes (keyboard).empty(),
+            r.down (2 * stepSamples + 10, 64);
+            r.runTo (4 * stepSamples + 1);
+            check (silent && r.notes() == Notes ({ 64, 64 }) && r.samples() == Samples ({ 3 * stepSamples, 4 * stepSamples }) && r.notes (keyboard).empty(),
                    "RUN on, mode " + juce::String ((int) mode) + ": silent with no key, then the key on RUN's grid, not transposed, not played itself");
         }
     }
@@ -265,8 +266,8 @@ namespace
                 Rig r;
                 r.blockSize = blockSize;
                 r.down (0, 60);
-                r.down (step + offset, 64);
-                r.runTo (3 * step);
+                r.down (stepSamples + offset, 64);
+                r.runTo (3 * stepSamples);
                 return r.notes();
             };
             check (after (-1) == Notes ({ 60, 64, 60 }) && after (0) == Notes ({ 60, 64, 60 }) && after (1) == Notes ({ 60, 60, 64 }),
@@ -325,17 +326,17 @@ namespace
             r.controls.hold = true;
             r.down (0, 60);
             r.up (100, 60);
-            r.down (step + 1, 64);
-            r.up (step + 100, 64);
-            r.runTo (4 * step);
+            r.down (stepSamples + 1, 64);
+            r.up (stepSamples + 100, 64);
+            r.runTo (4 * stepSamples);
             checkNotes (r.notes(), { 60, 60, 64, 60 }, "released keys go on, and a second one adds to them");
-            r.down (4 * step + 1, 67);
-            r.runTo (5 * step);
+            r.down (4 * stepSamples + 1, 67);
+            r.runTo (5 * stepSamples);
             r.controls.hold = false;
-            r.runTo (7 * step);
-            checkNotes (r.notes (sequenced, 4 * step), { 64, 67, 67 }, "HOLD off: only the key still down stays");
+            r.runTo (7 * stepSamples);
+            checkNotes (r.notes (sequenced, 4 * stepSamples), { 64, 67, 67 }, "HOLD off: only the key still down stays");
             r.up (r.now, 67);
-            r.runTo (r.now + 2 * step);
+            r.runTo (r.now + 2 * stepSamples);
             check (r.sounding().empty(), "and then it ends");
         }
         {
@@ -346,7 +347,7 @@ namespace
                 r.down (0, n);
                 r.up (1, n);
             }
-            r.runTo (18 * step);
+            r.runTo (18 * stepSamples);
             const auto played = r.notes (sequenced, 1);
             check (r.router.getArpShown().count == 16 && std::find (played.begin(), played.end(), 40) == played.end()
                        && std::find (played.begin(), played.end(), 56) != played.end(),
@@ -360,13 +361,13 @@ namespace
             r.controls.voiceLimit = 1;
             r.controls.chordSteps = true;
             r.down (0, 60);
-            r.runTo (5 * step);
+            r.runTo (5 * stepSamples);
             checkNotes (r.notes(), { 60, 64, 67, 71, 60 }, "the key's chord, every note of it with VOICES at 1, one at a time with CHORD STEPS on");
             const auto shown = r.router.getChordShown();
             check (shown.type == Chord::Type::major7 && shown.notes.count == 4 && shown.played == 4 && ! shown.silent, "its name is published");
-            r.down (5 * step, 50);
-            r.runTo (7 * step);
-            checkNotes (r.notes (sequenced, 5 * step), { 61, 50 }, "a newer key's chord takes over, on from the last note in Up");
+            r.down (5 * stepSamples, 50);
+            r.runTo (7 * stepSamples);
+            checkNotes (r.notes (sequenced, 5 * stepSamples), { 61, 50 }, "a newer key's chord takes over, on from the last note in Up");
             r.up (r.now, 50);
             r.runTo (r.now + 1);
             check (r.router.getChordShown().notes.note[0] == 60, "the newer key up: the older key's chord again");
@@ -382,16 +383,16 @@ namespace
             r.controls.key = 0;
             r.controls.scale = StepSequencer::Scale::major;
             r.down (0, 62);
-            r.runTo (3 * step);
+            r.runTo (3 * stepSamples);
             checkNotes (r.notes(), { 62, 65, 69 }, "Diatonic follows KEY and SCALE (D in C major)");
             r.controls.chord = Chord::Type::major;   // D F# A: not in C major
             const auto from = r.now;
-            r.runTo (r.now + 3 * step);
+            r.runTo (r.now + 3 * stepSamples);
             check (r.notes (sequenced, from).empty() && r.sounding().empty(), "a chord SCALE silences: nothing plays");
             check (r.router.getChordShown().silent && r.router.getArpShown().count == 0, "and the header is told why");
             r.controls.key = 2;
             const auto fits = r.now;
-            r.runTo (r.now + step);
+            r.runTo (r.now + stepSamples);
             checkNotes (r.notes (sequenced, fits), { 62 }, "KEY changed so that it fits: it plays from its first note");
         }
     }
@@ -433,24 +434,24 @@ namespace
             r.host.beat = 0.125;
             r.host.playing = true;
             r.runTo (10000);
-            check (r.samples() == Samples ({ 0 }) && r.samples (false) == Samples ({ 1000 + step / 2 + step / 2 }), "a tied note goes on into the step on the host's grid");
+            check (r.samples() == Samples ({ 0 }) && r.samples (false) == Samples ({ 1000 + stepSamples / 2 + stepSamples / 2 }), "a tied note goes on into the step on the host's grid");
         }
         {
             Rig r;   // a playing host, RUN off
             r.hasHost = true;
             r.host.playing = true;
-            r.down (step + 5, 60);
-            r.runTo (3 * step);
-            check (r.samples() == Samples ({ 2 * step }), "SYNC on, host playing: a key waits for the host's next step");
+            r.down (stepSamples + 5, 60);
+            r.runTo (3 * stepSamples);
+            check (r.samples() == Samples ({ 2 * stepSamples }), "SYNC on, host playing: a key waits for the host's next step");
 
             Rig free;
             free.hasHost = true;
             free.host.playing = true;
             free.host.bpm = 90.0;
             free.controls.sync = false;
-            free.down (step + 5, 60);
-            free.runTo (3 * step);
-            check (free.samples() == Samples ({ step + 5, 2 * step + 5 }) && ! free.router.isSequencerFollowingHost(), "SYNC off: the arp's own clock at TEMPO, at once");
+            free.down (stepSamples + 5, 60);
+            free.runTo (3 * stepSamples);
+            check (free.samples() == Samples ({ stepSamples + 5, 2 * stepSamples + 5 }) && ! free.router.isSequencerFollowingHost(), "SYNC off: the arp's own clock at TEMPO, at once");
 
             Rig noBeat;
             noBeat.hasHost = true;
@@ -468,17 +469,17 @@ namespace
             r.runTo (1000);
             check (r.sent.empty(), "RUN on, host stopped, no key: silent");
             r.down (1000, 60);
-            r.runTo (1000 + 2 * step);
-            check (r.samples() == Samples ({ 1000, 1000 + step }), "RUN on, host stopped: from beat 0 at the key, as with RUN off");
+            r.runTo (1000 + 2 * stepSamples);
+            check (r.samples() == Samples ({ 1000, 1000 + stepSamples }), "RUN on, host stopped: from beat 0 at the key, as with RUN off");
             r.host.beat = 8.125;   // half way through a step
             r.host.playing = true;
             const auto start = r.now;
-            r.runTo (start + step);
-            check (r.samples (true, start) == Samples ({ start + step / 2 }) && r.router.isSequencerFollowingHost(),
+            r.runTo (start + stepSamples);
+            check (r.samples (true, start) == Samples ({ start + stepSamples / 2 }) && r.router.isSequencerFollowingHost(),
                    "the host starts with RUN on: the next step is on its grid");
             r.host.playing = false;
             const auto stop = r.now;
-            r.runTo (stop + step);
+            r.runTo (stop + stepSamples);
             check (r.samples (true, stop) == Samples ({ stop }), "the host stops, RUN on: the arp goes on from beat 0");
         }
         {
@@ -487,23 +488,23 @@ namespace
             r.down (0, 60);
             r.up (1000, 60);
             r.down (1000, 67);
-            r.runTo (step);
+            r.runTo (stepSamples);
             check (r.samples() == Samples ({ 0, 1000 }) && r.notes() == Notes ({ 60, 67 }) && r.samples (false) == Samples ({ 1000 }),
                    "a key up and the next down on one sample: the clock and the order start again there");
             Rig gate;
             gate.down (0, 60);
             gate.up (1000, 60);
             gate.down (1000, 67);
-            gate.runTo (step);
+            gate.runTo (stepSamples);
             check (gate.samples() == Samples ({ 0, 1000 }) && gate.samples (false) == Samples ({ 3000, 4000 }), "and a note without a tie runs out its gate over it");
         }
         {
             Rig r;   // RUN switched off under a held key: the clock goes on
             r.controls.sequencerOn = true;
             r.down (100, 60);
-            r.at (2 * step + 100, [&r] { r.controls.sequencerOn = false; });
-            r.runTo (4 * step);
-            check (r.samples() == Samples ({ step, 2 * step, 3 * step }), "RUN off with a key held: the same clock goes on");
+            r.at (2 * stepSamples + 100, [&r] { r.controls.sequencerOn = false; });
+            r.runTo (4 * stepSamples);
+            check (r.samples() == Samples ({ stepSamples, 2 * stepSamples, 3 * stepSamples }), "RUN off with a key held: the same clock goes on");
         }
 
         // Random repeats: a render from the same start, whichever clock.
@@ -517,7 +518,7 @@ namespace
             r.blockSize = blockSize;
             for (const int n : { 60, 62, 64, 65, 67, 69 })
                 r.down (3000, n);
-            r.runTo (30 * step);
+            r.runTo (30 * stepSamples);
             return r.notes();
         };
         check (render (true, 4.0, 512) == render (true, 4.0, 77) && render (false, 4.0, 512) == render (false, 4.0, 77),
@@ -529,13 +530,13 @@ namespace
             for (const int n : { 60, 62, 64, 65, 67, 69 })
             {
                 r.down (0, n);
-                r.up (16 * step, n);
-                r.down (20 * step, n);
+                r.up (16 * stepSamples, n);
+                r.down (20 * stepSamples, n);
             }
-            r.runTo (16 * step);
+            r.runTo (16 * stepSamples);
             first = r.notes();
-            r.runTo (36 * step);
-            second = r.notes (sequenced, 20 * step);
+            r.runTo (36 * stepSamples);
+            second = r.notes (sequenced, 20 * stepSamples);
             check (first.size() == 16 && second.size() == 16 && first != second, "with no host, each time the keys go down Random plays something new");
         }
     }
@@ -546,18 +547,18 @@ namespace
         {
             Rig r;
             r.down (0, 60);
-            r.runTo (step + 10);
+            r.runTo (stepSamples + 10);
             r.router.setNoteEntryArmed (true);
             r.down (r.now + 5, 72);
             const auto from = r.now;
-            r.runTo (from + 3 * step);
+            r.runTo (from + 3 * stepSamples);
             int note = 0, velocity = 0;
             check (r.notes (sequenced, from).empty() && r.notes (keyboard, from) == Notes ({ 72 }) && r.router.popEnteredNote (note, velocity) && note == 72
                        && r.router.getArpShown().count == 0 && r.sequencer.getCurrentStep() == -1,
                    "ENTER: the arp pauses, a key plays itself and writes a step");
             r.router.setNoteEntryArmed (false);
             const auto resumed = r.now;
-            r.runTo (resumed + 2 * step);
+            r.runTo (resumed + 2 * stepSamples);
             checkNotes (r.notes (sequenced, resumed), { 60, 72 }, "ENTER off: the arp goes on with the keys held");
             check (r.sounding().count ({ keyboard, 72 }) == 0, "and they no longer sound themselves");
         }
@@ -568,14 +569,14 @@ namespace
             r.setStep (2, { false, 60, 100 });
             for (const int n : { 60, 67, 64 })
                 r.down (0, n);
-            r.runTo (3 * step + 1);
+            r.runTo (3 * stepSamples + 1);
             const auto shown = r.router.getArpShown();
             check (shown.count == 3 && shown.pool[0] == 67 && shown.pool[1] == 64 && shown.pool[2] == 60, "Down: the pool high to low, one octave");
             check (shown.playingSlot == 1 && shown.playingNote == 76, "the note sounding: its slot, and its own octave");
             const auto stepNote = [&r] (int i) { return r.router.getArpStepNote (i); };
             check (stepNote (0) == 79 && stepNote (1) == 79 && stepNote (2) == -1 && stepNote (3) == 76 && stepNote (4) == -1 && stepNote (-1) == -1 && stepNote (16) == -1,
                    "each step's note: a step tied into shows the note it holds, a rest and the steps to come none");
-            r.runTo (16 * step + 1);
+            r.runTo (16 * stepSamples + 1);
             check (stepNote (0) >= 0 && stepNote (3) == -1, "a new pass clears them");
             r.controls.arp = Order::asPlayed;
             r.runTo (r.now + 1);
@@ -652,7 +653,7 @@ namespace
             for (const bool run : { false, true })
                 for (const int host : { 0, 1, 2 })                        // none, stopped, playing
                     for (const int kind : { 0, 1, 2 })                    // a gate, a tie, a slide sounding
-                        for (const int moment : { 500, step - 1, step + 700 })
+                        for (const juce::int64 moment : { (juce::int64) 500, stepSamples - 1, stepSamples + 700 })
                             for (const bool back : { false, true })
                             {
                                 Rig r;
@@ -667,7 +668,7 @@ namespace
                                 r.at (moment, [&] { s.set (r, true); });
                                 if (back)
                                     r.at (moment + 4000, [&] { s.set (r, false); });
-                                r.runTo (2 * step + 100);
+                                r.runTo (2 * stepSamples + 100);
 
                                 // Every key up, HOLD off; the arp's notes end with the keys, RUN on or off.
                                 r.up (r.now, 60);
@@ -677,7 +678,7 @@ namespace
                                 const bool stepsPlay = r.controls.sequencerOn && (r.controls.arp == Order::off || (! back && juce::String (s.name) == "ENTER"));
                                 if (stepsPlay)
                                     r.controls.sequencerOn = false;   // the pattern's own notes, with ARP out of the way
-                                r.runTo (r.now + 3 * step);
+                                r.runTo (r.now + 3 * stepSamples);
                                 clean = clean && r.sounding().empty();
                             }
             check (clean, juce::String (s.name) + " switched on, or on and off again, while a note, a tie or a slide sounds: nothing is left");
@@ -688,7 +689,7 @@ namespace
             r.down (0, 60);
             r.runTo (500);
             r.controls.arp = Order::up;
-            r.runTo (500 + step);
+            r.runTo (500 + stepSamples);
             check (r.sounding().count ({ keyboard, 60 }) == 0 && r.notes() == Notes ({ 60 }), "a key held as ARP goes on: its own note ends and it joins the pool");
             r.controls.arp = Order::off;
             r.runTo (r.now + 100);
@@ -706,7 +707,7 @@ namespace
             r.up (100, 60);
             r.runTo (500);
             r.controls.arp = Order::up;
-            r.runTo (500 + 3 * step);
+            r.runTo (500 + 3 * stepSamples);
             bool noDrone = true;
             for (const auto& held : r.sounding())
                 noDrone = noDrone && held.first == sequenced;
@@ -719,7 +720,7 @@ namespace
             r.down (0, 60);
             r.runTo (1000);
             r.controls.arp = Order::off;
-            r.runTo (step + 1);
+            r.runTo (stepSamples + 1);
             check (firstOf (r.samples (false)) == 1000 && r.notes() == Notes ({ 60, 37 }), "ARP off under RUN: the arp's note ends there, the next step plays its own");
         }
         {
@@ -748,8 +749,8 @@ namespace
         {
             Rig r;   // a host's panic with keys down
             r.down (0, 60);
-            r.keys.emplace (step + 10, juce::MidiMessage::allNotesOff (1));
-            r.runTo (4 * step);
+            r.keys.emplace (stepSamples + 10, juce::MidiMessage::allNotesOff (1));
+            r.runTo (4 * stepSamples);
             check (r.samples().size() == 2 && r.sounding().empty(), "all notes off lets go of the keys");
         }
         {
@@ -792,7 +793,7 @@ namespace
                 r.setStep (i, { random.nextInt (4) != 0, 40 + i, 100, random.nextInt (4) == 0, random.nextInt (4) == 0, random.nextInt (4) == 0 ? 50 : 100 });
 
             bool armed = false;
-            constexpr int length = 60000;
+            constexpr juce::int64 length = 60000;
             for (int note = 48; note < 62; ++note)   // each key two or three times, up before it goes down again
             {
                 for (int t = random.nextInt (length / 2); t < length; t += 1 + random.nextInt (length / 4))
