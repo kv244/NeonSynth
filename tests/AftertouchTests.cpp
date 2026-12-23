@@ -264,6 +264,45 @@ int main()
         check (moved != plain && finite (moved), "AT -> VIBRATO moves the pitch, finite");
     }
 
+    {
+        // v1.18.3: the knob moved while a note is held without pressure glides (20 ms); it stepped by
+        // the whole change at the block's edge before.
+        for (const float to : { 100.0f, 40.0f, 0.0f })
+        {
+            const float from = to == 0.0f ? 100.0f : 0.0f;
+            auto p = std::make_unique<NeonSynthProcessor>();
+            setParameter (*p, "filterEnabled", 0.0f);
+            setParameter (*p, "width", 0.0f);
+            setParameter (*p, "sustain", 1.0f);
+            setParameter (*p, "atAmp", from);
+            p->setRateAndBufferSizeDetails (rate, blockSize);
+            p->prepareToPlay (rate, blockSize);
+            std::vector<float> audio;
+            juce::AudioBuffer<float> buffer (2, blockSize);
+            juce::MidiBuffer midi (note (57));
+            for (int k = 0; k < 300; ++k)
+            {
+                if (k == 153)   // not at a zero crossing of the 220 Hz sine, where a step would not show
+                    setParameter (*p, "atAmp", to);
+                p->processBlock (buffer, midi);
+                midi.clear();
+                audio.insert (audio.end(), buffer.getReadPointer (0), buffer.getReadPointer (0) + blockSize);
+            }
+            // The 220 Hz sine's own largest step at full level, plus the glide's at most.
+            const float own = level * (float) (juce::MathConstants<double>::twoPi * 220.0 / rate);
+            float most = 0.0f;
+            for (size_t i = 100 * (size_t) blockSize; i < audio.size(); ++i)
+                most = std::max (most, std::abs (audio[i] - audio[i - 1]));
+            const float wanted = level * (1.0f - to * 0.01f);
+            check (most < 1.2f * own,
+                   "AT -> AMP moved on a held note glides: no step above the note's own");
+            float settled = 0.0f;
+            for (size_t i = audio.size() - 4800; i < audio.size(); ++i)
+                settled = std::max (settled, std::abs (audio[i]));
+            check (std::abs (settled - wanted) < 0.01f * level, "    and it arrives at the new depth");
+        }
+    }
+
     std::printf (failures == 0 ? "\nALL PASSED (0 failures)\n" : "\nFAILED (%d failures)\n", failures);
     return failures == 0 ? 0 : 1;
 }

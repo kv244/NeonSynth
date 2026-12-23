@@ -715,6 +715,84 @@ namespace
                     check (a1 < a2 + 3.0, what);
                 }
     }
+
+    //==========================================================================
+    /** v1.18.3: the comb after the key. */
+    void tailTests()
+    {
+        std::printf ("\nThe comb after the key is released\n");
+        char what[256];
+        constexpr double rate = 48000.0;
+        const auto peakDb = [] (const std::vector<float>& x, double from, double to)
+        {
+            float most = 0.0f;
+            for (auto i = (size_t) (from * rate); i < std::min (x.size(), (size_t) (to * rate)); ++i)
+                most = std::max (most, std::abs (x[i]));
+            return db (most);
+        };
+        const auto comb = [] (float amount, float sustain, float decay)
+        {
+            return [=] (NeonSynthProcessor& p)
+            {
+                setParameter (p, "waveform", 3.0f);
+                setParameter (p, "filterEnabled", 0.0f);
+                setParameter (p, "attack", 0.001f);
+                setParameter (p, "decay", decay);
+                setParameter (p, "sustain", sustain);
+                setParameter (p, "release", 0.001f);
+                setParameter (p, "fbDelay", amount);
+            };
+        };
+
+        // Its fundamental, the slowest partial, falls 60 dB a second on top of the comb's own loss per
+        // trip. Until v1.18.2 the fade was multiplied in again on every trip.
+        for (const int note : { 36, 48, 60 })
+        {
+            const double hz = juce::MidiMessage::getMidiNoteInHertz (note);
+            const auto x = render (comb (98.0f, 1.0f, 0.1f), { noteOn (0.0, note), noteOff (0.3, note) }, 1.5, rate);
+            const auto window = (size_t) (std::ceil (0.05 * hz) / hz * rate);
+            const auto levelAt = [&] (double t) { const auto from = (size_t) (t * rate); return db (magnitudeAt (x, from, from + window, hz, rate)); };
+            const double measured = (levelAt (0.35) - levelAt (0.65)) / 0.3;
+            const double own = -db (0.98) * hz;   // the comb's own loss, dB a second
+            std::snprintf (what, sizeof (what), "MIDI %d at 98%%: the ring falls %.0f dB a second; 60 and the comb's own %.0f make %.0f (within 15%%)",
+                           note, measured, own, 60.0 + own);
+            check (std::abs (measured - 60.0 - own) < 0.15 * (60.0 + own), what);
+        }
+
+        // SUSTAIN 0: the envelope is over before the key is up. The ring goes on from there, with no step.
+        for (const double up : { 0.15, 0.4 })
+        {
+            const auto held  = render (comb (95.0f, 0.0f, 0.04f), { noteOn (0.0, 48) }, 1.0, rate);
+            const auto short_ = render (comb (95.0f, 0.0f, 0.04f), { noteOn (0.0, 48), noteOff (up, 48) }, 1.0, rate);
+            const double before = peakDb (short_, up - 0.02, up), after = peakDb (short_, up + 0.02, up + 0.04), heldAfter = peakDb (held, up + 0.02, up + 0.04);
+            const float step = largestStep (short_, up - 0.0005, up + 0.002), own = largestStep (held, up - 0.02, up + 0.002);
+            std::snprintf (what, sizeof (what), "SUSTAIN 0, key up at %.2f s: the comb rings on (%.1f dBFS, then %.1f; held %.1f), largest step %.4f (its own %.4f)",
+                           up, before, after, heldAfter, step, own);
+            check (after > heldAfter - 4.0 && after < heldAfter + 0.1 && step <= 1.05f * own, what);
+        }
+
+        // A new note on a voice whose comb still rings: the old ring fades out over 2 ms where it is.
+        double worst = 0.0;
+        for (const float width : { 0.0f, 1.0f })
+            for (const int next : { 36, 41, 60, 84, 96 })
+            {
+                const auto configure = [&comb, width] (NeonSynthProcessor& p)
+                {
+                    comb (98.0f, 1.0f, 0.1f) (p);
+                    setParameter (p, "voiceCount", 1.0f);
+                    setParameter (p, "width", width);
+                };
+                // The new note attacks over 5 s, so what steps is the old ring.
+                const auto ref = render (configure, { noteOn (0.0, 48), noteOff (0.3, 48), change (0.31, "attack", 5.0f) }, 0.5, rate);
+                for (const double at : { 0.33, 0.332, 0.334, 0.336 })   // at different points of the ring's 7.6 ms period
+                {
+                    const auto x = render (configure, { noteOn (0.0, 48), noteOff (0.3, 48), change (0.31, "attack", 5.0f), noteOn (at, next) }, 0.5, rate);
+                    worst = std::max (worst, (double) (largestStep (x, at - 0.0005, at + 0.01) / largestStep (ref, 0.32, 0.345)));
+                }
+            }
+        std::snprintf (what, sizeof (what), "a new note on the ringing voice: largest step %.2f x the ring's own (under 1.25)", worst);
+        check (worst < 1.25, what);
+    }
 }
 
 int main (int argc, char** argv)
@@ -728,6 +806,7 @@ int main (int argc, char** argv)
     if (! quick)
         stressTests();
     levelTests();
+    tailTests();
     tuningTests();
     zipperTests();
     aliasingTests();

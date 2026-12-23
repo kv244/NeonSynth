@@ -19,14 +19,14 @@ namespace neon::codepanel
 
     inline constexpr Block blocks[] =
     {
-        { "src/dsp/Aftertouch.h", 79, 80,
+        { "src/dsp/Aftertouch.h", 89, 90,
           "/** AT -> CUTOFF: octaves added to the cutoff now. */\n"
           "float cutoffOctaves() const noexcept  { return settings.cutoffOctaves * value(); }" },
-        { "src/dsp/Aftertouch.h", 84, 86,
+        { "src/dsp/Aftertouch.h", 94, 96,
           "/** AT -> AMP: the swell, 1 - depth x (1 - pressure). Never above 1, so pressure brings a\n"
           "    note up to its own level and no further; at depth 1 a note without pressure is silent. */\n"
-          "float gain() const noexcept           { return 1.0f - settings.ampDepth * (1.0f - value()); }" },
-        { "src/dsp/Aftertouch.h", 90, 94,
+          "float gain() const noexcept           { return 1.0f - ampDepth.getCurrentValue() * (1.0f - value()); }" },
+        { "src/dsp/Aftertouch.h", 100, 104,
           "/** AT -> VIBRATO: the pitch ratio for the shared vibrato's sine value now (-1..1). */\n"
           "float vibratoRatio (float sine) const noexcept\n"
           "{\n"
@@ -82,36 +82,38 @@ namespace neon::codepanel
           "    return divisionBeats[index] * 60.0 / juce::jlimit (minBpm, maxBpm, bpm);\n"
           "}\n"
           "return (double) juce::jlimit (minTimeMs, maxTimeMs, s.timeMs) * 0.001;" },
-        { "src/dsp/Echo.h", 274, 277,
+        { "src/dsp/Echo.h", 277, 280,
           "const float mono = 0.5f * (inL + inR);\n"
           "const float straight = 1.0f - pingPong;\n"
           "lineL[writeIndex] = straight * (inL + feedback * wetL) + pingPong * (mono + feedback * wetR);\n"
           "lineR[writeIndex] = straight * (inR + feedback * wetR) + pingPong * (feedback * wetL);" },
-        { "src/dsp/Echo.h", 284, 285,
+        { "src/dsp/Echo.h", 300, 301,
           "left[n]  = inL + mix * wetL;\n"
           "right[n] = inR + mix * wetR;" },
-        { "src/dsp/Echo.h", 325, 327,
+        { "src/dsp/Echo.h", 348, 350,
           "const double a = std::exp (-juce::MathConstants<double>::twoPi * (double) hz / sampleRate);\n"
           "toneCoefficient = (float) (1.0 - a);\n"
           "toneDelay = a / (1.0 - a);" },
-        { "src/dsp/Feedback.h", 338, 341,
+        { "src/dsp/Feedback.h", 349, 352,
           "const float averaged = 0.5f * (shapedTap + previousShapedTap);\n"
           "pitchSmoothed += pitchLowpass * (averaged - pitchSmoothed);\n"
           "float offset = gain * pitchNow * pitchPeakCycles * pitchDc.process (pitchSmoothed, dcCoefficient);\n"
           "offset = std::max (offset, lastPitchOffset - maxBackwardSlew * oscillatorStep);" },
-        { "src/dsp/Feedback.h", 371, 374,
+        { "src/dsp/Feedback.h", 382, 385,
           "float foldScale() noexcept\n"
           "{\n"
           "    return 1.0f + gain * foldNow * foldDc.process (shapedTap, dcCoefficient);\n"
           "}" },
-        { "src/dsp/Feedback.h", 384, 386,
+        { "src/dsp/Feedback.h", 395, 397,
           "delaySamples += delayGlide * (targetDelay - delaySamples);\n"
           "const float read = readDelay (delaySamples);\n"
           "const float out = tailGain * gain * delayNow * tapScale * delayDc.process (softClip (read * (1.0f / tapScale)), dcCoefficient);" },
-        { "src/dsp/Feedback.h", 412, 415,
+        { "src/dsp/Feedback.h", 423, 428,
           "void setDelayTarget (float periodSamples, float correction) noexcept\n"
           "{\n"
           "    targetDelay = juce::jlimit (minDelaySamples, maxDelaySamples, periodSamples * tuneNow + correction);\n"
+          "    if (tailing)\n"
+          "        setTailLoss();\n"
           "}" },
         { "src/dsp/GrainCloud.h", 377, 382,
           "if (! settings.freeze && ! settings.scanSync)\n"
@@ -181,16 +183,16 @@ namespace neon::codepanel
           "decayPerUpdate = std::exp (-(double) updateInterval * std::log (decayRange) / ((double) s.decaySeconds * sampleRate));\n"
           "pointSemitones = s.amountSemitones;\n"
           "current = std::exp2 (s.amountSemitones / 12.0f);" },
-        { "src/dsp/Reverb.h", 154, 156,
+        { "src/dsp/Reverb.h", 158, 160,
           "settings.size    = juce::jlimit (0.0f, 1.0f, s.size);\n"
           "settings.damping = juce::jlimit (0.0f, 1.0f, s.damping);\n"
           "settings.mix     = juce::jlimit (0.0f, 1.0f, s.mix);" },
-        { "src/dsp/Reverb.h", 207, 210,
+        { "src/dsp/Reverb.h", 216, 219,
           "const float wetL = outputScale * (tap[0] + tap[2] + tap[4] + tap[6]);\n"
           "const float wetR = outputScale * (tap[1] + tap[3] + tap[5] + tap[7]);\n"
           "left[n] = inL + mixNow * wetL;\n"
           "right[n] = inR + mixNow * wetR;" },
-        { "src/dsp/Reverb.h", 220, 222,
+        { "src/dsp/Reverb.h", 245, 247,
           "const double scale = minScale + (maxScale - minScale) * (double) juce::jlimit (0.0f, 1.0f, size);\n"
           "const double samples = baseDelayMs[line] * 0.001 * sampleRate * scale;\n"
           "return juce::jlimit (1.0, (double) (mask + 1 - guardSamples), samples);" },
@@ -227,7 +229,7 @@ namespace neon::codepanel
           "const float foldedO = fastSin (juce::MathConstants<float>::halfPi * c * upOdd);" },
         { "src/dsp/Sculpt.h", 171, 171,
           "const float processed = dry + mix.getNextValue() * (wet - dry);" },
-        { "src/dsp/VoiceEnvelope.h", 164, 171,
+        { "src/dsp/VoiceEnvelope.h", 170, 177,
           "const auto rate = [this] (float distance, float seconds)\n"
           "{\n"
           "    return seconds > 0.0f ? (float) (distance / (seconds * sampleRate)) : -1.0f;\n"
@@ -236,7 +238,7 @@ namespace neon::codepanel
           "attackRate = rate (1.0f, parameters.attack);\n"
           "decayRate  = rate (1.0f - parameters.sustain, parameters.decay);\n"
           "// releaseRate is set by startRelease(), from the level at the time of release." },
-        { "src/dsp/VoiceEnvelope.h", 178, 182,
+        { "src/dsp/VoiceEnvelope.h", 184, 188,
           "if (parameters.release > 0.0f && level > 0.0f)\n"
           "{\n"
           "    releaseRate = (float) (level / (parameters.release * sampleRate));\n"
@@ -322,11 +324,11 @@ namespace neon::codepanel
           "                                                     pitchEnvBase.amountSemitones + pitchVelSemitones * v);" },
         { "src/plugin/NeonSynthVoice.cpp", 258, 258,
           "const float newLevel = ((1.0f - ampVelSensitivity) + ampVelSensitivity * velocity) * voiceGain;" },
-        { "src/plugin/NeonSynthVoice.cpp", 352, 354,
+        { "src/plugin/NeonSynthVoice.cpp", 372, 374,
           "auto newSource = pendingSource;\n"
           "if (blockSample == nullptr && (newSource == Source::sample || newSource == Source::granular))\n"
           "    newSource = Source::oscillator;" },
-        { "src/plugin/NeonSynthVoice.cpp", 391, 395,
+        { "src/plugin/NeonSynthVoice.cpp", 411, 415,
           "if (glideSeconds > 0.0f && fromOctaves != toOctaves)\n"
           "{\n"
           "    glideOctaves = fromOctaves;\n"
@@ -380,7 +382,7 @@ namespace neon::codepanel
     inline constexpr Binding bindings[] =
     {
         { "atCutoff", 0, "settings.cutoffOctaves", 1.0f, Kind::real },
-        { "atAmp", 1, "settings.ampDepth", 0.01f, Kind::real },
+        { "atAmp", 1, "ampDepth.getCurrentValue()", 0.01f, Kind::real },
         { "atVibrato", 2, "settings.vibratoCents", 1.0f, Kind::real },
         { "chopOvertone", 3, "s.overtone", 0.01f, Kind::real },
         { "chopComb", 4, "comb", 1.0f, Kind::integer },

@@ -101,7 +101,17 @@ SESSIONS = {
 
 # Factory presets whose sound a release changes on purpose, with the reason; emptied after each
 # release. They are rendered and must be repeatable, but are not compared with the old build.
-PRESETS_CHANGED: dict = {}
+_COMB_TAIL = "-> DELAY's comb rings on after the note at 60 dB a second (v1.18.3, PR #159)"
+PRESETS_CHANGED: dict = {
+    "Self-Oscillating Bell": _COMB_TAIL,
+    # Differs from its first sample here: pedalboard plays a warm-up note before the reset, and the
+    # oscillator, whose phase runs on between notes, now runs for longer after that note.
+    "Tuned Comb Pluck": _COMB_TAIL + "; its comb is no longer cut when the key goes up at SUSTAIN 0",
+    # In v1.18.2's bank, not v1.18.0's: listed for when the reference moves to v1.18.2.
+    "Carved Fourier Pulse": _COMB_TAIL,
+    "Total Signal Path": _COMB_TAIL,
+    "Record Loop Stack": _COMB_TAIL,
+}
 HELD = [(48, 0.0, 3.0, 100)]   # a held note for sequenced presets (Transpose plays while it is held)
 
 
