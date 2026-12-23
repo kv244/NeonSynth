@@ -2959,6 +2959,8 @@ The table is written by `docs/build_parameter_reference.py` from `tests/paramete
 | 100 | GRAIN page: SCAN SYNC | Grain Scan Sync | `grScanSync` | `grain_scan_sync` | off / on | off | on/off | Granular |
 | 101 | FEEDBACK page: LFO FEEDBACK | LFO Feedback | `lfoFeedback` | `lfo_feedback` | −100 to 100 | 0 | % | All |
 | 102 | SEQUENCER: STEPS, beside CHORD | Chord Steps | `chordSteps` | `chord_steps` | off / on | off | on/off | All |
+| 103 | SEQUENCER: ARP menu | Arp | `arp` | `arp` | Off, Up, Down, Up-Down, Down-Up, As played, Random | Off | choice | All |
+| 104 | SEQUENCER: ARP OCT menu | Arp Octaves | `arpOct` | `arp_octaves` | 1 to 4 | 1 | octaves | All |
 
 <!-- parameter-reference:end -->
 
