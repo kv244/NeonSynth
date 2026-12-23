@@ -1163,7 +1163,7 @@ namespace FactoryPresets
                 { "attack", 0.003f }, { "decay", 0.3f }, { "sustain", 0.4f }, { "release", 0.08f },
                 { "cutoff", 450.0f }, { "filterRes", 70.0f }, { "filterEnvAmt", 3.0f }, { "filterDecay", 0.18f }, { "filterSustain", 0.0f },
                 { "filterVel", 2.0f }, { "width", 0.0f }, { "gain", -8.0f } },
-              "C2:127 C2:60 G2:80 D#2:70/ C2:120 C2:60 A#1:80 G2:70/ C2:127 D#2:60 G2:75/ C2:70 C3:120 C2:60 D#2:80 G2:70/" },
+              "C2:90 C2:60 G2:127 D#2:70/ C2:90 C2:60 A#1:120 G2:70/ C2:90 D#2:60 G2:127/ C2:70 C3:120 C2:60 D#2:100 G2:70/" },
 
             { "Random Bell Arp", "Sequence", "FM bells, ARP Random over three octaves, with steps that play by chance and a ping-pong echo: hold a triad such as C4 E4 G4 and listen for a melody that keeps changing from its three notes",
               { { "waveform", 0.0f }, { "arp", 6.0f }, { "arpOct", 3.0f }, { "seqGate", 0.4f }, { "seqTempo", 100.0f },
