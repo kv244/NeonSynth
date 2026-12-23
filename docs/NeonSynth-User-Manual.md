@@ -53,18 +53,6 @@ The sound-design settings are starting points to set by hand; most of them are a
 
 Each release adds its entry at the top of this section; the full history, fixes and internal changes included, is in the [CHANGELOG](https://github.com/kv244/NeonSynth/blob/master/CHANGELOG.md).
 
-### v1.18.3
-
-- **Arpeggiator.** A new **ARP** menu in the pattern row plays the keys you hold one at a time: the sequencer's pattern gives the rhythm and your keys give the pitches. Choose Up, Down, Up-Down, Down-Up, As played or Random, and repeat the notes over up to four octaves with **ARP OCT**. It needs no RUN, works with CHORD (one key, one arpeggio) and with HOLD (keys keep adding up), and it is off at first. See [ARP: the keys give the pitches](#arp-the-keys-give-the-pitches).
-- **Twelve new factory presets** (programs 144 to 155, so the bank now holds 156) play the arpeggiator: hold keys and listen. Three of them, Arp Cathedral, Grain Arp Storm and Arp Feedback Engine, stack as many stages as they can. See [The factory bank](#the-factory-bank).
-- **Three new recipes** in [Sound-design starting points](#sound-design-starting-points): [Broken-chord pad](#broken-chord-pad), [One-finger chord arp](#one-finger-chord-arp) and [Acid arp from slides](#acid-arp-from-slides).
-- **Silent steps are marked.** With STEPS lit, a step that is on but whose fixed chord has a note outside SCALE is drawn in red, its note struck through, with **SILENT** under it, and resting the mouse on it says why. See [CHORD: one key plays a chord](#chord-one-key-plays-a-chord).
-- **The code panel stays.** It no longer fades after 2.5 seconds: it stays until you press **Esc** or click the **x** in its corner, and the wheel and a scroll bar move through the whole source file around the lines. See [The code panel: the C++ behind a control](#the-code-panel-the-c-behind-a-control).
-- **Mouse-over hints** are set in slimmer, left-aligned type in bright green, and they zoom with the window. SCOPE, SPECTRUM, HARMONICS, the three displays and the Save window's name field, which had none, now have one.
-- **Two new listening exercises:** one that makes CHARACTER [easy to hear](#listening-exercise-hear-character-clearly), and one for [the LFO](#listening-exercise-hear-the-lfo-clearly). The factory preset Bitecrushed Lead has a corrected description: its CHARACTER is subtle.
-- **Fixes in the sound.** A note at SUSTAIN 0% now frees its voice when its key goes up, and a → DELAY comb that is still ringing rings on without a click. The comb's ring now falls 60 dB a second, so presets with → DELAY ring longer after the key. Raising REVERB MIX from 0 no longer replays the old room; SUSTAIN moved to 100% during the decay and AT → AMP moved on a held note no longer jump or click; the length of the tail that the DAW is told includes the echo's last repeat at FEEDBACK 0%; and raising ECHO MIX from 0 no longer costs a burst of CPU. The default sound is unchanged.
-- **With ARP off, the keys, the pattern and the step keys work as before.**
-
 ### v1.18.2 "Harmonies"
 
 - **The header names the chord you hold.** With CHORD Off, the line under the voice lights names the keys your hand is holding, for example `Am7: A3 C4 E4 G4   vi7 in C Major`: the chord, its notes, and, with SCALE on, its roman numeral and key. An inversion is written as a slash chord (`Am7/C`), and a note outside SCALE is amber, with a line such as `Db Ab not in F Major`. Names are spelled for the key, with flats in F, B♭, E♭, A♭ and D♭ major and the scales built on the same notes. See [Chord names: what the header line says](#chord-names-what-the-header-line-says).
