@@ -216,6 +216,9 @@ public:
     /** Tempo the sequencer followed in the last block (host or internal), for display. */
     float getSequencerTempo() const noexcept    { return router.getSequencerTempo(); }
 
+    /** Semitones Transpose mode shifts the pattern by now (0 in the other modes), for display. */
+    int getSequencerTranspose() const noexcept  { return router.getSequencerTranspose(); }
+
     /** CHORD: the chord sounding now, for the header (v1.16.2; lock-free). */
     MidiRouter::ChordShown getChordShown() const noexcept   { return router.getChordShown(); }
     int getHeldKeys (std::array<int, 16>& held) const noexcept   { return router.getHeldKeys (held); }   // v1.18.2

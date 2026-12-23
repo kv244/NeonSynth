@@ -5,7 +5,7 @@
 /*
     v1.16.5 "Movement", part of the EditorTests program (compiled into it, in a file of its own so
     EditorTests.cpp stays under 50 KB): the step grid's Alt / Ctrl-drag for a step's chance (the
-    gesture, the tag, Alt + wheel, UNDO, the fill), and the LFO FEEDBACK knob on the FEEDBACK page.
+    gesture, the tag, Alt + wheel, UNDO, the fill), the silent steps' mark (v1.18.3), and the LFO FEEDBACK knob on the FEEDBACK page.
 */
 #include "EditorTestHelpers.h"
 
@@ -124,6 +124,82 @@ void movementEditorTests (EditorFixture& fixture)
         else check (false, "the step grid and the pattern row found");
     }
 
+    std::printf ("\nSilent steps (v1.18.3): a step whose chord SCALE keeps silent is marked, with the reason\n");
+    if (auto* grid = dynamic_cast<StepGrid*> (find (ed, "stepGrid")))
+    {
+        StepSequencer::Pattern before;
+        for (int i = 0; i < StepSequencer::numSteps; ++i)
+            before[(size_t) i] = processor.getSequencerStep (i);
+
+        // D major from D3 up, as the scale lock fills it, with steps 4 and 5 (G3, A3) off.
+        const int scaleNotes[] = { 50, 52, 54, 55, 57, 59, 61, 62, 64, 66, 67, 69, 71, 73, 74, 76 };
+        StepSequencer::Pattern pattern;
+        for (int i = 0; i < StepSequencer::numSteps; ++i)
+            pattern[(size_t) i] = { i != 3 && i != 4, scaleNotes[i], 100 };
+        const auto show = [&] (const StepSequencer::Pattern& p) { processor.setSequencerPattern (p); pump (100); return grid->getSilentSteps(); };
+
+        set (processor, "seqLength", 16.0f);
+        set (processor, "seqKey", 2.0f);      // D
+        set (processor, "seqScale", 1.0f);    // Major
+        set (processor, "chord", 10.0f);      // Minor 7: in D Major only on E, F# and B
+        set (processor, "chordSteps", 0.0f);
+        check (show (pattern) == 0, "STEPS unlit: the steps play single notes, none is marked");
+        const auto plain = grid->createComponentSnapshot (grid->getLocalBounds());
+
+        set (processor, "chordSteps", 1.0f);
+        // On and not E, F# or B: steps 1 (D), 7 (C#), 8 (D), 11 (G), 12 (A), 14 (C#), 15 (D).
+        const juce::uint32 expected = 1u << 0 | 1u << 6 | 1u << 7 | 1u << 10 | 1u << 11 | 1u << 13 | 1u << 14;
+        check (show (pattern) == expected, "Minor 7 in D Major: every step that is on and not E, F# or B is marked, an off step is not");
+
+        const auto marked = grid->createComponentSnapshot (grid->getLocalBounds());
+        const float cellWidth = (float) grid->getWidth() / (float) StepSequencer::numSteps;
+        const auto differs = [&] (int step)
+        {
+            for (int y = 0; y < grid->getHeight(); ++y)
+                for (int x = (int) (cellWidth * (float) step) + 3; x < (int) (cellWidth * (float) (step + 1)) - 3; ++x)
+                    if (plain.getPixelAt (x, y) != marked.getPixelAt (x, y))
+                        return true;
+            return false;
+        };
+        check (differs (0) && ! differs (1) && ! differs (3), "the mark changes a silent step's cell only, not a sounding step's or an off step's");
+
+        const auto hint = grid->hintForStep (0);
+        std::printf ("        (%s)\n", hint.toRawUTF8());
+        check (hint.startsWith ("Silent: Dm7 has F and C, which are not in D Major."), "the hint over it names the chord and the notes outside the scale");
+        check (grid->hintForStep (1) == grid->hintForStep (3) && ! grid->hintForStep (1).startsWith ("Silent"), "other steps show the grid's own hint");
+
+        // A step tied into goes on with the chord before it: its own note does not matter.
+        auto tied = pattern;
+        tied[5].tie = true;       // B (sounds) into C#
+        tied[7].tie = true;       // D (silent) into E
+        check (show (tied) == ((expected & ~(1u << 6)) | 1u << 8), "a tied step follows the chord it is tied to");
+        tied = pattern;
+        tied[0].tie = true;       // D (silent) ...
+        tied[1].tie = true;       // ... through a step that is off ...
+        tied[1].on = false;       // ... into F#
+        check (show (tied) == (expected | 1u << 2), "a tie passes through a step that is off");
+
+        set (processor, "seqLength", 8.0f);
+        check (show (pattern) == (expected & 0xffu), "steps beyond LENGTH are not marked");
+        set (processor, "seqLength", 16.0f);
+
+        set (processor, "chord", 1.0f);
+        check (show (pattern) == 0, "Diatonic always fits: no marks");
+        set (processor, "chord", 10.0f);
+        set (processor, "seqScale", 0.0f);
+        check (show (pattern) == 0, "SCALE Off: no marks");
+        set (processor, "chord", 0.0f);
+        set (processor, "seqScale", 1.0f);
+        check (show (pattern) == 0, "CHORD Off: no marks");
+
+        set (processor, "chordSteps", 0.0f);
+        set (processor, "seqScale", 0.0f);
+        set (processor, "seqKey", 0.0f);
+        processor.setSequencerPattern (before);
+        pump (100);
+    }
+
+    //==========================================================================
     std::printf ("\nLFO FEEDBACK (v1.16.5): the sixth knob on the FEEDBACK page\n");
     {
         auto* lfo = dynamic_cast<juce::Slider*> (find (ed, "lfoFeedback"));

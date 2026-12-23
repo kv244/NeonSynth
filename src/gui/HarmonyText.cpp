@@ -70,6 +70,21 @@ namespace
     }
 }
 
+juce::String silentStepHint (Chord::Type type, int note, int key, Scale scale)
+{
+    const auto chord = Chord::build (type, note, key, scale);
+    juce::StringArray outside;
+    for (int i = 0; i < chord.count; ++i)
+        if (! StepSequencer::isInScale (chord.note[(size_t) i], key, scale))
+            outside.addIfNotAlreadyThere (Harmony::spell (chord.note[(size_t) i], key, scale));
+
+    const auto list = outside.size() < 2 ? outside.joinIntoString ({})
+                                         : outside.joinIntoString (", ", 0, outside.size() - 1) + " and " + outside[outside.size() - 1];
+    return "Silent: " + Harmony::spell (note, key, scale) + Harmony::suffix (type) + " has " + list
+             + (outside.size() == 1 ? ", which is" : ", which are") + " not in " + Harmony::keyName (key, scale)
+             + ".  To hear this step: set CHORD to Diatonic, set SCALE to Off, or drag the step to another note.";
+}
+
 Line build (const Inputs& in)
 {
     Line line;

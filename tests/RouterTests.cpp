@@ -201,11 +201,13 @@ namespace
             for (auto n : notes)
                 allUp2 = allUp2 && n == 48 + 2;
             check (allUp2, "with HOLD on, the released key goes on transposing the pattern (+2)");
+            check (rig.router.getSequencerTranspose() == 2, "the shift is published for the step grid (v1.18.3)");
 
             rig.controls.hold = false;
             const auto releasedAt = rig.now;
             rig.run (24000, 512);
             check (rig.notesFrom (releasedAt, sequenced).empty(), "switching HOLD off lets go of the key: the pattern stops");
+            check (rig.router.getSequencerTranspose() == 0, "with no key down the published shift is 0");
         }
 
         {
