@@ -23,3 +23,8 @@ screenshot-diffs/
 # crawler_updated.py output
 neonsynth_crawler.db
 neonsynth_similar_repos.csv
+
+# Cloudflare Workers: installed packages, local state and local secrets
+workers/*/node_modules/
+workers/*/.wrangler/
+workers/*/.dev.vars
