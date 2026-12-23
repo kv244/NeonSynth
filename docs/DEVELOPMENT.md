@@ -198,7 +198,7 @@ python tests/integrity.py --cppcheck # cppcheck, filtered (cppcheck 2.13 or newe
 
 | Check | What it requires |
 |---|---|
-| version | The same x.y.z in `CMakeLists.txt` (project and plugin), `installer.nsi`, the manual's "Applies to" line and its newest "What's new in this version" entry, the cover (`docs/images/cover.json`, written by `docs/figures/cover.py`) and the newest CHANGELOG row |
+| version | The same x.y.z in `CMakeLists.txt` (project and plugin), `installer.nsi`, the manual's "Applies to" line and its newest "What's new in this version" entry, the cover (`docs/images/cover.json`, written by `docs/figures/cover.py`), the newest CHANGELOG row and the release the README's sound diagram was last checked against (`docs/figures/dsp_architecture.py`, since v1.18.3) |
 | parameters | Every parameter in `tests/parameter-layout.txt` is named in the manual by its label (since v1.17.1 the manual only; the help page is gone) in the window; `PARAMETER_TERMS` in the script lists the words that count, so a new parameter needs a line there |
 | links | Every local path the manual, the README, this file and the companion books link to or quote in backticks exists, and so do links into this repository on GitHub that point at master, main or the version being released |
 | constants | Each tuning constant several places depend on (the soft clipper's knee and ceiling, the voice count, the 5 ms hard-stop fade and others) is defined once |

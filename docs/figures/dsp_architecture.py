@@ -6,7 +6,12 @@
 The companion book's counterpart of the manual's Figures 10 and 20 (signal_flow.py,
 signal_overview.py), in the same house style, with the whole path on one portrait page: the
 notes in, the shared modulation, one voice with its feedback loop, and the output stage.
-Drawn from the source, not from audio. Checked against the v1.18.2 source:
+Drawn from the source, not from audio. It is also the picture under "How the sound is made" in
+the README. At every release, compare each box and arrow with the code named below, redraw what
+changed (with the README's alt text and the book's alt text and caption), and only then change the
+version in the next line: tests/integrity.py fails until it names the release.
+
+Checked against the v1.18.2 source:
 
 - notes in: MidiRouter (keyboard on channel 1 with HOLD and CHORD, a chord with a note outside
   SCALE kept silent (Harmony::fits), the sequencer on channel 16,

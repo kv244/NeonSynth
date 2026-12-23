@@ -71,6 +71,7 @@ request which thread new code runs on.
 | Every feature is visible in the GUI: every parameter has a control, each source shows its own controls with nothing overlapping, and every view paints at 75%, 100% and 150%. | `EditorTests` |
 | The user manual describes every change, and its cover, "Applies to" and the testing paragraph under "About this manual" name the release. | `docs/build_manual.py --check` in CI (`manual.yml`, and again at release); redraw the cover with `python docs/figures/cover.py --date "<release date>"` |
 | The manual's "What's new in this version" section opens with an entry for the release (`### vX.Y.Z`): what a player notices, new, changed or fixed, with links to the chapters; the CHANGELOG keeps the full history. | `tests/integrity.py` (the integrity job) fails until the newest entry names the CMake version |
+| At every release, the README's diagram under "How the sound is made" (the companion book's Figure 1.1) is checked box by box against the code, and redrawn if routing, a DSP stage or a display changed. | `tests/integrity.py` fails until "Checked against the vX.Y.Z source" in `docs/figures/dsp_architecture.py` names the CMake version; change that line only after the check |
 | The plugin passes pluginval at strictness 10. | `test.yml` on every pull request that changes more than docs, and `release.yml` before a release |
 
 A release also bumps the version in `CMakeLists.txt` (both places) and `installer.nsi`, and adds a row
