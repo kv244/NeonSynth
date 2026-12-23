@@ -7,6 +7,7 @@
 #include <array>
 #include <atomic>
 #include "sequencer/StepSequencer.h"
+#include "plugin/ArpSource.h"
 #include "plugin/Chord.h"
 #include "plugin/Harmony.h"
 
@@ -16,7 +17,7 @@ class PlayingSynthesiser;   // MidiRouter.cpp includes it: the synth includes th
     Builds the MIDI the synth plays each block (moved out of NeonSynthProcessor):
     the keyboard's input, moved to its own channel and filtered by the sequencer mode, HOLD's
     kept-back note-offs, and the step sequencer's events, clocked by the host's transport or by
-    the internal clock. It also keeps ENTER's queue of keyboard notes for the editor, and the
+    the internal clock. With ARP on (v1.18.3) the keyboard gives the sequencer its notes. It also keeps ENTER's queue of keyboard notes for the editor, and the
     step keys' queue the other way, from the editor's computer keyboard to the synth.
 
     The processor reads its parameters into Controls once per block and hands them over, so
@@ -70,6 +71,10 @@ public:
         StepSequencer::Scale scale = StepSequencer::Scale::off;   ///< Sequencer Scale, for Diatonic
         int voiceLimit = 16;                                 ///< VOICES: a chord's top notes beyond it drop
         bool chordSteps = false;                             ///< CHORD STEPS: the sequencer's steps and the step keys play chords too
+
+        // v1.18.3 ARP (see "Arpeggiator" below).
+        Arpeggiator::Order arp = Arpeggiator::Order::off;    ///< Off: the steps play their own notes
+        int arpOctaves = 1;                                  ///< 1..4
     };
 
     /** The chord sounding now, for the header (CHORD; message thread reads, lock-free). */
@@ -86,6 +91,11 @@ public:
         latches; not the sequencer's), bottom up, at most `held.size()`. Returns how many. The
         header names them with CHORD Off and FIND looks for their scales. Lock-free, any thread. */
     int getHeldKeys (std::array<int, 16>& held) const noexcept;
+
+    /** ARP, for the editor: the pool and the note sounding, and the note a step played in this
+        pass (-1 = none). Lock-free, any thread. */
+    ArpSource::Shown getArpShown() const noexcept          { return arp.getShown(); }
+    int getArpStepNote (int index) const noexcept          { return arp.getStepNote (index); }
 
     /** The router plays `sequencer` and tells `synth` about keys HOLD lets go of; both must outlive it. */
     MidiRouter (StepSequencer& sequencerToPlay, PlayingSynthesiser& synthToPlay) noexcept
@@ -138,6 +148,38 @@ public:
 private:
     StepSequencer& sequencer;
     PlayingSynthesiser& synth;
+
+    /*  Arpeggiator (v1.18.3). While ARP is on, keyboard note-ons go to its pool in place of the
+        synth, in every mode, and the sequencer's steps play the pool's notes (ArpSource). The block
+        is played in pieces: the sequencer runs up to a key's sample, the pool changes, and it runs
+        on, so the result is the same whatever the block size.
+
+        The clock is RUN's while RUN is on. Off, the arp runs it while the pool has notes: on the
+        host's beat while a synced host plays, otherwise on the internal clock, from beat 0 at the
+        key that filled the pool. When the host then starts, time moves to its beat and nothing
+        sounding is cut. ENTER pauses the arp: it takes the keys to write steps. */
+    ArpSource arp;
+    Arpeggiator::Keys arpKeys;      // always kept up to date, so ARP switched on finds the keys held
+    bool wasArping = false;
+    bool arpClockRunning = false;   // the internal clock is running for the arp
+    int arpPosition = 0;            // the block is played up to here
+
+    /** The musical time this block starts at, and what the host says about it. */
+    struct Clock
+    {
+        StepSequencer::Transport transport;   ///< the host's, when followsHost
+        bool followsHost = false;             ///< SYNC is on and the host gives a position and a tempo
+        double hostTempo = 0.0;               ///< SYNC is on: the host's tempo, 0 = it gives none
+        juce::AudioPlayHead* playHead = nullptr;
+    };
+    static Clock readHostClock (const Controls& controls, juce::AudioPlayHead* playHead) noexcept;
+
+    void startArp (const Controls& controls) noexcept;
+    void stopArp (const Controls& controls) noexcept;
+    void updateArpPool (int position, const Controls& controls) noexcept;
+    void playArpUntil (int position, const Controls& controls, const Clock& clock) noexcept;
+    void seedArpFromHost (const Clock& clock, double sampleRate) noexcept;
+    void releaseSequencer (const Controls& controls) noexcept;
 
     // CHORD (v1.16.2). Newest key wins: a key down releases the sounding chord and plays its
     // own; letting go of that key ends it. Keys pressed while CHORD was on are tracked, so their
@@ -192,8 +234,12 @@ private:
     bool playStepChordEvent (StepChords& chords, int channel, bool isNoteOn, int root, juce::uint8 velocity, int position,
                              const Controls& controls, bool slide) noexcept;
     void releaseStepChord (StepChords& chords, int channel, int root, int position) noexcept;
+    void playSequencer (int numSamples, const Controls& controls, const Clock& clock, SequencerMode mode) noexcept;
     void playSequencerChords (int numSamples, const StepSequencer::Transport& transport,
                               const StepSequencer::Settings& settings, const Controls& controls) noexcept;
+    /** Passes sequencerMidi on to playMidi, `offset` samples later, its notes through playStepChordEvent(). */
+    void forwardSequencerMidi (int offset, const Controls& controls) noexcept;
+    static StepSequencer::Settings sequencerSettings (const Controls& controls) noexcept;
 
     /** A keyboard note-off that reaches the router (a key, or HOLD letting go of one). */
     void keyboardNoteOff (int note, int position) noexcept;
@@ -218,6 +264,8 @@ private:
     {
         return internalBeatOrigin + (double) samples * internalTempo / (60.0 * sampleRate);
     }
+    /** The internal clock goes on from the beat reached at TEMPO, or at `hostTempo` when it is above 0 (the arp's clock). */
+    void followInternalTempo (const Controls& controls, double hostTempo) noexcept;
     void restartInternalClock() noexcept   { internalBeatOrigin = 0.0; internalSamples = 0; internalTempo = 0.0; }
     bool   wasSequencerOn = false;
     static constexpr size_t maxHeldKeys = 16;  // keys tracked at once; a 17th forgets the oldest

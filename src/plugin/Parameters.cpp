@@ -12,6 +12,7 @@
 #include "dsp/PitchEnvelope.h"
 #include "dsp/Aftertouch.h"             // the AT ranges
 #include "plugin/Chord.h"                // the Chord choices
+#include "sequencer/Arpeggiator.h"       // the Arp choices
 #include <cstdio>
 #include <cstdlib>
 
@@ -318,6 +319,10 @@ juce::AudioProcessorValueTreeState::ParameterLayout Parameters::createParameterL
     // v1.17.0: CHORD STEPS. Off (the default) keeps CHORD on the keyboard alone, as in v1.16.2;
     // on, the sequencer's steps and the step keys play chords on their notes too.
     layout.add (std::make_unique<AudioParameterBool>  (ParameterID { "chordSteps", 1 }, "Chord Steps", false));
+    // v1.18.3: the arpeggiator. Off (the default) leaves the keyboard and the steps as they were.
+    // The list is complete as shipped, like CHORD's.
+    layout.add (std::make_unique<AudioParameterChoice> (ParameterID { "arp", 1 }, "Arp", Arpeggiator::orderNames(), 0));
+    layout.add (std::make_unique<AudioParameterInt>   (ParameterID { "arpOct", 1 }, "Arp Octaves", 1, Arpeggiator::maxOctaves, 1));
     return layout;
 }
 
@@ -426,4 +431,6 @@ Parameters::Parameters (juce::AudioProcessorValueTreeState& state)
     grScanSync     = getTypedParameter<juce::AudioParameterBool>  (state, "grScanSync");
     lfoFeedback    = getTypedParameter<juce::AudioParameterFloat> (state, "lfoFeedback");
     chordSteps     = getTypedParameter<juce::AudioParameterBool>  (state, "chordSteps");
+    arp            = getTypedParameter<juce::AudioParameterChoice> (state, "arp");
+    arpOct         = getTypedParameter<juce::AudioParameterInt>   (state, "arpOct");
 }

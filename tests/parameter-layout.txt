@@ -101,3 +101,5 @@
 100 grScanSync v1 "Grain Scan Sync" bool default off
 101 lfoFeedback v1 "LFO Feedback" float -100 to 100 step 0.1 skew 1 default 0
 102 chordSteps v1 "Chord Steps" bool default off
+103 arp v1 "Arp" choice [Off, Up, Down, Up-Down, Down-Up, As played, Random] default Off
+104 arpOct v1 "Arp Octaves" int 1 to 4 step 1 skew 1 default 1
