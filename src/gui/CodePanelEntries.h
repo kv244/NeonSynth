@@ -293,7 +293,7 @@ namespace neon::codepanel
           "    internalSamples    = 0;\n"
           "    internalTempo      = tempo;\n"
           "}" },
-        { "src/plugin/MidiRouter.cpp", 550, 553,
+        { "src/plugin/MidiRouter.cpp", 552, 555,
           "if ((controls.chordSteps && controls.chord != Chord::Type::off) || sequencerChords.busy > 0)\n"
           "    playSequencerChords (numSamples, transport, settings, controls);\n"
           "else\n"
