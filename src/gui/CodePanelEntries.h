@@ -264,7 +264,7 @@ namespace neon::codepanel
           "\n"
           "for (int i = 0; i < steps.count; ++i)\n"
           "    if (const int n = root + steps.note[(size_t) i]; n <= StepSequencer::maxMidiValue)" },
-        { "src/plugin/MidiRouter.cpp", 513, 518,
+        { "src/plugin/MidiRouter.cpp", 510, 515,
           "const bool sequencerOn = controls.sequencerOn;\n"
           "const auto mode = arping ? SequencerMode::replace   // the keys are the arp's\n"
           "                         : sequencerOn ? controls.sequencerMode : SequencerMode::layer;\n"

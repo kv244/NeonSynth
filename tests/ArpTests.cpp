@@ -462,15 +462,24 @@ namespace
             check (noBeat.samples() == Samples ({ 7, 12007 }), "a host with a tempo but no position: its own clock at that tempo");
         }
         {
-            Rig r;   // RUN on with a stopped host is silent, as without ARP
+            Rig r;   // RUN on with a stopped host: the keys still play, on the arp's own clock
             r.hasHost = true;
             r.controls.sequencerOn = true;
-            r.down (0, 60);
-            r.runTo (2 * step);
-            check (r.sent.empty(), "RUN on, host stopped: silent, as RUN is without ARP");
-            r.controls.sequencerOn = false;
-            r.runTo (3 * step);
-            check (r.samples() == Samples ({ 2 * step }), "RUN off: the arp's own clock starts");
+            r.runTo (1000);
+            check (r.sent.empty(), "RUN on, host stopped, no key: silent");
+            r.down (1000, 60);
+            r.runTo (1000 + 2 * step);
+            check (r.samples() == Samples ({ 1000, 1000 + step }), "RUN on, host stopped: from beat 0 at the key, as with RUN off");
+            r.host.beat = 8.125;   // half way through a step
+            r.host.playing = true;
+            const auto start = r.now;
+            r.runTo (start + step);
+            check (r.samples (true, start) == Samples ({ start + step / 2 }) && r.router.isSequencerFollowingHost(),
+                   "the host starts with RUN on: the next step is on its grid");
+            r.host.playing = false;
+            const auto stop = r.now;
+            r.runTo (stop + step);
+            check (r.samples (true, stop) == Samples ({ stop }), "the host stops, RUN on: the arp goes on from beat 0");
         }
         {
             Rig r;   // one key up and another down on the same sample, under a tie

@@ -1675,7 +1675,7 @@ With **ARP OCT** at 2, Up plays C3 E3 G3 C4 E4 G4 and starts again.
 
 **CHORD: one key, one arpeggio.** With CHORD on, the notes are the chord of the newest key: CHORD Major triad and the key C3 give C3 E3 G3; CHORD Diatonic in C Major and the key D3 give D3 F3 A3. A new key brings its own chord in place of the last one, with HOLD too. All the chord's notes play, even if the VOICES limit is smaller than the chord, because they sound one at a time. A fixed chord type that SCALE does not allow is silent, as it is without ARP, and the header says why. **STEPS** has no effect while ARP is on.
 
-**The clock, with RUN off.**
+**The clock.** RUN is not needed: holding a key runs the pattern.
 
 | SYNC | What sets the time |
 |---|---|
@@ -1683,7 +1683,7 @@ With **ARP OCT** at 2, Up plays C3 E3 G3 C4 E4 G4 and starts again.
 | On, the host playing | The notes fall on the host's beat. |
 | On, the host stopped, or no host (the Standalone) | The pattern starts at once, on your first key, at the host's tempo if it gives one and at TEMPO if not. When the host's transport then starts, the next step lands on its beat grid; the note that is sounding finishes its GATE and nothing is cut off. |
 
-**With RUN on**, the pattern runs and stops as it does without ARP, and its steps play your keys' notes. With no key held it is silent: the steps' own notes do not play.
+**With RUN on**, the pattern keeps time from the moment RUN is lit (or the host's transport starts), so your first key joins it at the next step instead of starting it at step 1. With SYNC on and the host stopped, a held key plays just as with RUN off. With no key held it is silent: the steps' own notes do not play.
 
 **The header line** under the voice lights lists the notes of the arpeggio, one octave of them (low to high for Up, Up-Down and Random, high to low for Down and Down-Up, your own order for As played), and the note that is sounding is lit as a solid block, in the octave it sounds. The line starts with the chord's name (`C:`) when the notes make one, or with `ARP:`; `x2 oct` at the end shows ARP OCT; with SCALE on, a note outside the scale is amber and the key follows, as in [Chord names](#chord-names-what-the-header-line-says). If there are more notes than fit, the line shows the group that holds the lit note, with `+N` for those hidden before and after. With no key held it reads `ARP: hold keys for the pitches. The pattern gives the rhythm` (with CHORD on, `ARP: hold a key for its chord. The pattern gives the rhythm`).
 
@@ -2675,7 +2675,7 @@ Work through the signal path rather than changing several settings at once. In s
 - **Pitch bend or mod wheel has no effect:** Watch the bars beside BEND and VIBRATO while you move the wheel. If they stay still, the messages aren't arriving (check the MIDI routing); if they move, check that BEND or VIBRATO is not at 0.
 - **Aftertouch does nothing:** the three AT knobs on the TOUCH tab are at 0, or PRES stays still when you press, so no pressure is arriving (check that the keyboard sends aftertouch, and the MIDI routing). AT → CUTOFF also needs the filter ON, and the sequencer's notes do not follow channel pressure.
 - **A key plays silence with AT → AMP up:** at 100% a note without pressure is silent; lower AT → AMP.
-- **ARP on, but nothing plays:** hold a key. With RUN lit and SYNC on in a DAW, start the transport too. If the header turns amber, a fixed CHORD has a note outside SCALE. If every step of the pattern is off, or each one's chance is 0%, there is no rhythm to play.
+- **ARP on, but nothing plays:** hold a key. If the header turns amber, a fixed CHORD has a note outside SCALE. If every step of the pattern is off, or each one's chance is 0%, there is no rhythm to play.
 - **The arpeggio has gaps:** steps that are off or skipped by chance are rests; the default pattern's steps 2, 6, 10 and 14 are off.
 - **ARP OCT, MODE or STEPS is dimmed:** ARP OCT works only with ARP on; MODE and STEPS have no effect with ARP on.
 - **The arpeggio gets longer with every chord:** HOLD is on, and new keys add to the held ones. Switch HOLD off, then on again.

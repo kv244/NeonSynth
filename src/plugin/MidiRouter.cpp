@@ -457,17 +457,14 @@ void MidiRouter::playArpUntil (int position, const Controls& controls, const Clo
         return;
 
     StepSequencer::Transport transport;
-    if (clock.followsHost && (controls.sequencerOn || clock.transport.playing))
+    if (clock.followsHost && clock.transport.playing)
     {
-        // The host's beat. RUN on follows it as ever; RUN off, only a playing host, and while there
-        // are notes. A host that starts under the arp's own clock takes it over without a cut.
+        // The playing host's beat: RUN on follows it as ever; RUN off, while there are notes.
+        // A host that starts under the arp's own clock takes it over without a cut.
         transport = clock.transport;
         transport.beat += (double) arpPosition * transport.bpm / (60.0 * controls.sampleRate);
-        if (! controls.sequencerOn)
-        {
-            transport.playing = arp.hasNotes();
-            transport.letNotesFinish = arpClockRunning || ! arp.hasNotes();
-        }
+        transport.playing = controls.sequencerOn || arp.hasNotes();
+        transport.letNotesFinish = arpClockRunning || ! arp.hasNotes();
         arpClockRunning = false;
         arp.setSeedOnRestart (true);
     }
@@ -552,14 +549,17 @@ const juce::MidiBuffer& MidiRouter::buildPlayMidi (const juce::MidiBuffer& input
     const auto clock = readHostClock (controls, playHead);
     if (arping)
     {
+        // A stopped host holds back RUN's pattern but not the arp: held keys play on the arp's own
+        // clock, RUN lit or not, until the transport starts.
+        controls.sequencerOn = sequencerOn && ! (clock.followsHost && ! clock.transport.playing);
         arp.setOrder (controls.arp, controls.arpOctaves);
         followInternalTempo (controls, controls.sequencerOn ? 0.0 : clock.hostTempo);
         arpPosition = 0;
         updateArpPool (0, controls);
 
-        const bool onHost = clock.followsHost && (sequencerOn || clock.transport.playing);
+        const bool onHost = clock.followsHost && clock.transport.playing;
         sequencerTempo.store ((float) (onHost ? clock.transport.bpm : internalTempo), std::memory_order_relaxed);
-        sequencerFollowsHost.store (onHost || (! sequencerOn && clock.hostTempo > 0.0), std::memory_order_relaxed);
+        sequencerFollowsHost.store (onHost || (! controls.sequencerOn && clock.hostTempo > 0.0), std::memory_order_relaxed);
         sequencerTranspose.store (0, std::memory_order_relaxed);
     }
 
