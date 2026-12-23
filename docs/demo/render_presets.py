@@ -83,6 +83,21 @@ def load(plugin, names: list, name: str) -> None:
     set_program(plugin, name)
 
 
+def play(plugin, events: list, seconds: float) -> np.ndarray:
+    """One render from a clean state, the same on every run.
+
+    A reset render with the pattern running is not: the first samples differ from one process to
+    the next, so a running pattern is switched off for the reset and started from step 1 by the
+    render itself, which then does not reset again.
+    """
+    running = bool(plugin.sequencer_on)
+    if running:
+        plugin.sequencer_on = False
+        plugin([], duration=0.01, sample_rate=SR, num_channels=2, reset=True)
+        plugin.sequencer_on = True
+    return plugin(events, duration=seconds, sample_rate=SR, num_channels=2, reset=not running)
+
+
 def note(n: int, on: float, off: float, velocity: int = 100) -> list:
     return [mido.Message("note_on", note=n, velocity=velocity, time=on),
             mido.Message("note_off", note=n, velocity=0, time=off)]
@@ -141,7 +156,7 @@ def render(plugin, category: str) -> np.ndarray:
         plugin.sequencer_sync = False
         seconds = 4 * 4 * 60.0 / float(plugin.sequencer_tempo)
         held = [] if str(plugin.sequencer_mode) == "Layer" else note(60, 0.0, seconds - 0.01, 100)
-        audio = plugin(held, duration=seconds, sample_rate=SR, num_channels=2, reset=True)
+        audio = play(plugin, held, seconds)
         plugin.sequencer_on = False   # the pattern stops; its last step releases in the tail
     else:
         events, seconds = phrase(category, str(plugin.chord) != "Off")

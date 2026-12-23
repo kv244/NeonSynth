@@ -25,6 +25,8 @@ import numpy as np
 import pedalboard
 from pedalboard.io import AudioFile
 
+from render_presets import play
+
 SR = 48000
 CHORD = [48, 55, 60, 64]   # C3 G3 C4 E4
 HOLD = 2.2                 # seconds the chord is held
@@ -109,7 +111,7 @@ def main() -> int:
     pieces, cues, t = [], [], 0.0
     for name in chosen:
         load(plugin, name)
-        audio = plugin(events, duration=HOLD + TAIL, sample_rate=SR, num_channels=2, reset=True)
+        audio = play(plugin, events, HOLD + TAIL)
         pieces += [audio, np.zeros((2, int(GAP * SR)), dtype=np.float32)]
         cues.append(f"{t:6.1f} s  {name}")
         t += audio.shape[1] / SR + GAP

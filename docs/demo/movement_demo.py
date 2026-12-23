@@ -34,6 +34,8 @@ import numpy as np
 import pedalboard
 from pedalboard.io import AudioFile
 
+from render_presets import play
+
 SR = 48000
 BPM = 100.0
 BEAT = 60.0 / BPM
@@ -152,7 +154,7 @@ def main() -> int:
             # The pattern runs on its own clock (the preset's TEMPO, not BPM): play 4 of its bars,
             # so it stops at the end of a cycle.
             length = BARS * 4 * 60.0 / float(plugin.sequencer_tempo) if kind == "seq" else play
-            audio = plugin(events, duration=length, sample_rate=SR, num_channels=2, reset=True)
+            audio = play(plugin, events, length)
             if kind == "seq":
                 set_param(plugin, "Sequencer On", False)   # the pattern stops; its last step releases
             tail = plugin([], duration=TAIL, sample_rate=SR, num_channels=2, reset=False)
