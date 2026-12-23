@@ -17,13 +17,10 @@ and the **[user manual](docs/NeonSynth-User-Manual.md)** teaches it by ear and m
 
 ![NeonSynth in its spectrum view, with the code panel showing the C++ lines behind CUTOFF, the live value 1503.4f filled in, over the resonant filter curve](docs/images/hero-v1.18.png)
 
-**[If you want to hear it in action](https://github.com/kv244/NeonSynth/releases/download/demo/neonsynth-demo.wav)**: a 42-second piece (WAV, 8 MB) in which every
-sound is NeonSynth, the drums included. Nine instances play together: a kick, snare and crash made by
-sweeping a note down with GLIDE, a granular pad breathing with the LFO, a Random-source bass through
-CHOP and the wavefolder, a 303-style acid line from the step sequencer (one voice, slides, ties and accents into a
-resonant, driven filter, latched with HOLD), noise hats through the high-pass filter, a chopped sawtooth arpeggio
-through a resonant band-pass, and a looped-sample lead played MONO with LEGATO and GLIDE, the mod wheel's vibrato
-and a final pitch bend. [`docs/demo/make_demo.py`](docs/demo/make_demo.py) renders it from the VST3.
+**[Hear it in action: every demo as WAV](https://kv244.github.io/NeonSynth/download/demo-wavs/)**: all the demo pieces, a clip
+of every factory preset and the twelve "At the limits" clips, as 48 kHz 24-bit WAV in one zip (about 900 MB), attached to the
+latest release. Every sound is NeonSynth, the drums included. To listen without the big download, play the same demos as MP3
+in the [`demos` folder](demos/README.md) or a selection on the [website](https://kv244.github.io/NeonSynth/#sounds).
 
 **[Watch it played live](https://youtu.be/wh0MDSjokBQ)**: a video of the author playing NeonSynth with an Arturia MiniLab 3 keyboard.
 

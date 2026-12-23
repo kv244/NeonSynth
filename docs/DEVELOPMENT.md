@@ -387,7 +387,7 @@ python tests/compare_versions.py old/NeonSynth.vst3 build/NeonSynth_artefacts/Re
 
 ### Render and hear audio
 
-`docs/demo/make_demo.py` renders the demo piece linked from the README: six instances of the
+`docs/demo/make_demo.py` renders the first demo piece (`demos/neonsynth-demo.mp3`): six instances of the
 VST3, one per part, summed and saved as a WAV file. It is also the fullest example of driving
 the plugin from Python (parameters by name, MIDI at exact samples including the mod wheel and pitch
 bend, automation every 25 ms, and a sequencer pattern with ties and slides written into the saved state).
@@ -396,7 +396,7 @@ bend, automation every 25 ms, and a sequencer pattern with ties and slides writt
 python docs/demo/make_demo.py build/NeonSynth_artefacts/Release/VST3/NeonSynth.vst3 demo.wav
 ```
 
-The Random and Granular parts reseed when the plug-in is reset, so two renders on the same build and buffer size are identical (see the book, section 21.8); the WAV is still not kept in git, where every re-render after a sound change would add another 8 MB of history. The README links to the single copy on the `demo` release; after a re-render, replace it with `gh release upload demo docs/demo/neonsynth-demo.wav --clobber`.
+The Random and Granular parts reseed when the plug-in is reset, so two renders on the same build and buffer size are identical (see the book, section 21.8); the WAV is still not kept in git, where every re-render after a sound change would add another 8 MB of history. The WAV is in each release's demo zip (`demo-wavs.yml`), which the README links to through the site's `/download/demo-wavs/` page; the older single copy on the `demo` release stays for existing links.
 
 Three longer compositions by Julian render the same way, one VST3 instance per part, and also write a
 MIDI score of the piece (without `--vst` they write only the score; `--preview` renders shortened stages):

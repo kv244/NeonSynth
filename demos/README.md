@@ -9,7 +9,7 @@ release on GitHub. A cue list (.txt) gives the start time of each part where the
 
 | Listen | Length | Script | What it is |
 |---|---|---|---|
-| [Hear it in action](neonsynth-demo.mp3) | 0:42 | [make_demo.py](../docs/demo/make_demo.py) | The README's demo piece: six parts, one VST3 instance each, from a Random-source bass to a granular cloud |
+| [Hear it in action](neonsynth-demo.mp3) | 0:42 | [make_demo.py](../docs/demo/make_demo.py) | The first demo piece: six parts, one VST3 instance each, from a Random-source bass to a granular cloud |
 | [One finger, many harmonies](chord-demo.mp3) ([cues](chord-demo.txt)) | 0:58 | [chord_demo.py](../docs/demo/chord_demo.py) | The same four keys through five CHORD settings, from single notes to Diatonic in C major and C Dorian |
 | [Movement, pressure and chords](movement-demo.mp3) ([cues](movement-demo.txt)) | 3:05 | [movement_demo.py](../docs/demo/movement_demo.py) | Six A/B passes: grain spread, grain freeze, aftertouch, CHORD STEPS, LFO FEEDBACK, reverb and echo |
 | [A Machine Remembers](a-machine-remembers.mp3) | 8:50 | [render_machine_remembers.py](../docs/demo/render_machine_remembers.py) | A composition by Julian, one instance per part, with its MIDI score |
