@@ -136,7 +136,7 @@
           <h3>Gata de setat din prima</h3>
           <ul class="clean-list">
             <li>4 motoare: Oscillator, Sample, Granular și Random</li>
-            <li>104 preseturi din fabrică: basuri, clopote, pad-uri și percuție</li>
+            <li>144 preseturi din fabrică: basuri, clopote, pad-uri și percuție</li>
             <li>Secvențiator cu 16 pași, blocare pe tonalitate/scară, legături, slide-uri și undo</li>
             <li>Saturație Volterra CHARACTER, Chorus și Echo ping-pong sincronizat</li>
           </ul>
@@ -220,71 +220,146 @@
 
     <section id="presets" class="section container">
       <div class="section-head">
-        <h2>104 preseturi din fabrică</h2>
-        <p>Basuri, clopote, pad-uri, lead-uri, secvențe și percuție. Clipurile se încarcă doar când apeși play.</p>
-        <p class="muted">Randate de scripturile demo din <code>docs/demo</code>, cu versiunea Linux a VST3 construită în CI, câte un acord ținut pe preset (nu pluginul Windows livrat). Sunt dezvoltatorul; sunt randările mele, nu un test de ascultare.</p>
+        <h2>144 preseturi din fabrică</h2>
+        <p>Basuri, clopote, pad-uri, lead-uri, secvențe și percuție. Mai jos sunt cele douăsprezece preseturi care împing NeonSynth cel mai departe: fiecare suprapune multe etape ale lanțului de semnal și fiecare e cântat așa cum trebuie ascultat. Clipurile se încarcă doar când apeși play.</p>
+        <p class="muted">Randate de <code>docs/demo/render_limits.py</code> din build-ul VST3 pentru Linux (nu din pluginul livrat pentru Windows), fiecare normalizat la -1 dBFS. Sunt dezvoltatorul; acestea sunt randările mele, nu un test de ascultare.</p>
       </div>
 
       <div class="grid-3">
-        <article class="card">
-          <span class="tag tag-magenta">BIBLIOTECA DE FABRICĂ</span>
-          <h3>Turul bibliotecii de fabrică</h3>
-          <audio controls preload="none" aria-label="Demo audio: turul bibliotecii de fabrică">
-            <source src="../assets/factory-library-tour.mp3" type="audio/mpeg">
+        <article class="card limit-card">
+          <span class="tag tag-magenta">LA LIMITĂ &middot; PAD</span>
+          <h3>125&nbsp;Event Horizon</h3>
+          <p><strong>De ce e interesant:</strong> Unda custom are doar armonice impare; FM la 2:1 adaugă armonicele pare, iar un filtru comb acordat la o jumătate de perioadă rezonează exact pe ele. Modulația lentă a feedback-ului face apoi ca cele două familii de armonice să-și schimbe locul, o formă care se obține doar suprapunând trei etape.</p>
+          <p class="muted"><strong>Ascultă:</strong> armonicele pare care cresc și se sting cam la fiecare 12 secunde; presiunea pe al doilea acord deschide filtrul.</p>
+          <audio controls preload="none" aria-label="Event Horizon demo audio">
+            <source src="../assets/limits/125-event-horizon.mp3" type="audio/mpeg">
           </audio>
-          <p class="muted"><a href="../assets/factory-library-tour.txt">Lista de repere cu timpii de start și nivelurile de vârf (text)</a></p>
         </article>
-
-        <article class="card">
-          <span class="tag tag-magenta">FAVORITE</span>
-          <h3>Colajul favoritelor</h3>
-          <p>O listă-exemplu de patru preseturi (Touch FM Keys, Warm Sub, Glass Bell, Pressure Swell), redate unul după altul pe același acord ținut, așa cum face scriptul cu preseturile marcate cu inimioară. Preseturile utilizatorului sunt omise.</p>
-          <audio controls preload="none" aria-label="Demo audio: colajul favoritelor">
-            <source src="../assets/favourites-reel.mp3" type="audio/mpeg">
+        <article class="card limit-card">
+          <span class="tag tag-magenta">LA LIMITĂ &middot; PAD</span>
+          <h3>126&nbsp;Tuned Cloud Cathedral</h3>
+          <p><strong>De ce e interesant:</strong> Norii granulari de obicei șterg înălțimea sunetului. Aici un filtru comb acordat pe notă (feedback 85%) rezonează ca o coardă și scoate o înălțime clară din norul de suflu: ideea Karplus&ndash;Strong aplicată granulelor, cu un ring modulator la 2:1 deasupra.</p>
+          <p class="muted"><strong>Ascultă:</strong> o înălțime ca de cor în interiorul norului. În sintetizator, coboară DELAY și se dizolvă în aer.</p>
+          <audio controls preload="none" aria-label="Tuned Cloud Cathedral demo audio">
+            <source src="../assets/limits/126-tuned-cloud-cathedral.mp3" type="audio/mpeg">
           </audio>
-          <p class="muted"><a href="../assets/favourites-reel.txt">Lista de repere (text)</a></p>
         </article>
-
-        <article class="card">
-          <span class="tag tag-magenta">VELOCITATE</span>
-          <h3>Velocitatea ca reglaj de timbru</h3>
-          <p>Touch FM Keys cântat la velocitatea 25, 55, 90 și 127, apoi Accent Fold Bass redându-și propria secvență la volum egal, așa că accentele vin de la wavefolder.</p>
-          <audio controls preload="none" aria-label="Demo audio: velocitatea ca reglaj de timbru">
-            <source src="../assets/velocity-demo.mp3" type="audio/mpeg">
+        <article class="card limit-card">
+          <span class="tag tag-magenta">LA LIMITĂ &middot; SECVENȚE</span>
+          <h3>127&nbsp;Probability Acid Storm</h3>
+          <p><strong>De ce e interesant:</strong> Velocity-ul controlează în același timp wavefolder-ul, FM-ul și filtrul, iar pașii cu probabilitate decid ce note se cântă, așa că o linie acid clasică devine generativă: nu se repetă niciodată, dar rămâne în Mi frigian, cu swing, slide-uri și bitcrusher.</p>
+          <p class="muted"><strong>Ascultă:</strong> accentele care împăturesc mai tare unda și deschid filtrul; nicio măsură nu seamănă cu alta.</p>
+          <audio controls preload="none" aria-label="Probability Acid Storm demo audio">
+            <source src="../assets/limits/127-probability-acid-storm.mp3" type="audio/mpeg">
           </audio>
-          <details class="preset-list">
-            <summary>Lista de repere</summary>
-            <ul class="clean-list">
-              <li>0.0 s: Touch FM Keys, velocitate 25</li>
-              <li>3.1 s: velocitate 55</li>
-              <li>6.2 s: velocitate 90</li>
-              <li>9.3 s: velocitate 127</li>
-              <li>13.9 s: Accent Fold Bass, doar secvența</li>
-            </ul>
-          </details>
+        </article>
+        <article class="card limit-card">
+          <span class="tag tag-magenta">LA LIMITĂ &middot; SECVENȚE</span>
+          <h3>128&nbsp;Inharmonic Bell Garden</h3>
+          <p><strong>De ce e interesant:</strong> Fiecare oscilator de aici poate face doar armonice întregi, care sună acordat, nu a clopot. Un ring modulator la raportul 2,76 adaugă frecvențe sumă și diferență care cad între armonice, trucul clasic care transformă un ton armonic într-un clopot metalic.</p>
+          <p class="muted"><strong>Ascultă:</strong> acorduri mărite pe pașii secvențiatorului peste o linie în game de tonuri întregi, fiecare lovitură puțin dezacordată față de ea însăși, ca la clopotele reale.</p>
+          <audio controls preload="none" aria-label="Inharmonic Bell Garden demo audio">
+            <source src="../assets/limits/128-inharmonic-bell-garden.mp3" type="audio/mpeg">
+          </audio>
+        </article>
+        <article class="card limit-card">
+          <span class="tag tag-magenta">LA LIMITĂ &middot; LEAD</span>
+          <h3>129&nbsp;Chaos Fold Lead</h3>
+          <p><strong>De ce e interesant:</strong> Feedback-ul în jurul unui wavefolder este un sistem haotic: o mică schimbare a cantității îl trece de la ton la zgomot. Un LFO aleator schimbă cantitatea de șapte ori pe secundă, așa că fiecare clipă are alt grad de haos, ținut chiar sub zgomotul alb.</p>
+          <p class="muted"><strong>Ascultă:</strong> asperitatea care se schimbă sub o melodie pe care ai putea-o cânta, cu trepte de velocity și glide-uri legato.</p>
+          <audio controls preload="none" aria-label="Chaos Fold Lead demo audio">
+            <source src="../assets/limits/129-chaos-fold-lead.mp3" type="audio/mpeg">
+          </audio>
+        </article>
+        <article class="card limit-card">
+          <span class="tag tag-magenta">LA LIMITĂ &middot; PAD</span>
+          <h3>130&nbsp;Clangor Choir</h3>
+          <p><strong>De ce e interesant:</strong> Cu urmărirea KEY oprită, ring modulatorul folosește o singură purtătoare fixă de 97 Hz pentru toate notele, așa că benzile laterale cad altundeva față de fiecare acord. Timbrul depinde de tonalitatea în care cânți, lucru pe care un patch obișnuit nu îl face niciodată.</p>
+          <p class="muted"><strong>Ascultă:</strong> aceeași formă de acord în Do, Fa#, La și Re, cu alt timbru metalic de fiecare dată.</p>
+          <audio controls preload="none" aria-label="Clangor Choir demo audio">
+            <source src="../assets/limits/130-clangor-choir.mp3" type="audio/mpeg">
+          </audio>
+        </article>
+        <article class="card limit-card">
+          <span class="tag tag-magenta">LA LIMITĂ &middot; FX</span>
+          <h3>131&nbsp;Comb Nebula</h3>
+          <p><strong>De ce e interesant:</strong> Nu există deloc înălțime de oscilator: zgomotul intră într-un filtru comb cu feedback 96%, care rezonează pe înălțimea notei. E modelare fizică pornind de la zgomot. Apoi un pitch envelope urcă tot comb-ul două octave în trei secunde.</p>
+          <p class="muted"><strong>Ascultă:</strong> suflul care devine coarde ciupite ce urcă până la acord.</p>
+          <audio controls preload="none" aria-label="Comb Nebula demo audio">
+            <source src="../assets/limits/131-comb-nebula.mp3" type="audio/mpeg">
+          </audio>
+        </article>
+        <article class="card limit-card">
+          <span class="tag tag-magenta">LA LIMITĂ &middot; BAS</span>
+          <h3>132&nbsp;Tectonic Sub</h3>
+          <p><strong>De ce e interesant:</strong> FM la raportul 0,5 pune modulatorul cu o octavă sub notă, deci adaugă subarmonice sub fundamentală, nu armonice deasupra ei. Velocity-ul deschide împreună FM-ul și wavefolder-ul.</p>
+          <p class="muted"><strong>Ascultă:</strong> notele moi care rămân rotunde și cele tari care se deschid; notele suprapuse alunecă una într-alta.</p>
+          <audio controls preload="none" aria-label="Tectonic Sub demo audio">
+            <source src="../assets/limits/132-tectonic-sub.mp3" type="audio/mpeg">
+          </audio>
+        </article>
+        <article class="card limit-card">
+          <span class="tag tag-magenta">LA LIMITĂ &middot; SECVENȚE</span>
+          <h3>133&nbsp;Harmonic Minor Machine</h3>
+          <p><strong>De ce e interesant:</strong> Secvențiatorul construiește acorduri diatonice pe fiecare pas din gama aleasă. În La minor armonic, treapta a șaptea urcată, Sol#, face din acordul pe Mi un Mi major, sensibila care trage înapoi spre La: teorie muzicală pe care o auzi într-o singură măsură.</p>
+          <p class="muted"><strong>Ascultă:</strong> Sol# din al patrulea acord (Am, F, Dm, E).</p>
+          <audio controls preload="none" aria-label="Harmonic Minor Machine demo audio">
+            <source src="../assets/limits/133-harmonic-minor-machine.mp3" type="audio/mpeg">
+          </audio>
+        </article>
+        <article class="card limit-card">
+          <span class="tag tag-magenta">LA LIMITĂ &middot; LEAD</span>
+          <h3>134&nbsp;Pressure Beast</h3>
+          <p><strong>De ce e interesant:</strong> Un singur gest, apăsarea mai tare a unei clape ținute, mișcă împreună cutoff-ul, volumul și vibrato-ul, așa că sunetul răspunde ca un instrument cu arcuș sau de suflat, nu ca un întrerupător.</p>
+          <p class="muted"><strong>Ascultă:</strong> fiecare notă care crește și începe să cânte pe măsură ce crește presiunea.</p>
+          <audio controls preload="none" aria-label="Pressure Beast demo audio">
+            <source src="../assets/limits/134-pressure-beast.mp3" type="audio/mpeg">
+          </audio>
+        </article>
+        <article class="card limit-card">
+          <span class="tag tag-magenta">LA LIMITĂ &middot; SECVENȚE</span>
+          <h3>135&nbsp;Carved Fourier Pulse</h3>
+          <p><strong>De ce e interesant:</strong> Trei ritmuri pe trei scări de timp: adâncimile CHOP desenate taie trepte în fiecare ciclu al undei, secvențiatorul merge în triolete de șaisprezecimi, iar un LFO dinte de fierăstrău sincronizat mișcă filtrul la fiecare optime.</p>
+          <p class="muted"><strong>Ascultă:</strong> un timbru care pulsează în interiorul fiecărei note și un ritm în jurul ei.</p>
+          <audio controls preload="none" aria-label="Carved Fourier Pulse demo audio">
+            <source src="../assets/limits/135-carved-fourier-pulse.mp3" type="audio/mpeg">
+          </audio>
+        </article>
+        <article class="card limit-card">
+          <span class="tag tag-magenta">LA LIMITĂ &middot; FX</span>
+          <h3>136&nbsp;Total Signal Path</h3>
+          <p><strong>De ce e interesant:</strong> Toate etapele instrumentului deodată: armonice custom, CHOP, zgomot, wavefolder, ring și FM, toate cele trei rute de feedback sub LFO, anvelope de pitch și filtru, velocity și presiune. E tot lanțul de semnal într-un singur patch.</p>
+          <p class="muted"><strong>Ascultă:</strong> cum rămâne muzică, nu terci. În sintetizator, oprește etapele una câte una și auzi cum pleacă fiecare.</p>
+          <audio controls preload="none" aria-label="Total Signal Path demo audio">
+            <source src="../assets/limits/136-total-signal-path.mp3" type="audio/mpeg">
+          </audio>
         </article>
       </div>
 
+      <!-- @DEMO_WAVS_START@ The Pages build keeps this card only once the release has the demo WAV zip (scripts/build_download_pages.py). -->
       <article class="card card-cyan" style="margin-top: 1.5rem;">
-        <span class="tag tag-cyan">SPAȚIU ȘI MIȘCARE</span>
-        <h3>Chorus stereo, echo ping-pong, pitch envelope</h3>
-        <p>Chorus stereo, echo ping-pong sincronizat și pitch envelope pentru kick-uri, tom-uri și pad-uri.</p>
-        <picture><source srcset="../assets/images/fig17-fx-page.webp" type="image/webp"><img class="plot" src="../assets/images/fig17-fx-page.png" alt="Pagina FX din NeonSynth" width="1264" height="430" decoding="async" loading="lazy"></picture>
-        <audio controls preload="none" aria-label="Demo audio: spațiu și mișcare">
-          <source src="../assets/space-fx.mp3" type="audio/mpeg">
-          <source src="https://github.com/kv244/NeonSynth/releases/download/demo/neonsynth-demo.wav" type="audio/wav">
-        </audio>
+        <span class="tag tag-cyan">CALITATE COMPLETĂ</span>
+        <h3>Toate demo-urile în WAV</h3>
+        <p>Toate piesele demo, câte un clip pentru fiecare preset din fabrică și aceste douăsprezece, ca WAV 48 kHz 24 de biți într-o singură arhivă zip (circa @DEMO_WAVS_MB@ MB), atașată release-ului v@VERSION@.</p>
+        <p><a class="btn btn-outline" href="../download/demo-wavs/">Descarcă arhiva WAV</a></p>
+      </article>
+      <!-- @DEMO_WAVS_END@ -->
+
+      <article class="card card-cyan" style="margin-top: 1.5rem;">
+        <span class="tag tag-cyan">LISTA DE PRESETURI</span>
+        <h3>Toate cele 144 preseturi din fabrică</h3>
+        <p class="muted">MP3-urile tuturor demo-urilor sunt în <a href="https://github.com/kv244/NeonSynth/tree/master/demos">folderul demos de pe GitHub</a>.</p>
         <details class="preset-list">
-          <summary>Toate cele 104 preseturi din fabrică, pe categorii</summary>
+          <summary>Toate cele 144 preseturi din fabrică, pe categorii</summary>
           <p class="muted">Numerotate ca în meniul de preseturi al sintetizatorului.</p>
           <ul class="clean-list">
-          <li><strong>Clape</strong>: 1&nbsp;Glass Bell, 2&nbsp;Comb Chime, 3&nbsp;Marimba Chop, 17&nbsp;Drawbar Organ, 18&nbsp;Square Ladder, 25&nbsp;Tubular Bells, 27&nbsp;Orchestra Hit, 31&nbsp;FM Electric Piano, 37&nbsp;Self-Oscillating Bell, 39&nbsp;Tuned Comb Pluck, 44&nbsp;Dub Chord, 48&nbsp;Damped Room Keys, 50&nbsp;Touch FM Keys, 53&nbsp;Minor Seventh Stabs, 54&nbsp;Dorian Organ Chords, 61&nbsp;Rave Minor Stab, 62&nbsp;Major Key Progression, 68&nbsp;Saw Ramp Wah, 77&nbsp;Pitch-Click Pluck, 85&nbsp;Pad One-Shot, 88&nbsp;Tape Slap Keys, 93&nbsp;Major Triad Brass, 94&nbsp;Diminished Tension, 96&nbsp;Sus2 Pluck, 97&nbsp;Dominant Seventh Keys, 99&nbsp;Silent Film Dim7, 102&nbsp;Ring Beat Organ, 104&nbsp;Code: Fold by Hand</li>
-          <li><strong>Bas</strong>: 4&nbsp;Warm Sub, 5&nbsp;Folded Growl, 19&nbsp;Octave Stack, 32&nbsp;FM Bass, 38&nbsp;Feedback Growl, 70&nbsp;Sample-and-Hold Burble, 90&nbsp;Sub Octave Saturator, 92&nbsp;Velocity Growl</li>
-          <li><strong>Lead</strong>: 6&nbsp;Chopped Lead, 20&nbsp;Hollow Reed, 21&nbsp;Phase Matters, 22&nbsp;Aliased Arcade, 33&nbsp;FM Brass, 40&nbsp;Fold Scream, 66&nbsp;Square Octave Flip, 76&nbsp;Swoop-Up Lead, 89&nbsp;Klang Brass, 91&nbsp;Bitecrushed Lead, 101&nbsp;Resonant Saw Sweep, 103&nbsp;Code: Cutoff by Hand</li>
-          <li><strong>Pad</strong>: 7&nbsp;Sampled Pad, 8&nbsp;Shimmer Cloud, 9&nbsp;Frozen Cloud, 23&nbsp;Vowel Ah, 28&nbsp;Swelling Brass Pad, 34&nbsp;Warm Console, 35&nbsp;Glass Choir, 41&nbsp;Breathing Drone, 45&nbsp;Chorused Strings, 47&nbsp;Hall Pad, 52&nbsp;Pressure Swell, 55&nbsp;Frozen Choir, 60&nbsp;One-Finger Strings, 64&nbsp;Pressure Chord Swell, 65&nbsp;Grain Chord Cloud, 67&nbsp;Square Trance Gate, 69&nbsp;Backwards Swell, 73&nbsp;Random Drift Pad, 74&nbsp;Four-Bar Tide, 86&nbsp;Pad Release Tail, 87&nbsp;Notch Sweep, 95&nbsp;Augmented Dream, 98&nbsp;Half-Diminished Pad</li>
-          <li><strong>Secvențe</strong>: 10&nbsp;Rounded Bass, 11&nbsp;Random Pluck, 12&nbsp;Broken Radio, 26&nbsp;Acid Line, 36&nbsp;Gated Ramp, 51&nbsp;Accent Fold Bass, 57&nbsp;Generative Bells, 58&nbsp;Broken Arp, 63&nbsp;Harmonic Minor Pulse, 78&nbsp;Swung Blues Bass, 79&nbsp;Phrygian Triplets, 80&nbsp;Lydian Rolls, 81&nbsp;Mixolydian Shuffle, 82&nbsp;Locrian Clock, 83&nbsp;Whole-Tone Dream, 84&nbsp;Latched Transpose, 100&nbsp;Sequenced Chord Progression</li>
-          <li><strong>Percuție</strong>: 13&nbsp;Closed Hat Loop, 29&nbsp;Ring Clang, 42&nbsp;Analog Kick, 46&nbsp;Pitch-Drop Tom</li>
-          <li><strong>FX</strong>: 14&nbsp;Wind Sweep, 15&nbsp;Gale, 16&nbsp;Drifting Cloud, 24&nbsp;Fold-back Siren, 30&nbsp;Fixed Robot, 43&nbsp;Laser Zap, 49&nbsp;Swell Echo Wash, 56&nbsp;Tempo Cloud, 59&nbsp;Breathing Feedback, 71&nbsp;Computer Bleeps, 72&nbsp;Saw Siren, 75&nbsp;Rising Chirp</li>
+          <li><strong>Clape</strong>: 1&nbsp;Glass Bell, 2&nbsp;Comb Chime, 3&nbsp;Marimba Chop, 17&nbsp;Drawbar Organ, 18&nbsp;Square Ladder, 25&nbsp;Tubular Bells, 27&nbsp;Orchestra Hit, 31&nbsp;FM Electric Piano, 37&nbsp;Self-Oscillating Bell, 39&nbsp;Tuned Comb Pluck, 44&nbsp;Dub Chord, 48&nbsp;Damped Room Keys, 50&nbsp;Touch FM Keys, 53&nbsp;Minor Seventh Stabs, 54&nbsp;Dorian Organ Chords, 61&nbsp;Rave Minor Stab, 62&nbsp;Major Key Progression, 68&nbsp;Saw Ramp Wah, 77&nbsp;Pitch-Click Pluck, 85&nbsp;Pad One-Shot, 88&nbsp;Tape Slap Keys, 93&nbsp;Major Triad Brass, 94&nbsp;Diminished Tension, 96&nbsp;Sus2 Pluck, 97&nbsp;Dominant Seventh Keys, 99&nbsp;Silent Film Dim7, 102&nbsp;Ring Beat Organ, 104&nbsp;Code: Fold by Hand, 137&nbsp;Slow Staircase, 141&nbsp;Twin Character Keys</li>
+          <li><strong>Bas</strong>: 4&nbsp;Warm Sub, 5&nbsp;Folded Growl, 19&nbsp;Octave Stack, 32&nbsp;FM Bass, 38&nbsp;Feedback Growl, 70&nbsp;Sample-and-Hold Burble, 90&nbsp;Sub Octave Saturator, 92&nbsp;Velocity Growl, 105&nbsp;Drive Sub, 106&nbsp;Reese, 107&nbsp;Acid, 108&nbsp;Wub, 109&nbsp;Pluck Bass, 110&nbsp;Crush Bass, 132&nbsp;Tectonic Sub, 140&nbsp;Twin Drive Bass</li>
+          <li><strong>Lead</strong>: 6&nbsp;Chopped Lead, 20&nbsp;Hollow Reed, 21&nbsp;Phase Matters, 22&nbsp;Aliased Arcade, 33&nbsp;FM Brass, 40&nbsp;Fold Scream, 66&nbsp;Square Octave Flip, 76&nbsp;Swoop-Up Lead, 89&nbsp;Klang Brass, 91&nbsp;Bitecrushed Lead, 101&nbsp;Resonant Saw Sweep, 103&nbsp;Code: Cutoff by Hand, 121&nbsp;Pulse Chorus, 122&nbsp;Touch FM Lead, 123&nbsp;Fold Touch, 124&nbsp;Glide Singer, 129&nbsp;Chaos Fold Lead, 134&nbsp;Pressure Beast, 138&nbsp;Slow Fold Bloom</li>
+          <li><strong>Pad</strong>: 7&nbsp;Sampled Pad, 8&nbsp;Shimmer Cloud, 9&nbsp;Frozen Cloud, 23&nbsp;Vowel Ah, 28&nbsp;Swelling Brass Pad, 34&nbsp;Warm Console, 35&nbsp;Glass Choir, 41&nbsp;Breathing Drone, 45&nbsp;Chorused Strings, 47&nbsp;Hall Pad, 52&nbsp;Pressure Swell, 55&nbsp;Frozen Choir, 60&nbsp;One-Finger Strings, 64&nbsp;Pressure Chord Swell, 65&nbsp;Grain Chord Cloud, 67&nbsp;Square Trance Gate, 69&nbsp;Backwards Swell, 73&nbsp;Random Drift Pad, 74&nbsp;Four-Bar Tide, 86&nbsp;Pad Release Tail, 87&nbsp;Notch Sweep, 95&nbsp;Augmented Dream, 98&nbsp;Half-Diminished Pad, 117&nbsp;Mixolydian Sus2, 119&nbsp;Whole Tone Aug, 125&nbsp;Event Horizon, 126&nbsp;Tuned Cloud Cathedral, 130&nbsp;Clangor Choir, 142&nbsp;Twin Chorus Pad</li>
+          <li><strong>Secvențe</strong>: 10&nbsp;Rounded Bass, 11&nbsp;Random Pluck, 12&nbsp;Broken Radio, 26&nbsp;Acid Line, 36&nbsp;Gated Ramp, 51&nbsp;Accent Fold Bass, 57&nbsp;Generative Bells, 58&nbsp;Broken Arp, 63&nbsp;Harmonic Minor Pulse, 78&nbsp;Swung Blues Bass, 79&nbsp;Phrygian Triplets, 80&nbsp;Lydian Rolls, 81&nbsp;Mixolydian Shuffle, 82&nbsp;Locrian Clock, 83&nbsp;Whole-Tone Dream, 84&nbsp;Latched Transpose, 100&nbsp;Sequenced Chord Progression, 116&nbsp;Dorian Gaps, 118&nbsp;Dim7 Harmonic, 120&nbsp;Lydian Numerals, 127&nbsp;Probability Acid Storm, 128&nbsp;Inharmonic Bell Garden, 133&nbsp;Harmonic Minor Machine, 135&nbsp;Carved Fourier Pulse, 143&nbsp;Record Loop Dorian, 144&nbsp;Record Loop Stack</li>
+          <li><strong>Percuție</strong>: 13&nbsp;Closed Hat Loop, 29&nbsp;Ring Clang, 42&nbsp;Analog Kick, 46&nbsp;Pitch-Drop Tom, 111&nbsp;808 Kick, 112&nbsp;Snare, 113&nbsp;Open Hat, 114&nbsp;Cowbell, 115&nbsp;Clap</li>
+          <li><strong>FX</strong>: 14&nbsp;Wind Sweep, 15&nbsp;Gale, 16&nbsp;Drifting Cloud, 24&nbsp;Fold-back Siren, 30&nbsp;Fixed Robot, 43&nbsp;Laser Zap, 49&nbsp;Swell Echo Wash, 56&nbsp;Tempo Cloud, 59&nbsp;Breathing Feedback, 71&nbsp;Computer Bleeps, 72&nbsp;Saw Siren, 75&nbsp;Rising Chirp, 131&nbsp;Comb Nebula, 136&nbsp;Total Signal Path, 139&nbsp;Slow Ringing Stack</li>
           </ul>
         </details>
       </article>
