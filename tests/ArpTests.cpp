@@ -541,6 +541,102 @@ namespace
         }
     }
 
+    /** The steps' chance and the block size (issues 192 and 193). */
+    void chanceAndBlockSizeTests()
+    {
+        std::printf ("Chance, and the block size\n");
+        const auto halfChance = [] (Rig& r)
+        {
+            for (int i = 0; i < StepSequencer::numSteps; ++i)
+                r.setStep (i, { true, 40 + i, 100, false, false, 50 });
+        };
+
+        // Which steps play on each press of one key, a whole pattern each; host: none, stopped, playing with SYNC off.
+        const auto presses = [&] (int host, int blockSize)
+        {
+            Rig r;
+            halfChance (r);
+            r.blockSize = blockSize;
+            r.hasHost = host > 0;
+            r.host.playing = host == 2;
+            r.controls.sync = host != 2;
+            std::vector<Samples> played;
+            for (int press = 0; press < 6; ++press)
+            {
+                const auto start = r.now + 77;
+                r.down (start, 60);
+                r.up (start + 16 * stepSamples - 10, 60);
+                r.runTo (start + 17 * stepSamples);
+                auto samples = r.samples (true, start);
+                for (auto& s : samples)
+                    s -= start;
+                played.push_back (samples);
+            }
+            return played;
+        };
+        for (const int host : { 0, 1, 2 })
+        {
+            const auto played = presses (host, 512);
+            const std::set<Samples> different (played.begin(), played.end());
+            check (different.size() == played.size() && presses (host, 77) == played,
+                   juce::String (host == 0 ? "no host" : host == 1 ? "host stopped" : "host playing, SYNC off")
+                       + ": each press of a key draws its own steps, the same at every block size");
+        }
+
+        {
+            Rig r (Order::random);   // the processor's reset: a render from it repeats
+            halfChance (r);
+            const auto press = [&r]
+            {
+                const auto start = r.now;
+                for (const int n : { 60, 62, 64, 65, 67 })
+                {
+                    r.down (start, n);
+                    r.up (start + 16 * stepSamples - 10, n);
+                }
+                r.runTo (start + 17 * stepSamples);
+                auto samples = r.samples (true, start);
+                for (auto& s : samples)
+                    s -= start;
+                return std::pair { r.notes (sequenced, start), samples };
+            };
+            r.router.restartDraws();
+            const auto first = press(), second = press();
+            r.router.restartDraws();
+            check (first != second && press() == first, "after a reset the same steps and Random notes play again");
+        }
+
+        // A playing host: the first key anywhere, also within the 2 ms of drift after a step.
+        for (const bool run : { false, true })
+        {
+            bool same = true, onGrid = true;
+            for (const auto order : { Order::up, Order::random })
+                for (const juce::int64 late : { 0, 1, 20, 60, 90, 120, 3000 })
+                {
+                    const auto render = [&] (int blockSize)
+                    {
+                        Rig r (order);
+                        halfChance (r);
+                        r.setStep (7, { true, 47, 100 });
+                        r.setStep (8, { true, 48, 100 });
+                        r.blockSize = blockSize;
+                        r.hasHost = r.host.playing = true;
+                        r.controls.sequencerOn = run;
+                        for (const int n : { 60, 62, 64, 65, 67 })
+                            r.down (7 * stepSamples + late, n);
+                        r.runTo (30 * stepSamples);
+                        return std::pair { firstOf (r.samples()), r.log() };
+                    };
+                    const auto reference = render (1);
+                    onGrid = onGrid && reference.first == (late == 0 ? 7 : 8) * stepSamples;
+                    for (const int blockSize : { 31, 64, 480, 512, 4096 })
+                        same = same && render (blockSize) == reference;
+                }
+            check (same && onGrid, "RUN " + juce::String (run ? "on" : "off")
+                                       + ", host playing: a key joins at the next step, with the same notes at every block size");
+        }
+    }
+
     void enterAndShownTests()
     {
         std::printf ("ENTER and what the editor shows\n");
@@ -746,6 +842,39 @@ namespace
             r.runTo (r.now + 100);
             check (latched && r.sounding().empty(), "a chord key HOLD kept, pressed again without CHORD after ARP: HOLD off ends it");
         }
+        for (const bool hold : { false, true })
+        {
+            // Issue 194: a key from ARP's time comes up under a chord that has its pitch.
+            Rig r;
+            r.controls.chord = Chord::Type::minor;
+            r.controls.hold = hold;
+            r.down (0, 60);
+            if (hold)
+                r.up (100, 60);
+            r.runTo (stepSamples);
+            r.controls.arp = Order::off;
+            r.down (r.now + 10, 57);
+            r.runTo (r.now + 100);
+            r.controls.hold = false;
+            if (! hold)
+                r.up (r.now, 60);
+            r.runTo (r.now + 100);
+            const bool whole = r.sounding() == std::set<std::pair<int, int>> { { keyboard, 57 }, { keyboard, 60 }, { keyboard, 64 } };
+            r.up (r.now, 57);
+            r.runTo (r.now + 100);
+            check (whole && r.sounding().empty(), juce::String (hold ? "a key HOLD kept" : "a key held") + " since ARP was on ends without a note of the chord played after it");
+        }
+        {
+            Rig r (Order::off);   // but a key with its own note, pressed after the chord, ends that note
+            r.controls.chord = Chord::Type::minor;
+            r.down (0, 57);
+            r.runTo (100);
+            r.controls.chord = Chord::Type::off;
+            r.down (100, 60);
+            r.up (200, 60);
+            r.runTo (300);
+            check (r.sounding() == std::set<std::pair<int, int>> { { keyboard, 57 }, { keyboard, 64 } }, "a plain key on a chord's pitch still ends its own note");
+        }
         {
             Rig r;   // a host's panic with keys down
             r.down (0, 60);
@@ -885,6 +1014,7 @@ int main()
     sampleOrderTests();
     holdAndChordTests();
     clockTests();
+    chanceAndBlockSizeTests();
     enterAndShownTests();
     stuckNoteTests();
     randomSessionTests();

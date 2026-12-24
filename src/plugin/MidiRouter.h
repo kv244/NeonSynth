@@ -105,6 +105,10 @@ public:
         reservation for playing is made here, sized for blocks of up to `maximumBlockSize` samples. */
     void prepare (int maximumBlockSize = 512);
 
+    /** Processor reset: the next key that starts the arp's own clock begins the chance and Random draws
+        again, so a render from a reset repeats. Patterns without ARP seed theirs at every start anyway. */
+    void restartDraws() noexcept                                { drawsRestart = true; }
+
     /** Bytes reserved for the playing MIDI by the last prepare() (for tests). */
     size_t getPlayMidiCapacity() const noexcept                 { return playMidiCapacity; }
 
@@ -164,6 +168,7 @@ private:
     bool wasArping = false;
     bool arpClockRunning = false;   // the internal clock is running for the arp
     int arpPosition = 0;            // the block is played up to here
+    bool drawsRestart = false;      // see restartDraws()
 
     /** The musical time this block starts at, and what the host says about it. */
     struct Clock
@@ -201,6 +206,9 @@ private:
     std::atomic<juce::uint64> chordShown { 0 };   // packed ChordShown (see the .cpp)
     void chordKeyDown (int root, juce::uint8 velocity, int position, const Controls& controls) noexcept;
     void chordKeyUp (int key, int position) noexcept;
+    /** This key has no note of its own sounding, and its pitch is one of the sounding chord's: the
+        chord ends it, not the key's note-off (issue 194: the key was the arp's when it went down). */
+    bool isOnlyTheChords (int key) const noexcept;
     void releaseChord (int position) noexcept;
     void publishChord (Chord::Type type, const Chord::Notes& notes, int played, bool silent = false) noexcept;
 

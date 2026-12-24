@@ -4,6 +4,7 @@
 
 #include "plugin/MidiRouter.h"
 #include "plugin/PlayingSynthesiser.h"
+#include <algorithm>
 #include <cmath>
 #include <cstring>
 #include <utility>
@@ -61,11 +62,17 @@ void MidiRouter::keyboardNoteOff (int note, int position) noexcept
 {
     if (chordKeysDown[(size_t) note])
         chordKeyUp (note, position);
-    else
+    else if (! isOnlyTheChords (note))
     {
         plainKeysDown[(size_t) note] = false;
         playMidi.addEvent (juce::MidiMessage::noteOff (keyboardChannel, note), position);
     }
+}
+
+bool MidiRouter::isOnlyTheChords (int key) const noexcept
+{
+    const auto end = chordSounding.note.begin() + chordSounding.count;
+    return ! plainKeysDown[(size_t) key] && std::find (chordSounding.note.begin(), end, key) != end;
 }
 
 void MidiRouter::releaseChord (int position) noexcept
@@ -395,6 +402,7 @@ void MidiRouter::startArp (const Controls& controls) noexcept
     releaseChord (0);
     chordRoot = -1;
     forEachKeyDown ([this] (int note) { playMidi.addEvent (juce::MidiMessage::noteOff (keyboardChannel, note), 0); });
+    plainKeysDown.fill (false);
 
     arpClockRunning = false;
 }
@@ -456,8 +464,8 @@ void MidiRouter::updateArpPool (int position, const Controls& controls) noexcept
 
 void MidiRouter::seedArpFromHost (const Clock& clock, double sampleRate) noexcept
 {
-    // The arp starts on its own clock (SYNC off) while the host plays: Random starts from the host's
-    // place, so the same render draws the same notes. With no host playing there is nothing to repeat.
+    // The arp starts on its own clock (SYNC off) while the host plays: Random and the steps' chance start
+    // from the host's place, so the same render draws the same notes. With no host playing there is nothing to repeat.
     if (clock.playHead == nullptr)
         return;
     if (const auto position = clock.playHead->getPosition(); position.hasValue() && position->getIsPlaying())
@@ -466,7 +474,11 @@ void MidiRouter::seedArpFromHost (const Clock& clock, double sampleRate) noexcep
         const auto bpm = position->getBpm();
         if (ppq.hasValue() && bpm.hasValue())
             if (const double sample = *ppq * 60.0 * sampleRate / *bpm; std::isfinite (sample))
-                arp.seed ((juce::int64) juce::jlimit (-9.0e18, 9.0e18, std::round (sample)) + arpPosition);
+            {
+                const auto startSample = (juce::int64) juce::jlimit (-9.0e18, 9.0e18, std::round (sample)) + arpPosition;
+                arp.seed (startSample);
+                sequencer.seedChance (startSample);
+            }
     }
 }
 
@@ -484,7 +496,7 @@ void MidiRouter::playArpUntil (int position, const Controls& controls, const Clo
         transport = clock.transport;
         transport.beat += (double) arpPosition * transport.bpm / (60.0 * controls.sampleRate);
         transport.playing = controls.sequencerOn || arp.hasNotes();
-        transport.letNotesFinish = arpClockRunning || ! arp.hasNotes();
+        transport.letNotesFinish = arpClockRunning || ! transport.playing;
         arpClockRunning = false;
         arp.setSeedOnRestart (true);
     }
@@ -495,11 +507,17 @@ void MidiRouter::playArpUntil (int position, const Controls& controls, const Clo
         {
             restartInternalClock();
             followInternalTempo (controls, clock.hostTempo);
+            if (std::exchange (drawsRestart, false))
+            {
+                arp.seed (0);
+                sequencer.seedChance (0);
+            }
             seedArpFromHost (clock, controls.sampleRate);
         }
         arpClockRunning = true;
         arp.setSeedOnRestart (controls.sequencerOn);
         transport = { true, internalBeatAt (internalSamples, controls.sampleRate), internalTempo };
+        transport.keepChanceDraws = ! controls.sequencerOn;
         internalSamples += numSamples;
     }
     else
@@ -702,7 +720,11 @@ const juce::MidiBuffer& MidiRouter::buildPlayMidi (const juce::MidiBuffer& input
         }
 
         if (noteOff)
+        {
+            if (isOnlyTheChords (bytes[1] & 0x7f))
+                continue;
             plainKeysDown[(size_t) (bytes[1] & 0x7f)] = false;   // its note-off passes here
+        }
 
         if (! noteOn || mode == SequencerMode::layer)
         {
