@@ -1825,6 +1825,8 @@ The state it starts from is the **seed**. Whenever playback starts, or jumps to 
 
 Because a jump reseeds from where it lands, a DAW that loops a region jumps back to the same position at the end of each pass, so each pass plays the same steps as the last, while the pattern inside one pass still varies from cycle to cycle. To hear fresh variations each time, start the transport at a different place.
 
+When ARP runs on its own clock (RUN off with no playing host to follow: the Standalone, a stopped host, or SYNC off), that clock starts at beat 0 with each first key, but a key press does not reseed the chance draws: they go on from where they were, so each press can bring different steps, as ARP Random does. The exception is SYNC off while the host is playing: then chance and Random are seeded from the host's position at that key, so a render from the same place repeats.
+
 How near a step comes to its chance, over a long time, is a matter of arithmetic: see Chapter M14 of the companion book, The DSP Behind NeonSynth, on chance (the mean and the spread of a step's play count). One consequence of the draws: a step at 100% takes no number, so the numbers go only to the steps below 100%. Change one step's chance to or from 100% and every later draw meets a different step, so other steps may play differently on the same pass; changing a chance between two values below 100% does not shift the numbers. For the listener the rule is simple: a step at 50% plays about half the time, but a short stretch can run anywhere; a step at 90% will sometimes miss twice in a row.
 
 ### LFO FEEDBACK: the loop that breathes

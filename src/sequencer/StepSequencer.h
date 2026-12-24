@@ -220,6 +220,9 @@ public:
             not cut (a gate runs out, a tie or slide goes on into the next step). Stopped: gates run
             out too; only tied and sliding notes, which no step would end, are released. */
         bool letNotesFinish = false;
+        /** v1.18.3, for the arp's own clock, which starts at 0 with each key: a start or a jump leaves
+            the chance draws where they are, or every key would bring the same steps (issue 192). */
+        bool keepChanceDraws = false;
     };
 
     /** Per-block playback settings, read from parameters by the processor. */
@@ -303,6 +306,9 @@ public:
     /** Stops the clock and lets the sounding notes run out their gates; tied and sliding ones end
         at `offset`. process() with a stopped, letNotesFinish transport then counts them down. */
     void stopClock (juce::MidiBuffer& midi, int offset) noexcept;
+
+    /** The chance draws begin again from this position, in samples (see "Probability"). Audio thread. */
+    void seedChance (juce::int64 startSample) noexcept   { chanceGenerator.seed (startSample); }
 
     /** Releases every sounding sequencer note at the given offset (e.g. when switched off). */
     void releaseAll (juce::MidiBuffer& midi, int offset) noexcept;
