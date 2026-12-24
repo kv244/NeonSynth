@@ -22,6 +22,10 @@ of every factory preset and the twelve "At the limits" clips, as 48 kHz 24-bit W
 latest release. Every sound is NeonSynth, the drums included. To listen without the big download, play the same demos as MP3
 in the [`demos` folder](demos/README.md) or a selection on the [website](https://kv244.github.io/NeonSynth/#sounds).
 
+**Works with the Arturia MiniLab 3 out of the box**: select it as a MIDI input (in a DAW, route it to NeonSynth's track)
+and the keys, velocity, pitch strip and mod strip play. For the faders and knobs, right-click any control and choose
+**Load MiniLab 3 map** ([what each one moves](docs/NeonSynth-User-Manual.md#midi-learn-map-a-knob-to-a-control)).
+
 **[Watch it played live](https://youtu.be/wh0MDSjokBQ)**: a video of the author playing NeonSynth with an Arturia MiniLab 3 keyboard.
 
 ## Highlights

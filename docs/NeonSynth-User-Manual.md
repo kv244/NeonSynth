@@ -464,7 +464,9 @@ For a ready-made sound instead, click **>** in the preset bar at the top of the 
 
 ### Play from a MIDI controller
 
-In standalone mode, enable the controller in **Options → Audio/MIDI Settings**, leave **RUN** off, and play the keyboard. In a DAW, load NeonSynth on an instrument/MIDI track, route the controller to that track, and enable the host's monitoring or record-arm function as required by the host. This has been tested with an Ableton Minilab 3 controller.
+In standalone mode, enable the controller in **Options → Audio/MIDI Settings**, leave **RUN** off, and play the keyboard. In a DAW, load NeonSynth on an instrument/MIDI track, route the controller to that track, and enable the host's monitoring or record-arm function as required by the host.
+
+**Arturia MiniLab 3.** It works with NeonSynth out of the box: its keys, velocity, pitch strip and mod strip need no setup beyond the MIDI input above (the mod strip is the vibrato of the [mod wheel](#pitch-bend-and-mod-wheel)). For its faders and knobs, right-click any control and choose **Load MiniLab 3 map** (see [MIDI learn](#midi-learn-map-a-knob-to-a-control)).
 
 The main editor does not provide an on-screen piano keyboard. If you have no hardware controller, play the sequencer's steps from the computer keyboard (see [step keys](#try-the-steps-on-the-computer-keyboard-step-keys)), run the sequencer, or route a virtual MIDI keyboard into the instrument.
 
