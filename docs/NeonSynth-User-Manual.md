@@ -8,7 +8,7 @@ NeonSynth is a learning synthesizer: a place to hear what a waveform sounds like
 
 For musicians, begin with one note and one waveform, without stacked oscillator layers obscuring what you are hearing. For coders, follow the same sound into the C++ implementation, from waveform generation through envelope, filter, and output; the interface and the code become two views of the same instrument ([voice architecture](https://github.com/kv244/NeonSynth/blob/v1.18.3/src/plugin/NeonSynthVoice.h)).
 
-**Instrument:** NeonSynth by Razvan Julian Petrescu / NeonResearch  
+**Instrument:** NeonSynth by Razvan Julian Petrescu / NeonResearch ([www.neonresearch.id](https://www.neonresearch.id/))  
 **Version:** NeonSynth v1.18, updated 28 December 2026 (what earlier versions of the manual added is listed under [Manual history](#manual-history))<br>
 **Applies to:** NeonSynth v1.18.3, source tag `v1.18.3`  
 **Formats:** VST3 instrument and standalone application; a Windows installer is supplied with each release ([latest release](https://github.com/kv244/NeonSynth/releases/latest)).  
