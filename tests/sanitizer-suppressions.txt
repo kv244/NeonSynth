@@ -12,3 +12,8 @@ nonnull-attribute:juce_MemoryBlock.cpp
 # in C++17; defined in C++20 (which NeonSynth uses since the C++20 step) as the multiplication every
 # compiler already does. Kept because a compiler's UBSan may still report it.
 shift-base:juce_FlacAudioFormat.cpp
+
+# libjpeg (jpglib), bundled with JUCE, shifts signed longs left: its bit buffer (jdhuff.c), whose used
+# bits fall off the top, and negative coefficients (jidctint.c). Written for C, where every compiler
+# does the plain thing. LatticeTests is the first test to decode a JPEG.
+shift-base:jpglib

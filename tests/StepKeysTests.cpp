@@ -15,12 +15,15 @@
       - Ctrl, Alt and Cmd keys are shortcuts, never step keys.
       - Two keys on steps with the same note: the note ends when the last of them is up.
       - Closing the editor releases a key still held.
+      - In the Standalone the editor takes the keyboard when its window has it, with no click first
+        (a JUCE window takes the focus itself when it opens); it leaves a text field's focus alone.
       - At MONO with LEGATO, a MIDI key and a step key held together and let go in either order
         leave nothing sounding (a step key stays out of the keyboard's legato stack).
 
     Part of the offscreen editor tests (see EditorTests.cpp); on Linux it needs an X display.
 */
 #include "EditorTestHelpers.h"
+#include "DesktopWindowSupport.h"
 #include "gui/NeonSynthEditor.h"
 #include <set>
 
@@ -165,6 +168,49 @@ int main()
         render (processor, 0.05);
         check (! anySounding(), stepKeyFirst ? "MONO + LEGATO: step key up, then the MIDI key: nothing left sounding"
                                                        : "MONO + LEGATO: MIDI key up, then the step key: nothing left sounding");
+    }
+
+    std::printf ("\nThe Standalone's window has the keyboard\n");
+    {
+        desktoptest::ignoreXErrorsLikeAJuceApplication();
+        juce::AudioProcessor::setTypeOfNextNewPlugin (juce::AudioProcessor::wrapperType_Standalone);
+        NeonSynthProcessor standalone;
+        juce::AudioProcessor::setTypeOfNextNewPlugin (juce::AudioProcessor::wrapperType_Undefined);
+        standalone.getMidiLearn().setDefaultFile ({});
+        juce::DocumentWindow window ("Step keys", juce::Colours::black, juce::DocumentWindow::closeButton);
+        window.setContentOwned (standalone.createEditorAndMakeActive(), true);
+        auto* editor = window.getContentComponent();
+        juce::TextEditor field;
+        editor->addAndMakeVisible (field);
+        const auto waitFor = [] (auto&& condition)
+        {
+            for (int waited = 0; ! condition() && waited < 3000; waited += 20)
+                pump (20);
+            return condition();
+        };
+
+        window.setVisible (true);
+        window.toFront (true);
+        window.grabKeyboardFocus();
+        if (waitFor ([] { return juce::Process::isForegroundProcess(); }))
+        {
+            // Test programs running side by side share the display: one may take the focus for a moment.
+            const auto editorHasIt = [&window, editor]
+            {
+                if (! juce::Process::isForegroundProcess())
+                    window.toFront (true);
+                return editor->hasKeyboardFocus (false);
+            };
+            check (waitFor (editorHasIt), "the editor takes it from the window, with no click");
+            field.grabKeyboardFocus();
+            pump (200);
+            check (! editor->hasKeyboardFocus (false), "but not from a text field");
+        }
+        else
+        {
+            std::printf ("  SKIP  this display gives the window no focus\n");
+        }
+        standalone.editorBeingDeleted (dynamic_cast<juce::AudioProcessorEditor*> (editor));   // as the Standalone's own window does
     }
 
     return finish();
