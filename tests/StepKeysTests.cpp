@@ -210,6 +210,7 @@ int main()
         {
             std::printf ("  SKIP  this display gives the window no focus\n");
         }
+        standalone.editorBeingDeleted (dynamic_cast<juce::AudioProcessorEditor*> (editor));   // as the Standalone's own window does
     }
 
     return finish();

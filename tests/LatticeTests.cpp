@@ -28,10 +28,21 @@ namespace
     const juce::KeyPress chord (0x52, juce::ModifierKeys::commandModifier, 0);
     const juce::KeyPress escape (juce::KeyPress::escapeKey);
 
-    std::unique_ptr<juce::AudioProcessorEditor> editorOf (NeonSynthProcessor& processor)
+    /** Closes an editor the way a plug-in wrapper does: the processor is told first. */
+    struct CloseEditor
+    {
+        NeonSynthProcessor* processor;
+        void operator() (juce::AudioProcessorEditor* editor) const
+        {
+            processor->editorBeingDeleted (editor);
+            delete editor;
+        }
+    };
+
+    std::unique_ptr<juce::AudioProcessorEditor, CloseEditor> editorOf (NeonSynthProcessor& processor)
     {
         processor.getMidiLearn().setDefaultFile ({});
-        return std::unique_ptr<juce::AudioProcessorEditor> (processor.createEditorAndMakeActive());
+        return { processor.createEditorAndMakeActive(), CloseEditor { &processor } };
     }
 
     /** How many pixels of an area are not the window's background. */
