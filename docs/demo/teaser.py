@@ -60,7 +60,7 @@ CAPTIONS = [
 SHOTS = [
     (0.0, 0, 222, 600), (4.0, 0, 212, 640), (5.2, 0, 205, 900), (8.0, 0, 205, 900),
     (9.0, 0, 85, 1160), (12.0, 0, 85, 1160), (13.0, 420, 85, 860), (16.0, 420, 85, 860),
-    (16.6, 640, 560, 636), (19.0, 640, 560, 636), (20.5, 0, 262, 1280), (24.0, 0, 262, 1280),
+    (16.6, 640, 560, 636), (18.0, 640, 560, 636), (19.0, 0, 262, 1280), (24.0, 0, 262, 1280),
     (24.8, 424, 88, 536), (28.0, 424, 88, 536), (28.8, 416, 300, 860), (32.0, 416, 300, 860),
     (33.2, None, None, None), (LENGTH, None, None, None),
 ]
@@ -163,7 +163,7 @@ def backing() -> dict[str, tuple[Timeline, float]]:
         parts[name] = (t, level)
         return t
 
-    kick = part("kick", BEATER_KICK, 3.0)
+    kick = part("kick", BEATER_KICK, 1.5)
     beats = [4 + i * 2 * BEAT for i in range(8)] + [12 + i * BEAT for i in range(4)] \
         + [DROP + i * BEAT for i in range(round((STOP - DROP) / BEAT))]
     for at in beats:
@@ -181,7 +181,7 @@ def backing() -> dict[str, tuple[Timeline, float]]:
         if not 14 <= 8 + i * BEAT / 2 < DROP:
             hat.note(8 + i * BEAT / 2, 0.05, 60, 95 if i % 2 else 55)
 
-    bass = part("bass", DRIVE_SUB, -9.0)
+    bass = part("bass", DRIVE_SUB, -12.0)
     pad = part("pad", HALL_PAD, -9.0)
     for bar in range(11):
         at = DROP + bar * 4 * BEAT
