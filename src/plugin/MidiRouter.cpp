@@ -6,6 +6,7 @@
 #include "plugin/PlayingSynthesiser.h"
 #include <cmath>
 #include <cstring>
+#include <utility>
 
 namespace
 {
@@ -36,6 +37,8 @@ void MidiRouter::prepare (int maximumBlockSize)
     restartInternalClock();
     numHeldKeys    = 0;
     chordKeysDown.fill (false);
+    plainKeysDown.fill (false);
+    plainStepKeysDown.fill (false);
     chordRoot = -1;
     chordSounding = {};
     lastChord = {};
@@ -59,7 +62,10 @@ void MidiRouter::keyboardNoteOff (int note, int position) noexcept
     if (chordKeysDown[(size_t) note])
         chordKeyUp (note, position);
     else
+    {
+        plainKeysDown[(size_t) note] = false;
         playMidi.addEvent (juce::MidiMessage::noteOff (keyboardChannel, note), position);
+    }
 }
 
 void MidiRouter::releaseChord (int position) noexcept
@@ -101,6 +107,7 @@ void MidiRouter::chordKeyDown (int root, juce::uint8 velocity, int position, con
         chordSounding.note[(size_t) chordSounding.count++] = note;
     }
 
+    plainKeysDown[(size_t) root] = false;   // the root's note is the chord's now, and ends with it
     chordRoot = root;
     releasePressureOwnership (root);   // a new chord on the same key replaces the old one's
     for (int i = 0; i < chordSounding.count; ++i)
@@ -120,6 +127,8 @@ void MidiRouter::releasePressureOwnership (int key) noexcept
 void MidiRouter::chordKeyUp (int key, int position) noexcept
 {
     chordKeysDown[(size_t) key] = false;
+    if (std::exchange (plainKeysDown[(size_t) key], false))   // pressed again with CHORD off: its own note
+        playMidi.addEvent (juce::MidiMessage::noteOff (keyboardChannel, key), position);
     if (key != chordRoot)
         return;   // an older key: its chord was replaced when the newer one went down
     releaseChord (position);
@@ -133,12 +142,14 @@ bool MidiRouter::playStepChordEvent (StepChords& chords, int channel, bool isNot
 {
     root &= 0x7f;
     const bool chording = controls.chordSteps && controls.chord != Chord::Type::off;
+    const bool wasSilenced = std::exchange (chords.silenced[(size_t) root], false);   // a new note-on replaces it too
+    if (wasSilenced)
+        --chords.busy;
 
     if (! isNoteOn)
     {
-        if (chords.silenced[(size_t) root])   // a chord SCALE kept silent: nothing to end
+        if (wasSilenced)   // a chord SCALE kept silent: nothing to end
         {
-            chords.silenced[(size_t) root] = false;
             if (&chords == &stepKeyChords && shownBy == ShownBy::stepKey && shownRoot == root)
                 chordShown.store (0, std::memory_order_relaxed);
             return true;
@@ -167,6 +178,7 @@ bool MidiRouter::playStepChordEvent (StepChords& chords, int channel, bool isNot
     if (! Harmony::fits (notes, controls.key, controls.scale))
     {
         chords.silenced[(size_t) root] = true;
+        ++chords.busy;   // followed until its note-off, also with CHORD STEPS switched off (issue 177)
         publishChord (controls.chord, notes, 0, true);
         shownBy = &chords == &stepKeyChords ? ShownBy::stepKey : ShownBy::sequencer;
         shownRoot = root;
@@ -340,8 +352,17 @@ void MidiRouter::playStepKeys (const Controls& controls) noexcept
             const int  note     = packed & 0x7f;
             const int  velocity = (packed >> enteredVelocityShift) & 0x7f;
             // CHORD STEPS: a step key plays its step's chord (each key its own, as pads do).
-            if ((controls.chordSteps || stepKeyChords.busy > 0)
-                && playStepChordEvent (stepKeyChords, stepKeyChannel, velocity > 0, note, (juce::uint8) velocity, 0, controls, false))
+            const bool isNoteOn = velocity > 0;
+            const bool isChord = (controls.chordSteps || stepKeyChords.busy > 0)
+                              && playStepChordEvent (stepKeyChords, stepKeyChannel, isNoteOn, note, (juce::uint8) velocity, 0, controls, false);
+
+            // Two step keys on one pitch send one note-off. When the first played its single note and
+            // the second a chord SCALE keeps silent, that note-off ends the single note as well.
+            auto& plainDown = plainStepKeysDown[(size_t) note];
+            const bool chordHasPitch = stepKeyChords.byRoot[(size_t) note].count > 0;   // and ends it
+            const bool endsPlain = ! isNoteOn && plainDown;
+            plainDown = isNoteOn && ! chordHasPitch && (plainDown || ! isChord);
+            if (isChord && ! endsPlain)
                 continue;
             playMidi.addEvent (velocity > 0 ? juce::MidiMessage::noteOn (stepKeyChannel, note, (juce::uint8) velocity)
                                             : juce::MidiMessage::noteOff (stepKeyChannel, note), 0);
@@ -361,7 +382,6 @@ void MidiRouter::startArp (const Controls& controls) noexcept
     // the synth's stack first, so no note-off steps a LEGATO voice back to one of them.
     releaseSequencer (controls);
     sequencerChords.reset();
-    stepKeyChords.silenced = {};   // a silent step key's own note-off passes from now on
 
     for (int i = 0; i < chordSounding.count; ++i)
         synth.forgetKey (chordSounding.note[(size_t) i]);
@@ -675,8 +695,14 @@ const juce::MidiBuffer& MidiRouter::buildPlayMidi (const juce::MidiBuffer& input
             const int key = bytes[1] & 0x7f;
             releasePressureOwnership (key);
             if (mode == SequencerMode::layer)
+            {
                 pressureOwner[(size_t) key] = key;
+                plainKeysDown[(size_t) key] = key != chordRoot || chordSounding.count == 0;   // else its sounding chord ends it
+            }
         }
+
+        if (noteOff)
+            plainKeysDown[(size_t) (bytes[1] & 0x7f)] = false;   // its note-off passes here
 
         if (! noteOn || mode == SequencerMode::layer)
         {

@@ -264,14 +264,14 @@ namespace neon::codepanel
           "\n"
           "for (int i = 0; i < steps.count; ++i)\n"
           "    if (const int n = root + steps.note[(size_t) i]; n <= StepSequencer::maxMidiValue)" },
-        { "src/plugin/MidiRouter.cpp", 510, 515,
+        { "src/plugin/MidiRouter.cpp", 530, 535,
           "const bool sequencerOn = controls.sequencerOn;\n"
           "const auto mode = arping ? SequencerMode::replace   // the keys are the arp's\n"
           "                         : sequencerOn ? controls.sequencerMode : SequencerMode::layer;\n"
           "\n"
           "if (mode != SequencerMode::transpose)\n"
           "    numHeldKeys = 0;   // forget keys held under another mode" },
-        { "src/plugin/MidiRouter.cpp", 623, 629,
+        { "src/plugin/MidiRouter.cpp", 643, 649,
           "// HOLD: the key stays down for the synth, and for Transpose mode too\n"
           "// (the pattern goes on playing, latched), until HOLD is switched off.\n"
           "if (noteOff && holding)\n"
@@ -279,14 +279,14 @@ namespace neon::codepanel
           "    notesHeldByHold[(size_t) (bytes[1] & 0x7f)] = true;\n"
           "    continue;\n"
           "}" },
-        { "src/plugin/MidiRouter.cpp", 727, 732,
+        { "src/plugin/MidiRouter.cpp", 753, 758,
           "if (controls.sync)\n"
           "{\n"
           "    if (auto* hostPlayHead = playHead)\n"
           "    {\n"
           "        if (const auto position = hostPlayHead->getPosition(); position.hasValue())\n"
           "        {" },
-        { "src/plugin/MidiRouter.cpp", 756, 762,
+        { "src/plugin/MidiRouter.cpp", 782, 788,
           "const double tempo = hostTempo > 0.0 ? hostTempo : controls.tempo;\n"
           "if (! juce::exactlyEqual (tempo, internalTempo))\n"
           "{\n"
@@ -294,7 +294,7 @@ namespace neon::codepanel
           "    internalSamples    = 0;\n"
           "    internalTempo      = tempo;\n"
           "}" },
-        { "src/plugin/MidiRouter.cpp", 805, 808,
+        { "src/plugin/MidiRouter.cpp", 831, 834,
           "if ((controls.chordSteps && controls.chord != Chord::Type::off) || sequencerChords.busy > 0)\n"
           "    playSequencerChords (numSamples, transport, settings, controls);\n"
           "else\n"

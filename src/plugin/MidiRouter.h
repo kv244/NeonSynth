@@ -187,6 +187,9 @@ private:
     // note-offs end the chord rather than reach the synth (a released old root could otherwise
     // stop a note the new chord shares). Off, nothing here runs.
     std::array<bool, (size_t) StepSequencer::numMidiNotes> chordKeysDown {};
+    // v1.18.3: those of them whose own plain note sounds as well (CHORD changed while HOLD kept
+    // the key): the key's note-off ends that note too (issue 176).
+    std::array<bool, (size_t) StepSequencer::numMidiNotes> plainKeysDown {};
     int chordRoot = -1;                 // the key whose chord sounds, -1 = none
     Chord::Notes chordSounding;         // the notes sent to the synth for it
     Chord::Notes lastChord;             // the chord before, for GLIDE (each note slides from its counterpart)
@@ -222,11 +225,12 @@ private:
         std::array<Chord::Notes, (size_t) StepSequencer::numMidiNotes> byRoot {};   // the notes each sounding root plays
         std::array<juce::uint8, (size_t) StepSequencer::numMidiNotes> holders {};   // chords holding each pitch
         std::array<bool, (size_t) StepSequencer::numMidiNotes> silenced {};          // v1.18.2: roots kept silent (SCALE)
-        int busy = 0;        // roots sounding: 0 = nothing to track
+        int busy = 0;        // roots sounding or kept silent: 0 = nothing to track
         int lastRoot = -1;   // the root started last, for a slide (its chord slides into the next)
         void reset() noexcept { byRoot = {}; holders = {}; silenced = {}; busy = 0; lastRoot = -1; }
     };
     StepChords sequencerChords, stepKeyChords;
+    std::array<bool, (size_t) StepSequencer::numMidiNotes> plainStepKeysDown {};   // v1.18.3: step keys whose single note sounds
     juce::MidiBuffer sequencerMidi;     // the sequencer's own events, before CHORD STEPS; capacity reserved in prepare()
     enum class ShownBy { keyboard, sequencer, stepKey };
     ShownBy shownBy = ShownBy::keyboard;   // which path published the chord on the header
