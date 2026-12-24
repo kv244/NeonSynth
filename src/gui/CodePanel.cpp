@@ -68,7 +68,7 @@ juce::Colour CodePanel::hueFor (const juce::String& id)
         return neon::violet;                  // the FX page
     if (starts ({ "filter", "cutoff", "gr", "at" }) && id != "attack")
         return neon::magenta;                 // FILTER, the GRAIN page and TOUCH (aftertouch)
-    if (starts ({ "attack", "decay", "sustain", "release", "pitchEnv", "pitchVel", "ampVel", "seq", "chord", "hold" }))
+    if (starts ({ "attack", "decay", "sustain", "release", "pitchEnv", "pitchVel", "ampVel", "seq", "chord", "arp", "hold" }))
         return neon::amber;                   // ENVELOPE and the SEQUENCER
     if (starts ({ "lfo", "bendRange", "vibrato", "glide", "legato" }))
         return neon::green;                   // MODULATION

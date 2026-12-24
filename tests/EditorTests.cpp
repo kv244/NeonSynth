@@ -361,20 +361,21 @@ int main()
     //==========================================================================
     std::printf ("\nCombo boxes and buttons write their parameter and follow it\n");
     set (processor, "source", 0.0f);
-    for (const auto* id : { "waveform", "source", "smpLoop", "seqRate", "seqMode", "lfoShape", "lfoDivision", "characterType", "chord" })
+    for (const auto* id : { "waveform", "source", "smpLoop", "seqRate", "seqMode", "lfoShape", "lfoDivision", "characterType", "chord", "arp", "arpOct" })
     {
         auto* combo = dynamic_cast<juce::ComboBox*> (find (ed, id));
         if (combo == nullptr) { check (false, juce::String (id) + " is a combo box"); continue; }
 
         const float before = valueOf (processor, id);
         const int last = combo->getNumItems() - 1;
+        const int lowest = juce::roundToInt (parameter (processor, id)->getNormalisableRange().start);   // 1 for arpOct
         gestures.clear();
         combo->setSelectedItemIndex (last, juce::sendNotificationSync);
         pump();
-        check (juce::roundToInt (valueOf (processor, id)) == last && gestures.oneGesture (indexOf (processor, id)),
+        check (juce::roundToInt (valueOf (processor, id)) == lowest + last && gestures.oneGesture (indexOf (processor, id)),
                juce::String (id) + ": choosing \"" + combo->getItemText (last) + "\" sets the parameter, in one gesture");
 
-        set (processor, id, 0.0f);
+        set (processor, id, (float) lowest);
         check (combo->getSelectedItemIndex() == 0, juce::String (id) + ": the box follows the parameter");
         set (processor, id, before);
     }

@@ -5,7 +5,7 @@
 #include "sequencer/StepSequencer.h"
 
 void StepSequencer::process (juce::MidiBuffer& midi, int numSamples,
-                             const Transport& transport, const Settings& settings) noexcept
+                             const Transport& transport, const Settings& settings, NoteSource* notes) noexcept
 {
     if (numSamples <= 0)
         return;
@@ -18,6 +18,12 @@ void StepSequencer::process (juce::MidiBuffer& midi, int numSamples,
     if (! transport.playing || ! (transport.bpm > 0.0) || ! std::isfinite (transport.bpm) || ! std::isfinite (transport.beat)
         || ! std::isfinite (samplesPerBeat))
     {
+        if (transport.letNotesFinish)
+        {
+            stopClock (midi, 0);
+            advancePendingNoteOffs (midi, numSamples);
+            return;
+        }
         releaseAll (midi, 0);
         wasPlaying = false;
         lastFiredBeat = noStepFired;
@@ -33,18 +39,24 @@ void StepSequencer::process (juce::MidiBuffer& midi, int numSamples,
     // held notes so nothing hangs across the discontinuity. Just starting is
     // neither: there is nothing to release and no step has fired yet.
     const double toleranceSamples = jumpToleranceSeconds * sampleRate;
-    const bool   continuous = wasPlaying
+    const bool   continuous = wasPlaying && ! transport.letNotesFinish
                            && std::abs (blockStart - expectedBeat) * samplesPerBeat <= toleranceSamples;
 
     if (! continuous)
     {
-        if (wasPlaying)
-            releaseAll (midi, 0);
+        if (! transport.letNotesFinish)
+        {
+            if (wasPlaying)
+                releaseAll (midi, 0);
+            carry = Carry::none;
+        }
         lastFiredBeat = noStepFired;
-        carry = Carry::none;
         // A start or a jump: the probability draws begin again from this position (v1.16.5), so a
         // render from the same place repeats. Clamped so a far-off position cannot overflow.
-        chanceGenerator.seed ((juce::int64) juce::jlimit (-9.0e18, 9.0e18, std::round (blockStart * samplesPerBeat)));
+        const auto startSample = (juce::int64) juce::jlimit (-9.0e18, 9.0e18, std::round (blockStart * samplesPerBeat));
+        chanceGenerator.seed (startSample);
+        if (notes != nullptr)
+            notes->timeRestarted (startSample);
     }
 
     wasPlaying   = true;
@@ -119,18 +131,30 @@ void StepSequencer::process (juce::MidiBuffer& midi, int numSamples,
         currentStep.store (index, std::memory_order_relaxed);
 
         const auto step = getStep (index);
-        const int  note = step.note + settings.transpose;
+        int  note = step.note + settings.transpose;
+        bool triggersEnabled = settings.triggersEnabled;
 
         // Probability (v1.16.5): one draw, and only for a step that is on and below 100%, so a
         // pattern without probability never touches the generator.
         const bool skipped = step.on && step.chance < maxChance && ! chanceGenerator.plays (step.chance);
 
+        // v1.18.3: the arp's note in place of the step's own, asked for only when the step plays
+        // one: a rest, a skipped step and a step tied into leave the arp where it is.
+        if (notes != nullptr)
+        {
+            const bool tiedInto = carry == Carry::tie && findCarried() >= 0;
+            triggersEnabled = notes->hasNotes();
+            const bool silent = ! triggersEnabled || skipped;
+            note = ! silent && step.on && ! tiedInto ? notes->nextNote() : -1;
+            notes->stepReached (index, tiedInto && ! silent ? carryNote : note);
+        }
+
         // A tie or slide from the step before decides this step (see the contract
         // above). Without ties and slides `carry` is always none and this is skipped.
-        if (carry != Carry::none && continueCarry (midi, step, note, settings.triggersEnabled, (int) offset, gateSamples, skipped))
+        if (carry != Carry::none && continueCarry (midi, step, note, triggersEnabled, (int) offset, gateSamples, skipped))
             continue;
 
-        if (step.on && ! skipped && settings.triggersEnabled && juce::isPositiveAndBelow (note, numMidiNotes))
+        if (step.on && ! skipped && triggersEnabled && juce::isPositiveAndBelow (note, numMidiNotes))
         {
             startNote (midi, note, step.velocity, (int) offset, gateSamples);
             if (step.tie || step.slide)
@@ -147,6 +171,22 @@ void StepSequencer::releaseAll (juce::MidiBuffer& midi, int offset) noexcept
         midi.addEvent (juce::MidiMessage::noteOff (midiChannel, pending[(size_t) i].note), offset);
     numPending = 0;
     carry = Carry::none;
+}
+
+void StepSequencer::stopClock (juce::MidiBuffer& midi, int offset) noexcept
+{
+    for (int i = numPending; --i >= 0;)
+    {
+        if (pending[(size_t) i].held)
+        {
+            midi.addEvent (juce::MidiMessage::noteOff (midiChannel, pending[(size_t) i].note), offset);
+            removePending (i);
+        }
+    }
+    carry = Carry::none;
+    wasPlaying = false;
+    lastFiredBeat = noStepFired;
+    currentStep.store (-1, std::memory_order_relaxed);
 }
 
 int StepSequencer::scaleMask (Scale scale) noexcept

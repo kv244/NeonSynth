@@ -21,6 +21,8 @@
         samples at 48 kHz) whatever the block size, from one sample up; a tempo change carries
         on from the beat reached; switching the sequencer on restarts it at beat 0; with a host
         transport and SYNC on the host's beat and tempo are followed, with SYNC off they are not.
+      - ARP (v1.18.3; ArpTests has the arpeggiator itself): the keys steer it, every other message
+        still reaches the synth on channel 1, and with ARP Off again the router is as it was.
 
     Build with CMake:  cmake -B build -DJUCE_DIR=... -DNEONSYNTH_BUILD_TESTS=ON
                        cmake --build build --target RouterTests
@@ -445,8 +447,53 @@ namespace
     }
 }
 
+namespace
+{
+    void arpTests()
+    {
+        std::printf ("ARP\n");
+        Rig rig;
+        rig.controls.arp = Arpeggiator::Order::up;
+        rig.block (512, midi ({ { 0, juce::MidiMessage::noteOn (9, 64, (juce::uint8) 100) },
+                                { 1, juce::MidiMessage::controllerEvent (9, 1, 77) },
+                                { 2, juce::MidiMessage::pitchWheel (9, 9000) },
+                                { 3, juce::MidiMessage::channelPressureChange (9, 50) },
+                                { 4, juce::MidiMessage::controllerEvent (9, 64, 127) } }));
+        int passed = 0;
+        for (const auto& s : rig.sent)
+            passed += ! s.message.isNoteOnOrOff() && s.message.getChannel() == keyboard ? 1 : 0;
+        check (rig.count (isNoteOn, keyboard) == 0 && rig.notesFrom (0, sequenced) == std::vector<int> ({ 64 }),
+               "a key goes to the arp, which plays it on the sequencer's channel");
+        check (passed == 4, "the wheel, bend, pressure and pedal still reach the synth, on channel 1");
+        std::array<int, 16> held {};
+        check (rig.router.getHeldKeys (held) == 1 && held[0] == 64, "the key is published as held");
+        check (rig.router.getSequencerTranspose() == 0, "nothing is transposed");
+        rig.block (512, midi ({ { 7, juce::MidiMessage::noteOff (9, 64) } }));
+        check (rig.count (isNoteOff, keyboard) == 1, "a key's note-off always passes");
+
+        rig.controls.arp = Arpeggiator::Order::off;
+        rig.controls.sequencerOn = true;
+        const auto from = rig.now;
+        rig.run (12000, 512);
+        check (rig.notesFrom (from, sequenced) == std::vector<int> ({ 48, 48 }), "ARP Off: the steps play their own notes again");
+
+        // A pool of keys pressed before ARP was switched on, in every mode.
+        for (const auto mode : { MidiRouter::SequencerMode::layer, MidiRouter::SequencerMode::replace, MidiRouter::SequencerMode::transpose })
+        {
+            Rig before;
+            before.controls.sequencerOn = true;
+            before.controls.sequencerMode = mode;
+            before.block (512, midi ({ { 0, juce::MidiMessage::noteOn (1, 67, (juce::uint8) 100) } }));
+            before.controls.arp = Arpeggiator::Order::up;
+            before.run (12000, 512);
+            check (before.notesFrom (512, sequenced) == std::vector<int> ({ 67, 67 }), "a key held as ARP goes on is played from the next step");
+        }
+    }
+}
+
 int main()
 {
+    arpTests();
     holdTests();
     enterTests();
     stepKeyTests();

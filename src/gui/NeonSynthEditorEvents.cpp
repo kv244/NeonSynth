@@ -330,6 +330,7 @@ void NeonSynthEditor::timerCallback()
         voiceLeds.setScale (seqKey, seqScale);
         chordBox.setScale (seqScale);
     }
+    arpControls.refresh (synthProcessor.isArpOn(), seqModeCombo, chordStepsButton, unusedAlpha);   // v1.18.3
     chordReadout.refresh (midiLearnOverlay.tick());   // MIDI learn's status, while armed, replaces the chord
 
     pages[(size_t) shownPage]->refresh();   // the page shown (PLAY: the envelopes, the LFO, the wheels, the cutoff band)

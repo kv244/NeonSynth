@@ -140,6 +140,8 @@ DETAILS = {
     "grScanSync":     ("GRAIN page: SCAN SYNC", "on/off", GRN),
     "lfoFeedback":    ("FEEDBACK page: LFO FEEDBACK", "%", ALL),
     "chordSteps":     ("SEQUENCER: STEPS, beside CHORD", "on/off", ALL),
+    "arp":            ("SEQUENCER: ARP menu", "choice", ALL),
+    "arpOct":         ("SEQUENCER: ARP OCT menu", "octaves", ALL),
 }
 
 LINE = re.compile(r'^(\d+) (\w+) v\d+ "([^"]+)" (\w+) (.*?)(?: label "([^"]*)")?$')

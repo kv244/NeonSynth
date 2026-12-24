@@ -28,7 +28,7 @@ import numpy as np
 import pedalboard
 from pedalboard.io import AudioFile
 
-from render_presets import load, note, plugin_path, slug
+from render_presets import load, note, play, plugin_path, slug
 
 SR = 48000
 FIRST = 124   # program number of the first limits preset
@@ -115,7 +115,7 @@ def render(plugin, names: list, name: str) -> np.ndarray:
     sequenced = bool(plugin.sequencer_on)
     if sequenced:
         plugin.sequencer_sync = False   # run on the preset's own tempo, not the host's transport
-    a = plugin(events, duration=seconds, sample_rate=SR, num_channels=2, reset=True)
+    a = play(plugin, events, seconds)
     if sequenced:
         plugin.sequencer_on = False     # stop the pattern, let the last notes ring out
     b = plugin([], duration=tail, sample_rate=SR, num_channels=2, reset=False)

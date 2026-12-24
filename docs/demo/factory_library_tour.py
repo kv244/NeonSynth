@@ -27,6 +27,8 @@ import numpy as np
 import pedalboard
 from pedalboard.io import AudioFile
 
+from render_presets import play
+
 SR = 48000
 CHORD = [48, 55, 60, 64]
 HOLD = 2.2
@@ -90,7 +92,7 @@ def main() -> int:
     pieces, cues, t = [], [], 0.0
     for name in tour:
         load(plugin, name)
-        audio = plugin(events, duration=HOLD + TAIL, sample_rate=SR, num_channels=2, reset=True)
+        audio = play(plugin, events, HOLD + TAIL)
         peak = float(np.max(np.abs(audio)))
         db = 20 * math.log10(peak) if peak > 1e-9 else float("-inf")
         flag = "  SILENT" if db < -90 else ""

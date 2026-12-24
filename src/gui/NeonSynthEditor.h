@@ -26,6 +26,7 @@
 #include "gui/FeedbackPage.h"
 #include "gui/FxPage.h"
 #include "gui/GrainPage.h"
+#include "gui/ArpControls.h"
 #include "gui/ChordBox.h"
 #include "gui/ScaleFinder.h"
 #include "gui/ChordReadout.h"
@@ -343,6 +344,7 @@ private:
     // MIDI learn's right-click menu and marks over every control.
     ChordBox           chordBox { apvts };
     ChordStepsButton   chordStepsButton { apvts };   // v1.17.0: CHORD on the steps too
+    ArpControls        arpControls { apvts };        // v1.18.3: ARP and ARP OCT, left of CHORD
     ChordReadout       chordReadout { synthProcessor, voiceLeds };
     ScaleFinder        scaleFinder { synthProcessor };   // v1.18.2: FIND, right of UNDO
     MidiLearnOverlay   midiLearnOverlay { synthProcessor, content };

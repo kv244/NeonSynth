@@ -27,6 +27,8 @@ import numpy as np
 import pedalboard
 from pedalboard.io import AudioFile
 
+from render_presets import play
+
 SR = 48000
 STEP = 0.9                       # seconds between notes
 NOTES = [48, 60, 72]
@@ -110,7 +112,7 @@ def main() -> int:
         load(plugin, preset)
         for name, value in settings.items():
             set_param(plugin, name, value)
-        audio = plugin(events, duration=seconds, sample_rate=SR, num_channels=2, reset=True)
+        audio = play(plugin, events, seconds)
         pieces += [audio, np.zeros((2, int(GAP * SR)), dtype=np.float32)]
         cues.append(f"{t:6.1f} s  {label}")
         t += audio.shape[1] / SR + GAP

@@ -28,6 +28,8 @@
       - Scale-only chords (v1.18.2): with SCALE on, a key or step whose chord leaves the scale
         plays nothing and the display says silent; Diatonic and SCALE Off always play.
       - Held keys (v1.18.2): the router's snapshot of the keyboard keys down, with HOLD's.
+      - No stuck notes (v1.18.3): CHORD, SCALE, KEY, STEPS, HOLD and MODE changed while keys, step
+        keys and steps are down; once all are up and HOLD is off, nothing sounds (issues 176, 177).
 
     Build with CMake:  cmake --build build --target ChordTests; run it, it exits non-zero on failure.
 */
@@ -135,14 +137,20 @@ namespace
             for (int done = 0; done < samples; done += 64)
             {
                 block();
-                for (const auto& m : sent)
-                {
-                    all.push_back (m);
-                    if (m.isNoteOn())
-                        held[m.getChannel()].insert (m.getNoteNumber());
-                    else if (m.isNoteOff())
-                        held[m.getChannel()].erase (m.getNoteNumber());
-                }
+                follow();
+            }
+        }
+
+        /** Notes the last block's events: what sounds now, and every event since the last clear. */
+        void follow()
+        {
+            for (const auto& m : sent)
+            {
+                all.push_back (m);
+                if (m.isNoteOn())
+                    held[m.getChannel()].insert (m.getNoteNumber());
+                else if (m.isNoteOff())
+                    held[m.getChannel()].erase (m.getNoteNumber());
             }
         }
 
@@ -155,6 +163,21 @@ namespace
             return out;
         }
 
+        /** One block with a keyboard key going down or up in it. */
+        void playKey (int note, bool down)
+        {
+            key (note, down);
+            follow();
+        }
+
+        /** One block with a step key going down or up at its start. */
+        void playStepKey (int note, bool down)
+        {
+            router.pushStepKey (note, down ? 100 : 0);
+            block();
+            follow();
+        }
+
         bool silent() const
         {
             for (const auto& [channel, pitches] : held)
@@ -163,6 +186,70 @@ namespace
             return true;
         }
     };
+
+    /** v1.18.3: random keys, step keys and settings, then every key up, HOLD and the sequencer off:
+        nothing may sound. Returns the first seed that leaves a note on, or -1. */
+    int firstSeedWithAStuckNote (int seeds)
+    {
+        constexpr std::array types { Chord::Type::off, Chord::Type::diatonic, Chord::Type::major, Chord::Type::minor7 };
+        constexpr int lowestNote = 60, numNotes = 5;   // few pitches, so that chords, keys and steps share them
+
+        for (int seed = 0; seed < seeds; ++seed)
+        {
+            juce::Random random (seed);
+            StepRig r;
+            r.controls.rate = StepSequencer::Rate::thirtySecond;
+            r.controls.tempo = 300.0f;
+            for (int i = 0; i < 8; ++i)
+                r.step (i, lowestNote + random.nextInt (numNotes), random.nextInt (4) == 0);
+
+            std::array<bool, (size_t) numNotes> keyDown {};
+            std::array<int, (size_t) numNotes> stepKeysDown {};   // the editor sends one note-off, when a pitch's last key comes up
+            for (int action = 0; action < 120; ++action)
+            {
+                const auto n = (size_t) random.nextInt (numNotes);
+                const int note = lowestNote + (int) n;
+                switch (random.nextInt (12))
+                {
+                    case 0:  r.controls.hold = ! r.controls.hold; break;
+                    case 1:  r.controls.chord = types[(size_t) random.nextInt ((int) types.size())]; break;
+                    case 2:  r.controls.scale = random.nextBool() ? StepSequencer::Scale::major : StepSequencer::Scale::off; break;
+                    case 3:  r.controls.key = random.nextInt (12); break;
+                    case 4:  r.controls.chordSteps = ! r.controls.chordSteps; break;
+                    case 5:  r.controls.sequencerOn = ! r.controls.sequencerOn; break;
+                    case 6:  r.controls.sequencerMode = random.nextInt (3) == 0 ? MidiRouter::SequencerMode::replace : MidiRouter::SequencerMode::layer; break;
+                    case 7: case 8: case 9:
+                        keyDown[n] = ! keyDown[n];
+                        r.playKey (note, keyDown[n]);
+                        break;
+                    default:
+                        if (stepKeysDown[n] == 0 || (stepKeysDown[n] == 1 && random.nextInt (3) == 0))
+                        {
+                            ++stepKeysDown[n];
+                            r.playStepKey (note, true);
+                        }
+                        else if (--stepKeysDown[n] == 0)
+                            r.playStepKey (note, false);
+                        break;
+                }
+                r.run (64 * random.nextInt (12));
+            }
+
+            for (int n = 0; n < numNotes; ++n)
+            {
+                if (keyDown[(size_t) n])
+                    r.playKey (lowestNote + n, false);
+                if (stepKeysDown[(size_t) n] > 0)
+                    r.playStepKey (lowestNote + n, false);
+            }
+            r.controls.hold = false;
+            r.controls.sequencerOn = false;
+            r.run (64);
+            if (! r.silent())
+                return seed;
+        }
+        return -1;
+    }
 
     constexpr int stepSamples = 6000;   // a 1/16 at 120 BPM and 48 kHz
 
@@ -588,6 +675,77 @@ int main()
         check (std::find (ons.begin(), ons.end(), 62) == ons.end() && std::find (ons.begin(), ons.end(), 66) == ons.end()
                    && std::find (ons.begin(), ons.end(), 64) != ons.end(),
                "CHORD STEPS: the D step is silent, the C step plays C E G");
+    }
+
+    std::printf ("\nNo stuck notes when the settings change under a held key (v1.18.3)\n");
+    {
+        using Scale = StepSequencer::Scale;
+        {
+            StepRig r;   // issue 176
+            r.controls.sequencerOn = false;
+            r.controls.hold = true;
+            for (const int note : { 60, 62 })
+            {
+                r.playKey (note, true);
+                r.playKey (note, false);
+            }
+            r.controls.chord = Chord::Type::off;
+            r.playKey (60, true);
+            r.playKey (60, false);
+            check (r.held[MidiRouter::keyboardChannel] == std::set<int> { 60, 62, 66, 69 }, "HOLD keeps D's chord and the plain C tapped after CHORD went off");
+            r.controls.hold = false;
+            r.run (64);
+            check (r.silent(), "HOLD off ends the plain C too, though C was a chord's root before");
+        }
+        {
+            StepRig r;   // the other way round: a plain key, then the same key as a chord SCALE keeps silent
+            r.controls.sequencerOn = false;
+            r.controls.hold = true;
+            r.controls.chord = Chord::Type::off;
+            r.playKey (62, true);
+            r.playKey (62, false);
+            r.controls.chord = Chord::Type::major;
+            r.controls.scale = Scale::major;
+            r.playKey (62, true);
+            r.playKey (62, false);
+            r.controls.hold = false;
+            r.run (64);
+            check (r.silent(), "a plain D that HOLD keeps, pressed again on a silent chord: HOLD off ends it");
+        }
+        {
+            StepRig r;   // issue 177
+            r.controls.sequencerOn = false;
+            r.controls.scale = Scale::major;
+            r.playStepKey (62, true);   // D's Major triad is not in C Major
+            check (r.silent(), "a step key whose chord leaves SCALE is silent");
+            r.controls.chordSteps = false;
+            r.playStepKey (62, false);
+            r.controls.chordSteps = true;
+            r.controls.key = 2;
+            r.playStepKey (62, true);
+            check (r.held[MidiRouter::stepKeyChannel] == std::set<int> { 62, 66, 69 }, "the same step key in D Major plays D F# A");
+            r.playStepKey (62, false);
+            check (r.silent(), "and they end with the key, though STEPS was off when the silent one came up");
+        }
+        {
+            StepRig r;   // the same on the sequencer's own steps
+            r.controls.scale = Scale::major;
+            r.step (0, 62);
+            r.step (2, 62);
+            r.run (stepSamples / 4);
+            r.controls.chordSteps = false;   // within the silent step's gate
+            r.run (stepSamples);
+            r.controls.chordSteps = true;
+            r.controls.key = 2;
+            r.run (stepSamples);
+            check (r.held[StepSequencer::midiChannel] == std::set<int> { 62, 66, 69 }, "a silent step's next pass in D Major plays D F# A");
+            r.run (stepSamples);
+            check (r.silent(), "and they end with the step's gate, though STEPS was off when the silent one ended");
+        }
+        const int stuck = firstSeedWithAStuckNote (2000);
+        if (stuck >= 0)
+            std::printf ("        seed %d leaves a note on\n", stuck);
+        check (stuck < 0, "2000 random plays of keys, step keys and settings: every key up and HOLD off, nothing sounds");
     }
 
     std::printf (failures == 0 ? "\nALL PASSED (0 failures)\n" : "\nFAILED (%d failures)\n", failures);

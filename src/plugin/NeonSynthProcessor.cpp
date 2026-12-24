@@ -571,6 +571,8 @@ MidiRouter::Controls NeonSynthProcessor::routerControls() const noexcept
     controls.scale         = (StepSequencer::Scale) parameters.seqScale->getIndex();
     controls.voiceLimit    = parameters.voiceCount->get();
     controls.chordSteps    = parameters.chordSteps->get();
+    controls.arp           = (Arpeggiator::Order) parameters.arp->getIndex();
+    controls.arpOctaves    = parameters.arpOct->get();
     return controls;
 }
 

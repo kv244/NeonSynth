@@ -178,6 +178,9 @@ PARAMETER_TERMS = {
     "grScanSync":    [r"\bSCAN SYNC\b"],
     "chordSteps":    [r"\bSTEPS\b"],
     "lfoFeedback":   [r"\bLFO FEEDBACK\b"],
+    # v1.18.3: the arpeggiator
+    "arp":           [r"\bARP\b"],
+    "arpOct":        [r"\bARP OCT\b"],
 }
 
 # Parameters appended before the manual describes them (while a release is in
