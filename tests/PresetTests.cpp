@@ -49,7 +49,7 @@ namespace
         std::printf ("Factory data\n");
         NeonSynthProcessor p;
         const auto& presets = FactoryPresets::all();
-        check (presets.size() == (size_t) PresetManager::numFactoryPresets, "156 factory presets (16 until v1.12.0, then appended)");
+        check (presets.size() == (size_t) PresetManager::numFactoryPresets, "158 factory presets (16 until v1.12.0, then appended)");
 
         std::set<juce::String> names;
         bool categoriesKnown = true, idsKnown = true, valuesInRange = true, patternsValid = true, slidesPlay = true, chopValid = true,
@@ -219,6 +219,7 @@ namespace
             { "Random Bell Arp", { 60, 64, 67 } }, { "Falling Glass Arp", { 48, 52, 55 } }, { "Rolling Octave Bass", { 40 } },
             { "Four-Octave Climber", { 36 } }, { "Fold Ladder", { 60, 64, 67 } }, { "Tuned Tick Arp", { 48, 52, 55 } },
             { "Arp Cathedral", { 48 } }, { "Grain Arp Storm", { 48, 52, 55 } }, { "Arp Feedback Engine", { 36, 43, 39 } },
+            { "Beater Kick", { 36 } }, { "Tuned Snare", { 48 } },   // the two drums, played from the keys
         };
         const auto found = notes.find (name);
         return found != notes.end() ? found->second : std::vector<int> {};

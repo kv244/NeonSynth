@@ -186,6 +186,8 @@ normalised to -1 dBFS, so the clips are equally loud side by side.
 | 154 | [Arp Cathedral](presets/154-arp-cathedral.mp3) | Pad | 0:13 |
 | 155 | [Grain Arp Storm](presets/155-grain-arp-storm.mp3) | FX | 0:13 |
 | 156 | [Arp Feedback Engine](presets/156-arp-feedback-engine.mp3) | Sequence | 0:10 |
+| 157 | [Beater Kick](presets/157-beater-kick.mp3) | Percussion | 0:03 |
+| 158 | [Tuned Snare](presets/158-tuned-snare.mp3) | Percussion | 0:03 |
 
 ## At the limits
 

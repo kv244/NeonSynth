@@ -1242,6 +1242,21 @@ namespace FactoryPresets
                 { "characterType", 4.0f }, { "characterMix", 30.0f }, { "echoDivision", 4.0f }, { "echoFeedback", 35.0f }, { "echoMix", 18.0f },
                 { "width", 0.5f }, { "gain", -10.0f } },
               "C2:120~ C2:120 C3:70?70 G2:90/ C2:110 D#2:60?50 G2:100 C3:80/ C2:127 C2:60?60 A#1:90~ A#1:90 C3:120/ G2:70 D#2:100?80 C2:80/" },
+
+            // v1.18.3: an acoustic-style kick and snare, played from the keys (Julian, 24 Dec).
+            { "Beater Kick", "Percussion", "A sine that drops two octaves, with a flick of noise through a filter that shuts in 30 ms: an acoustic kick, beater click first and drum after; play C1 to C2, harder for more click",
+              { { "waveform", 0.0f }, { "noiseLevel", 60.0f }, { "pitchEnvAmount", 26.0f }, { "pitchEnvDecay", 35.0f },
+                { "attack", 0.001f }, { "decay", 0.26f }, { "sustain", 0.0f }, { "release", 0.2f },
+                { "cutoff", 120.0f }, { "filterRes", 10.0f }, { "filterDrive", 45.0f }, { "filterEnvAmt", 3.5f }, { "filterVel", 3.0f },
+                { "filterAttack", 0.001f }, { "filterDecay", 0.03f }, { "filterSustain", 0.0f }, { "filterRelease", 0.03f },
+                { "voiceCount", 1.0f }, { "width", 0.0f }, { "gain", -1.0f } } },
+
+            { "Tuned Snare", "Percussion", "A tuned drum and its wires: a band-pass starts on a triangle's falling note and opens onto the noise, so the drum speaks first and the rattle outlasts it; play C3 to C4 to tune it",
+              { { "waveform", 2.0f }, { "noiseLevel", 65.0f }, { "pitchEnvAmount", 7.0f }, { "pitchEnvDecay", 30.0f },
+                { "attack", 0.001f }, { "decay", 0.22f }, { "sustain", 0.0f }, { "release", 0.2f },
+                { "filterMode", 2.0f }, { "cutoff", 3200.0f }, { "filterDrive", 25.0f }, { "filterEnvAmt", -3.0f },
+                { "filterAttack", 0.001f }, { "filterDecay", 0.09f }, { "filterSustain", 0.0f }, { "filterRelease", 0.05f },
+                { "reverbSize", 12.0f }, { "reverbMix", 8.0f }, { "voiceCount", 2.0f }, { "width", 0.0f }, { "gain", 6.0f } } },
         };
         return presets;
     }

@@ -11,7 +11,7 @@ meant to be played:
   Keys         a I - vi - IV - V progression of triads
   Lead         a short melody, the velocity rising and falling
   Bass         a two-bar bassline around C2
-  Percussion   eight hits on C3, accented on the beat
+  Percussion   eight hits on C3 (or the drum's own key, DRUM_KEYS), accented on the beat
   FX           three long notes, C3, G3 and C4 (a one-shot effect fires three times)
   Sequence     the preset's own pattern for four bars of its TEMPO, on the internal clock
                (SYNC off: a render has no running host transport); Replace and Transpose
@@ -111,7 +111,7 @@ def swell(start: float, length: float, steps: int = 24) -> list:
             for i in range(steps)]
 
 
-def phrase(category: str, chord: bool) -> tuple:
+def phrase(category: str, chord: bool, name: str = "") -> tuple:
     """(MIDI events, seconds they last) for a preset of this category."""
     events = []
     if chord:   # one finger at a time: CHORD builds the chord on each key
@@ -145,12 +145,15 @@ def phrase(category: str, chord: bool) -> tuple:
         return events, 8 * BEAT
     if category == "Percussion":
         for i in range(8):
-            events += note(48, i * BEAT * 0.5, i * BEAT * 0.5 + 0.2 * BEAT, 127 if i % 2 == 0 else 80)
+            events += note(DRUM_KEYS.get(name, 48), i * BEAT * 0.5, i * BEAT * 0.5 + 0.2 * BEAT, 127 if i % 2 == 0 else 80)
         return events, 4 * BEAT
     for i, n in enumerate([48, 55, 60]):   # FX and anything else: three long notes, C3 G3 C4
         events += note(n, i * 2 * BEAT, i * 2 * BEAT + 1.8 * BEAT, 100)
     return events, 6 * BEAT
 
+
+# Percussion presets whose drum is not at C3, where the others are hit.
+DRUM_KEYS = {"Beater Kick": 36}
 
 # The keys held for each arpeggiator preset, one list per two bars, in the order pressed.
 ARP_KEYS = {
@@ -191,7 +194,7 @@ def render(plugin, category: str, name: str = "") -> np.ndarray:
         events, seconds = arp_phrase(name, float(plugin.sequencer_tempo))
         audio = play(plugin, events, seconds)
     else:
-        events, seconds = phrase(category, str(plugin.chord) != "Off")
+        events, seconds = phrase(category, str(plugin.chord) != "Off", name)
         audio = plugin(events, duration=seconds, sample_rate=SR, num_channels=2, reset=True)
     tail = plugin([], duration=LONG_TAIL if category in ("Pad", "FX") else TAIL, sample_rate=SR, num_channels=2, reset=False)
     audio = np.concatenate([audio, tail], axis=1)
