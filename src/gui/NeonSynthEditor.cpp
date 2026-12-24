@@ -418,6 +418,7 @@ NeonSynthEditor::NeonSynthEditor (NeonSynthProcessor& p)
     content.addAndMakeVisible (patternRow);
     content.addAndMakeVisible (chordBox);       // v1.16.2: CHORD, right of the pattern row
     content.addAndMakeVisible (chordStepsButton);   // v1.17.0: STEPS, right of CHORD
+    arpControls.addTo (content);                // v1.18.3: ARP and ARP OCT, between FIND and CHORD
     content.addAndMakeVisible (chordReadout);
     content.addAndMakeVisible (scaleFinder);    // v1.18.2: FIND, right of UNDO
     scaleFinder.onPick = [this] { patternRow.fillPatternWithScale(); };
@@ -632,6 +633,7 @@ NeonSynthEditor::NeonSynthEditor (NeonSynthProcessor& p)
     while (synthProcessor.drainScope (scratchLeft.data(), scratchRight.data(), (int) scratchLeft.size()) > 0) {}
 
     updateReadouts();
+    arpControls.refresh (synthProcessor.isArpOn(), seqModeCombo, chordStepsButton, unusedAlpha);
     startTimerHz (timerHz);
 
     if (updateNotice != nullptr)

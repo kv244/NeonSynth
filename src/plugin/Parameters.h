@@ -142,6 +142,8 @@ struct Parameters
     juce::AudioParameterBool*   grScanSync     = nullptr;  // SCAN's size picks a division, its sign the direction
     juce::AudioParameterFloat*  lfoFeedback    = nullptr;  // %, -100..100: LFO -> FEEDBACK, all three routes
     juce::AudioParameterBool*   chordSteps     = nullptr;  // v1.17.0: CHORD also on the sequencer's steps and the step keys
+    juce::AudioParameterChoice* arp            = nullptr;  // v1.18.3: Arpeggiator::Order; Off = the steps play their own notes
+    juce::AudioParameterInt*    arpOct         = nullptr;  // 1..4: the octaves the arp repeats the held notes over
 
 private:
     /** The parameter with this ID as its own type; stops the program if there is none (see the .cpp). */

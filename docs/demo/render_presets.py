@@ -11,13 +11,15 @@ meant to be played:
   Keys         a I - vi - IV - V progression of triads
   Lead         a short melody, the velocity rising and falling
   Bass         a two-bar bassline around C2
-  Percussion   eight hits on C3, accented on the beat
+  Percussion   eight hits on C3 (or the drum's own key, DRUM_KEYS), accented on the beat
   FX           three long notes, C3, G3 and C4 (a one-shot effect fires three times)
   Sequence     the preset's own pattern for four bars of its TEMPO, on the internal clock
                (SYNC off: a render has no running host transport); Replace and Transpose
                patterns get a held C4, the key that leaves them untransposed
 
 A preset with CHORD set plays one finger at a time (C, A, F, G), since CHORD adds the rest.
+An arpeggiator preset (ARP on, v1.18.3) holds the keys its description names (ARP_KEYS), two
+bars at its TEMPO for each set.
 The pressure swell only changes presets that route aftertouch; the others ignore it.
 
     python docs/demo/render_presets.py path/to/NeonSynth.vst3 [out_folder] [--only NAME ...] [--mp3]
@@ -83,6 +85,21 @@ def load(plugin, names: list, name: str) -> None:
     set_program(plugin, name)
 
 
+def play(plugin, events: list, seconds: float) -> np.ndarray:
+    """One render from a clean state, the same on every run.
+
+    A reset render with the pattern running is not: the first samples differ from one process to
+    the next, so a running pattern is switched off for the reset and started from step 1 by the
+    render itself, which then does not reset again.
+    """
+    running = bool(plugin.sequencer_on)
+    if running:
+        plugin.sequencer_on = False
+        plugin([], duration=0.01, sample_rate=SR, num_channels=2, reset=True)
+        plugin.sequencer_on = True
+    return plugin(events, duration=seconds, sample_rate=SR, num_channels=2, reset=not running)
+
+
 def note(n: int, on: float, off: float, velocity: int = 100) -> list:
     return [mido.Message("note_on", note=n, velocity=velocity, time=on),
             mido.Message("note_off", note=n, velocity=0, time=off)]
@@ -94,7 +111,7 @@ def swell(start: float, length: float, steps: int = 24) -> list:
             for i in range(steps)]
 
 
-def phrase(category: str, chord: bool) -> tuple:
+def phrase(category: str, chord: bool, name: str = "") -> tuple:
     """(MIDI events, seconds they last) for a preset of this category."""
     events = []
     if chord:   # one finger at a time: CHORD builds the chord on each key
@@ -128,23 +145,56 @@ def phrase(category: str, chord: bool) -> tuple:
         return events, 8 * BEAT
     if category == "Percussion":
         for i in range(8):
-            events += note(48, i * BEAT * 0.5, i * BEAT * 0.5 + 0.2 * BEAT, 127 if i % 2 == 0 else 80)
+            events += note(DRUM_KEYS.get(name, 48), i * BEAT * 0.5, i * BEAT * 0.5 + 0.2 * BEAT, 127 if i % 2 == 0 else 80)
         return events, 4 * BEAT
     for i, n in enumerate([48, 55, 60]):   # FX and anything else: three long notes, C3 G3 C4
         events += note(n, i * 2 * BEAT, i * 2 * BEAT + 1.8 * BEAT, 100)
     return events, 6 * BEAT
 
 
-def render(plugin, category: str) -> np.ndarray:
+# Percussion presets whose drum is not at C3, where the others are hit.
+DRUM_KEYS = {"Beater Kick": 36}
+
+# The keys held for each arpeggiator preset, one list per two bars, in the order pressed.
+ARP_KEYS = {
+    "Broken Chord Pad": [[48, 52, 55], [45, 48, 52]],
+    "One-Finger Min7 Arp": [[45], [48]],
+    "Sliding Acid Arp": [[36, 43, 39], [36, 43, 39, 46]],
+    "Random Bell Arp": [[60, 64, 67], [57, 60, 64]],
+    "Falling Glass Arp": [[48, 52, 55], [48]],
+    "Rolling Octave Bass": [[40], [40, 47, 52]],
+    "Four-Octave Climber": [[36], [36, 40, 43]],
+    "Fold Ladder": [[48, 52, 55], [45, 48, 52]],
+    "Tuned Tick Arp": [[48, 52, 55], [45, 50, 53]],
+    "Arp Cathedral": [[48], [53]],
+    "Grain Arp Storm": [[48, 52, 55], [45, 48, 52]],
+    "Arp Feedback Engine": [[36, 43, 39], [34, 41, 38]],
+}
+
+
+def arp_phrase(name: str, tempo: float) -> tuple:
+    """(MIDI events, seconds they last): each set of keys held for two bars."""
+    events, length = [], 2 * 4 * 60.0 / tempo
+    sets = ARP_KEYS.get(name, [[48, 52, 55], [45, 48, 52]])
+    for i, keys in enumerate(sets):
+        for order, key in enumerate(keys):   # 10 ms apart, so As played has an order
+            events += note(key, i * length + 0.01 * order, (i + 1) * length - 0.02, 100)
+    return sorted(events, key=lambda m: m.time), len(sets) * length
+
+
+def render(plugin, category: str, name: str = "") -> np.ndarray:
     fade = np.cos(np.linspace(0.0, np.pi / 2, int(FADE * SR))) ** 2
     if bool(plugin.sequencer_on):
         plugin.sequencer_sync = False
         seconds = 4 * 4 * 60.0 / float(plugin.sequencer_tempo)
         held = [] if str(plugin.sequencer_mode) == "Layer" else note(60, 0.0, seconds - 0.01, 100)
-        audio = plugin(held, duration=seconds, sample_rate=SR, num_channels=2, reset=True)
+        audio = play(plugin, held, seconds)
         plugin.sequencer_on = False   # the pattern stops; its last step releases in the tail
+    elif str(plugin.arp) != "Off":
+        events, seconds = arp_phrase(name, float(plugin.sequencer_tempo))
+        audio = play(plugin, events, seconds)
     else:
-        events, seconds = phrase(category, str(plugin.chord) != "Off")
+        events, seconds = phrase(category, str(plugin.chord) != "Off", name)
         audio = plugin(events, duration=seconds, sample_rate=SR, num_channels=2, reset=True)
     tail = plugin([], duration=LONG_TAIL if category in ("Pad", "FX") else TAIL, sample_rate=SR, num_channels=2, reset=False)
     audio = np.concatenate([audio, tail], axis=1)
@@ -191,7 +241,7 @@ def main() -> int:
         if only and name not in only:
             continue
         load(plugin, names, name)
-        audio = render(plugin, kinds.get(name, "FX"))
+        audio = render(plugin, kinds.get(name, "FX"), name)
         path = out / f"{number:03d}-{slug(name)}{extension}"
         options = {"quality": "128K"} if extension == ".mp3" else {"bit_depth": 24}
         with AudioFile(str(path), "w", SR, 2, **options) as f:

@@ -42,6 +42,11 @@ PERFORMANCE = {"bendRange", "vibrato"}
 # than the default is enough.
 ANY_VALUE = {"seqKey"}
 
+def _running(p):
+    """The pattern runs: RUN, or ARP (v1.18.3), which plays it from the held keys."""
+    return bool(p["seqOn"]) or p["arp"] != 0
+
+
 LFO_DEPTHS = ("lfoPitch", "lfoCutoff", "lfoAmp", "lfoFeedback")
 FEEDBACK_ROUTES = ("fbPitch", "fbFold", "fbDelay")
 
@@ -74,11 +79,12 @@ ACTIVE = {
     "lfoSync": lambda p: any(_nz(p, d) for d in LFO_DEPTHS),
     "lfoDivision": lambda p: any(_nz(p, d) for d in LFO_DEPTHS) and p["lfoSync"],
     "lfoFeedback": lambda p: any(_nz(p, r) for r in FEEDBACK_ROUTES),
-    **{k: (lambda p: bool(p["seqOn"])) for k in
-       ("seqSync", "seqRate", "seqSwing", "seqGate", "seqMode", "seqLength")},
-    "seqScale": lambda p: bool(p["seqOn"]) or p["chord"] == 1,   # CHORD Diatonic follows KEY and SCALE
-    "seqTempo": lambda p: bool(p["seqOn"]) and not p["seqSync"],
-    "seqKey": lambda p: (p["seqOn"] or p["chord"] == 1) and p["seqScale"] != 0,
+    **{k: (lambda p: _running(p)) for k in ("seqSync", "seqRate", "seqSwing", "seqGate", "seqLength")},
+    "seqMode": lambda p: bool(p["seqOn"]) and p["arp"] == 0,   # no effect with ARP on
+    "arpOct": lambda p: p["arp"] != 0,
+    "seqScale": lambda p: _running(p) or p["chord"] == 1,   # CHORD Diatonic follows KEY and SCALE
+    "seqTempo": lambda p: _running(p) and not p["seqSync"],
+    "seqKey": lambda p: (_running(p) or p["chord"] == 1) and p["seqScale"] != 0,
     "ringRatio": lambda p: p["ringTrack"] and (_nz(p, "ringMix") or _nz(p, "fmIndex")),
     "ringHz": lambda p: not p["ringTrack"] and (_nz(p, "ringMix") or _nz(p, "fmIndex")),
     "ringTrack": lambda p: _nz(p, "ringMix") or _nz(p, "fmIndex"),

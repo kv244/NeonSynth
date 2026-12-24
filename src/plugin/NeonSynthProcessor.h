@@ -203,7 +203,8 @@ public:
     /** Step keys: queue a step's note to play (velocity 1-127) or release (0) at the next block. Message thread. */
     bool playStepKey (int note, int velocity) noexcept   { return router.pushStepKey (note, velocity); }
 
-    /** Step that most recently started, or -1 while the sequencer is stopped. Any thread. */
+    /** Step that most recently started, or -1 while the sequencer's clock is stopped (RUN runs it,
+        and so does ARP while it has notes, v1.18.3). Any thread. */
     int getSequencerPlayhead() const noexcept   { return sequencer.getCurrentStep(); }
 
     /** The modulation's state for the MODULATION panel: LFO phase and value, bend and wheel positions. Any thread. */
@@ -222,6 +223,13 @@ public:
     /** CHORD: the chord sounding now, for the header (v1.16.2; lock-free). */
     MidiRouter::ChordShown getChordShown() const noexcept   { return router.getChordShown(); }
     int getHeldKeys (std::array<int, 16>& held) const noexcept   { return router.getHeldKeys (held); }   // v1.18.2
+
+    /** ARP (v1.18.3): whether it takes the keys: switched on, and not paused by ENTER. Any thread. */
+    bool isArpOn() const noexcept   { return parameters.arp->getIndex() > 0 && ! router.isNoteEntryArmed(); }
+    /** ARP (v1.18.3): the pool in the header's order and the note sounding. Any thread, lock-free. */
+    ArpSource::Shown getArpShown() const noexcept       { return router.getArpShown(); }
+    /** ARP: the note step `index` (0..15) played, or held on by a tie, since step 1 last came round; -1 = none. */
+    int getArpStepNote (int index) const noexcept       { return router.getArpStepNote (index); }
 
     /** MIDI learn (v1.16.2): the editor arms, forgets and marks through this. */
     MidiLearn& getMidiLearn() noexcept           { return midiLearn; }

@@ -14,6 +14,14 @@ namespace
         "(or shift-drag): velocity, the step's accent.  TIE / SLD: hold into the next step / glide to it.  "
         "Wheel: note (shift: velocity).  Alt-drag (or Ctrl-drag): the chance the step plays.  "
         "Red and struck through: its chord has a note outside SCALE, so the step is silent.";
+
+    constexpr const char* arpGridHint =
+        "ARP is on: your keys give the pitches, these steps the rhythm; a step shows its ARP note once it has played.  "
+        "Click: step on/off.  Drag the velocity bar (or shift-drag): velocity.  "
+        "TIE / SLD: hold into the next step / glide to it.  Alt-drag (or Ctrl-drag): the chance the step plays.  "
+        "Drag up/down or wheel: the step's own note (now <note>), used with ARP Off and by its step key.";
+
+    juce::String noteName (int note)   { return juce::MidiMessage::getMidiNoteName (note, true, true, 4); }
 }
 
 StepGrid::StepGrid (NeonSynthProcessor& p)
@@ -67,7 +75,7 @@ int StepGrid::chordRootOf (int step) const noexcept
 
 juce::uint32 StepGrid::findSilentSteps() const noexcept
 {
-    if (chordStepsValue == nullptr || chordStepsValue->load() < 0.5f)
+    if (arpOn || chordStepsValue == nullptr || chordStepsValue->load() < 0.5f)
         return 0;   // the steps play single notes, which SCALE never silences
 
     juce::uint32 silent = 0;
@@ -81,6 +89,8 @@ juce::String StepGrid::hintForStep (int step) const
 {
     if (juce::isPositiveAndBelow (step, StepSequencer::numSteps) && (silentSteps & (1u << step)) != 0)
         return HarmonyText::silentStepHint (chordType(), chordRootOf (step), key(), scale());
+    if (arpOn && juce::isPositiveAndBelow (step, StepSequencer::numSteps))
+        return juce::String (arpGridHint).replace ("<note>", noteName (steps[(size_t) step].note));
     return gridHint;
 }
 
@@ -109,11 +119,32 @@ void StepGrid::refresh()
 
     if (const int length = getLength(); length != shownLength) { shownLength = length; changed = true; }
 
+    if (const bool on = processor.isArpOn(); on != arpOn) { arpOn = on; changed = true; }
+    for (int i = 0; i < StepSequencer::numSteps; ++i)
+        if (const int note = processor.getArpStepNote (i); note != arpNotes[(size_t) i]) { arpNotes[(size_t) i] = note; changed = true; }
+    if (wheeledStep >= 0 && juce::Time::getMillisecondCounter() - wheeledAt >= wheeledShownMs) { wheeledStep = -1; changed = true; }
+
     shownTranspose = processor.getSequencerTranspose();
     if (const auto silent = findSilentSteps(); silent != silentSteps) { silentSteps = silent; changed = true; }
 
     if (changed)
         repaint();
+}
+
+StepGrid::NoteSlot StepGrid::noteSlotOf (int step) const noexcept
+{
+    if (! arpOn || (heldSteps & (1u << step)) != 0)
+        return NoteSlot::own;
+    if (step == noteDragStep || step == wheeledStep)
+        return NoteSlot::edited;
+    if (arpNotes[(size_t) step] >= 0)
+        return NoteSlot::arpNote;
+    return steps[(size_t) step].on ? NoteSlot::waiting : NoteSlot::rest;
+}
+
+int StepGrid::noteShownOn (int step) const noexcept
+{
+    return noteSlotOf (step) == NoteSlot::arpNote ? arpNotes[(size_t) step] : steps[(size_t) step].note;
 }
 
 void StepGrid::paint (juce::Graphics& g)
@@ -146,26 +177,30 @@ void StepGrid::mouseDrag (const juce::MouseEvent& e)
 
     auto s = dragStart;
     const bool hadTag = chanceDrag;
+    const int  hadNoteDrag = std::exchange (noteDragStep, -1);
     chanceDrag = StepChance::isChanceGesture (e.mods);   // first, so Alt+Shift is the chance too
     if (chanceDrag)
         s.chance = StepChance::dragged (dragStart.chance, dy);
     else if (e.mods.isShiftDown() || e.mods.isRightButtonDown() || dragZone != Zone::body)   // or on the velocity bar
         s.velocity = juce::jlimit (1, StepSequencer::maxMidiValue, dragStart.velocity + juce::roundToInt (dy));
     else
+    {
         s.note = StepSequencer::moveInScale (dragStart.note, key(), scale(), juce::roundToInt (dy / 6.0f));   // snaps
+        noteDragStep = dragStep;
+    }
 
     if (! (s == steps[(size_t) dragStep]))
         write (dragStep, s);
-    else if (hadTag != chanceDrag)
-        repaint();   // the tag appears (or goes) with the modifier
+    else if (hadTag != chanceDrag || hadNoteDrag != noteDragStep)
+        repaint();   // the tag (or ARP's STORED) appears or goes with the modifier
 }
 
 void StepGrid::mouseUp (const juce::MouseEvent& e)
 {
     const bool hadTag = chanceDrag;
     chanceDrag = false;
-    if (hadTag)
-        repaint();   // the tag goes
+    if (std::exchange (noteDragStep, -1) >= 0 || hadTag)
+        repaint();   // the tag (or ARP's STORED) goes
 
     // Alt (or Ctrl) + a click without a drag does nothing: it is the chance gesture, not a toggle.
     if (dragStep >= 0 && ! dragged && ! chanceClick && ! StepChance::isChanceGesture (e.mods))
@@ -190,7 +225,13 @@ void StepGrid::mouseWheelMove (const juce::MouseEvent& e, const juce::MouseWheel
     if (StepChance::isChanceGesture (e.mods))
         s.chance = juce::jlimit (0, StepSequencer::maxChance, s.chance + StepChance::wheelStep * direction);
     else if (e.mods.isShiftDown()) s.velocity = juce::jlimit (1, StepSequencer::maxMidiValue, s.velocity + wheelVelocityStep * direction);
-    else                      s.note     = StepSequencer::moveInScale (s.note, key(), scale(), direction);   // snaps
+    else
+    {
+        s.note = StepSequencer::moveInScale (s.note, key(), scale(), direction);   // snaps
+        wheeledStep = index;
+        wheeledAt = juce::Time::getMillisecondCounter();
+        repaint();
+    }
     editNoted = false;   // each wheel notch is an edit of its own
     if (! (s == steps[(size_t) index]))
         write (index, s);
@@ -282,33 +323,7 @@ void StepGrid::paintCell (juce::Graphics& g, int i) const
         g.fillRect (cell.getX() + 4.0f, cell.getY() + 3.0f, cell.getWidth() - 8.0f, 2.0f);
     }
 
-    // Note name: VT323, large enough to read across the room.
-    const auto name  = juce::MidiMessage::getMidiNoteName (s.note, true, true, 4);
-    const auto font  = neon::crt::displayFont (juce::jmin (40.0f, cell.getWidth() * 0.52f));
-    const auto label = cell.withTrimmedBottom (barTop);
-    g.setFont (font);
-    if (playing)
-    {
-        g.setColour (headText);
-        g.drawText (name, label, juce::Justification::centred, false);
-    }
-    else if (s.on)
-    {
-        // Halo: the text a pixel off in each direction, faint, then the text itself.
-        g.setColour (onGlow.withAlpha (0.22f));
-        for (const auto& [dx, dy] : { std::pair { -1.0f, 0.0f }, std::pair { 1.0f, 0.0f }, std::pair { 0.0f, -1.0f }, std::pair { 0.0f, 1.0f } })
-            g.drawText (name, label.translated (dx, dy), juce::Justification::centred, false);
-        g.setColour (onText);
-        g.drawText (name, label, juce::Justification::centred, false);
-    }
-    else
-    {
-        g.setColour (dimText);
-        g.drawText (name, label, juce::Justification::centred, false);
-    }
-
-    if (silent)
-        paintSilentMark (g, label, juce::GlyphArrangement::getStringWidth (font, name), playing ? headText : silentText);
+    paintNoteSlot (g, i, cell.withTrimmedBottom (barTop), playing, onText, onGlow);
 
     // Velocity: a row of blocks along the bottom. The last lit block is drawn
     // in proportion to what is left, so every change of velocity still shows.
@@ -354,6 +369,57 @@ void StepGrid::paintCell (juce::Graphics& g, int i) const
 
     if (chanceDrag && i == dragStep)   // the number, while the chance gesture is held
         StepChance::paintTag (g, cell, s.chance);
+}
+
+void StepGrid::paintNoteSlot (juce::Graphics& g, int i, juce::Rectangle<float> label, bool playing, juce::Colour onText, juce::Colour onGlow) const
+{
+    const auto slot = noteSlotOf (i);
+    if (slot == NoteSlot::waiting || slot == NoteSlot::rest)   // ARP has not played this step in this pass
+    {
+        const bool waiting = slot == NoteSlot::waiting;
+        const auto mark = juce::Rectangle<float> (14.0f, waiting ? 14.0f : 2.0f).withCentre (label.getCentre());
+        g.setColour (waiting ? (playing ? headText : litText).withAlpha (0.55f) : playing ? headText : dimText);
+        if (waiting)
+            g.drawRect (mark, 1.5f);
+        else
+            g.fillRect (mark);
+        return;
+    }
+
+    // Note name: VT323, large enough to read across the room.
+    const auto name = noteName (noteShownOn (i));
+    const auto font = neon::crt::displayFont (juce::jmin (40.0f, cellBounds (i).getWidth() * 0.52f));
+    const auto area = slot == NoteSlot::edited ? label.translated (0.0f, -4.0f) : label;
+    g.setFont (font);
+    if (playing)
+    {
+        g.setColour (headText);
+        g.drawText (name, area, juce::Justification::centred, false);
+    }
+    else if (steps[(size_t) i].on || slot != NoteSlot::own)
+    {
+        // Halo: the text a pixel off in each direction, faint, then the text itself.
+        g.setColour (onGlow.withAlpha (0.22f));
+        for (const auto& [dx, dy] : { std::pair { -1.0f, 0.0f }, std::pair { 1.0f, 0.0f }, std::pair { 0.0f, -1.0f }, std::pair { 0.0f, 1.0f } })
+            g.drawText (name, area.translated (dx, dy), juce::Justification::centred, false);
+        g.setColour (onText);
+        g.drawText (name, area, juce::Justification::centred, false);
+    }
+    else
+    {
+        g.setColour (dimText);
+        g.drawText (name, area, juce::Justification::centred, false);
+    }
+
+    if ((silentSteps & (1u << i)) != 0)
+        paintSilentMark (g, label, juce::GlyphArrangement::getStringWidth (font, name), playing ? headText : silentText);
+
+    if (slot == NoteSlot::edited)
+    {
+        g.setFont (neon::crt::displayFont (15.0f));
+        g.setColour (playing ? headText : neon::crt::phosphorDim);
+        g.drawText ("STORED", label.withSizeKeepingCentre (label.getWidth(), 16.0f).translated (0.0f, 24.0f), juce::Justification::centred, false);
+    }
 }
 
 void StepGrid::paintSilentMark (juce::Graphics& g, juce::Rectangle<float> label, float noteWidth, juce::Colour ink) const

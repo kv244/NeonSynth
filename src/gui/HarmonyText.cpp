@@ -5,6 +5,7 @@
 // The header line's words (v1.18.2): see HarmonyText.h.
 
 #include "gui/HarmonyText.h"
+#include <algorithm>
 #include "gui/NeonStyle.h"
 #include "gui/CrtTheme.h"
 #include "plugin/Harmony.h"
@@ -37,6 +38,12 @@ namespace
             line.push_back ({ (leadingSpace || i > 0 ? " " : "") + Harmony::noteName (notes[i], key, spellScale),
                               outside ? neon::amber : inScale });
         }
+    }
+
+    /** Diatonic with SCALE off: which scale it builds in. */
+    Segment diatonicFreeContext (int key)
+    {
+        return { gap + juce::String ("Diatonic, SCALE off, using ") + Harmony::keyName (key, Scale::major), neon::crt::phosphorDim };
     }
 
     /** "   vi7 in C Major", "   in C Major pentatonic" or "   Db Ab not in F Major". */
@@ -117,8 +124,7 @@ Line build (const Inputs& in)
             line.push_back ({ " (" + lost.joinIntoString (" ") + " dropped: VOICES " + juce::String (in.voiceLimit) + ")", neon::amber });
         }
         if (diatonicFree)
-            line.push_back ({ gap + juce::String ("Diatonic, SCALE off, using ") + Harmony::keyName (in.key, Scale::major),
-                              neon::crt::phosphorDim });
+            line.push_back (diatonicFreeContext (in.key));
         else
             addContext (line, notes, chord.notes.count, in.key, in.scale);
         return line;
@@ -134,6 +140,85 @@ Line build (const Inputs& in)
         addNotes (line, notes, in.numHeld, name.isNotEmpty(), in.key, in.scale, in.scale, neon::crt::phosphor);
         addContext (line, notes, in.numHeld, in.key, in.scale);
     }
+    return line;
+}
+
+float widthOf (const Line& line)
+{
+    const auto regular = neon::font (12.0f), bold = neon::font (12.0f, true);
+    float width = 0.0f;
+    for (const auto& segment : line)
+        width += juce::GlyphArrangement::getStringWidth (segment.bold ? bold : regular, segment.text);
+    return width;
+}
+
+namespace
+{
+    /** Notes `from` up to `to` of ARP's pool; the one sounding is a pill, in the octave it sounds in. */
+    void addPool (Line& line, const ArpSource::Shown& arp, int from, int to, int key, Scale spellScale, Scale lockScale)
+    {
+        for (int i = from; i < to; ++i)
+        {
+            const bool playing = i == arp.playingSlot && arp.playingNote >= 0;
+            const int note = playing ? arp.playingNote : arp.pool[(size_t) i];
+            const bool outside = lockScale != Scale::off && ! StepSequencer::isInScale (note, key, lockScale);
+            line.push_back ({ " " + Harmony::noteName (note, key, spellScale),
+                              outside ? neon::amber : playing ? litPhosphor : neon::crt::phosphor, playing, 0.0f, playing });
+        }
+    }
+}
+
+Line buildArp (const ArpInputs& in, float width)
+{
+    const int count = in.arp.count;
+    if (count == 0)
+        return {};
+
+    auto rising = in.arp.pool;   // the chord is named from the bass up, whatever the order shown
+    std::sort (rising.begin(), rising.begin() + count);
+
+    const auto& chord = in.chord;
+    const bool chording = chord.type != Chord::Type::off && chord.notes.count > 0;
+    const bool diatonicFree = chording && chord.type == Chord::Type::diatonic && in.scale == Scale::off;
+    const auto spellScale = diatonicFree ? Scale::major : in.scale;
+    const auto name = chording ? nameOf (chord.notes.note.data(), chord.notes.count, chord.type, chord.notes, in.key, spellScale)
+                               : Harmony::chordName (Harmony::identify (rising.data(), count), in.key, in.scale);
+    const Line prefix { { (name.isNotEmpty() ? name : juce::String ("ARP")) + ":", litPhosphor, true, 0.25f } };
+    Line suffix;
+    if (in.octaves > 1)
+        suffix.push_back ({ "  x" + juce::String (in.octaves) + " oct", neon::crt::phosphorDim });
+
+    auto line = prefix;
+    addPool (line, in.arp, 0, count, in.key, spellScale, in.scale);
+    line.insert (line.end(), suffix.begin(), suffix.end());
+
+    auto withContext = line;
+    if (diatonicFree)
+        withContext.push_back (diatonicFreeContext (in.key));
+    else
+        addContext (withContext, rising.data(), count, in.key, in.scale);
+    if (widthOf (withContext) <= width)
+        return withContext;
+    if (widthOf (line) <= width)
+        return line;
+
+    // A page of the pool. Its size follows the pool alone, so the pages do not jump as the notes go by.
+    const auto hidden = [] (int notes) { return Segment { " +" + juce::String (notes), neon::crt::phosphorDim }; };
+    float widest = 1.0f;
+    for (int i = 0; i < count; ++i)
+        widest = juce::jmax (widest, widthOf ({ { " " + Harmony::noteName (in.arp.pool[(size_t) i], in.key, spellScale), {} } }));
+    const float room = width - widthOf (prefix) - 2.0f * widthOf ({ hidden (99) }) - widthOf (suffix);
+    const int perPage = juce::jmax (1, (int) (room / widest));
+    const int from = juce::jmax (0, in.arp.playingSlot) / perPage * perPage;
+    const int to = juce::jmin (count, from + perPage);
+
+    line = prefix;
+    if (from > 0)
+        line.push_back (hidden (from));
+    addPool (line, in.arp, from, to, in.key, spellScale, in.scale);
+    if (to < count)
+        line.push_back (hidden (count - to));
+    line.insert (line.end(), suffix.begin(), suffix.end());
     return line;
 }
 

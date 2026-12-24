@@ -2737,6 +2737,18 @@ CHORD changes which notes start, not how a voice sounds. With a type chosen (the
 
 **Repository reading:** [`src/plugin/Chord.h`](https://github.com/kv244/NeonSynth/blob/v1.18.2/src/plugin/Chord.h) (`Chord::intervals`, `Chord::build`), [`src/plugin/MidiRouter.h`](https://github.com/kv244/NeonSynth/blob/v1.18.2/src/plugin/MidiRouter.h) and [`src/plugin/MidiRouter.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.2/src/plugin/MidiRouter.cpp) (`chordKeyDown`, `chordKeyUp`, `StepChords`), [`src/plugin/Harmony.h`](https://github.com/kv244/NeonSynth/blob/v1.18.2/src/plugin/Harmony.h) (`identify`, `spell`, `roman`, `fits`, `scaleCanMake`), [`src/gui/HarmonyText.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.2/src/gui/HarmonyText.cpp) (the header line), [`src/gui/ScaleFinder.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.2/src/gui/ScaleFinder.cpp) (FIND), [`tests/ChordTests.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.2/tests/ChordTests.cpp).
 
+### 17.10 Arpeggios: a chord spread in time (v1.18.3)
+
+A chord sounds its notes together; an arpeggio sounds them one after another, and the ear still groups them into the same harmony. What changes is what meets what. Notes that sound together add in the sum, where CHARACTER and the soft clipper make intermodulation products from them; notes in turn reach those stages one at a time, except where a release, an echo or the reverb overlaps them. ARP changes only which note starts when: nothing in the voice changes.
+
+**Pool and order.** The pool is the held keys, at most 16 (with CHORD on, the newest key's chord), repeated over ARP OCT octaves. With n different pitches over m octaves and N = nm, counting the steps that fire as i = 0, 1, 2, ..., Up plays entry i mod N of the rising list and Down the same list from the top. Up-Down and Down-Up do not repeat the end notes, so their period is 2N - 2 for N above 1. These formulas describe a pool that does not change; when it does, the arpeggiator continues from the last note played and does not restart. As played keeps press order, and Random draws from a seeded xorshift generator (§17.8 describes the method), so a render from the same start repeats.
+
+**Rhythm against pitch.** The pattern supplies time and the pool supplies pitch, and only a step that fires advances the pool; a rest, a skipped step and a step tied into do not. The two cycles therefore run against each other. If K steps fire on each pass and the pitch order has period P, the pairing of steps and notes comes round after P / gcd(K, P) passes. The default pattern has K = 12 (steps 2, 6, 10 and 14 are off): three notes going Up realign on every pass, five notes only after five passes.
+
+**Exact sample placement, in order.** A step's sample offset is the one of §17.1, computed from the transport in every block and never accumulated. The keys now decide what a step plays, so key events and steps are applied in sample order inside the block: a key pressed one sample before a step is in that step's pool, whether the two fall in one block or in two. Applying all of a block's keys first, or all of its steps first, would give results that depend on the buffer size. With the random draws taken once per note played, never once per block, the output is the same at any block size.
+
+**The clock.** With RUN off the arpeggiator's clock runs only while the pool is not empty. With SYNC on and the host stopped, or no host transport, beat 0 is the sample of the first key, at the host's tempo if it gives one and at TEMPO otherwise; when the transport starts, the next step moves to the host's grid and the sounding note finishes its gate. NeonSynth has no MIDI output, so these notes exist only inside the plug-in.
+
 ## 18. Displays and measurement
 
 | Display | Represents |
@@ -2857,7 +2869,7 @@ Version 1.14.0 appends four more: Feedback Pitch, Feedback Fold and Feedback Del
 
 Version 1.15.0 appends twelve more: Chorus Rate (0.6 Hz), Chorus Depth (50%) and Chorus Mix (0%); Echo Sync (on), Echo Division (1/8 dotted), Echo Time (350 ms), Echo Feedback (35%), Echo Tone (6 kHz), Echo Ping-Pong (on) and Echo Mix (0%); Pitch Env Amount (0) and Pitch Env Decay (100 ms). The two MIX controls and AMOUNT are neutral by value, and the others do nothing while those are at 0, which `ChorusTests` and `PitchEnvelopeTests` check by moving them and requiring the defaults' output bit for bit; at ECHO MIX 0 the echo is not run at all (`EchoTests`). The echo's nine divisions are a choice list, complete as shipped. The page shown can now also be FX. The state format stays at version 4. One change is not a parameter: with ECHO MIX above 0 the reported tail grows by the echo's (§15.3).
 
-Versions 1.15.1 to 1.17.0 append eighteen more by the same rule, and v1.17.1 to v1.18.0 none, which brings the layout to 103 host parameters, indices 0 to 102 (`tests/parameter-layout.txt`, checked by `ParameterLayoutTests`). Every new parameter is automatable, and each is neutral at its default or does nothing while the one beside it is:
+Versions 1.15.1 to 1.17.0 append eighteen more by the same rule, v1.17.1 to v1.18.2 none and v1.18.3 two (`arp` and `arpOct`), which brings the layout to 105 host parameters, indices 0 to 104 (`tests/parameter-layout.txt`, checked by `ParameterLayoutTests`). Every new parameter is automatable, and each is neutral at its default or does nothing while the one beside it is:
 
 | Version | Index | ID | Name | Range (unit) | Default |
 |---|---|---|---|---|---|
@@ -2879,8 +2891,10 @@ Versions 1.15.1 to 1.17.0 append eighteen more by the same rule, and v1.17.1 to 
 | 1.16.5 | 100 | `grScanSync` | Grain Scan Sync | switch | off |
 | 1.16.5 | 101 | `lfoFeedback` | LFO Feedback | −100–100 (%) | 0 |
 | 1.17.0 | 102 | `chordSteps` | Chord Steps | switch | off |
+| 1.18.3 | 103 | `arp` | Arp | choice | Off |
+| 1.18.3 | 104 | `arpOct` | Arp Octaves | 1 to 4 | 1 |
 
-Only Amp Velocity is not 0 or off by default: at 100% it is the loudness every earlier version gave a note's velocity (§11.11). Reverb Size and Damping do nothing while Reverb Mix is 0; CHORD's fourteen choices are final in their order (hosts store a choice as a fraction of the list). Step chance (v1.16.5) is stored in the pattern, as velocity and ties are, not as a parameter; the code panel's switch (v1.18.0), the favourites (v1.17.2) and the MIDI-learn mappings (v1.16.2) are view settings, files or session properties, never parameters. The state format stays at version 4.
+Only Amp Velocity is not 0 or off by default: at 100% it is the loudness every earlier version gave a note's velocity (§11.11). Reverb Size and Damping do nothing while Reverb Mix is 0, and Arp Octaves (1 by default) does nothing while Arp is Off; CHORD's fourteen choices are final in their order (hosts store a choice as a fraction of the list). Step chance (v1.16.5) is stored in the pattern, as velocity and ties are, not as a parameter; the code panel's switch (v1.18.0), the favourites (v1.17.2) and the MIDI-learn mappings (v1.16.2) are view settings, files or session properties, never parameters. The state format stays at version 4.
 
 Safe sample replacement separates preparation, publication, reader acquisition, retirement, and later destruction. Avoiding allocation is not enough if an old object is freed in the callback. The rules behind these sections (no allocation, no locks and no waiting on the audio thread) are set out for programmers in [Bencina 2011] and [Doumler 2015].
 
@@ -3083,7 +3097,7 @@ These points come from NeonSynth's source and JUCE's VST3 wrapper (`juce_audio_p
 
 - **One class, two VST3 objects.** The wrapper builds a `JuceVST3Component` (the processor) and a `JuceVST3EditController` around the one `NeonSynthProcessor`; they find each other through `IConnectionPoint`. The class is not marked `kDistributable`: both halves must live in one process.
 - **Parameters.** Each JUCE parameter becomes a VST3 parameter with its normalised range and step count; the host's queues reach `processBlock` as parameter changes, and a gesture on NeonSynth's own controls (the knobs' attachments) becomes `beginEdit`, `performEdit` and `endEdit`.
-- **Programs.** The 144 factory presets (programs 0 to 143) are the host's program list: the wrapper exposes them through `IUnitInfo` and a program-change parameter, and choosing one calls `setCurrentProgram`, which loads that preset.
+- **Programs.** The 158 factory presets (programs 0 to 157) are the host's program list: the wrapper exposes them through `IUnitInfo` and a program-change parameter, and choosing one calls `setCurrentProgram`, which loads that preset.
 - **State.** `getStateInformation` and `setStateInformation` (§20.5) are the processor's `getState` and `setState`; what is not a parameter (the sequencer pattern, CHOP's depths, the harmonics and the drawing, the sample, the editor's view settings) travels inside that state. A change to it is announced with `updateHostDisplay` and the non-parameter-state flag, which the wrapper passes on as its "mark the project as changed" restart flag.
 - **Latency.** CHARACTER's 60-sample latency follows its MIX. The wrapper sends `restartComponent (kLatencyChanged)` on the message thread itself (it defers the call with an `AsyncUpdater` if it is asked from another thread), but NeonSynth keeps the change off the audio thread entirely: a 10 Hz timer on the message thread compares MIX with the latency it reported, because a host may automate MIX from its audio thread.
 - **Tail.** NeonSynth reports its tail (`getTailLengthSeconds`, VST3's `getTailSamples`) as the RELEASE time plus a 5 ms fade, and, while → DELAY is on, `FeedbackStage::maxTailSeconds` more (about 1.8 s) for the comb's ring after the envelope ends (§13.5), and, while ECHO MIX is above 0, `Echo::tailSeconds` for the repeats the loop holds at the current FEEDBACK and time (§15.3: none once they are under −120 dBFS, at most 819 s), and, while REVERB MIX is above 0, `FdnReverb::tailSeconds`, 2 T₆₀ + 0.1 s for the current SIZE (eq. \eqref{eq:fdntail}: 0.9 s at SIZE 0 to 12.1 s at 100%), so a host knows how long the sound can go on after the last key is released. v1.14.0 left the comb's ring out.
@@ -3102,7 +3116,7 @@ While you move a control, a panel rises over the bottom of the display and shows
 // @end
 ```
 
-Each `id=ident` pairs a parameter id with the identifier, inside the block, that holds its value. The panel writes the value in place of every whole-word occurrence of that identifier. Choose an identifier that the block only reads: `newCutoffHz`, not `cutoffHz`, in `cutoffHz = newCutoffHz;`. One block may serve several parameters (ATTACK, DECAY, SUSTAIN and RELEASE share one), and a parameter has at most one block. All 103 host parameters have one.
+Each `id=ident` pairs a parameter id with the identifier, inside the block, that holds its value. The panel writes the value in place of every whole-word occurrence of that identifier. Choose an identifier that the block only reads: `newCutoffHz`, not `cutoffHz`, in `cutoffHz = newCutoffHz;`. One block may serve several parameters (ATTACK, DECAY, SUSTAIN and RELEASE share one), and a parameter has at most one block. All 105 host parameters have one.
 
 **The generated table.** `tests/code_panel.py` reads the markers under `src/dsp`, `src/plugin`, `src/sequencer` and `src/state` and writes `src/gui/CodePanelEntries.h`: for each parameter, the dedented lines, the file, the first and last line, and the identifier. `CodePanel` and `CodePanelText` (`src/gui/CodePanel.cpp`, `src/gui/CodePanelText.cpp`) only read that table. Nothing in it is typed by hand.
 
@@ -3171,7 +3185,7 @@ A few facts hold for all of them.
 
 ### 21.1 Loading the VST3
 
-`pedalboard.load_plugin` returns an object that is the plug-in: its parameters are attributes, and `process` renders. The script prints what it finds and asserts the two facts the later sections rely on, that NeonSynth is an instrument and that it has at least the 103 parameters of the reference list.
+`pedalboard.load_plugin` returns an object that is the plug-in: its parameters are attributes, and `process` renders. The script prints what it finds and asserts the two facts the later sections rely on, that NeonSynth is an instrument and that it has at least the 105 parameters of the reference list.
 
 <!-- listing: 01_load.py -->
 ```python
@@ -3190,10 +3204,10 @@ print("the first five:", list(plugin.parameters)[:5])
 print("source is", plugin.source, "and cutoff is", plugin.cutoff, "Hz")
 programs = plugin.parameters["program"].valid_values
 print(len(programs), "factory presets; the first is", programs[0])
-assert plugin.is_instrument and len(plugin.parameters) >= 103
+assert plugin.is_instrument and len(plugin.parameters) >= 105
 ```
 
-The count is 105 and not 103 because the host-facing wrapper adds two parameters of its own, `bypass` and `program`. `program` is the factory bank as the host sees it (§20.6): its `valid_values` are the preset names in menu order, and choosing one loads that preset.
+The count is 107 and not 105 because the host-facing wrapper adds two parameters of its own, `bypass` and `program`. `program` is the factory bank as the host sees it (§20.6): its `valid_values` are the preset names in menu order, and choosing one loads that preset.
 
 ### 21.2 Setting parameters by name
 

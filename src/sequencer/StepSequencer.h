@@ -216,6 +216,10 @@ public:
         bool   playing = false;   ///< false = stopped: release everything, trigger nothing
         double beat    = 0.0;     ///< position in quarter notes at sample 0 of the block
         double bpm     = 120.0;   ///< tempo, quarter notes per minute
+        /** v1.18.3, for the arp's own clock. Playing: time starts anew at `beat`, but what sounds is
+            not cut (a gate runs out, a tie or slide goes on into the next step). Stopped: gates run
+            out too; only tied and sliding notes, which no step would end, are released. */
+        bool letNotesFinish = false;
     };
 
     /** Per-block playback settings, read from parameters by the processor. */
@@ -227,6 +231,17 @@ public:
         int   transpose = 0;       ///< semitones added to every step's note
         bool  triggersEnabled = true;  ///< false = keep time but start no new notes (Transpose mode, no key held)
         int   length    = numSteps;  ///< 1..16, the pattern repeats after this many steps (16 = as before)
+    };
+
+    /** v1.18.3: gives the steps their notes in place of their own (the arpeggiator, plugin/ArpSource.h).
+        Audio thread, called from process(). */
+    struct NoteSource
+    {
+        virtual ~NoteSource() = default;
+        virtual bool hasNotes() const noexcept = 0;   ///< false: the steps are silent, as with triggers disabled
+        virtual int nextNote() noexcept = 0;          ///< asked once for each step that plays; not for a rest, a skipped step or one tied into
+        virtual void timeRestarted (juce::int64 startSample) noexcept = 0;   ///< playback started or jumped, to this position in samples
+        virtual void stepReached (int index, int note) noexcept = 0;         ///< a step came round; the note it plays or holds on, -1 = none
     };
 
     //==========================================================================
@@ -280,9 +295,14 @@ public:
         @param numSamples  length of the block
         @param transport   musical time at the start of the block
         @param settings    rate, swing, gate, transpose for this block
+        @param notes       v1.18.3: where the steps' notes come from; null = the steps' own
     */
-    void process (juce::MidiBuffer& midi, int numSamples,
-                  const Transport& transport, const Settings& settings) noexcept;
+    void process (juce::MidiBuffer& midi, int numSamples, const Transport& transport,
+                  const Settings& settings, NoteSource* notes = nullptr) noexcept;
+
+    /** Stops the clock and lets the sounding notes run out their gates; tied and sliding ones end
+        at `offset`. process() with a stopped, letNotesFinish transport then counts them down. */
+    void stopClock (juce::MidiBuffer& midi, int offset) noexcept;
 
     /** Releases every sounding sequencer note at the given offset (e.g. when switched off). */
     void releaseAll (juce::MidiBuffer& midi, int offset) noexcept;
@@ -367,12 +387,15 @@ public:
         }
 
         /** One draw: 0..99, near enough uniform (the bias of 2^32 mod 100 is under 1e-7). */
-        int next() noexcept
+        int next() noexcept   { return below (maxChance); }
+
+        /** One draw: 0..limit - 1 (limit from 1). */
+        int below (int limit) noexcept
         {
             state ^= state << 13;
             state ^= state >> 7;
             state ^= state << 17;
-            return (int) ((state >> 32) % (juce::uint64) maxChance);
+            return (int) ((state >> 32) % (juce::uint64) juce::jmax (1, limit));
         }
 
         /** True if a step with this chance plays on this draw. */

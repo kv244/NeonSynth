@@ -38,6 +38,11 @@
     notes are outside the scale and what to change. It keeps its frame, so it does not read as
     a step that is off. In Transpose mode the mark follows the key held.
 
+    v1.18.3: while ARP takes the keys (NeonSynthProcessor::isArpOn()) the steps' own notes do not
+    play, so a cell shows the note the arp played on it in this pass, or, until it has, a hollow box
+    (a note will come) or a dash (a rest). The step's own note comes back over the word STORED while
+    it is dragged or wheeled, and is in the hint. See NoteSlot.
+
     A step whose step key is held (StepKeys.h) is drawn like the playing step, so the grid shows
     which note the computer keyboard is sounding. Steps beyond the pattern's LENGTH are drawn dim (they keep their notes and come
     back when the pattern is made longer), and while ENTER waits for notes the step the next
@@ -99,6 +104,20 @@ public:
 
     void mouseWheelMove (const juce::MouseEvent& e, const juce::MouseWheelDetails& wheel) override;
 
+    /** What a cell shows where its note is. Anything but `own` only while ARP takes the keys. */
+    enum class NoteSlot
+    {
+        own,       ///< the step's own note (also while its step key sounds it)
+        edited,    ///< its own note over "STORED": being dragged, or wheeled a moment ago
+        arpNote,   ///< the note the arp played on it, or held on into it, in this pass
+        waiting,   ///< a hollow box: on, not played yet
+        rest       ///< a dash: off
+    };
+    NoteSlot noteSlotOf (int step) const noexcept;
+
+    /** The note a cell shows (NoteSlot::own, edited and arpNote). */
+    int noteShownOn (int step) const noexcept;
+
     /** The step whose chance tag shows (the Alt / Ctrl gesture is held on it), or -1. */
     int getChanceTagStep() const noexcept   { return chanceDrag ? dragStep : -1; }
 
@@ -128,6 +147,9 @@ private:
 
     void paintCell (juce::Graphics& g, int i) const;
 
+    /** The cell's note, or what stands for it (NoteSlot). */
+    void paintNoteSlot (juce::Graphics& g, int i, juce::Rectangle<float> label, bool playing, juce::Colour onText, juce::Colour onGlow) const;
+
     /** The strike through a silent step's note, and the word under it. */
     void paintSilentMark (juce::Graphics& g, juce::Rectangle<float> label, float noteWidth, juce::Colour ink) const;
 
@@ -155,6 +177,12 @@ private:
     int   entryCursor = -1;
     int   shownTranspose = 0;          // Transpose mode's shift, for the silent steps
     juce::uint32 silentSteps = 0;      // v1.18.3: getSilentSteps()
+    bool  arpOn = false;               // v1.18.3: ARP takes the keys
+    std::array<int, StepSequencer::numSteps> arpNotes = [] { std::array<int, StepSequencer::numSteps> n {}; n.fill (-1); return n; }();
+    static constexpr juce::uint32 wheeledShownMs = 1000;   // STORED stays this long after a wheel notch
+    int   noteDragStep = -1;           // the step whose note is being dragged
+    int   wheeledStep = -1;            // the step whose note was just wheeled, and when
+    juce::uint32 wheeledAt = 0;
     juce::uint32 heldSteps = 0;   // the step keys held (StepKeys.h)
     Zone  dragZone = Zone::body;
     bool  editNoted = false;   // onBeforeEdit has been called for this gesture

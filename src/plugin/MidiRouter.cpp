@@ -4,7 +4,9 @@
 
 #include "plugin/MidiRouter.h"
 #include "plugin/PlayingSynthesiser.h"
+#include <cmath>
 #include <cstring>
+#include <utility>
 
 namespace
 {
@@ -25,6 +27,9 @@ void MidiRouter::prepare (int maximumBlockSize)
     // Message thread (prepareToPlay), so the reservation can allocate. A block that needed more
     // than the last one's reservation doubles it here, so the audio thread stops allocating after
     // the next prepare. A block that overruns the reservation still allocates in addEvent.
+    // ARP needs no more (v1.18.3): each key event gives at most one note-on (a key that starts
+    // the arp's clock) and note-off, 9 bytes each, in place of or beside its own, and a step at
+    // most a slide's four events, one step in hundreds of samples.
     const auto wanted = playMidiBaseBytes + playMidiBytesPerSample * (size_t) juce::jmax (0, maximumBlockSize);
     playMidiCapacity = juce::jmax (wanted, 2 * playMidiHighWater.load (std::memory_order_relaxed));
     playMidi.ensureSize (playMidiCapacity);
@@ -32,6 +37,8 @@ void MidiRouter::prepare (int maximumBlockSize)
     restartInternalClock();
     numHeldKeys    = 0;
     chordKeysDown.fill (false);
+    plainKeysDown.fill (false);
+    plainStepKeysDown.fill (false);
     chordRoot = -1;
     chordSounding = {};
     lastChord = {};
@@ -44,6 +51,10 @@ void MidiRouter::prepare (int maximumBlockSize)
     keysDown = {};
     for (auto& word : keysDownShown)
         word.store (0, std::memory_order_relaxed);
+    arpKeys.clear();
+    arp.prepare();
+    wasArping = false;
+    arpClockRunning = false;
 }
 
 void MidiRouter::keyboardNoteOff (int note, int position) noexcept
@@ -51,7 +62,10 @@ void MidiRouter::keyboardNoteOff (int note, int position) noexcept
     if (chordKeysDown[(size_t) note])
         chordKeyUp (note, position);
     else
+    {
+        plainKeysDown[(size_t) note] = false;
         playMidi.addEvent (juce::MidiMessage::noteOff (keyboardChannel, note), position);
+    }
 }
 
 void MidiRouter::releaseChord (int position) noexcept
@@ -93,6 +107,7 @@ void MidiRouter::chordKeyDown (int root, juce::uint8 velocity, int position, con
         chordSounding.note[(size_t) chordSounding.count++] = note;
     }
 
+    plainKeysDown[(size_t) root] = false;   // the root's note is the chord's now, and ends with it
     chordRoot = root;
     releasePressureOwnership (root);   // a new chord on the same key replaces the old one's
     for (int i = 0; i < chordSounding.count; ++i)
@@ -112,6 +127,8 @@ void MidiRouter::releasePressureOwnership (int key) noexcept
 void MidiRouter::chordKeyUp (int key, int position) noexcept
 {
     chordKeysDown[(size_t) key] = false;
+    if (std::exchange (plainKeysDown[(size_t) key], false))   // pressed again with CHORD off: its own note
+        playMidi.addEvent (juce::MidiMessage::noteOff (keyboardChannel, key), position);
     if (key != chordRoot)
         return;   // an older key: its chord was replaced when the newer one went down
     releaseChord (position);
@@ -125,12 +142,14 @@ bool MidiRouter::playStepChordEvent (StepChords& chords, int channel, bool isNot
 {
     root &= 0x7f;
     const bool chording = controls.chordSteps && controls.chord != Chord::Type::off;
+    const bool wasSilenced = std::exchange (chords.silenced[(size_t) root], false);   // a new note-on replaces it too
+    if (wasSilenced)
+        --chords.busy;
 
     if (! isNoteOn)
     {
-        if (chords.silenced[(size_t) root])   // a chord SCALE kept silent: nothing to end
+        if (wasSilenced)   // a chord SCALE kept silent: nothing to end
         {
-            chords.silenced[(size_t) root] = false;
             if (&chords == &stepKeyChords && shownBy == ShownBy::stepKey && shownRoot == root)
                 chordShown.store (0, std::memory_order_relaxed);
             return true;
@@ -159,6 +178,7 @@ bool MidiRouter::playStepChordEvent (StepChords& chords, int channel, bool isNot
     if (! Harmony::fits (notes, controls.key, controls.scale))
     {
         chords.silenced[(size_t) root] = true;
+        ++chords.busy;   // followed until its note-off, also with CHORD STEPS switched off (issue 177)
         publishChord (controls.chord, notes, 0, true);
         shownBy = &chords == &stepKeyChords ? ShownBy::stepKey : ShownBy::sequencer;
         shownRoot = root;
@@ -332,8 +352,17 @@ void MidiRouter::playStepKeys (const Controls& controls) noexcept
             const int  note     = packed & 0x7f;
             const int  velocity = (packed >> enteredVelocityShift) & 0x7f;
             // CHORD STEPS: a step key plays its step's chord (each key its own, as pads do).
-            if ((controls.chordSteps || stepKeyChords.busy > 0)
-                && playStepChordEvent (stepKeyChords, stepKeyChannel, velocity > 0, note, (juce::uint8) velocity, 0, controls, false))
+            const bool isNoteOn = velocity > 0;
+            const bool isChord = (controls.chordSteps || stepKeyChords.busy > 0)
+                              && playStepChordEvent (stepKeyChords, stepKeyChannel, isNoteOn, note, (juce::uint8) velocity, 0, controls, false);
+
+            // Two step keys on one pitch send one note-off. When the first played its single note and
+            // the second a chord SCALE keeps silent, that note-off ends the single note as well.
+            auto& plainDown = plainStepKeysDown[(size_t) note];
+            const bool chordHasPitch = stepKeyChords.byRoot[(size_t) note].count > 0;   // and ends it
+            const bool endsPlain = ! isNoteOn && plainDown;
+            plainDown = isNoteOn && ! chordHasPitch && (plainDown || ! isChord);
+            if (isChord && ! endsPlain)
                 continue;
             playMidi.addEvent (velocity > 0 ? juce::MidiMessage::noteOn (stepKeyChannel, note, (juce::uint8) velocity)
                                             : juce::MidiMessage::noteOff (stepKeyChannel, note), 0);
@@ -343,19 +372,178 @@ void MidiRouter::playStepKeys (const Controls& controls) noexcept
     play (scope.startIndex2, scope.blockSize2);
 }
 
+//==============================================================================
+// Arpeggiator (v1.18.3, see the header)
+
+void MidiRouter::startArp (const Controls& controls) noexcept
+{
+    // The steps' own notes end here, and so do the keys sounding now: they are the arp's from this
+    // block on (a key held, or latched by HOLD, would otherwise drone under it). The keys leave
+    // the synth's stack first, so no note-off steps a LEGATO voice back to one of them.
+    releaseSequencer (controls);
+    sequencerChords.reset();
+
+    for (int i = 0; i < chordSounding.count; ++i)
+        synth.forgetKey (chordSounding.note[(size_t) i]);
+    const auto forEachKeyDown = [this] (auto&& action)
+    {
+        for (int note = 0; note < StepSequencer::numMidiNotes; ++note)
+            if ((keysDown[(size_t) (note >> 6)] >> (note & 63)) & 1)
+                action (note);
+    };
+    forEachKeyDown ([this] (int note) { synth.forgetKey (note); });
+    releaseChord (0);
+    chordRoot = -1;
+    forEachKeyDown ([this] (int note) { playMidi.addEvent (juce::MidiMessage::noteOff (keyboardChannel, note), 0); });
+
+    arpClockRunning = false;
+}
+
+void MidiRouter::stopArp (const Controls& controls) noexcept
+{
+    releaseSequencer (controls);
+    arp.setPool ({});
+    arpClockRunning = false;
+    chordShown.store (0, std::memory_order_relaxed);   // the arp's chord; a key held now plays again when it is next pressed
+
+    // A key HOLD keeps has no chord of its own left to end: pressed again, it is a new key.
+    for (size_t note = 0; note < chordKeysDown.size(); ++note)
+        chordKeysDown[note] = chordKeysDown[note] && ! notesHeldByHold[note];
+}
+
+void MidiRouter::releaseSequencer (const Controls& controls) noexcept
+{
+    sequencerMidi.clear();
+    sequencer.releaseAll (sequencerMidi, 0);
+    forwardSequencerMidi (0, controls);
+}
+
+void MidiRouter::updateArpPool (int position, const Controls& controls) noexcept
+{
+    const bool hadNotes = arp.hasNotes();
+    const auto* newest = arpKeys.newest();
+
+    // CHORD: the newest key's chord, every note of it (they play one at a time, so VOICES drops
+    // none). One that SCALE silences leaves the pool empty, and the header says why.
+    Arpeggiator::Pool pool;
+    if (controls.chord == Chord::Type::off || newest == nullptr)
+    {
+        pool = Arpeggiator::poolOf (arpKeys);
+        chordShown.store (0, std::memory_order_relaxed);
+    }
+    else
+    {
+        const auto notes = Chord::build (controls.chord, newest->note, controls.key, controls.scale);
+        const bool silent = ! Harmony::fits (notes, controls.key, controls.scale);
+        for (int i = 0; i < notes.count && ! silent; ++i)
+            pool.add (notes.note[(size_t) i], Arpeggiator::placeOf (*newest, i));
+        publishChord (controls.chord, notes, silent ? 0 : notes.count, silent);
+    }
+    shownBy = ShownBy::keyboard;
+    shownRoot = -1;
+    arp.setPool (pool);
+
+    // With RUN off the pool runs the clock. It stops at this very sample, also when the next event
+    // here fills the pool again; the note sounding runs out its gate.
+    if (hadNotes && ! arp.hasNotes() && ! controls.sequencerOn)
+    {
+        sequencerMidi.clear();
+        sequencer.stopClock (sequencerMidi, position);
+        forwardSequencerMidi (0, controls);
+        arpClockRunning = false;
+    }
+}
+
+void MidiRouter::seedArpFromHost (const Clock& clock, double sampleRate) noexcept
+{
+    // The arp starts on its own clock (SYNC off) while the host plays: Random starts from the host's
+    // place, so the same render draws the same notes. With no host playing there is nothing to repeat.
+    if (clock.playHead == nullptr)
+        return;
+    if (const auto position = clock.playHead->getPosition(); position.hasValue() && position->getIsPlaying())
+    {
+        const auto ppq = position->getPpqPosition();
+        const auto bpm = position->getBpm();
+        if (ppq.hasValue() && bpm.hasValue())
+            if (const double sample = *ppq * 60.0 * sampleRate / *bpm; std::isfinite (sample))
+                arp.seed ((juce::int64) juce::jlimit (-9.0e18, 9.0e18, std::round (sample)) + arpPosition);
+    }
+}
+
+void MidiRouter::playArpUntil (int position, const Controls& controls, const Clock& clock) noexcept
+{
+    const int numSamples = position - arpPosition;
+    if (numSamples <= 0)
+        return;
+
+    StepSequencer::Transport transport;
+    if (clock.followsHost && clock.transport.playing)
+    {
+        // The playing host's beat: RUN on follows it as ever; RUN off, while there are notes.
+        // A host that starts under the arp's own clock takes it over without a cut.
+        transport = clock.transport;
+        transport.beat += (double) arpPosition * transport.bpm / (60.0 * controls.sampleRate);
+        transport.playing = controls.sequencerOn || arp.hasNotes();
+        transport.letNotesFinish = arpClockRunning || ! arp.hasNotes();
+        arpClockRunning = false;
+        arp.setSeedOnRestart (true);
+    }
+    else if (controls.sequencerOn || arp.hasNotes())
+    {
+        // The internal clock: RUN's, or the arp's own from beat 0 at the first key's sample.
+        if (! controls.sequencerOn && ! arpClockRunning)
+        {
+            restartInternalClock();
+            followInternalTempo (controls, clock.hostTempo);
+            seedArpFromHost (clock, controls.sampleRate);
+        }
+        arpClockRunning = true;
+        arp.setSeedOnRestart (controls.sequencerOn);
+        transport = { true, internalBeatAt (internalSamples, controls.sampleRate), internalTempo };
+        internalSamples += numSamples;
+    }
+    else
+    {
+        transport.letNotesFinish = true;   // no notes, no clock
+        arpClockRunning = false;
+    }
+
+    sequencerMidi.clear();
+    sequencer.process (sequencerMidi, numSamples, transport, sequencerSettings (controls), &arp);
+    forwardSequencerMidi (arpPosition, controls);
+    arpPosition = position;
+}
+
+//==============================================================================
 const juce::MidiBuffer& MidiRouter::buildPlayMidi (const juce::MidiBuffer& input, int numSamples,
-                                                   const Controls& controls, juce::AudioPlayHead* playHead) noexcept
+                                                   const Controls& settingsNow, juce::AudioPlayHead* playHead) noexcept
 {
     playMidi.clear();
+
+    // ARP (v1.18.3): paused while ENTER takes the keys. CHORD STEPS has no effect while it plays.
+    const bool arping = settingsNow.arp != Arpeggiator::Order::off && ! noteEntryArmed.load (std::memory_order_relaxed);
+    auto controls = settingsNow;
+    controls.chordSteps = controls.chordSteps && ! arping;
     synth.setChordPressure (controls.chord != Chord::Type::off);
 
     // @code seqOn=controls.sequencerOn:bool seqMode=controls.sequencerMode:index
     const bool sequencerOn = controls.sequencerOn;
-    const auto mode = sequencerOn ? controls.sequencerMode : SequencerMode::layer;
+    const auto mode = arping ? SequencerMode::replace   // the keys are the arp's
+                             : sequencerOn ? controls.sequencerMode : SequencerMode::layer;
 
     if (mode != SequencerMode::transpose)
         numHeldKeys = 0;   // forget keys held under another mode
     // @end
+
+    // The step keys come next, on a clean slate: ARP switched on or off since the last block.
+    if (arping != wasArping)
+    {
+        if (arping)
+            startArp (controls);
+        else
+            stopArp (controls);
+        wasArping = arping;
+    }
 
     // 0. Step keys from the editor: they play in every mode, and HOLD and ENTER never see them.
     //    With none queued (always, unless the window has the keyboard) nothing is added.
@@ -367,8 +555,33 @@ const juce::MidiBuffer& MidiRouter::buildPlayMidi (const juce::MidiBuffer& input
     // default), nothing here runs and the keyboard path is exactly v1.10.1's.
     const bool holding = controls.hold;
     if (wasHolding && ! holding)
+    {
         releaseHeldNotes (mode);
+        arpKeys.dropLatched();
+    }
     wasHolding = holding;
+
+    // The internal clock restarts at beat 0 each time the sequencer is switched on.
+    if (sequencerOn && ! wasSequencerOn)
+        restartInternalClock();
+    wasSequencerOn = sequencerOn;
+
+    const auto clock = readHostClock (controls, playHead);
+    if (arping)
+    {
+        // A stopped host holds back RUN's pattern but not the arp: held keys play on the arp's own
+        // clock, RUN lit or not, until the transport starts.
+        controls.sequencerOn = sequencerOn && ! (clock.followsHost && ! clock.transport.playing);
+        arp.setOrder (controls.arp, controls.arpOctaves);
+        followInternalTempo (controls, controls.sequencerOn ? 0.0 : clock.hostTempo);
+        arpPosition = 0;
+        updateArpPool (0, controls);
+
+        const bool onHost = clock.followsHost && clock.transport.playing;
+        sequencerTempo.store ((float) (onHost ? clock.transport.bpm : internalTempo), std::memory_order_relaxed);
+        sequencerFollowsHost.store (onHost || (! controls.sequencerOn && clock.hostTempo > 0.0), std::memory_order_relaxed);
+        sequencerTranspose.store (0, std::memory_order_relaxed);
+    }
 
     // 1. Keyboard input. Layer passes everything through; Replace and Transpose
     //    keep controllers, pitch bend and so on, but take note-ons out of the
@@ -407,6 +620,24 @@ const juce::MidiBuffer& MidiRouter::buildPlayMidi (const juce::MidiBuffer& input
             setKeyDown (bytes[1], true);
         else if (noteOff && ! holding)
             setKeyDown (bytes[1], false);
+
+        // ARP: play up to this event's sample from the keys held so far, then change the pool.
+        // The keys are followed with ARP off too, so that switching it on finds the ones held.
+        // All sound / notes off (a host's panic) lets go of them all: no note-off need follow.
+        const bool allOff = status == 0xb0 && (bytes[1] == 120 || bytes[1] == 123);
+        if (noteOn || noteOff || allOff)
+        {
+            if (arping)
+                playArpUntil (juce::jlimit (0, numSamples, event.samplePosition), controls, clock);
+            if (noteOn)
+                arpKeys.press (bytes[1] & 0x7f);
+            else if (noteOff)
+                arpKeys.release (bytes[1] & 0x7f, holding);
+            else
+                arpKeys.clear();
+            if (arping)
+                updateArpPool (arpPosition, controls);
+        }
 
         // @code hold=holding:bool
         // HOLD: the key stays down for the synth, and for Transpose mode too
@@ -464,8 +695,14 @@ const juce::MidiBuffer& MidiRouter::buildPlayMidi (const juce::MidiBuffer& input
             const int key = bytes[1] & 0x7f;
             releasePressureOwnership (key);
             if (mode == SequencerMode::layer)
+            {
                 pressureOwner[(size_t) key] = key;
+                plainKeysDown[(size_t) key] = key != chordRoot || chordSounding.count == 0;   // else its sounding chord ends it
+            }
         }
+
+        if (noteOff)
+            plainKeysDown[(size_t) (bytes[1] & 0x7f)] = false;   // its note-off passes here
 
         if (! noteOn || mode == SequencerMode::layer)
         {
@@ -476,84 +713,12 @@ const juce::MidiBuffer& MidiRouter::buildPlayMidi (const juce::MidiBuffer& input
         }
     }
 
-    // 2. Musical time: the host transport when Sync is on and the host reports
-    //    one (a DAW), otherwise the internal clock at the Tempo parameter
-    //    (the Standalone, or Sync off). The internal clock restarts at beat 0
-    //    each time the sequencer is switched on.
-    if (sequencerOn && ! wasSequencerOn)
-        restartInternalClock();
-    wasSequencerOn = sequencerOn;
-
-    StepSequencer::Transport transport;
-    bool followsHost = false;
-
-    // @code seqSync=controls.sync:bool
-    if (controls.sync)
-    {
-        if (auto* hostPlayHead = playHead)
-        {
-            if (const auto position = hostPlayHead->getPosition(); position.hasValue())
-            {
-    // @end
-                const auto ppq = position->getPpqPosition();
-                const auto bpm = position->getBpm();
-
-                if (ppq.hasValue() && bpm.hasValue())
-                {
-                    transport   = { position->getIsPlaying(), *ppq, *bpm };
-                    followsHost = true;
-                }
-            }
-        }
-    }
-
-    if (! followsHost)
-    {
-        // The beat is worked out from the samples counted since the last tempo change, not
-        // summed block by block: a running sum gathers rounding error with every block, which
-        // at one-sample blocks and 192 kHz put a step one sample late (SweepTests). v1.11.0.
-        // @code seqTempo=controls.tempo
-        const double tempo = controls.tempo;
-        if (! juce::exactlyEqual (tempo, internalTempo))
-        {
-            internalBeatOrigin = internalBeatAt (internalSamples, controls.sampleRate);
-            internalSamples    = 0;
-            internalTempo      = tempo;
-        }
-        // @end
-        transport = { true, internalBeatAt (internalSamples, controls.sampleRate), tempo };
-        internalSamples += numSamples;
-    }
-
-    transport.playing = transport.playing && sequencerOn;   // switching off releases sounding notes
-    sequencerTempo.store ((float) transport.bpm, std::memory_order_relaxed);
-    sequencerFollowsHost.store (followsHost, std::memory_order_relaxed);
-
-    // 3. The sequencer's own events.
-    StepSequencer::Settings settings;
-    settings.rate  = controls.rate;
-    settings.swing = controls.swing;
-    settings.gate  = controls.gate;
-    settings.length = controls.length;   // 16, the default, plays as before
-
-    if (mode == SequencerMode::transpose)
-    {
-        // Steered by the most recently pressed key that is still held; silent with no key down.
-        settings.triggersEnabled = numHeldKeys > 0;
-        settings.transpose = numHeldKeys > 0 ? heldKeys[(size_t) (numHeldKeys - 1)] - transposeReferenceNote : 0;
-    }
-
-    sequencerTranspose.store (settings.transpose, std::memory_order_relaxed);   // the grid marks silent steps by it
-
-    // CHORD STEPS: the sequencer plays into a buffer of its own and each of its notes becomes a
-    // chord on the way to the synth. Off with nothing sounding (the default), it plays straight
-    // into playMidi, as before.
-    // @code chordSteps=controls.chordSteps:bool
-    if ((controls.chordSteps && controls.chord != Chord::Type::off) || sequencerChords.busy > 0)
-        playSequencerChords (numSamples, transport, settings, controls);
+    // 2. The sequencer: the arp's, for what is left of the block, or its own notes.
+    if (arping)
+        playArpUntil (numSamples, controls, clock);
     else
-        sequencer.process (playMidi, numSamples, transport, settings);
-    // @end
+        playSequencer (numSamples, controls, clock, mode);
+    arp.publish (arping && sequencer.getCurrentStep() >= 0);
 
     // A sequencer chord stays on the header until the next one, so the name does not blink with
     // the gate, and goes when the sequencer stops or CHORD STEPS no longer applies.
@@ -577,12 +742,109 @@ const juce::MidiBuffer& MidiRouter::buildPlayMidi (const juce::MidiBuffer& input
     return playMidi;
 }
 
+// Musical time: the host transport when Sync is on and the host reports one (a DAW), otherwise the
+// internal clock at the Tempo parameter (the Standalone, or Sync off).
+MidiRouter::Clock MidiRouter::readHostClock (const Controls& controls, juce::AudioPlayHead* playHead) noexcept
+{
+    Clock clock;
+    clock.playHead = playHead;
+
+    // @code seqSync=controls.sync:bool
+    if (controls.sync)
+    {
+        if (auto* hostPlayHead = playHead)
+        {
+            if (const auto position = hostPlayHead->getPosition(); position.hasValue())
+            {
+    // @end
+                const auto ppq = position->getPpqPosition();
+                const auto bpm = position->getBpm();
+
+                if (bpm.hasValue() && std::isfinite (*bpm))
+                    clock.hostTempo = *bpm;   // the arp's own clock takes it, also from a stopped host
+                if (ppq.hasValue() && bpm.hasValue())
+                {
+                    clock.transport   = { position->getIsPlaying(), *ppq, *bpm };
+                    clock.followsHost = true;
+                }
+            }
+        }
+    }
+    return clock;
+}
+
+void MidiRouter::followInternalTempo (const Controls& controls, double hostTempo) noexcept
+{
+    // The beat is worked out from the samples counted since the last tempo change, not
+    // summed block by block: a running sum gathers rounding error with every block, which
+    // at one-sample blocks and 192 kHz put a step one sample late (SweepTests). v1.11.0.
+    // @code seqTempo=controls.tempo
+    const double tempo = hostTempo > 0.0 ? hostTempo : controls.tempo;
+    if (! juce::exactlyEqual (tempo, internalTempo))
+    {
+        internalBeatOrigin = internalBeatAt (internalSamples, controls.sampleRate);
+        internalSamples    = 0;
+        internalTempo      = tempo;
+    }
+    // @end
+}
+
+StepSequencer::Settings MidiRouter::sequencerSettings (const Controls& controls) noexcept
+{
+    StepSequencer::Settings settings;
+    settings.rate  = controls.rate;
+    settings.swing = controls.swing;
+    settings.gate  = controls.gate;
+    settings.length = controls.length;   // 16, the default, plays as before
+    return settings;
+}
+
+void MidiRouter::playSequencer (int numSamples, const Controls& controls, const Clock& clock, SequencerMode mode) noexcept
+{
+    auto transport = clock.transport;
+    if (! clock.followsHost)
+    {
+        followInternalTempo (controls, 0.0);
+        transport = { true, internalBeatAt (internalSamples, controls.sampleRate), internalTempo };
+        internalSamples += numSamples;
+    }
+
+    transport.playing = transport.playing && controls.sequencerOn;   // switching off releases sounding notes
+    sequencerTempo.store ((float) transport.bpm, std::memory_order_relaxed);
+    sequencerFollowsHost.store (clock.followsHost, std::memory_order_relaxed);
+
+    // The sequencer's own events.
+    auto settings = sequencerSettings (controls);
+    if (mode == SequencerMode::transpose)
+    {
+        // Steered by the most recently pressed key that is still held; silent with no key down.
+        settings.triggersEnabled = numHeldKeys > 0;
+        settings.transpose = numHeldKeys > 0 ? heldKeys[(size_t) (numHeldKeys - 1)] - transposeReferenceNote : 0;
+    }
+
+    sequencerTranspose.store (settings.transpose, std::memory_order_relaxed);   // the grid marks silent steps by it
+
+    // CHORD STEPS: the sequencer plays into a buffer of its own and each of its notes becomes a
+    // chord on the way to the synth. Off with nothing sounding (the default), it plays straight
+    // into playMidi, as before.
+    // @code chordSteps=controls.chordSteps:bool
+    if ((controls.chordSteps && controls.chord != Chord::Type::off) || sequencerChords.busy > 0)
+        playSequencerChords (numSamples, transport, settings, controls);
+    else
+        sequencer.process (playMidi, numSamples, transport, settings);
+    // @end
+}
+
 void MidiRouter::playSequencerChords (int numSamples, const StepSequencer::Transport& transport,
                                       const StepSequencer::Settings& settings, const Controls& controls) noexcept
 {
     sequencerMidi.clear();
     sequencer.process (sequencerMidi, numSamples, transport, settings);
+    forwardSequencerMidi (0, controls);
+}
 
+void MidiRouter::forwardSequencerMidi (int offset, const Controls& controls) noexcept
+{
     // A slide arrives as CC 68 = 127, the new note-on, the old note-off, CC 68 = 0, on one sample
     // (see PlayingSynthesiser): the note-on between the marks slides from the last chord.
     bool slide = false;
@@ -597,9 +859,9 @@ void MidiRouter::playSequencerChords (int numSamples, const StepSequencer::Trans
         const bool isNoteOff = status == 0x80 || (status == 0x90 && data[2] == 0);
         if ((isNoteOn || isNoteOff)
             && playStepChordEvent (sequencerChords, (data[0] & 0x0f) + 1, isNoteOn, data[1], data[2],
-                                   event.samplePosition, controls, slide))
+                                   event.samplePosition + offset, controls, slide))
             continue;
 
-        playMidi.addEvent (data, event.numBytes, event.samplePosition);
+        playMidi.addEvent (data, event.numBytes, event.samplePosition + offset);
     }
 }

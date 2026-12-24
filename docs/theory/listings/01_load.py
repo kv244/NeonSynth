@@ -17,4 +17,4 @@ print("the first five:", list(plugin.parameters)[:5])
 print("source is", plugin.source, "and cutoff is", plugin.cutoff, "Hz")
 programs = plugin.parameters["program"].valid_values
 print(len(programs), "factory presets; the first is", programs[0])
-assert plugin.is_instrument and len(plugin.parameters) >= 103
+assert plugin.is_instrument and len(plugin.parameters) >= 105

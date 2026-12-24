@@ -11,6 +11,7 @@
     every source and loop mode, parameter changes, CUSTOM and NAIVE (v1.12.0) - while a second
     thread keeps replacing the sample (file loads, the default pad, embedded FLAC via state) and
     publishing new CUSTOM spectra, as the GUI or a host would. Any allocation or free on the audio thread is a failure.
+    v1.18.3: the arpeggiator in every order, with HOLD, CHORD, RUN and ENTER moving under it.
     v1.18.2: the Standalone's recorder too, armed, recording, in the tail and at the 1:00 limit.
 
     It also holds the processor-level check of the filter envelope (v1.8.0),
@@ -260,6 +261,7 @@ int main()
     midi.ensureSize (4096);
     const int blocks = (int) (20.0 * testRate / testBlockSize);   // 20 s of audio
 
+    int arpBlocks = 0, arpSteps = 0;
     for (int b = 0; b < blocks; ++b)
     {
         midi.clear();
@@ -387,6 +389,17 @@ int main()
             setParameter (processor, "hold", (float) ((b / 140) % 2));
         if (b % 110 == 0)
             setParameter (processor, "seqLength", (float) (1 + (b / 110) % 16));
+        // v1.18.3 ARP: Off a seventh of the time, then every order, over 1 to 4 octaves, with CHORD, HOLD,
+        // RUN, ENTER and the pattern moving under it. Set often: each state applied on the other
+        // thread puts it back to Off.
+        if (b % 2 == 0)
+            setParameter (processor, "arp", (float) ((b / 58) % 7));
+        if (b % 83 == 0)
+            setParameter (processor, "arpOct", (float) (1 + (b / 83) % 4));
+        if (b % 170 == 0)
+            setParameter (processor, "seqOn", (float) (1 - (b / 170) % 2));
+        if (b % 230 == 0)
+            processor.setNoteEntryArmed ((b / 230) % 3 == 2);
         // v1.12.0 "Fourier": CUSTOM (the wavetables, their crossfades and the new spectra the
         // other thread publishes), NAIVE (also on Random and CHOP), HARMONICS stepping.
         if (b % 75 == 0)
@@ -466,6 +479,9 @@ int main()
         inAudioCallback = true;
         processor.processBlock (buffer, midi);
         inAudioCallback = false;
+        arpBlocks += processor.getArpShown().playingNote >= 0 && processor.getSequencerPlayhead() >= 0 ? 1 : 0;
+        for (int i = 0; i < StepSequencer::numSteps; ++i)
+            arpSteps += processor.getArpStepNote (i) >= 0 ? 1 : 0;
     }
 
     stop = true;
@@ -477,6 +493,8 @@ int main()
     std::snprintf (what, sizeof (what), "processBlock made no allocations (%ld) and no frees (%ld) over %d blocks, with %d sample swaps on another thread",
                    audioThreadAllocations.load(), audioThreadFrees.load(), blocks, swaps.load());
     check (audioThreadAllocations.load() == 0 && audioThreadFrees.load() == 0, what);
+    std::snprintf (what, sizeof (what), "the arpeggiator played in many of them (%d blocks)", arpBlocks);
+    check (arpBlocks > blocks / 8 && arpSteps > arpBlocks, what);
     check (swaps.load() > 10, "the other thread really did replace the sample while audio ran");
 
     // v1.18.2 Record what you play (Standalone): armed, recording, the tail and the 1:00 limit on

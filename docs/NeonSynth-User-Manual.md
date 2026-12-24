@@ -39,7 +39,7 @@ What the project's checks confirm on every build:
 
 - **The manual itself:** the manual check confirms that the manual names the version it ships with and that every link, image and section reference in it resolves; the integrity check confirms that every parameter is named in the manual and has a row in the [parameter reference](#parameter-reference), and that the factory bank table lists exactly the presets in the code.
 - **Old sounds stay the same:** each release starts its new controls at neutral settings, and the compare test renders a fixed set of sessions and the factory bank through the previous release and the new one and requires them to be identical sample for sample. For v1.17.1: nothing in the sound changed, and the sessions and the factory bank render bit-identically to v1.17.0. For v1.17.0: with STEPS unlit, the sessions and the 59 earlier factory presets render as v1.16.5 does, and the 41 new presets must render the same twice. New features have test programs of their own (for v1.17.0: CHORD on the sequencer's steps and the step keys, slides between chords included; for v1.16.5: the grain controls, the GRAIN page, the step chance, measured over 10,000 cycles, and LFO FEEDBACK; for v1.16.2: aftertouch, CHORD and MIDI learn).
-- **The factory bank:** each of the 144 factory presets loads, renders below −6 dBFS, under the output soft clipper, and ends in silence.
+- **The factory bank:** each of the 158 factory presets loads, renders below −6 dBFS, under the output soft clipper, and ends in silence.
 - **The recipes:** every recipe in the sound-design chapter was rendered through the plugin to confirm that it sounds, releases cleanly to silence and stays clear of the soft clipper: the first six through v1.6.0, the wind recipe through v1.9.0, and the later ones through the release that added them.
 - **The plugin:** the release workflow runs pluginval at strictness 10 on the VST3 before it publishes.
 
@@ -315,6 +315,8 @@ Earlier versions: [CHANGELOG](https://github.com/kv244/NeonSynth/blob/master/CHA
   - [Pattern tools and UNDO](#pattern-tools-and-undo)
   - [Listening exercise: a slide line and a pattern against the beat](#listening-exercise-a-slide-line-and-a-pattern-against-the-beat)
   - [Choose how the keyboard interacts](#choose-how-the-keyboard-interacts)
+  - [ARP: the keys give the pitches](#arp-the-keys-give-the-pitches)
+  - [Listening exercise: a chord, one note at a time](#listening-exercise-a-chord-one-note-at-a-time)
 - [Movement: sounds that change by themselves](#movement-sounds-that-change-by-themselves)
   - [The GRAIN page](#the-grain-page)
   - [SIZE SPREAD and PAN SPREAD: no two grains alike](#size-spread-and-pan-spread-no-two-grains-alike)
@@ -361,6 +363,10 @@ Earlier versions: [CHANGELOG](https://github.com/kv244/NeonSynth/blob/master/CHA
   - [Record a pattern, freeze it into a pad](#record-a-pattern-freeze-it-into-a-pad)
   - [Learn one control with A/B](#learn-one-control-with-ab)
   - [Watch FOLD, CHOP and the filter in slow motion](#watch-fold-chop-and-the-filter-in-slow-motion)
+  - [Broken-chord pad](#broken-chord-pad)
+  - [One-finger chord arp](#one-finger-chord-arp)
+  - [Acid arp from slides](#acid-arp-from-slides)
+  - [A snare with a tuned drum](#a-snare-with-a-tuned-drum)
 - [Troubleshooting](#troubleshooting)
   - [No sound](#no-sound)
   - [A control seems to do nothing](#a-control-seems-to-do-nothing)
@@ -489,7 +495,7 @@ The window looks like an old computer monitor: glowing phosphor text and traces 
 | OUTPUT | Set WIDTH, colour the whole sound with CHARACTER and its MIX, raise or lower the volume with the GAIN fader beside the meters, and watch the left and right levels. |
 | MODULATION | Set the LFO (shape, rate, sync) and how far it moves the pitch, cutoff and level; set the pitch-bend range and the mod wheel's vibrato; set **GLIDE** and switch **LEGATO**. The **TOUCH** tab (v1.16.2) swaps the LFO for the aftertouch controls. |
 | Header | The name, NeonSynth, with the version you are running in small type under it (the same number as in the installer and the manual, so a question or a screenshot says which release it is). Choose, step through and save presets in the preset bar, and mark favourites with its heart; latch your keys with **HOLD**, which sits right of **SAVE**, **[A]**, **[B]** and the copy button (v1.18.2; see [A/B compare](#ab-compare-two-versions-of-the-sound)); switch between the **PLAY**, **FEEDBACK**, **FX** and **GRAIN** pages; see which of the 16 voices are sounding, click a light to set how many voices can play, and open this manual with **?**. In the Standalone, **?** also starts a recording (see [Record what you play](#record-what-you-play-standalone)); a strip over the logo shows it. The scanlines are switched in the display's tab row. While a chord plays, a line under the voice lights names it. |
-| SEQUENCER | Start a pattern, edit its steps, and set timing and keyboard interaction. The pattern row above the grid sets the pattern's **LENGTH**, its **KEY** and **SCALE**, and holds **TOOLS**, **ENTER** and **UNDO**, and the **CHORD** menu (v1.16.2) with **STEPS** beside it, which lets the pattern and the step keys play chords too. |
+| SEQUENCER | Start a pattern, edit its steps, and set timing and keyboard interaction. The pattern row above the grid sets the pattern's **LENGTH**, its **KEY** and **SCALE**, and holds **TOOLS**, **ENTER** and **UNDO**, and the **CHORD** menu (v1.16.2) with **STEPS** beside it, which lets the pattern and the step keys play chords too. **ARP** and **ARP OCT** (v1.18.3), left of CHORD, play the keys you hold one at a time in the pattern's rhythm. |
 
 ### The signal flow at a glance
 
@@ -1222,6 +1228,8 @@ HOLD works like a sustain pedal for the keyboard. While it is on, keys keep soun
 
 In Transpose mode HOLD latches the key: press a key, let it go, and the pattern keeps playing at that key's offset until you press another key or switch HOLD off.
 
+With [ARP](#arp-the-keys-give-the-pitches) on, HOLD keeps released keys in the arpeggio, and new keys add to them, up to 16, until HOLD goes off (with CHORD on, the newest key's chord replaces the last).
+
 ### GLIDE
 
 *(regular)*
@@ -1365,7 +1373,7 @@ Since v1.16.5 the **GRAIN** page ([GRAIN] in the header, or Ctrl+4) adds four co
 
 *(regular)*
 
-The sequencer repeats a pattern of up to 16 steps, with one note, velocity, and enabled/disabled state per step, and a tie and a slide mark. It generates notes internally for NeonSynth; it is not a MIDI-output sequencer for controlling other instruments.
+The sequencer repeats a pattern of up to 16 steps, with one note, velocity, and enabled/disabled state per step, and a tie and a slide mark. It generates notes internally for NeonSynth; it is not a MIDI-output sequencer for controlling other instruments. With [ARP](#arp-the-keys-give-the-pitches) on (v1.18.3), the same steps give the rhythm and the keys you hold give the pitches.
 
 | Control | Operation |
 |---|---|
@@ -1378,7 +1386,9 @@ The sequencer repeats a pattern of up to 16 steps, with one note, velocity, and 
 | GATE | 5–100% of the nominal step duration; initially 50%. |
 | LENGTH | 1–16 steps: the pattern repeats after this many; initially 16. |
 | KEY / SCALE | The scale lock: a key (C to B) and one of 12 scales, or off; initially C, off. |
-| CHORD | One key plays a chord: Off or one of 12 chord types, Diatonic first (v1.16.2); initially Off. |
+| CHORD | One key plays a chord: Off or one of 13 chord types, Diatonic first (v1.16.2); initially Off. |
+| ARP | The arpeggiator: Off, Up, Down, Up-Down, Down-Up, As played or Random (v1.18.3); initially Off. |
+| ARP OCT | 1 to 4 octaves for the arpeggio (v1.18.3); initially 1. |
 
 When **SYNC** is enabled in a compatible DAW, the sequence follows the host's transport position and stops when the host stops. In standalone operation, or when no usable host timing is available, it uses TEMPO instead; turning SYNC off explicitly selects the internal clock.
 
@@ -1400,7 +1410,7 @@ For a straightforward 16-step loop in 4/4, begin with **1/16**, zero swing, and 
 | Alt-drag, or Ctrl-drag (Cmd-drag on a Mac) | Changes the step's chance to play, one point for each pixel, up for more (v1.16.5). |
 | Alt + mouse wheel | Changes the chance in increments of five (v1.16.5). |
 
-The grid supports MIDI notes 0–127 and enabled-step velocities 1–127. Each step shows its note name, bright when the step is on and dim when it is off; the step playing now is a solid amber block with dark text, and the row of small blocks along each cell's bottom shows its velocity. Below the velocity bar, the bottom edge of each cell carries two small markers, **TIE** on the left and **SLD** on the right, lit when set; a set tie also draws a short line into the gap to the next cell, so a tied run reads as one long note. Steps beyond the pattern's LENGTH are drawn faded. A step with a chance below 100% is lit only up to that height, with a line at the top (see [Chance: a step that plays sometimes](#chance-a-step-that-plays-sometimes)). With **STEPS** lit, a step that is on but whose chord does not fit the scale is marked silent in red (v1.18.3; see [CHORD: one key plays a chord](#chord-one-key-plays-a-chord)).
+The grid supports MIDI notes 0–127 and enabled-step velocities 1–127. Each step shows its note name, bright when the step is on and dim when it is off; the step playing now is a solid amber block with dark text, and the row of small blocks along each cell's bottom shows its velocity. Below the velocity bar, the bottom edge of each cell carries two small markers, **TIE** on the left and **SLD** on the right, lit when set; a set tie also draws a short line into the gap to the next cell, so a tied run reads as one long note. Steps beyond the pattern's LENGTH are drawn faded. A step with a chance below 100% is lit only up to that height, with a line at the top (see [Chance: a step that plays sometimes](#chance-a-step-that-plays-sometimes)). With **STEPS** lit, a step that is on but whose chord does not fit the scale is marked silent in red (v1.18.3; see [CHORD: one key plays a chord](#chord-one-key-plays-a-chord)). With ARP on, the note on a step is not what it plays: see [what the grid shows](#arp-the-keys-give-the-pitches).
 
 ![The 16-step grid and the pattern row above it, with numbered pointers to an enabled step, a disabled step, a note name, a velocity bar, the playhead, a set TIE marker, a set SLD marker, a faded step beyond LENGTH and the pattern row, and a list of the mouse and wheel gestures.](images/fig08-sequencer.png)
 
@@ -1508,9 +1518,9 @@ A greyed type can still be the current setting, because a preset, your DAW's aut
 
 **Older sessions.** A session or preset from before the scale-only rule that has a fixed CHORD type with SCALE on used to play every key's chord, notes outside the scale included. It now plays only the chords that fit, so it can sound different. To hear it as before, set SCALE to Off. Sessions with SCALE Off, or with Diatonic, are unchanged. SCALE never moves the keys you play: it snaps the sequencer's steps and the notes ENTER writes, so a step's chord is built on its snapped note.
 
-**With HOLD and GLIDE.** With **HOLD** on, the chord is held until the next key you press, as a single note is. With **GLIDE** above 0, each note of the new chord slides from its counterpart in the last chord, so a chord change moves smoothly rather than jumping.
+**With HOLD and GLIDE.** With **HOLD** on, the chord is held until the next key you press, as a single note is. With **GLIDE** above 0, each note of the new chord slides from its counterpart in the last chord, so a chord change moves smoothly rather than jumping. With ARP on, the chord's notes sound one at a time (see [ARP](#arp-the-keys-give-the-pitches)).
 
-**Where it works: the keys, and STEPS.** With the **STEPS** button beside the CHORD menu unlit (the default), CHORD acts on the MIDI keyboard only: the sequencer's own notes and the step keys play single notes. The keys play chords with the sequencer off and in **Layer** mode, where they play alongside the pattern. In **Replace** and **Transpose** mode the keys do not play notes, so they make no chord; see [Choose how the keyboard interacts](#choose-how-the-keyboard-interacts). While the sequencer runs with CHORD on and STEPS unlit, the line under the voice lights says so in dim text.
+**Where it works: the keys, and STEPS.** With the **STEPS** button beside the CHORD menu unlit (the default), CHORD acts on the MIDI keyboard only: the sequencer's own notes and the step keys play single notes. The keys play chords with the sequencer off and in **Layer** mode, where they play alongside the pattern. In **Replace** and **Transpose** mode the keys do not play notes, so they make no chord; see [Choose how the keyboard interacts](#choose-how-the-keyboard-interacts). While the sequencer runs with CHORD on and STEPS unlit, the line under the voice lights says so in dim text. **ARP** changes this: with ARP on, the keys feed the arpeggiator in every mode, CHORD gives it the newest key's chord, and STEPS has no effect (see [ARP](#arp-the-keys-give-the-pitches)).
 
 Light **STEPS** and every step of the pattern, and every step key (Q to I, A to K), plays the chord with its own note as the root, at the step's velocity:
 
@@ -1527,7 +1537,7 @@ With STEPS unlit the sequencer's notes and the step keys play single notes, so e
 
 *(unusual)*
 
-The line under the voice lights, on the right of the header, names what you play. With **CHORD Off** it names the keys your hand holds (a MIDI keyboard, the on-screen keys, keys HOLD keeps down; not the sequencer's notes). With CHORD on it names the chord NeonSynth plays, in the same words. Its parts, left to right:
+The line under the voice lights, on the right of the header, names what you play. With **CHORD Off** it names the keys your hand holds (a MIDI keyboard, the on-screen keys, keys HOLD keeps down; not the sequencer's notes). With CHORD on it names the chord NeonSynth plays, in the same words. With ARP on, the line lists the arpeggio's notes and lights the one that is sounding (see [ARP](#arp-the-keys-give-the-pitches)). Its parts, left to right:
 
 1. **The name**, in bright green, when the notes make one of the CHORD types: `Am7:`. It is named from the notes alone. The lowest note is tried as the root first, then the others from the bottom up, and the first type in the CHORD menu's order that matches wins. If the lowest note is not the root the name is a **slash chord**: C, E, G and A held together read `Am7/C`, because there is no sixth chord in the menu. Three or four different notes can be named; one or two notes, clusters and five or more different notes show their notes alone.
 2. **The notes**, with their octaves (middle C is C4): `A3 C4 E4 G4`. With SCALE on, a note **outside the scale is amber**.
@@ -1555,7 +1565,7 @@ The line under the voice lights, on the right of the header, names what you play
 2. Click the step to start from. The step being entered is outlined in cyan.
 3. Play keys. Each key fills one step, with the velocity you played (snapped to the scale if one is on), and moves to the next step.
 
-Entry stops at the last step of LENGTH or when you click ENTER off. A step's tie and slide marks stay as they were. While ENTER is on, a click on a step chooses where entry starts instead of switching the step on or off.
+Entry stops at the last step of LENGTH or when you click ENTER off. A step's tie and slide marks stay as they were. While ENTER is on, a click on a step chooses where entry starts instead of switching the step on or off. With ARP on, ENTER pauses the arpeggiator until you switch ENTER off, so that your keys write steps.
 
 ### Try the steps on the computer keyboard: step keys
 
@@ -1568,7 +1578,7 @@ The computer keyboard plays the pattern's steps, laid out like the grid's two ha
 | Q W E R T Y U I | 1 to 8, the grid's left half |
 | A S D F G H J K | 9 to 16, the grid's right half |
 
-A key plays its step's note (or, with CHORD on and **STEPS** lit, its chord: see [CHORD](#chord-one-key-plays-a-chord)), at the step's velocity, for as long as you hold it, like a pad, and the step lights up in the grid as the playing step does. It plays whether or not the sequencer is running, in every mode (Layer, Replace and Transpose), and also for a step that is switched off: an off step keeps its note, so you can try it before you switch it on. The note is the one the step had when you pressed the key; changing the step while you hold it changes the next press, not the sounding note. HOLD and ENTER do not take step keys: they are for the MIDI keyboard.
+A key plays its step's note (or, with CHORD on and **STEPS** lit, its chord: see [CHORD](#chord-one-key-plays-a-chord)), at the step's velocity, for as long as you hold it, like a pad, and the step lights up in the grid as the playing step does. It plays whether or not the sequencer is running, in every mode (Layer, Replace and Transpose), and also for a step that is switched off: an off step keeps its note, so you can try it before you switch it on. The note is the one the step had when you pressed the key; changing the step while you hold it changes the next press, not the sounding note. HOLD and ENTER do not take step keys: they are for the MIDI keyboard. The arpeggiator does not take them either: with ARP on, a step key still plays the step's own stored note, as a single note even with STEPS lit.
 
 Step keys work only while NeonSynth's window has the keyboard. In the Standalone it has it whenever it is the active window. In a DAW, click anywhere in the plugin window first; most DAWs keep letter keys for themselves otherwise (Ableton Live's computer MIDI keyboard uses A to K, for one), and while the plugin window has the keyboard those keys play steps instead. Keys held with **Ctrl**, **Alt** or **Cmd** are left alone, so Ctrl+Z and the page shortcuts work as before, and while a text field has the keyboard (a preset name, say) the letters go into it.
 
@@ -1610,9 +1620,86 @@ The pattern's steps are saved state rather than host parameters, so a DAW's own 
 - **Replace:** The running sequencer supplies notes; incoming keyboard note-ons do not play additional notes.
 - **Transpose:** Hold a key to trigger the pattern at an offset relative to MIDI note 60, labelled C4; the most recently pressed held key determines the offset. With **HOLD** on, the key is latched: the pattern keeps playing after you let it go.
 
-These behaviours apply while RUN is on; with the sequencer off, keyboard note input plays normally. In Transpose mode, hold C4 for the unshifted pattern, C5 for an octave up, or C3 for an octave down, remembering that some hosts use different octave names for the same MIDI note numbers.
+These behaviours apply while RUN is on; with the sequencer off, keyboard note input plays normally. With [ARP](#arp-the-keys-give-the-pitches) on, none of the three applies: the keys go to the arpeggiator and the MODE menu is dimmed. In Transpose mode, hold C4 for the unshifted pattern, C5 for an octave up, or C3 for an octave down, remembering that some hosts use different octave names for the same MIDI note numbers.
 
 If RUN is lit but Transpose mode is silent, hold a key and, with host synchronisation active, start the DAW transport. This mode intentionally waits for keyboard input rather than free-running independently.
+
+### ARP: the keys give the pitches
+
+*(regular)*
+
+An arpeggiator plays a chord one note at a time. In NeonSynth it shares the work with the step sequencer: **the pattern gives the rhythm, and your keys give the pitches.** Hold C, E and G, and each step that plays takes the next of those notes in place of its own. The step still decides when its note sounds, how loud it is, how long it lasts, and whether it ties, slides or plays at all.
+
+The two menus are in the pattern row, between FIND and CHORD. You do not need **RUN**: with ARP on, the pattern runs while you hold a key and stops when you let the last one go.
+
+| Control | Operation |
+|---|---|
+| ARP | Off, Up, Down, Up-Down, Down-Up, As played or Random; initially Off. |
+| ARP OCT | 1 oct, 2 oct, 3 oct or 4 oct: repeats the notes over that many octaves, going up; initially 1. Dimmed while ARP is Off. A note above MIDI note 127 is left out. |
+| HOLD (in the header) | Keeps the keys in the arpeggio after you let go; more keys add to it, up to 16. |
+| CHORD | The arpeggio is made from the chord of the newest key. |
+| Rate, SWING, GATE, LENGTH, TEMPO, SYNC | As for the sequencer. |
+| MODE and CHORD STEPS | No effect while ARP is on, and dimmed. |
+
+**The seven choices.** In each row you hold C3, E3 and G3, with ARP OCT at 1.
+
+| ARP | The notes that play |
+|---|---|
+| Off | No arpeggio: the keys play as they always have. |
+| Up | C3 E3 G3, C3 E3 G3, ... from the lowest. |
+| Down | G3 E3 C3, G3 E3 C3, ... from the highest. |
+| Up-Down | C3 E3 G3 E3, C3 E3 G3 E3, ... up and back, without sounding the top or bottom note twice. |
+| Down-Up | G3 E3 C3 E3, G3 E3 C3 E3, ... the same, starting at the top. |
+| As played | The order you pressed the keys: press G, then C, then E, and you hear G3 C3 E3, G3 C3 E3, ... |
+| Random | A random one of the three on each step, for example E3 E3 C3 G3 C3. A render from the same start repeats exactly. |
+
+With **ARP OCT** at 2, Up plays C3 E3 G3 C4 E4 G4 and starts again.
+
+**Rhythm.** Only a step that plays moves the arpeggio on. A step that is off is a rest, and a step skipped by its chance is a rest too: the note that would have played comes on the next step that does. A step tied into holds the same note. A slide glides to the next arpeggio note, at GLIDE time. The velocity is the step's, so your accents stay where you drew them; how hard you play the keys makes no difference.
+
+**The default pattern is not straight.** Its steps 2, 6, 10 and 14 are off, so an arpeggio over it rests there. For an even stream of notes, click those four steps on, and check that no step has TIE set and every chance is 100%.
+
+**Changing keys.** Add or lift a key while the arpeggio runs and it carries on: the next note is the one that follows the last note played, in the new set (in Up, the first note above it). It goes back to its first note when you let every key go and press again, and when the sequencer or the host starts, stops, jumps or loops.
+
+**HOLD.** With **HOLD** on, the keys stay in the arpeggio after you let go, and **new keys keep adding up**: play a second chord and you get both chords' notes, not a swap. It holds up to 16 keys; a 17th replaces the oldest. To start a new chord, switch HOLD off: every key that your fingers are not holding leaves the arpeggio. Then switch it on again.
+
+**CHORD: one key, one arpeggio.** With CHORD on, the notes are the chord of the newest key: CHORD Major triad and the key C3 give C3 E3 G3; CHORD Diatonic in C Major and the key D3 give D3 F3 A3. A new key brings its own chord in place of the last one, with HOLD too. All the chord's notes play, even if the VOICES limit is smaller than the chord, because they sound one at a time. A fixed chord type that SCALE does not allow is silent, as it is without ARP, and the header says why. **STEPS** has no effect while ARP is on.
+
+**The clock.** RUN is not needed: holding a key runs the pattern.
+
+| SYNC | What sets the time |
+|---|---|
+| Off | The pattern starts with your first key and runs at TEMPO. |
+| On, the host playing | The notes fall on the host's beat. |
+| On, the host stopped, or no host (the Standalone) | The pattern starts at once, on your first key, at the host's tempo if it gives one and at TEMPO if not. When the host's transport then starts, the next step lands on its beat grid; the note that is sounding finishes its GATE and nothing is cut off. |
+
+**With RUN on**, the pattern keeps time from the moment RUN is lit (or the host's transport starts), so your first key joins it at the next step instead of starting it at step 1. With SYNC on and the host stopped, a held key plays just as with RUN off. With no key held it is silent: the steps' own notes do not play.
+
+**The header line** under the voice lights lists the notes of the arpeggio, one octave of them (low to high for Up, Up-Down and Random, high to low for Down and Down-Up, your own order for As played), and the note that is sounding is lit as a solid block, in the octave it sounds. The line starts with the chord's name (`C:`) when the notes make one, or with `ARP:`; `x2 oct` at the end shows ARP OCT; with SCALE on, a note outside the scale is amber and the key follows, as in [Chord names](#chord-names-what-the-header-line-says). If there are more notes than fit, the line shows the group that holds the lit note, with `+N` for those hidden before and after. With no key held it reads `ARP: hold keys for the pitches. The pattern gives the rhythm` (with CHORD on, `ARP: hold a key for its chord. The pattern gives the rhythm`).
+
+**The step grid** keeps its on and off cells, velocity, TIE, SLD and chance, but the note names change:
+
+| A step shows | Meaning |
+|---|---|
+| A note name | The arpeggio note this step played on this pass through the pattern (a step tied into shows the held note). |
+| A hollow box | The step is on and has not played yet on this pass, or its chance skipped it. |
+| A dash | The step is off. |
+| Its own note, while you hold its step key | The step key plays the stored note. |
+| Its own note with `STORED` under it | You are dragging or wheeling the step's note. The stored note is what plays with ARP Off and from the step key. |
+
+**ENTER** pauses the arpeggiator: while ENTER is on, the keys write steps as they do with ARP Off, and the grid shows the stored notes. The arpeggiator returns when ENTER ends.
+
+NeonSynth sends no MIDI, so a DAW cannot record the arpeggio's notes: record its audio, or record the keys you play and let NeonSynth arpeggiate them again on playback.
+
+### Listening exercise: a chord, one note at a time
+
+1. Start from the default sound and the default pattern. Leave RUN off. Choose **ARP Up**.
+2. Hold C3, E3 and G3. You hear C, a rest, E, G, and round again: the rest is step 2.
+3. Click steps 2, 6, 10 and 14 on. The stream is now even. Watch the lit note move along the header line and the names appear on the steps.
+4. Try Down, Up-Down and As played. For As played, lift all the keys and press them again in another order.
+5. Set **ARP OCT** to 2, then 3. The same three keys now span more of the keyboard.
+6. Switch **HOLD** on, tap C3, E3 and G3, and let go. Tap B3: it joins the arpeggio. Switch HOLD off and the arpeggio stops.
+7. Click steps 3 and 11 off and drag a few velocity bars down. The pitches still come from your keys; the groove is the pattern's.
 
 ## Movement: sounds that change by themselves
 
@@ -2027,10 +2114,24 @@ Each release adds its new factory presets after the others, so a preset's progra
 | 141 | Twin Chorus Pad | Pad | An A/B starting point: a sawtooth pad with the CHORUS set slow and deep but its MIX at 0. Store this as A, then in B turn only CHORUS MIX up to 60%: the loudness stays the same while the pad starts to move and widen; hold chords (v1.18.2). |
 | 142 | Record Loop Dorian | Sequence | A D Dorian pluck line, one bar of 1/16 at 120 BPM that starts on load and loops every 2 s: press Record in the Standalone for four bars, then load the take as a Sample or Granular source and play it at any pitch (v1.18.2). |
 | 143 | Record Loop Stack | Sequence | Stacked stages on a four-second A minor pentatonic line (1/8 at 120 BPM, it starts on load): a sawtooth with FM, a ring at RATIO 2, FOLD, a comb at 30%, Tape Slap, chorus, echo and hall; record one pass of the line and load the take as a Granular source for a cloud of it (v1.18.2). |
+| 144 | Broken Chord Pad | Pad | ARP Up-Down over two octaves on a slow triangle pad: hold a triad such as C3 E3 G3 and listen for the chord rising and falling note by note, each one ringing under the next into the reverb; switch HOLD on to tap the keys and let go (v1.18.3). |
+| 145 | One-Finger Min7 Arp | Keys | CHORD Minor 7 with ARP Up over two octaves: hold one key, such as A2, and listen for its minor seventh chord climbing in sixteenths; press another key and the same shape moves there (v1.18.3). |
+| 146 | Sliding Acid Arp | Bass | ARP As played on a squelching sawtooth: hold C2, then G2, then D#2 and listen for your order, the accented steps opening the filter and the slide steps bending into the next note at GLIDE; turn CUTOFF and RES while it runs (v1.18.3). |
+| 147 | Random Bell Arp | Sequence | FM bells, ARP Random over three octaves, with steps that play by chance and a ping-pong echo: hold a triad such as C4 E4 G4 and listen for a melody that keeps changing from its three notes (v1.18.3). |
+| 148 | Falling Glass Arp | Keys | CUSTOM glass harmonics with ARP Down over four octaves: hold a triad high up, such as C3 E3 G3, and listen for the chord tumbling from the top; with one key it falls in octaves (v1.18.3). |
+| 149 | Rolling Octave Bass | Bass | ARP Down-Up on a rounded square bass with ties: hold one low key, such as E2, for a driving pulse, or add its fifth and octave and listen for the line rolling down and back up (v1.18.3). |
+| 150 | Four-Octave Climber | Lead | A square lead with ARP Up over four octaves: hold one key, such as C2, and listen for it climbing octave by octave with a slide into every top note; hold a triad for a long run, and turn the mod wheel for vibrato (v1.18.3). |
+| 151 | Fold Ladder | Lead | A sine whose step velocity folds it harder (FOLD VEL), ARP Down over two octaves: hold a triad and watch the SCOPE redraw a different wave on each step, plain on the soft ones and rippled on the accents (v1.18.3). |
+| 152 | Tuned Tick Arp | Percussion | Short pitched knocks, noise and a falling sine into a comb tuned to each note, ARP Random over two octaves: hold a triad such as C3 E3 G3 and listen for a shuffled hand-drum pattern that keeps to the chord (v1.18.3). |
+| 153 | Arp Cathedral | Pad | Limits: CHORD Add 9, ARP Up-Down over three octaves, CUSTOM harmonics, CHOP, FOLD, RING, a comb, LFO, chorus, a synced ping-pong echo and a huge reverb: hold one key and listen for a whole moving choir from one finger (v1.18.3). |
+| 154 | Grain Arp Storm | FX | Limits: the grain cloud arpeggiated Down-Up over three octaves, with chance steps, SIZE and PAN SPREAD, a comb, LFO FEEDBACK, Metallic Klang, echo and reverb: hold a triad and listen for a storm that still follows your chord (v1.18.3). |
+| 155 | Arp Feedback Engine | Sequence | Limits: ARP As played over two octaves through FM, FOLD, all three feedback routes, a pitch drop, velocity routes, Sub Octave, an LFO and a synced echo, with ties, slides and chance: hold keys one at a time, C2 G2 D#2, and listen for the engine changing on every step (v1.18.3). |
+| 156 | Beater Kick | Percussion | A sine that drops two octaves, with a flick of noise through a filter that shuts in 30 ms: an acoustic kick, beater click first and drum after; play C1 to C2, harder for more click (v1.18.3). |
+| 157 | Tuned Snare | Percussion | A tuned drum and its wires: a band-pass starts on a triangle's falling note and opens onto the noise, so the drum speaks first and the rattle outlasts it; play C3 to C4 to tune it (v1.18.3). |
 
-The numbers are the DAW's program numbers. Presets 16 to 23 are new in v1.12.0, 24 to 35 in v1.13.0, 36 to 40 in v1.14.0 and 41 to 45 in v1.15.0, 46 to 48 in v1.15.1, 49 and 50 in v1.16.1, 51 to 53 in v1.16.2, 54 to 58 in v1.16.5, 59 to 99 in v1.17.0, 100 and 101 in v1.17.3 and 102 and 103 in v1.18.0 and 104 to 123 in v1.18.2 and 124 to 143 in v1.18.2; each release adds its presets after the others, so the earlier ones keep their numbers.
+The numbers are the DAW's program numbers. Presets 16 to 23 are new in v1.12.0, 24 to 35 in v1.13.0, 36 to 40 in v1.14.0 and 41 to 45 in v1.15.0, 46 to 48 in v1.15.1, 49 and 50 in v1.16.1, 51 to 53 in v1.16.2, 54 to 58 in v1.16.5, 59 to 99 in v1.17.0, 100 and 101 in v1.17.3 and 102 and 103 in v1.18.0 and 104 to 123 in v1.18.2 and 124 to 143 in v1.18.2, and 144 to 157 in v1.18.3; each release adds its presets after the others, so the earlier ones keep their numbers.
 
-Programs above 127 (the limits presets and the v1.18.2 SLOW, A/B and Record presets, 128 to 143) cannot be reached by MIDI Program Change, which carries only 0 to 127, and NeonSynth ignores bank select (CC 0 and 32). Choose them from the host's program list or the preset menu.
+Programs above 127 (the limits presets, the v1.18.2 SLOW, A/B and Record presets and the v1.18.3 arpeggiator and drum presets, 128 to 157) cannot be reached by MIDI Program Change, which carries only 0 to 127, and NeonSynth ignores bank select (CC 0 and 32). Choose them from the host's program list or the preset menu.
 
 ### The limits presets, seen
 
@@ -2059,7 +2160,7 @@ What to look for, panel by panel:
 
 ### Save the sound and pattern
 
-In a DAW, save your project or use the host's plugin-state/preset facilities to retain NeonSynth's settings. Its saved state includes the parameters (the LFO, BEND, VIBRATO, Voices, HOLD, GLIDE, LEGATO, LENGTH, KEY, SCALE, the AT routes and CHORD among them), the MIDI learn mapping, the 16-step pattern with its ties and slides, CHOP's pattern, the selected Scope/Spectrum view, the preset it came from, and sample information; individual step values are saved state rather than separate automatable host parameters.
+In a DAW, save your project or use the host's plugin-state/preset facilities to retain NeonSynth's settings. Its saved state includes the parameters (the LFO, BEND, VIBRATO, Voices, HOLD, GLIDE, LEGATO, LENGTH, KEY, SCALE, the AT routes, CHORD, ARP and ARP OCT among them), the MIDI learn mapping, the 16-step pattern with its ties and slides, CHOP's pattern, the selected Scope/Spectrum view, the preset it came from, and sample information; individual step values are saved state rather than separate automatable host parameters.
 
 To keep a sound for use in other projects, save it as a preset with **SAVE** in the preset bar (see [Presets](#presets)). Verify a saved project by closing and reopening it before relying on it for an important session.
 
@@ -2089,7 +2190,7 @@ The Standalone can record what it plays to a WAV file, with the sound as a prese
 
 *(regular)*
 
-Use the DAW's automation facilities for the exposed parameters, including source, waveform, envelope, the filter's controls and its envelope, the LFO and its three depths, BEND, VIBRATO, Voices, HOLD, GLIDE, LEGATO, output controls, sample settings, granular settings, the five sculpting knobs, and the sequencer's timing/mode controls, LENGTH, KEY and SCALE, the three AT routes and CHORD. The Scope/Spectrum choice, the preset, individual sequencer steps with their ties and slides, and CHOP's steps are not independent automation parameters.
+Use the DAW's automation facilities for the exposed parameters, including source, waveform, envelope, the filter's controls and its envelope, the LFO and its three depths, BEND, VIBRATO, Voices, HOLD, GLIDE, LEGATO, output controls, sample settings, granular settings, the five sculpting knobs, and the sequencer's timing/mode controls, LENGTH, KEY and SCALE, the three AT routes, CHORD, ARP and ARP OCT. The Scope/Spectrum choice, the preset, individual sequencer steps with their ties and slides, and CHOP's steps are not independent automation parameters.
 
 Automation follows each control's playback semantics: a source or Sample-loop change takes effect at a subsequent note, while granular changes shape newly generated grains. Do not expect every automated change to rewrite audio already sounding.
 
@@ -2129,11 +2230,11 @@ NeonSynth responds to MIDI note pitch and velocity, with up to 16 simultaneous v
 
 It also responds to pitch bend, the modulation wheel (controller 1, with controller 33 for 14-bit wheels) and Reset All Controllers (controller 121), on any channel; see [Pitch bend and mod wheel](#pitch-bend-and-mod-wheel). The sustain pedal (controller 64) holds keyboard notes, as HOLD does. Channel pressure and polyphonic aftertouch move the three AT routes (see [Aftertouch: press a held key](#aftertouch-press-a-held-key)). Other controllers are ignored unless you have mapped them with [MIDI learn](#midi-learn-map-a-knob-to-a-control). The sequencer's notes travel inside the plugin on MIDI channel 16, and a slide is marked there with controller 68 (Legato Footswitch): 127, the new note-on, the old note-off, then 0, all at one sample. That is internal to the sequencer; keyboard input is moved to channel 1, so a controller 68 from your keyboard or the DAW does not make slides.
 
-The DAW can also choose a factory preset through its program list (see [Presets in a DAW](#presets-in-a-daw)). NeonSynth has no external MIDI output. To move a control from a controller, use MIDI learn (above), or map the controller's knobs in the DAW, through its automation. MPE is not in this version: an MPE controller is played as an ordinary keyboard.
+The DAW can also choose a factory preset through its program list (see [Presets in a DAW](#presets-in-a-daw)). NeonSynth has no external MIDI output. This includes the arpeggiator's notes, so a DAW cannot record them. To move a control from a controller, use MIDI learn (above), or map the controller's knobs in the DAW, through its automation. MPE is not in this version: an MPE controller is played as an ordinary keyboard.
 
 ## Sound-design starting points
 
-These are suggested settings to make by hand, so you can hear what each control adds. The factory presets now include these recipes, some with a v1.11.0 control added (see [The factory bank](#the-factory-bank)): Rounded Bass, Sampled Pad, Frozen Cloud, Drifting Cloud, Random Pluck, Chopped Lead and Wind Sweep. A preset's level and details can differ a little from the recipe here: Rounded Bass adds two slides and GLIDE, Chopped Lead plays mono with LEGATO and GLIDE, and Wind Sweep opens further, with more resonance, than the gusting wind below. Each recipe was rendered with GAIN at 0 dB (the first six through v1.6.0, the wind through v1.9.0): all of them peak between about −20 and −10 dBFS, below the point where the output soft clipper starts to act, so leave GAIN at 0 dB, keep your monitors modest, and adjust each sound to the recording, notes, and mix you are using. The five recipes added in v1.16.5, from [Frozen choir](#frozen-choir) to [Breathing feedback](#breathing-feedback), are the settings of the five new factory presets (programs 54 to 58) written out for you to set by hand; it is those presets that the project's preset test renders, below −6 dBFS and ending in silence, and the hand-set versions here were not rendered separately. Each uses a feature that is new in that release. The three recipes added in v1.17.0, [One finger, many harmonies: CHORD](#one-finger-many-harmonies-chord), [Chords over a pulse](#chords-over-a-pulse) and [A chord you press into](#a-chord-you-press-into), are the settings of the factory presets Major Key Progression (program 61), Harmonic Minor Pulse (62) and Pressure Chord Swell (63), written out for you to set by hand; the hand-set versions here were not rendered separately. The four recipes added in v1.17.0 for the LFO's shapes and the PITCH envelope, [A gate from a square wave](#a-gate-from-a-square-wave), [A filter that ramps and snaps](#a-filter-that-ramps-and-snaps), [Sample and hold](#sample-and-hold) and [A pitch that rises into the note](#a-pitch-that-rises-into-the-note), are the settings of the factory presets Square Trance Gate (program 66), Saw Ramp Wah (67), Sample-and-Hold Burble (69) and Rising Chirp (74), written out for you to set by hand; the hand-set versions here were not rendered separately. The three recipes added in v1.17.0 for the sequencer, [A shuffle from SWING](#a-shuffle-from-swing), [A sequence on its own clock](#a-sequence-on-its-own-clock) and [Play the riff from any key](#play-the-riff-from-any-key), are the settings of the factory presets Swung Blues Bass (program 77), Locrian Clock (81) and Latched Transpose (83), written out for you to set by hand; the hand-set versions here were not rendered separately. The four recipes added in v1.17.0 for the sample's loop modes, the Notch filter, the echo's own clock and velocity on FEEDBACK, [A loop that lets go](#a-loop-that-lets-go), [A hole in the spectrum](#a-hole-in-the-spectrum), [Slapback: an echo on its own clock](#slapback-an-echo-on-its-own-clock) and [Play harder, growl more](#play-harder-growl-more), are the settings of the factory presets Pad Release Tail (program 85), Notch Sweep (86), Tape Slap Keys (87) and Velocity Growl (91), written out for you to set by hand; the hand-set versions here were not rendered separately. The last recipe, [Sequenced chord progression](#sequenced-chord-progression), uses CHORD STEPS (v1.17.0) and is the factory preset Sequenced Chord Progression (program 99).
+These are suggested settings to make by hand, so you can hear what each control adds. The factory presets now include these recipes, some with a v1.11.0 control added (see [The factory bank](#the-factory-bank)): Rounded Bass, Sampled Pad, Frozen Cloud, Drifting Cloud, Random Pluck, Chopped Lead and Wind Sweep. A preset's level and details can differ a little from the recipe here: Rounded Bass adds two slides and GLIDE, Chopped Lead plays mono with LEGATO and GLIDE, and Wind Sweep opens further, with more resonance, than the gusting wind below. Each recipe was rendered with GAIN at 0 dB (the first six through v1.6.0, the wind through v1.9.0): all of them peak between about −20 and −10 dBFS, below the point where the output soft clipper starts to act, so leave GAIN at 0 dB, keep your monitors modest, and adjust each sound to the recording, notes, and mix you are using. The five recipes added in v1.16.5, from [Frozen choir](#frozen-choir) to [Breathing feedback](#breathing-feedback), are the settings of the five new factory presets (programs 54 to 58) written out for you to set by hand; it is those presets that the project's preset test renders, below −6 dBFS and ending in silence, and the hand-set versions here were not rendered separately. Each uses a feature that is new in that release. The three recipes added in v1.17.0, [One finger, many harmonies: CHORD](#one-finger-many-harmonies-chord), [Chords over a pulse](#chords-over-a-pulse) and [A chord you press into](#a-chord-you-press-into), are the settings of the factory presets Major Key Progression (program 61), Harmonic Minor Pulse (62) and Pressure Chord Swell (63), written out for you to set by hand; the hand-set versions here were not rendered separately. The four recipes added in v1.17.0 for the LFO's shapes and the PITCH envelope, [A gate from a square wave](#a-gate-from-a-square-wave), [A filter that ramps and snaps](#a-filter-that-ramps-and-snaps), [Sample and hold](#sample-and-hold) and [A pitch that rises into the note](#a-pitch-that-rises-into-the-note), are the settings of the factory presets Square Trance Gate (program 66), Saw Ramp Wah (67), Sample-and-Hold Burble (69) and Rising Chirp (74), written out for you to set by hand; the hand-set versions here were not rendered separately. The three recipes added in v1.17.0 for the sequencer, [A shuffle from SWING](#a-shuffle-from-swing), [A sequence on its own clock](#a-sequence-on-its-own-clock) and [Play the riff from any key](#play-the-riff-from-any-key), are the settings of the factory presets Swung Blues Bass (program 77), Locrian Clock (81) and Latched Transpose (83), written out for you to set by hand; the hand-set versions here were not rendered separately. The four recipes added in v1.17.0 for the sample's loop modes, the Notch filter, the echo's own clock and velocity on FEEDBACK, [A loop that lets go](#a-loop-that-lets-go), [A hole in the spectrum](#a-hole-in-the-spectrum), [Slapback: an echo on its own clock](#slapback-an-echo-on-its-own-clock) and [Play harder, growl more](#play-harder-growl-more), are the settings of the factory presets Pad Release Tail (program 85), Notch Sweep (86), Tape Slap Keys (87) and Velocity Growl (91), written out for you to set by hand; the hand-set versions here were not rendered separately. The last recipe, [Sequenced chord progression](#sequenced-chord-progression), uses CHORD STEPS (v1.17.0) and is the factory preset Sequenced Chord Progression (program 99). The three arpeggiator recipes added in v1.18.3, [Broken-chord pad](#broken-chord-pad), [One-finger chord arp](#one-finger-chord-arp) and [Acid arp from slides](#acid-arp-from-slides), were rendered through the plugin with exactly the settings given: each peaks between about −15 and −12 dBFS and falls silent when its keys are released (HOLD off). [A snare with a tuned drum](#a-snare-with-a-tuned-drum), also new in v1.18.3, is the factory preset Tuned Snare (program 157) written out for you to set by hand.
 
 ### Rounded sequencer bass
 
@@ -2511,6 +2612,50 @@ Hold a low note and click **[A]** and **[B]** by turns. A/B has made them equall
 
 Hold C3, click **[SLOW]** on the SCOPE and set RATE to 2. The trace is a sine. Raise FOLD DRIVE slowly: the peaks fold back into ripples, one more for each step up. Click **PIN** to keep the amber reference, set the filter On, Low-pass, CUTOFF 2 kHz and RES 70%, and watch the ripples soften and the line ring after each fold. With the Sawtooth, draw a few CHOP depths and see the 15 ticks mark which parts of the wave they cut. The presets **Slow Staircase** (136), **Slow Fold Bloom** (137) and **Slow Ringing Stack** (138) set this up for you.
 
+### Broken-chord pad
+
+- **Source:** Oscillator; Triangle.
+- **Envelope:** ATTACK 120 ms, DECAY 800 ms, SUSTAIN 60%, RELEASE 2 s.
+- **Filter:** On; Cutoff approximately 2.5 kHz.
+- **FX:** CHORUS MIX 30%; ECHO SYNC on at 1/8 dotted, FEEDBACK 35%, MIX 20%; REVERB SIZE 75%, MIX 35%.
+- **Sequencer:** RUN off, SYNC off, 1/8, GATE 100%, TEMPO 90 BPM; the default pattern.
+- **Arpeggiator:** ARP Up-Down, ARP OCT 2 oct. HOLD on.
+- **Output:** WIDTH 80%; GAIN −8 dB.
+
+Tap C3, E3, G3 and B3 and let go. The four notes rise through two octaves and fall again, each one still ringing under the next, so the chord is heard as a chord and as a line. On the default pattern's rests, steps 2, 6, 10 and 14, no new note starts: the arpeggio waits a step while the release and the reverb carry the last note across. Then tap D4 and hear it join the others, because HOLD keeps adding up. For a new chord, switch HOLD off, switch it on again and tap the new notes.
+
+### One-finger chord arp
+
+- **Source:** Oscillator; Sawtooth.
+- **Envelope:** ATTACK 3 ms, DECAY 250 ms, SUSTAIN 20%, RELEASE 150 ms.
+- **Filter:** On; Cutoff approximately 1.5 kHz, RES 25%, ENV +2 octaves, filter DECAY 200 ms, filter SUSTAIN 0%.
+- **Sequencer:** RUN off, 1/16, GATE 50%, KEY C, SCALE Major, CHORD Diatonic; the default pattern with steps 2, 6, 10 and 14 switched on.
+- **Arpeggiator:** ARP Up, ARP OCT 2 oct.
+- **FX:** ECHO MIX 20%. **Output:** WIDTH 50%; GAIN −6 dB.
+
+Play C, A, F and G, one finger, one key at a time. Each key gives its own triad, spread over two octaves in sixteenths: I, vi, IV and V. Choosing a KEY or SCALE refills the steps' notes and leaves which steps are on, and the arpeggio takes its pitches from your key in any case. Change ARP to Down-Up for a rolling figure, or CHORD to Minor 7 with SCALE Off to move the same shape in parallel.
+
+### Acid arp from slides
+
+- **Source:** Oscillator; Sawtooth.
+- **Envelope:** ATTACK 3 ms, DECAY 300 ms, SUSTAIN 40%, RELEASE 80 ms.
+- **Filter:** On; Low-pass; Cutoff approximately 450 Hz, RES 70%, ENV +3 octaves, filter DECAY 180 ms, filter SUSTAIN 0%, VEL 2 octaves.
+- **Playing:** GLIDE 80 ms.
+- **Sequencer:** RUN off, 1/16, GATE 45%; the default pattern, with SLD on steps 4, 8, 11 and 16.
+- **Arpeggiator:** ARP As played, ARP OCT 2 oct. HOLD on.
+- **Output:** WIDTH 0%; GAIN −8 dB.
+
+Tap C2, G2, D#2 and A#2 in that order and let go. The notes come out in your order, then again an octave up, and the steps with SLD bend each note into the next without a new attack. The default pattern's accent on step 13 opens the filter further, through VEL. Its other accents, on steps 1, 5 and 9, are not heard here: each of those steps is slid into, and a slide keeps the velocity and envelopes of the note it came from. Turn Cutoff and RES while it runs.
+
+### A snare with a tuned drum
+
+- **Source:** Oscillator; Triangle; NOISE 65%.
+- **Envelope:** ATTACK 1 ms, DECAY 220 ms, SUSTAIN 0%, RELEASE 200 ms. **PITCH:** AMOUNT +7 semitones, DECAY 30 ms.
+- **Filter:** On; Band-pass; Cutoff approximately 3.2 kHz, RES 0%, DRIVE 25%, ENV −3 octaves, filter ATTACK 1 ms, filter DECAY 90 ms, filter SUSTAIN 0%, filter RELEASE 50 ms.
+- **Playing:** VOICES 2. **FX:** REVERB SIZE 12%, MIX 8%. **Output:** WIDTH 0%; GAIN +6 dB.
+
+Play C3 to C4 to tune the drum. A snare is two sounds: a drum with a pitch, gone in a few hundredths of a second, and the wires rattling under it for longer. NeonSynth has one amplitude envelope for both, so the filter tells them apart. ENV is negative: on the hit it pulls the band-pass down to about 400 Hz, near the drum, and as it decays the filter climbs back to 3.2 kHz, where only the noise is. Set ENV to 0 and the drum almost disappears. For a kick, turn the idea round, as **Beater Kick** (program 156) does: a sine, a low-pass near 120 Hz, ENV +3.5 octaves and VEL 3 octaves, so the noise gets through only as the beater lands, and more of it the harder you play.
+
 ## Troubleshooting
 
 ### No sound
@@ -2518,7 +2663,7 @@ Hold C3, click **[SLOW]** on the SCOPE and set RATE to 2. The trace is a sine. R
 Work through the signal path rather than changing several settings at once. In standalone mode, confirm the output device and enabled channels; in a DAW, confirm the instrument track, monitoring, and MIDI routing.
 
 - **No voice lights:** Check that MIDI notes are arriving, or select Layer, turn SYNC off, and press RUN for an internal-clock test.
-- **RUN on but silent:** Check for Transpose mode waiting for a held key, or SYNC waiting for the DAW transport.
+- **RUN on but silent:** Check for Transpose mode waiting for a held key, or SYNC waiting for the DAW transport. With ARP on, the pattern is silent until you hold a key.
 - **Voice lights but little output:** Raise Cutoff, check GAIN and the LFO's AMP depth (at 100% on a slow Square, every other half-cycle is silent), and check for a very slow Attack or zero Sustain after the decay has completed.
 - **Very low notes barely audible:** Try a higher octave or Sawtooth/Square instead of Sine/Triangle, particularly on laptop speakers.
 
@@ -2543,8 +2688,14 @@ Work through the signal path rather than changing several settings at once. In s
 - **Pitch bend or mod wheel has no effect:** Watch the bars beside BEND and VIBRATO while you move the wheel. If they stay still, the messages aren't arriving (check the MIDI routing); if they move, check that BEND or VIBRATO is not at 0.
 - **Aftertouch does nothing:** the three AT knobs on the TOUCH tab are at 0, or PRES stays still when you press, so no pressure is arriving (check that the keyboard sends aftertouch, and the MIDI routing). AT → CUTOFF also needs the filter ON, and the sequencer's notes do not follow channel pressure.
 - **A key plays silence with AT → AMP up:** at 100% a note without pressure is silent; lower AT → AMP.
+- **ARP on, but nothing plays:** hold a key. If the header turns amber, a fixed CHORD has a note outside SCALE. If every step of the pattern is off, or each one's chance is 0%, there is no rhythm to play.
+- **The arpeggio has gaps:** steps that are off or skipped by chance are rests; the default pattern's steps 2, 6, 10 and 14 are off.
+- **ARP OCT, MODE or STEPS is dimmed:** ARP OCT works only with ARP on; MODE and STEPS have no effect with ARP on.
+- **The arpeggio gets longer with every chord:** HOLD is on, and new keys add to the held ones. Switch HOLD off, then on again.
+- **ARP does nothing while I play:** ENTER is on; the arpeggiator waits until it ends.
+- **The DAW does not record the arpeggio's notes:** NeonSynth sends no MIDI; record the audio.
 - **A key or step makes no sound with CHORD on:** SCALE is on and the chord, a fixed type such as Major triad, has a note outside the scale. The header line says so in amber (`... not in C Major: silent`). Set SCALE to Off, choose Diatonic, or choose a type the scale can make (the CHORD menu greys the ones it cannot). With **STEPS** lit, such a step is marked **SILENT** in red in the grid (v1.18.3), and resting the mouse on it says why. It can look as if a sample plays on one note only, whatever **ROOT** is; see [CHORD](#chord-one-key-plays-a-chord).
-- **CHORD plays a single note:** CHORD is Off, or the sequencer is running in Replace or Transpose mode, where the keys do not play notes. The sequencer's own notes and the step keys (Q to I, A to K) play chords only with **STEPS** lit, beside the CHORD menu; the line under the voice lights says so while the pattern runs. With fewer voices than the chord has notes, the top ones are dropped (the header line says so).
+- **CHORD plays a single note:** CHORD is Off, or the sequencer is running in Replace or Transpose mode, where the keys do not play notes. With ARP on, a chord's notes play one at a time. The sequencer's own notes and the step keys (Q to I, A to K) play chords only with **STEPS** lit, beside the CHORD menu; the line under the voice lights says so while the pattern runs. With fewer voices than the chord has notes, the top ones are dropped (the header line says so).
 - **A learnt knob does nothing, or a control moves by itself:** the knob's first message after learning only starts it, so move it again. A control mapped by mistake: right-click it and choose FORGET.
 - **SIZE SPREAD, PAN SPREAD, FREEZE or SCAN SYNC does nothing:** the GRAIN page's controls act on the Granular source only (they and the [GRAIN] tab are dimmed on the others); with Granular chosen, SIZE SPREAD and PAN SPREAD at 0 change nothing. Spreads apply to new grains, so hold a note a moment to hear a change.
 - **The head does not restart on the bar line with SCAN SYNC:** no host is playing. With the host's transport stopped the head sweeps at the DAW's tempo, in the Standalone at the sequencer's TEMPO, and never restarts.
@@ -2688,6 +2839,7 @@ voice sum → CHARACTER (Volterra, 3× oversampled; MIX) → tremolo → chorus 
 | LFO | One for the whole instrument, free-running; shape changes crossfade over 10 ms, depths glide over 20 ms, and jumps are smoothed over 2 ms. Bar divisions follow the host's time signature. |
 | Aftertouch | Channel pressure and each key's polyphonic pressure are read at their exact sample; a voice uses the larger, glided over 20 ms. AT → AMP is 1 − depth × (1 − pressure), never above 1. Each route at 0 is skipped (v1.16.2). |
 | CHORD | A key's note-on becomes the chord's note-ons at the same sample; the newest key wins and its note-off ends the chord. Keyboard notes only, unless STEPS is lit (v1.16.2). With SCALE on, a fixed type whose chord has a note outside the scale plays nothing. |
+| ARP (v1.18.3) | Keys feed the arpeggiator, not the synth; note-offs always pass. Keys and steps are applied in sample order, so a key pressed one sample before a step counts for that step, and the output is the same at any block size. Random uses a seeded generator. |
 | MIDI learn | A learnt controller moves its control as host automation would, at the block it arrives in (v1.16.2). |
 | Grain spreads (v1.16.5) | SIZE SPREAD and PAN SPREAD draw a number for each new grain only while above 0; at 0 the random generator is not called, so the grains come exactly as in v1.16.2. Each grain's pan is its offset around the voice's own place through the voice's constant-power law. |
 | Stereo cloud (v1.16.5) | Used only while PAN SPREAD is above 0, and until the cloud's last grains end after it: the cloud is rendered as mid and side, the side through a copy of the voice's gain, ring and filter. The → DELAY comb's return and a fading Sample note stay in the centre. When the cloud ends (also when its voice is taken for a note on another source) the voice's own pan returns over 20 ms. |
@@ -2820,6 +2972,8 @@ The table is written by `docs/build_parameter_reference.py` from `tests/paramete
 | 100 | GRAIN page: SCAN SYNC | Grain Scan Sync | `grScanSync` | `grain_scan_sync` | off / on | off | on/off | Granular |
 | 101 | FEEDBACK page: LFO FEEDBACK | LFO Feedback | `lfoFeedback` | `lfo_feedback` | −100 to 100 | 0 | % | All |
 | 102 | SEQUENCER: STEPS, beside CHORD | Chord Steps | `chordSteps` | `chord_steps` | off / on | off | on/off | All |
+| 103 | SEQUENCER: ARP menu | Arp | `arp` | `arp` | Off, Up, Down, Up-Down, Down-Up, As played, Random | Off | choice | All |
+| 104 | SEQUENCER: ARP OCT menu | Arp Octaves | `arpOct` | `arp_octaves` | 1 to 4 | 1 | octaves | All |
 
 <!-- parameter-reference:end -->
 
@@ -2920,6 +3074,7 @@ This manual is for v1.18. The manual carries the version of the release it ships
 
 | Release | What the manual added |
 |---|---|
+| v1.18.3 | The arpeggiator section and its listening exercise, three arpeggiator recipes, the arpeggiator entries in the window table, the sequencer, CHORD, HOLD and Troubleshooting, and the silent-step mark |
 | v1.18.2 "Harmonies" | The chord names in the header line, the amber voice lights, FIND, scale-only chords and the greyed CHORD types, the CHORD menu's new labels and the Key and Scale host names, 20 more factory presets (104 to 123) and four recipes; Figure 10 labelled as history, the repository links moved to the current release, the two older recipes that set a fixed CHORD with SCALE on corrected, fixed-CHORD presets loading with SCALE off, and one typeface with the book; the limits presets and Figure 24; A/B compare, the recorder, SLOW, the new places of HOLD and SCANLINES, three recipes and the factory presets 136 to 143 |
 | v1.18.0 "Show me the code" | The code panel section with Figure 23, the [CODE] switch in the display's tab row and the shortcuts, the two code presets (102 and 103), the update check and the installer's not-code-signed notice, the (regular), (unusual) and (advanced) feature tags, and the pointers to Volume 2's Chapter 21 and Table M3.1 |
 | v1.17.3 "Heard" | The SHAPE strip's second line, HEARD, with its legend, Figure 22, a listening exercise, two recipes, the scope's caption, and the HEARD and SCOPE markers in Figures 10 and 20 |
