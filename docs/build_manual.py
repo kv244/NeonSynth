@@ -147,6 +147,10 @@ tr { break-inside: avoid; }
 th, td { overflow-wrap: anywhere; border: 0.4pt solid #8a8a8a; padding: 1.2mm 2mm; vertical-align: top; text-align: left; }
 th:first-child, td:first-child { overflow-wrap: break-word; }   /* a version number stays on one line */
 th { background: #dcebee; }
+/* the parameter reference: set widths, so the three name columns get room and Range gives it up */
+table.params { table-layout: fixed; font-size: 8.8pt; }
+table.params th, table.params td { padding: 1mm 1.2mm; }
+table.params code { font-size: 8.3pt; }
 code { font-family: %(monofont)s; font-size: 9.3pt; }
 pre { font-family: %(monofont)s; font-size: 9.1pt; background: #f2f2f2; padding: 2mm; break-inside: avoid; white-space: pre-wrap; }
 .eq { display: block; white-space: pre-wrap; background: #f2f2f2; border-left: 2.5pt solid #333; padding: 2mm 3mm; margin: 2mm 0 3.5mm; line-height: 1.7; break-inside: avoid; }
@@ -245,6 +249,23 @@ def mark_short_tables(section_html):
     return re.sub(r"<table>.*?</table>", one, section_html, flags=re.S)
 
 
+# Widths in %% of the text: #, In the window, Host name, ID, pedalboard, Range, Default, Unit, Sources.
+PARAM_WIDTHS = (3.5, 14, 12.5, 15.5, 15.5, 12.5, 8.5, 7.5, 10.5)
+
+
+def size_parameter_table(section_html):
+    """Gives the parameter reference its column widths, and lets a long name break at _ or a capital."""
+    def one(m):
+        if "<th>pedalboard</th>" not in m.group(0):
+            return m.group(0)
+        cols = "".join(f'<col style="width: {w}%">' for w in PARAM_WIDTHS)
+        body = re.sub(r"<code>(.*?)</code>",
+                      lambda c: "<code>" + re.sub(r"(?<=_)|(?<=[a-z])(?=[A-Z])", "<wbr>", c.group(1)) + "</code>",
+                      m.group(0))
+        return body.replace("<table>", f'<table class="params"><colgroup>{cols}</colgroup>', 1)
+    return re.sub(r"<table>.*?</table>", one, section_html, flags=re.S)
+
+
 def contents_html(section_html, numbers, pages):
     """The Contents list as a table of contents: chapter numbers, dot leaders and page numbers."""
     m = re.search(r"<ul>.*</ul>", section_html, re.S)
@@ -280,7 +301,7 @@ def layout(body, version, pages=None, blanks=(), markers=False):
     for sid, title, part in sections:
         if markers:
             part = HEADING.sub(lambda m: f'{m.group(0)}<span class="mark">@@{m.group(2)}@@</span>', part)
-        part = mark_short_tables(part)
+        part = size_parameter_table(mark_short_tables(part))
         if sid is None:
             out.append(f'<section class="front">{part}</section>')
             continue
