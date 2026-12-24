@@ -46,7 +46,7 @@ jobs:
 
       - name: WebP copies of the page images
         run: |
-          pip install --quiet pillow
+          pip install --quiet pillow==13.0.0
           python3 - <<'PY'
           from PIL import Image
           for n in ("hero-v1.18", "fig12-aliasing", "fig14-ring-tab", "fig16-feedback-page", "fig17-fx-page",
