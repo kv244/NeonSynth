@@ -482,9 +482,14 @@ namespace presettest
         name->grabKeyboardFocus();   // an open menu closes itself while no window of the program has the focus
         pumpMessages();
         name->triggerClick();
-        pumpMessages();
-        auto* menu = juce::Desktop::getInstance().getNumComponents() > windowsBefore
-                         ? juce::Component::getCurrentlyModalComponent() : nullptr;   // the menu, not its shadow window (JUCE 9.0.6+, Windows)
+        // Taken as soon as it opens: on a CI machine no window may have the focus, and it then closes after 50 ms.
+        juce::Component* menu = nullptr;
+        for (int turn = 0; turn < 1000 && menu == nullptr; ++turn)
+        {
+            juce::MessageManager::getInstance()->runDispatchLoopUntil (1);
+            if (juce::Desktop::getInstance().getNumComponents() > windowsBefore)
+                menu = juce::Component::getCurrentlyModalComponent();   // the menu, not its shadow window (JUCE 9.0.6+, Windows)
+        }
         check (menu != nullptr, "clicking the name opens the preset menu");
         if (menu != nullptr)
         {

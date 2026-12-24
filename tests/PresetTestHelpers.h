@@ -94,13 +94,19 @@ namespace presettest
         }
     };
 
-    /** Runs the message loop for 30 ms or more, in 30 turns. One call of 30 ms is not enough on a slow machine:
-        when a message takes over 100 ms, JUCE's Linux queue leaves the rest for the next turn, and by then the
-        30 ms are over (seen in the ThreadSanitizer job: the host's notification had not come yet). */
+    /** Runs the message loop for 30 ms, and again while that was slow. When a message takes over 100 ms, JUCE's
+        Linux queue leaves the rest for the next turn, and by then the 30 ms are over (seen in the ThreadSanitizer
+        job: the host's notification had not come yet). Not longer than that on a quick machine: an open popup
+        menu closes itself after 50 ms when no window has the focus. */
     inline void pumpMessages()
     {
-        for (int turn = 0; turn < 30; ++turn)
-            juce::MessageManager::getInstance()->runDispatchLoopUntil (1);
+        for (int turn = 0; turn < 20; ++turn)
+        {
+            const auto start = juce::Time::getMillisecondCounter();
+            juce::MessageManager::getInstance()->runDispatchLoopUntil (30);
+            if (juce::Time::getMillisecondCounter() - start < 100)
+                return;
+        }
     }
 
     // In PresetBarTests.cpp: the preset bar, its menu and its windows (an X display on Linux).
