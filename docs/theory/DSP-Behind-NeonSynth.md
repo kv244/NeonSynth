@@ -15,7 +15,8 @@
 
 **Volume 2 of the NeonSynth documentation, for programmers.** Volume 1, the [NeonSynth User Manual](../NeonSynth-User-Manual.md), is for musicians: it says what each control does.
 
-Edition v1.18.3 • 28 December 2026 • Target instrument: NeonSynth v1.18.3
+Edition v1.18.3 • 28 December 2026 • Target instrument: NeonSynth v1.18.3<br>
+Razvan Julian Petrescu / NeonResearch • [www.neonresearch.id](https://www.neonresearch.id/)
 
 </div>
 
