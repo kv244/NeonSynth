@@ -43,7 +43,7 @@ namespace
     }
 
     // The design rects.
-    constexpr int width = 1000, minHeight = 640;
+    constexpr int faceWidth = 1000, minFaceHeight = 640;
     const juce::Rectangle<int> cellA { 28, 28, 290, 386 }, cellB { 28, 434, 290, 114 }, cellC { 28, 556, 290, 56 };
     const juce::Rectangle<int> cellD { 350, 22, 622, 40 }, cellE { 350, 78, 622, 540 };
 
@@ -65,7 +65,7 @@ namespace
             body.setLineSpacing (2.0f);
             body.setWordWrap (juce::AttributedString::byWord);
             layout.createLayout (body, (float) cellE.getWidth());
-            setSize (width, juce::jmax (minHeight, cellE.getY() + juce::roundToInt (layout.getHeight()) + 24));
+            setSize (faceWidth, juce::jmax (minFaceHeight, cellE.getY() + juce::roundToInt (layout.getHeight()) + 24));
         }
 
         std::unique_ptr<juce::AccessibilityHandler> createAccessibilityHandler() override
