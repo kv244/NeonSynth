@@ -4,6 +4,7 @@
 
 #pragma once
 #include <JuceHeader.h>
+#include "NeonImages.h"
 #include "gui/CrtTheme.h"
 #include "gui/NeonStyle.h"
 
@@ -184,12 +185,56 @@ namespace neon::crt::frame
         g.drawText (words, area, justification, false);
     }
 
-    /** NeonSynth, big in VT323 with a phosphor halo, and the version (x.y.z, from CMakeLists.txt)
-        under its right end in the dim phosphor, so the header reads "NeonSynth 1.16.5" without
-        taking any width from the preset bar. */
+    /** The app's icon (icon.png) at 256, 128 and 64 pixels, faded to nothing outside its ring so its
+        dark corners don't show on the tube. Halving in steps keeps the fine lines smooth. */
+    inline const std::array<juce::Image, 3>& iconImages()
+    {
+        static const auto images = []
+        {
+            constexpr float ringEnd = 0.455f, glowEnd = 0.5f;   // from the centre, as shares of the width
+            auto icon = juce::ImageFileFormat::loadFrom (NeonImages::icon_png, (size_t) NeonImages::icon_pngSize)
+                            .convertedToFormat (juce::Image::ARGB);
+            icon.duplicateIfShared();
+            const juce::Point<float> centre ((float) (icon.getWidth() - 1) * 0.5f, (float) (icon.getHeight() - 1) * 0.5f);
+            {
+                juce::Image::BitmapData pixels (icon, juce::Image::BitmapData::readWrite);
+                for (int y = 0; y < icon.getHeight(); ++y)
+                    for (int x = 0; x < icon.getWidth(); ++x)
+                    {
+                        const float r = centre.getDistanceFrom ({ (float) x, (float) y }) / (float) icon.getWidth();
+                        const float alpha = juce::jlimit (0.0f, 1.0f, (glowEnd - r) / (glowEnd - ringEnd));
+                        pixels.setPixelColour (x, y, pixels.getPixelColour (x, y).withMultipliedAlpha (alpha));
+                    }
+            }
+            const auto half = icon.rescaled (icon.getWidth() / 2, icon.getHeight() / 2, juce::Graphics::highResamplingQuality);
+            return std::array { icon, half, half.rescaled (half.getWidth() / 2, half.getHeight() / 2, juce::Graphics::highResamplingQuality) };
+        }();
+        return images;
+    }
+
+    /** The app's icon in `area`, from the smallest copy that still has a pixel for each of the screen's. */
+    inline void drawIcon (juce::Graphics& g, juce::Rectangle<float> area)
+    {
+        const auto& images = iconImages();
+        const float needed = area.getWidth() * g.getInternalContext().getPhysicalPixelScaleFactor();
+        size_t pick = images.size() - 1;
+        while (pick > 0 && (float) images[pick].getWidth() < needed)
+            --pick;
+        juce::Graphics::ScopedSaveState state (g);
+        g.setOpacity (1.0f);
+        g.setImageResamplingQuality (juce::Graphics::highResamplingQuality);
+        g.drawImage (images[pick], area);
+    }
+
+    /** The app's icon, then NeonSynth in VT323 with a phosphor halo, and the version (x.y.z, from
+        CMakeLists.txt) under its right end in the dim phosphor, so the header reads "NeonSynth
+        1.16.5" without taking any width from the preset bar. */
     inline void drawName (juce::Graphics& g, juce::Rectangle<float> area, const juce::String& version)
     {
-        const auto face = juce::Font (juce::FontOptions (vt323()).withHeight (40.0f).withKerningFactor (0.08f));
+        constexpr float iconSize = 39.0f, iconGap = 5.0f;   // the ring is 0.9 of it: under 36, the REC strip's height (RecordStrip.h)
+        drawIcon (g, area.removeFromLeft (iconSize).withSizeKeepingCentre (iconSize, iconSize));
+        area.removeFromLeft (iconGap);
+        const auto face = juce::Font (juce::FontOptions (vt323()).withHeight (35.0f).withKerningFactor (0.08f));
         const float nameWidth = juce::GlyphArrangement::getStringWidth (face, "NeonSynth");
         drawHaloText (g, "NeonSynth", area.withY (area.getY() - 6.0f), juce::Colour (0xff8dffd0), phosphorGlow, face, juce::Justification::centredLeft, 1.4f);
         drawHint (g, version, { area.getX() + 2.0f, area.getBottom() - 14.0f, nameWidth, 14.0f }, juce::Justification::centredRight);

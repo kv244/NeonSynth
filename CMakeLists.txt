@@ -258,6 +258,12 @@ juce_add_binary_data(NeonSynthFonts
         fonts/IBMPlexMono-Regular.ttf
         fonts/IBMPlexMono-SemiBold.ttf)
 
+# The app's icon, drawn beside the name in the editor's header (v1.18.3).
+juce_add_binary_data(NeonSynthImages
+    HEADER_NAME NeonImages.h
+    NAMESPACE NeonImages
+    SOURCES icon.png)
+
 # The source files the code panel scrolls through (v1.18.3), compiled in as text: every file that
 # CodePanelEntries.h names, so a new // @code marker brings its file along.
 set(neonsynth_panel_entries ${CMAKE_CURRENT_LIST_DIR}/src/gui/CodePanelEntries.h)
@@ -495,6 +501,7 @@ target_compile_definitions(NeonSynth
 target_link_libraries(NeonSynth
     PRIVATE
         NeonSynthFonts
+        NeonSynthImages
         NeonSynthPanelSources
         juce::juce_core
         juce::juce_gui_basics
@@ -607,6 +614,7 @@ if(NEONSYNTH_BUILD_TESTS)
         PUBLIC
             neonsynth_test_juce
             NeonSynthFonts
+            NeonSynthImages
             NeonSynthPanelSources
         PRIVATE
             juce::juce_recommended_warning_flags
