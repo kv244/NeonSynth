@@ -100,7 +100,7 @@ a:hover { text-decoration: underline; text-shadow: 0 0 8px rgba(25, 230, 255, 0.
 .brand { display: inline-flex; align-items: center; gap: 0.6rem; color: var(--phosphor); font-size: 2rem; line-height: 1; letter-spacing: 0.06em; }
 .brand:hover { text-decoration: none; }
 .brand span:nth-child(2) { text-shadow: 0 0 6px var(--phosphor-glow), 0 0 16px rgba(61, 255, 176, 0.35); }
-.brand-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--phosphor-glow); box-shadow: 0 0 6px var(--phosphor-glow), 0 0 14px var(--phosphor-glow); }
+.brand-icon { width: 2.5rem; height: 2.5rem; flex: none; }
 
 .nav-links { display: flex; align-items: center; gap: 1.1rem; }
 .nav-links a { color: var(--muted); font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.06em; }
@@ -349,6 +349,7 @@ iframe { border-radius: 2px; background: #000; }
 }
 @media (max-width: 400px) {
   .brand { font-size: 1.65rem; gap: 0.45rem; }
+  .brand-icon { width: 2rem; height: 2rem; }
   .form-row { flex-wrap: wrap; }
   .form-row input { flex-basis: 100%; }
   .form-row .btn { width: 100%; }
