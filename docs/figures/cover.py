@@ -24,7 +24,8 @@ The picture is the instrument's idea in one image, shown the way the v1.10
 editor looks: a CRT terminal. A warm grey casing and bezel frame a dark green
 tube; on its glass, a stack of single-cycle waves morphs from sine through
 triangle and square to sawtooth, with the 16-step row underneath, all in
-phosphor colours with faint scanlines. The titles are set in VT323 and the
+phosphor colours with faint scanlines. The app's icon (icon.png at the repository
+root) stands beside the NEONSYNTH name, faded to nothing outside its ring. The titles are set in VT323 and the
 small lines in IBM Plex Mono, the editor's two fonts (both OFL, in fonts/).
 Everything is drawn by this script (no stock art); the glow is layered strokes
 and the glass a raster gradient, so the SVG has no filters.
@@ -43,9 +44,13 @@ from matplotlib import font_manager  # noqa: E402
 from matplotlib.collections import LineCollection  # noqa: E402
 from matplotlib.colors import to_rgb  # noqa: E402
 from matplotlib.patches import FancyBboxPatch, Rectangle  # noqa: E402
+from PIL import Image  # noqa: E402
 
 HERE = pathlib.Path(__file__).resolve().parent
 FONTS = HERE.parent.parent / "fonts"
+ICON = HERE.parent.parent / "icon.png"      # the app's icon, as CMakeLists.txt gives it to JUCE
+ICON_RING = 115 / 256                       # radius of the icon's outer ring, as a share of its width
+ICON_MM, ICON_GAP_MM = 27.0, 6.0            # diameter of the ring on the page; space before the name
 
 W_MM, H_MM = 210.0, 297.0
 # The editor's palette (CrtTheme.h and NeonStyle.h)
@@ -89,6 +94,27 @@ def glow_text(ax, x, y, text, color, size, fp, halo=PHOSPHOR_GLOW, zorder=50, **
                         pe.Stroke(linewidth=w * 0.10, foreground=halo, alpha=0.25),
                         pe.Normal()])
     return t
+
+
+def draw_title(fig, ax, cx, y):
+    """The icon and the NEONSYNTH name side by side, centred together on cx."""
+    t = glow_text(ax, cx, y, "NEONSYNTH", PHOSPHOR, 76, VT323, ha="left", va="center")
+    fig.canvas.draw()
+    name_w = t.get_window_extent().transformed(ax.transData.inverted()).width
+    left = cx - (ICON_MM + ICON_GAP_MM + name_w) / 2
+    t.set_x(left + ICON_MM + ICON_GAP_MM)
+
+    # resized to its printed size at 300 dpi, so "none" (which keeps every pixel in the SVG) is
+    # also one image pixel per page pixel in the PNG
+    side = ICON_MM / (2 * ICON_RING)
+    n = round(side / 25.4 * 300)
+    icon = np.asarray(Image.open(ICON).convert("RGB").resize((n, n), Image.Resampling.LANCZOS)) / 255.0
+    yy, xx = np.mgrid[0:n, 0:n]
+    r = np.hypot(xx - (n - 1) / 2, yy - (n - 1) / 2) / n
+    alpha = np.clip((0.5 - r) / (0.5 - ICON_RING - 0.005), 0, 1)     # the ring's glow fades into the tube
+    ix = left + ICON_MM / 2
+    ax.imshow(np.dstack([icon, alpha]), extent=(ix - side / 2, ix + side / 2, y - side / 2, y + side / 2),
+              origin="upper", aspect="auto", interpolation="none", zorder=50)
 
 
 def wave(kind, ph):
@@ -173,7 +199,7 @@ def draw(out_dir, version, date, title="USER MANUAL",
         ln.set_clip_path(clip)
 
     # title block: the editor's header and a terminal prompt
-    glow_text(ax, cx, y["title"], "NEONSYNTH", PHOSPHOR, 76, VT323, ha="center", va="center")
+    draw_title(fig, ax, cx, y["title"])
     glow(ax, [gl[0] + ins + 8, gl[2] - ins - 8], [y["rule"], y["rule"]], PHOSPHOR_GLOW, lw=0.5, alpha=0.7, zorder=40, clip=clip)
     glow_text(ax, gl[0] + ins + 8, y["prompt"], f"> {title}", CYAN, 26, VT323, halo=CYAN, ha="left", va="center")
     glow_text(ax, gl[0] + ins + 8, y["sub"], subtitle,
