@@ -224,6 +224,8 @@ jobs:
             - Windows 10 / 11 (64-bit)
             - A VST3 host for the plugin. Tested in Ableton Live and Renoise
 
+            [Follow NeonSynth on Facebook](https://www.facebook.com/profile.php?id=61598030579034) for new releases and sounds.
+
             ### What's new
           files: NeonSynth-${{ steps.version.outputs.tag }}-Windows-Setup.exe
           generate_release_notes: true
