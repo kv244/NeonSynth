@@ -28,6 +28,8 @@ and the keys, velocity, pitch strip and mod strip play. For the faders and knobs
 
 **[Watch it played live](https://youtu.be/wh0MDSjokBQ)**: a video of the author playing NeonSynth with an Arturia MiniLab 3 keyboard.
 
+**[Follow NeonSynth on Facebook](https://www.facebook.com/profile.php?id=61598030579034)**: new releases, sounds and how they are built.
+
 ## Highlights
 
 - **Four sound sources**: a band-limited oscillator (sine, square, triangle, sawtooth), your own sample,
