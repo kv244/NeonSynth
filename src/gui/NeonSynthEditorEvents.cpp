@@ -8,6 +8,7 @@
 #include "plugin/NeonSynthProcessor.h"
 #include "gui/NeonSynthEditor.h"
 #include "gui/RecordControls.h"
+#include "gui/Lattice.h"
 
 juce::File NeonSynthEditor::findInstalledManual() const
 {
@@ -30,6 +31,8 @@ bool NeonSynthEditor::keyPressed (const juce::KeyPress& key)
     if (key == juce::KeyPress::escapeKey && midiLearnOverlay.cancelArm())
         return true;
     if (key == juce::KeyPress::escapeKey && codePanel.dismiss())   // v1.18.3
+        return true;
+    if (lattice != nullptr && lattice->take (key))
         return true;
     if (patternRow.handleUndoKey (key)) return true;   // Ctrl+Z, pattern undo
     // Ctrl+1 .. Ctrl+4 show PLAY, FEEDBACK, FX, GRAIN.

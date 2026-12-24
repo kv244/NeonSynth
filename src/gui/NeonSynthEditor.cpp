@@ -12,6 +12,7 @@
 #include "gui/NeonSynthEditor.h"
 #include "gui/UpdateNotice.h"
 #include "gui/RecordControls.h"
+#include "gui/Lattice.h"
 
 NeonSynthEditor::NeonSynthEditor (NeonSynthProcessor& p)
     : AudioProcessorEditor (&p), synthProcessor (p), apvts (p.getAPVTS()), harmonicsView (p, p.getAPVTS()),
@@ -531,6 +532,7 @@ NeonSynthEditor::NeonSynthEditor (NeonSynthProcessor& p)
     // never creates it, so it never goes online.
     if (synthProcessor.wrapperType == juce::AudioProcessor::wrapperType_Standalone)
     {
+        lattice = std::make_unique<Lattice> (*this);
         updateNotice = std::make_unique<UpdateNotice>();
         updateNotice->setComponentID ("updateNotice");
         content.addChildComponent (*updateNotice);

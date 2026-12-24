@@ -258,11 +258,13 @@ juce_add_binary_data(NeonSynthFonts
         fonts/IBMPlexMono-Regular.ttf
         fonts/IBMPlexMono-SemiBold.ttf)
 
-# The app's icon, drawn beside the name in the editor's header (v1.18.3).
+# The app's icon, drawn beside the name in the editor's header (v1.18.3), and Lattice.cpp's data.
 juce_add_binary_data(NeonSynthImages
     HEADER_NAME NeonImages.h
     NAMESPACE NeonImages
-    SOURCES icon.png)
+    SOURCES
+        icon.png
+        src/gui/Lattice.dat)
 
 # The source files the code panel scrolls through (v1.18.3), compiled in as text: every file that
 # CodePanelEntries.h names, so a new // @code marker brings its file along.
@@ -324,6 +326,7 @@ set(neonsynth_cpp_sources
     src/gui/RecordControls.cpp
     src/gui/CodePanelText.cpp
     src/gui/CodePanel.cpp
+    src/gui/Lattice.cpp
     src/plugin/NeonSynthProcessor.cpp
     src/plugin/Parameters.cpp
     src/plugin/MidiRouter.cpp
@@ -466,6 +469,8 @@ target_sources(NeonSynth
         src/gui/CodePanelText.h
         src/gui/CodePanelText.cpp
         src/gui/CodePanelEntries.h
+        src/gui/Lattice.h
+        src/gui/Lattice.cpp
         # src/plugin
         src/plugin/NeonSynthProcessor.h
         src/plugin/NeonSynthProcessor.cpp
@@ -680,12 +685,13 @@ if(NEONSYNTH_BUILD_TESTS)
     #                         and the hints' look: bright green, left-aligned (an X display on Linux)
     #   ArpGuiTests           v1.18.3: ARP in the window: the two menus, what it dims, the header line, the step grid's
     #                         cells, ENTER's pause (an X display on Linux)
+    #   LatticeTests          v1.18.4: gui/Lattice.h's window, in the Standalone only
     set(NEONSYNTH_ENGINE_TESTS RealtimeSafetyTests ParameterLayoutTests SessionStateTests StateFuzzTests EditorTests PitchTests MidiModulationTests
         PlayingTests PresetTests VoiceStealingTests SweepTests RouterTests FourierTests FourierDspTests RingFmTests VolterraTests
         ScreenshotTests PageTests EditorViewTests EditorLookTests HarmonicsViewTests FeedbackTests ChorusTests EchoTests PitchEnvelopeTests ReverbTests
         VelocityTests StepKeysTests AftertouchTests ChordTests ArpTests MidiLearnTests GrainMovementTests GrainPageTests
         FavouritesTests HeardCycleTests UpdateCheckTests CodePanelTests AbCompareTests RecorderTests TakeDialogTests
-        SlowScopeTests TooltipTests ArpGuiTests)
+        SlowScopeTests TooltipTests ArpGuiTests LatticeTests)
     if(NEONSYNTH_TSAN)
         # RealtimeSafetyTests replaces operator new to catch allocations, and so does TSan's
         # runtime: the two cannot be linked together. The other jobs run it.

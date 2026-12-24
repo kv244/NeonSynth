@@ -35,6 +35,7 @@
 
 class UpdateNotice;
 class RecordControls;
+class Lattice;
 
 /**
     NeonSynth editor.
@@ -119,6 +120,8 @@ public:
     UpdateNotice* getUpdateNotice() const noexcept   { return updateNotice.get(); }
     /** v1.18.2 Record what you play: only in the Standalone, nullptr in a plug-in. */
     RecordControls* getRecordControls() const noexcept   { return recordControls.get(); }
+    /** v1.18.4: only in the Standalone, nullptr in a plug-in. */
+    Lattice* getLattice() const noexcept   { return lattice.get(); }
     CodePanel& getCodePanel() noexcept               { return codePanel; }   // v1.18.0, for the tests
 
     // v1.18.2 SLOW: view settings saved in the state like [CODE] (not parameters, not in presets).
@@ -373,6 +376,7 @@ private:
     juce::TextButton helpButton { "?" };
     std::unique_ptr<UpdateNotice> updateNotice;   // v1.18.2, Standalone only
     std::unique_ptr<RecordControls> recordControls;   // v1.18.2, Standalone only: the strip over the logo and the Save dialog
+    std::unique_ptr<Lattice> lattice;   // v1.18.4, Standalone only
     juce::TextButton scanlinesButton { "SCANLINES" };
     neon::crt::ScanlineOverlay scanlines;
 
