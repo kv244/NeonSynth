@@ -112,7 +112,7 @@ cmake --build build --config Release --target unit_tests RenderBenchmark
 ctest --test-dir build -C Release --output-on-failure
 ```
 
-There are 58 programs. `ctest` knows 57 of them: the 13 unit tests in `NEONSYNTH_UNIT_TESTS`, which link only JUCE, and the 44 in `NEONSYNTH_ENGINE_TESTS`, which link the engine (every program in the table below except `RenderBenchmark`, which is run by hand). A new test needs only its name in one of the two lists.
+There are 59 programs. `ctest` knows 57 of them: the 13 unit tests in `NEONSYNTH_UNIT_TESTS`, which link only JUCE, and the 44 in `NEONSYNTH_ENGINE_TESTS`, which link the engine (every program in the table below except `RenderBenchmark`, which is run by hand; `UiFilm`, the other one left out, films the window for the teaser and is built only when named). A new test needs only its name in one of the two lists.
 
 CI also configures with `-DNEONSYNTH_WARNINGS_AS_ERRORS=ON`, so a compiler warning in NeonSynth's own code fails the build. It is off by default, so a newer compiler cannot stop anyone from building locally. One warning is switched off for the project, `-Wfloat-equal` (GCC and Clang), because the code compares floats exactly on purpose; the CMake file says why.
 
@@ -389,6 +389,16 @@ python tests/compare_versions.py old/NeonSynth.vst3 build/NeonSynth_artefacts/Re
 ```
 
 ### Render and hear audio
+
+The site's teaser video, `docs/demo/neonsynth.mp4`, is made by `docs/demo/teaser.py` (v1.18.3): `UiFilm`
+plays a timeline through the synth and films its real window, a frame for every 1/30 s of sound, and the
+script adds the camera, the captions and the end card. Every sound in it is the synth. Three to five minutes; needs
+numpy, Pillow and ffmpeg:
+
+```
+cmake --build build --target UiFilm
+xvfb-run -a -s "-screen 0 1600x1200x24" python docs/demo/teaser.py build/UiFilm_artefacts/Release/UiFilm
+```
 
 `docs/demo/make_demo.py` renders the first demo piece (`demos/neonsynth-demo.mp3`): six instances of the
 VST3, one per part, summed and saved as a WAV file. It is also the fullest example of driving
@@ -709,6 +719,7 @@ The include rule (v1.17.2): `src/plugin/NeonSynthProcessor.h` includes no header
 | `tests/GranularTests.cpp` | Unit tests for the granular source |
 | `tests/RealtimeSafetyTests.cpp` | Fails if `processBlock` allocates |
 | `tests/RenderBenchmark.cpp` | CPU benchmark of `processBlock`; fails if any case renders a NaN or an infinity |
+| `tests/UiFilm.cpp` | Plays a timeline of parameters and notes through the synth and films its window, for the teaser (`docs/demo/teaser.py`); not a test, built only when named (v1.18.3) |
 | `tests/SessionStateTests.cpp`, `tests/fixtures/state/` | Session save and load, and the sessions saved by earlier releases |
 | `tests/StateFuzzTests.cpp` | Damaged and hostile sessions |
 | `tests/sanitizer-suppressions.txt` | The two JUCE-internal UBSan reports the sanitizer build tolerates, and why |

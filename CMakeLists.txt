@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)   # JUCE 9.0.7 needs 3.22
-project(NeonSynth VERSION 1.18.2 LANGUAGES C CXX)
+project(NeonSynth VERSION 1.18.3 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -228,7 +228,7 @@ if(NEONSYNTH_SPLIT_DWARF AND CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_CXX_CO
 endif()
 
 juce_add_plugin(NeonSynth
-    VERSION                     1.18.2
+    VERSION                     1.18.3
     COMPANY_NAME                "NeonResearch"
     COMPANY_WEBSITE             "https://github.com/kv244/NeonSynth"   # until a company site is decided (A12)
     BUNDLE_ID                   "com.neonresearch.neonsynth"
@@ -630,6 +630,7 @@ if(NEONSYNTH_BUILD_TESTS)
 
     # Programs that drive the whole processor directly (no host, no Python), linking the engine:
     #   RenderBenchmark       times processBlock for a few load scenarios (not run by ctest)
+    #   UiFilm                v1.18.3: films the window while a timeline plays (docs/demo/teaser.py; not a test, built only when named)
     #   RealtimeSafetyTests   fails if processBlock allocates
     #   ParameterLayoutTests  fails if a parameter changed other than by being appended
     #   SessionStateTests     saving and restoring the sample with a session
@@ -692,7 +693,7 @@ if(NEONSYNTH_BUILD_TESTS)
         list(REMOVE_ITEM NEONSYNTH_ENGINE_TESTS RealtimeSafetyTests)
     endif()
 
-    foreach(program ${NEONSYNTH_UNIT_TESTS} ${NEONSYNTH_ENGINE_TESTS} RenderBenchmark)
+    foreach(program ${NEONSYNTH_UNIT_TESTS} ${NEONSYNTH_ENGINE_TESTS} RenderBenchmark UiFilm)
         add_executable(${program} tests/${program}.cpp)
         target_include_directories(${program} PRIVATE ${CMAKE_CURRENT_LIST_DIR}/src)
         target_compile_definitions(${program} PRIVATE
@@ -709,6 +710,8 @@ if(NEONSYNTH_BUILD_TESTS)
             target_link_options(${program} PRIVATE /STACK:16777216)
         endif()
     endforeach()
+
+    set_target_properties(UiFilm PROPERTIES EXCLUDE_FROM_ALL TRUE)
 
     foreach(test ${NEONSYNTH_UNIT_TESTS})
         target_link_libraries(${test} PRIVATE neonsynth_test_juce)
@@ -732,11 +735,11 @@ if(NEONSYNTH_BUILD_TESTS)
             juce::juce_recommended_warning_flags
             neonsynth_warning_tweaks)
         target_precompile_headers(neonsynth_test_pch PRIVATE ${neonsynth_pch_headers})
-        foreach(program ${NEONSYNTH_UNIT_TESTS} ${NEONSYNTH_ENGINE_TESTS} RenderBenchmark)
+        foreach(program ${NEONSYNTH_UNIT_TESTS} ${NEONSYNTH_ENGINE_TESTS} RenderBenchmark UiFilm)
             target_precompile_headers(${program} REUSE_FROM neonsynth_test_pch)
         endforeach()
     endif()
-    foreach(program ${NEONSYNTH_ENGINE_TESTS} RenderBenchmark)
+    foreach(program ${NEONSYNTH_ENGINE_TESTS} RenderBenchmark UiFilm)
         target_link_libraries(${program} PRIVATE neonsynth_engine)
     endforeach()
 

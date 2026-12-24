@@ -137,6 +137,7 @@ h3 + p, h4 + p, h3 + ul, h4 + ul, h3 + ol { break-before: avoid; }
 p, li { orphans: 3; widows: 3; }
 a { color: #0a4f66; text-decoration: none; }
 img { max-width: 100%%; max-height: 185mm; width: auto; height: auto; display: block; margin: 3mm auto 1.5mm; }
+img[alt$="signature"] { width: 58mm; margin: 2mm 0 0; }
 p:has(> img) { break-after: avoid; break-inside: avoid; margin: 0; }
 p:has(> img) + p { font-size: 9.7pt; break-before: avoid; color: #333; }
 table { border-collapse: collapse; width: 100%%; margin: 3mm 0; font-size: 9.6pt; line-height: 1.35; }
@@ -144,6 +145,7 @@ table.short { break-inside: avoid; }
 thead { display: table-header-group; }
 tr { break-inside: avoid; }
 th, td { overflow-wrap: anywhere; border: 0.4pt solid #8a8a8a; padding: 1.2mm 2mm; vertical-align: top; text-align: left; }
+th:first-child, td:first-child { overflow-wrap: break-word; }   /* a version number stays on one line */
 th { background: #dcebee; }
 code { font-family: %(monofont)s; font-size: 9.3pt; }
 pre { font-family: %(monofont)s; font-size: 9.1pt; background: #f2f2f2; padding: 2mm; break-inside: avoid; white-space: pre-wrap; }
