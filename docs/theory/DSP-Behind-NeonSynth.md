@@ -4636,6 +4636,8 @@ A control-change message carries a controller number and a value from 0 to 127. 
 | 123 | All notes off (value 0) | Releases the notes on that channel |
 | Others below 120 | Undefined or general purpose | Any of them can be learnt by a control (MIDI learn, v1.16.2), except 0, 1, 32, 33 and 64 to 69, which already have a meaning |
 
+An Arturia MiniLab 3 needs no setup to play: its keys send note-ons with velocity, its pitch strip pitch bend and its mod strip controller 1, all read as above. Its faders and knobs send other controller numbers, which a ready map (**Load MiniLab 3 map**, v1.16.2) ties to twelve controls. The map assumes Arturia's factory numbers; on a unit set up differently, use LEARN.
+
 Two more messages carry pressure (v1.16.2, §11.11). **Channel pressure** (status 1101 nnnn) has one data byte, the pressure for the whole channel; **polyphonic key pressure** (status 1010 nnnn) has two, the key and its pressure. Each voice hears the larger of the two for its key, over 127, glided over 20 ms.
 
 ### F.4 Timing
