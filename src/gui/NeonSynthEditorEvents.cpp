@@ -64,10 +64,13 @@ bool NeonSynthEditor::keyStateChanged (bool isKeyDown)
 void NeonSynthEditor::updateStepKeys()
 {
     // In the Standalone the window is NeonSynth's alone, so the editor takes the keyboard
-    // whenever nothing else has it; in a DAW it has it only after a click in the window.
+    // whenever nothing else has it; in a DAW it has it only after a click in the window. The window
+    // around the editor takes the focus itself when it opens or its title bar is clicked, and has
+    // no use for keys, so the editor takes it from there too (issue 197).
     if (synthProcessor.wrapperType == juce::AudioProcessor::wrapperType_Standalone && isShowing()
-        && juce::Process::isForegroundProcess() && juce::Component::getCurrentlyFocusedComponent() == nullptr)
-        grabKeyboardFocus();
+        && juce::Process::isForegroundProcess())
+        if (const auto* focused = juce::Component::getCurrentlyFocusedComponent(); focused == nullptr || focused->isParentOf (this))
+            grabKeyboardFocus();
 
     // A key let go of while the window did not have the keyboard sends it no event.
     if (stepKeys.getHeldSteps() != 0 && ! hasKeyboardFocus (true))
