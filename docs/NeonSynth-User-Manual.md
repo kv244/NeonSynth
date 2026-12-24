@@ -30,7 +30,10 @@ I'm opening it to anybody who wants to play with it, and to anybody who wants to
 
 It's been a fun journey, and I hope you enjoy it as much as I did.
 
-*Julian*
+<img src="images/signature.png" alt="Julian's signature" width="220">
+
+**Julian**<br>
+*June - December 2026, Bangkok/Singapore/Bucharest*
 
 ### About this manual
 

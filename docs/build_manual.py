@@ -137,6 +137,7 @@ h3 + p, h4 + p, h3 + ul, h4 + ul, h3 + ol { break-before: avoid; }
 p, li { orphans: 3; widows: 3; }
 a { color: #0a4f66; text-decoration: none; }
 img { max-width: 100%%; max-height: 185mm; width: auto; height: auto; display: block; margin: 3mm auto 1.5mm; }
+img[alt$="signature"] { width: 58mm; margin: 2mm 0 0; }
 p:has(> img) { break-after: avoid; break-inside: avoid; margin: 0; }
 p:has(> img) + p { font-size: 9.7pt; break-before: avoid; color: #333; }
 table { border-collapse: collapse; width: 100%%; margin: 3mm 0; font-size: 9.6pt; line-height: 1.35; }
