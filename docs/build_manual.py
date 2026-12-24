@@ -119,7 +119,7 @@ CSS = """
 %(fontface)s
 %(chapter_pages)s
 .cover { page: cover; width: 210mm; height: 297mm; break-after: page; }
-.cover img { width: 210mm; height: 297mm; margin: 0; display: block; }
+.cover img { width: 210mm; height: 297mm; max-width: none; max-height: none; margin: 0; display: block; }
 .blank { page: blank; break-before: page; height: 1px; }
 section.chapter { break-before: page; }
 html { font-family: %(textfont)s; font-size: 11pt; line-height: 1.48; color: #1f2933; }
