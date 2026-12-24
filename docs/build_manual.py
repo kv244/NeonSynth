@@ -144,6 +144,7 @@ table.short { break-inside: avoid; }
 thead { display: table-header-group; }
 tr { break-inside: avoid; }
 th, td { overflow-wrap: anywhere; border: 0.4pt solid #8a8a8a; padding: 1.2mm 2mm; vertical-align: top; text-align: left; }
+th:first-child, td:first-child { overflow-wrap: break-word; }   /* a version number stays on one line */
 th { background: #dcebee; }
 code { font-family: %(monofont)s; font-size: 9.3pt; }
 pre { font-family: %(monofont)s; font-size: 9.1pt; background: #f2f2f2; padding: 2mm; break-inside: avoid; white-space: pre-wrap; }

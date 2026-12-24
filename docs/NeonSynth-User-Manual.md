@@ -14,6 +14,24 @@ For musicians, begin with one note and one waveform, without stacked oscillator 
 **Formats:** VST3 instrument and standalone application; a Windows installer is supplied with each release ([latest release](https://github.com/kv244/NeonSynth/releases/latest)).  
 **Volume:** 1 of 2, for musicians; no programming is needed. Volume 2, [The DSP Behind NeonSynth](theory/DSP-Behind-NeonSynth.md), is for programmers: the mathematics, the code, and how to script the plug-in from Python.
 
+### Why I made NeonSynth
+
+During COVID I felt a desperate need to learn something, just to stay sane. I had a background in traditional software development and a long-standing interest in music, so I decided to try my hand at synthesis, with both hardware and soft synths. It wasn't long before I learned that this isn't as easy as it sounds.
+
+The amount of learning is staggering. There is music theory, but there is also digital signal processing (DSP), the maths behind it, and programming frameworks such as JUCE. So I set out on a journey that took a couple of years: a lot of reading about DSP and music, a lot of playing with real synths and MIDI, and in the end I was coding my own filters. Then I thought: why not try something bigger, something that would teach me sound programming from end to end?
+
+That is what brought me to NeonSynth. It is AI-assisted, and given how much there is to learn, I couldn't have accomplished as much in just a few months without that help. But it is not 100% vibe coded: you need to know what you are asking for, and some real thinking went into what you find here.
+
+First and foremost, this is a learning synth. Its purpose is to learn how synthesis is done in code, and to learn JUCE as well: DSP, real-time programming and some advanced C++.
+
+It literally shows you the code it is running, but it is not a toy. It makes some impressive sounds, and it has advanced features, such as the Volterra stage behind CHARACTER, that you rarely find even in established soft synths.
+
+I'm opening it to anybody who wants to play with it, and to anybody who wants to learn sound programming. It's free, and it will always be free. It also comes with solid manuals, which you can download. The synth, its code, the manuals and the DSP explanations together are the theoretical minimum: what you need to start writing your own software that produces, mixes and synthesizes sound.
+
+It's been a fun journey, and I hope you enjoy it as much as I did.
+
+*Julian*
+
 ### About this manual
 
 Each chapter was checked against the source code of a release, and is checked again when a later release changes what it describes. The table gives the release each chapter was last checked against.
@@ -232,6 +250,7 @@ Earlier versions: [CHANGELOG](https://github.com/kv244/NeonSynth/blob/master/CHA
 
 ## Contents
 
+- [Why I made NeonSynth](#why-i-made-neonsynth)
 - [What's new in this version](#whats-new-in-this-version)
 - [Getting started](#getting-started)
   - [Install the Windows release](#install-the-windows-release)
@@ -3089,7 +3108,7 @@ This manual is for v1.18. The manual carries the version of the release it ships
 
 | Release | What the manual added |
 |---|---|
-| v1.18.3 | The arpeggiator section and its listening exercise, three arpeggiator recipes, the arpeggiator entries in the window table, the sequencer, CHORD, HOLD and Troubleshooting, and the silent-step mark |
+| v1.18.3 | Julian's introduction, [Why I made NeonSynth](#why-i-made-neonsynth); the arpeggiator section and its listening exercise, three arpeggiator recipes, the arpeggiator entries in the window table, the sequencer, CHORD, HOLD and Troubleshooting, and the silent-step mark |
 | v1.18.2 "Harmonies" | The chord names in the header line, the amber voice lights, FIND, scale-only chords and the greyed CHORD types, the CHORD menu's new labels and the Key and Scale host names, 20 more factory presets (104 to 123) and four recipes; Figure 10 labelled as history, the repository links moved to the current release, the two older recipes that set a fixed CHORD with SCALE on corrected, fixed-CHORD presets loading with SCALE off, and one typeface with the book; the limits presets and Figure 24; A/B compare, the recorder, SLOW, the new places of HOLD and SCANLINES, three recipes and the factory presets 136 to 143 |
 | v1.18.0 "Show me the code" | The code panel section with Figure 23, the [CODE] switch in the display's tab row and the shortcuts, the two code presets (102 and 103), the update check and the installer's not-code-signed notice, the (regular), (unusual) and (advanced) feature tags, and the pointers to Volume 2's Chapter 21 and Table M3.1 |
 | v1.17.3 "Heard" | The SHAPE strip's second line, HEARD, with its legend, Figure 22, a listening exercise, two recipes, the scope's caption, and the HEARD and SCOPE markers in Figures 10 and 20 |

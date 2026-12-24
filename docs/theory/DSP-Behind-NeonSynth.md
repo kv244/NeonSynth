@@ -19,11 +19,29 @@ Edition v1.18.3 • 28 December 2026 • Target instrument: NeonSynth v1.18.3
 
 </div>
 
+## Why I made NeonSynth
+
+During COVID I felt a desperate need to learn something, just to stay sane. I had a background in traditional software development and a long-standing interest in music, so I decided to try my hand at synthesis, with both hardware and soft synths. It wasn't long before I learned that this isn't as easy as it sounds.
+
+The amount of learning is staggering. There is music theory, but there is also digital signal processing (DSP), the maths behind it, and programming frameworks such as JUCE. So I set out on a journey that took a couple of years: a lot of reading about DSP and music, a lot of playing with real synths and MIDI, and in the end I was coding my own filters. Then I thought: why not try something bigger, something that would teach me sound programming from end to end?
+
+That is what brought me to NeonSynth. It is AI-assisted, and given how much there is to learn, I couldn't have accomplished as much in just a few months without that help. But it is not 100% vibe coded: you need to know what you are asking for, and some real thinking went into what you find here.
+
+First and foremost, this is a learning synth. Its purpose is to learn how synthesis is done in code, and to learn JUCE as well: DSP, real-time programming and some advanced C++.
+
+It literally shows you the code it is running, but it is not a toy. It makes some impressive sounds, and it has advanced features, such as the Volterra stage behind CHARACTER, that you rarely find even in established soft synths.
+
+I'm opening it to anybody who wants to play with it, and to anybody who wants to learn sound programming. It's free, and it will always be free. It also comes with solid manuals, which you can download. The synth, its code, the manuals and the DSP explanations together are the theoretical minimum: what you need to start writing your own software that produces, mixes and synthesizes sound.
+
+It's been a fun journey, and I hope you enjoy it as much as I did.
+
+*Julian*
+
 ## Scope and verification
 
 This book connects NeonSynth's controls, sounds, mathematics, implementation, and tests. It covers the four sources, waveform sculpting, ring modulation and FM, envelopes and the pitch envelope, velocity and aftertouch, modulation by the LFO (LFO FEEDBACK included), pitch bend and the mod wheel, glide, legato and hold, CHORD, resonant multi-mode filtering with drive, the voice's feedback loops, the CHARACTER stage, the chorus, the echo and the reverb, stereo placement, output protection, voice allocation, sequencing (with pattern length, ties, slides and the scale lock), presets, visualizers, and the JUCE development workflow.
 
-The v1.18.3 edition follows v1.18.3, the arpeggiator release. A new section, §17.10, describes ARP: the pool of held keys and its orders, how the pattern's rhythm runs against the pitch cycle, why key events and steps are applied in sample order, and the clock when the host is stopped. The implementation index names its files and the parameter layout gains `arp` and `arpOct`; the code panel's scrolling file is described in Chapter 20, and Figure 1.1 is redrawn. With ARP Off the routing is unchanged apart from two stuck-note fixes; the DSP fixes of the release (the envelope at SUSTAIN 0, the ring of the comb, the reverb and the echo's tail) do not change the default sound. Every repository link now points at v1.18.3.
+The v1.18.3 edition follows v1.18.3, the arpeggiator release. It opens with an introduction by Julian, "Why I made NeonSynth". A new section, §17.10, describes ARP: the pool of held keys and its orders, how the pattern's rhythm runs against the pitch cycle, why key events and steps are applied in sample order, and the clock when the host is stopped. The implementation index names its files and the parameter layout gains `arp` and `arpOct`; the code panel's scrolling file is described in Chapter 20, and Figure 1.1 is redrawn. With ARP Off the routing is unchanged apart from two stuck-note fixes; the DSP fixes of the release (the envelope at SUSTAIN 0, the ring of the comb, the reverb and the echo's tail) do not change the default sound. Every repository link now points at v1.18.3.
 
 The v1.18.2 edition follows v1.18.2, "Harmonies". From this edition on, the book is named by the release it describes, not by a count (Julian, 20 December 2026); the editions before it keep their ordinal names below, and this one would have been the sixteenth. The release names the chord the hand holds in the header, FIND shows every scale that has the notes held, and with SCALE on a fixed CHORD whose notes leave the scale is silent; it adds A/B compare with its loudness match (§20.8), the Standalone's recorder (§20.9) and SLOW, which draws the HEARD cycle in slow motion (Chapter 18). v1.18.1 was never released: its text is part of this edition. §17.9 gains the scale-only chords and the naming functions of `Harmony.h`, the CHORD menu's new labels and the host names Key and Scale are used throughout, Lab 19's trap now sets SHAPE against HEARD, the oscilloscope and the spectrum, and §21.8 says exactly when two renders from Python are identical and when they are not (measured, with the numbers). The text is set in one typeface (STIX Two Text) at 11 points, and the PDF prints at full size. The audio is unchanged apart from the scale-only chords. Every repository link now points at v1.18.2.
 
