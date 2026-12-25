@@ -880,7 +880,7 @@ Ring modulation acts after the oscillator's band-limiting, so a product above ha
 sin(ωt + I sin(ω_c t)) = Σ_{n=−∞}^{∞} J_n(I) sin((ω + n ω_c) t)
 ```
 
-The higher INDEX, the more sidebands carry energy, about INDEX + 1 on each side. At INDEX 2.4 the original frequency disappears altogether (J<sub>0</sub>(2.4) ≈ 0), and at INDEX 5 the strongest sidebands are three and four steps out. NeonSynth's sidebands match the Bessel functions exactly (measured to within 0.001 dB at INDEX 1, 2.4 and 5), which makes the RING tab a good place to see the formula above on the SPECTRUM.
+The higher INDEX, the more sidebands carry energy, about INDEX + 1 on each side. At INDEX 2.4 the original frequency disappears altogether (J<sub>0</sub>(2.4) ≈ 0), as long as no other sideband lands on it (at RATIO 0.5, 1 and 2 one does, so it only dips), and at INDEX 5 the strongest sidebands are three and four steps out. NeonSynth's sidebands match the Bessel functions exactly (measured to within 0.001 dB at INDEX 1, 2.4 and 5), which makes the RING tab a good place to see the formula above on the SPECTRUM.
 
 RATIO sets how far apart the sidebands are. At RATIO 1 they land on the harmonics, so FM only changes the brightness: the electric pianos and brass of FM Electric Piano and FM Brass (programs 30 and 32). At RATIO 0.5 they also fill in the frequencies halfway between, so the pitch drops an octave: FM Bass (program 31). At other ratios the sound turns inharmonic, as with RING.
 
@@ -939,7 +939,7 @@ Play A3 with a Sine, the filter off, and the SPECTRUM showing. Choose the RING t
 
 1. **Split one partial.** Set RATIO to 3 and turn MIX up to 100%. The single line at 220 Hz becomes two, at 440 and 880 Hz: the difference and the sum with the 660 Hz carrier, and 220 Hz itself is gone. Turn MIX back to 50% and it returns beside them.
 2. **Make a bell.** Switch the Waveform to Sawtooth, keep MIX at 100% and turn RATIO slowly from 1 to 2. At whole and half numbers the sound locks into a pitch; between them it rings like metal. Stop at 1.41 and play a few notes: each has its own clang (this is Ring Clang, program 28).
-3. **Count the sidebands.** Back to a Sine, MIX at 0%, RATIO at 1. Raise INDEX slowly: first one pair of sidebands appears, then two, then more, each new pair at a whole multiple of the note. At about 2.4 the fundamental itself vanishes for a moment, as J<sub>0</sub> crosses zero.
+3. **Count the sidebands.** Back to a Sine, MIX at 0%, RATIO still at 1.41. Raise INDEX slowly: first one pair of sidebands appears, then two, then more, each new pair one step of the carrier (310 Hz) further out; those that would fall below 0 Hz come back up from it. At about 2.4 the note's own line at 220 Hz vanishes for a moment, as J<sub>0</sub> crosses zero. Now set RATIO to 1 and sweep INDEX again: every sideband lands on a harmonic of the note, and one of them on 220 Hz itself, so that line falls and rises at other settings of INDEX.
 4. **Hear memory.** Load Sampled Pad (program 6), choose CHARACTER Metallic Klang and raise its MIX to 100%. Play a note softly, then a chord loudly: the soft note is barely touched, the loud chord grows edges. Then try the same with the filter's DRIVE instead, which colours every note alike.
 5. **Draw a ramp.** Choose the SHAPE tab, a Sawtooth, OVERTONE at 100%, and drag a line from the top left of the strip to the bottom right. Each cycle now fades in; play a low note to hear it as a buzz, then load Gated Ramp to hear the same idea sequenced.
 
