@@ -43,7 +43,7 @@ Each feature section carries a short tag under its heading, so you can tell what
 
 | Last checked against | Chapters |
 |---|---|
-| v1.18.3 | [ARP: the keys give the pitches](#arp-the-keys-give-the-pitches), [CHORD: one key plays a chord](#chord-one-key-plays-a-chord) (the silent-step mark), [The code panel: the C++ behind a control](#the-code-panel-the-c-behind-a-control) (how it stays and scrolls), [The factory bank](#the-factory-bank) (presets 144 to 157), [Sound-design starting points](#sound-design-starting-points) (the arpeggiator and snare recipes), and the [parameter reference](#parameter-reference) (ARP and ARP OCT) |
+| v1.18.3 | [ARP: the keys give the pitches](#arp-the-keys-give-the-pitches), [CHORD: one key plays a chord](#chord-one-key-plays-a-chord) (the silent-step mark), [The code panel: the C++ behind a control](#the-code-panel-the-c-behind-a-control) (how it stays and scrolls), [The factory bank](#the-factory-bank) (presets 144 to 157), [Sound-design starting points](#sound-design-starting-points) (the arpeggiator and snare recipes), [What NeonSynth cannot do, and why](#what-neonsynth-cannot-do-and-why), and the [parameter reference](#parameter-reference) (ARP and ARP OCT) |
 | v1.18.2 | [The scale lock: KEY and SCALE](#the-scale-lock-key-and-scale) (FIND), [CHORD: one key plays a chord](#chord-one-key-plays-a-chord) (scale-only chords, the new names), [Chord names: what the header line says](#chord-names-what-the-header-line-says), [Scope, spectrum, voices, and meters](#scope-spectrum-voices-and-meters) (the voice lights), [The factory bank](#the-factory-bank) (presets 104 to 123), [Sound-design starting points](#sound-design-starting-points), [Troubleshooting](#troubleshooting) (CHORD), the [parameter reference](#parameter-reference) (Key, Scale and Chord), and [Signal path](#signal-path) (Figure 10 as history), [A/B compare: two versions of the sound](#ab-compare-two-versions-of-the-sound), [Record what you play (Standalone)](#record-what-you-play-standalone), [SLOW: the scope in slow motion](#slow-the-scope-in-slow-motion), [Finding your way around](#finding-your-way-around) (SCANLINES and HOLD moved, the ? menu), [Keyboard and mouse shortcuts](#keyboard-and-mouse-shortcuts), [Sound-design starting points](#sound-design-starting-points) (three recipes), [Troubleshooting](#troubleshooting), [Finding your way around](#finding-your-way-around) (Figure 1, retaken with A/B and the moved SCANLINES and HOLD) |
 | v1.18.0 | [The code panel: the C++ behind a control](#the-code-panel-the-c-behind-a-control) (in [Output and visual feedback](#output-and-visual-feedback)), [Presets](#presets) (the factory bank, presets 102 and 103), [Finding your way around](#finding-your-way-around) (the display's tab row, and [Update check (Standalone)](#update-check-standalone)), [Getting started](#getting-started) ([Install the Windows release](#install-the-windows-release), the installer's not-code-signed notice), [Keyboard and mouse shortcuts](#keyboard-and-mouse-shortcuts) (the code panel), [Learning through the source code](#learning-through-the-source-code) |
 | v1.17.3 | [Sculpting a waveform](#sculpting-a-waveform) ([The SHAPE strip](#the-shape-strip), HEARD and Figure 22), [Output and visual feedback](#output-and-visual-feedback) (the SCOPE's caption, apart from the code panel), the signal-flow Figures 10 and 20 (the HEARD and SCOPE markers) |
@@ -404,6 +404,11 @@ Earlier versions: [CHANGELOG](https://github.com/kv244/NeonSynth/blob/master/CHA
   - [One-finger chord arp](#one-finger-chord-arp)
   - [Acid arp from slides](#acid-arp-from-slides)
   - [A snare with a tuned drum](#a-snare-with-a-tuned-drum)
+- [What NeonSynth cannot do, and why](#what-neonsynth-cannot-do-and-why)
+  - [Limits that come from sound itself](#limits-that-come-from-sound-itself)
+  - [Limits chosen to keep one waveform in view](#limits-chosen-to-keep-one-waveform-in-view)
+  - [Limits of this version](#limits-of-this-version)
+  - [Listening exercise: hear three limits](#listening-exercise-hear-three-limits)
 - [Troubleshooting](#troubleshooting)
   - [No sound](#no-sound)
   - [A control seems to do nothing](#a-control-seems-to-do-nothing)
@@ -480,7 +485,7 @@ NeonSynth is an instrument, not an effect for processing a live audio input. To 
 
 ### One sound source per voice, not one note at a time
 
-In Oscillator mode, each voice starts with one selected waveform, making it straightforward to compare shapes without a second oscillator or layered patch complicating the result. NeonSynth remains polyphonic: it can play up to 16 notes simultaneously; “one source per voice” does not mean “only one note at a time,” and the Granular engine builds its selected source from multiple grains.
+In Oscillator mode, each voice starts with one selected waveform, making it straightforward to compare shapes without a second oscillator or layered patch complicating the result. NeonSynth remains polyphonic: it can play up to 16 notes simultaneously; “one source per voice” does not mean “only one note at a time,” and the Granular engine builds its selected source from multiple grains. What this choice rules out, and why, is in [What NeonSynth cannot do, and why](#what-neonsynth-cannot-do-and-why).
 
 The exercises below deliberately use one held note at first. Listen before looking at the display, then use Scope and Spectrum to connect what you hear with what you see.
 
@@ -2696,6 +2701,66 @@ Tap C2, G2, D#2 and A#2 in that order and let go. The notes come out in your ord
 - **Playing:** VOICES 2. **FX:** REVERB SIZE 12%, MIX 8%. **Output:** WIDTH 0%; GAIN +6 dB.
 
 Play C3 to C4 to tune the drum. A snare is two sounds: a drum with a pitch, gone in a few hundredths of a second, and the wires rattling under it for longer. NeonSynth has one amplitude envelope for both, so the filter tells them apart. ENV is negative: on the hit it pulls the band-pass down to about 400 Hz, near the drum, and as it decays the filter climbs back to 3.2 kHz, where only the noise is. Set ENV to 0 and the drum almost disappears. For a kick, turn the idea round, as **Beater Kick** (program 156) does: a sine, a low-pass near 120 Hz, ENV +3.5 octaves and VEL 3 octaves, so the noise gets through only as the beater lands, and more of it the harder you play.
+
+## What NeonSynth cannot do, and why
+
+Knowing where an instrument stops teaches as much as knowing what it does, because behind every limit there is a reason. This chapter lists the limits you are most likely to meet, says why each is there, and, where there is one, gives the nearest thing you can do instead. The reasons are of three kinds:
+
+- **Sound itself.** No digital synthesizer can do it, or not without a trade.
+- **A choice.** It could be built, but it would hide the one waveform that NeonSynth is made to show.
+- **Not yet.** It fits, and it is planned or possible, but it is not in this version.
+
+A limit is not a fault. When something described in this manual does not work, see [Troubleshooting](#troubleshooting); the known faults are in the project's [issue list](https://github.com/kv244/NeonSynth/issues).
+
+### Limits that come from sound itself
+
+**It cannot play anything above half the sample rate.** Digital sound is a row of numbers, and a frequency needs at least two of them in each cycle to be told apart from a lower one. At 48 kHz that puts the ceiling at 24 kHz. Whatever is made above it does not vanish: it folds back down as a wrong note, which is aliasing. NeonSynth's oscillators are smoothed so that almost nothing folds, but *almost* is the honest word. RING and a high INDEX create new frequencies after that smoothing, and high notes can push some of them over the ceiling. **Instead:** play lower, or use less INDEX. Switch **NAIVE** on to hear what the smoothing saves you from (see [NAIVE: hear aliasing](#naive-hear-aliasing)).
+
+**It cannot play a perfectly sharp corner.** A square wave's instant jump needs harmonics without end, and the ceiling above cuts them off. What is left overshoots a little at each jump, and adding harmonics makes the ripple narrower but not lower. **Instead:** watch it happen with **BUILD** on the HARMONICS view. This is also why a shape you make with **DRAW** comes back with its corners rounded: it plays as 32 harmonics (see [DRAW: draw one cycle](#draw-draw-one-cycle)).
+
+**A filter cannot add what is not there.** It turns frequencies down, and RES lifts those near the cutoff, but it cannot brighten a sine, because a sine has nothing above its one frequency to let through. (With RES near the top the filter rings by itself, which is a new sound and not a brighter version of the old one.) **Instead:** make harmonics first, with **FOLD**, **DRIVE**, **INDEX** or a richer waveform, and then filter them.
+
+**The Sample source cannot change a recording's pitch and keep its length.** To play a recording an octave higher, it reads it twice as fast, so it lasts half as long. Pitch and time are tied together, as on a tape machine. **Instead:** use **Granular**, which unties them at a price. It cuts the recording into short grains, plays each grain at the pitch of your key, and moves through the file at the speed set by **SCAN**. The price is the texture of the grains, which you can hear.
+
+**It cannot get louder without end.** A digital output has a highest number, and past it the tops of the wave are cut flat. NeonSynth's last stage bends the peaks smoothly from −6 dBFS up and never lets them pass −1 dBFS, so a loud chord with GAIN up gets denser rather than louder. **Instead:** turn GAIN down and your monitors up.
+
+### Limits chosen to keep one waveform in view
+
+**It cannot stack oscillators: no second oscillator, no unison, no sub-oscillator.** Many synthesizers get their size by playing several slightly detuned copies of a wave at once. The copies drift in and out of step, so the shape of the sum never stands still, and you could no longer look at the SHAPE strip and say *this shape makes this sound*. Unison would also use up the voices: with four copies for each note, 16 voices are only four notes. **Instead:** **CHORUS** thickens a sound after the voices are added together, and leaves the wave in each voice alone. To layer two sounds, put NeonSynth on two tracks of your DAW.
+
+**It cannot do hard sync.** In hard sync one oscillator restarts another in the middle of its cycle, so it needs two, and here there is one. **Instead:** **FOLD** and **INDEX** also give bright, tearing sounds that change as you turn them.
+
+**It cannot play two different sounds at once.** One instance has one Source and one set of knobs for all its notes, so there are no layers, no keyboard splits and no drum kit with a different sound on each key. If two notes could have two different settings, one set of knobs could not show both. **Instead:** use one instance for each sound; a kick on one track and a snare on another is the usual way to work in a DAW.
+
+**It cannot imitate an acoustic instrument closely.** A real piano has a different sound for each key and for each strength of touch, and good imitations use a recording of each. The Sample source holds **one** recording, in mono, of up to 60 seconds, and stretches it over the whole keyboard. Far from its ROOT it no longer sounds like the original, because the body of an instrument, or the mouth of a singer, stays the same size when the note changes, and a sped-up recording shrinks it. A CUSTOM vowel has the same limit: its bright harmonics move with the key, while a singer's stay near the same frequencies. **Instead:** stay within a few notes of ROOT, or treat the change as a sound of its own.
+
+**It cannot write a song.** The sequencer has 16 steps with one note each, and one pattern. There are no chained patterns and no song mode, because they would double the sequencer's part of the window and turn NeonSynth into a groovebox. **Instead:** arrange in your DAW. Inside NeonSynth, **CHORD** with **STEPS** gives each step a chord, a chance below 100% keeps the pattern from repeating exactly, and Transpose mode moves it with your keys.
+
+**It cannot play more than 16 notes at once.** All 16 voices are built when NeonSynth loads, because asking the computer for memory while sound is playing can cause a dropout. A 17th note therefore has to take a voice from another. **Instead:** shorten RELEASE, so that old notes give their voices back sooner.
+
+### Limits of this version
+
+These could change. The [roadmap](https://github.com/kv244/NeonSynth/blob/master/ROADMAP.md) has the current plan and its dates, which are aims and not promises.
+
+| It cannot | Why, today | What to do meanwhile | Planned? |
+|---|---|---|---|
+| Move any control with any source | There is one LFO, shared by all notes, and each route is wired by hand: the LFO reaches pitch, cutoff, level and the feedback routes, and FM's INDEX has no envelope. | Automate the knob in your DAW, or let velocity set INDEX for each note. | A second LFO (v1.18.6) and a small modulation matrix (v1.18.8) |
+| Set FM's ratio apart from RING's | Both use one hidden carrier, so RATIO is shared. | Use one of the two at a time. | Yes (v1.18.5) |
+| Process live sound | NeonSynth is an instrument: it has an output and no audio input. | Record the sound, then load it as a Sample or Granular source. | An audio input, for analysing live sound (v2.1.5) |
+| Follow each finger by itself (MPE) | An MPE controller sends each finger on a MIDI channel of its own, and NeonSynth merges the channels into one. | Polyphonic aftertouch gives each key its own pressure. | No date |
+| Play other tunings | Each key is fixed to equal temperament, with A4 at 440 Hz. | Bend notes with the pitch wheel. | No date |
+| Send MIDI to other instruments | It has a MIDI input and no MIDI output, so a DAW cannot record the arpeggiator's or the sequencer's notes. | Record the audio. | No date |
+| Undo a turn of a knob | Its UNDO covers the sequencer's pattern only. | Use your DAW's undo, or keep a copy with [A/B](#ab-compare-two-versions-of-the-sound) before you experiment. | No date |
+| Run on a Mac or on Linux from an installer | Only the Windows build is released: every system needs its own building, testing and, on a Mac, signing. | The source is public; see [Building from source](#building-from-source). | macOS (v1.19.3), Linux (v2.0.1) |
+| Load in Logic Pro or Pro Tools | Logic Pro loads only Audio Unit plug-ins and Pro Tools only AAX, and NeonSynth is a VST3 and a Standalone. | Use a DAW that loads VST3, or the Standalone. | No date |
+
+Smaller limits are described beside the controls they belong to: see [Not in this version](#not-in-this-version) for the SHAPE strip, [MIDI scope and limitations](#midi-scope-and-limitations) for MIDI, and [Accessibility](#accessibility) for the keyboard and screen readers.
+
+### Listening exercise: hear three limits
+
+1. **Pitch and time, tied.** Set **Source** to **Sample**, click **PAD** and choose **One-shot**, with ROOT at C4 and START at 0%. Hold C4: the pad lasts about four seconds. Hold C5: it is an octave higher and lasts about two.
+2. **Untied.** Now choose **Granular**, with POS at 0% and SCAN at +1.00×. Hold C4, then C5, and watch the magenta line: it takes the same four seconds to cross the sample on both keys, then starts again. Only the pitch changes, and the slight graininess is what you paid for it.
+3. **A voice with no mouth.** Load the preset **Vowel Ah** (program 22). Around C3 it sounds like a sung vowel, because its strong harmonics, 6 to 9, lie at about 800 to 1200 Hz. Play C5: the same harmonics are now four times higher, at about 3100 to 4700 Hz, and the voice is gone. A singer's mouth would have kept them near where they were.
 
 ## Troubleshooting
 
