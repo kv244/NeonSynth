@@ -407,8 +407,7 @@ Earlier versions: [CHANGELOG](https://github.com/kv244/NeonSynth/blob/master/CHA
 - [What NeonSynth cannot do, and why](#what-neonsynth-cannot-do-and-why)
   - [Limits that come from sound itself](#limits-that-come-from-sound-itself)
   - [Limits chosen to keep one waveform in view](#limits-chosen-to-keep-one-waveform-in-view)
-  - [Limits of this version](#limits-of-this-version)
-  - [Listening exercise: hear three limits](#listening-exercise-hear-three-limits)
+  - [Listening exercise: hear four limits](#listening-exercise-hear-four-limits)
 - [Troubleshooting](#troubleshooting)
   - [No sound](#no-sound)
   - [A control seems to do nothing](#a-control-seems-to-do-nothing)
@@ -2704,13 +2703,12 @@ Play C3 to C4 to tune the drum. A snare is two sounds: a drum with a pitch, gone
 
 ## What NeonSynth cannot do, and why
 
-Knowing where an instrument stops teaches as much as knowing what it does, because behind every limit there is a reason. This chapter lists the limits you are most likely to meet, says why each is there, and, where there is one, gives the nearest thing you can do instead. The reasons are of three kinds:
+Knowing where an instrument stops teaches as much as knowing what it does, because behind every limit there is a reason. This chapter lists the limits you are most likely to meet, says why each is there, and, where there is one, gives the nearest thing you can do instead. The reasons are of two kinds:
 
 - **Sound itself.** No digital synthesizer can do it, or not without a trade.
-- **A choice.** It could be built, but it would hide the one waveform that NeonSynth is made to show.
-- **Not yet.** It fits, and it is planned or possible, but it is not in this version.
+- **What NeonSynth is.** It could be built, but it would hide the one waveform that NeonSynth is made to show.
 
-A limit is not a fault. When something described in this manual does not work, see [Troubleshooting](#troubleshooting); the known faults are in the project's [issue list](https://github.com/kv244/NeonSynth/issues).
+Features that are only missing so far are not listed here; what is planned is in the [roadmap](https://github.com/kv244/NeonSynth/blob/master/ROADMAP.md). A limit is not a fault either: when something described in this manual does not work, see [Troubleshooting](#troubleshooting); the known faults are in the project's [issue list](https://github.com/kv244/NeonSynth/issues).
 
 ### Limits that come from sound itself
 
@@ -2718,9 +2716,17 @@ A limit is not a fault. When something described in this manual does not work, s
 
 **It cannot play a perfectly sharp corner.** A square wave's instant jump needs harmonics without end, and the ceiling above cuts them off. What is left overshoots a little at each jump, and adding harmonics makes the ripple narrower but not lower. **Instead:** watch it happen with **BUILD** on the HARMONICS view. This is also why a shape you make with **DRAW** comes back with its corners rounded: it plays as 32 harmonics (see [DRAW: draw one cycle](#draw-draw-one-cycle)).
 
+**One repeating wave cannot make a bell.** A wave that repeats exactly can hold only whole multiples of its note: 1, 2, 3 times its frequency and so on. That is what repeating means, and it is why every shape you build with WAVEFORM, CHOP, FOLD or DRAW has a clear pitch. A bell's partials lie in between, at 2.76 times the note for example, so its wave never repeats. **Instead:** bring in a second motion that does not fit the first. **RING** or **INDEX** at a RATIO such as 1.41 puts partials between the harmonics, and **NOISE** fills the gaps with everything at once.
+
+**Its picture of a wave cannot tell you exactly how it sounds.** The ear hears how strong each harmonic is, and hardly notices how the harmonics line up, but the line-up changes the shape completely. Two waves that look nothing alike can therefore sound the same. **Instead:** read the SHAPE strip and the scope together with the SPECTRUM or the HARMONICS view. **ZERO PHASE** shows the difference in one click (see [CUSTOM and the HARMONICS view](#custom-and-the-harmonics-view)).
+
 **A filter cannot add what is not there.** It turns frequencies down, and RES lifts those near the cutoff, but it cannot brighten a sine, because a sine has nothing above its one frequency to let through. (With RES near the top the filter rings by itself, which is a new sound and not a brighter version of the old one.) **Instead:** make harmonics first, with **FOLD**, **DRIVE**, **INDEX** or a richer waveform, and then filter them.
 
 **The Sample source cannot change a recording's pitch and keep its length.** To play a recording an octave higher, it reads it twice as fast, so it lasts half as long. Pitch and time are tied together, as on a tape machine. **Instead:** use **Granular**, which unties them at a price. It cuts the recording into short grains, plays each grain at the pitch of your key, and moves through the file at the speed set by **SCAN**. The price is the texture of the grains, which you can hear.
+
+**A very short sound cannot have an exact pitch.** Pitch is a count of cycles, and a few milliseconds hold too few of them to count. The blur is roughly one divided by the length: a grain of 5 ms is smeared over about 200 Hz, close to the whole frequency of C4, 262 Hz. The same trade limits every spectrum display, which can say exactly *which* frequency or exactly *when*, but not both. **Instead:** raise **SIZE** when a grain cloud should sing a clear note, and lower it when you want clicks and dust.
+
+**It cannot clean up a sound in no time at all.** To remove the frequencies that would fold back, a filter has to look at a short stretch of the wave, so the result comes out a little late. **FOLD** delays the sound by about 0.3 ms at 48 kHz, and **CHARACTER** by 60 samples, 1.25 ms at 48 kHz. **Instead:** nothing is needed. Both are too short to hear as a delay, and NeonSynth reports CHARACTER's to the DAW, which can line the track up.
 
 **It cannot get louder without end.** A digital output has a highest number, and past it the tops of the wave are cut flat. NeonSynth's last stage bends the peaks smoothly from −6 dBFS up and never lets them pass −1 dBFS, so a loud chord with GAIN up gets denser rather than louder. **Instead:** turn GAIN down and your monitors up.
 
@@ -2738,29 +2744,12 @@ A limit is not a fault. When something described in this manual does not work, s
 
 **It cannot play more than 16 notes at once.** All 16 voices are built when NeonSynth loads, because asking the computer for memory while sound is playing can cause a dropout. A 17th note therefore has to take a voice from another. **Instead:** shorten RELEASE, so that old notes give their voices back sooner.
 
-### Limits of this version
-
-These could change. The [roadmap](https://github.com/kv244/NeonSynth/blob/master/ROADMAP.md) has the current plan and its dates, which are aims and not promises.
-
-| It cannot | Why, today | What to do meanwhile | Planned? |
-|---|---|---|---|
-| Move any control with any source | There is one LFO, shared by all notes, and each route is wired by hand: the LFO reaches pitch, cutoff, level and the feedback routes, and FM's INDEX has no envelope. | Automate the knob in your DAW, or let velocity set INDEX for each note. | A second LFO (v1.18.6) and a small modulation matrix (v1.18.8) |
-| Set FM's ratio apart from RING's | Both use one hidden carrier, so RATIO is shared. | Use one of the two at a time. | Yes (v1.18.5) |
-| Process live sound | NeonSynth is an instrument: it has an output and no audio input. | Record the sound, then load it as a Sample or Granular source. | An audio input, for analysing live sound (v2.1.5) |
-| Follow each finger by itself (MPE) | An MPE controller sends each finger on a MIDI channel of its own, and NeonSynth merges the channels into one. | Polyphonic aftertouch gives each key its own pressure. | No date |
-| Play other tunings | Each key is fixed to equal temperament, with A4 at 440 Hz. | Bend notes with the pitch wheel. | No date |
-| Send MIDI to other instruments | It has a MIDI input and no MIDI output, so a DAW cannot record the arpeggiator's or the sequencer's notes. | Record the audio. | No date |
-| Undo a turn of a knob | Its UNDO covers the sequencer's pattern only. | Use your DAW's undo, or keep a copy with [A/B](#ab-compare-two-versions-of-the-sound) before you experiment. | No date |
-| Run on a Mac or on Linux from an installer | Only the Windows build is released: every system needs its own building, testing and, on a Mac, signing. | The source is public; see [Building from source](#building-from-source). | macOS (v1.19.3), Linux (v2.0.1) |
-| Load in Logic Pro or Pro Tools | Logic Pro loads only Audio Unit plug-ins and Pro Tools only AAX, and NeonSynth is a VST3 and a Standalone. | Use a DAW that loads VST3, or the Standalone. | No date |
-
-Smaller limits are described beside the controls they belong to: see [Not in this version](#not-in-this-version) for the SHAPE strip, [MIDI scope and limitations](#midi-scope-and-limitations) for MIDI, and [Accessibility](#accessibility) for the keyboard and screen readers.
-
-### Listening exercise: hear three limits
+### Listening exercise: hear four limits
 
 1. **Pitch and time, tied.** Set **Source** to **Sample**, click **PAD** and choose **One-shot**, with ROOT at C4 and START at 0%. Hold C4: the pad lasts about four seconds. Hold C5: it is an octave higher and lasts about two.
 2. **Untied.** Now choose **Granular**, with POS at 0% and SCAN at +1.00×. Hold C4, then C5, and watch the magenta line: it takes the same four seconds to cross the sample on both keys, then starts again. Only the pitch changes, and the slight graininess is what you paid for it.
-3. **A voice with no mouth.** Load the preset **Vowel Ah** (program 22). Around C3 it sounds like a sung vowel, because its strong harmonics, 6 to 9, lie at about 800 to 1200 Hz. Play C5: the same harmonics are now four times higher, at about 3100 to 4700 Hz, and the voice is gone. A singer's mouth would have kept them near where they were.
+3. **Between the harmonics.** Set **Source** to **Oscillator** and **Sine**, with the filter off. On the **RING** tab, set TRACK on, MIX to 50% and RATIO to 2.00×, and hold C4: the new partial is at 3 times the note, a harmonic, and the sound stays one clear note. Move RATIO to 1.41×: the partials are now at 0.41 and 2.41 times the note, and it clangs. No single repeating wave at C4 could hold them.
+4. **A voice with no mouth.** Load the preset **Vowel Ah** (program 22). Around C3 it sounds like a sung vowel, because its strong harmonics, 6 to 9, lie at about 800 to 1200 Hz. Play C5: the same harmonics are now four times higher, at about 3100 to 4700 Hz, and the voice is gone. A singer's mouth would have kept them near where they were.
 
 ## Troubleshooting
 
