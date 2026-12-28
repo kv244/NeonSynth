@@ -144,8 +144,9 @@ table { border-collapse: collapse; width: 100%%; margin: 3mm 0; font-size: 9.6pt
 table.short { break-inside: avoid; }
 thead { display: table-header-group; }
 tr { break-inside: avoid; }
-th, td { overflow-wrap: anywhere; border: 0.4pt solid #8a8a8a; padding: 1.2mm 2mm; vertical-align: top; text-align: left; }
-th:first-child, td:first-child { overflow-wrap: break-word; }   /* a version number stays on one line */
+th, td { overflow-wrap: break-word; border: 0.4pt solid #8a8a8a; padding: 1.2mm 2mm; vertical-align: top; text-align: left; }
+/* break-word, not anywhere: a column is never narrower than its longest word (the preset list's
+   Category column used to break "Keys" and "Bass" in two) */
 th { background: #dcebee; }
 /* the parameter reference: set widths, so the three name columns get room and Range gives it up */
 table.params { table-layout: fixed; font-size: 8.8pt; }
