@@ -832,7 +832,7 @@ With DRAW off, or CUSTOM off, or with the Random source (whose wave cannot be re
 Play C4 with the filter off, Source set to Oscillator.
 
 1. **Build a sawtooth.** Switch CUSTOM on, choose HARMONICS, click SAW, then BUILD. The first bar alone is a pure sine; each harmonic that joins makes the tone brighter and the cycle in the SHAPE strip more like a ramp. At 32 the readout says *Gibbs: 9% overshoot at the jump*: the ripple beside each jump never goes away, however many harmonics you add. That is the Gibbs phenomenon, and it is why a band-limited sawtooth is never quite straight.
-2. **Hear that phase does not matter.** Click SQUARE, listen, then click ZERO PHASE. The cycle in the strip changes shape completely; the sound does not. The ear hears the harmonics' levels, not how they line up.
+2. **Hear that phase does not matter.** Click TRIANGLE, listen, then click ZERO PHASE. In the strip the straight sides bend into rounded humps; the sound does not change. (SQUARE would show nothing here: its phases are already 0.) The ear hears the harmonics' levels, not how they line up.
 3. **Make it alias.** Click SAW again and play high, around C7, with the SPECTRUM showing. Switch NAIVE on and play a slow rising run: the note goes up, but the red folded partials move down, a whistle against the melody. Switch NAIVE off and they are gone.
 4. **Draw a wave.** Switch DRAW on and draw a shape with a flat top and a steep fall. When you let go, the bars show its harmonics and the faint line shows how far 32 harmonics are from your drawing. Draw a smooth hill and it comes back almost exactly.
 
