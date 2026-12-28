@@ -410,7 +410,7 @@
       <div class="section-head">
         <h2>Platform &amp; Unduhan</h2>
         <p>Build desktop di GitHub Releases. Tanpa registrasi atau kunci lisensi.</p>
-        <p class="muted">Unduhan yang ditandatangani secara digital akan segera tersedia.</p>
+        <p class="muted">Installer Windows belum ditandatangani secara digital, jadi Windows mungkin menampilkan peringatan saat Anda menjalankannya. Installer yang ditandatangani direncanakan untuk v1.19.2, akhir Februari 2027.</p>
       </div>
 
       <div class="matrix">
@@ -436,6 +436,13 @@
           <span class="badge badge-muted">Direncanakan</span>
         </div>
       </div>
+      <details class="preset-list install-help">
+        <summary>Peringatan Windows dan cara memeriksa unduhan Anda</summary>
+        <p class="muted"><strong>Yang mungkin muncul.</strong> Jendela biru berjudul “Windows protected your PC” (Windows melindungi PC Anda), dengan NeonSynth tercantum dari penerbit yang tidak dikenal. Ini adalah Microsoft Defender SmartScreen. Peringatan ini muncul karena installer belum memiliki tanda tangan penerbit dan Windows belum mengenalinya, bukan karena ditemukan virus.</p>
+        <p class="muted"><strong>Cara melanjutkan.</strong> Klik <strong>More info</strong> (info selengkapnya), lalu <strong>Run anyway</strong> (tetap jalankan). Pada Windows berbahasa Indonesia, teks tombolnya diterjemahkan.</p>
+        <p class="muted"><strong>Cara memeriksa file lebih dulu.</strong> Buka PowerShell dan jalankan baris di bawah ini. Bandingkan hasilnya dengan SHA-256 di samping installer, di bagian Assets pada <a href="https://kv244.github.io/NeonSynth/download/release/">halaman rilis</a>; huruf besar atau kecil tidak berpengaruh. Jika tidak cocok, jangan jalankan file itu: unduh lagi.</p>
+        <pre><code>Get-FileHash "$HOME\Downloads\NeonSynth-@VERSION@-Windows-Setup.exe"</code></pre>
+      </details>
       <p class="muted">Apa yang berubah di tiap rilis: <a href="https://github.com/kv244/NeonSynth/blob/master/CHANGELOG.md">Changelog</a> (dalam bahasa Inggris).</p>
     </section>
 
