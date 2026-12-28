@@ -301,6 +301,9 @@ iframe { border-radius: 2px; background: #000; }
 .preset-list summary:hover { text-shadow: 0 0 8px rgba(25, 230, 255, 0.5); }
 .preset-list[open] summary { margin-bottom: 0.75rem; }
 .preset-list strong { color: var(--phosphor); }
+.install-help { margin-bottom: 1rem; }
+.install-help pre { margin: 0; padding: 0.7rem 0.9rem; border: 1px dashed var(--border); border-radius: 2px; background: rgba(0, 0, 0, 0.45); color: var(--phosphor); font-family: var(--mono); font-size: 0.8rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.install-help pre code { font-family: inherit; }
 .preset-new { font-size: 0.66rem; font-weight: 600; letter-spacing: 0.08em; color: var(--amber); text-shadow: 0 0 6px rgba(255, 179, 25, 0.6); }
 
 @media (prefers-reduced-motion: reduce) {

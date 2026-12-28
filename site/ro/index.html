@@ -410,7 +410,7 @@
       <div class="section-head">
         <h2>Platforme și descărcări</h2>
         <p>Versiuni desktop pe GitHub Releases. Fără înregistrare sau cheie de licență.</p>
-        <p class="muted">O descărcare semnată va fi disponibilă în curând.</p>
+        <p class="muted">Installerul pentru Windows nu este încă semnat digital, așa că Windows te poate avertiza când îl rulezi. Un installer semnat este planificat pentru v1.19.2, la sfârșitul lui februarie 2027.</p>
       </div>
 
       <div class="matrix">
@@ -436,6 +436,13 @@
           <span class="badge badge-muted">Planificat</span>
         </div>
       </div>
+      <details class="preset-list install-help">
+        <summary>Avertismentul Windows și cum verifici fișierul descărcat</summary>
+        <p class="muted"><strong>Ce poți vedea.</strong> O fereastră albastră cu titlul „Windows protected your PC” (Windows ți-a protejat PC-ul), în care NeonSynth apare cu editor necunoscut. Este Microsoft Defender SmartScreen. Apare pentru că installerul nu are semnătura unui editor și Windows nu îl recunoaște, nu pentru că s-a găsit un virus.</p>
+        <p class="muted"><strong>Cum continui.</strong> Apasă <strong>More info</strong> (mai multe informații), apoi <strong>Run anyway</strong> (rulează oricum). Pe un Windows în română, textele butoanelor sunt traduse.</p>
+        <p class="muted"><strong>Cum verifici fișierul înainte.</strong> Deschide PowerShell și rulează linia de mai jos. Compară rezultatul cu valoarea SHA-256 afișată lângă installer, la Assets, pe <a href="https://kv244.github.io/NeonSynth/download/release/">pagina versiunii</a>; literele mari sau mici nu contează. Dacă nu coincid, nu rula fișierul: descarcă-l din nou.</p>
+        <pre><code>Get-FileHash "$HOME\Downloads\NeonSynth-@VERSION@-Windows-Setup.exe"</code></pre>
+      </details>
       <p class="muted">Ce s-a schimbat în fiecare versiune: <a href="https://github.com/kv244/NeonSynth/blob/master/CHANGELOG.md">Changelog</a> (în engleză).</p>
     </section>
 
