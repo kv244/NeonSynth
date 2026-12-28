@@ -14,7 +14,9 @@ name: Release
 # The job refuses to run if the tag doesn't match the CMakeLists.txt version, if
 # the manual or its cover still names another version, or if a release for the tag
 # already exists, so a release is never overwritten. Pushing to master publishes
-# nothing. The manual is printed to PDF first (job manual); the installer carries that PDF in
+# nothing. The manual PDF comes first (job manual): the one committed as
+# docs/release/NeonSynth-User-Manual-X.Y.Z.pdf if the tag's version has one (a manual already
+# proofread on paper ships unchanged, v1.18.3), else it is printed then. The installer carries that PDF in
 # the NeonSynth folder, and after the release is created attach-documents attaches the same file
 # and the companion book (docs/theory: The DSP Behind NeonSynth, which since v1.17.1 holds the
 # Mathematical Compendium as its Part I). The book is attached as committed, and only its latest
@@ -30,9 +32,10 @@ permissions:
   contents: write
 
 jobs:
-  # Prints the user manual to PDF once. The installer packs this file and the release gets the
-  # same one. build_manual.py checks the manual against the source first, so a release with a
-  # manual or cover from another version stops here.
+  # Takes the committed manual PDF for this tag, or prints the manual once. The installer packs
+  # this file and the release gets the
+  # same one. build_manual.py checks the manual against the source first either way, so a release
+  # with a manual or cover from another version stops here.
   manual:
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -44,7 +47,22 @@ jobs:
         with:
           python-version: '3.14'
 
+      - name: Check the manual, and use its committed PDF if there is one
+        id: committed
+        run: |
+          python docs/build_manual.py --check
+          pdf="docs/release/NeonSynth-User-Manual-${GITHUB_REF_NAME#v}.pdf"
+          if [[ -f "$pdf" ]]; then
+            mkdir -p build/manual
+            cp "$pdf" build/manual/
+            echo "found=true" >> "$GITHUB_OUTPUT"
+            echo "::notice::Using $pdf as committed; the manual is not printed again"
+          else
+            echo "found=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Install the PDF tools
+        if: steps.committed.outputs.found != 'true'
         run: |
           pip install -r docs/requirements-manual.txt
           # --with-deps installs Chromium's libraries and fonts through apt. When the runner can't
@@ -55,6 +73,7 @@ jobs:
             || echo '::warning::Neither Liberation Mono nor DejaVu Sans Mono is installed; code in the PDF falls back to another font (the text is embedded STIX Two)'
 
       - name: Print the manual to PDF
+        if: steps.committed.outputs.found != 'true'
         run: python docs/build_manual.py --out build/manual
 
       - name: Keep the PDF for the installer and the release
