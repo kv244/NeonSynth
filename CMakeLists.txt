@@ -4,6 +4,21 @@ project(NeonSynth VERSION 1.18.3 LANGUAGES C CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
+# v1.18.3 (#210): Microsoft's C++ runtime (VCRUNTIME140, VCRUNTIME140_1, MSVCP140) is linked into
+# the Windows Release binaries. Up to v1.18.2 they needed those DLLs, which Windows does not come
+# with and the installer did not bring. The Universal CRT stays a DLL: it is part of Windows 10 and
+# 11, and it holds sin, exp and the other maths functions, so the audio comes from the same maths
+# code as before and old sessions render bit-identically. /MT asks for the static UCRT (libucrt)
+# too, hence the two link options. Debug builds keep the DLLs, which Visual Studio installs. Set
+# before any target, JUCE's included, because everything in one binary must use the same runtime.
+# tests/windows_imports.py checks the built files.
+if(MSVC)
+    set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:DebugDLL>")
+    add_link_options(
+        $<$<NOT:$<CONFIG:Debug>>:/NODEFAULTLIB:libucrt.lib>
+        $<$<NOT:$<CONFIG:Debug>>:/DEFAULTLIB:ucrt.lib>)
+endif()
+
 # JUCE, the only C++ dependency (FLAC comes inside it). Three ways, first match wins:
 #   -DJUCE_DIR=<path>   a JUCE checkout of your own (CI's cached copy, an offline machine);
 #   ./JUCE              a checkout inside the project tree;
