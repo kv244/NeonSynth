@@ -249,7 +249,7 @@ jobs:
 
             ### Requirements
             - Windows 10 / 11 (64-bit)
-            - A VST3 host for the plugin. Tested in Ableton Live and Renoise
+            - A VST3 host for the plugin. Tested in Ableton Live, Renoise and Tracktion Waveform
 
             [Follow NeonSynth on Facebook](https://www.facebook.com/NeonSynthVST) for new releases and sounds.
 
