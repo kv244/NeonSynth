@@ -25,7 +25,8 @@ editor looks: a CRT terminal. A warm grey casing and bezel frame a dark green
 tube; on its glass, a stack of single-cycle waves morphs from sine through
 triangle and square to sawtooth, with the 16-step row underneath, all in
 phosphor colours with faint scanlines. The app's icon (icon.png at the repository
-root) stands beside the NEONSYNTH name, faded to nothing outside its ring. The titles are set in VT323 and the
+root) stands beside the NEONSYNTH name, faded to nothing outside its ring. The foot carries
+"A project by NeonResearch" with the logo of www.neonresearch.id at its right. The titles are set in VT323 and the
 small lines in IBM Plex Mono, the editor's two fonts (both OFL, in fonts/).
 Everything is drawn by this script (no stock art); the glow is layered strokes
 and the glass a raster gradient, so the SVG has no filters.
@@ -43,7 +44,8 @@ import numpy as np  # noqa: E402
 from matplotlib import font_manager  # noqa: E402
 from matplotlib.collections import LineCollection  # noqa: E402
 from matplotlib.colors import to_rgb  # noqa: E402
-from matplotlib.patches import FancyBboxPatch, Rectangle  # noqa: E402
+from matplotlib.patches import FancyBboxPatch, PathPatch, Rectangle  # noqa: E402
+from matplotlib.path import Path  # noqa: E402
 from PIL import Image  # noqa: E402
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -51,6 +53,14 @@ FONTS = HERE.parent.parent / "fonts"
 ICON = HERE.parent.parent / "icon.png"      # the app's icon, as CMakeLists.txt gives it to JUCE
 ICON_RING = 115 / 256                       # radius of the icon's outer ring, as a share of its width
 ICON_MM, ICON_GAP_MM = 27.0, 6.0            # diameter of the ring on the page; space before the name
+
+# The NeonResearch logo, as in the header of www.neonresearch.id (index.html in kv244/neonresearch):
+# coordinates and stroke widths in its own 28 x 28 box, y down.
+LOGO_GREEN, LOGO_BLUE = "#39ff14", "#70a5fd"
+LOGO_MM = 13.0                              # height of the N on the page, over its nodes
+LOGO_N = [(5, 22), (5, 6), (23, 22), (23, 6)]
+LOGO_CURVE = [(5, 14), (11, 14), (11, 8), (14, 14), (17, 20), (17, 14), (23, 14)]
+LOGO_NODES = [(5, 6), (5, 22), (23, 6), (23, 22)]
 
 W_MM, H_MM = 210.0, 297.0
 # The editor's palette (CrtTheme.h and NeonStyle.h)
@@ -115,6 +125,31 @@ def draw_title(fig, ax, cx, y):
     ix = left + ICON_MM / 2
     ax.imshow(np.dstack([icon, alpha]), extent=(ix - side / 2, ix + side / 2, y - side / 2, y + side / 2),
               origin="upper", aspect="auto", interpolation="none", zorder=50)
+
+
+def draw_project_line(fig, ax, right, y):
+    """"A project by NeonResearch" with the NeonResearch logo before it, ending at x = right, centred on y."""
+    t = glow_text(ax, right, y, "A project by NeonResearch", PHOSPHOR, 9.5, PLEX_SEMI, ha="right", va="center")
+    fig.canvas.draw()
+    text_left = t.get_window_extent().transformed(ax.transData.inverted()).x0
+    k = LOGO_MM / 20.0                               # mm per logo unit: the nodes span y 4..24
+    ox, oy = text_left - 4.0 - 25 * k, y + 14 * k    # the nodes' right edge is x = 25
+
+    def at(points):
+        return [(ox + px * k, oy - py * k) for px, py in points]
+
+    pt = k * 72 / 25.4                               # a stroke width of 1 logo unit, in points
+    n = Path(at(LOGO_N))
+    for width, a in ((3.0, 0.06), (2.2, 0.10), (1.5, 0.18), (1.0, 1.0)):    # the page's soft green glow
+        ax.add_patch(PathPatch(n, facecolor="none", edgecolor=LOGO_GREEN, linewidth=2.2 * pt * width, alpha=a,
+                               capstyle="round", joinstyle="round", zorder=50))
+    curve = Path(at(LOGO_CURVE), [Path.MOVETO] + [Path.CURVE4] * 6)
+    # matplotlib scales a dash pattern by the line width: 2 units on, 2 off, as on the page
+    ax.add_patch(PathPatch(curve, facecolor="none", edgecolor=LOGO_BLUE, linewidth=1.4 * pt,
+                           linestyle=(0, (2 / 1.4, 2 / 1.4)), capstyle="round", zorder=51))
+    for c in at(LOGO_NODES):
+        ax.add_patch(plt.Circle(c, 2 * k, facecolor=LOGO_GREEN, edgecolor="none", zorder=52))
+    ax.add_patch(plt.Circle(at([(14, 14)])[0], 1.5 * k, facecolor=LOGO_BLUE, edgecolor="none", zorder=52))
 
 
 def wave(kind, ph):
@@ -254,6 +289,8 @@ def draw(out_dir, version, date, title="USER MANUAL",
     fig.canvas.draw()
     bb = t.get_window_extent().transformed(ax.transData.inverted())
     ax.add_patch(Rectangle((bb.x1 + 1.2, y["line"] - 1.6), 1.9, 3.2, facecolor=PHOSPHOR, edgecolor="none", zorder=50))
+
+    draw_project_line(fig, ax, gl[2] - ins, (y["author"] + y["line"]) / 2)
 
     # scanlines and the glass: faint dark lines across the tube, a soft sheen at the top left
     lines = [[(gl[0], y), (gl[2], y)] for y in np.arange(gl[1], gl[3], SCANLINE_PITCH_MM)]
