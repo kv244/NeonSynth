@@ -9,12 +9,20 @@ Draft for Julian's review. Both Romanian editions use this list; a term changed 
 | English | Proposed | Alternative | Why |
 |---|---|---|---|
 | scale (music) | gamă | scară | The Romanian web page uses both; "gamă" is the usual word in music teaching |
-| pitch | înălțime | pitch | "Pitch" stays in names: PITCH tab, pitch bend |
 | sample (a recording) | sample | eșantion | Keeps it apart from the next one |
 | sample (one number) | eșantion | sample | Matches "frecvență de eșantionare" |
 | envelope | anvelopă | înfășurătoare | The web page says "anvelopă"; "înfășurătoare" is the signal-theory word |
 | SHAPE strip | banda SHAPE | fâșia SHAPE | "Bandă" is also a frequency band, so it always comes with SHAPE nearby |
 | slider | glisor | cursor | "Cursor" is the mouse pointer |
+
+## Decided
+
+| English | Romanian | Use |
+|---|---|---|
+| pitch | înălțimea sunetului | What the ear perceives. Shortened to „înălțime” once the meaning is clear. English stays in names: PITCH tab, pitch bend (Julian, 29 Dec 2026) |
+| frequency | frecvență | The physical quantity, measured in Hz |
+| key, tonality | tonalitate | Never for pitch |
+| tone | ton | A single tone; never for pitch |
 
 ## Sound and waves
 
