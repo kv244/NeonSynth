@@ -150,13 +150,9 @@ MIDI logging and the layout of the source.
 
 ## Recent releases
 
-This page and the documents describe the code on master, which is ahead of the public download. v1.18.3 to
-v1.18.5 are private test builds without a download; the next feature release for everyone is v1.18.6 (see the
-[roadmap](ROADMAP.md)).
-
 | Version | Date | What changed |
 |---|---|---|
-| [v1.18.3] | Private build | Not released; its changes come to the public with v1.18.6. An arpeggiator driven by the step sequencer: hold keys and the pattern plays them one at a time (ARP and ARP OCT); 14 new factory presets (158 in all), twelve for the arpeggiator and a kick and a snare; steps that SCALE keeps silent are marked in red; the code panel stays until Esc and scrolls through the whole source file; fixes to the envelope, feedback, echo and reverb, and to two notes that could stay on |
+| [v1.18.3](https://github.com/kv244/NeonSynth/releases/tag/v1.18.3) | 28 Dec 2026 | An arpeggiator driven by the step sequencer: hold keys and the pattern plays them one at a time (ARP and ARP OCT); 14 new factory presets (158 in all), twelve for the arpeggiator and a kick and a snare; steps that SCALE keeps silent are marked in red; the code panel stays until Esc and scrolls through the whole source file; fixes to the envelope, feedback, echo and reverb, and to two notes that could stay on |
 | [v1.18.2](https://github.com/kv244/NeonSynth/releases/tag/v1.18.2) | 20 Dec 2026 | "Harmonies": the header names the chord you hold (with its roman numeral in the scale), FIND shows every key and scale that has the notes you hold, scale-only chords, A/B compare with loudness match, Record what you play (Standalone), SLOW (the scope in slow motion), 40 new factory presets (144 in all) including twelve limits presets, and a corrected, easier-to-read manual and companion book |
 | [v1.18.0](https://github.com/kv244/NeonSynth/releases/tag/v1.18.0) | 17 Dec 2026 | "Show me the code": a live code panel (the C++ behind a control, with its live value and a link to the source), the Python programming chapter in the companion book, two teaching presets, and the Standalone update check |
 | [v1.17.3](https://github.com/kv244/NeonSynth/releases/tag/v1.17.3) | 13 Dec 2026 | "Heard": the SHAPE strip draws a second, bright line, HEARD: one cycle of what the lowest voice actually plays after RING, the envelope, DRIVE and the filter, beside the faint cycle you built; the SCOPE gains a caption; two new factory presets; the companion book gains eight theory and intuition callouts. No change to the sound |

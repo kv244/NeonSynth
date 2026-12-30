@@ -23,7 +23,7 @@ name: Release
 # edition: the release stops before publishing unless docs/theory holds exactly one PDF of it,
 # named for the tag's own version (v1.17.1 attaches the v1.17.1 book).
 #
-# Private builds (v1.18.3 to v1.18.5: Julian, 30 Dec 2026): private-build.yml calls this file with
+# Private builds (v1.18.4 and v1.18.5: Julian, 30 Dec 2026): private-build.yml calls this file with
 # private set. Every check and test above runs the same, but no tag is pushed, and the installer, the
 # manual and the book go into a DRAFT release that only people with write access to the repository can
 # see. Its name is private-X.Y.Z-bN (N = the run number), so each build gets a draft of its own. A
