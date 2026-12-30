@@ -80,6 +80,11 @@ jobs:
       - name: Python test suite (VST3)
         run: python test_midi.py
 
+      # The C listing of the book's section 20.10 opens the plug-in as the DLL it is. The Linux job
+      # (build.yml) runs every listing; this one has Windows code of its own.
+      - name: Book listing opens the DLL
+        run: python tests/run_listings.py --module build/NeonSynth_artefacts/Release/VST3/NeonSynth.vst3
+
       # Sessions saved with the reference release must render bit-identically (every new
       # parameter defaults to neutral). The reference is built once from its tag and cached;
       # the runner image is in the key, since a new compiler could round differently.

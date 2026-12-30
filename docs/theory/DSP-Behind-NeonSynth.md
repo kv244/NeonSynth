@@ -3094,6 +3094,8 @@ NeonSynth is written once, as a JUCE `AudioProcessor`, and JUCE's VST3 wrapper t
 
 #### Two components and a module
 
+On disk a VST3 is a shared library: a DLL on Windows. §20.10 follows the host from loading that file to holding its first object; this section starts there.
+
 VST3 sits on the VST Module Architecture (VST-MA). A plug-in is split into a real-time **processor**, which implements `Vst::IComponent` and `Vst::IAudioProcessor`, and a non-real-time **edit controller**, which implements `Vst::IEditController`; they are joined only by interfaces the host mediates. Both derive from `IPluginBase`, whose `initialize` and `terminate` are each called once per object. The host creates the processor from the module's class factory and asks it for the controller's class ID (`getControllerClassId`); a plug-in that implements both in one object is queried for `IEditController` instead. The processor must be able to run without its controller, and one that can run in another context or on another machine says so with the `kDistributable` class flag.
 
 #### The processing lifecycle
@@ -3193,6 +3195,211 @@ The Standalone can record its own output. `Recorder` (`src/plugin/Recorder.h`) i
 **Writing the file.** `TakeFiles` writes a 24-bit stereo WAV at the session rate on its own thread, so the message thread is not held up, and the preset beside it through `PresetManager::writeSnapshotFile`, the format of SAVE, without making it the current preset.
 
 **Repository reading:** `src/plugin/Recorder.h`, `src/plugin/Recorder.cpp`, `src/state/TakeFiles.h`, `src/gui/RecordControls.cpp`, `tests/RecorderTests.cpp`, and the three takes in `tests/RealtimeSafetyTests.cpp`, which record with no allocation.
+
+### 20.10 A VST3 is a DLL: the module and its architecture
+
+On Windows, `NeonSynth.vst3` is a DLL. The ending is the only unusual thing about the file: it could be called `.dll` and hold the same bytes. This section takes the plug-in as a programmer of DLLs meets it: what the host loads, what the file exports, how the host gets from there to an object that makes sound, and where the likeness to an ordinary DLL ends. §20.6 describes what those objects do once the host has them.
+
+#### The file
+
+The installer copies a folder, `NeonSynth.vst3`, to `C:\Program Files\Common Files\VST3`, the standard place where hosts look. The folder is a *bundle*: the binary sits in a subfolder named for its system and processor, so one bundle can hold builds for several.
+
+```text
+NeonSynth.vst3/
+  Contents/
+    x86_64-win/NeonSynth.vst3        the DLL (on Linux: x86_64-linux/NeonSynth.so)
+    Resources/moduleinfo.json        the classes inside, readable without loading the DLL
+```
+
+The binary is a PE32+ image with the DLL flag set, like any other. A tool that lists exports (`dumpbin /exports`, or `objdump -p`) shows the whole public surface of the v1.18.2 release, 11.7 MB of code and data behind three names: `ExitDll`, `GetPluginFactory` and `InitDll`.
+
+| | Windows | Linux | macOS |
+|---|---|---|---|
+| The binary | DLL, named `.vst3` | shared object, `.so` | loadable bundle |
+| Loaded with | `LoadLibraryW` | `dlopen` | `CFBundleLoadExecutable` |
+| Symbol found with | `GetProcAddress` | `dlsym` | `CFBundleGetFunctionPointerForName` |
+| Called after loading | `InitDll` (optional) | `ModuleEntry` | `bundleEntry` |
+| Called before unloading | `ExitDll` (optional) | `ModuleExit` | `bundleExit` |
+| The one real entry point | `GetPluginFactory` | `GetPluginFactory` | `GetPluginFactory` |
+
+The table follows the module loaders in the VST3 SDK (`module_win32.cpp`, `module_linux.cpp`, `module_mac.mm`). NeonSynth's own copies of these functions are at the end of JUCE's wrapper, `juce_audio_plugin_client_VST3.cpp`. They do very little: `InitDll` returns true, and `DllMain` only stores the module's handle. That is deliberate good manners. Windows runs `DllMain` while it holds the loader lock, so code there must not load other libraries or wait for threads; the real work waits until the host asks for an object.
+
+#### From three names to an object
+
+`GetPluginFactory` returns a pointer to an `IPluginFactory`, and from there on the host looks up nothing by name. It asks the factory how many classes it has, reads each one's description, and asks for an instance by class ID.
+
+```text
+host                                      NeonSynth.vst3
+LoadLibrary                         -->   mapped into the host's process; DllMain
+GetProcAddress "InitDll"            -->   InitDll() returns true
+GetProcAddress "GetPluginFactory"   -->   the factory
+  countClasses, getClassInfo        -->   2: the processor, the edit controller
+  createInstance (class ID, IID)    -->   new JuceVST3Component -> new NeonSynthProcessor
+    queryInterface (IID)            -->   the same object, seen through another interface
+    release                         -->   the last one deletes the object
+ExitDll, FreeLibrary                -->   unmapped
+```
+
+An **interface** is a C++ class with only pure virtual functions and no data. What crosses the boundary is therefore a pointer to an object whose first field points to a table of function addresses, and the two sides need to agree on nothing but the order of that table, the calling convention (`PLUGIN_API`, which is `__stdcall` on Windows) and the layout of a few plain structs. This is why a host built with one compiler can use a plug-in built with another. No `std::string`, no exception and no `new` on one side with `delete` on the other may cross.
+
+Every interface begins with the same three functions, those of `FUnknown`: `queryInterface` asks the object for another interface by its 16-byte ID, and `addRef` and `release` count the references to it. Windows programmers know this as COM, and it is close to it on purpose: `FUnknown` has the three functions of COM's `IUnknown` in the same order, and the same ID, `00000000-0000-0000-C000-000000000046`. VST3 takes COM's binary contract and leaves the rest: no registry, no `CoCreateInstance`, no apartments and no marshalling between processes. The host finds the file by its folder and calls the factory itself.
+
+At the machine level a call to such an object comes down to two instructions, once its arguments are in place. This is `createInstance`, slot 6 of the factory's table, as GCC compiles the listing below for 64-bit Linux (each slot is 8 bytes, so slot 6 is at offset 0x30):
+
+```text
+mov   rax, QWORD PTR [r13+0x0]      ; the object's first field: its table
+call  QWORD PTR [rax+0x30]          ; slot 6
+```
+
+#### What is the same as a DLL, and what is not
+
+| | An ordinary DLL | A VST3 |
+|---|---|---|
+| Where it runs | In the process that loaded it | The same: in the host's process, unless the host keeps plug-ins in a process of their own |
+| Its memory | Shared with the program: a wild pointer crashes both | The same |
+| Loaded twice in one process | Mapped once, and counted; one set of globals | The same: ten NeonSynths in a project share one copy of the code and its statics |
+| Processor and dependencies | Must match the process; its imported DLLs must be found | The same |
+| How it is found | A name on the DLL search path | A `.vst3` in a known folder |
+| What it exports | Every function a program may call | A factory, and a start and a stop function |
+| How it is linked | Often through an import library, when the program is built | Never: the host was built without knowing the plug-in exists |
+| How it grows | New exports; an old one must keep its signature | New interfaces with new IDs; a published one is never changed |
+| When its objects die | As its documentation says | When the last reference is released |
+
+Three of these rows matter in NeonSynth's code.
+
+**One copy, many instances.** Everything that belongs to one synth is a member of its `NeonSynthProcessor`, because a mutable static would be shared by every instance in the project. The few that exist are meant to be shared: `loggingInstances` in `src/plugin/MidiLogger.cpp`, for example, numbers the instances in this process that write a MIDI log, so that each gets a file of its own. JUCE does the same with its message manager, which all the instances in one module share.
+
+**The class ID is the plug-in's name for life.** A project stores the class ID, not the file name. JUCE builds it from the two four-letter codes in `CMakeLists.txt`: the processor's ID in `moduleinfo.json` is `ABCDEF019182FAEB4175447342615379`, and its last eight bytes, `41754473 42615379`, are the ASCII for `AuDs` and `BaSy`. They date from AudioDSP and BasicSynth, the earlier names of the publisher and the synth, and the comment beside them says why they stay: with other codes, every saved project would look for a plug-in that is no longer there.
+
+**The boundary is also a border for trust.** The host's audio thread calls straight into the DLL, with nothing in between to catch a fault or a delay. A crash in NeonSynth takes the project with it, and a lock in `processBlock` stops every track. The rules of Chapter 19 are the price of being a DLL.
+
+One difference between systems is worth knowing. A Windows DLL exports only what it is told to, hence the three names above. A Linux shared object exports every symbol that is not hidden. JUCE's and NeonSynth's C++ is compiled hidden, but the Linux build still shows about 250 exported functions, nearly all from the C image and audio codecs that JUCE compiles in (WebP and Opus), whose headers mark their functions as exported. A host does not mind, because it asks only for the names it knows, and `dlopen` keeps a library's symbols to itself unless it is told otherwise.
+
+#### A host in C
+
+The program below is a very small host, in plain C and with no SDK, to show that nothing is hidden. It loads the module, finds the exports, lists the classes, creates a NeonSynth, asks it for its second interface, and gives it all back. An `Object` is a pointer to a table, and each call names its slot.
+
+<!-- listing: vst3_module.c -->
+```c
+/* Opens a VST3 as the shared library it is, and asks it for one object. No SDK, no C++.
+ *
+ * Linux:    cc vst3_module.c -o vst3_module -ldl
+ *           ./vst3_module NeonSynth.vst3/Contents/x86_64-linux/NeonSynth.so
+ * Windows:  cl vst3_module.c
+ *           vst3_module NeonSynth.vst3\Contents\x86_64-win\NeonSynth.vst3
+ */
+#include <stdbool.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <string.h>
+
+#ifdef _WIN32
+  #include <windows.h>
+  #define CALL __stdcall
+  #define OPEN(path)        ((void*) LoadLibraryA (path))
+  #define FIND(lib, name)   ((void*) GetProcAddress ((HMODULE) (lib), name))
+  #define ENTRY "InitDll"
+  #define EXIT  "ExitDll"
+  /* On Windows the first eight bytes of an ID are stored as in a COM GUID. */
+  #define ID(a, b, c, d) { B0 (a), B1 (a), B2 (a), B3 (a), \
+                           B2 (b), B3 (b), B0 (b), B1 (b), BE (c), BE (d) }
+#else
+  #include <dlfcn.h>
+  #define CALL
+  #define OPEN(path)        dlopen (path, RTLD_LAZY)
+  #define FIND(lib, name)   dlsym (lib, name)
+  #define ENTRY "ModuleEntry"
+  #define EXIT  "ModuleExit"
+  #define ID(a, b, c, d) { BE (a), BE (b), BE (c), BE (d) }
+#endif
+#define B0(x) (uint8_t) (x)
+#define B1(x) (uint8_t) ((x) >> 8)
+#define B2(x) (uint8_t) ((x) >> 16)
+#define B3(x) (uint8_t) ((x) >> 24)
+#define BE(x) B3 (x), B2 (x), B1 (x), B0 (x)
+
+/* Any VST3 object, seen from C: its first field points to a table of functions. */
+typedef struct Object { void** table; } Object;
+
+/* The slots of IPluginFactory. The first three belong to FUnknown, so every table has them. */
+enum { queryInterface, addRef, release,
+       getFactoryInfo, countClasses, getClassInfo, createInstance };
+
+typedef struct
+{
+    uint8_t cid[16];
+    int32_t cardinality;
+    char    category[32], name[64];
+} ClassInfo;
+
+typedef int32_t  (CALL *QueryFn)  (Object*, const uint8_t* iid, Object** result);
+typedef uint32_t (CALL *CountFn)  (Object*);                      /* release, countClasses */
+typedef int32_t  (CALL *InfoFn)   (Object*, int32_t index, ClassInfo* info);
+typedef int32_t  (CALL *CreateFn) (Object*, const uint8_t* cid, const uint8_t* iid,
+                                   Object** result);
+
+/* The module's exports. InitDll takes no argument; in 64-bit code it ignores the one it gets. */
+typedef Object* (CALL *FactoryFn) (void);
+typedef bool    (*EnterFn) (void* lib);
+typedef bool    (*LeaveFn) (void);
+
+/* IComponent and IAudioProcessor, from the SDK's headers. */
+static const uint8_t componentId[16] = ID (0xE831FF31u, 0xF2D54301u, 0x928EBBEEu, 0x25697802u);
+static const uint8_t processorId[16] = ID (0x42043F99u, 0xB7DA453Cu, 0xA569E79Du, 0x9AAEC33Du);
+
+int main (int argc, char** argv)
+{
+    void* lib = argc > 1 ? OPEN (argv[1]) : NULL;
+    if (lib == NULL) { puts ("cannot load the module"); return 1; }
+
+    /* 1. The library's own exports, found by name. */
+    FactoryFn getFactory = (FactoryFn) FIND (lib, "GetPluginFactory");
+    EnterFn   enter      = (EnterFn)   FIND (lib, ENTRY);
+    LeaveFn   leave      = (LeaveFn)   FIND (lib, EXIT);
+    if (! getFactory || ! enter || ! leave) { puts ("not the exports of a VST3"); return 1; }
+    if (! enter (lib)) { puts ("the module refused to start"); return 1; }
+
+    /* 2. The factory. From here on nothing is found by name: calls go through tables. */
+    Object* factory = getFactory();
+    ClassInfo info, audio = { { 0 }, 0, "", "" };
+    int32_t count = (int32_t) ((CountFn) factory->table[countClasses]) (factory);
+    for (int32_t i = 0; i < count; ++i)
+    {
+        ((InfoFn) factory->table[getClassInfo]) (factory, i, &info);
+        printf ("class %d: %s (%s)\n", (int) i, info.name, info.category);
+        if (strcmp (info.category, "Audio Module Class") == 0) audio = info;
+    }
+
+    /* 3. One instance, asked for as an IComponent, then asked for its other face. */
+    Object *component = NULL, *processor = NULL;
+    ((CreateFn) factory->table[createInstance]) (factory, audio.cid, componentId, &component);
+    if (component == NULL) { puts ("no instance"); return 1; }
+    ((QueryFn) component->table[queryInterface]) (component, processorId, &processor);
+    printf ("IComponent: yes, IAudioProcessor: %s\n", processor != NULL ? "yes" : "no");
+    if (processor == NULL) return 1;
+
+    /* 4. Give everything back. The object deletes itself, inside the library that made it. */
+    unsigned one  = ((CountFn) processor->table[release]) (processor);
+    unsigned none = ((CountFn) component->table[release]) (component);
+    printf ("references left: %u, then %u\n", one, none);
+    ((CountFn) factory->table[release]) (factory);
+    leave();
+    return 0;
+}
+```
+
+```text
+class 0: NeonSynth (Audio Module Class)
+class 1: NeonSynth (Component Controller Class)
+IComponent: yes, IAudioProcessor: yes
+references left: 1, then 0
+```
+
+One object answered to both interfaces, and its count shows it: two references, one for each pointer the host was given. A real host goes on where this one stops. It passes itself to `initialize`, connects the controller, and starts the sequence of §20.6 that ends in `process`. The program leaves the module loaded and lets the end of the process unmap it.
+
+The listing is a file in [`docs/theory/listings`](listings/), compiled and run against each build by `tests/run_listings.py`, on Linux and on Windows. To do the same from Python, with a library that does the hosting, see §21.1.
+
+**Repository reading:** [`CMakeLists.txt`](https://github.com/kv244/NeonSynth/blob/v1.18.3/CMakeLists.txt) (`juce_add_plugin`, with the two codes), [`installer.nsi`](https://github.com/kv244/NeonSynth/blob/v1.18.3/installer.nsi), [`src/plugin/MidiLogger.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.3/src/plugin/MidiLogger.cpp). In JUCE 9.0.7: `modules/juce_audio_plugin_client/juce_audio_plugin_client_VST3.cpp`, from `initModule` to the end, and `VST3/juce_VST3ModuleInfo.h` beside it; in the VST3 SDK, whose comments are a good second text: `pluginterfaces/base/funknown.h` and `ipluginbase.h`, and `public.sdk/source/vst/hosting/module_win32.cpp`.
 
 ## 21. Programming NeonSynth from Python
 
