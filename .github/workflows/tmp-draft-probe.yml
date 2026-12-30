@@ -1,0 +1,26 @@
+name: TEMPORARY draft probe
+on:
+  push:
+    branches: [claude/project-thread-emx41a]
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - run: |
+          echo test > probe.txt
+          gh release create private-probe-a probe.txt --draft --prerelease --target "$GITHUB_SHA" --title "PRIVATE probe a" --notes x && echo "A with target: ok" || echo "A with target: refused"
+          gh release create private-probe-b probe.txt --draft --prerelease --title "PRIVATE probe b" --notes x && echo "B without target: ok" || echo "B without target: refused"
+          echo more > more.txt
+          gh release upload private-probe-b more.txt --clobber && echo "upload: ok" || echo "upload: refused"
+          gh release view private-probe-b --json isDraft,assets --jq '[.isDraft, (.assets|map(.name))]' || true
+          gh release view v1.18.3 && echo "v1.18.3 found" || echo "v1.18.3 not found"
+          gh api "repos/$GH_REPO/releases" --jq '.[]|select(.draft)|.tag_name'
+          curl -s "https://api.github.com/repos/$GH_REPO/releases?per_page=5" | jq -r '.[]|"public sees: " + .tag_name' || true
+          gh api "repos/$GH_REPO/releases/latest" --jq .tag_name
+          git ls-remote --tags "https://github.com/$GH_REPO" | grep private || echo "no private tag"
+          for t in private-probe-a private-probe-b; do gh release delete $t --yes && echo "deleted $t" || true; done
