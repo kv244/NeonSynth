@@ -160,6 +160,14 @@ jobs:
         with:
           python-version: '3.14'
 
+      # v1.18.3 (#210): the runner has the Visual C++ runtime installed, so a build that needs it
+      # passes every other step here and then fails to load on a PC without it.
+      - name: The binaries need no Visual C++ runtime
+        run: >
+          python tests/windows_imports.py
+          build/NeonSynth_artefacts/Release/VST3/NeonSynth.vst3
+          build/NeonSynth_artefacts/Release/Standalone/NeonSynth.exe
+
       - name: Install Python test dependencies
         run: pip install -r requirements-test.txt
 
@@ -241,7 +249,7 @@ jobs:
 
             ### Requirements
             - Windows 10 / 11 (64-bit)
-            - A VST3 host for the plugin. Tested in Ableton Live and Renoise
+            - A VST3 host for the plugin. Tested in Ableton Live, Renoise and Tracktion Waveform
 
             [Follow NeonSynth on Facebook](https://www.facebook.com/NeonSynthVST) for new releases and sounds.
 

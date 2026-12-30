@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>How Sine Waves Build a Square Wave: Fourier Series</title>
+  <meta name="description" content="How sine waves add up to a square wave: the Fourier series in plain words, why only odd harmonics, the Gibbs ripple, and the C++ that does it.">
+  <link rel="canonical" href="https://kv244.github.io/NeonSynth/learn/fourier-series-square-wave/">
+  <link rel="icon" href="../../favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="../../assets/icon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../assets/apple-touch-icon.png">
+
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="en_GB">
+  <meta property="og:site_name" content="NeonSynth">
+  <meta property="og:title" content="How Sine Waves Build a Square Wave: Fourier Series">
+  <meta property="og:description" content="How sine waves add up to a square wave: the Fourier series in plain words, why only odd harmonics, the Gibbs ripple, and the C++ that does it.">
+  <meta property="og:url" content="https://kv244.github.io/NeonSynth/learn/fourier-series-square-wave/">
+  <meta property="og:image" content="https://kv244.github.io/NeonSynth/assets/images/social-preview.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="How Sine Waves Build a Square Wave: Fourier Series">
+  <meta name="twitter:description" content="How sine waves add up to a square wave: the Fourier series in plain words, why only odd harmonics, the Gibbs ripple, and the C++ that does it.">
+  <meta name="twitter:image" content="https://kv244.github.io/NeonSynth/assets/images/social-preview.png">
+
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": [
+        "TechArticle",
+        "LearningResource"
+      ],
+      "headline": "How sine waves build a square wave: the Fourier series",
+      "name": "How Sine Waves Build a Square Wave: Fourier Series",
+      "description": "How sine waves add up to a square wave: the Fourier series in plain words, why only odd harmonics, the Gibbs ripple, and the C++ that does it.",
+      "url": "https://kv244.github.io/NeonSynth/learn/fourier-series-square-wave/",
+      "inLanguage": "en",
+      "learningResourceType": "Lesson",
+      "educationalLevel": "Beginner",
+      "teaches": "Fourier series, additive synthesis, harmonics, square wave, Gibbs phenomenon, wavetables",
+      "isAccessibleForFree": true,
+      "image": "https://kv244.github.io/NeonSynth/assets/images/fig11-harmonics.png",
+      "author": {
+        "@type": "Person",
+        "name": "Razvan Julian Petrescu"
+      },
+      "isPartOf": {
+        "@type": "Course",
+        "name": "Learn synthesis with code",
+        "url": "https://kv244.github.io/NeonSynth/learn/",
+        "description": "Free lessons on how synths work, with the maths and C++ behind each: Fourier series, aliasing and BLEP, zero-delay filters, FM, granular synthesis, Karplus-Strong.",
+        "provider": {
+          "@type": "Person",
+          "name": "Razvan Julian Petrescu"
+        }
+      },
+      "about": {
+        "@type": "SoftwareApplication",
+        "name": "NeonSynth",
+        "url": "https://kv244.github.io/NeonSynth/",
+        "applicationCategory": "MultimediaApplication",
+        "operatingSystem": "Windows 10, Windows 11"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "NeonSynth",
+          "item": "https://kv244.github.io/NeonSynth/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Lessons",
+          "item": "https://kv244.github.io/NeonSynth/learn/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Sines, squares and the Fourier series",
+          "item": "https://kv244.github.io/NeonSynth/learn/fourier-series-square-wave/"
+        }
+      ]
+    }
+  ]
+}
+  </script>
+
+  <link rel="preload" href="../../assets/fonts/VT323-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../styles.css">
+  <link rel="stylesheet" href="../../learn/learn.css">
+  <!-- @CF_BEACON@ -->
+</head>
+<body class="scanlines-on">
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="../../" class="brand">
+        <img class="brand-icon" src="../../assets/brand-icon.png" width="40" height="40" alt="">
+        <span>NEONSYNTH</span>
+      </a>
+
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Toggle navigation">
+        Menu
+      </button>
+
+      <nav id="primary-nav" class="nav-links" aria-label="Primary">
+        <a href="../../">Home</a>
+        <a href="../../learn/">Lessons</a>
+        <a href="https://github.com/kv244/NeonSynth/blob/master/docs/theory/DSP-Behind-NeonSynth.md">Book</a>
+        <a href="https://github.com/kv244/NeonSynth">Source</a>
+        <button id="scanlines-btn" class="btn-scanlines" type="button" aria-pressed="true">[SCANLINES]</button>
+        <a href="https://kv244.github.io/NeonSynth/download/release/" class="btn btn-cyan btn-sm">Download Free</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top" class="container">
+    <article class="lesson">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="../../">NeonSynth</a><span aria-hidden="true">/</span><a href="../">Lessons</a><span aria-hidden="true">/</span><span>Sines, squares and the Fourier series</span></nav>
+      <p class="eyebrow">LESSON 1 &middot; EXPERIMENTAL</p>
+      <p class="exp-note"><strong>Experimental.</strong> These lessons are new and may change or disappear. Spotted a mistake? <a href="https://github.com/kv244/NeonSynth/issues">Open an issue</a>.</p>
+      <h1>How sine waves build a square wave: the Fourier series</h1>
+      <p class="standfirst">A square wave has flat tops and straight sides. A sine wave is all curves. Yet add enough sines together and you get a square. This lesson shows which sines you need, how loud each one is, and why the corners never come out quite perfect.</p>
+
+      <h2>Hear it</h2>
+      <audio controls preload="none" aria-label="A square wave built from sine waves, one harmonic at a time"><source src="../../assets/learn/square-from-sines.mp3" type="audio/mpeg"></audio>
+      <p class="muted">One note, A2 (110 Hz). It starts as a single sine. Harmonic 3 joins at 2.5 seconds, harmonic 5 at 4.5 and harmonic 7 at 6. By 12 seconds all the odd harmonics up to 31 are there. The pitch never changes; only the tone does.</p>
+      <figure>
+        <svg viewBox="0 0 720 440" role="img" aria-labelledby="f1t" xmlns="http://www.w3.org/2000/svg"><title id="f1t">Four stages of a square wave: harmonic 1 alone, harmonics 1 and 3, harmonics 1 to 9, and harmonics 1 to 31, each drawn over the ideal square.</title><rect width="720" height="440" fill="#030807"/><text x="20" y="30" font-family="IBM Plex Mono, monospace" font-size="17" fill="#ffc044">harmonic 1</text><rect x="20" y="40" width="330" height="160" fill="none" stroke="#1f5f5a"/><line x1="20" x2="350" y1="120.0" y2="120.0" stroke="#123b38"/><path d="M20.0,120.0 V62.9 H102.5 V177.1 H185.0 V62.9 H267.5 V177.1 H350.0" fill="none" stroke="#ffc044" stroke-width="1.3" stroke-dasharray="6 5" opacity=".75"/><path d="M20.0,120.0 L21.4,116.2 L22.8,112.4 L24.1,108.6 L25.5,104.9 L26.9,101.2 L28.2,97.5 L29.6,93.9 L31.0,90.4 L32.4,87.0 L33.8,83.6 L35.1,80.4 L36.5,77.2 L37.9,74.2 L39.2,71.3 L40.6,68.6 L42.0,65.9 L43.4,63.5 L44.8,61.1 L46.1,59.0 L47.5,57.0 L48.9,55.2 L50.2,53.5 L51.6,52.1 L53.0,50.8 L54.4,49.7 L55.8,48.8 L57.1,48.1 L58.5,47.6 L59.9,47.3 L61.2,47.2 L62.6,47.3 L64.0,47.6 L65.4,48.1 L66.8,48.8 L68.1,49.7 L69.5,50.8 L70.9,52.1 L72.2,53.5 L73.6,55.2 L75.0,57.0 L76.4,59.0 L77.8,61.1 L79.1,63.5 L80.5,65.9 L81.9,68.6 L83.2,71.3 L84.6,74.2 L86.0,77.2 L87.4,80.4 L88.8,83.6 L90.1,87.0 L91.5,90.4 L92.9,93.9 L94.2,97.5 L95.6,101.2 L97.0,104.9 L98.4,108.6 L99.8,112.4 L101.1,116.2 L102.5,120.0 L103.9,123.8 L105.3,127.6 L106.6,131.4 L108.0,135.1 L109.4,138.8 L110.8,142.5 L112.1,146.1 L113.5,149.6 L114.9,153.0 L116.2,156.4 L117.6,159.6 L119.0,162.8 L120.4,165.8 L121.8,168.7 L123.1,171.4 L124.5,174.1 L125.9,176.5 L127.2,178.9 L128.6,181.0 L130.0,183.0 L131.4,184.8 L132.8,186.5 L134.1,187.9 L135.5,189.2 L136.9,190.3 L138.2,191.2 L139.6,191.9 L141.0,192.4 L142.4,192.7 L143.8,192.8 L145.1,192.7 L146.5,192.4 L147.9,191.9 L149.2,191.2 L150.6,190.3 L152.0,189.2 L153.4,187.9 L154.8,186.5 L156.1,184.8 L157.5,183.0 L158.9,181.0 L160.2,178.9 L161.6,176.5 L163.0,174.1 L164.4,171.4 L165.8,168.7 L167.1,165.8 L168.5,162.8 L169.9,159.6 L171.2,156.4 L172.6,153.0 L174.0,149.6 L175.4,146.1 L176.8,142.5 L178.1,138.8 L179.5,135.1 L180.9,131.4 L182.2,127.6 L183.6,123.8 L185.0,120.0 L186.4,116.2 L187.8,112.4 L189.1,108.6 L190.5,104.9 L191.9,101.2 L193.2,97.5 L194.6,93.9 L196.0,90.4 L197.4,87.0 L198.8,83.6 L200.1,80.4 L201.5,77.2 L202.9,74.2 L204.2,71.3 L205.6,68.6 L207.0,65.9 L208.4,63.5 L209.7,61.1 L211.1,59.0 L212.5,57.0 L213.9,55.2 L215.2,53.5 L216.6,52.1 L218.0,50.8 L219.4,49.7 L220.7,48.8 L222.1,48.1 L223.5,47.6 L224.9,47.3 L226.2,47.2 L227.6,47.3 L229.0,47.6 L230.4,48.1 L231.8,48.8 L233.1,49.7 L234.5,50.8 L235.9,52.1 L237.2,53.5 L238.6,55.2 L240.0,57.0 L241.4,59.0 L242.8,61.1 L244.1,63.5 L245.5,65.9 L246.9,68.6 L248.2,71.3 L249.6,74.2 L251.0,77.2 L252.4,80.4 L253.8,83.6 L255.1,87.0 L256.5,90.4 L257.9,93.9 L259.2,97.5 L260.6,101.2 L262.0,104.9 L263.4,108.6 L264.8,112.4 L266.1,116.2 L267.5,120.0 L268.9,123.8 L270.2,127.6 L271.6,131.4 L273.0,135.1 L274.4,138.8 L275.8,142.5 L277.1,146.1 L278.5,149.6 L279.9,153.0 L281.2,156.4 L282.6,159.6 L284.0,162.8 L285.4,165.8 L286.8,168.7 L288.1,171.4 L289.5,174.1 L290.9,176.5 L292.2,178.9 L293.6,181.0 L295.0,183.0 L296.4,184.8 L297.8,186.5 L299.1,187.9 L300.5,189.2 L301.9,190.3 L303.2,191.2 L304.6,191.9 L306.0,192.4 L307.4,192.7 L308.8,192.8 L310.1,192.7 L311.5,192.4 L312.9,191.9 L314.2,191.2 L315.6,190.3 L317.0,189.2 L318.4,187.9 L319.8,186.5 L321.1,184.8 L322.5,183.0 L323.9,181.0 L325.2,178.9 L326.6,176.5 L328.0,174.1 L329.4,171.4 L330.8,168.7 L332.1,165.8 L333.5,162.8 L334.9,159.6 L336.2,156.4 L337.6,153.0 L339.0,149.6 L340.4,146.1 L341.8,142.5 L343.1,138.8 L344.5,135.1 L345.9,131.4 L347.2,127.6 L348.6,123.8 L350.0,120.0" fill="none" stroke="#25e6f2" stroke-width="2.2" stroke-linejoin="round"/><text x="370" y="30" font-family="IBM Plex Mono, monospace" font-size="17" fill="#ffc044">harmonics 1, 3</text><rect x="370" y="40" width="330" height="160" fill="none" stroke="#1f5f5a"/><line x1="370" x2="700" y1="120.0" y2="120.0" stroke="#123b38"/><path d="M370.0,120.0 V62.9 H452.5 V177.1 H535.0 V62.9 H617.5 V177.1 H700.0" fill="none" stroke="#ffc044" stroke-width="1.3" stroke-dasharray="6 5" opacity=".75"/><path d="M370.0,120.0 L371.4,112.4 L372.8,104.9 L374.1,97.6 L375.5,90.6 L376.9,84.0 L378.2,77.9 L379.6,72.3 L381.0,67.3 L382.4,63.0 L383.8,59.4 L385.1,56.4 L386.5,54.2 L387.9,52.6 L389.2,51.7 L390.6,51.4 L392.0,51.7 L393.4,52.4 L394.8,53.6 L396.1,55.2 L397.5,57.0 L398.9,59.0 L400.2,61.0 L401.6,63.1 L403.0,65.1 L404.4,66.9 L405.8,68.5 L407.1,69.7 L408.5,70.7 L409.9,71.3 L411.2,71.5 L412.6,71.3 L414.0,70.7 L415.4,69.7 L416.8,68.5 L418.1,66.9 L419.5,65.1 L420.9,63.1 L422.2,61.0 L423.6,59.0 L425.0,57.0 L426.4,55.2 L427.8,53.6 L429.1,52.4 L430.5,51.7 L431.9,51.4 L433.2,51.7 L434.6,52.6 L436.0,54.2 L437.4,56.4 L438.8,59.4 L440.1,63.0 L441.5,67.3 L442.9,72.3 L444.2,77.9 L445.6,84.0 L447.0,90.6 L448.4,97.6 L449.8,104.9 L451.1,112.4 L452.5,120.0 L453.9,127.6 L455.2,135.1 L456.6,142.4 L458.0,149.4 L459.4,156.0 L460.8,162.1 L462.1,167.7 L463.5,172.7 L464.9,177.0 L466.2,180.6 L467.6,183.6 L469.0,185.8 L470.4,187.4 L471.8,188.3 L473.1,188.6 L474.5,188.3 L475.9,187.6 L477.2,186.4 L478.6,184.8 L480.0,183.0 L481.4,181.0 L482.8,179.0 L484.1,176.9 L485.5,174.9 L486.9,173.1 L488.2,171.5 L489.6,170.3 L491.0,169.3 L492.4,168.7 L493.8,168.5 L495.1,168.7 L496.5,169.3 L497.9,170.3 L499.2,171.5 L500.6,173.1 L502.0,174.9 L503.4,176.9 L504.8,179.0 L506.1,181.0 L507.5,183.0 L508.9,184.8 L510.2,186.4 L511.6,187.6 L513.0,188.3 L514.4,188.6 L515.8,188.3 L517.1,187.4 L518.5,185.8 L519.9,183.6 L521.2,180.6 L522.6,177.0 L524.0,172.7 L525.4,167.7 L526.8,162.1 L528.1,156.0 L529.5,149.4 L530.9,142.4 L532.2,135.1 L533.6,127.6 L535.0,120.0 L536.4,112.4 L537.8,104.9 L539.1,97.6 L540.5,90.6 L541.9,84.0 L543.2,77.9 L544.6,72.3 L546.0,67.3 L547.4,63.0 L548.8,59.4 L550.1,56.4 L551.5,54.2 L552.9,52.6 L554.2,51.7 L555.6,51.4 L557.0,51.7 L558.4,52.4 L559.8,53.6 L561.1,55.2 L562.5,57.0 L563.9,59.0 L565.2,61.0 L566.6,63.1 L568.0,65.1 L569.4,66.9 L570.8,68.5 L572.1,69.7 L573.5,70.7 L574.9,71.3 L576.2,71.5 L577.6,71.3 L579.0,70.7 L580.4,69.7 L581.8,68.5 L583.1,66.9 L584.5,65.1 L585.9,63.1 L587.2,61.0 L588.6,59.0 L590.0,57.0 L591.4,55.2 L592.8,53.6 L594.1,52.4 L595.5,51.7 L596.9,51.4 L598.2,51.7 L599.6,52.6 L601.0,54.2 L602.4,56.4 L603.8,59.4 L605.1,63.0 L606.5,67.3 L607.9,72.3 L609.2,77.9 L610.6,84.0 L612.0,90.6 L613.4,97.6 L614.8,104.9 L616.1,112.4 L617.5,120.0 L618.9,127.6 L620.2,135.1 L621.6,142.4 L623.0,149.4 L624.4,156.0 L625.8,162.1 L627.1,167.7 L628.5,172.7 L629.9,177.0 L631.2,180.6 L632.6,183.6 L634.0,185.8 L635.4,187.4 L636.8,188.3 L638.1,188.6 L639.5,188.3 L640.9,187.6 L642.2,186.4 L643.6,184.8 L645.0,183.0 L646.4,181.0 L647.8,179.0 L649.1,176.9 L650.5,174.9 L651.9,173.1 L653.2,171.5 L654.6,170.3 L656.0,169.3 L657.4,168.7 L658.8,168.5 L660.1,168.7 L661.5,169.3 L662.9,170.3 L664.2,171.5 L665.6,173.1 L667.0,174.9 L668.4,176.9 L669.8,179.0 L671.1,181.0 L672.5,183.0 L673.9,184.8 L675.2,186.4 L676.6,187.6 L678.0,188.3 L679.4,188.6 L680.8,188.3 L682.1,187.4 L683.5,185.8 L684.9,183.6 L686.2,180.6 L687.6,177.0 L689.0,172.7 L690.4,167.7 L691.8,162.1 L693.1,156.0 L694.5,149.4 L695.9,142.4 L697.2,135.1 L698.6,127.6 L700.0,120.0" fill="none" stroke="#25e6f2" stroke-width="2.2" stroke-linejoin="round"/><text x="20" y="245" font-family="IBM Plex Mono, monospace" font-size="17" fill="#ffc044">harmonics 1, 3, 5, 7, 9</text><rect x="20" y="255" width="330" height="160" fill="none" stroke="#1f5f5a"/><line x1="20" x2="350" y1="335.0" y2="335.0" stroke="#123b38"/><path d="M20.0,335.0 V277.9 H102.5 V392.1 H185.0 V277.9 H267.5 V392.1 H350.0" fill="none" stroke="#ffc044" stroke-width="1.3" stroke-dasharray="6 5" opacity=".75"/><path d="M20.0,335.0 L21.4,316.2 L22.8,299.1 L24.1,285.1 L25.5,275.0 L26.9,269.2 L28.2,267.4 L29.6,268.9 L31.0,272.3 L32.4,276.6 L33.8,280.4 L35.1,282.9 L36.5,283.8 L37.9,283.0 L39.2,281.0 L40.6,278.3 L42.0,275.8 L43.4,274.1 L44.8,273.4 L46.1,274.0 L47.5,275.6 L48.9,277.7 L50.2,279.7 L51.6,281.1 L53.0,281.6 L54.4,281.1 L55.8,279.8 L57.1,277.9 L58.5,276.1 L59.9,274.7 L61.2,274.3 L62.6,274.7 L64.0,276.1 L65.4,277.9 L66.8,279.8 L68.1,281.1 L69.5,281.6 L70.9,281.1 L72.2,279.7 L73.6,277.7 L75.0,275.6 L76.4,274.0 L77.8,273.4 L79.1,274.1 L80.5,275.8 L81.9,278.3 L83.2,281.0 L84.6,283.0 L86.0,283.8 L87.4,282.9 L88.8,280.4 L90.1,276.6 L91.5,272.3 L92.9,268.9 L94.2,267.4 L95.6,269.2 L97.0,275.0 L98.4,285.1 L99.8,299.1 L101.1,316.2 L102.5,335.0 L103.9,353.8 L105.3,370.9 L106.6,384.9 L108.0,395.0 L109.4,400.8 L110.8,402.6 L112.1,401.1 L113.5,397.7 L114.9,393.4 L116.2,389.6 L117.6,387.1 L119.0,386.2 L120.4,387.0 L121.8,389.0 L123.1,391.7 L124.5,394.2 L125.9,395.9 L127.2,396.6 L128.6,396.0 L130.0,394.4 L131.4,392.3 L132.8,390.3 L134.1,388.9 L135.5,388.4 L136.9,388.9 L138.2,390.2 L139.6,392.1 L141.0,393.9 L142.4,395.3 L143.8,395.7 L145.1,395.3 L146.5,393.9 L147.9,392.1 L149.2,390.2 L150.6,388.9 L152.0,388.4 L153.4,388.9 L154.8,390.3 L156.1,392.3 L157.5,394.4 L158.9,396.0 L160.2,396.6 L161.6,395.9 L163.0,394.2 L164.4,391.7 L165.8,389.0 L167.1,387.0 L168.5,386.2 L169.9,387.1 L171.2,389.6 L172.6,393.4 L174.0,397.7 L175.4,401.1 L176.8,402.6 L178.1,400.8 L179.5,395.0 L180.9,384.9 L182.2,370.9 L183.6,353.8 L185.0,335.0 L186.4,316.2 L187.8,299.1 L189.1,285.1 L190.5,275.0 L191.9,269.2 L193.2,267.4 L194.6,268.9 L196.0,272.3 L197.4,276.6 L198.8,280.4 L200.1,282.9 L201.5,283.8 L202.9,283.0 L204.2,281.0 L205.6,278.3 L207.0,275.8 L208.4,274.1 L209.7,273.4 L211.1,274.0 L212.5,275.6 L213.9,277.7 L215.2,279.7 L216.6,281.1 L218.0,281.6 L219.4,281.1 L220.7,279.8 L222.1,277.9 L223.5,276.1 L224.9,274.7 L226.2,274.3 L227.6,274.7 L229.0,276.1 L230.4,277.9 L231.8,279.8 L233.1,281.1 L234.5,281.6 L235.9,281.1 L237.2,279.7 L238.6,277.7 L240.0,275.6 L241.4,274.0 L242.8,273.4 L244.1,274.1 L245.5,275.8 L246.9,278.3 L248.2,281.0 L249.6,283.0 L251.0,283.8 L252.4,282.9 L253.8,280.4 L255.1,276.6 L256.5,272.3 L257.9,268.9 L259.2,267.4 L260.6,269.2 L262.0,275.0 L263.4,285.1 L264.8,299.1 L266.1,316.2 L267.5,335.0 L268.9,353.8 L270.2,370.9 L271.6,384.9 L273.0,395.0 L274.4,400.8 L275.8,402.6 L277.1,401.1 L278.5,397.7 L279.9,393.4 L281.2,389.6 L282.6,387.1 L284.0,386.2 L285.4,387.0 L286.8,389.0 L288.1,391.7 L289.5,394.2 L290.9,395.9 L292.2,396.6 L293.6,396.0 L295.0,394.4 L296.4,392.3 L297.8,390.3 L299.1,388.9 L300.5,388.4 L301.9,388.9 L303.2,390.2 L304.6,392.1 L306.0,393.9 L307.4,395.3 L308.8,395.7 L310.1,395.3 L311.5,393.9 L312.9,392.1 L314.2,390.2 L315.6,388.9 L317.0,388.4 L318.4,388.9 L319.8,390.3 L321.1,392.3 L322.5,394.4 L323.9,396.0 L325.2,396.6 L326.6,395.9 L328.0,394.2 L329.4,391.7 L330.8,389.0 L332.1,387.0 L333.5,386.2 L334.9,387.1 L336.2,389.6 L337.6,393.4 L339.0,397.7 L340.4,401.1 L341.8,402.6 L343.1,400.8 L344.5,395.0 L345.9,384.9 L347.2,370.9 L348.6,353.8 L350.0,335.0" fill="none" stroke="#25e6f2" stroke-width="2.2" stroke-linejoin="round"/><text x="370" y="245" font-family="IBM Plex Mono, monospace" font-size="17" fill="#ffc044">all odd harmonics to 31</text><rect x="370" y="255" width="330" height="160" fill="none" stroke="#1f5f5a"/><line x1="370" x2="700" y1="335.0" y2="335.0" stroke="#123b38"/><path d="M370.0,335.0 V277.9 H452.5 V392.1 H535.0 V277.9 H617.5 V392.1 H700.0" fill="none" stroke="#ffc044" stroke-width="1.3" stroke-dasharray="6 5" opacity=".75"/><path d="M370.0,335.0 L370.5,314.5 L370.9,296.1 L371.4,281.8 L371.9,272.4 L372.4,268.1 L372.8,268.1 L373.3,271.2 L373.8,275.6 L374.2,279.8 L374.7,282.6 L375.2,283.4 L375.7,282.5 L376.1,280.2 L376.6,277.5 L377.1,275.3 L377.5,274.1 L378.0,274.2 L378.5,275.5 L379.0,277.3 L379.4,279.1 L379.9,280.4 L380.4,280.8 L380.8,280.2 L381.3,279.0 L381.8,277.4 L382.3,276.2 L382.7,275.5 L383.2,275.6 L383.7,276.4 L384.1,277.6 L384.6,278.8 L385.1,279.7 L385.6,279.9 L386.0,279.4 L386.5,278.5 L387.0,277.4 L387.4,276.5 L387.9,276.1 L388.4,276.2 L388.9,276.9 L389.3,277.8 L389.8,278.7 L390.3,279.3 L390.7,279.4 L391.2,279.1 L391.7,278.3 L392.2,277.5 L392.6,276.7 L393.1,276.4 L393.6,276.5 L394.0,277.1 L394.5,277.9 L395.0,278.6 L395.5,279.1 L395.9,279.2 L396.4,278.9 L396.9,278.2 L397.3,277.5 L397.8,276.8 L398.3,276.6 L398.8,276.7 L399.2,277.2 L399.7,277.9 L400.2,278.6 L400.6,279.0 L401.1,279.1 L401.6,278.7 L402.1,278.1 L402.5,277.4 L403.0,276.9 L403.5,276.7 L403.9,276.8 L404.4,277.3 L404.9,278.0 L405.4,278.6 L405.8,279.0 L406.3,279.0 L406.8,278.6 L407.2,278.1 L407.7,277.4 L408.2,276.9 L408.7,276.7 L409.1,276.9 L409.6,277.4 L410.1,278.0 L410.5,278.6 L411.0,278.9 L411.5,278.9 L412.0,278.6 L412.4,278.0 L412.9,277.4 L413.4,276.9 L413.8,276.7 L414.3,276.9 L414.8,277.4 L415.3,278.1 L415.7,278.6 L416.2,279.0 L416.7,279.0 L417.1,278.6 L417.6,278.0 L418.1,277.3 L418.6,276.8 L419.0,276.7 L419.5,276.9 L420.0,277.4 L420.4,278.1 L420.9,278.7 L421.4,279.1 L421.9,279.0 L422.3,278.6 L422.8,277.9 L423.3,277.2 L423.7,276.7 L424.2,276.6 L424.7,276.8 L425.2,277.5 L425.6,278.2 L426.1,278.9 L426.6,279.2 L427.0,279.1 L427.5,278.6 L428.0,277.9 L428.5,277.1 L428.9,276.5 L429.4,276.4 L429.9,276.7 L430.3,277.5 L430.8,278.3 L431.3,279.1 L431.8,279.4 L432.2,279.3 L432.7,278.7 L433.2,277.8 L433.6,276.9 L434.1,276.2 L434.6,276.1 L435.1,276.5 L435.5,277.4 L436.0,278.5 L436.5,279.4 L436.9,279.9 L437.4,279.7 L437.9,278.8 L438.4,277.6 L438.8,276.4 L439.3,275.6 L439.8,275.5 L440.2,276.2 L440.7,277.4 L441.2,279.0 L441.7,280.2 L442.1,280.8 L442.6,280.4 L443.1,279.1 L443.5,277.3 L444.0,275.5 L444.5,274.2 L445.0,274.1 L445.4,275.3 L445.9,277.5 L446.4,280.2 L446.8,282.5 L447.3,283.4 L447.8,282.6 L448.3,279.8 L448.7,275.6 L449.2,271.2 L449.7,268.1 L450.1,268.1 L450.6,272.4 L451.1,281.8 L451.6,296.1 L452.0,314.5 L452.5,335.0 L453.0,355.5 L453.4,373.9 L453.9,388.2 L454.4,397.6 L454.9,401.9 L455.3,401.9 L455.8,398.8 L456.3,394.4 L456.7,390.2 L457.2,387.4 L457.7,386.6 L458.2,387.5 L458.6,389.8 L459.1,392.5 L459.6,394.7 L460.0,395.9 L460.5,395.8 L461.0,394.5 L461.5,392.7 L461.9,390.9 L462.4,389.6 L462.9,389.2 L463.3,389.8 L463.8,391.0 L464.3,392.6 L464.8,393.8 L465.2,394.5 L465.7,394.4 L466.2,393.6 L466.6,392.4 L467.1,391.2 L467.6,390.3 L468.1,390.1 L468.5,390.6 L469.0,391.5 L469.5,392.6 L469.9,393.5 L470.4,393.9 L470.9,393.8 L471.4,393.1 L471.8,392.2 L472.3,391.3 L472.8,390.7 L473.2,390.6 L473.7,390.9 L474.2,391.7 L474.7,392.5 L475.1,393.3 L475.6,393.6 L476.1,393.5 L476.5,392.9 L477.0,392.1 L477.5,391.4 L478.0,390.9 L478.4,390.8 L478.9,391.1 L479.4,391.8 L479.8,392.5 L480.3,393.2 L480.8,393.4 L481.3,393.3 L481.7,392.8 L482.2,392.1 L482.7,391.4 L483.1,391.0 L483.6,390.9 L484.1,391.3 L484.6,391.9 L485.0,392.6 L485.5,393.1 L486.0,393.3 L486.4,393.2 L486.9,392.7 L487.4,392.0 L487.9,391.4 L488.3,391.0 L488.8,391.0 L489.3,391.4 L489.7,391.9 L490.2,392.6 L490.7,393.1 L491.2,393.3 L491.6,393.1 L492.1,392.6 L492.6,392.0 L493.0,391.4 L493.5,391.1 L494.0,391.1 L494.5,391.4 L494.9,392.0 L495.4,392.6 L495.9,393.1 L496.3,393.3 L496.8,393.1 L497.3,392.6 L497.8,391.9 L498.2,391.4 L498.7,391.0 L499.2,391.0 L499.6,391.4 L500.1,392.0 L500.6,392.7 L501.1,393.2 L501.5,393.3 L502.0,393.1 L502.5,392.6 L502.9,391.9 L503.4,391.3 L503.9,390.9 L504.4,391.0 L504.8,391.4 L505.3,392.1 L505.8,392.8 L506.2,393.3 L506.7,393.4 L507.2,393.2 L507.7,392.5 L508.1,391.8 L508.6,391.1 L509.1,390.8 L509.5,390.9 L510.0,391.4 L510.5,392.1 L511.0,392.9 L511.4,393.5 L511.9,393.6 L512.4,393.3 L512.8,392.5 L513.3,391.7 L513.8,390.9 L514.3,390.6 L514.7,390.7 L515.2,391.3 L515.7,392.2 L516.1,393.1 L516.6,393.8 L517.1,393.9 L517.6,393.5 L518.0,392.6 L518.5,391.5 L519.0,390.6 L519.4,390.1 L519.9,390.3 L520.4,391.2 L520.9,392.4 L521.3,393.6 L521.8,394.4 L522.3,394.5 L522.7,393.8 L523.2,392.6 L523.7,391.0 L524.2,389.8 L524.6,389.2 L525.1,389.6 L525.6,390.9 L526.0,392.7 L526.5,394.5 L527.0,395.8 L527.5,395.9 L527.9,394.7 L528.4,392.5 L528.9,389.8 L529.3,387.5 L529.8,386.6 L530.3,387.4 L530.8,390.2 L531.2,394.4 L531.7,398.8 L532.2,401.9 L532.6,401.9 L533.1,397.6 L533.6,388.2 L534.1,373.9 L534.5,355.5 L535.0,335.0 L535.5,314.5 L535.9,296.1 L536.4,281.8 L536.9,272.4 L537.4,268.1 L537.8,268.1 L538.3,271.2 L538.8,275.6 L539.2,279.8 L539.7,282.6 L540.2,283.4 L540.7,282.5 L541.1,280.2 L541.6,277.5 L542.1,275.3 L542.5,274.1 L543.0,274.2 L543.5,275.5 L544.0,277.3 L544.4,279.1 L544.9,280.4 L545.4,280.8 L545.8,280.2 L546.3,279.0 L546.8,277.4 L547.3,276.2 L547.7,275.5 L548.2,275.6 L548.7,276.4 L549.1,277.6 L549.6,278.8 L550.1,279.7 L550.6,279.9 L551.0,279.4 L551.5,278.5 L552.0,277.4 L552.4,276.5 L552.9,276.1 L553.4,276.2 L553.9,276.9 L554.3,277.8 L554.8,278.7 L555.3,279.3 L555.7,279.4 L556.2,279.1 L556.7,278.3 L557.2,277.5 L557.6,276.7 L558.1,276.4 L558.6,276.5 L559.0,277.1 L559.5,277.9 L560.0,278.6 L560.5,279.1 L560.9,279.2 L561.4,278.9 L561.9,278.2 L562.3,277.5 L562.8,276.8 L563.3,276.6 L563.8,276.7 L564.2,277.2 L564.7,277.9 L565.2,278.6 L565.6,279.0 L566.1,279.1 L566.6,278.7 L567.1,278.1 L567.5,277.4 L568.0,276.9 L568.5,276.7 L568.9,276.8 L569.4,277.3 L569.9,278.0 L570.4,278.6 L570.8,279.0 L571.3,279.0 L571.8,278.6 L572.2,278.1 L572.7,277.4 L573.2,276.9 L573.7,276.7 L574.1,276.9 L574.6,277.4 L575.1,278.0 L575.5,278.6 L576.0,278.9 L576.5,278.9 L577.0,278.6 L577.4,278.0 L577.9,277.4 L578.4,276.9 L578.8,276.7 L579.3,276.9 L579.8,277.4 L580.3,278.1 L580.7,278.6 L581.2,279.0 L581.7,279.0 L582.1,278.6 L582.6,278.0 L583.1,277.3 L583.6,276.8 L584.0,276.7 L584.5,276.9 L585.0,277.4 L585.4,278.1 L585.9,278.7 L586.4,279.1 L586.9,279.0 L587.3,278.6 L587.8,277.9 L588.3,277.2 L588.7,276.7 L589.2,276.6 L589.7,276.8 L590.2,277.5 L590.6,278.2 L591.1,278.9 L591.6,279.2 L592.0,279.1 L592.5,278.6 L593.0,277.9 L593.5,277.1 L593.9,276.5 L594.4,276.4 L594.9,276.7 L595.3,277.5 L595.8,278.3 L596.3,279.1 L596.8,279.4 L597.2,279.3 L597.7,278.7 L598.2,277.8 L598.6,276.9 L599.1,276.2 L599.6,276.1 L600.1,276.5 L600.5,277.4 L601.0,278.5 L601.5,279.4 L601.9,279.9 L602.4,279.7 L602.9,278.8 L603.4,277.6 L603.8,276.4 L604.3,275.6 L604.8,275.5 L605.2,276.2 L605.7,277.4 L606.2,279.0 L606.7,280.2 L607.1,280.8 L607.6,280.4 L608.1,279.1 L608.5,277.3 L609.0,275.5 L609.5,274.2 L610.0,274.1 L610.4,275.3 L610.9,277.5 L611.4,280.2 L611.8,282.5 L612.3,283.4 L612.8,282.6 L613.3,279.8 L613.7,275.6 L614.2,271.2 L614.7,268.1 L615.1,268.1 L615.6,272.4 L616.1,281.8 L616.6,296.1 L617.0,314.5 L617.5,335.0 L618.0,355.5 L618.4,373.9 L618.9,388.2 L619.4,397.6 L619.9,401.9 L620.3,401.9 L620.8,398.8 L621.3,394.4 L621.7,390.2 L622.2,387.4 L622.7,386.6 L623.2,387.5 L623.6,389.8 L624.1,392.5 L624.6,394.7 L625.0,395.9 L625.5,395.8 L626.0,394.5 L626.5,392.7 L626.9,390.9 L627.4,389.6 L627.9,389.2 L628.3,389.8 L628.8,391.0 L629.3,392.6 L629.8,393.8 L630.2,394.5 L630.7,394.4 L631.2,393.6 L631.6,392.4 L632.1,391.2 L632.6,390.3 L633.1,390.1 L633.5,390.6 L634.0,391.5 L634.5,392.6 L634.9,393.5 L635.4,393.9 L635.9,393.8 L636.4,393.1 L636.8,392.2 L637.3,391.3 L637.8,390.7 L638.2,390.6 L638.7,390.9 L639.2,391.7 L639.7,392.5 L640.1,393.3 L640.6,393.6 L641.1,393.5 L641.5,392.9 L642.0,392.1 L642.5,391.4 L643.0,390.9 L643.4,390.8 L643.9,391.1 L644.4,391.8 L644.8,392.5 L645.3,393.2 L645.8,393.4 L646.3,393.3 L646.7,392.8 L647.2,392.1 L647.7,391.4 L648.1,391.0 L648.6,390.9 L649.1,391.3 L649.6,391.9 L650.0,392.6 L650.5,393.1 L651.0,393.3 L651.4,393.2 L651.9,392.7 L652.4,392.0 L652.9,391.4 L653.3,391.0 L653.8,391.0 L654.3,391.4 L654.7,391.9 L655.2,392.6 L655.7,393.1 L656.2,393.3 L656.6,393.1 L657.1,392.6 L657.6,392.0 L658.0,391.4 L658.5,391.1 L659.0,391.1 L659.5,391.4 L659.9,392.0 L660.4,392.6 L660.9,393.1 L661.3,393.3 L661.8,393.1 L662.3,392.6 L662.8,391.9 L663.2,391.4 L663.7,391.0 L664.2,391.0 L664.6,391.4 L665.1,392.0 L665.6,392.7 L666.1,393.2 L666.5,393.3 L667.0,393.1 L667.5,392.6 L667.9,391.9 L668.4,391.3 L668.9,390.9 L669.4,391.0 L669.8,391.4 L670.3,392.1 L670.8,392.8 L671.2,393.3 L671.7,393.4 L672.2,393.2 L672.7,392.5 L673.1,391.8 L673.6,391.1 L674.1,390.8 L674.5,390.9 L675.0,391.4 L675.5,392.1 L676.0,392.9 L676.4,393.5 L676.9,393.6 L677.4,393.3 L677.8,392.5 L678.3,391.7 L678.8,390.9 L679.3,390.6 L679.7,390.7 L680.2,391.3 L680.7,392.2 L681.1,393.1 L681.6,393.8 L682.1,393.9 L682.6,393.5 L683.0,392.6 L683.5,391.5 L684.0,390.6 L684.4,390.1 L684.9,390.3 L685.4,391.2 L685.9,392.4 L686.3,393.6 L686.8,394.4 L687.3,394.5 L687.7,393.8 L688.2,392.6 L688.7,391.0 L689.2,389.8 L689.6,389.2 L690.1,389.6 L690.6,390.9 L691.0,392.7 L691.5,394.5 L692.0,395.8 L692.5,395.9 L692.9,394.7 L693.4,392.5 L693.9,389.8 L694.3,387.5 L694.8,386.6 L695.3,387.4 L695.8,390.2 L696.2,394.4 L696.7,398.8 L697.2,401.9 L697.6,401.9 L698.1,397.6 L698.6,388.2 L699.1,373.9 L699.5,355.5 L700.0,335.0" fill="none" stroke="#25e6f2" stroke-width="2.2" stroke-linejoin="round"/></svg>
+        <figcaption>The sum so far (blue) against the square it is heading for (dashed). Two cycles in each picture.</figcaption>
+      </figure>
+
+      <h2>The recipe: odd harmonics, each one quieter</h2>
+<p>A <strong>harmonic</strong> is a sine wave at a whole multiple of the note. On A2, harmonic 1 is at 110 Hz, harmonic 2 at 220 Hz, harmonic 3 at 330 Hz. The square wave uses only the odd ones, and harmonic k is played at 1/k of the level of the first:</p>
+<pre class="eq">square(t) = (4/&pi;)&middot;[ sin(2&pi;t) + sin(2&pi;&middot;3t)/3 + sin(2&pi;&middot;5t)/5 + &hellip; ]</pre>
+<p>Here t counts cycles of the note. This is a <strong>Fourier series</strong>: a repeating wave written as a sum of harmonics. We measured the clip above, and it follows the recipe: harmonic 3 plays at 0.33 of the first, harmonic 5 at 0.20 and harmonic 7 at 0.14.</p>
+
+      <h2>Why it works</h2>
+<p>Look at the second picture above. At the top of the first sine, harmonic 3 is at its lowest point, so it pushes the peak down. On either side of the peak it is positive, so it lifts the shoulders. The top gets flatter and the sides get steeper. Harmonic 5 does the same to the bumps that are left, and so on.</p>
+<p>Why no even harmonics? The second half of a square wave is the first half turned upside down. Move an odd harmonic forward by half a cycle of the note and it turns upside down too, so it fits. An even harmonic comes back unchanged, so it can't be part of a wave like that.</p>
+
+      <h2>Why the corners are never perfect</h2>
+<p>With 16 sines the sides are steep, but the wave shoots past the flat top beside each jump. You might expect more harmonics to fix that. They make the ripple narrower, but not lower:</p>
+      <figure>
+        <svg viewBox="0 0 720 320" role="img" aria-labelledby="f2t" xmlns="http://www.w3.org/2000/svg"><title id="f2t">Close-up of one jump with harmonics up to 7, 15 and 31. The overshoot gets narrower but keeps the same height, about 18 percent above the flat top.</title><rect width="720" height="320" fill="#030807"/><defs><clipPath id="c2"><rect x="20" y="15" width="680" height="285"/></clipPath></defs><rect x="20" y="15" width="680" height="285" fill="none" stroke="#1f5f5a"/><g clip-path="url(#c2)"><path d="M100.0,300.0 V72.0 H700" fill="none" stroke="#ffc044" stroke-width="1.5" stroke-dasharray="7 5"/><line x1="20" x2="700" y1="38.0" y2="38.0" stroke="#7fb8a5" stroke-dasharray="2 5"/><path d="M20.0,377.1 L23.4,372.7 L26.8,368.2 L30.2,363.7 L33.6,359.2 L37.0,354.5 L40.4,349.9 L43.8,345.1 L47.2,340.3 L50.6,335.5 L54.0,330.7 L57.4,325.7 L60.8,320.8 L64.2,315.8 L67.6,310.8 L71.0,305.8 L74.4,300.7 L77.8,295.6 L81.2,290.5 L84.6,285.4 L88.0,280.2 L91.4,275.1 L94.8,269.9 L98.2,264.7 L101.6,259.6 L105.0,254.4 L108.4,249.2 L111.8,244.1 L115.2,238.9 L118.6,233.8 L122.0,228.7 L125.4,223.6 L128.8,218.5 L132.2,213.5 L135.6,208.5 L139.0,203.5 L142.4,198.5 L145.8,193.6 L149.2,188.8 L152.6,183.9 L156.0,179.2 L159.4,174.4 L162.8,169.7 L166.2,165.1 L169.6,160.5 L173.0,156.0 L176.4,151.6 L179.8,147.2 L183.2,142.9 L186.6,138.6 L190.0,134.4 L193.4,130.3 L196.8,126.3 L200.2,122.3 L203.6,118.4 L207.0,114.6 L210.4,110.9 L213.8,107.3 L217.2,103.7 L220.6,100.2 L224.0,96.9 L227.4,93.6 L230.8,90.4 L234.2,87.2 L237.6,84.2 L241.0,81.3 L244.4,78.5 L247.8,75.7 L251.2,73.1 L254.6,70.5 L258.0,68.1 L261.4,65.7 L264.8,63.5 L268.2,61.3 L271.6,59.2 L275.0,57.2 L278.4,55.4 L281.8,53.6 L285.2,51.9 L288.6,50.3 L292.0,48.8 L295.4,47.4 L298.8,46.1 L302.2,44.9 L305.6,43.8 L309.0,42.7 L312.4,41.8 L315.8,40.9 L319.2,40.2 L322.6,39.5 L326.0,38.9 L329.4,38.4 L332.8,38.0 L336.2,37.6 L339.6,37.3 L343.0,37.2 L346.4,37.0 L349.8,37.0 L353.2,37.0 L356.6,37.1 L360.0,37.3 L363.4,37.5 L366.8,37.8 L370.2,38.2 L373.6,38.6 L377.0,39.1 L380.4,39.6 L383.8,40.2 L387.2,40.9 L390.6,41.6 L394.0,42.3 L397.4,43.1 L400.8,43.9 L404.2,44.8 L407.6,45.7 L411.0,46.6 L414.4,47.6 L417.8,48.6 L421.2,49.6 L424.6,50.7 L428.0,51.8 L431.4,52.9 L434.8,54.0 L438.2,55.1 L441.6,56.3 L445.0,57.4 L448.4,58.6 L451.8,59.8 L455.2,60.9 L458.6,62.1 L462.0,63.3 L465.4,64.5 L468.8,65.7 L472.2,66.8 L475.6,68.0 L479.0,69.2 L482.4,70.3 L485.8,71.4 L489.2,72.6 L492.6,73.7 L496.0,74.7 L499.4,75.8 L502.8,76.8 L506.2,77.8 L509.6,78.8 L513.0,79.8 L516.4,80.7 L519.8,81.6 L523.2,82.5 L526.6,83.4 L530.0,84.2 L533.4,85.0 L536.8,85.7 L540.2,86.4 L543.6,87.1 L547.0,87.7 L550.4,88.3 L553.8,88.9 L557.2,89.4 L560.6,89.9 L564.0,90.3 L567.4,90.7 L570.8,91.1 L574.2,91.4 L577.6,91.7 L581.0,91.9 L584.4,92.2 L587.8,92.3 L591.2,92.4 L594.6,92.5 L598.0,92.6 L601.4,92.6 L604.8,92.5 L608.2,92.5 L611.6,92.3 L615.0,92.2 L618.4,92.0 L621.8,91.8 L625.2,91.5 L628.6,91.2 L632.0,90.9 L635.4,90.6 L638.8,90.2 L642.2,89.8 L645.6,89.3 L649.0,88.8 L652.4,88.3 L655.8,87.8 L659.2,87.2 L662.6,86.7 L666.0,86.1 L669.4,85.4 L672.8,84.8 L676.2,84.1 L679.6,83.4 L683.0,82.7 L686.4,82.0 L689.8,81.3 L693.2,80.6 L696.6,79.8 L700.0,79.1" fill="none" stroke="#ff5ad9" stroke-width="2.3"/><path d="M20.0,456.9 L23.4,452.1 L26.8,446.8 L30.2,441.2 L33.6,435.2 L37.0,428.8 L40.4,422.1 L43.8,415.1 L47.2,407.7 L50.6,399.9 L54.0,391.9 L57.4,383.6 L60.8,374.9 L64.2,366.1 L67.6,357.0 L71.0,347.6 L74.4,338.1 L77.8,328.3 L81.2,318.5 L84.6,308.4 L88.0,298.3 L91.4,288.1 L94.8,277.8 L98.2,267.5 L101.6,257.1 L105.0,246.8 L108.4,236.5 L111.8,226.3 L115.2,216.2 L118.6,206.1 L122.0,196.2 L125.4,186.5 L128.8,176.9 L132.2,167.6 L135.6,158.5 L139.0,149.6 L142.4,140.9 L145.8,132.6 L149.2,124.5 L152.6,116.8 L156.0,109.4 L159.4,102.3 L162.8,95.5 L166.2,89.2 L169.6,83.1 L173.0,77.5 L176.4,72.2 L179.8,67.4 L183.2,62.9 L186.6,58.8 L190.0,55.0 L193.4,51.7 L196.8,48.7 L200.2,46.1 L203.6,43.9 L207.0,42.1 L210.4,40.5 L213.8,39.4 L217.2,38.5 L220.6,38.0 L224.0,37.8 L227.4,37.8 L230.8,38.1 L234.2,38.7 L237.6,39.6 L241.0,40.6 L244.4,41.9 L247.8,43.3 L251.2,44.9 L254.6,46.6 L258.0,48.5 L261.4,50.5 L264.8,52.6 L268.2,54.8 L271.6,57.0 L275.0,59.2 L278.4,61.5 L281.8,63.8 L285.2,66.0 L288.6,68.3 L292.0,70.4 L295.4,72.6 L298.8,74.6 L302.2,76.6 L305.6,78.5 L309.0,80.3 L312.4,81.9 L315.8,83.5 L319.2,84.9 L322.6,86.1 L326.0,87.3 L329.4,88.2 L332.8,89.1 L336.2,89.7 L339.6,90.3 L343.0,90.7 L346.4,90.9 L349.8,91.0 L353.2,90.9 L356.6,90.7 L360.0,90.4 L363.4,89.9 L366.8,89.3 L370.2,88.6 L373.6,87.8 L377.0,86.9 L380.4,85.9 L383.8,84.8 L387.2,83.6 L390.6,82.4 L394.0,81.1 L397.4,79.8 L400.8,78.5 L404.2,77.1 L407.6,75.7 L411.0,74.3 L414.4,73.0 L417.8,71.6 L421.2,70.3 L424.6,69.0 L428.0,67.8 L431.4,66.6 L434.8,65.5 L438.2,64.4 L441.6,63.4 L445.0,62.5 L448.4,61.7 L451.8,61.0 L455.2,60.4 L458.6,59.8 L462.0,59.4 L465.4,59.1 L468.8,58.8 L472.2,58.7 L475.6,58.7 L479.0,58.7 L482.4,58.9 L485.8,59.1 L489.2,59.5 L492.6,59.9 L496.0,60.4 L499.4,61.0 L502.8,61.7 L506.2,62.4 L509.6,63.2 L513.0,64.1 L516.4,65.0 L519.8,65.9 L523.2,66.9 L526.6,67.9 L530.0,68.9 L533.4,69.9 L536.8,70.9 L540.2,71.9 L543.6,72.9 L547.0,73.9 L550.4,74.9 L553.8,75.8 L557.2,76.7 L560.6,77.5 L564.0,78.3 L567.4,79.1 L570.8,79.7 L574.2,80.3 L577.6,80.9 L581.0,81.4 L584.4,81.7 L587.8,82.1 L591.2,82.3 L594.6,82.5 L598.0,82.6 L601.4,82.6 L604.8,82.5 L608.2,82.3 L611.6,82.1 L615.0,81.8 L618.4,81.5 L621.8,81.0 L625.2,80.6 L628.6,80.0 L632.0,79.4 L635.4,78.8 L638.8,78.1 L642.2,77.3 L645.6,76.6 L649.0,75.8 L652.4,75.0 L655.8,74.1 L659.2,73.3 L662.6,72.5 L666.0,71.6 L669.4,70.8 L672.8,70.0 L676.2,69.2 L679.6,68.5 L683.0,67.7 L686.4,67.0 L689.8,66.4 L693.2,65.8 L696.6,65.2 L700.0,64.7" fill="none" stroke="#3dffb0" stroke-width="2.3"/><path d="M20.0,474.2 L23.4,478.0 L26.8,481.2 L30.2,483.7 L33.6,485.4 L37.0,486.1 L40.4,485.6 L43.8,484.0 L47.2,481.1 L50.6,476.7 L54.0,470.8 L57.4,463.5 L60.8,454.6 L64.2,444.1 L67.6,432.2 L71.0,418.8 L74.4,404.0 L77.8,388.0 L81.2,370.8 L84.6,352.6 L88.0,333.5 L91.4,313.7 L94.8,293.5 L98.2,272.9 L101.6,252.3 L105.0,231.7 L108.4,211.4 L111.8,191.6 L115.2,172.5 L118.6,154.3 L122.0,137.0 L125.4,120.9 L128.8,106.0 L132.2,92.6 L135.6,80.5 L139.0,70.0 L142.4,61.0 L145.8,53.6 L149.2,47.6 L152.6,43.2 L156.0,40.1 L159.4,38.4 L162.8,37.9 L166.2,38.6 L169.6,40.2 L173.0,42.7 L176.4,45.8 L179.8,49.6 L183.2,53.7 L186.6,58.1 L190.0,62.5 L193.4,67.0 L196.8,71.3 L200.2,75.4 L203.6,79.1 L207.0,82.4 L210.4,85.2 L213.8,87.4 L217.2,89.1 L220.6,90.1 L224.0,90.6 L227.4,90.4 L230.8,89.8 L234.2,88.6 L237.6,87.1 L241.0,85.1 L244.4,82.8 L247.8,80.4 L251.2,77.8 L254.6,75.1 L258.0,72.4 L261.4,69.9 L264.8,67.5 L268.2,65.3 L271.6,63.4 L275.0,61.8 L278.4,60.6 L281.8,59.8 L285.2,59.3 L288.6,59.3 L292.0,59.6 L295.4,60.2 L298.8,61.2 L302.2,62.5 L305.6,64.0 L309.0,65.7 L312.4,67.5 L315.8,69.4 L319.2,71.3 L322.6,73.2 L326.0,75.0 L329.4,76.7 L332.8,78.1 L336.2,79.4 L339.6,80.4 L343.0,81.1 L346.4,81.6 L349.8,81.8 L353.2,81.6 L356.6,81.2 L360.0,80.6 L363.4,79.7 L366.8,78.6 L370.2,77.3 L373.6,75.9 L377.0,74.5 L380.4,72.9 L383.8,71.4 L387.2,70.0 L390.6,68.6 L394.0,67.4 L397.4,66.3 L400.8,65.4 L404.2,64.7 L407.6,64.3 L411.0,64.1 L414.4,64.1 L417.8,64.3 L421.2,64.8 L424.6,65.4 L428.0,66.3 L431.4,67.3 L434.8,68.4 L438.2,69.6 L441.6,70.8 L445.0,72.1 L448.4,73.3 L451.8,74.5 L455.2,75.6 L458.6,76.5 L462.0,77.3 L465.4,78.0 L468.8,78.4 L472.2,78.7 L475.6,78.8 L479.0,78.6 L482.4,78.3 L485.8,77.8 L489.2,77.1 L492.6,76.3 L496.0,75.4 L499.4,74.4 L502.8,73.4 L506.2,72.3 L509.6,71.2 L513.0,70.2 L516.4,69.2 L519.8,68.3 L523.2,67.6 L526.6,66.9 L530.0,66.5 L533.4,66.2 L536.8,66.1 L540.2,66.1 L543.6,66.3 L547.0,66.7 L550.4,67.3 L553.8,67.9 L557.2,68.7 L560.6,69.6 L564.0,70.5 L567.4,71.4 L570.8,72.4 L574.2,73.3 L577.6,74.2 L581.0,75.0 L584.4,75.7 L587.8,76.3 L591.2,76.8 L594.6,77.1 L598.0,77.3 L601.4,77.3 L604.8,77.2 L608.2,76.9 L611.6,76.5 L615.0,75.9 L618.4,75.2 L621.8,74.5 L625.2,73.7 L628.6,72.8 L632.0,72.0 L635.4,71.1 L638.8,70.3 L642.2,69.5 L645.6,68.8 L649.0,68.2 L652.4,67.7 L655.8,67.4 L659.2,67.2 L662.6,67.1 L666.0,67.2 L669.4,67.4 L672.8,67.8 L676.2,68.2 L679.6,68.8 L683.0,69.5 L686.4,70.2 L689.8,71.0 L693.2,71.8 L696.6,72.6 L700.0,73.3" fill="none" stroke="#25e6f2" stroke-width="2.3"/></g><text x="430" y="190" font-family="IBM Plex Mono, monospace" font-size="18" fill="#ff5ad9">harmonics to 7</text><text x="430" y="218" font-family="IBM Plex Mono, monospace" font-size="18" fill="#3dffb0">to 15</text><text x="430" y="246" font-family="IBM Plex Mono, monospace" font-size="18" fill="#25e6f2">to 31</text><text x="692" y="31.0" font-family="IBM Plex Mono, monospace" font-size="15" text-anchor="end" fill="#7fb8a5">same height every time</text></svg>
+        <figcaption>Close up on one jump. More harmonics squeeze the ripple towards the edge, but its height stays the same.</figcaption>
+      </figure>
+<p>This is the <strong>Gibbs phenomenon</strong>. The overshoot settles at about 9% of the jump, however many harmonics you add. NeonSynth's own square, with harmonics up to 31, peaks at 1.179 where the flat top is 1.</p>
+<p>The ripple isn't a fault in the synth. Digital sound has no room for frequencies above half the sample rate, so any clean digital square wave has a last harmonic, and some ripple.</p>
+
+      <h2>In the code</h2>
+<p>The recipe takes one loop in C++. This is the function behind the SQUARE button, from NeonSynth v1.18.2, with its comment:</p>
+<pre class="eq">/** +1 for the first half cycle, -1 for the second:
+    (4/pi) sum over odd k of sin (2 pi k t) / k. */
+static HarmonicSpectrum square() noexcept
+{
+    HarmonicSpectrum s;
+    for (int k = 1; k &lt;= numHarmonics; k += 2)
+        s.levels[(size_t) (k - 1)] = 1.0f / (float) k;
+    return s;
+}</pre>
+<p>The step <code>k += 2</code> skips the even harmonics, and <code>1.0f / (float) k</code> is the level. The <code>- 1</code> is there because C++ arrays start at 0 and harmonics start at 1.</p>
+<p>Adding 32 sines for every sample of every note would be slow. So the synth adds them once, into 32 stored cycles called <strong>wavetables</strong>. Table 1 holds harmonic 1, table 2 holds harmonics 1 and 2, and so on up to 32. Each note then plays the fullest table whose harmonics all fit below half the sample rate. That keeps high notes clean.</p>
+      <div class="code-ref">
+        <ul>
+          <li><a href="https://github.com/kv244/NeonSynth/blob/v1.18.2/src/dsp/Wavetable.h#L69-L76"><code>src/dsp/Wavetable.h</code></a>: the recipes for the square, saw and triangle, and the 32 tables</li>
+          <li><a href="https://github.com/kv244/NeonSynth/blob/v1.18.2/tests/FourierTests.cpp"><code>tests/FourierTests.cpp</code></a>: the test that measures the 1.179 peak</li>
+        </ul>
+      </div>
+
+      <h2>Try it in NeonSynth</h2>
+      <p>Set the source to Oscillator, switch CUSTOM on, and choose HARMONICS beside SCOPE and SPECTRUM.</p>
+      <ol>
+        <li>Click SQUARE, then BUILD, and hold a low note. The harmonics join one by one. Only every second step changes the sound, because the even ones are silent.</li>
+        <li>Drag the bar of harmonic 2 up. The wave stops being symmetrical, and the hollow sound fills out.</li>
+        <li>Click TRIANGLE, listen, then click ZERO PHASE. The picture changes a lot. Does the sound?</li>
+      </ol>
+      <p><a href="https://kv244.github.io/NeonSynth/download/release/" class="btn btn-cyan">Download NeonSynth free (Windows, VST3 &amp; standalone)</a></p>
+
+      <p>Manual: <a href="https://github.com/kv244/NeonSynth/blob/master/docs/NeonSynth-User-Manual.md#fourier-hearing-the-harmonics">Fourier: hearing the harmonics</a> in the user manual.</p>
+
+      <h2>Go deeper</h2>
+      <p>This lesson condenses chapter <a href="https://github.com/kv244/NeonSynth/blob/master/docs/theory/DSP-Behind-NeonSynth.md#m3-fourier-series-folding-and-wavetables">M3. Fourier series, folding and wavetables</a> of <em>The DSP Behind NeonSynth</em>, the free textbook that comes with the synth, with full derivations and measurements. <a href="https://kv244.github.io/NeonSynth/download/book/">Download the PDF</a>. Next, see what happens to harmonics that are too high for the sample rate: <a href="../aliasing-and-blep/">aliasing</a>.</p>
+
+      <nav class="lesson-nav" aria-label="Lessons">
+        <a href="../" class="btn btn-outline btn-sm">&larr; All lessons</a>
+        <a href="../aliasing-and-blep/" class="btn btn-outline btn-sm">Aliasing, BLEP and BLAMP &rarr;</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>NeonSynth by Razvan Julian Petrescu / <a href="https://www.neonresearch.id/">NeonResearch</a> &middot; Licensed under AGPL-3.0-only</p>
+      <nav aria-label="Footer">
+        <a href="../../">Home</a>
+        <a href="../../learn/">Lessons</a>
+        <a href="https://github.com/kv244/NeonSynth">GitHub</a>
+        <a href="https://kv244.github.io/NeonSynth/download/release/">v@VERSION@ Release</a>
+        <a href="https://www.facebook.com/NeonSynthVST">Follow on Facebook</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="../../app.js"></script>
+</body>
+</html>

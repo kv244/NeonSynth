@@ -181,6 +181,15 @@
       <p class="exp-line"><span class="exp-tag">Experimental</span> <a href="./learn/">All lessons: learn synthesis with code</a></p>
       <div class="grid-lessons">
         <article class="card lesson-card">
+          <span class="tag tag-magenta">HARMONICS</span>
+          <h3><a href="./learn/fourier-series-square-wave/">How sines build a square wave</a></h3>
+          <p>Which sines you need, how loud each one is, and why the corners ripple.</p>
+          <audio controls preload="none" aria-label="A square wave built from sine waves audio demo">
+            <source src="./assets/learn/square-from-sines.mp3" type="audio/mpeg">
+          </audio>
+          <p class="lesson-more"><a href="./learn/fourier-series-square-wave/">[Read the lesson]</a></p>
+        </article>
+        <article class="card lesson-card">
           <span class="tag tag-magenta">FOURIER</span>
           <h3><a href="./learn/aliasing-and-blep/">Aliasing, BLEP and BLAMP</a></h3>
           <p>Why a naive sawtooth turns gritty at high notes, and the four-sample fix.</p>
@@ -347,6 +356,17 @@
         </article>
       </div>
 
+      <article class="card card-green" id="ringtone" style="margin-top: 1.5rem;">
+        <span class="tag tag-green">RINGTONE</span>
+        <h3>Here is a ringtone made in NeonSynth</h3>
+        <p>Four seconds, nine parts, each one a NeonSynth: FM bells with a pitch chirp, a tuned comb arpeggio, chords from one key, synthesized drums, and a grain cloud made from the ringtone's own melody. It sits on a two-bar loop, so it stays in time when the phone repeats it.</p>
+        <audio controls preload="none" aria-label="Ringtone audio demo">
+          <source src="./assets/ringtone/neonsynth-ringtone.mp3" type="audio/mpeg">
+        </audio>
+        <div class="inline-actions" style="margin: 1rem 0;"><a class="btn btn-outline" href="./assets/ringtone/neonsynth-ringtone.mp3" download>MP3 (Android, iOS 26 or later)</a> <a class="btn btn-outline" href="./assets/ringtone/neonsynth-ringtone.m4r" download>M4R (older iPhones)</a></div>
+        <p class="muted"><a href="https://github.com/kv244/NeonSynth/blob/master/docs/demo/ringtone.py">How it is made (Python)</a></p>
+      </article>
+
       <!-- @DEMO_WAVS_START@ The Pages build keeps this card only once the release has the demo WAV zip (scripts/build_download_pages.py). -->
       <article class="card card-cyan" style="margin-top: 1.5rem;">
         <span class="tag tag-cyan">FULL QUALITY</span>
@@ -379,7 +399,7 @@
     <section id="learn" class="section container">
       <div class="section-head">
         <h2>Learn</h2>
-        <p>Two books, online in Markdown and PDF (in English). Formatted Kindle editions are planned for a small fee. For short, hands-on versions, see the <a href="./learn/">five experimental lessons</a>.</p>
+        <p>Two books, online in Markdown and PDF (in English). Formatted Kindle editions are planned for a small fee. For short, hands-on versions, see the <a href="./learn/">experimental lessons</a>.</p>
       </div>
 
       <div class="grid-2">
@@ -417,7 +437,7 @@
         <div class="matrix-row">
           <div>
             <strong>Windows 10 / 11 (64-bit)</strong>
-            <span class="muted">VST3 &amp; Standalone installer (tested in Ableton Live &amp; Renoise)</span>
+            <span class="muted">VST3 &amp; Standalone installer (tested in Ableton Live, Renoise &amp; Tracktion Waveform)</span>
           </div>
           <a href="https://kv244.github.io/NeonSynth/download/installer/" class="btn btn-cyan btn-sm">Download v@VERSION@</a>
         </div>

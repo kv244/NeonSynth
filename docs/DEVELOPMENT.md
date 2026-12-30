@@ -42,6 +42,11 @@ With your own checkout, use JUCE 9.0.7 (`git clone --depth=1 --branch 9.0.7 http
 | Standalone | `build/NeonSynth_artefacts/Release/Standalone/NeonSynth.exe` |
 | VST3 | `build/NeonSynth_artefacts/Release/VST3/NeonSynth.vst3/` |
 
+On Windows, Release builds link Microsoft's C++ runtime (VCRUNTIME140, MSVCP140) into the
+binaries, so a PC needs no Visual C++ Redistributable (v1.18.3). The Universal CRT, part of
+Windows 10 and 11, stays a DLL, so the maths functions, and with them the sound, are the same ones
+as in earlier releases. Debug builds use the runtime DLLs that come with Visual Studio.
+
 ### Build structure and speed
 
 v1.11.1 rebuilt the CMake file for speed; nothing that ships changed.
@@ -743,6 +748,7 @@ The include rule (v1.17.2): `src/plugin/NeonSynthProcessor.h` includes no header
 | `tests/run_demos.py` | Runs every demo script in `docs/demo` in its short form against a VST3 and checks every WAV it writes is finite and audible (CI, Linux, since v1.13.0) |
 | `tests/run_listings.py` | Runs the programming chapter's scripts (`docs/theory/listings`, Chapter 21 of the companion book) against a VST3; each asserts its own result, and every WAV it writes must be finite and audible (CI, Linux, v1.18.0). `build_book.py --check` compares the chapter with the files |
 | `tests/compare_versions.py` | Renders a set of sessions through two VST3 builds and requires identical audio (CI compares against the previous release, factory presets included) |
+| `tests/windows_imports.py` | Checks that the built VST3 and Standalone import no DLL of the Visual C++ Redistributable, which Windows does not come with (CI, Windows, and before every release; v1.18.3) |
 | `CMakeLists.txt` | Build config — Standalone + VST3, where JUCE comes from, `NEONSYNTH_LTO`, the two test libraries and the test programs |
 | `icon.png` | Application / plugin icon |
 | `test_midi.py` | Automated Python test suite |
