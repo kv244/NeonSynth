@@ -295,6 +295,8 @@ jobs:
           files: NeonSynth-${{ needs.manual.outputs.version }}-Windows-Setup.exe
           generate_release_notes: true
 
+      # No --target: GitHub refuses the job's token (403) a release aimed at a commit that has workflow
+      # files no branch has any more, as when the branch moved on during the build. The notes name it.
       - name: Create the private draft
         if: ${{ inputs.private }}
         shell: bash
@@ -304,7 +306,7 @@ jobs:
           VERSION: ${{ needs.manual.outputs.version }}
         run: |
           gh release create "$TAG" "NeonSynth-$VERSION-Windows-Setup.exe" --draft --prerelease \
-            --target "$GITHUB_SHA" --title "PRIVATE: NeonSynth v$VERSION, build $GITHUB_RUN_NUMBER" \
+            --title "PRIVATE: NeonSynth v$VERSION, build $GITHUB_RUN_NUMBER" \
             --notes "**Private build. Don't press Publish.** Only people with write access to this repository can see this draft. To share it, send the installer itself; this page's links don't work for anyone else.
 
           Made from commit $GITHUB_SHA, with the same tests as a release. To delete it, use the bin icon on the Releases page."
