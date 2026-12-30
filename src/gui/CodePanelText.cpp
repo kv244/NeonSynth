@@ -211,9 +211,9 @@ Document layOutFile (const Entry& entry, const juce::String& value, const juce::
     return document;
 }
 
-juce::String sourceUrl (const Block& block, const juce::String& version)
+juce::String sourceUrl (const Block& block, const juce::String& ref)
 {
-    return "https://github.com/kv244/NeonSynth/blob/v" + version + "/" + juce::String (block.file)
+    return "https://github.com/kv244/NeonSynth/blob/" + ref + "/" + juce::String (block.file)
          + "#L" + juce::String (block.first) + "-L" + juce::String (block.last);
 }
 }

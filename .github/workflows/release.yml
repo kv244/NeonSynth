@@ -22,14 +22,31 @@ name: Release
 # Mathematical Compendium as its Part I). The book is attached as committed, and only its latest
 # edition: the release stops before publishing unless docs/theory holds exactly one PDF of it,
 # named for the tag's own version (v1.17.1 attaches the v1.17.1 book).
+#
+# Private builds (v1.18.3 to v1.18.5: Julian, 30 Dec 2026): private-build.yml calls this file with
+# private set. Every check and test above runs the same, but no tag is pushed, and the installer, the
+# manual and the book go into a DRAFT release that only people with write access to the repository can
+# see. Its name is private-X.Y.Z-bN (N = the run number), so each build gets a draft of its own. A
+# draft has no tag, is not the "latest release" (the site and the update check read that one) and gets
+# no demo WAVs. It is also marked as a pre-release and its tag name does not start with v: published
+# by accident, it still would not become the latest release or start this workflow.
 
 on:
   push:
     tags:
       - 'v*'
+  workflow_call:
+    inputs:
+      private:
+        description: 'Make a draft release from the current commit instead of publishing a tag'
+        type: boolean
+        default: false
 
 permissions:
   contents: write
+
+env:
+  PRIVATE: ${{ inputs.private && 'true' || 'false' }}
 
 jobs:
   # Takes the committed manual PDF for this tag, or prints the manual once. The installer packs
@@ -39,9 +56,39 @@ jobs:
   manual:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    outputs:
+      version: ${{ steps.version.outputs.version }}   # X.Y.Z
+      tag: ${{ steps.version.outputs.tag }}           # vX.Y.Z, or private-X.Y.Z-bN
 
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4.4.0
+
+      - name: Check the version against the tag and the existing releases
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(python3 -c "import re; print(re.search(r'project\(NeonSynth VERSION\s+(\d+\.\d+\.\d+)', open('CMakeLists.txt').read()).group(1))")
+          if [[ "$PRIVATE" == true ]]; then
+            TAG="private-$VERSION-b$GITHUB_RUN_NUMBER"
+            RELEASED=$(git ls-remote --tags origin "refs/tags/v$VERSION")
+            if [[ -n "$RELEASED" ]]; then
+              echo "::error::v$VERSION is already released; bump the version before making a private build"
+              exit 1
+            fi
+          else
+            TAG="$GITHUB_REF_NAME"
+            if [[ "$TAG" != "v$VERSION" ]]; then
+              echo "::error::Tag $TAG does not match CMakeLists.txt version $VERSION"
+              exit 1
+            fi
+          fi
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            echo "::error::A release for $TAG already exists; bump the version instead of re-releasing"
+            exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
 
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
         with:
@@ -49,9 +96,11 @@ jobs:
 
       - name: Check the manual, and use its committed PDF if there is one
         id: committed
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
         run: |
           python docs/build_manual.py --check
-          pdf="docs/release/NeonSynth-User-Manual-${GITHUB_REF_NAME#v}.pdf"
+          pdf="docs/release/NeonSynth-User-Manual-$VERSION.pdf"
           if [[ -f "$pdf" ]]; then
             mkdir -p build/manual
             cp "$pdf" build/manual/
@@ -92,31 +141,14 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4.4.0
 
-      - name: Check the tag against CMakeLists.txt and existing releases
-        id: version
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          TAG_VERSION="${GITHUB_REF_NAME#v}"
-          CMAKE_VERSION=$(python -c "import re; text=open('CMakeLists.txt').read(); print(re.search(r'project\(NeonSynth VERSION\s+(\d+\.\d+\.\d+)', text).group(1))")
-          if [[ "$TAG_VERSION" != "$CMAKE_VERSION" ]]; then
-            echo "::error::Tag $GITHUB_REF_NAME does not match CMakeLists.txt version $CMAKE_VERSION"
-            exit 1
-          fi
-          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
-            echo "::error::A release for $GITHUB_REF_NAME already exists; bump the version instead of re-releasing"
-            exit 1
-          fi
-          echo "tag=${TAG_VERSION}" >> "$GITHUB_OUTPUT"
-
       - name: Check the manual matches this release
         run: python docs/build_manual.py --check
 
       - name: Check the companion book (one PDF, this release's edition)
         shell: bash
+        env:
+          TAG_VERSION: ${{ needs.manual.outputs.version }}
         run: |
-          TAG_VERSION="${GITHUB_REF_NAME#v}"
           for book in The-DSP-Behind-NeonSynth; do
             shopt -s nullglob
             files=(docs/theory/$book-v*.pdf)
@@ -147,8 +179,13 @@ jobs:
         if: steps.cache-juce.outputs.cache-hit != 'true'
         run: git clone --depth=1 --branch 9.0.7 https://github.com/juce-framework/JUCE.git C:\JUCE
 
+      # A private build has no tag for the code panel's source links to point at, so they name the commit.
       - name: Configure
-        run: cmake -S . -B build -DJUCE_DIR="C:/JUCE" -DNEONSYNTH_BUILD_TESTS=ON
+        shell: bash
+        run: |
+          REF=()
+          if [[ "$PRIVATE" == true ]]; then REF=(-DNEONSYNTH_SOURCE_REF="$GITHUB_SHA"); fi
+          cmake -S . -B build -DJUCE_DIR="C:/JUCE" -DNEONSYNTH_BUILD_TESTS=ON "${REF[@]}"
 
       - name: Build
         run: cmake --build build --config Release --parallel
@@ -208,7 +245,7 @@ jobs:
           $signed = @()
           if ('${{ vars.INSTALLER_SIGNED }}' -eq 'true') { $signed = @('/DSIGNED') }
           & "C:\Program Files (x86)\NSIS\makensis.exe" `
-              /DPRODUCT_VERSION=${{ steps.version.outputs.tag }} `
+              /DPRODUCT_VERSION=${{ needs.manual.outputs.version }} `
               @signed `
               installer.nsi
 
@@ -216,12 +253,13 @@ jobs:
         # (v1.19.2) and the signed macOS build (v1.19.3) have both shipped: at v1.19.2 drop the
         # "Not code-signed yet" paragraph, at v1.19.3 drop the box.
       - name: Create GitHub Release
+        if: ${{ !inputs.private }}
         uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65   # v2.6.2
         with:
-          name: "NeonSynth v${{ steps.version.outputs.tag }}"
-          tag_name: "v${{ steps.version.outputs.tag }}"
+          name: "NeonSynth v${{ needs.manual.outputs.version }}"
+          tag_name: "v${{ needs.manual.outputs.version }}"
           body: |
-            ## NeonSynth v${{ steps.version.outputs.tag }}
+            ## NeonSynth v${{ needs.manual.outputs.version }}
             **Author:** Razvan Julian Petrescu / NeonResearch
 
             > [!CAUTION]
@@ -230,19 +268,19 @@ jobs:
             > **Not code-signed yet.** The Windows installer is not signed, so Windows SmartScreen may warn when you run it ("More info", then "Run anyway"). Code signing is coming in an upcoming release: Windows signing is planned for v1.19.2, Apple signing for v1.19.3.
 
             ### Installation
-            Run **NeonSynth-${{ steps.version.outputs.tag }}-Windows-Setup.exe**.
+            Run **NeonSynth-${{ needs.manual.outputs.version }}-Windows-Setup.exe**.
 
             The installer copies:
             | Component | Destination |
             |---|---|
             | VST3 plugin | `C:\Program Files\Common Files\VST3\NeonSynth.vst3` |
             | Standalone app | `C:\Program Files\NeonResearch\NeonSynth\NeonSynth.exe` |
-            | User manual (PDF) | `C:\Program Files\NeonResearch\NeonSynth\NeonSynth-User-Manual-${{ steps.version.outputs.tag }}.pdf` |
+            | User manual (PDF) | `C:\Program Files\NeonResearch\NeonSynth\NeonSynth-User-Manual-${{ needs.manual.outputs.version }}.pdf` |
 
             Upgrading from BasicSynth (v1.3 and earlier)? The installer removes the old
             `BasicSynth.vst3`; projects saved with BasicSynth open with NeonSynth.
 
-            The user manual is attached as **NeonSynth-User-Manual-${{ steps.version.outputs.tag }}.pdf**
+            The user manual is attached as **NeonSynth-User-Manual-${{ needs.manual.outputs.version }}.pdf**
             (also readable online in `docs/NeonSynth-User-Manual.md`), with the companion book,
             **The DSP Behind NeonSynth**, which since v1.17.1 includes the Mathematical Compendium as
             its Part I (PDF, the latest edition; its text is also in `docs/theory/DSP-Behind-NeonSynth.md`).
@@ -254,14 +292,28 @@ jobs:
             [Follow NeonSynth on Facebook](https://www.facebook.com/NeonSynthVST) for new releases and sounds.
 
             ### What's new
-          files: NeonSynth-${{ steps.version.outputs.tag }}-Windows-Setup.exe
+          files: NeonSynth-${{ needs.manual.outputs.version }}-Windows-Setup.exe
           generate_release_notes: true
+
+      - name: Create the private draft
+        if: ${{ inputs.private }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.manual.outputs.tag }}
+          VERSION: ${{ needs.manual.outputs.version }}
+        run: |
+          gh release create "$TAG" "NeonSynth-$VERSION-Windows-Setup.exe" --draft --prerelease \
+            --target "$GITHUB_SHA" --title "PRIVATE: NeonSynth v$VERSION, build $GITHUB_RUN_NUMBER" \
+            --notes "**Private build. Don't press Publish.** Only people with write access to this repository can see this draft. To share it, send the installer itself; this page's links don't work for anyone else.
+
+          Made from commit $GITHUB_SHA, with the same tests as a release. To delete it, use the bin icon on the Releases page."
 
   # Attaches the manual PDF (the one inside the installer) and the companion book's PDF,
   # as committed in docs/theory (build-installer checked there is one, the right edition),
   # to the release created above.
   attach-documents:
-    needs: build-installer
+    needs: [manual, build-installer]
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
@@ -278,14 +330,16 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          TAG: ${{ needs.manual.outputs.tag }}
         run: |
-          gh release upload "$GITHUB_REF_NAME" build/manual/*.pdf \
+          gh release upload "$TAG" build/manual/*.pdf \
             docs/theory/The-DSP-Behind-NeonSynth-v*.pdf --clobber
 
   # Renders the demos with the released plug-in and attaches the WAV zip (v1.18.3). Last, so a
   # failed render cannot hold up the release; re-run this job, or run Demo WAVs by hand.
   demo-wavs:
     needs: attach-documents
+    if: ${{ !inputs.private }}
     permissions:
       contents: write
       actions: write

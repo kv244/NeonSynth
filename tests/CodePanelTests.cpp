@@ -172,7 +172,7 @@ namespace
     {
         std::printf ("\nThe link\n");
         const cp::Block b { "src/dsp/CytomicSvf.h", 174, 177, "" };
-        check (cp::sourceUrl (b, "1.18.0") == "https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/CytomicSvf.h#L174-L177",
+        check (cp::sourceUrl (b, "v1.18.0") == "https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/CytomicSvf.h#L174-L177",
                "the link is the lines at the release's tag");
     }
 
