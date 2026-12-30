@@ -218,6 +218,19 @@ python tests/integrity.py --cppcheck # cppcheck, filtered (cppcheck 2.13 or newe
 
 `.github/workflows/integrity.yml` runs it on every push and pull request, in three jobs: the seven checks above, cppcheck (`--enable=unusedFunction,style` on `src/` and `tests/`, with each filtered finding given its reason in the script), and a Clang build of the plugin and every test with the integrity warnings as errors (`-DNEONSYNTH_INTEGRITY=ON`), followed on a pull request by clang-tidy (`tests/clang-tidy.yaml`) on the C++ files it changes. Since v1.13.0 it also runs every Sunday at 18:43 UTC and on demand (Actions → Integrity → Run workflow), and those runs give clang-tidy every file in `src/` and `tests/`, so findings in files no pull request touches cannot build up.
 
+### Private builds
+
+A version that is not released to the public (the [roadmap](../ROADMAP.md) marks them) is finished and merged like any other, but **no
+tag is pushed**: a `v*` tag publishes a release. Instead, on GitHub choose Actions, Private build, Run workflow, on
+master. The installer, the manual and the companion book then wait in a draft at the top of the Releases page, which
+only people with write access to the repository can see. Each run makes a new draft and leaves the earlier ones; don't
+press Publish on any of them. The site, the update check and the download counts keep to public releases.
+
+- The version's rows in the README and `CHANGELOG.md` say `[vX.Y.Z]` without a link, and "Private build" for the date.
+- The code panel's source links name the build's commit (`NEONSYNTH_SOURCE_REF` in `CMakeLists.txt`), since there is no tag.
+- The compare test's reference and the coverage baseline stay at the last public release until the next one.
+- The code is public all the same, and so is the build's log.
+
 ### Sanitizers
 
 `-DNEONSYNTH_SANITIZE=ON` (GCC or Clang, a Debug or RelWithDebInfo build, without warnings as
@@ -769,6 +782,7 @@ The include rule (v1.17.2): `src/plugin/NeonSynthProcessor.h` includes no header
 | `.github/workflows/manual.yml` | CI — checks the manual against the version and builds its PDF |
 | `.github/workflows/integrity.yml` | CI — `tests/integrity.py`, cppcheck, and a Clang build with the integrity warnings plus clang-tidy on a pull request's changed files, on every push and pull request; weekly and on demand, clang-tidy on every file |
 | `.github/workflows/release.yml` | Release on a version tag — manual check, all tests, pluginval (strictness 10), installer, GitHub Release with the manual PDF (the one committed as `docs/release/NeonSynth-User-Manual-<version>.pdf` if the tag's version has one, as v1.18.3 does; else printed by the job) and the companion book's PDF (since v1.17.1 one book: The DSP Behind NeonSynth, with the Mathematical Compendium as its Part I; v1.14.0 to v1.17.0 attached two): only its latest edition, as committed in `docs/theory` (the release stops unless there is exactly one PDF, the edition for the tag's own version) |
+| `.github/workflows/private-build.yml` | The button for a version that stays private (Actions, Private build, Run workflow): runs `release.yml` with `private` set, so the same checks and tests, then puts the installer, the manual and the book in a draft release. See [Private builds](#private-builds) |
 | `.github/workflows/demo-wavs.yml` | Called by release.yml after the release is published, or run by hand for a tag — takes the VST3 out of the release's installer, runs `docs/demo/render_all.py --zip`, attaches `NeonSynth-demos-v<version>-wav.zip` unless the release already has one, and starts the Pages workflow so the site's WAV card appears |
 | `requirements-test.in`, `.txt` | Python dependencies for `test_midi.py` and the compare test: the top-level list and the hash-pinned file compiled from it |
 | `.github/dependabot.yml` | Monthly update proposals for the three Python requirement sets |

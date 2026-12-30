@@ -31,6 +31,15 @@ set(NEONSYNTH_JUCE_VERSION "9.0.7")
 # v1.15.0: the version as a string for the code (the title bar), in every target,
 # including the engine library the tests link, which does not get JUCE's JucePlugin_ macros.
 add_compile_definitions(NEONSYNTH_VERSION_STRING="${PROJECT_VERSION}")
+
+# The tag or commit the code panel's source links open on GitHub: the version's tag. A private build
+# has no tag, so release.yml passes its commit with -DNEONSYNTH_SOURCE_REF=. The default is not cached,
+# so that a build folder kept across a version bump follows it.
+if(NOT DEFINED NEONSYNTH_SOURCE_REF)
+    set(NEONSYNTH_SOURCE_REF "v${PROJECT_VERSION}")
+endif()
+set_source_files_properties(src/gui/CodePanel.cpp tests/CodePanelTests.cpp PROPERTIES
+    COMPILE_DEFINITIONS NEONSYNTH_SOURCE_REF="${NEONSYNTH_SOURCE_REF}")
 set(NEONSYNTH_JUCE_COMMIT "ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a")   # tag 9.0.7
 if(NOT DEFINED JUCE_DIR AND EXISTS "${CMAKE_CURRENT_LIST_DIR}/JUCE/CMakeLists.txt")
     set(JUCE_DIR "${CMAKE_CURRENT_LIST_DIR}/JUCE")
