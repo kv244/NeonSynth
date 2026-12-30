@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Learn Synthesis with Code: Free DSP Lessons | NeonSynth</title>
-  <meta name="description" content="Free lessons on how synths work, with the maths and C++ behind each: aliasing and BLEP, zero-delay filters, FM, granular synthesis, Karplus-Strong.">
+  <meta name="description" content="Free lessons on how synths work, with the maths and C++ behind each: Fourier series, aliasing and BLEP, zero-delay filters, FM, granular synthesis, Karplus-Strong.">
   <link rel="canonical" href="https://kv244.github.io/NeonSynth/learn/">
   <link rel="icon" href="../favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="../assets/icon-32.png">
@@ -14,14 +14,14 @@
   <meta property="og:locale" content="en_GB">
   <meta property="og:site_name" content="NeonSynth">
   <meta property="og:title" content="Learn Synthesis with Code: Free DSP Lessons | NeonSynth">
-  <meta property="og:description" content="Free lessons on how synths work, with the maths and C++ behind each: aliasing and BLEP, zero-delay filters, FM, granular synthesis, Karplus-Strong.">
+  <meta property="og:description" content="Free lessons on how synths work, with the maths and C++ behind each: Fourier series, aliasing and BLEP, zero-delay filters, FM, granular synthesis, Karplus-Strong.">
   <meta property="og:url" content="https://kv244.github.io/NeonSynth/learn/">
   <meta property="og:image" content="https://kv244.github.io/NeonSynth/assets/images/social-preview.png">
   <meta property="og:image:width" content="1280">
   <meta property="og:image:height" content="640">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Learn Synthesis with Code: Free DSP Lessons | NeonSynth">
-  <meta name="twitter:description" content="Free lessons on how synths work, with the maths and C++ behind each: aliasing and BLEP, zero-delay filters, FM, granular synthesis, Karplus-Strong.">
+  <meta name="twitter:description" content="Free lessons on how synths work, with the maths and C++ behind each: Fourier series, aliasing and BLEP, zero-delay filters, FM, granular synthesis, Karplus-Strong.">
   <meta name="twitter:image" content="https://kv244.github.io/NeonSynth/assets/images/social-preview.png">
 
   <script type="application/ld+json">
@@ -31,7 +31,7 @@
     {
       "@type": "Course",
       "name": "Learn synthesis with code",
-      "description": "Free lessons on how synths work, with the maths and C++ behind each: aliasing and BLEP, zero-delay filters, FM, granular synthesis, Karplus-Strong.",
+      "description": "Free lessons on how synths work, with the maths and C++ behind each: Fourier series, aliasing and BLEP, zero-delay filters, FM, granular synthesis, Karplus-Strong.",
       "url": "https://kv244.github.io/NeonSynth/learn/",
       "inLanguage": "en",
       "isAccessibleForFree": true,
@@ -53,6 +53,11 @@
         "category": "Free"
       },
       "hasPart": [
+        {
+          "@type": "LearningResource",
+          "name": "How Sine Waves Build a Square Wave: Fourier Series",
+          "url": "https://kv244.github.io/NeonSynth/learn/fourier-series-square-wave/"
+        },
         {
           "@type": "LearningResource",
           "name": "Band-Limited Oscillators: Aliasing, BLEP and BLAMP Explained",
@@ -137,30 +142,35 @@
       <h1>Learn synthesis with code</h1>
       <p class="standfirst">Most synthesis tutorials teach you which knob to turn. These lessons show what the knob does to the numbers. Each one takes a core synthesis technique, explains the maths in plain terms, lets you hear and see it, and links to the exact C++ that runs inside NeonSynth, a free open-source VST3 synth built for learning DSP.</p>
       <p>You'll need some comfort with sine waves and a little algebra. Complex numbers help in places, but every result is also stated in words.</p>
-      <p><strong>These five lessons are only a small part of what's available.</strong> They are taken from Volume 2 of the manual, <a href="https://github.com/kv244/NeonSynth/blob/master/docs/theory/DSP-Behind-NeonSynth.md"><em>The DSP Behind NeonSynth</em></a>, a free book that covers the whole synth: oscillators, filters, envelopes, modulation, echo and reverb, sequencing, guided listening labs, and programming NeonSynth from Python. <a href="https://kv244.github.io/NeonSynth/download/book/">Download the PDF</a>.</p>
+      <p><strong>These lessons are only a small part of what's available.</strong> They are taken from Volume 2 of the manual, <a href="https://github.com/kv244/NeonSynth/blob/master/docs/theory/DSP-Behind-NeonSynth.md"><em>The DSP Behind NeonSynth</em></a>, a free book that covers the whole synth: oscillators, filters, envelopes, modulation, echo and reverb, sequencing, guided listening labs, and programming NeonSynth from Python. <a href="https://kv244.github.io/NeonSynth/download/book/">Download the PDF</a>.</p>
       <ol class="lesson-list">
         <li>
-          <h2><a href="./aliasing-and-blep/">1. Band-limited oscillators: aliasing, BLEP and BLAMP</a></h2>
+          <h2><a href="./fourier-series-square-wave/">1. How sine waves build a square wave: the Fourier series</a></h2>
+          <p>How sine waves add up to a square wave: the Fourier series in plain words, why only odd harmonics, the Gibbs ripple, and the C++ that does it.</p>
+          <p class="targets">Covers: Fourier series, additive synthesis, harmonics, square wave, Gibbs phenomenon, wavetables. A good one to start with.</p>
+        </li>
+        <li>
+          <h2><a href="./aliasing-and-blep/">2. Band-limited oscillators: aliasing, BLEP and BLAMP</a></h2>
           <p>Why naive sawtooth and square waves alias, and how BLEP and BLAMP polynomial residuals band-limit them. The maths and the C++ from a real VST3 synth.</p>
           <p class="targets">Covers: Aliasing, band-limited oscillators, BLEP, BLAMP, polyBLEP-style residuals</p>
         </li>
         <li>
-          <h2><a href="./zero-delay-feedback-filter/">2. The zero-delay feedback (TPT) state-variable filter</a></h2>
+          <h2><a href="./zero-delay-feedback-filter/">3. The zero-delay feedback (TPT) state-variable filter</a></h2>
           <p>How a zero-delay feedback (TPT) state-variable filter works: pre-warping, the five-line update, and four filter modes from one structure.</p>
           <p class="targets">Covers: Zero-delay feedback filters, topology-preserving transform, state-variable filter, bilinear transform, pre-warping</p>
         </li>
         <li>
-          <h2><a href="./fm-synthesis-bessel/">3. FM synthesis: Bessel functions, sidebands and ring modulation</a></h2>
+          <h2><a href="./fm-synthesis-bessel/">4. FM synthesis: Bessel functions, sidebands and ring modulation</a></h2>
           <p>FM explained with the Jacobi-Anger expansion: where the sidebands go, how loud they are, Carson's rule, and how ring modulation differs.</p>
           <p class="targets">Covers: FM synthesis, phase modulation, Bessel functions, Jacobi-Anger expansion, Carson's rule, ring modulation</p>
         </li>
         <li>
-          <h2><a href="./granular-synthesis/">4. Granular synthesis: grains, windows and overlap gain</a></h2>
+          <h2><a href="./granular-synthesis/">5. Granular synthesis: grains, windows and overlap gain</a></h2>
           <p>How granular synthesis works: windowed grains, a click-free window, overlap gain, jitter, and scan versus playback rate. The maths and the C++.</p>
           <p class="targets">Covers: Granular synthesis, grain windows, overlap gain normalisation, grain scheduling, fixed-point playback</p>
         </li>
         <li>
-          <h2><a href="./karplus-strong-comb-filter/">5. Karplus–Strong and the comb filter: plucked strings from a delay line</a></h2>
+          <h2><a href="./karplus-strong-comb-filter/">6. Karplus–Strong and the comb filter: plucked strings from a delay line</a></h2>
           <p>How a feedback comb filter rings, where its peaks and decay come from, and how a low-pass in the loop makes a Karplus-Strong plucked string.</p>
           <p class="targets">Covers: Comb filters, feedback delay, Karplus-Strong synthesis, physical modelling, decay time T60, fractional delay</p>
         </li>

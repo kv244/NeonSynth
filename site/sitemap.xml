@@ -28,7 +28,11 @@
   <!-- EXPERIMENTAL learn/ lessons: START -->
   <url>
     <loc>https://kv244.github.io/NeonSynth/learn/</loc>
-    <lastmod>2026-12-14</lastmod>
+    <lastmod>2026-12-30</lastmod>
+  </url>
+  <url>
+    <loc>https://kv244.github.io/NeonSynth/learn/fourier-series-square-wave/</loc>
+    <lastmod>2026-12-30</lastmod>
   </url>
   <url>
     <loc>https://kv244.github.io/NeonSynth/learn/aliasing-and-blep/</loc>
