@@ -263,7 +263,7 @@ jobs:
             **Author:** Razvan Julian Petrescu / NeonResearch
 
             > [!CAUTION]
-            > **macOS version pending.** This release is for Windows only. A macOS build is on the way: it is scheduled for v1.19.3 (late February 2027), signed and notarised by Apple.
+            > **macOS version pending.** This release is for Windows only. A macOS build is on the way: it is scheduled for v1.19.3 (March 2027), signed and notarised by Apple.
             >
             > **Not code-signed yet.** The Windows installer is not signed, so Windows SmartScreen may warn when you run it ("More info", then "Run anyway"). Code signing is coming in an upcoming release: Windows signing is planned for v1.19.2, Apple signing for v1.19.3.
 

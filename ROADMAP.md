@@ -20,13 +20,13 @@ reaches everyone with the next public release.
 | v1.18.3 | 28 Dec 2026 to 3 Jan 2027 | Arpeggiator driven by the step sequencer, DSP fixes, and a new introduction to the manual |
 | v1.18.4 (private build) | 4 to 10 Jan 2027 | [Visualizer](#the-visualizer-v1184): the live waveform as a 3D landscape, in a window of its own for a second screen or projector (Standalone only) |
 | v1.18.5 "Library II" (private build) | 11 to 17 Jan 2027 | About 50 more presets, a separate ratio for FM, a smoothed LFO, a headroom meter, and fixes for issues [#160](https://github.com/kv244/NeonSynth/issues/160), [#161](https://github.com/kv244/NeonSynth/issues/161) and [#162](https://github.com/kv244/NeonSynth/issues/162) |
-| **v1.18.6 "Two LFOs"** | 18 to 24 Jan 2027 | A second LFO with its own shape, rate and depths, and everything from v1.18.4 and v1.18.5 |
+| v1.18.6 "Two LFOs" (private build) | 18 to 24 Jan 2027 | A second LFO with its own shape, rate and depths |
 | v1.18.7 (private build) | 25 to 31 Jan 2027 | Groundwork for the modulation matrix, and a fix to how older presets load |
-| **v1.18.8 "Matrix"** | 1 to 7 Feb 2027 | A small modulation matrix: six slots, each with a source, a destination and an amount; also everything from v1.18.7 |
+| **v1.18.8 "Matrix"** | 1 to 7 Feb 2027 | A small modulation matrix: six slots, each with a source, a destination and an amount; also everything from v1.18.4 to v1.18.7 |
 | v1.19.0 "Analysis" (private build) | 8 to 14 Feb 2027 | Spectrogram view, resynthesis of a sample's cycle into harmonics, and ear training |
-| **v1.19.1** | 15 to 21 Feb 2027 | Early general release (installer not yet code-signed), with a remade website and a fully reviewed manual; also everything from v1.19.0 |
-| v1.19.2 | 22 to 28 Feb 2027 | Full general release, with a code-signed Windows installer |
-| v1.19.3 | 1 to 7 Mar 2027 | First public macOS build, signed and notarised |
+| **v1.19.1** | 1 to 7 Mar 2027 | Early general release (installer not yet code-signed), with a remade website and a fully reviewed manual; also everything from v1.19.0 |
+| v1.19.2 | March 2027 | Full general release, with a code-signed Windows installer |
+| v1.19.3 | March 2027 | First public macOS build, signed and notarised |
 
 ### The visualizer (v1.18.4)
 
@@ -38,7 +38,7 @@ Each line is one cycle of the wave you are hearing. The newest is in front, and 
 fade from teal to violet, so a steady tone makes smooth ridges and a filter sweep reshapes the ground. The
 window can be dragged to a second screen or projector and made full screen, for a class or an audience.
 It belongs to the Standalone app; the VST3 plugin does not change.
-The first public release with it is v1.18.6.
+The first public release with it is v1.18.8.
 
 ## Later, without dates
 
