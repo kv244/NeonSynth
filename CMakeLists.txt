@@ -38,7 +38,7 @@ add_compile_definitions(NEONSYNTH_VERSION_STRING="${PROJECT_VERSION}")
 if(NOT DEFINED NEONSYNTH_SOURCE_REF)
     set(NEONSYNTH_SOURCE_REF "v${PROJECT_VERSION}")
 endif()
-set_source_files_properties(src/gui/CodePanel.cpp PROPERTIES
+set_source_files_properties(src/gui/CodePanel.cpp tests/CodePanelTests.cpp PROPERTIES
     COMPILE_DEFINITIONS NEONSYNTH_SOURCE_REF="${NEONSYNTH_SOURCE_REF}")
 set(NEONSYNTH_JUCE_COMMIT "ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a")   # tag 9.0.7
 if(NOT DEFINED JUCE_DIR AND EXISTS "${CMAKE_CURRENT_LIST_DIR}/JUCE/CMakeLists.txt")
