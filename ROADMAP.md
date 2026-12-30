@@ -12,19 +12,19 @@ What has already shipped is in [CHANGELOG.md](CHANGELOG.md).
 
 ## Coming releases
 
-v1.18.4 and v1.18.5 are private test builds: their code is on master, but there is no download. What they bring
-reaches everyone with v1.18.6.
+Some versions are private test builds: their code is on master, but there is no download. What they bring
+reaches everyone with the next public release.
 
 | Release | Target week | What it brings |
 | --- | --- | --- |
 | v1.18.3 | 28 Dec 2026 to 3 Jan 2027 | Arpeggiator driven by the step sequencer, DSP fixes, and a new introduction to the manual |
 | v1.18.4 (private build) | 4 to 10 Jan 2027 | [Visualizer](#the-visualizer-v1184): the live waveform as a 3D landscape, in a window of its own for a second screen or projector (Standalone only) |
 | v1.18.5 "Library II" (private build) | 11 to 17 Jan 2027 | About 50 more presets, a separate ratio for FM, a smoothed LFO, a headroom meter, and fixes for issues [#160](https://github.com/kv244/NeonSynth/issues/160), [#161](https://github.com/kv244/NeonSynth/issues/161) and [#162](https://github.com/kv244/NeonSynth/issues/162) |
-| **v1.18.6 "Two LFOs"** | 18 to 24 Jan 2027 | The next public feature release: a second LFO with its own shape, rate and depths, and everything from v1.18.4 and v1.18.5 |
-| v1.18.7 | 25 to 31 Jan 2027 | Groundwork for the modulation matrix, and a fix to how older presets load |
-| v1.18.8 "Matrix" | 1 to 7 Feb 2027 | A small modulation matrix: six slots, each with a source, a destination and an amount |
-| v1.19.0 "Analysis" | 8 to 14 Feb 2027 | Spectrogram view, resynthesis of a sample's cycle into harmonics, and ear training |
-| v1.19.1 | 15 to 21 Feb 2027 | Early general release (installer not yet code-signed), with a remade website and a fully reviewed manual |
+| **v1.18.6 "Two LFOs"** | 18 to 24 Jan 2027 | A second LFO with its own shape, rate and depths, and everything from v1.18.4 and v1.18.5 |
+| v1.18.7 (private build) | 25 to 31 Jan 2027 | Groundwork for the modulation matrix, and a fix to how older presets load |
+| **v1.18.8 "Matrix"** | 1 to 7 Feb 2027 | A small modulation matrix: six slots, each with a source, a destination and an amount; also everything from v1.18.7 |
+| v1.19.0 "Analysis" (private build) | 8 to 14 Feb 2027 | Spectrogram view, resynthesis of a sample's cycle into harmonics, and ear training |
+| **v1.19.1** | 15 to 21 Feb 2027 | Early general release (installer not yet code-signed), with a remade website and a fully reviewed manual; also everything from v1.19.0 |
 | v1.19.2 | 22 to 28 Feb 2027 | Full general release, with a code-signed Windows installer |
 | v1.19.3 | 1 to 7 Mar 2027 | First public macOS build, signed and notarised |
 

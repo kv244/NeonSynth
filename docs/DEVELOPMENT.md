@@ -220,7 +220,7 @@ python tests/integrity.py --cppcheck # cppcheck, filtered (cppcheck 2.13 or newe
 
 ### Private builds
 
-A version that is not released to the public (v1.18.4 and v1.18.5) is finished and merged like any other, but **no
+A version that is not released to the public (the [roadmap](../ROADMAP.md) marks them) is finished and merged like any other, but **no
 tag is pushed**: a `v*` tag publishes a release. Instead, on GitHub choose Actions, Private build, Run workflow, on
 master. The installer, the manual and the companion book then wait in a draft at the top of the Releases page, which
 only people with write access to the repository can see. Each run makes a new draft and leaves the earlier ones; don't

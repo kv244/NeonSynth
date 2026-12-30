@@ -1,6 +1,6 @@
 name: Private build
 
-# The button for a version that is not released to the public (v1.18.4 and v1.18.5: Julian,
+# The button for a version that is not released to the public (first v1.18.4; ROADMAP.md marks them: Julian,
 # 30 Dec 2026). Actions, Private build, Run workflow. It builds and tests the chosen branch
 # exactly as release.yml does for a tag, then puts the Windows installer, the manual and the
 # companion book in a draft release, which only people with write access to the repository see on the
