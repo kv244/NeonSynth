@@ -1,6 +1,6 @@
 # Lessons (experimental)
 
-The /learn/ section is an experiment: a hub and five short DSP lessons condensed
+The /learn/ section is an experiment: a hub and short DSP lessons condensed
 from *The DSP Behind NeonSynth*, aimed at specific search queries. English only;
 the RO and ID pages do not link to it.
 
@@ -8,13 +8,13 @@ the RO and ID pages do not link to it.
 
 | File | What | Marker |
 |---|---|---|
-| `site/learn/` | Hub, five lessons, `learn.css`, this file | whole folder |
-| `site/assets/learn/` | Four preset clips used by the lessons | whole folder |
+| `site/learn/` | Hub, the lessons, `learn.css`, this file | whole folder |
+| `site/assets/learn/` | The clips used by the lessons | whole folder |
 | `site/index.html` | "Lessons" nav link | `EXPERIMENTAL learn/ lessons` |
 | `site/index.html` | Hear & See lesson strip (replaced the four DSP cards) | `EXPERIMENTAL learn/ lessons` |
 | `site/index.html` | Space & Motion merged into the "New in v1.15" card | not marked (see below) |
 | `site/styles.css` | Lesson strip and tag styles | `EXPERIMENTAL learn/ lessons` |
-| `site/sitemap.xml` | Six /learn/ URLs | `EXPERIMENTAL learn/ lessons` |
+| `site/sitemap.xml` | The /learn/ URLs | `EXPERIMENTAL learn/ lessons` |
 
 `rg "EXPERIMENTAL learn/"` finds every marker.
 

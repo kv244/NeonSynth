@@ -51,7 +51,7 @@
         "@type": "Course",
         "name": "Learn synthesis with code",
         "url": "https://kv244.github.io/NeonSynth/learn/",
-        "description": "Free lessons on how synths work, with the maths and C++ behind each: aliasing and BLEP, zero-delay filters, FM, granular synthesis, Karplus-Strong.",
+        "description": "Free lessons on how synths work, with the maths and C++ behind each: Fourier series, aliasing and BLEP, zero-delay filters, FM, granular synthesis, Karplus-Strong.",
         "provider": {
           "@type": "Person",
           "name": "Razvan Julian Petrescu"
@@ -123,7 +123,7 @@
   <main id="top" class="container">
     <article class="lesson">
       <nav class="crumbs" aria-label="Breadcrumb"><a href="../../">NeonSynth</a><span aria-hidden="true">/</span><a href="../">Lessons</a><span aria-hidden="true">/</span><span>Aliasing, BLEP and BLAMP</span></nav>
-      <p class="eyebrow">LESSON 1 OF 5 &middot; EXPERIMENTAL</p>
+      <p class="eyebrow">LESSON 2 &middot; EXPERIMENTAL</p>
       <p class="exp-note"><strong>Experimental.</strong> These lessons are new and may change or disappear. Spotted a mistake? <a href="https://github.com/kv244/NeonSynth/issues">Open an issue</a>.</p>
       <h1>Band-limited oscillators: aliasing, BLEP and BLAMP</h1>
       <p class="standfirst">A sawtooth drawn sample by sample sounds fine at low notes and gritty at high ones. The grit is aliasing: harmonics above half the sample rate folding back as frequencies that were never in the note. This lesson shows where they come from and how NeonSynth's oscillators remove most of them with four-sample polynomial corrections.</p>
@@ -173,7 +173,7 @@ R_BLAMP(d) = &int;_d^2 &int;_x^2 B&#8323;(t) dt dx    R_BLAMP(0) = 7/30</pre>
       <p>This lesson condenses chapter <a href="https://github.com/kv244/NeonSynth/blob/master/docs/theory/DSP-Behind-NeonSynth.md#m2-band-limited-edges-blep-and-blamp">M2. Band-limited edges: BLEP and BLAMP</a> of <em>The DSP Behind NeonSynth</em>, the free textbook that comes with the synth, with full derivations and measurements. <a href="https://kv244.github.io/NeonSynth/download/book/">Download the PDF</a>.</p>
 
       <nav class="lesson-nav" aria-label="Lessons">
-        <a href="../" class="btn btn-outline btn-sm">&larr; All lessons</a>
+        <a href="../fourier-series-square-wave/" class="btn btn-outline btn-sm">&larr; Sines, squares and the Fourier series</a>
         <a href="../zero-delay-feedback-filter/" class="btn btn-outline btn-sm">The zero-delay feedback filter &rarr;</a>
       </nav>
     </article>
