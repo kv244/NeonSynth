@@ -12,8 +12,6 @@ run-name: Private build ${{ github.run_number }}
 
 on:
   workflow_dispatch:
-  push:   # TEMPORARY: test run from the branch, removed before review
-    branches: [claude/project-thread-emx41a]
 
 jobs:
   private:
