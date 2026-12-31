@@ -43,6 +43,7 @@ Each feature section carries a short tag under its heading, so you can tell what
 
 | Last checked against | Chapters |
 |---|---|
+| v1.18.4 | [The visualizer (Standalone)](#the-visualizer-standalone), [Quick help](#quick-help) (the ? menu), [Keyboard and mouse shortcuts](#keyboard-and-mouse-shortcuts) (F11 and Esc), [Sound-design starting points](#sound-design-starting-points) (the landscape recipe) and [Building from source](#building-from-source) (the JUCE version) |
 | v1.18.3 | [ARP: the keys give the pitches](#arp-the-keys-give-the-pitches), [CHORD: one key plays a chord](#chord-one-key-plays-a-chord) (the silent-step mark), [The code panel: the C++ behind a control](#the-code-panel-the-c-behind-a-control) (how it stays and scrolls), [The factory bank](#the-factory-bank) (presets 144 to 157), [Sound-design starting points](#sound-design-starting-points) (the arpeggiator and snare recipes), and the [parameter reference](#parameter-reference) (ARP and ARP OCT) |
 | v1.18.2 | [The scale lock: KEY and SCALE](#the-scale-lock-key-and-scale) (FIND), [CHORD: one key plays a chord](#chord-one-key-plays-a-chord) (scale-only chords, the new names), [Chord names: what the header line says](#chord-names-what-the-header-line-says), [Scope, spectrum, voices, and meters](#scope-spectrum-voices-and-meters) (the voice lights), [The factory bank](#the-factory-bank) (presets 104 to 123), [Sound-design starting points](#sound-design-starting-points), [Troubleshooting](#troubleshooting) (CHORD), the [parameter reference](#parameter-reference) (Key, Scale and Chord), and [Signal path](#signal-path) (Figure 10 as history), [A/B compare: two versions of the sound](#ab-compare-two-versions-of-the-sound), [Record what you play (Standalone)](#record-what-you-play-standalone), [SLOW: the scope in slow motion](#slow-the-scope-in-slow-motion), [Finding your way around](#finding-your-way-around) (SCANLINES and HOLD moved, the ? menu), [Keyboard and mouse shortcuts](#keyboard-and-mouse-shortcuts), [Sound-design starting points](#sound-design-starting-points) (three recipes), [Troubleshooting](#troubleshooting), [Finding your way around](#finding-your-way-around) (Figure 1, retaken with A/B and the moved SCANLINES and HOLD) |
 | v1.18.0 | [The code panel: the C++ behind a control](#the-code-panel-the-c-behind-a-control) (in [Output and visual feedback](#output-and-visual-feedback)), [Presets](#presets) (the factory bank, presets 102 and 103), [Finding your way around](#finding-your-way-around) (the display's tab row, and [Update check (Standalone)](#update-check-standalone)), [Getting started](#getting-started) ([Install the Windows release](#install-the-windows-release), the installer's not-code-signed notice), [Keyboard and mouse shortcuts](#keyboard-and-mouse-shortcuts) (the code panel), [Learning through the source code](#learning-through-the-source-code) |
@@ -380,6 +381,7 @@ Earlier versions: [CHANGELOG](https://github.com/kv244/NeonSynth/blob/master/CHA
   - [Save the sound and pattern](#save-the-sound-and-pattern)
   - [Keep sample-based sessions portable](#keep-sample-based-sessions-portable)
   - [Record what you play (Standalone)](#record-what-you-play-standalone)
+  - [The visualizer (Standalone)](#the-visualizer-standalone)
   - [Automate controls](#automate-controls)
   - [MIDI learn: map a knob to a control](#midi-learn-map-a-knob-to-a-control)
   - [MIDI scope and limitations](#midi-scope-and-limitations)
@@ -404,6 +406,7 @@ Earlier versions: [CHANGELOG](https://github.com/kv244/NeonSynth/blob/master/CHA
   - [One-finger chord arp](#one-finger-chord-arp)
   - [Acid arp from slides](#acid-arp-from-slides)
   - [A snare with a tuned drum](#a-snare-with-a-tuned-drum)
+  - [A landscape for the big screen](#a-landscape-for-the-big-screen)
 - [Troubleshooting](#troubleshooting)
   - [No sound](#no-sound)
   - [A control seems to do nothing](#a-control-seems-to-do-nothing)
@@ -533,7 +536,7 @@ The window looks like an old computer monitor: glowing phosphor text and traces 
 | FILTER | Switch the filter in with ON, set its CUTOFF and mode, and the RES, DRIVE, ENV and VEL knobs. |
 | OUTPUT | Set WIDTH, colour the whole sound with CHARACTER and its MIX, raise or lower the volume with the GAIN fader beside the meters, and watch the left and right levels. |
 | MODULATION | Set the LFO (shape, rate, sync) and how far it moves the pitch, cutoff and level; set the pitch-bend range and the mod wheel's vibrato; set **GLIDE** and switch **LEGATO**. The **TOUCH** tab (v1.16.2) swaps the LFO for the aftertouch controls. |
-| Header | The name, NeonSynth, with the version you are running in small type under it (the same number as in the installer and the manual, so a question or a screenshot says which release it is). Choose, step through and save presets in the preset bar, and mark favourites with its heart; latch your keys with **HOLD**, which sits right of **SAVE**, **[A]**, **[B]** and the copy button (v1.18.2; see [A/B compare](#ab-compare-two-versions-of-the-sound)); switch between the **PLAY**, **FEEDBACK**, **FX** and **GRAIN** pages; see which of the 16 voices are sounding, click a light to set how many voices can play, and open this manual with **?**. In the Standalone, **?** also starts a recording (see [Record what you play](#record-what-you-play-standalone)); a strip over the logo shows it. The scanlines are switched in the display's tab row. While a chord plays, a line under the voice lights names it. |
+| Header | The name, NeonSynth, with the version you are running in small type under it (the same number as in the installer and the manual, so a question or a screenshot says which release it is). Choose, step through and save presets in the preset bar, and mark favourites with its heart; latch your keys with **HOLD**, which sits right of **SAVE**, **[A]**, **[B]** and the copy button (v1.18.2; see [A/B compare](#ab-compare-two-versions-of-the-sound)); switch between the **PLAY**, **FEEDBACK**, **FX** and **GRAIN** pages; see which of the 16 voices are sounding, click a light to set how many voices can play, and open this manual with **?**. In the Standalone, **?** also starts a recording (see [Record what you play](#record-what-you-play-standalone)); a strip over the logo shows it. It opens the [visualizer](#the-visualizer-standalone) too. The scanlines are switched in the display's tab row. While a chord plays, a line under the voice lights names it. |
 | SEQUENCER | Start a pattern, edit its steps, and set timing and keyboard interaction. The pattern row above the grid sets the pattern's **LENGTH**, its **KEY** and **SCALE**, and holds **TOOLS**, **ENTER** and **UNDO**, and the **CHORD** menu (v1.16.2) with **STEPS** beside it, which lets the pattern and the step keys play chords too. **ARP** and **ARP OCT** (v1.18.3), left of CHORD, play the keys you hold one at a time in the pattern's rhythm. |
 
 ### The signal flow at a glance
@@ -570,7 +573,7 @@ What works without a mouse, what does not yet, and what helps with a small or di
 
 ### Quick help
 
-Click **?** in the top-right corner of the window. In the Standalone, **?** opens a small menu. Its first choices, **Record what you play...** and **Show the recordings folder** (v1.18.2; see [Record what you play](#record-what-you-play-standalone)), open the recorder. **Open the user manual** opens this manual: the PDF installed beside the Standalone when it finds one, and the manual on GitHub when it does not. The last two choices control the update check, described in the next section. In the plug-in, **?** opens the manual directly. To learn what a control does, rest the pointer on it for its hint, in green beside the pointer. Every control and every display has one.
+Click **?** in the top-right corner of the window. In the Standalone, **?** opens a small menu. Its first choices, **Record what you play...** and **Show the recordings folder** (v1.18.2; see [Record what you play](#record-what-you-play-standalone)), open the recorder. **Open the visualizer** (v1.18.4) opens [a second window](#the-visualizer-standalone) that draws the wave as a landscape. **Open the user manual** opens this manual: the PDF installed beside the Standalone when it finds one, and the manual on GitHub when it does not. The last two choices control the update check, described in the next section. In the plug-in, **?** opens the manual directly. To learn what a control does, rest the pointer on it for its hint, in green beside the pointer. Every control and every display has one.
 
 ### Update check (Standalone)
 
@@ -2227,6 +2230,50 @@ The Standalone can record what it plays to a WAV file, with the sound as a prese
 
 **Show the recordings folder** in the **?** menu opens the folder. A take can be loaded back as a sample (see [Record a pattern, freeze it into a pad](#record-a-pattern-freeze-it-into-a-pad)); a sample longer than 60 seconds is cut, and a take never exceeds that. The recording does not change the sound, and nothing about it is saved in a session: only the folder you chose is remembered, in the Standalone's settings. Two factory presets are made to record: **Record Loop Dorian** (142) and **Record Loop Stack** (143).
 
+### The visualizer (Standalone)
+
+*(unusual)*
+
+![A dark window filled by a landscape of thin wavy lines seen in perspective. The newest line, in front, is thick and bright teal with a soft glow, and the older lines behind it fade through blue to violet and magenta. Small teal and amber star-shaped glints sit on the lines.](images/fig25-visualizer.png)
+
+Figure 25. The visualizer filling a screen. *Actual application capture* of the Standalone at 1920 × 1080, shown smaller.
+
+The visualizer is a second window that draws the wave as a landscape in three dimensions, made to be dragged to a second screen or a projector. Only the Standalone has it. The plug-in in a DAW does not.
+
+**To open it,** click **?** and choose **Open the visualizer**. It is an ordinary window that you can move and resize.
+
+**How to read the picture:**
+
+- **Left to right** is one cycle of the wave.
+- **Front to back** is time. There are 48 lines, one every 1/30 of a second, so the picture holds the last 1.6 seconds. The newest line is the bright one in front, and each line moves back as newer ones arrive.
+- **Height** is the wave. A steady sound makes long, straight ridges. A filter sweep changes the shape of the ground as it travels back.
+- **The glints and the dust are decoration.** Glints light up near the crests, dust rises from the front line, and each new note throws up a burst of dust. They carry no measurement. The camera also sways slowly from side to side.
+
+**What it shows** depends on the source:
+
+- **Oscillator and Random:** the cycle of the lowest sounding voice, the same one as the SHAPE strip's [HEARD line](#the-shape-strip). CHARACTER, the LFO's tremolo, the effects and GAIN are not in it, and when no voice sounds the lines go flat.
+- **Sample and Granular:** one period of the output, taken at the pitch of the lowest note. This is the finished sound, effects included. With no note sounding, it shows a fixed 21 ms of the output instead.
+
+**It is not a measuring instrument.** The height follows the loudest recent cycle, so quiet notes stay lower than loud ones, but a quiet patch still fills the picture. (A very quiet sound, below about 5% of full scale, stays small.) Very fine detail is rounded off, and a wave that keeps jumping is followed more slowly, so that the picture does not flicker. To judge a wave, use the [SHAPE strip](#the-shape-strip), the [SCOPE](#scope-spectrum-voices-and-meters) and [SLOW](#slow-the-scope-in-slow-motion).
+
+**On a second screen or a projector:**
+
+1. Drag the window to that screen.
+2. Press **F11** or double-click the picture. It fills the screen.
+3. Press **Esc** or **F11**, or double-click, to get the window back.
+
+While the picture fills the screen you can click another program, such as your slides, and the picture stays where it is unless that program's window covers it. The keys work when the visualizer has the keyboard, so click the picture first if Esc does nothing. The mouse pointer hides after 2 seconds without moving, and NeonSynth holds off the screen saver until you leave full screen.
+
+The window's place and size are kept in Documents/NeonSynth/Visualizer.txt. If the screen it was on is gone, it comes back on the main screen. It closes when you close the synth.
+
+The visualizer only looks. It does not change the sound, and nothing about it is saved in a session or a preset.
+
+The picture is drawn with OpenGL 3.2. If OpenGL does not start, NeonSynth draws it in software instead, at no more than 720 lines, stretched to the window. If the computer cannot keep up, it draws less dust, then none, then no glints. The lines always stay.
+
+> **A note on flashing.** The picture was measured against the general flash limit of WCAG 2.3.1, a web accessibility guideline: no more than three flashes a second over more than 25% of any third-by-third window of the picture. All 158 factory presets were played at 7.5 notes a second, and the worst reached 20.6%. This is a measurement of one guideline, not a medical guarantee. If you have photosensitive epilepsy, be careful with any moving picture, this one included. Before you project it, warn your audience.
+
+For the programmer, Volume 2 explains how the window is drawn (§20.11 of [The DSP Behind NeonSynth](theory/DSP-Behind-NeonSynth.md)), and the comments in [`src/gui/VisualizerWindow.h`](https://github.com/kv244/NeonSynth/blob/master/src/gui/VisualizerWindow.h) and [`src/gui/VisualizerFeed.h`](https://github.com/kv244/NeonSynth/blob/master/src/gui/VisualizerFeed.h) say why it behaves this way.
+
 ### Automate controls
 
 *(regular)*
@@ -2275,7 +2322,7 @@ The DAW can also choose a factory preset through its program list (see [Presets 
 
 ## Sound-design starting points
 
-These are suggested settings to make by hand, so you can hear what each control adds. The factory presets now include these recipes, some with a v1.11.0 control added (see [The factory bank](#the-factory-bank)): Rounded Bass, Sampled Pad, Frozen Cloud, Drifting Cloud, Random Pluck, Chopped Lead and Wind Sweep. A preset's level and details can differ a little from the recipe here: Rounded Bass adds two slides and GLIDE, Chopped Lead plays mono with LEGATO and GLIDE, and Wind Sweep opens further, with more resonance, than the gusting wind below. Each recipe was rendered with GAIN at 0 dB (the first six through v1.6.0, the wind through v1.9.0): all of them peak between about −20 and −10 dBFS, below the point where the output soft clipper starts to act, so leave GAIN at 0 dB, keep your monitors modest, and adjust each sound to the recording, notes, and mix you are using. The five recipes added in v1.16.5, from [Frozen choir](#frozen-choir) to [Breathing feedback](#breathing-feedback), are the settings of the five new factory presets (programs 54 to 58) written out for you to set by hand; it is those presets that the project's preset test renders, below −6 dBFS and ending in silence, and the hand-set versions here were not rendered separately. Each uses a feature that is new in that release. The three recipes added in v1.17.0, [One finger, many harmonies: CHORD](#one-finger-many-harmonies-chord), [Chords over a pulse](#chords-over-a-pulse) and [A chord you press into](#a-chord-you-press-into), are the settings of the factory presets Major Key Progression (program 61), Harmonic Minor Pulse (62) and Pressure Chord Swell (63), written out for you to set by hand; the hand-set versions here were not rendered separately. The four recipes added in v1.17.0 for the LFO's shapes and the PITCH envelope, [A gate from a square wave](#a-gate-from-a-square-wave), [A filter that ramps and snaps](#a-filter-that-ramps-and-snaps), [Sample and hold](#sample-and-hold) and [A pitch that rises into the note](#a-pitch-that-rises-into-the-note), are the settings of the factory presets Square Trance Gate (program 66), Saw Ramp Wah (67), Sample-and-Hold Burble (69) and Rising Chirp (74), written out for you to set by hand; the hand-set versions here were not rendered separately. The three recipes added in v1.17.0 for the sequencer, [A shuffle from SWING](#a-shuffle-from-swing), [A sequence on its own clock](#a-sequence-on-its-own-clock) and [Play the riff from any key](#play-the-riff-from-any-key), are the settings of the factory presets Swung Blues Bass (program 77), Locrian Clock (81) and Latched Transpose (83), written out for you to set by hand; the hand-set versions here were not rendered separately. The four recipes added in v1.17.0 for the sample's loop modes, the Notch filter, the echo's own clock and velocity on FEEDBACK, [A loop that lets go](#a-loop-that-lets-go), [A hole in the spectrum](#a-hole-in-the-spectrum), [Slapback: an echo on its own clock](#slapback-an-echo-on-its-own-clock) and [Play harder, growl more](#play-harder-growl-more), are the settings of the factory presets Pad Release Tail (program 85), Notch Sweep (86), Tape Slap Keys (87) and Velocity Growl (91), written out for you to set by hand; the hand-set versions here were not rendered separately. The last recipe, [Sequenced chord progression](#sequenced-chord-progression), uses CHORD STEPS (v1.17.0) and is the factory preset Sequenced Chord Progression (program 99). The three arpeggiator recipes added in v1.18.3, [Broken-chord pad](#broken-chord-pad), [One-finger chord arp](#one-finger-chord-arp) and [Acid arp from slides](#acid-arp-from-slides), were rendered through the plugin with exactly the settings given: each peaks between about −15 and −12 dBFS and falls silent when its keys are released (HOLD off). [A snare with a tuned drum](#a-snare-with-a-tuned-drum), also new in v1.18.3, is the factory preset Tuned Snare (program 157) written out for you to set by hand.
+These are suggested settings to make by hand, so you can hear what each control adds. The factory presets now include these recipes, some with a v1.11.0 control added (see [The factory bank](#the-factory-bank)): Rounded Bass, Sampled Pad, Frozen Cloud, Drifting Cloud, Random Pluck, Chopped Lead and Wind Sweep. A preset's level and details can differ a little from the recipe here: Rounded Bass adds two slides and GLIDE, Chopped Lead plays mono with LEGATO and GLIDE, and Wind Sweep opens further, with more resonance, than the gusting wind below. Each recipe was rendered with GAIN at 0 dB (the first six through v1.6.0, the wind through v1.9.0): all of them peak between about −20 and −10 dBFS, below the point where the output soft clipper starts to act, so leave GAIN at 0 dB, keep your monitors modest, and adjust each sound to the recording, notes, and mix you are using. The five recipes added in v1.16.5, from [Frozen choir](#frozen-choir) to [Breathing feedback](#breathing-feedback), are the settings of the five new factory presets (programs 54 to 58) written out for you to set by hand; it is those presets that the project's preset test renders, below −6 dBFS and ending in silence, and the hand-set versions here were not rendered separately. Each uses a feature that is new in that release. The three recipes added in v1.17.0, [One finger, many harmonies: CHORD](#one-finger-many-harmonies-chord), [Chords over a pulse](#chords-over-a-pulse) and [A chord you press into](#a-chord-you-press-into), are the settings of the factory presets Major Key Progression (program 61), Harmonic Minor Pulse (62) and Pressure Chord Swell (63), written out for you to set by hand; the hand-set versions here were not rendered separately. The four recipes added in v1.17.0 for the LFO's shapes and the PITCH envelope, [A gate from a square wave](#a-gate-from-a-square-wave), [A filter that ramps and snaps](#a-filter-that-ramps-and-snaps), [Sample and hold](#sample-and-hold) and [A pitch that rises into the note](#a-pitch-that-rises-into-the-note), are the settings of the factory presets Square Trance Gate (program 66), Saw Ramp Wah (67), Sample-and-Hold Burble (69) and Rising Chirp (74), written out for you to set by hand; the hand-set versions here were not rendered separately. The three recipes added in v1.17.0 for the sequencer, [A shuffle from SWING](#a-shuffle-from-swing), [A sequence on its own clock](#a-sequence-on-its-own-clock) and [Play the riff from any key](#play-the-riff-from-any-key), are the settings of the factory presets Swung Blues Bass (program 77), Locrian Clock (81) and Latched Transpose (83), written out for you to set by hand; the hand-set versions here were not rendered separately. The four recipes added in v1.17.0 for the sample's loop modes, the Notch filter, the echo's own clock and velocity on FEEDBACK, [A loop that lets go](#a-loop-that-lets-go), [A hole in the spectrum](#a-hole-in-the-spectrum), [Slapback: an echo on its own clock](#slapback-an-echo-on-its-own-clock) and [Play harder, growl more](#play-harder-growl-more), are the settings of the factory presets Pad Release Tail (program 85), Notch Sweep (86), Tape Slap Keys (87) and Velocity Growl (91), written out for you to set by hand; the hand-set versions here were not rendered separately. The last recipe, [Sequenced chord progression](#sequenced-chord-progression), uses CHORD STEPS (v1.17.0) and is the factory preset Sequenced Chord Progression (program 99). The three arpeggiator recipes added in v1.18.3, [Broken-chord pad](#broken-chord-pad), [One-finger chord arp](#one-finger-chord-arp) and [Acid arp from slides](#acid-arp-from-slides), were rendered through the plugin with exactly the settings given: each peaks between about −15 and −12 dBFS and falls silent when its keys are released (HOLD off). [A snare with a tuned drum](#a-snare-with-a-tuned-drum), also new in v1.18.3, is the factory preset Tuned Snare (program 157) written out for you to set by hand. [A landscape for the big screen](#a-landscape-for-the-big-screen), for the v1.18.4 visualizer, is the factory preset Resonant Saw Sweep (program 100) written out for you to set by hand; the hand-set version here was not rendered separately.
 
 ### Rounded sequencer bass
 
@@ -2697,6 +2744,16 @@ Tap C2, G2, D#2 and A#2 in that order and let go. The notes come out in your ord
 
 Play C3 to C4 to tune the drum. A snare is two sounds: a drum with a pitch, gone in a few hundredths of a second, and the wires rattling under it for longer. NeonSynth has one amplitude envelope for both, so the filter tells them apart. ENV is negative: on the hit it pulls the band-pass down to about 400 Hz, near the drum, and as it decays the filter climbs back to 3.2 kHz, where only the noise is. Set ENV to 0 and the drum almost disappears. For a kick, turn the idea round, as **Beater Kick** (program 156) does: a sine, a low-pass near 120 Hz, ENV +3.5 octaves and VEL 3 octaves, so the noise gets through only as the beater lands, and more of it the harder you play.
 
+### A landscape for the big screen
+
+- **Source:** Oscillator; Sawtooth.
+- **Envelope:** ATTACK 10 ms, DECAY 300 ms, SUSTAIN 90%, RELEASE 400 ms.
+- **Filter:** On; Low-pass; CUTOFF 900 Hz, RES 85%.
+- **LFO:** Triangle; RATE 0.25 Hz; CUTOFF +2 octaves.
+- **Output:** WIDTH 30%; GAIN −10 dB.
+
+In the Standalone, open the [visualizer](#the-visualizer-standalone) and hold a low key, such as C2, for several seconds. The LFO takes four seconds to open and close the filter. The resonance puts ripples on the wave, and they grow finer as the filter opens and wider as it closes. The older shapes travel back, so the front 1.6 seconds of that movement lie in front of you as a slowly changing ground of ridges and valleys. The finest ripples are rounded off. To compare, switch the filter off, set the LFO's CUTOFF to 0, choose Sine, set FOLD to 100% and raise the fold's DRIVE slowly from 1: new ridges appear in front and push the smooth ones to the back.
+
 ## Troubleshooting
 
 ### No sound
@@ -3043,8 +3100,10 @@ Every shortcut and gesture in one place, gathered from the chapters that explain
 | Esc | Close the code panel. | [The code panel](#the-code-panel-the-c-behind-a-control) |
 | Enter / Esc | In the preset SAVE window: save, or cancel. | [Save your own](#save-your-own) |
 | Return | In the recorder's save dialog: save the take. Esc does nothing there; use DISCARD. | [Record what you play](#record-what-you-play-standalone) |
+| F11 | In the visualizer's window: fill the screen, or come back. | [The visualizer](#the-visualizer-standalone) |
+| Esc | In the visualizer filling a screen: come back to the window. | [The visualizer](#the-visualizer-standalone) |
 
-Keys held with Ctrl, Alt or Cmd do not play steps, and while a text field has the keyboard (a preset name) letters go into it.
+The step keys play in the synth's window, not in the visualizer's. Keys held with Ctrl, Alt or Cmd do not play steps, and while a text field has the keyboard (a preset name) letters go into it.
 
 **Mouse, everywhere**
 
@@ -3081,6 +3140,7 @@ Keys held with Ctrl, Alt or Cmd do not play steps, and while a text field has th
 | FEEDBACK page, TUNE | Drag or wheel; with Shift | Snaps to whole and half ratios (the wheel in bigger steps); any ratio, in fine steps. |
 | Voice lights | Click a light | Sets how many voices can play. |
 | The window | Drop an audio file anywhere on it | Loads it as the sample. |
+| Visualizer (Standalone) | Double-click | Fills the screen, or comes back to the window. |
 
 ### Optional MIDI diagnostics
 
@@ -3094,7 +3154,7 @@ The included `log_to_midi.py` utility converts a captured text log into a MIDI f
 
 ### Building from source
 
-The repository specifies C++20, CMake 3.22 or newer, and JUCE 9.0.0. Since v1.11.1 you do not need to download JUCE yourself: when you do not name a copy, CMake fetches JUCE 9.0.0 from GitHub the first time you configure (this needs git and a network connection). A copy you already have can still be named with `-DJUCE_DIR`. Follow the [build instructions](../README.md#building) when setting up your development environment.
+The repository specifies C++20, CMake 3.22 or newer, and JUCE 9.0.7. Since v1.11.1 you do not need to download JUCE yourself: when you do not name a copy, CMake fetches JUCE 9.0.7 from GitHub the first time you configure (this needs git and a network connection). A copy you already have can still be named with `-DJUCE_DIR`. Follow the [build instructions](../README.md#building) when setting up your development environment.
 
 ```bash
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
@@ -3115,6 +3175,7 @@ This manual is for v1.18. The manual carries the version of the release it ships
 
 | Release | What the manual added |
 |---|---|
+| v1.18.4 | The visualizer section with Figure 25 and its note on flashing, and one sound-design recipe |
 | v1.18.3 | Julian's introduction, [Why I made NeonSynth](#why-i-made-neonsynth); the arpeggiator section and its listening exercise, three arpeggiator recipes, the arpeggiator entries in the window table, the sequencer, CHORD, HOLD and Troubleshooting, and the silent-step mark |
 | v1.18.2 "Harmonies" | The chord names in the header line, the amber voice lights, FIND, scale-only chords and the greyed CHORD types, the CHORD menu's new labels and the Key and Scale host names, 20 more factory presets (104 to 123) and four recipes; Figure 10 labelled as history, the repository links moved to the current release, the two older recipes that set a fixed CHORD with SCALE on corrected, fixed-CHORD presets loading with SCALE off, and one typeface with the book; the limits presets and Figure 24; A/B compare, the recorder, SLOW, the new places of HOLD and SCANLINES, three recipes and the factory presets 136 to 143 |
 | v1.18.0 "Show me the code" | The code panel section with Figure 23, the [CODE] switch in the display's tab row and the shortcuts, the two code presets (102 and 103), the update check and the installer's not-code-signed notice, the (regular), (unusual) and (advanced) feature tags, and the pointers to Volume 2's Chapter 21 and Table M3.1 |

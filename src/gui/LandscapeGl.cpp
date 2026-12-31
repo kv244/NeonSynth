@@ -220,7 +220,7 @@ void LandscapeGl::build (const LandscapeScene& scene, int w, int h)
 
     for (int r = LandscapeScene::rows - 1; r >= 0; --r)   // back to front: each row's body hides what is behind it
     {
-        const auto style = scene.styleOf (r);
+        const auto style = LandscapeScene::styleOf (r);
         const auto kind = r == 0 ? Kind::frontBody : Kind::flat;
         row.clear();
         for (int k = 0; k < points; k += (r == 0 || k + 2 >= points ? 1 : 2))

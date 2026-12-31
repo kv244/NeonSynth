@@ -82,6 +82,7 @@ and the keys, velocity, pitch strip and mod strip play. For the faders and knobs
   the LFO's shape and position, the bend and mod-wheel positions, voice lights showing each voice's note and a stereo meter, a hint on every control and a ? button that opens the manual, in a window that scales from 75% to 150%. It looks like an old
   phosphor monitor: glowing traces with a short afterglow, a bezel, and scanlines you can switch off.
 - **Show me the code**: a panel shows the C++ behind any control you move, with its live value and a link to the source on GitHub.
+- **Visualizer** (Standalone, from v1.18.4): the wave as a 3D landscape in a window of its own, for a second screen or a projector.
 - **Sessions keep everything**: the sample, the sequencer pattern, CHOP's drawn depths and a custom wave are saved with the
   DAW project, along with the preset it came from, and every parameter can be automated.
 

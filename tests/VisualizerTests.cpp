@@ -164,7 +164,7 @@ namespace
             auto feed = std::make_unique<VisualizerFeed>();
             auto history = std::make_unique<SignalHistory>();
             const float hz = 110.0f;
-            VisualizerInput input, before;
+            VisualizerInput input;
             float moved = 0.0f;
             juce::int64 n = 0;
             for (int tick = 0; tick < 40; ++tick)
@@ -174,7 +174,7 @@ namespace
                     const float s = 0.3f * std::sin (twoPi * (float) std::fmod ((double) n++ * hz / sr, 1.0));
                     history->push (&s, 1);
                 }
-                before = input;
+                const auto before = input;
                 input = feed->fromOutput (*history, sr, hz, 0);
                 if (tick > 20)
                     for (size_t k = 0; k < input.cycle.size(); ++k)

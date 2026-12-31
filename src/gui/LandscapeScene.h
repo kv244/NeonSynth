@@ -80,7 +80,7 @@ public:
 
     /** How a row is drawn; the same numbers in both renderers. */
     struct RowStyle { juce::Colour line, body; float width; };
-    RowStyle styleOf (int row) const noexcept;
+    static RowStyle styleOf (int row) noexcept;
 
     float dustAlpha (const Dust& d) const noexcept;
     static float glintAlpha (const Glint& g) noexcept;

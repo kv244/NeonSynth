@@ -104,7 +104,7 @@ LandscapeScene::Camera LandscapeScene::cameraFor (int w, int h) const noexcept
     return { 0.26f * std::sin (seconds * 0.6f + 0.4f), -0.46f, 3.7f, -0.28f, (float) w, (float) h };
 }
 
-LandscapeScene::RowStyle LandscapeScene::styleOf (int row) const noexcept
+LandscapeScene::RowStyle LandscapeScene::styleOf (int row) noexcept
 {
     const float age = (float) row / (float) (rows - 1), fade = (1.0f - age) * (1.0f - age);
     const auto colour = age < 0.5f ? teal.interpolatedWith (violet, age * 2.0f)
