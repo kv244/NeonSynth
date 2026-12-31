@@ -8,6 +8,7 @@
 #include "plugin/NeonSynthProcessor.h"
 #include "gui/NeonSynthEditor.h"
 #include "gui/RecordControls.h"
+#include "gui/Visualizer.h"
 
 juce::File NeonSynthEditor::findInstalledManual() const
 {
@@ -302,16 +303,18 @@ void NeonSynthEditor::timerCallback()
             lowestHz = hz;
     }
 
-    // v1.18.2: the HEARD tap read once a tick, for the SHAPE strip and SLOW both (one reader).
+    // v1.18.2: the HEARD tap read once a tick, for the SHAPE strip, SLOW and the visualizer (one reader).
     const HeardCycle::Frame* heard = synthProcessor.readHeardCycle (heardFrame) ? &heardFrame : nullptr;
 
     const double sampleRate = synthProcessor.getSampleRate();
+    const int source = juce::roundToInt (sourceValue->load());
+    const bool sourceIsHeard = source == (int) VoiceInfo::Source::oscillator || source == (int) VoiceInfo::Source::random;   // the tap's sources
+    if (visualizer != nullptr)
+        visualizer->tick (heard, sourceIsHeard, history, sampleRate, lowestHz);   // v1.18.4
     if (oscilloscope.isVisible())
     {
         oscilloscope.update (history, sampleRate, lowestHz);
-        const int source = juce::roundToInt (sourceValue->load());
-        oscilloscope.getSlow().update (heard, lowestHz, source == (int) VoiceInfo::Source::oscillator || source == (int) VoiceInfo::Source::random,
-                                       juce::Time::getMillisecondCounterHiRes());
+        oscilloscope.getSlow().update (heard, lowestHz, sourceIsHeard, juce::Time::getMillisecondCounterHiRes());
     }
     else
     {

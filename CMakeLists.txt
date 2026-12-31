@@ -348,6 +348,12 @@ set(neonsynth_cpp_sources
     src/gui/RecordControls.cpp
     src/gui/CodePanelText.cpp
     src/gui/CodePanel.cpp
+    src/gui/Visualizer.cpp
+    src/gui/VisualizerFeed.cpp
+    src/gui/VisualizerCanvas.cpp
+    src/gui/VisualizerWindow.cpp
+    src/gui/LandscapeScene.cpp
+    src/gui/LandscapeGl.cpp
     src/plugin/NeonSynthProcessor.cpp
     src/plugin/Parameters.cpp
     src/plugin/MidiRouter.cpp
@@ -490,6 +496,19 @@ target_sources(NeonSynth
         src/gui/CodePanelText.h
         src/gui/CodePanelText.cpp
         src/gui/CodePanelEntries.h
+        src/gui/Visualizer.h
+        src/gui/Visualizer.cpp
+        src/gui/VisualizerFeed.h
+        src/gui/VisualizerFeed.cpp
+        src/gui/VisualizerCanvas.h
+        src/gui/VisualizerCanvas.cpp
+        src/gui/VisualizerWindow.h
+        src/gui/VisualizerWindow.cpp
+        src/gui/LandscapeScene.h
+        src/gui/LandscapeScene.cpp
+        src/gui/LandscapeGl.h
+        src/gui/LandscapeGl.cpp
+        src/gui/VisualizerScene.h
         # src/plugin
         src/plugin/NeonSynthProcessor.h
         src/plugin/NeonSynthProcessor.cpp
@@ -536,6 +555,7 @@ target_link_libraries(NeonSynth
         juce::juce_audio_plugin_client
         juce::juce_audio_utils
         juce::juce_dsp
+        juce::juce_opengl   # v1.18.4: the Standalone's visualizer (gui/VisualizerWindow.h)
     PUBLIC
         juce::juce_recommended_config_flags
         neonsynth_lto
@@ -590,6 +610,7 @@ if(NEONSYNTH_BUILD_TESTS)
             juce::juce_audio_processors
             juce::juce_audio_formats
             juce::juce_dsp
+            juce::juce_opengl
         PUBLIC
             juce::juce_recommended_config_flags
             neonsynth_sanitize)
@@ -627,6 +648,7 @@ if(NEONSYNTH_BUILD_TESTS)
 #include <juce_audio_formats/juce_audio_formats.h>
 #include <juce_audio_devices/juce_audio_devices.h>
 #include <juce_dsp/juce_dsp.h>
+#include <juce_opengl/juce_opengl.h>
 #if ! DONT_SET_USING_JUCE_NAMESPACE
  using namespace juce;
 #endif
@@ -705,12 +727,14 @@ if(NEONSYNTH_BUILD_TESTS)
     #                         and the hints' look: bright green, left-aligned (an X display on Linux)
     #   ArpGuiTests           v1.18.3: ARP in the window: the two menus, what it dims, the header line, the step grid's
     #                         cells, ENTER's pause (an X display on Linux)
+    #   VisualizerTests       v1.18.4: the Standalone's visualizer: only there, the menu, its feed, the scene and its flash
+    #                         limit, the window's place, full screen, audio unchanged (an X display on Linux)
     set(NEONSYNTH_ENGINE_TESTS RealtimeSafetyTests ParameterLayoutTests SessionStateTests StateFuzzTests EditorTests PitchTests MidiModulationTests
         PlayingTests PresetTests VoiceStealingTests SweepTests RouterTests FourierTests FourierDspTests RingFmTests VolterraTests
         ScreenshotTests PageTests EditorViewTests EditorLookTests HarmonicsViewTests FeedbackTests ChorusTests EchoTests PitchEnvelopeTests ReverbTests
         VelocityTests StepKeysTests AftertouchTests ChordTests ArpTests MidiLearnTests GrainMovementTests GrainPageTests
         FavouritesTests HeardCycleTests UpdateCheckTests CodePanelTests AbCompareTests RecorderTests TakeDialogTests
-        SlowScopeTests TooltipTests ArpGuiTests)
+        SlowScopeTests TooltipTests ArpGuiTests VisualizerTests)
     if(NEONSYNTH_TSAN)
         # RealtimeSafetyTests replaces operator new to catch allocations, and so does TSan's
         # runtime: the two cannot be linked together. The other jobs run it.

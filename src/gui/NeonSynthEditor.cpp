@@ -12,6 +12,7 @@
 #include "gui/NeonSynthEditor.h"
 #include "gui/UpdateNotice.h"
 #include "gui/RecordControls.h"
+#include "gui/Visualizer.h"
 
 NeonSynthEditor::NeonSynthEditor (NeonSynthProcessor& p)
     : AudioProcessorEditor (&p), synthProcessor (p), apvts (p.getAPVTS()), harmonicsView (p, p.getAPVTS()),
@@ -534,13 +535,14 @@ NeonSynthEditor::NeonSynthEditor (NeonSynthProcessor& p)
         updateNotice = std::make_unique<UpdateNotice>();
         updateNotice->setComponentID ("updateNotice");
         content.addChildComponent (*updateNotice);
-        helpButton.setTooltip ("Help: the user manual and update checks");
+        helpButton.setTooltip ("Help: the 3D visualizer, the user manual, update checks");
+        visualizer = std::make_unique<Visualizer> (synthProcessor, crtLook);   // v1.18.4: opened from the "?" menu
         if (auto* recorder = synthProcessor.getRecorder())   // v1.18.2: Record what you play, the strip over the logo
         {
             recordControls = std::make_unique<RecordControls> (*recorder, synthProcessor.getPresetManager(), updateNotice->getSettings(),
                                                                [this] { return synthProcessor.getSampleRate(); });
             content.addChildComponent (recordControls->strip);
-            helpButton.setTooltip ("Help: record what you play, the user manual, update checks");
+            helpButton.setTooltip ("Help: record what you play, the 3D visualizer, the user manual, update checks");
         }
     }
 
@@ -649,6 +651,11 @@ juce::PopupMenu NeonSynthEditor::createHelpMenu() const
         menu.addItem (recordControls->folderMenuItem (helpRecordingsFolder));
         menu.addSeparator();
     }
+    if (visualizer != nullptr)
+    {
+        menu.addItem (helpVisualizer, "Open the visualizer");
+        menu.addSeparator();
+    }
     menu.addItem (helpOpenManual, "Open the user manual");
     if (updateNotice != nullptr)
     {
@@ -671,11 +678,14 @@ void NeonSynthEditor::helpMenuItemChosen (int item)
         recordControls->recordOrStop();
     else if (recordControls != nullptr && item == helpRecordingsFolder)
         recordControls->showRecordingsFolder();
+    else if (visualizer != nullptr && item == helpVisualizer)
+        visualizer->open();
 }
 
 NeonSynthEditor::~NeonSynthEditor()
 {
     stopTimer();   // the Timer base outlives our members; make sure no tick can arrive mid-teardown
+    visualizer.reset();   // its window goes before anything it was fed from
     synthProcessor.setHeardCycleWanted (NeonSynthProcessor::HeardWish::slow, false);   // v1.18.2
     content.setLookAndFeel (nullptr);   // before crtLook goes, while every control still exists
 }
