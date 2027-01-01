@@ -3,4 +3,4 @@
 # After changing a version here: pip-compile --generate-hashes --allow-unsafe --strip-extras --no-emit-index-url --output-file requirements-test.txt requirements-test.in
 pedalboard==0.9.23
 mido==1.3.3
-numpy==2.3.5
+numpy==2.6.0
