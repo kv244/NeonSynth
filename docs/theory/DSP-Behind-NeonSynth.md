@@ -1498,9 +1498,39 @@ An ideal sine contains one frequency. Square and triangle contain odd harmonics,
 
 ### 2.3 Nyquist and aliasing
 
-Nyquist frequency is half the sample rate. Frequencies separated by integer multiples of the sample rate can produce identical sampled sequences. Aliasing is this ambiguity appearing in the result, often as unintended tones.
+**The limit.** A sampled signal is a list of numbers, F<sub>s</sub> of them per second, with nothing recorded between them. The Nyquist frequency is half the sample rate: 24 kHz at 48 kHz. Below it, every cycle of a sine gets more than two samples, and only one sine below the limit fits them. Above it, a cycle gets fewer than two, and the same samples also fit a slower sine. Exactly at the limit the samples can miss the wave altogether: a sine at F<sub>s</sub>/2 sampled at its zero crossings is a row of zeros.
 
-Anti-aliasing reduces unwanted frequency folding. Band-limiting restricts frequency content. A naive saw has an amplitude discontinuity; a triangle has a slope discontinuity. Both require unlimited ideal bandwidth, although their high harmonics decline differently.
+**The ambiguity.** Frequencies separated by an integer multiple of the sample rate give identical samples, because between one sample and the next the faster one turns through whole extra cycles that nobody sees (§M1.3). For real signals the same holds for two frequencies that add up to a multiple of F<sub>s</sub>, so 30 kHz has a partner at 48 − 30 = 18 kHz: their cosines have the same samples, and their sines the same samples with the sign reversed. Aliasing is this ambiguity appearing in the result. The converter must play one of the candidates, and it always plays the one below Nyquist.
+
+![Two panels. Left: cosines at 18 kHz and 30 kHz drawn over eight sample periods at 48 kHz; the curves differ, but they cross at every sample, so both pass through the same nine points. Right: the frequency heard against the frequency generated, a zigzag that rises to 24 kHz, falls back to 0 at 48 kHz and repeats; 18, 30 and 66 kHz are all heard at 18 kHz.](images/aliasing-samples.svg)
+
+**Figure 2.1.** (a) Cosines at 18 and 30 kHz pass through the same samples at 48 kHz. (b) The frequency heard for each frequency generated: the axis is folded at every multiple of 24 kHz. *Drawn from the formulas, not from audio* (`docs/figures/aliasing_samples.py`).
+
+**The fold.** Figure 2.1b shows why aliasing is also called folding. As a tone rises past Nyquist, the tone heard turns round and comes down by the same amount; at the sample rate itself it reaches 0 Hz, and then it climbs again (eq. \eqref{eq:fold}).
+
+| Generated, at F<sub>s</sub> = 48 kHz | 18 kHz | 25 kHz | 30 kHz | 47 kHz | 48 kHz | 50 kHz | 66 kHz |
+|---|---|---|---|---|---|---|---|
+| Heard | 18 kHz | 23 kHz | 18 kHz | 1 kHz | 0 (DC) | 2 kHz | 18 kHz |
+
+**Why it sounds wrong.** One folded sine is only a wrong note. A musical wave has many harmonics, and each folds separately. Before folding they are multiples of f<sub>0</sub>; afterwards they generally are not, so they no longer fuse with the note but sound beside it as unrelated, inharmonic tones. After one fold they also move the wrong way, falling while the note rises. The exception is a note whose frequency divides the sample rate exactly, 2400 Hz at 48 kHz for instance: there every alias lands on a harmonic and changes only the timbre.
+
+**Jumps and corners.** How much folds depends on how fast the harmonics fall. A naive saw has an amplitude discontinuity, a jump, and its harmonics fall as 1/k. A triangle has no jump but a slope discontinuity, a corner, and its odd harmonics fall as 1/k². Neither series ever ends, so both waves ideally need unlimited bandwidth, and at any finite sample rate some of it folds. The amounts differ greatly:
+
+| Harmonic k, relative to the fundamental | 3 | 11 | 101 |
+|---|---|---|---|
+| Saw, 1/k | −9.5 dB | −20.8 dB | −40.1 dB |
+| Triangle, 1/k² | −19.1 dB | −41.7 dB | −80.2 dB |
+
+Pitch matters as much. At 48 kHz a saw at 220 Hz has 109 harmonics below Nyquist, so the first to fold is already 40.8 dB down. At C#7 (2217 Hz) only ten fit, and the eleventh folds at −20.8 dB (§M3.3). Aliasing is therefore mostly a problem of high, bright notes.
+
+**What can be done.** Once a partial has folded, its samples are those of an ordinary tone inside the band, and no later filter can tell it from a wanted one. Prevention must come before or during sampling. An audio interface puts an analogue low-pass filter in front of its converter. A software oscillator has no such stage: evaluating the saw's formula at each sample is itself the sampling, and the harmonics above Nyquist fold at that moment. Two terms describe the remedy. *Band-limiting* restricts a signal's frequency content, ideally to nothing above Nyquist. *Anti-aliasing* is any measure that reduces folding, whether or not it band-limits perfectly. NeonSynth uses four:
+
+- **Correct the edges.** The saw, square and triangle get a small correction at each jump or corner, which lowers the harmonics that would fold (§2.4). It is cheap and reduces aliasing without removing it.
+- **Leave the harmonics out.** CUSTOM sums only those below Nyquist at the pitch being played (§2.8).
+- **Work at a higher rate.** FOLD and CHARACTER create new harmonics from whatever they are given, so they run at two and three times the sample rate, and what lies above Nyquist is filtered out before the return (§6.2, §14.3).
+- **Average the nonlinearity.** The filter's DRIVE also creates harmonics. It uses ADAA, which takes the clipping curve's mean over each sample step instead of its value at one point (§12.4).
+
+To hear the problem itself, switch NAIVE on and play a rising scale on a saw in the top octaves (§2.6).
 
 ### 2.4 BLEP and BLAMP
 
