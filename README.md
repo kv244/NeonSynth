@@ -7,7 +7,7 @@
 [![Latest release](https://img.shields.io/github/v/release/kv244/NeonSynth)](https://github.com/kv244/NeonSynth/releases/latest)
 
 A virtual analog synthesizer with the look of an old phosphor monitor, built with JUCE and C++20,
-by **Razvan Julian Petrescu** / **NeonResearch**.
+a project by **[NeonResearch](https://www.neonresearch.id/)**.
 
 NeonSynth is a learning synthesizer for sound designers, synthesists and coders: every control shows what it does to the sound,
 and the **[user manual](docs/NeonSynth-User-Manual.md)** teaches it by ear and maps it to the C++ source.

@@ -260,7 +260,7 @@ jobs:
           tag_name: "v${{ needs.manual.outputs.version }}"
           body: |
             ## NeonSynth v${{ needs.manual.outputs.version }}
-            **Author:** Razvan Julian Petrescu / NeonResearch
+            A project by [NeonResearch](https://www.neonresearch.id/)
 
             > [!CAUTION]
             > **macOS version pending.** This release is for Windows only. A macOS build is on the way: it is scheduled for v1.19.3 (March 2027), signed and notarised by Apple.
