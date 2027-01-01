@@ -19,7 +19,7 @@ The check fails (exit 1) when the book does not match the code it ships with:
   * each listing in Chapter 21 and §20.10 (an HTML comment `<!-- listing: NAME.py -->`, or NAME.c, and the
     code block after it) must be the file of that name in docs/theory/listings, minus its licence header, and every listing
     file must appear in the chapter (the files are run against the VST3 by tests/run_listings.py);
-  * every citation in the text, [Author year], must name an entry of Appendix G (References), and
+  * every citation in the text, [Author year], must name an entry of Appendix E (References), and
     every entry must be cited at least once outside the appendix;
   * the cover (docs/theory/images/cover.json), when there is one, must have been drawn
     for the edition's version (see below).
@@ -123,7 +123,7 @@ def check(md, version):
 
 
 # ---------------------------------------------------------------------------------------------
-# Listings (Chapter 21 and §20.10) and references (Appendix G)
+# Listings (Chapter 21 and §20.10) and references (Appendix E)
 
 LISTINGS = HERE / "listings"
 LISTING = re.compile(r"<!-- listing: (\S+) -->\n```(?:python|c)\n(.*?)\n```", re.S)
@@ -151,7 +151,7 @@ def listing_problems(md):
     return problems
 
 
-REFERENCES = "## Appendix G. References"
+REFERENCES = "## Appendix E. References"
 ENTRY = re.compile(r"^- \*\*([^*\n]+)\*\* ", re.M)
 # [Karplus–Strong 1983], [Parker et al. 2016], [Steinberg VST 3]: a bracket with a year, or the one
 # source without one; not a link ([..](..)) and not code.
@@ -159,7 +159,7 @@ CITATION = re.compile(r"\[((?:[^\[\]\n]*?\b(?:1[89]|20)\d\d[a-z]?)|Steinberg VST
 
 
 def split_references(md):
-    """(text before Appendix G, its entries as {label: line}, text of the appendix)."""
+    """(text before Appendix E, its entries as {label: line}, text of the appendix)."""
     start = md.find(REFERENCES)
     if start < 0:
         return md, {}, ""
@@ -178,15 +178,15 @@ def citations(text):
 def citation_problems(md):
     rest, entries, section = split_references(md)
     if not section:
-        return ["Appendix G (References) is missing"]
+        return ["Appendix E (References) is missing"]
     cited = set(citations(rest))
-    problems = [f"the citation [{c}] names no entry of Appendix G" for c in sorted(cited - set(entries))]
+    problems = [f"the citation [{c}] names no entry of Appendix E" for c in sorted(cited - set(entries))]
     problems += [f"the reference '{e}' is never cited" for e in sorted(set(entries) - cited)]
     return problems
 
 
 def link_citations(md):
-    """[Label] -> a link to its entry in Appendix G, and an anchor in each entry (for the PDF)."""
+    """[Label] -> a link to its entry in Appendix E, and an anchor in each entry (for the PDF)."""
     _, entries, _ = split_references(md)
     ids = {label: "ref-" + build_manual.github_slug(label) for label in entries}
     start = md.find(REFERENCES)
