@@ -9,7 +9,7 @@
 A virtual analog synthesizer with the look of an old phosphor monitor, built with JUCE and C++20,
 by **Razvan Julian Petrescu** / **NeonResearch**.
 
-NeonSynth is a learning synthesizer for musicians and coders: every control shows what it does to the sound,
+NeonSynth is a learning synthesizer for sound designers, synthesists and coders: every control shows what it does to the sound,
 and the **[user manual](docs/NeonSynth-User-Manual.md)** teaches it by ear and maps it to the C++ source.
 
 **[Project site](https://kv244.github.io/NeonSynth/)**: the download, sound demos (including a tour of the
@@ -94,7 +94,7 @@ sound-design starting points, troubleshooting and a tour of the C++ source. Each
 as a PDF.
 
 For the theory behind it, the companion book lives in [`docs/theory`](docs/theory):
-**[The DSP Behind NeonSynth](docs/theory/DSP-Behind-NeonSynth.md)**, a short textbook for musicians and
+**[The DSP Behind NeonSynth](docs/theory/DSP-Behind-NeonSynth.md)**, a short textbook for sound designers, synthesists and
 programmers. Its Part I, the Mathematical Compendium (a separate LaTeX book until v1.17.1), derives the
 mathematics: band-limited edges, the zero-delay-feedback filter and its self-oscillation limiter,
 anti-aliased drive, granular synthesis, resampling, modulation, glide and the sequencer's clock, Fourier
