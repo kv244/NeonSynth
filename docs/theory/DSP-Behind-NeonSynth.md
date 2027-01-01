@@ -11,7 +11,7 @@
 
 # The DSP Behind NeonSynth
 
-*A companion mini textbook for sound designers, synthesists and programmers, with the Mathematical Compendium*
+*A companion textbook for sound designers, synthesists and programmers, with the Mathematical Compendium*
 
 **Volume 2 of the NeonSynth documentation, for programmers.** Volume 1, the [NeonSynth User Manual](../NeonSynth-User-Manual.md), is for sound designers and synthesists: it says what each control does.
 

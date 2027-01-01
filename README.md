@@ -94,7 +94,7 @@ sound-design starting points, troubleshooting and a tour of the C++ source. Each
 as a PDF.
 
 For the theory behind it, the companion book lives in [`docs/theory`](docs/theory):
-**[The DSP Behind NeonSynth](docs/theory/DSP-Behind-NeonSynth.md)**, a short textbook for sound designers, synthesists and
+**[The DSP Behind NeonSynth](docs/theory/DSP-Behind-NeonSynth.md)**, a textbook for sound designers, synthesists and
 programmers. Its Part I, the Mathematical Compendium (a separate LaTeX book until v1.17.1), derives the
 mathematics: band-limited edges, the zero-delay-feedback filter and its self-oscillation limiter,
 anti-aliased drive, granular synthesis, resampling, modulation, glide and the sequencer's clock, Fourier
