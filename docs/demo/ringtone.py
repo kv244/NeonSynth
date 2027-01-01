@@ -128,7 +128,7 @@ HALO = (0.50, dict(
     lambda t: dict(grain_position=min(0.72, max(0.02, (t - 0.1) / LENGTH))))
 
 
-def render(vst, params, messages, automation, sample=None):
+def render(vst, params, messages, automation, sample=None, length=LENGTH):
     plugin = pedalboard.load_plugin(vst)
     if sample is not None:
         load_sample(plugin, sample)
@@ -136,7 +136,7 @@ def render(vst, params, messages, automation, sample=None):
         if key not in plugin.parameters:
             raise KeyError(f"no parameter {key!r} in this build")
         setattr(plugin, key, value)
-    size, count = int(CHUNK * SR), round(LENGTH / CHUNK)
+    size, count = int(CHUNK * SR), round(length / CHUNK)
     queued = [[] for _ in range(count)]
     for when, message in messages:
         index, offset = divmod(int(round(when * SR)), size)
