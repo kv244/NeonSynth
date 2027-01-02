@@ -1,5 +1,5 @@
 <!-- github-cover: shown on GitHub only; the PDF build draws its own full-page cover and drops this block -->
-<p align="center"><img src="images/cover.png" alt="NeonSynth User Manual cover, drawn as a CRT terminal: the four waveforms morphing into each other on a green screen, the step sequencer, and the version and release date" width="420"></p>
+<p align="center"><img src="images/cover.png" alt="NeonSynth User Manual cover: the synth's window playing a preset, the four waveforms morphing into each other behind it, the visualizer's mountain landscape below, and the version and release date" width="420"></p>
 <!-- /github-cover -->
 
 # NeonSynth User Manual
@@ -3261,7 +3261,7 @@ This manual is for v1.18. The manual carries the version of the release it ships
 
 | Release | What the manual added |
 |---|---|
-| v1.18.4 | The visualizer section with Figure 25 and its note on flashing; the chapter [What NeonSynth cannot do, and why](#what-neonsynth-cannot-do-and-why) and its listening exercise; the factory presets 158 and 159 and three sound-design recipes, two of them for those presets; the ZERO PHASE exercise corrected to start from TRIANGLE; the Standalone taking the keyboard from the start; and "a project by NeonResearch" on the cover and in the Instrument line in place of the author's name |
+| v1.18.4 | The visualizer section with Figure 25 and its note on flashing; the chapter [What NeonSynth cannot do, and why](#what-neonsynth-cannot-do-and-why) and its listening exercise; the factory presets 158 and 159 and three sound-design recipes, two of them for those presets; the ZERO PHASE exercise corrected to start from TRIANGLE; the Standalone taking the keyboard from the start; a new cover; and "a project by NeonResearch" on it and in the Instrument line in place of the author's name |
 | v1.18.3 | Julian's introduction, [Why I made NeonSynth](#why-i-made-neonsynth); the arpeggiator section and its listening exercise, three arpeggiator recipes, the arpeggiator entries in the window table, the sequencer, CHORD, HOLD and Troubleshooting, and the silent-step mark |
 | v1.18.2 "Harmonies" | The chord names in the header line, the amber voice lights, FIND, scale-only chords and the greyed CHORD types, the CHORD menu's new labels and the Key and Scale host names, 20 more factory presets (104 to 123) and four recipes; Figure 10 labelled as history, the repository links moved to the current release, the two older recipes that set a fixed CHORD with SCALE on corrected, fixed-CHORD presets loading with SCALE off, and one typeface with the book; the limits presets and Figure 24; A/B compare, the recorder, SLOW, the new places of HOLD and SCANLINES, three recipes and the factory presets 136 to 143 |
 | v1.18.0 "Show me the code" | The code panel section with Figure 23, the [CODE] switch in the display's tab row and the shortcuts, the two code presets (102 and 103), the update check and the installer's not-code-signed notice, the (regular), (unusual) and (advanced) feature tags, and the pointers to Volume 2's Chapter 21 and Table M3.1 |

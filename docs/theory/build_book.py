@@ -34,9 +34,8 @@ numbers. It is printed twice: the first print finds each heading's page (pypdf r
 back), the second is the book; the build checks that each chapter is where the Contents
 says. Set RECTO = False for new-page-only starts, Parts included.
 
-The cover is the manual's artwork with the book's title:
-    python docs/figures/cover.py --out docs/theory/images --version X.Y.Z --date "<date>" \
-        --title "THE DSP BEHIND NEONSYNTH" --subtitle "The mathematics and signal processing inside the instrument"
+The cover has its own picture and the book's title:
+    python docs/figures/cover.py --book --version X.Y.Z --date "<date>"
 
 Maths: all of it is LaTeX, printed as MathML (see "Maths" below). Diagrams and pseudocode
 are ```text blocks, printed in monospace.
