@@ -1,6 +1,6 @@
 # NeonSynth demos
 
-Rendered from NeonSynth v1.18.2 by `python docs/demo/render_all.py path/to/NeonSynth.vst3`;
+Rendered from NeonSynth v1.18.3 by `python docs/demo/render_all.py path/to/NeonSynth.vst3`;
 do not edit by hand. Each piece is a 128 kbps MP3 made by the script named beside it, from the
 VST3 alone (no other instruments or effects). The full-quality 24-bit WAVs are attached to the
 release on GitHub. A cue list (.txt) gives the start time of each part where the piece has parts.
@@ -190,6 +190,8 @@ normalised to -1 dBFS, so the clips are equally loud side by side.
 | 156 | [Arp Feedback Engine](presets/156-arp-feedback-engine.mp3) | Sequence | 0:10 |
 | 157 | [Beater Kick](presets/157-beater-kick.mp3) | Percussion | 0:03 |
 | 158 | [Tuned Snare](presets/158-tuned-snare.mp3) | Percussion | 0:03 |
+| 159 | [Marching Ridges](presets/159-marching-ridges.mp3) | Pad | 0:12 |
+| 160 | [Mountain Range](presets/160-mountain-range.mp3) | Sequence | 0:14 |
 
 ## At the limits
 
