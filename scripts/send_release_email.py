@@ -39,10 +39,10 @@ def parse_message(text, name="message"):
 
 
 def load_messages(folder):
-    found = {l: folder / f"{l}.txt" for l in LANGS if (folder / f"{l}.txt").is_file()}
+    found = {lang: folder / f"{lang}.txt" for lang in LANGS if (folder / f"{lang}.txt").is_file()}
     if "en" not in found:
         sys.exit(f"{folder}/en.txt is missing")
-    return {l: parse_message(p.read_text(encoding="utf-8"), p.name) for l, p in found.items()}
+    return {lang: parse_message(p.read_text(encoding="utf-8"), p.name) for lang, p in found.items()}
 
 
 def worker_url():
