@@ -17,7 +17,6 @@ reaches everyone with the next public release.
 
 | Release | Target week | What it brings |
 | --- | --- | --- |
-| v1.18.3 | 28 Dec 2026 to 3 Jan 2027 | Arpeggiator driven by the step sequencer, DSP fixes, and a new introduction to the manual |
 | v1.18.4 (private build) | 4 to 10 Jan 2027 | [Visualizer](#the-visualizer-v1184): the live waveform as a 3D landscape, in a window of its own for a second screen or projector (Standalone only) |
 | v1.18.5 "Library II" (private build) | 11 to 17 Jan 2027 | 20 more presets, a separate ratio for FM, a smoothed LFO, a headroom meter, and fixes for issues [#160](https://github.com/kv244/NeonSynth/issues/160), [#161](https://github.com/kv244/NeonSynth/issues/161) and [#162](https://github.com/kv244/NeonSynth/issues/162) |
 | v1.18.6 "Two LFOs" (private build) | 18 to 24 Jan 2027 | A second LFO with its own shape, rate and depths, and 18 more presets |
