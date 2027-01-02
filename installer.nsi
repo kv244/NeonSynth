@@ -1,11 +1,11 @@
 ; NeonSynth — NSIS installer script
-; Build:  makensis /DPRODUCT_VERSION=1.18.3 installer.nsi
+; Build:  makensis /DPRODUCT_VERSION=1.18.4 installer.nsi
 
 Unicode True
 
 ; ── Version (override from CI with /DPRODUCT_VERSION=x.y.z) ──────────────────
 !ifndef PRODUCT_VERSION
-  !define PRODUCT_VERSION "1.18.3"
+  !define PRODUCT_VERSION "1.18.4"
 !endif
 
 ; ── Constants ────────────────────────────────────────────────────────────────
