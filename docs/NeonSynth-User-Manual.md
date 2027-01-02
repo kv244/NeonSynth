@@ -377,6 +377,7 @@ Earlier versions: [CHANGELOG](https://github.com/kv244/NeonSynth/blob/master/CHA
   - [Presets in a DAW](#presets-in-a-daw)
   - [The factory bank](#the-factory-bank)
   - [The limits presets, seen](#the-limits-presets-seen)
+  - [The grain presets: a recording inside each](#the-grain-presets-a-recording-inside-each)
 - [Saving, automation, and MIDI](#saving-automation-and-midi)
   - [Save the sound and pattern](#save-the-sound-and-pattern)
   - [Keep sample-based sessions portable](#keep-sample-based-sessions-portable)
@@ -2209,6 +2210,28 @@ What to look for, panel by panel:
 - **134 Carved Fourier Pulse.** CHOP cuts each cycle and the sequencer cuts each step, so the sound becomes a regular grid of short marks.
 - **135 Total Signal Path.** The soft first chord stays low; the second, played hard and then pressed, reaches the top of the picture; the third falls back.
 
+### The grain presets: a recording inside each
+
+*(advanced)*
+
+New in v1.18.4. Seven presets show what granular synthesis can do that plain sample playback cannot. Each is a `.neonpreset` file with its own recording inside, so there is no sample to load. They are not in the factory bank, whose sample-based presets all use the built-in pad, and so they have no program number.
+
+**To load one,** download it from the [presets folder](https://github.com/kv244/NeonSynth/tree/master/demos/samples/grains/presets) in the repository, click the preset name in the preset bar and choose **Load a preset file...**. To keep them in the menu, under **USER**, copy the files into **Documents/NeonSynth/Presets**.
+
+| Preset | Category | Play | What you hear | Then try |
+|---|---|---|---|---|
+| Talking Machine Slow | FX | C3, held about 9 s | A synthetic voice says "neon synth" five times slower than it was made, at the same pitch. SCAN is +0.20×, so the head creeps through the word. | Turn SCAN to +1.00× for normal speed, or below 0 to go through the word from its end. |
+| Talking Machine Choir | Pad | C3, D♯3, G3 and C4 together | The head stands still inside the "o" (POS 30%, SCAN 0), and one vowel becomes a held choir. | Turn POS: about 15% is the "ee", about 65% the "i" of "synth". |
+| Drum Bar One Tempo | Percussion | C4, E4 and G4 together | One bar of drums at three pitches, all in one tempo, 120 BPM. | SCAN +0.67× plays it at 80 BPM with the pitches unmoved. Raise SIZE and the hits smear. |
+| Rising Notes Cloud | Pad | C4, held | One note out of a tune of eight, held still. | Raise **SPRAY** slowly to 100%: the grains come from the whole tune, and it becomes a chord of its own notes. |
+| Struck Bell Held | Keys | C4, or any key | The instant a bell is struck, held for as long as the key. | Turn POS up: the bell is further into its ring, and darker. |
+| Struck Bell Backwards | FX | C4, held about 4.5 s | The bell's ring climbs back to the strike (POS 90%, SCAN −1.00×), though each grain still plays forwards. It starts quietly and grows. | Let go at the strike; held longer, the head wraps round to the end of the ring and climbs again. |
+| Harmonic Ladder | Lead | A tune around C3 | A tone with about eight harmonics, the same on every key. | Turn **POS**: it is a tone control that counts harmonics, from 1 at the bottom to 32, a sawtooth, at the top. |
+
+**To hear the difference,** change Source from **Granular** to **Sample** and play the same keys: the recording then speeds up and slows down with the pitch, and the drum chord falls apart into three tempos. ROOT is already set for each recording.
+
+Each file is an ordinary preset, so you can change it and **SAVE** it under a name of your own; the recording is saved with it. Played on the keys in the table, they peak between about −16 and −9 dBFS, below the point where the output soft clipper starts to act. The settings, one by one, are in the recipe [Five things only grains can do](#five-things-only-grains-can-do), and how the cloud works is in [Granular synthesis](#granular-synthesis).
+
 ## Saving, automation, and MIDI
 
 ### Save the sound and pattern
@@ -2381,7 +2404,7 @@ Load each file from [demos/samples/grains](https://github.com/kv244/NeonSynth/tr
 - **struck-bell-C4** (5 s; ROOT C4). At POS 1%, SCAN 0, SIZE 60 ms, DENS 90/s and SPRAY 1% the instant of the strike is held for as long as the key. Then set POS 90%, SCAN −1.00×, SIZE 80 ms and DENS 60/s: the ring climbs back to the strike in about four and a half seconds, although each grain still plays forwards.
 - **harmonic-ladder-C3** (8 s, a tone that gains one harmonic every quarter of a second, from 1 to 32, each at level 1/k, so that it ends as a sawtooth; ROOT C3). Set SCAN 0, SIZE 90 ms, DENS 60/s and SPRAY 1%, play a tune and turn POS: it is a tone control that counts harmonics, and it counts the same on every key. With Sample, every key climbs at its own speed. The file is the Fourier series of a sawtooth, the same sum you build in [CUSTOM](#custom-and-the-harmonics-view).
 
-**Or load them as presets.** The [presets](https://github.com/kv244/NeonSynth/tree/master/demos/samples/grains/presets) folder holds seven `.neonpreset` files with the recording and the settings already inside: Talking Machine Slow, Talking Machine Choir, Drum Bar One Tempo, Rising Notes Cloud, Struck Bell Held, Struck Bell Backwards and Harmonic Ladder. Click the preset name and choose **Load a preset file...**, or copy them into **Documents/NeonSynth/Presets** to see them under **USER**. Two wait for your hand: raise SPRAY in Rising Notes Cloud, and turn POS in Harmonic Ladder. To hear the same recording as plain playback, change Source to **Sample**.
+**Or load them as presets.** Seven preset files hold these recordings with the settings already made: see [The grain presets: a recording inside each](#the-grain-presets-a-recording-inside-each).
 
 The demo script [granular_demo.py](https://github.com/kv244/NeonSynth/blob/master/docs/demo/granular_demo.py) renders these settings, automating the SPRAY and POS moves and setting the parts to equal loudness; the SCAN SYNC variant was not rendered.
 
