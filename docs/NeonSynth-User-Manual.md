@@ -1,5 +1,5 @@
 <!-- github-cover: shown on GitHub only; the PDF build draws its own full-page cover and drops this block -->
-<p align="center"><img src="images/cover.png" alt="NeonSynth User Manual cover, drawn as a CRT terminal: the four waveforms morphing into each other on a green screen, the step sequencer, and the version and release date" width="420"></p>
+<p align="center"><img src="images/cover.png" alt="NeonSynth User Manual cover: the synth's window playing a preset, the four waveforms morphing into each other behind it, the visualizer's mountain landscape below, and the version and release date" width="420"></p>
 <!-- /github-cover -->
 
 # NeonSynth User Manual

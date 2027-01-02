@@ -65,7 +65,7 @@ Figure 24 is new: the twelve limits presets (programs 124 to 135) as spectrogram
 | 23 The code panel while CUTOFF is dragged (v1.18.0) | `fig23-code-panel` | Actual application capture | the display's crop of the built panel, scaled to 780 px wide |
 | 24 The twelve limits presets as spectrograms (v1.18.2) | `fig24-limits-spectrograms` | Plot derived from rendered audio | `limits_spectrograms.py --vst3 PATH` (the record: `limits-spectrograms.json`) |
 | 25 The visualizer filling a screen (v1.18.4) | `fig25-visualizer` | Actual application capture | the v1.18.4 Standalone, default preset with RUN on, the visualizer in full screen (F11) at 1920 × 1080, scaled to 1264 px wide |
-| Cover | `cover` | Drawn artwork in the editor's CRT look, with the version and release date | `cover.py --date "<release date>"` (redraw on every version bump; CI checks the version) |
+| Covers | `cover`, here and in `docs/theory/images/` | Artwork: renders of the built synth and drawings from formulas, with the version and release date | `cover.py --date "<release date>"`, and again with `--book` (redraw both on every version bump; CI checks the version) |
 | Fourier-series table (the book's §M3.1) | `fourier-table-<n>-<name>` in `docs/theory/images/` | Waveform thumbnails drawn from the table's own series; `--verify` checks every formula against an FFT (no audio, no plug-in) | `fourier_table.py` |
 | Book Figure 2.1 Two tones with the same samples, and the fold (the book's §2.3; v1.18.4) | `aliasing-samples` in `docs/theory/images/` | Plot of the formulas (no audio, no plug-in); the script checks §2.3's table of folded frequencies before drawing | `aliasing_samples.py` |
 | Book Figure 1.1 The DSP architecture and signal flow (the book's §1.1; v1.18.0, redrawn for v1.18.2's paths and v1.18.3's ARP) | `dsp-architecture` in `docs/theory/images/` | Explanatory schematic, drawn from the source code (not from audio), checked against the v1.18.3 source | `dsp_architecture.py` |
@@ -111,13 +111,22 @@ Boxes in `compose_ui.py` are in design pixels (the coordinates used by `NeonSynt
 
 ## The cover
 
-`cover.py` draws an A4 page (210 × 297 mm, no margins) in the editor's CRT look, with the colours of `CrtTheme.h` and `Visualisers.h`: the warm grey casing and bezel, with a name plate and a green power light below; the tube glass, a radial gradient from #07170f to #010402 with a faint graticule, scanlines and a soft sheen; on it the title NEON_SYNTH and "> USER MANUAL" in VT323 with a phosphor halo, the wave stack that morphs from sine to sawtooth, the 16-step row with the playing step inverted, and the author, version and date as terminal lines with a cursor. VT323 and IBM Plex Mono are loaded from `fonts/` through matplotlib's font manager (both OFL); the halo is layered strokes, so the SVG has no filters. The version comes from `CMakeLists.txt` and is written with the date to `cover.json`, which `docs/build_manual.py --check` compares with the project version. It was drawn with `--date "27 November 2026"`; redraw it with the real release date at release.
+`cover.py` draws both covers, A4 pages (210 × 297 mm, no margins); `cover_art.py` holds the pictures. Run `cover.py --date "<release date>"` for the user manual and `cover.py --book --date "<release date>"` for Volume 2.
+
+- **User manual:** the editor's window playing Inharmonic Bell Garden, the four waveforms morphing into each other behind it, and the visualizer's landscape (Mountain Range) below.
+- **Volume 2:** the editor's window on a running sawtooth, FM curves at many values of INDEX, four equations of the book, and the sawtooth's first 26 harmonics, one behind the other, with their sum in front. All but the window is drawn from formulas.
+
+Three pictures come from the built synth and are kept in `docs/images/captures/`: `cover-window.webp` (the v1.18.4 editor at 200%), `cover-window-saw.webp` (at 150%) and `cover-landscape.webp` (the visualizer's scene drawn offscreen at 2480 × 2000 without its background, with more points along each line than the app draws). Their header shows the version, so retake them when the editor's look changes.
+
+The cover's SVG is the picture as a JPEG at 300 dpi with the words over it as outlines, so the words print sharp; the PNG, at 150 dpi, is for reading on GitHub. The version comes from `CMakeLists.txt` and is written with the date to `cover.json`, which the builders' `--check` compares with the current version: redraw both covers at every version bump.
+
+`--sheet FILE.pdf --pages N` writes a print shop's sheet instead: back cover, spine and front cover in one page, with 3 mm of bleed and the trim box set. `--spine MM` gives the spine's width; without it the script estimates 0.06 mm a page, so ask the print shop. This needs pypdf, from `docs/requirements-manual.txt`. The colours are RGB.
 
 ## Limits
 
 - Small text inside the screenshots (note names, LOAD, PAD) is the instrument's own and is smaller than 9 pt at 160 mm, even though the capture is not enlarged. The callouts, keys and captions are 9 pt or larger.
 - The SVG of a capture embeds the screenshot as a raster, so those files are large; the scanlines compress poorly, so the v1.10 captures and Figures 1, 6 and 8 are larger than before.
-- The cover's SVG is about 1.6 MB: the VT323 glyphs, drawn as outlines four times each for the halo, make up most of it.
+- Each cover's SVG is about 4.5 MB, nearly all of it the picture.
 - Windows and Linux renders can differ in the last decimal places, which does not change anything visible in these plots.
 
 ## Social preview
