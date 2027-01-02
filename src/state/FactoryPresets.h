@@ -1257,6 +1257,22 @@ namespace FactoryPresets
                 { "filterMode", 2.0f }, { "cutoff", 3200.0f }, { "filterDrive", 25.0f }, { "filterEnvAmt", -3.0f },
                 { "filterAttack", 0.001f }, { "filterDecay", 0.09f }, { "filterSustain", 0.0f }, { "filterRelease", 0.05f },
                 { "reverbSize", 12.0f }, { "reverbMix", 8.0f }, { "voiceCount", 2.0f }, { "width", 0.0f }, { "gain", 6.0f } } },
+
+            // v1.18.4: two sounds chosen for how they look in the Standalone's visualizer.
+            { "Marching Ridges", "Pad", "A triangle through RING at RATIO 2.01, just off a whole number, so each cycle differs a little from the last: in the Standalone's visualizer the ridges drift diagonally, and at RATIO 2.00 they stand still; hold C2",
+              { { "waveform", 2.0f }, { "ringRatio", 2.01f }, { "ringMix", 100.0f },
+                { "attack", 0.4f }, { "decay", 0.5f }, { "sustain", 1.0f }, { "release", 1.5f }, { "cutoff", 3000.0f },
+                { "chorusMix", 25.0f }, { "reverbSize", 60.0f }, { "reverbMix", 20.0f }, { "gain", -3.0f } } },
+
+            { "Mountain Range", "Sequence", "A sine whose velocity sets both its level and its folds (FOLD VEL), one slow note per step: in the Standalone's visualizer each note rises as its own mountain, taller and with more peaks on the accents",
+              { { "waveform", 0.0f }, { "foldMix", 100.0f }, { "foldDrive", 1.0f }, { "foldVel", 5.0f },
+                { "attack", 0.06f }, { "decay", 0.42f }, { "sustain", 0.0f }, { "release", 0.3f },
+                { "cutoff", 1500.0f }, { "filterRes", 20.0f }, { "filterEnvAmt", 2.5f },
+                { "filterAttack", 0.001f }, { "filterDecay", 0.3f }, { "filterSustain", 0.0f },
+                { "voiceCount", 1.0f }, { "seqOn", 1.0f }, { "seqRate", 0.0f }, { "seqGate", 0.9f }, { "seqTempo", 75.0f },
+                { "reverbSize", 50.0f }, { "reverbMix", 15.0f }, { "gain", -3.5f } },
+              "C2:127 G2:60 C3:95 G2:45 D#2:110 A#2:60 D#3:90 C3:40 "
+              "C2:127 G2:60 C3:95 G2:45 D#2:110 A#2:60 D#3:90 C3:40" },
         };
         return presets;
     }
