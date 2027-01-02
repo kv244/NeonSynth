@@ -250,3 +250,15 @@ shown. The full settings are in the user manual, under "Five things only grains 
 | [rising-notes-C4](samples/grains/rising-notes-C4.flac) | C4 (60) | 4.0 s | SCAN 0, POS 44%, SIZE 220 ms: hold one key and raise SPRAY to 100%, and the tune becomes a chord |
 | [struck-bell-C4](samples/grains/struck-bell-C4.flac) | C4 (60) | 5.0 s | SCAN 0, POS 1%: the strike, held. POS 90%, SCAN -1.00x: from the ring back to the strike |
 | [harmonic-ladder-C3](samples/grains/harmonic-ladder-C3.flac) | C3 (48) | 8.0 s | SCAN 0, SPRAY 1%: POS is a tone control, from 1 harmonic to 32 |
+
+As presets, with the recording and the settings inside ([grain_presets.py](../docs/demo/grain_presets.py)):
+download one and choose **Load a preset file...** in the preset menu, or copy it to
+Documents/NeonSynth/Presets.
+
+- [Drum Bar One Tempo](samples/grains/presets/Drum%20Bar%20One%20Tempo.neonpreset)
+- [Harmonic Ladder](samples/grains/presets/Harmonic%20Ladder.neonpreset)
+- [Rising Notes Cloud](samples/grains/presets/Rising%20Notes%20Cloud.neonpreset)
+- [Struck Bell Backwards](samples/grains/presets/Struck%20Bell%20Backwards.neonpreset)
+- [Struck Bell Held](samples/grains/presets/Struck%20Bell%20Held.neonpreset)
+- [Talking Machine Choir](samples/grains/presets/Talking%20Machine%20Choir.neonpreset)
+- [Talking Machine Slow](samples/grains/presets/Talking%20Machine%20Slow.neonpreset)

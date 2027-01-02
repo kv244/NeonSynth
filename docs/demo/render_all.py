@@ -236,6 +236,11 @@ def main() -> int:
         result = subprocess.run([sys.executable, str(DEMO / "grain_sources.py"), vst, str(OUT / "samples" / "grains")])
         if result.returncode != 0:
             return 1
+        print("=== grain presets: grain_presets.py", flush=True)
+        result = subprocess.run([sys.executable, str(DEMO / "grain_presets.py"), vst,
+                                 str(OUT / "samples" / "grains" / "presets")])
+        if result.returncode != 0:
+            return 1
 
     if not only or "limits" in only:
         print("=== limits: render_limits.py", flush=True)
@@ -387,6 +392,16 @@ def write_index(failed: set = frozenset()) -> None:
         flac = OUT / "samples" / "grains" / f"{stem}.flac"
         if flac.exists():
             lines.append(f"| [{stem}](samples/grains/{flac.name}) | {root} | {seconds(flac):.1f} s | {hint} |")
+    presets = sorted((OUT / "samples" / "grains" / "presets").glob("*.neonpreset"))
+    if presets:
+        lines += [
+            "",
+            "As presets, with the recording and the settings inside ([grain_presets.py](../docs/demo/grain_presets.py)):",
+            "download one and choose **Load a preset file...** in the preset menu, or copy it to",
+            "Documents/NeonSynth/Presets.",
+            "",
+            *(f"- [{p.stem}](samples/grains/presets/{p.name.replace(' ', '%20')})" for p in presets),
+        ]
     (OUT / "README.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 

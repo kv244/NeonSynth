@@ -673,6 +673,35 @@ namespace
     }
 }
 
+// v1.18.4: the preset files that carry a recording (demos/samples/grains/presets/, written by
+// docs/demo/grain_presets.py) load as anyone would load them, and play under the soft clipper.
+static void testGrainPresetFiles()
+{
+    std::printf ("The grain recordings' preset files\n");
+    const auto folder = juce::File (NEONSYNTH_TESTS_DIR).getSiblingFile ("demos").getChildFile ("samples/grains/presets");
+    const auto files = folder.findChildFiles (juce::File::findFiles, false, juce::String ("*") + PresetManager::fileExtension);
+    check (files.size() == 7, "seven preset files in demos/samples/grains/presets");
+    for (const auto& file : files)
+    {
+        NeonSynthProcessor p;
+        p.setRateAndBufferSizeDetails (testRate, blockSize);
+        p.prepareToPlay (testRate, blockSize);
+        juce::String error;
+        const bool loaded = p.getPresetManager().loadFile (file, error);
+        const auto status = p.getSampleStatus();
+        check (loaded && status.problem.isEmpty() && status.name.endsWith (".flac") && p.getPresetManager().getCurrentCategory().isNotEmpty(),
+               (file.getFileNameWithoutExtension() + ": loads with its recording and category").toRawUTF8());
+        const auto name = file.getFileNameWithoutExtension();
+        const std::vector<int> keys = name.contains ("Choir") ? std::vector<int> { 48, 51, 55, 60 }
+                                    : name.contains ("Drum")  ? std::vector<int> { 60, 64, 67 }
+                                    : name.contains ("Talking") || name.contains ("Ladder") ? std::vector<int> { 48 } : std::vector<int> { 60 };
+        const auto result = renderPreset (p, keys, false, 4.0, 5.0);
+        std::printf ("        %-24s peak %6.1f dBFS\n", name.toRawUTF8(), juce::Decibels::gainToDecibels (result.peak));
+        check (result.finite && result.peak > 0.01f && result.peak < NeonSynthProcessor::softClipKnee && result.tail < 1.0e-5f,
+               (name + ": sounds, peaks under the soft clipper and ends in silence").toRawUTF8());
+    }
+}
+
 int main()
 {
     juce::ScopedJuceInitialiser_GUI juceInit;   // the change messages and the host notification use the message thread
@@ -683,6 +712,7 @@ int main()
     testFactoryData();
     testFactoryPresetsLoadAndRender();
     testSaveAndLoad (dir);
+    testGrainPresetFiles();
     testPrograms();
     testScaleKept (dir);
     testPresetBar (dir);
