@@ -2886,6 +2886,7 @@ A chord sounds its notes together; an arpeggio sounds them one after another, an
 | Pressure bar and picture (MODULATION panel's TOUCH tab, v1.16.2) | PRES, the last pressure received, and its last two seconds as a trace (60 points at the editor's 30 Hz) |
 | Grain view and stereo field (GRAIN page, v1.16.5) | The sample with SPRAY's band around POS, up to 8 sounding grains per voice as columns their own length wide, coloured by pan, and the scan head (tagged HELD under FREEZE, or with SCAN SYNC's division); below, the field L to R with PAN SPREAD's band around the voice's pan and each grain as a dot. Dragging moves POS |
 | Code panel (over the display, v1.18.0) | The C++ lines that use the control being moved, the live value as a literal, and the file and lines at the release tag (§20.7) |
+| Visualizer (a window of its own, Standalone, v1.18.4) | The last 48 cycles of the wave, one a tick, as lines in perspective; smoothed and rescaled, so not a measurement (§20.11) |
 
 Since v1.14.0 the middle row of the window is a *page*, chosen by the PLAY and FEEDBACK tabs in the header (or Ctrl+1, Ctrl+2), since v1.15.0 the FX tab (Ctrl+3) and since v1.16.5 the GRAIN tab (Ctrl+4), which dims while the source is not Granular (its controls stay live); SOURCE, the scope and spectrum, OUTPUT and the SEQUENCER stay on every page. PLAY holds the ENVELOPE (AMP, FILTER and PITCH tabs), FILTER and MODULATION panels; MODULATION has LFO and TOUCH tabs (v1.16.2), TOUCH holding the pressure bar and picture and AT → CUTOFF, AMP and VIBRATO. Velocity's routes are VEL knobs beside their destinations (v1.16.1): VEL → AMP on the ENVELOPE panel's AMP tab, FM's on the RING tab, FOLD's in SOURCE, PITCH's on the PITCH tab, FEEDBACK's on the FEEDBACK page. FEEDBACK holds six knobs, → PITCH, → FOLD, → DELAY, TUNE, VEL and LFO (LFO FEEDBACK, v1.16.5), beside the loop picture above, which the page refreshes 30 times a second and which repaints only when a setting it shows has changed. Which page is shown is view state kept with the session, never a parameter, so it cannot change a sound. The picture is a schematic of Chapter 13's loop, not a measurement: to see what the loop does, use the scope and the spectrum, where a comb shows as a row of peaks and its ring as a trace that continues after the key is released.
 
@@ -2893,9 +2894,9 @@ The FX page (v1.15.0) holds the effects of Chapter 15 in signal order, joined by
 
 **HEARD (v1.17.3).** SHAPE draws the cycle the controls build: the ideal wave after CHOP and FOLD, a formula rather than the samples. HEARD draws what one voice actually plays. A read-only tap in the voice takes each sample after RING (at its MIX), the amp envelope and velocity, DRIVE, the filter (at its mix) and AT → AMP, before the pan and before the voices are summed, divides it by the voice gain so that a full-velocity note at full envelope is on the built cycle's ±1, and hands it to `HeardCycle` with the oscillator phase $\phi \in [0,1)$ it was read at. The samples go into 256 bins by phase, bin $k = \lfloor 256\phi \rfloor$, the strip's own x axis; when the phase wraps, each bin's mean is published as one cycle (a bin no sample fell into, at a period under 256 samples, is NaN and the view interpolates over it) through a lock-free triple buffer like CUSTOM's (Chapter 19). The processor gives the tap, once per block, to the lowest sounding Oscillator or Random voice (one held silent by AT → AMP does not count, a ringing comb tail does); a Sample or Granular note shows no HEARD line. The editor reads it at 30 Hz and keeps fading copies of the last cycles, so a ring modulator's beating smears; the line is hidden 250 ms after the last cycle arrives, and while DRAW is on. Because it is taken after the envelope and the filter, the envelope, velocity, drive and resonance show as size and shape, and feedback, FM and RING as a changed wave; because it is taken before the sum, it leaves out everything after the voice: CHARACTER, the tremolo, the effects, GAIN and the clipper, which the scope shows. The tap is given only while the strip is on screen, and it only reads: `HeardCycleTests` finds the audio bit-identical with it on and off, on every source.
 
-**SLOW (v1.18.2).** The scope's [SLOW] draws the HEARD cycle at a pace the eye can follow, and takes nothing new from the audio thread. It asks for the same tap: `HeardWish` is two bits, `shape` and `slow`, ORed in one atomic integer, and the tap runs while either stands. The editor's timer reads the tap once per tick, because the triple buffer has one reader, and hands the frame to the SHAPE strip and to SLOW. `SlowScopeModel` is the part with no drawing, driven by its own clock so that the tests can step it: every $1/\text{RATE}$ seconds (RATE 1 to 20) a sweep latches the newest frame and the frame it replaces becomes the ghost "before"; the beam's position is the fraction of the sweep elapsed. PAUSE stops the latching, STEP latches the next frame that arrives, and PIN keeps one frame as the ghost. A frame is a cycle sampled at 256 phase bins, so the trace is a measurement of the voice, not a drawing of the controls. With no frame for 0.5 s the model reports no note. The audio is bit-identical with the tap on and off, as for SHAPE (`SlowScopeTests`).
+**SLOW (v1.18.2).** The scope's [SLOW] draws the HEARD cycle at a pace the eye can follow, and takes nothing new from the audio thread. It asks for the same tap: `HeardWish` is one bit for each user, `shape`, `slow` and, since v1.18.4, `visualizer`, ORed in one atomic integer, and the tap runs while any of them stands. The editor's timer reads the tap once per tick, because the triple buffer has one reader, and hands the frame to the SHAPE strip, to SLOW and to the visualizer (§20.11). `SlowScopeModel` is the part with no drawing, driven by its own clock so that the tests can step it: every $1/\text{RATE}$ seconds (RATE 1 to 20) a sweep latches the newest frame and the frame it replaces becomes the ghost "before"; the beam's position is the fraction of the sweep elapsed. PAUSE stops the latching, STEP latches the next frame that arrives, and PIN keeps one frame as the ghost. A frame is a cycle sampled at 256 phase bins, so the trace is a measurement of the voice, not a drawing of the controls. With no frame for 0.5 s the model reports no note. The audio is bit-identical with the tap on and off, as for SHAPE (`SlowScopeTests`).
 
-**Controls that are not on a page.** The preset bar holds <, a heart that marks the current preset as a favourite (v1.17.2; favourites are a file in Documents/NeonSynth, not part of a session), the name (its menu lists the favourites first, with a "Favourites only" switch for < and >), and SAVE, then [A], [B] and a copy button (A/B compare, v1.18.2, §20.8); HOLD and SCANLINES moved in that release, HOLD right of them and SCANLINES to the display's tab row. The ? button opens the user manual (in the Standalone a small menu with the recorder of §20.9, the manual and the update check). [CODE] at the right of the display's tab row switches the code panel (§20.7). Right-clicking any control offers LEARN and FORGET (MIDI learn, v1.16.2): the next controller moved drives it, absolute or relative, saved with the session. The computer keyboard's step keys play the sequencer's steps, Q to I steps 1 to 8 and A to K steps 9 to 16, each its step's note at its velocity for as long as the key is held, running or not (v1.16.1); keys with Ctrl, Alt or Cmd and keys typed into a text field are left alone, and in a DAW they reach the plug-in only after a click in its window. The SEQUENCER panel's pattern row holds KEY, SCALE, CHORD and STEPS (§17.9), and the header under the voice lights names the chord that sounds.
+**Controls that are not on a page.** The preset bar holds <, a heart that marks the current preset as a favourite (v1.17.2; favourites are a file in Documents/NeonSynth, not part of a session), the name (its menu lists the favourites first, with a "Favourites only" switch for < and >), and SAVE, then [A], [B] and a copy button (A/B compare, v1.18.2, §20.8); HOLD and SCANLINES moved in that release, HOLD right of them and SCANLINES to the display's tab row. The ? button opens the user manual (in the Standalone a small menu with the recorder of §20.9, the visualizer of §20.11, the manual and the update check). [CODE] at the right of the display's tab row switches the code panel (§20.7). Right-clicking any control offers LEARN and FORGET (MIDI learn, v1.16.2): the next controller moved drives it, absolute or relative, saved with the session. The computer keyboard's step keys play the sequencer's steps, Q to I steps 1 to 8 and A to K steps 9 to 16, each its step's note at its velocity for as long as the key is held, running or not (v1.16.1); keys with Ctrl, Alt or Cmd and keys typed into a text field are left alone, and in a DAW they reach the plug-in only after a click in its window. The SEQUENCER panel's pattern row holds KEY, SCALE, CHORD and STEPS (§17.9), and the header under the voice lights names the chord that sounds.
 
 Since v1.10.0 the scope and spectrum keep a short afterglow, like a phosphor screen: each new frame is drawn bright while the previous few fade out over about 150 ms. A trace on screen is therefore a brief history, not one instant; a sound that changes quickly (a filter sweep, the LFO) shows as a fan of fading traces, and the brightest one is the newest. Read values from the brightest trace, or wait until it settles. The level meter is drawn in blocks, fully lit up to the RMS level and half lit up to the peak, with the held peak still an exact line; the blocks change colour at −12 and −2 dBFS.
 
@@ -3109,7 +3110,7 @@ Preparation may allocate. Rendering should not depend on file access, GUI progre
 
 ### 20.3 Build and verify
 
-The release documentation specifies C++20, CMake 3.22+, and JUCE 9.0.0 (fetched by CMake when no copy is named). CMake builds VST3 and Standalone.
+The release documentation specifies C++20, CMake 3.22+, and JUCE 9.0.7 (fetched by CMake when no copy is named). CMake builds VST3 and Standalone.
 
 ```text
 cmake -S . -B build \
@@ -3175,7 +3176,7 @@ the newest N values are now one contiguous run starting at pos
 - **Crossing threads.** Display data (voice levels, notes, grain positions) is written with relaxed atomic stores once per block and read by the editor's timer; a block's fields may come from neighbouring blocks, which a display tolerates. The scope uses an `AbstractFifo`. The reported latency is checked by a 10 Hz timer on the message thread, because a host may automate MIX from its audio thread and a VST3 latency change must not be announced there.
 - **Telling the host.** A change that is not a parameter, such as a step edit, is announced with `updateHostDisplay` and a non-parameter state flag, so the project is marked as modified.
 - **Housekeeping.** `ScopedNoDenormals` in `processBlock`; `jlimit`, `jmin` and `jmax` for clamping; `MathConstants` for π; and `JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR` on the processor.
-- **Build.** CMake fetches JUCE 9.0.0 pinned to its release's commit, unless `JUCE_DIR` names a copy (§20.3); precompiled headers, and on Linux the mold or lld linker, shorten rebuilds.
+- **Build.** CMake fetches JUCE 9.0.7 pinned to its release's commit, unless `JUCE_DIR` names a copy (§20.3); precompiled headers, and on Linux the mold or lld linker, shorten rebuilds.
 
 **Repository reading:** [`src/dsp/Volterra.h`](https://github.com/kv244/NeonSynth/blob/v1.18.3/src/dsp/Volterra.h), [`src/dsp/RingFm.h`](https://github.com/kv244/NeonSynth/blob/v1.18.3/src/dsp/RingFm.h), [`src/dsp/Feedback.h`](https://github.com/kv244/NeonSynth/blob/v1.18.3/src/dsp/Feedback.h), [`src/dsp/Chorus.h`](https://github.com/kv244/NeonSynth/blob/v1.18.3/src/dsp/Chorus.h), [`src/dsp/Echo.h`](https://github.com/kv244/NeonSynth/blob/v1.18.3/src/dsp/Echo.h), [`src/plugin/NeonSynthProcessor.h`](https://github.com/kv244/NeonSynth/blob/v1.18.3/src/plugin/NeonSynthProcessor.h), [`src/plugin/NeonSynthProcessor.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.3/src/plugin/NeonSynthProcessor.cpp), [`src/plugin/NeonSynthVoice.h`](https://github.com/kv244/NeonSynth/blob/v1.18.3/src/plugin/NeonSynthVoice.h), [`src/plugin/NeonSynthVoice.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.3/src/plugin/NeonSynthVoice.cpp), [`src/plugin/PlayingSynthesiser.h`](https://github.com/kv244/NeonSynth/blob/v1.18.3/src/plugin/PlayingSynthesiser.h), [`src/state/SessionState.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.3/src/state/SessionState.cpp).
 
@@ -3212,7 +3213,7 @@ The processor's `getState` and `setState` save and restore the model; the contro
 
 #### How NeonSynth fits
 
-These points come from NeonSynth's source and JUCE's VST3 wrapper (`juce_audio_plugin_client_VST3.cpp` in JUCE 9.0.0).
+These points come from NeonSynth's source and JUCE's VST3 wrapper (`juce_audio_plugin_client_VST3.cpp` in JUCE 9.0.7).
 
 - **One class, two VST3 objects.** The wrapper builds a `JuceVST3Component` (the processor) and a `JuceVST3EditController` around the one `NeonSynthProcessor`; they find each other through `IConnectionPoint`. The class is not marked `kDistributable`: both halves must live in one process.
 - **Parameters.** Each JUCE parameter becomes a VST3 parameter with its normalised range and step count; the host's queues reach `processBlock` as parameter changes, and a gesture on NeonSynth's own controls (the knobs' attachments) becomes `beginEdit`, `performEdit` and `endEdit`.
@@ -3491,6 +3492,166 @@ One object answered to both interfaces, and its count shows it: two references, 
 The listing is a file in [`docs/theory/listings`](listings/), compiled and run against each build by `tests/run_listings.py`, on Linux and on Windows. To do the same from Python, with a library that does the hosting, see §21.1.
 
 **Repository reading:** [`CMakeLists.txt`](https://github.com/kv244/NeonSynth/blob/v1.18.3/CMakeLists.txt) (`juce_add_plugin`, with the two codes), [`installer.nsi`](https://github.com/kv244/NeonSynth/blob/v1.18.3/installer.nsi), [`src/plugin/MidiLogger.cpp`](https://github.com/kv244/NeonSynth/blob/v1.18.3/src/plugin/MidiLogger.cpp). In JUCE 9.0.7: `modules/juce_audio_plugin_client/juce_audio_plugin_client_VST3.cpp`, from `initModule` to the end, and `VST3/juce_VST3ModuleInfo.h` beside it; in the VST3 SDK, whose comments are a good second text: `pluginterfaces/base/funknown.h` and `ipluginbase.h`, and `public.sdk/source/vst/hosting/module_win32.cpp`.
+
+### 20.11 The visualizer: a second window drawn by OpenGL (v1.18.4)
+
+The Standalone has a second window that draws the wave as a landscape, made for a second screen or a projector (the user manual says how to use it). This section is for the programmer: how the window is fed, how it is drawn, which thread owns what, and how it was kept from flashing. It adds no parameter, puts nothing in the session and does not change the audio. `tests/VisualizerTests.cpp` checks that.
+
+**One reader.** The HEARD tap is a triple buffer with one reader, and the scope's FIFO has one reader too (Chapter 19). A second reader would take frames away from SHAPE and SCOPE. So the visualizer reads neither. The editor's timer reads both, 30 times a second, and hands on what it read:
+
+```cpp
+    // v1.18.2: the HEARD tap read once a tick, for the SHAPE strip, SLOW and the visualizer (one reader).
+    const HeardCycle::Frame* heard = synthProcessor.readHeardCycle (heardFrame) ? &heardFrame : nullptr;
+    // ...
+    if (visualizer != nullptr)
+        visualizer->tick (heard, sourceIsHeard, history, sampleRate, lowestHz);   // v1.18.4
+```
+
+`VisualizerFeed` turns that into one cycle of 256 points. For the Oscillator and Random sources it is the HEARD frame, with the empty phase bins filled. For Sample and Granular it is one period of the output at the lowest note, started at a rising zero crossing. While the window is open, `HeardWish::visualizer` keeps the tap on.
+
+**A scene is an interface.** The window and its canvas know nothing about landscapes. They know `VisualizerScene`:
+
+```cpp
+    virtual void setDetail (int detail) = 0;
+
+    /** Moves the scene on by one tick. */
+    virtual void step (const VisualizerInput& input) = 0;
+
+    /** The whole picture, w by h pixels, with JUCE's own drawing. */
+    virtual void drawSoftware (juce::Graphics& g, int w, int h) = 0;
+
+    /** With an OpenGL context active: makes what drawGl needs. Returns why it could not, or an empty string. */
+    virtual juce::String createGl() = 0;
+    /** The whole picture into the framebuffer that is bound, w by h pixels. */
+    virtual void drawGl (int w, int h) = 0;
+    /** Frees what createGl made; called while its context is still active. Safe if createGl failed. */
+    virtual void destroyGl() = 0;
+```
+
+`LandscapeScene` is the only one so far. It keeps the last 48 cycles, with its glints and dust.
+
+**Who owns the scene.** After it is built, a scene belongs to the thread that draws it: OpenGL's thread, or the software painter's, never both. So the scene needs no lock. The message thread only puts each tick into a short queue:
+
+```cpp
+    {
+        const std::scoped_lock lock (waitingLock);
+        if ((int) waiting.size() >= waitingLimit)
+            waiting.erase (waiting.begin());
+        waiting.push_back (input);
+    }
+```
+
+The drawing thread takes all that has arrived, steps the scene once for each tick, and draws once:
+
+```cpp
+bool VisualizerCanvas::catchUp()
+{
+    {
+        const std::scoped_lock lock (waitingLock);
+        std::swap (waiting, taken);
+        waiting.clear();
+    }
+    for (const auto& input : taken)
+        scene->step (input);
+    if (taken.empty())
+        return false;
+    scene->setDetail (pace.next ((int) taken.size()));
+    return true;
+}
+```
+
+A slow computer therefore draws fewer pictures, but the landscape still moves at the right speed. The queue holds 48 ticks, the depth of the landscape; anything older would not be seen. None of this is near the audio thread.
+
+**Projection.** A point of a line is $(x, y, z)$: $x = 4.6\,(k/255 - \tfrac12)$ across the cycle, $y = 0.62\,v_k$ for the wave's value $v_k$, and $z = -1.25 + 4.6\,r/47$ going back, where row $r = 0$ is the newest. `Camera::project` turns it by the yaw $\psi$ about the upright axis, then tilts it by the pitch $\theta$, then moves it away by the distance $d$:
+
+$$
+\begin{aligned}
+x' &= x\cos\psi + z\sin\psi, \qquad & z_1 &= -x\sin\psi + z\cos\psi, \\
+y' &= (y - y_c)\cos\theta - z_1\sin\theta, \qquad & z' &= (y - y_c)\sin\theta + z_1\cos\theta + d .
+\end{aligned}
+$$
+
+The perspective divide scales by the distance, $f = 1.25\,h/z'$, and the pixel is $(w/2 + x' f,\; h/2 - y' f)$. A point with $z' < 0.1$ is not drawn. The camera has $\theta = -0.46$ rad, $d = 3.7$ and $y_c = -0.28$, and it sways with $\psi = 0.26 \sin(0.6\,t + 0.4)$, where $t$ is the tick count divided by 30.
+
+**Painter's algorithm.** There is no depth buffer. The rows are drawn from the back to the front. Under each line is an opaque dark body that reaches down to a floor, so each row hides the parts of the rows behind that are below it. The front row's floor is lower, and its body fades into the background. Glints and dust are drawn last, over the lines.
+
+**One buffer, one draw call.** `LandscapeGl` projects the scene on the processor, just as the software renderer does, and builds one list of vertices and one list of indices. Each vertex has a position in pixels, two numbers for the shader, a colour, and a *kind*: flat, line, front body, halo, dot or star. Each picture uploads both buffers and draws them with a single `glDrawElements (GL_TRIANGLES, ...)`. The order of the triangles is the order of the painting. Nothing depends on the driver's own line or point drawing, which differs between drivers.
+
+**Antialiasing by distance.** A line is a strip of triangles, a pixel wider on each side than the line. Each vertex carries its signed distance from the middle, in pixels, and the half width. The fragment shader fades the alpha over the last pixel:
+
+```text
+            if (fkind == 1)        // line: distance from its middle, half its width
+                c.a *= clamp (fuv.y + 0.5 - abs (fuv.x), 0.0, 1.0);
+```
+
+The interpolator gives every pixel its own distance, so the edge is smooth at any angle and no multisampling is needed. Dots and stars do the same with a radius, and use `fwidth` to find the size of a pixel.
+
+**The pace governor.** `VisualizerCanvas::Pace` looks at 30 pictures at a time. A picture that covered more than one tick was late. If 10 or more were late, the scene gets less detail: first less dust, then no dust, then no glints. The lines always stay. After 10 windows with no late picture it gets more again. A level that has been raised and failed is not tried a third time:
+
+```cpp
+    const bool slow = late >= tooMany;
+    calm = late == 0 ? calm + 1 : 0;
+    pictures = late = 0;
+    if (slow && level > 0)
+    {
+        if (raised)
+            ceiling = level - 1;   // it has tried this level twice: stay below it
+        --level;
+        raised = false;
+        calm = 0;
+    }
+    else if (calm >= calmWindows && level < ceiling)
+    {
+        ++level;
+        raised = true;
+        calm = 0;
+    }
+```
+
+**The software fallback.** A driver can refuse OpenGL 3.2 with a reason, or by never drawing. So the canvas gives up on OpenGL if `createGl` returns a reason, or if the window has been shown for 60 ticks (2 s) without a picture. It then detaches the context and starts a background thread that paints with JUCE's own drawing, at most 720 lines high. `paint` only stretches the finished picture over the window, so the synth's controls stay quick.
+
+**Full screen without kiosk mode.** JUCE has a kiosk mode, but on Windows it ends as soon as another program is clicked, and a teacher clicks their slides while the class watches the wave. So F11 opens a second, borderless window the size of the screen, and moves the canvas into it:
+
+```cpp
+        canvas.leaveWindow();
+        clearContentComponent();
+        screenFiller = std::make_unique<ScreenFiller> (*this, display->logicalBounds.getSmallestIntegerContainer());
+        setVisible (false);
+        ticksStill = 0;
+        juce::Desktop::setScreenSaverEnabled (false);   // a class may watch for minutes with no key pressed
+```
+
+`leaveWindow` detaches the OpenGL context before the canvas moves, and `enterWindow` attaches it in the new window. JUCE 9.0.7 does let go of OpenGL by itself, but only once the canvas is in its new window. On Linux the old window then keeps a pointer to the freed context and crashes when it is next shown. A key or a double-click does not move the canvas at once: it posts the change through an `AsyncUpdater`, so the canvas is not moved inside its own event.
+
+**Motion safety.** A large bright picture that jumps with every note can flash, and flashing can harm people with photosensitive epilepsy. `VisualizerFeed::finish` limits how fast the wave may change. First it rounds off fine detail, with four passes of a 1-2-1 average round the cycle. It scales the wave by a range that follows the loudest recent cycle, $R \leftarrow \max(\text{peak},\; 0.998\,R,\; 0.05)$. Then, for the new cycle $u = \text{smoothed}/R$ and the cycle on screen $s$:
+
+$$
+\Delta = \frac{1}{256}\sum_k \lvert u_k - s_k\rvert, \qquad
+A \leftarrow A + 0.05\,(\Delta - A), \qquad
+\alpha = \min\left(0.6,\; \frac{0.014}{\max(A,\,10^{-6})}\right), \qquad
+s_k \leftarrow s_k + \alpha\,(u_k - s_k).
+$$
+
+$A$ is the *agitation*, a running average of how much the wave has been jumping over about the last second. A calm wave is followed quickly, 60% of the way each tick. A wave that keeps jumping is followed more slowly, so that a tick changes it by roughly 0.014 of full scale on average. The brightness never jumps with a note; only the number of sparks does.
+
+**Measuring the flashes.** WCAG 2.3.1 allows no more than three flashes a second, unless the flashing area is small. The test draws the software picture, averages it to 192 by 108 points of relative luminance, and counts at each point the opposing changes of 10% or more. A flash is a pair of them. Then it looks for the worst window, a third of the picture wide and high, and asks what share of it flashed more than three times within a second. The limit is 25%. `VisualizerTests` first shows the meter a blinking screen, to see that it catches it. Then it plays a few lively factory presets at 7.5 notes a second, and feeds the scene a new random wave every tick. With `--every-preset` it plays all 158 presets: the worst reached 20.6%. Run that again when presets are added. This measures the general flash limit on these sounds; it does not measure the red flash limit, and it is not a medical guarantee.
+
+#### Why OpenGL and not JUCE's own drawing
+
+The target was 30 pictures a second, which leaves 33 ms for each. These figures were measured on 24 December 2026 on one Windows laptop (Intel i7-1185G7 with Iris Xe graphics, a 1080p screen), with a prototype of the same scene:
+
+| Way of drawing | Pictures a second | Time for one picture |
+|---|---|---|
+| JUCE, Direct2D | 7 | 121 ms |
+| JUCE software renderer | 19 | 42 ms |
+| JUCE software renderer on a background thread | 17 | - |
+| OpenGL, 1080p | 30 | 4 ms |
+| OpenGL, 4K, drawn off-screen | - | 9 ms |
+| Software at 720 lines on a background thread | 29.8 | 16 ms |
+
+A real 4K screen has not been tested. The likely reason for the gap, offered as an explanation and not measured, is that every picture rebuilds dozens of long antialiased paths. JUCE's renderers have to work out each path's coverage again every time, while the OpenGL code only sends triangles and lets the graphics processor fill them. The last row is why the fallback stops at 720 lines.
+
+**Repository reading:** `src/gui/Visualizer.h`, `src/gui/VisualizerFeed.cpp`, `src/gui/VisualizerScene.h`, `src/gui/VisualizerCanvas.cpp`, `src/gui/VisualizerWindow.h`, `src/gui/LandscapeScene.h`, `src/gui/LandscapeGl.cpp` (their comments say more), and `tests/VisualizerTests.cpp`.
 
 ## 21. Programming NeonSynth from Python
 
@@ -4732,6 +4893,7 @@ Test filenames above are under `tests/`. A processor-level check does not imply 
 | SLOW (v1.18.2) | `src/gui/SlowScopeModel.h` (the model), `src/gui/SlowScope.cpp`; `HeardWish` in `src/plugin/NeonSynthProcessor.h`. Checks: `tests/SlowScopeTests.cpp` |
 | A/B compare (v1.18.2) | `src/state/AbSnapshots.h`, `src/gui/AbCompare.cpp` (§20.8). Checks: `tests/AbCompareTests.cpp` |
 | Recorder (v1.18.2) | `src/plugin/Recorder.h`, `src/state/TakeFiles.h`, `src/gui/RecordControls.cpp` (§20.9). Checks: `tests/RecorderTests.cpp` |
+| Visualizer (v1.18.4) | `src/gui/Visualizer.cpp`, `src/gui/VisualizerFeed.cpp`, `src/gui/VisualizerCanvas.cpp`, `src/gui/VisualizerWindow.cpp`, `src/gui/LandscapeScene.cpp`, `src/gui/LandscapeGl.cpp` (§20.11). Checks: `tests/VisualizerTests.cpp` |
 | HEARD (v1.17.3) | `src/plugin/HeardCycle.h`; `updateHeardTap` in `src/plugin/NeonSynthProcessor.cpp`; the tap in `renderSamples`, `src/plugin/NeonSynthVoice.h`; the trace in `src/gui/ShapeView.cpp`. Checks: `tests/HeardCycleTests.cpp` |
 | Sequencer, LENGTH, TIE, SLIDE, scale lock | `src/sequencer/StepSequencer.h` (`StepSequencer`), `src/sequencer/StepSequencer.cpp` (`StepSequencer::process`, `scaleMask`, `snapToScale`, `moveInScale`) |
 | Scale fill (v1.13.0) | `src/sequencer/StepSequencer.h` (`PatternTools::fillWithScale`), `src/gui/PatternRow.cpp` (`fillPatternWithScale`) |

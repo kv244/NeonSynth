@@ -117,7 +117,7 @@ cmake --build build --config Release --target unit_tests RenderBenchmark
 ctest --test-dir build -C Release --output-on-failure
 ```
 
-There are 59 programs. `ctest` knows 57 of them: the 13 unit tests in `NEONSYNTH_UNIT_TESTS`, which link only JUCE, and the 44 in `NEONSYNTH_ENGINE_TESTS`, which link the engine (every program in the table below except `RenderBenchmark`, which is run by hand; `UiFilm`, the other one left out, films the window for the teaser and is built only when named). A new test needs only its name in one of the two lists.
+There are 60 programs. `ctest` knows 58 of them: the 13 unit tests in `NEONSYNTH_UNIT_TESTS`, which link only JUCE, and the 45 in `NEONSYNTH_ENGINE_TESTS`, which link the engine (every program in the table below except `RenderBenchmark`, which is run by hand; `UiFilm`, the other one left out, films the window for the teaser and is built only when named). A new test needs only its name in one of the two lists.
 
 CI also configures with `-DNEONSYNTH_WARNINGS_AS_ERRORS=ON`, so a compiler warning in NeonSynth's own code fails the build. It is off by default, so a newer compiler cannot stop anyone from building locally. One warning is switched off for the project, `-Wfloat-equal` (GCC and Clang), because the code compares floats exactly on purpose; the CMake file says why.
 
@@ -172,6 +172,7 @@ CI also configures with `-DNEONSYNTH_WARNINGS_AS_ERRORS=ON`, so a compiler warni
 | `ArpTests` | v1.18.3, the arpeggiator: its orders, octaves and pool alone (`src/sequencer/Arpeggiator.h`, in `tests/ArpRuleTests.cpp`), and the router playing it: the clocks, HOLD, CHORD, ENTER, every block size, no stuck notes |
 | `ArpGuiTests` | v1.18.3, ARP in the window (needs an X display on Linux): the two menus' places and entries, none cut; what is dimmed and its hints; the header line in each state, and paged when too wide; the step grid's notes, boxes, dashes and STORED; ENTER's pause. `--write <folder>` saves pictures of it at 200% |
 | `TooltipTests` | v1.18.3, every control and view has a mouse-over hint, with ARP on too, and the hints' look (needs an X display on Linux) |
+| `VisualizerTests` | v1.18.4, the Standalone's visualizer (needs an X display on Linux): the feed, the scene and its detail levels, OpenGL's picture against the software's, the flash limit (`--every-preset` measures the whole factory bank; run it when presets are added), the software fallback, the window's place, full screen, that only the Standalone has it, and audio unchanged with it open. `--write <folder>` saves pictures of both renderers |
 | `CycleAnalysisTests` | v1.12.0, DRAW's analysis: known harmonics come back within 1e-5, DC is dropped, a drawn square gives the SQUARE levels, levels above 1 are scaled down together, phases stay in range, the resynthesis matches the tables |
 | `FavouritesTests` | v1.17.2, the favourites file (`src/state/Favourites.h`, `.cpp`) in a temporary folder, never the real Documents/NeonSynth: toggling marks and unmarking them, with `factory:` and `user:` keys kept apart and unusable keys refused; the file round trip (one line per entry, the "Favourites only" switch as its own line, no temporary file left); two instances sharing the file, each re-reading before a change; damaged files (binary, bad UTF-8, control characters, overlong lines, a BOM and CRLF) and a file over 64 KB taken as empty, a file that cannot be written; unknown lines kept in their places; marks kept after presets are appended to the bank; stepping through only the favourites, including with one and with none |
 | `MidiLoggerTests` | v1.15.0, the MIDI logger alone (`src/plugin/MidiLogger.h`, `.cpp`): one line per event in the format `log_to_midi.py` reads, timed from the sample counter (a rate of 0 counts as 1 Hz); SysEx over 16 bytes cut and marked; nothing logged before `start()` or after `stop()`, `start()` truncating the file and failing on one that cannot be opened; the writer thread writing while logging goes on; a full FIFO's dropped events counted, none lost uncounted; the log path from `NEONSYNTH_MIDILOG`, `BASICSYNTH_MIDILOG` and the Standalone's `--midilog`, and the -2, -3 suffixes of later instances |
@@ -703,6 +704,8 @@ The include rule (v1.17.2): `src/plugin/NeonSynthProcessor.h` includes no header
 | `src/gui/ScopeView.h` | The triggered oscilloscope, with afterglow |
 | `src/gui/SpectrumView.h`, `.cpp` | The spectrum analyser and the filter's response curve, with afterglow |
 | `src/gui/LevelMeter.h` | The block L/R meter with peak hold and the clip light |
+| `src/gui/Visualizer.h`, `.cpp`; `VisualizerFeed`, `VisualizerWindow`, `VisualizerCanvas`, `VisualizerScene.h` | The Standalone's visualizer (v1.18.4): a second window fed by the editor's timer, its drawing threads and full screen |
+| `src/gui/LandscapeScene.h`, `.cpp`; `LandscapeGl.h`, `.cpp` | The visualizer's landscape: the scene, its software drawing and its OpenGL drawing |
 | `src/gui/AdsrView.h`, `.cpp` | The envelope graph with its draggable points and the voices' positions |
 | `src/gui/VoiceLights.h` | The 16 voice lights; clicking one sets the voice limit |
 | `src/dsp/Aftertouch.h` | Aftertouch (v1.16.2): the 20 ms glide of the pressure, the larger of channel and polyphonic pressure per voice, and the AT -> CUTOFF, AMP and VIBRATO amounts |
@@ -754,6 +757,7 @@ The include rule (v1.17.2): `src/plugin/NeonSynthProcessor.h` includes no header
 | `tests/GrainMovementTests.cpp`, `tests/GrainPageTests.cpp`, `tests/StepProbabilityTests.cpp`, `tests/EditorMovementTests.cpp` | The grain controls, the GRAIN page, step chance and the editor's side of it, and LFO FEEDBACK (v1.16.5) |
 | `tests/HeardCycleTests.cpp` | The cycle behind SHAPE's HEARD trace (`src/plugin/HeardCycle.h`, v1.17.3) |
 | `tests/ArpTests.cpp`, `tests/ArpRuleTests.cpp`, `tests/ArpGuiTests.cpp` | The arpeggiator: the router, its rules, and the window (v1.18.3) |
+| `tests/VisualizerTests.cpp` | The Standalone's visualizer, its flash limit included (v1.18.4) |
 | `tests/MidiLoggerTests.cpp` | The MIDI logger alone: the log's lines, start and stop, the writer thread, a full FIFO, the log's path |
 | `tests/integrity.py` | Versions, parameters described in the manual, links, constants defined once, the preset table, quoted code names, code file sizes, and filtered cppcheck |
 | `tests/doc_consistency.py` | The manual, the book, README and this file against the code: counts, effect order, mix laws, pages and effects, version references (v1.18.2) |

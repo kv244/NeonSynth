@@ -422,6 +422,7 @@ CPPCHECK_SUPPRESSIONS = [
     ("knownConditionTrueFalse", "tests/HarmonicsViewTests.cpp", "the processor's Fourier version and CHOP pattern change inside clicks delivered through JUCE"),
     ("knownConditionTrueFalse", "tests/SampleDataTests.cpp", "where no hash was recorded for the platform, the pad is compared with itself"),
     ("knownConditionTrueFalse", "tests/PresetTests.cpp", "the host's counters change inside pumpMessages(), on the message thread, which cppcheck does not follow"),
+    ("knownConditionTrueFalse", "tests/VisualizerTests.cpp", "pictures are counted by the drawing thread, which cppcheck does not follow"),
     ("knownArgument", "tests/PresetTests.cpp", "the same: the counter is read again after pumpMessages()"),
     ("unusedFunction", "src/state/PresetManager.cpp", "compareElements is the comparator juce::Array::sort calls by name"),
     ("suspiciousFloatingPointCast", "tests/FilterTests.cpp", "the float round trip is the point: the filter holds its coefficient as a float"),

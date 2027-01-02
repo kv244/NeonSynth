@@ -321,9 +321,9 @@ namespace
                     if (it.getItem().itemID == NeonSynthEditor::helpCheckAtStart)
                         ticked = it.getItem().isTicked;
                 }
-                check (ids == juce::Array<int> { NeonSynthEditor::helpRecord, NeonSynthEditor::helpRecordingsFolder, 0,
+                check (ids == juce::Array<int> { NeonSynthEditor::helpRecord, NeonSynthEditor::helpRecordingsFolder, 0, NeonSynthEditor::helpVisualizer, 0,
                                                  NeonSynthEditor::helpOpenManual, 0, NeonSynthEditor::helpCheckAtStart, NeonSynthEditor::helpCheckNow },
-                       "? opens a menu: Record (v1.18.2), the recordings folder, a line, the manual, a line, check at start, check now");
+                       "? opens a menu: Record (v1.18.2), the recordings folder, a line, the visualizer (v1.18.4), a line, the manual, a line, check at start, check now");
                 check (ticked, "\"Check for updates at start\" is ticked by default");
 
                 ed->helpMenuItemChosen (NeonSynthEditor::helpCheckAtStart);
