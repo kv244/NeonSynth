@@ -191,6 +191,8 @@ normalised to -1 dBFS, so the clips are equally loud side by side.
 | 156 | [Arp Feedback Engine](presets/156-arp-feedback-engine.mp3) | Sequence | 0:10 |
 | 157 | [Beater Kick](presets/157-beater-kick.mp3) | Percussion | 0:03 |
 | 158 | [Tuned Snare](presets/158-tuned-snare.mp3) | Percussion | 0:03 |
+| 159 | [Marching Ridges](presets/159-marching-ridges.mp3) | Pad | 0:12 |
+| 160 | [Mountain Range](presets/160-mountain-range.mp3) | Sequence | 0:14 |
 
 ## At the limits
 
