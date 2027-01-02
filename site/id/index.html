@@ -47,7 +47,17 @@
     "license": "https://www.gnu.org/licenses/agpl-3.0.html",
     "isAccessibleForFree": true,
     "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-    "author": { "@type": "Person", "name": "Razvan Julian Petrescu" }
+    "sameAs": [
+      "https://github.com/kv244/NeonSynth",
+      "https://www.facebook.com/NeonSynthVST"
+    ],
+    "publisher": {
+      "@type": "Organization",
+      "@id": "https://www.neonresearch.id/#organization",
+      "name": "NeonResearch",
+      "url": "https://www.neonresearch.id/"
+    },
+    "author": { "@type": "Organization", "@id": "https://www.neonresearch.id/#organization", "name": "NeonResearch", "url": "https://www.neonresearch.id/" }
   }
   </script>
 
@@ -127,12 +137,12 @@
     <section id="source" class="section container">
       <div class="section-head">
         <h2>Dua Cara Menjelajah</h2>
-        <p>Dibangun sebagai satu instrumen untuk musisi sekaligus laboratorium transparan bagi pembelajar DSP.</p>
+        <p>Dibangun sebagai satu instrumen untuk perancang suara dan pemain synthesizer, sekaligus laboratorium transparan bagi pembelajar DSP.</p>
       </div>
 
       <div class="grid-2">
         <article class="card card-cyan">
-          <span class="tag tag-cyan">UNTUK MUSISI</span>
+          <span class="tag tag-cyan">UNTUK PERANCANG SUARA &amp; PEMAIN SYNTHESIZER</span>
           <h3>Siap Dimainkan Langsung</h3>
           <ul class="clean-list">
             <li>4 mesin: Oscillator, Sample, Granular, dan Random</li>
@@ -164,12 +174,21 @@
     <section id="sounds" class="section container">
       <div class="section-head">
         <h2>Dengar &amp; Lihat</h2>
-        <p>Lima pelajaran singkat, masing-masing dengan klip, gambar, dan kode C++ di baliknya. Klip hanya dimuat saat Anda menekan play.</p>
+        <p>Pelajaran singkat, sering diperbarui, masing-masing dengan gambar dan kode C++ di baliknya, dan sebagian besar dengan klip suara. Klip hanya dimuat saat Anda menekan play.</p>
       </div>
 
       <!-- EXPERIMENTAL learn/ lessons: START (Hear & See strip). To roll back, see site/learn/README.md. -->
       <p class="exp-line"><span class="exp-tag">Eksperimental</span> <a href="../learn/">Semua pelajaran: belajar sintesis lewat kode (EN)</a></p>
       <div class="grid-lessons">
+        <article class="card lesson-card">
+          <span class="tag tag-magenta">HARMONIK</span>
+          <h3><a href="../learn/fourier-series-square-wave/">Bagaimana sinus membentuk gelombang kotak</a></h3>
+          <p>Sinus mana yang diperlukan, seberapa keras masing-masing, dan mengapa sudutnya beriak.</p>
+          <audio controls preload="none" aria-label="Demo audio: Bagaimana sinus membentuk gelombang kotak">
+            <source src="../assets/learn/square-from-sines.mp3" type="audio/mpeg">
+          </audio>
+          <p class="lesson-more"><a href="../learn/fourier-series-square-wave/">Baca pelajaran (EN)</a></p>
+        </article>
         <article class="card lesson-card">
           <span class="tag tag-magenta">FOURIER</span>
           <h3><a href="../learn/aliasing-and-blep/">Aliasing, BLEP dan BLAMP</a></h3>
@@ -214,6 +233,30 @@
             <source src="../assets/learn/039-tuned-comb-pluck.mp3" type="audio/mpeg">
           </audio>
           <p class="lesson-more"><a href="../learn/karplus-strong-comb-filter/">Baca pelajaran (EN)</a></p>
+        </article>
+        <article class="card lesson-card">
+          <span class="tag tag-magenta">VST3</span>
+          <h3><a href="../learn/what-is-a-vst3/">Apa itu VST3</a></h3>
+          <p>Sebuah DLL dengan tiga fungsi, dan kode C++ yang menjadikannya synth.</p>
+          <p class="lesson-more"><a href="../learn/what-is-a-vst3/">Baca pelajaran (EN)</a></p>
+        </article>
+        <article class="card lesson-card">
+          <span class="tag tag-magenta">FOLD</span>
+          <h3><a href="../learn/wavefolding/">Apa yang dilakukan pelipatan pada gelombang</a></h3>
+          <p>Naikkan sinus terlalu jauh, lalu lipat kembali alih-alih memotongnya.</p>
+          <audio controls preload="none" aria-label="Demo audio: Apa yang dilakukan pelipatan pada gelombang">
+            <source src="../assets/learn/wavefolding-sweep.mp3" type="audio/mpeg">
+          </audio>
+          <p class="lesson-more"><a href="../learn/wavefolding/">Baca pelajaran (EN)</a></p>
+        </article>
+        <article class="card lesson-card">
+          <span class="tag tag-magenta">REAL TIME</span>
+          <h3><a href="../learn/real-time-audio-thread/">Thread yang tak pernah menunggu</a> <span class="latest">(terbaru)</span></h3>
+          <p>Sepuluh milidetik yang hilang, dan kode C++ yang mencegahnya.</p>
+          <audio controls preload="none" aria-label="Demo audio: Thread yang tak pernah menunggu">
+            <source src="../assets/learn/audio-dropouts.mp3" type="audio/mpeg">
+          </audio>
+          <p class="lesson-more"><a href="../learn/real-time-audio-thread/">Baca pelajaran (EN)</a></p>
         </article>
       </div>
       <!-- EXPERIMENTAL learn/ lessons: END -->
@@ -337,6 +380,28 @@
         </article>
       </div>
 
+      <article class="card card-green" id="ringtone" style="margin-top: 1.5rem;">
+        <span class="tag tag-green">NADA DERING</span>
+        <h3>Ini nada dering yang dibuat di NeonSynth</h3>
+        <p>Empat detik, sembilan bagian, semuanya NeonSynth: lonceng FM dengan kicauan nada, arpeggio lewat filter comb yang ditala, akor dari satu tuts, drum sintetis, dan awan granular yang dibuat dari melodi nada dering itu sendiri. Panjangnya tepat dua birama, jadi temponya tetap terjaga saat ponsel mengulangnya.</p>
+        <audio controls preload="none" aria-label="Demo audio nada dering">
+          <source src="../assets/ringtone/neonsynth-ringtone.mp3" type="audio/mpeg">
+        </audio>
+        <div class="inline-actions" style="margin: 1rem 0;"><a class="btn btn-outline" href="../assets/ringtone/neonsynth-ringtone.mp3" download>MP3 (Android, iOS 26 ke atas)</a> <a class="btn btn-outline" href="../assets/ringtone/neonsynth-ringtone.m4r" download>M4R (iPhone lama)</a></div>
+        <p class="muted"><a href="https://github.com/kv244/NeonSynth/blob/master/docs/demo/ringtone.py">Cara membuatnya (Python)</a></p>
+      </article>
+
+      <article class="card card-green" id="alarm" style="margin-top: 1.5rem;">
+        <span class="tag tag-green">ALARM</span>
+        <h3>Dan sebuah alarm ponsel</h3>
+        <p>Dua puluh empat detik yang dimulai dengan bunyi bip sinus murni dan makin sulit diabaikan. Bunyi bip itu kembali di setiap birama, sementara gelombangnya berubah: FM menambahkan overtone sampai sinus itu menjadi lonceng, lalu wavefolder melipatnya, kemudian drum, akor, dan sirene ikut masuk. Panjangnya tepat dua belas birama, jadi temponya tetap terjaga saat ponsel mengulangnya.</p>
+        <audio controls preload="none" aria-label="Demo audio alarm ponsel">
+          <source src="../assets/alarm/neonsynth-alarm.mp3" type="audio/mpeg">
+        </audio>
+        <div class="inline-actions" style="margin: 1rem 0;"><a class="btn btn-outline" href="../assets/alarm/neonsynth-alarm.mp3" download>MP3 (Android, iOS 26 ke atas)</a> <a class="btn btn-outline" href="../assets/alarm/neonsynth-alarm.m4r" download>M4R (iPhone lama)</a></div>
+        <p class="muted"><a href="https://github.com/kv244/NeonSynth/blob/master/docs/demo/alarm.py">Cara membuatnya (Python)</a></p>
+      </article>
+
       <!-- @DEMO_WAVS_START@ The Pages build keeps this card only once the release has the demo WAV zip (scripts/build_download_pages.py). -->
       <article class="card card-cyan" style="margin-top: 1.5rem;">
         <span class="tag tag-cyan">KUALITAS PENUH</span>
@@ -369,23 +434,24 @@
     <section id="learn" class="section container">
       <div class="section-head">
         <h2>Pelajari</h2>
-        <p>Dua buku, daring dalam Markdown dan PDF (dalam bahasa Inggris). Edisi Kindle terformat direncanakan dengan harga kecil. Untuk versi singkat dan praktis, lihat <a href="../learn/">lima pelajaran eksperimental</a> (dalam bahasa Inggris).</p>
+        <p>Dua buku, daring dalam Markdown dan PDF (dalam bahasa Inggris). Edisi Kindle terformat direncanakan dengan harga kecil. Untuk versi singkat dan praktis, lihat <a href="../learn/">pelajaran eksperimental</a> (dalam bahasa Inggris).</p>
       </div>
 
-      <div class="grid-2">
+      <div class="grid-2 grid-books">
         <article class="card card-amber">
           <span class="tag tag-amber">VOLUME 1</span>
           <h3>Panduan Pengguna NeonSynth</h3>
-          <p>Untuk musisi; tanpa pemrograman. Latihan mendengarkan terpandu, referensi kontrol, dan resep desain suara yang diverifikasi dengan audio hasil render.</p>
+          <p>Untuk perancang suara dan pemain synthesizer; tanpa pemrograman. Latihan mendengarkan terpandu, referensi kontrol, dan resep desain suara yang diverifikasi dengan audio hasil render.</p>
           <div class="inline-actions">
             <a href="https://github.com/kv244/NeonSynth/blob/master/docs/NeonSynth-User-Manual.md" class="btn btn-outline btn-sm">Baca online (EN)</a>
             <a href="https://kv244.github.io/NeonSynth/download/manual/" class="btn btn-outline btn-sm">PDF (EN)</a>
           </div>
         </article>
 
-        <article class="card card-amber">
+        <article class="card card-amber card-book">
           <span class="tag tag-amber">VOLUME 2</span>
           <h3>DSP di Balik NeonSynth</h3>
+          <p class="book-pitch"><strong class="book-pages">@BOOK_PAGES@ halaman</strong> Pengantar komprehensif tentang DSP dan pemrograman audio.</p>
           <p>Untuk programmer: matematika, kode, dan cara mengotomatiskan plug-in dari Python. Oscillator terbatas pita, filter zero-delay, sintesis granular, loop feedback, dan efek, dengan penurunan rumus, identitas sideband Bessel, dan kernel Volterra.</p>
           <div class="inline-actions">
             <a href="https://github.com/kv244/NeonSynth/blob/master/docs/theory/DSP-Behind-NeonSynth.md" class="btn btn-outline btn-sm">Baca online (EN)</a>
@@ -400,14 +466,14 @@
       <div class="section-head">
         <h2>Platform &amp; Unduhan</h2>
         <p>Build desktop di GitHub Releases. Tanpa registrasi atau kunci lisensi.</p>
-        <p class="muted">Unduhan yang ditandatangani secara digital akan segera tersedia.</p>
+        <p class="muted">Installer Windows belum ditandatangani secara digital, jadi Windows mungkin menampilkan peringatan saat Anda menjalankannya. Installer yang ditandatangani direncanakan untuk v1.19.2, akhir Februari 2027.</p>
       </div>
 
       <div class="matrix">
         <div class="matrix-row">
           <div>
             <strong>Windows 10 / 11 (64-bit)</strong>
-            <span class="muted">Installer VST3 &amp; Standalone (diuji di Ableton Live &amp; Renoise)</span>
+            <span class="muted">Installer VST3 &amp; Standalone (diuji di Ableton Live, Renoise &amp; Tracktion Waveform)</span>
           </div>
           <a href="https://kv244.github.io/NeonSynth/download/installer/" class="btn btn-cyan btn-sm">Unduh v@VERSION@</a>
         </div>
@@ -426,6 +492,13 @@
           <span class="badge badge-muted">Direncanakan</span>
         </div>
       </div>
+      <details class="preset-list install-help">
+        <summary>Peringatan Windows dan cara memeriksa unduhan Anda</summary>
+        <p class="muted"><strong>Yang mungkin muncul.</strong> Jendela biru berjudul “Windows protected your PC” (Windows melindungi PC Anda), dengan NeonSynth tercantum dari penerbit yang tidak dikenal. Ini adalah Microsoft Defender SmartScreen. Peringatan ini muncul karena installer belum memiliki tanda tangan penerbit dan Windows belum mengenalinya, bukan karena ditemukan virus.</p>
+        <p class="muted"><strong>Cara melanjutkan.</strong> Klik <strong>More info</strong> (info selengkapnya), lalu <strong>Run anyway</strong> (tetap jalankan). Pada Windows berbahasa Indonesia, teks tombolnya diterjemahkan.</p>
+        <p class="muted"><strong>Cara memeriksa file lebih dulu.</strong> Buka PowerShell dan jalankan baris di bawah ini. Bandingkan hasilnya dengan SHA-256 di samping installer, di bagian Assets pada <a href="https://kv244.github.io/NeonSynth/download/release/">halaman rilis</a>; huruf besar atau kecil tidak berpengaruh. Jika tidak cocok, jangan jalankan file itu: unduh lagi.</p>
+        <pre><code>Get-FileHash "$HOME\Downloads\NeonSynth-@VERSION@-Windows-Setup.exe"</code></pre>
+      </details>
       <p class="muted">Apa yang berubah di tiap rilis: <a href="https://github.com/kv244/NeonSynth/blob/master/CHANGELOG.md">Changelog</a> (dalam bahasa Inggris).</p>
     </section>
 
@@ -456,12 +529,13 @@
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <p>NeonSynth oleh Razvan Julian Petrescu / <a href="https://www.neonresearch.id/">NeonResearch</a> &middot; Berlisensi AGPL-3.0-only</p>
+      <p>Sebuah proyek <a href="https://www.neonresearch.id/">NeonResearch</a> &middot; Berlisensi AGPL-3.0-only</p>
       <nav aria-label="Footer">
         <a href="https://github.com/kv244/NeonSynth">GitHub</a>
         <a href="https://kv244.github.io/NeonSynth/download/release/">Rilis v@VERSION@</a>
         <a href="https://github.com/kv244/NeonSynth/blob/master/CHANGELOG.md">Changelog</a>
         <a href="https://github.com/kv244/NeonSynth/issues">Issue</a>
+        <a href="https://www.facebook.com/NeonSynthVST">Ikuti di Facebook</a>
       </nav>
     </div>
   </footer>

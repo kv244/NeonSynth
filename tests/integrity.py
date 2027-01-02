@@ -517,6 +517,12 @@ EXTERNAL_NAMES = {
     "stepCount", "beginEdit", "performEdit", "endEdit", "startGroupEdit", "finishGroupEdit",
     "restartComponent", "kDistributable", "kLatencyChanged",
     "JuceVST3Component", "JuceVST3EditController", "juce_audio_plugin_client_VST3",
+    # Section 20.10, the module as a DLL (checked against JUCE 9.0.7 and the SDK in it, 29 Dec 2026).
+    "FUnknown", "IPluginFactory", "IUnknown", "queryInterface", "addRef", "createInstance", "getClassInfo",
+    "countClasses", "GetPluginFactory", "InitDll", "ExitDll", "DllMain", "ModuleEntry", "ModuleExit",
+    "bundleEntry", "bundleExit", "initModule", "PLUGIN_API", "__stdcall", "LoadLibraryW", "GetProcAddress",
+    "CFBundleLoadExecutable", "CFBundleGetFunctionPointerForName", "CoCreateInstance",
+    "module_win32", "module_linux", "module_mac", "juce_VST3ModuleInfo",
 }
 
 

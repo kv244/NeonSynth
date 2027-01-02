@@ -47,7 +47,17 @@
     "license": "https://www.gnu.org/licenses/agpl-3.0.html",
     "isAccessibleForFree": true,
     "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-    "author": { "@type": "Person", "name": "Razvan Julian Petrescu" }
+    "sameAs": [
+      "https://github.com/kv244/NeonSynth",
+      "https://www.facebook.com/NeonSynthVST"
+    ],
+    "publisher": {
+      "@type": "Organization",
+      "@id": "https://www.neonresearch.id/#organization",
+      "name": "NeonResearch",
+      "url": "https://www.neonresearch.id/"
+    },
+    "author": { "@type": "Organization", "@id": "https://www.neonresearch.id/#organization", "name": "NeonResearch", "url": "https://www.neonresearch.id/" }
   }
   </script>
 
@@ -127,12 +137,12 @@
     <section id="source" class="section container">
       <div class="section-head">
         <h2>Two Ways to Explore</h2>
-        <p>Built as a single instrument for musicians and a transparent lab for DSP learners.</p>
+        <p>Built as a single instrument for sound designers and synthesists, and a transparent lab for DSP learners.</p>
       </div>
 
       <div class="grid-2">
         <article class="card card-cyan">
-          <span class="tag tag-cyan">FOR MUSICIANS</span>
+          <span class="tag tag-cyan">FOR SOUND DESIGNERS &amp; SYNTHESISTS</span>
           <h3>Playable Out of the Box</h3>
           <ul class="clean-list">
             <li>4 engines: Oscillator, Sample, Granular, and Random</li>
@@ -164,12 +174,21 @@
     <section id="sounds" class="section container">
       <div class="section-head">
         <h2>Hear &amp; See</h2>
-        <p>Five short lessons, each with a clip, a figure and the C++ behind it. They are a small part of <a href="https://kv244.github.io/NeonSynth/download/book/">Volume 2 of the manual</a>, a free book on the whole synth. Clips load only when you press play.</p>
+        <p>Short lessons, updated often, each with a figure and the C++ behind it, and most with a sound clip. They are a small part of <a href="https://kv244.github.io/NeonSynth/download/book/">Volume 2 of the manual</a>, a free book on the whole synth. Clips load only when you press play.</p>
       </div>
 
       <!-- EXPERIMENTAL learn/ lessons: START (Hear & See strip). To roll back, see site/learn/README.md. -->
       <p class="exp-line"><span class="exp-tag">Experimental</span> <a href="./learn/">All lessons: learn synthesis with code</a></p>
       <div class="grid-lessons">
+        <article class="card lesson-card">
+          <span class="tag tag-magenta">HARMONICS</span>
+          <h3><a href="./learn/fourier-series-square-wave/">How sines build a square wave</a></h3>
+          <p>Which sines you need, how loud each one is, and why the corners ripple.</p>
+          <audio controls preload="none" aria-label="A square wave built from sine waves audio demo">
+            <source src="./assets/learn/square-from-sines.mp3" type="audio/mpeg">
+          </audio>
+          <p class="lesson-more"><a href="./learn/fourier-series-square-wave/">[Read the lesson]</a></p>
+        </article>
         <article class="card lesson-card">
           <span class="tag tag-magenta">FOURIER</span>
           <h3><a href="./learn/aliasing-and-blep/">Aliasing, BLEP and BLAMP</a></h3>
@@ -214,6 +233,30 @@
             <source src="./assets/learn/039-tuned-comb-pluck.mp3" type="audio/mpeg">
           </audio>
           <p class="lesson-more"><a href="./learn/karplus-strong-comb-filter/">[Read the lesson]</a></p>
+        </article>
+        <article class="card lesson-card">
+          <span class="tag tag-magenta">VST3</span>
+          <h3><a href="./learn/what-is-a-vst3/">What a VST3 is</a></h3>
+          <p>A DLL with three functions, and the C++ that turns it into a synth.</p>
+          <p class="lesson-more"><a href="./learn/what-is-a-vst3/">[Read the lesson]</a></p>
+        </article>
+        <article class="card lesson-card">
+          <span class="tag tag-magenta">FOLD</span>
+          <h3><a href="./learn/wavefolding/">What folding does to a wave</a></h3>
+          <p>Turn a sine up too far, and bend it back instead of cutting it off.</p>
+          <audio controls preload="none" aria-label="What folding does to a wave audio demo">
+            <source src="./assets/learn/wavefolding-sweep.mp3" type="audio/mpeg">
+          </audio>
+          <p class="lesson-more"><a href="./learn/wavefolding/">[Read the lesson]</a></p>
+        </article>
+        <article class="card lesson-card">
+          <span class="tag tag-magenta">REAL TIME</span>
+          <h3><a href="./learn/real-time-audio-thread/">The thread that never waits</a> <span class="latest">(latest)</span></h3>
+          <p>Ten missing milliseconds, and the C++ that prevents them.</p>
+          <audio controls preload="none" aria-label="The thread that never waits audio demo">
+            <source src="./assets/learn/audio-dropouts.mp3" type="audio/mpeg">
+          </audio>
+          <p class="lesson-more"><a href="./learn/real-time-audio-thread/">[Read the lesson]</a></p>
         </article>
       </div>
       <!-- EXPERIMENTAL learn/ lessons: END -->
@@ -337,6 +380,28 @@
         </article>
       </div>
 
+      <article class="card card-green" id="ringtone" style="margin-top: 1.5rem;">
+        <span class="tag tag-green">RINGTONE</span>
+        <h3>Here is a ringtone made in NeonSynth</h3>
+        <p>Four seconds, nine parts, each one a NeonSynth: FM bells with a pitch chirp, a tuned comb arpeggio, chords from one key, synthesized drums, and a grain cloud made from the ringtone's own melody. It sits on a two-bar loop, so it stays in time when the phone repeats it.</p>
+        <audio controls preload="none" aria-label="Ringtone audio demo">
+          <source src="./assets/ringtone/neonsynth-ringtone.mp3" type="audio/mpeg">
+        </audio>
+        <div class="inline-actions" style="margin: 1rem 0;"><a class="btn btn-outline" href="./assets/ringtone/neonsynth-ringtone.mp3" download>MP3 (Android, iOS 26 or later)</a> <a class="btn btn-outline" href="./assets/ringtone/neonsynth-ringtone.m4r" download>M4R (older iPhones)</a></div>
+        <p class="muted"><a href="https://github.com/kv244/NeonSynth/blob/master/docs/demo/ringtone.py">How it is made (Python)</a></p>
+      </article>
+
+      <article class="card card-green" id="alarm" style="margin-top: 1.5rem;">
+        <span class="tag tag-green">ALARM</span>
+        <h3>And a phone alarm</h3>
+        <p>Twenty-four seconds that start as pure sine beeps and get harder to ignore. The beeps return in every bar while their wave changes: FM adds overtones until the sine is a bell, then the wavefolder bends it, and the drums, chords and a siren join in. It is twelve bars long, so it stays in time when the phone repeats it.</p>
+        <audio controls preload="none" aria-label="Phone alarm audio demo">
+          <source src="./assets/alarm/neonsynth-alarm.mp3" type="audio/mpeg">
+        </audio>
+        <div class="inline-actions" style="margin: 1rem 0;"><a class="btn btn-outline" href="./assets/alarm/neonsynth-alarm.mp3" download>MP3 (Android, iOS 26 or later)</a> <a class="btn btn-outline" href="./assets/alarm/neonsynth-alarm.m4r" download>M4R (older iPhones)</a></div>
+        <p class="muted"><a href="https://github.com/kv244/NeonSynth/blob/master/docs/demo/alarm.py">How it is made (Python)</a></p>
+      </article>
+
       <!-- @DEMO_WAVS_START@ The Pages build keeps this card only once the release has the demo WAV zip (scripts/build_download_pages.py). -->
       <article class="card card-cyan" style="margin-top: 1.5rem;">
         <span class="tag tag-cyan">FULL QUALITY</span>
@@ -369,23 +434,24 @@
     <section id="learn" class="section container">
       <div class="section-head">
         <h2>Learn</h2>
-        <p>Two books, online in Markdown and PDF (in English). Formatted Kindle editions are planned for a small fee. For short, hands-on versions, see the <a href="./learn/">five experimental lessons</a>.</p>
+        <p>Two books, online in Markdown and PDF (in English). Formatted Kindle editions are planned for a small fee. For short, hands-on versions, see the <a href="./learn/">experimental lessons</a>.</p>
       </div>
 
-      <div class="grid-2">
+      <div class="grid-2 grid-books">
         <article class="card card-amber">
           <span class="tag tag-amber">VOLUME 1</span>
           <h3>NeonSynth User Manual</h3>
-          <p>For musicians; no programming needed. Guided listening exercises, control reference, and sound-design recipes verified against rendered audio.</p>
+          <p>For sound designers and synthesists; no programming needed. Guided listening exercises, control reference, and sound-design recipes verified against rendered audio.</p>
           <div class="inline-actions">
             <a href="https://github.com/kv244/NeonSynth/blob/master/docs/NeonSynth-User-Manual.md" class="btn btn-outline btn-sm">Read online</a>
             <a href="https://kv244.github.io/NeonSynth/download/manual/" class="btn btn-outline btn-sm">PDF</a>
           </div>
         </article>
 
-        <article class="card card-amber">
+        <article class="card card-amber card-book">
           <span class="tag tag-amber">VOLUME 2</span>
           <h3>The DSP Behind NeonSynth</h3>
+          <p class="book-pitch"><strong class="book-pages">@BOOK_PAGES@ pages</strong> A comprehensive introduction to DSP and audio programming.</p>
           <p>For programmers: the mathematics, the code, and how to script the plug-in from Python. Band-limited oscillators, zero-delay filters, granular synthesis, feedback loops and effects, with derivations, Bessel sideband identities and Volterra kernels.</p>
           <div class="inline-actions">
             <a href="https://github.com/kv244/NeonSynth/blob/master/docs/theory/DSP-Behind-NeonSynth.md" class="btn btn-outline btn-sm">Read online</a>
@@ -400,14 +466,14 @@
       <div class="section-head">
         <h2>Platforms &amp; Downloads</h2>
         <p>Desktop builds on GitHub Releases. No registration or license key needed.</p>
-        <p class="muted">A signed download will be available shortly.</p>
+        <p class="muted">The Windows installer is not code-signed yet, so Windows may warn you when you run it. A signed installer is planned for v1.19.2, in late February 2027.</p>
       </div>
 
       <div class="matrix">
         <div class="matrix-row">
           <div>
             <strong>Windows 10 / 11 (64-bit)</strong>
-            <span class="muted">VST3 &amp; Standalone installer (tested in Ableton Live &amp; Renoise)</span>
+            <span class="muted">VST3 &amp; Standalone installer (tested in Ableton Live, Renoise &amp; Tracktion Waveform)</span>
           </div>
           <a href="https://kv244.github.io/NeonSynth/download/installer/" class="btn btn-cyan btn-sm">Download v@VERSION@</a>
         </div>
@@ -426,6 +492,13 @@
           <span class="badge badge-muted">Planned</span>
         </div>
       </div>
+      <details class="preset-list install-help">
+        <summary>The Windows warning, and how to check your download</summary>
+        <p class="muted"><strong>What you may see.</strong> A blue window titled “Windows protected your PC”, with NeonSynth listed under an unknown publisher. This is Microsoft Defender SmartScreen. It appears because the installer has no publisher signature and Windows does not recognise it, not because a virus was found.</p>
+        <p class="muted"><strong>How to continue.</strong> Click <strong>More info</strong>, then <strong>Run anyway</strong>.</p>
+        <p class="muted"><strong>How to check the file first.</strong> Open PowerShell and run the line below. Compare the result with the SHA-256 shown beside the installer, under Assets on the <a href="https://kv244.github.io/NeonSynth/download/release/">release page</a>; capital or small letters make no difference. If they do not match, do not run the file: download it again.</p>
+        <pre><code>Get-FileHash "$HOME\Downloads\NeonSynth-@VERSION@-Windows-Setup.exe"</code></pre>
+      </details>
       <p class="muted">What changed in each release: <a href="https://github.com/kv244/NeonSynth/blob/master/CHANGELOG.md">Changelog</a>.</p>
     </section>
 
@@ -456,12 +529,13 @@
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <p>NeonSynth by Razvan Julian Petrescu / <a href="https://www.neonresearch.id/">NeonResearch</a> &middot; Licensed under AGPL-3.0-only</p>
+      <p>A project by <a href="https://www.neonresearch.id/">NeonResearch</a> &middot; Licensed under AGPL-3.0-only</p>
       <nav aria-label="Footer">
         <a href="https://github.com/kv244/NeonSynth">GitHub</a>
         <a href="https://kv244.github.io/NeonSynth/download/release/">v@VERSION@ Release</a>
         <a href="https://github.com/kv244/NeonSynth/blob/master/CHANGELOG.md">Changelog</a>
         <a href="https://github.com/kv244/NeonSynth/issues">Issues</a>
+        <a href="https://www.facebook.com/NeonSynthVST">Follow on Facebook</a>
       </nav>
     </div>
   </footer>

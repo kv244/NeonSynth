@@ -4,6 +4,21 @@ project(NeonSynth VERSION 1.18.3 LANGUAGES C CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
+# v1.18.3 (#210): Microsoft's C++ runtime (VCRUNTIME140, VCRUNTIME140_1, MSVCP140) is linked into
+# the Windows Release binaries. Up to v1.18.2 they needed those DLLs, which Windows does not come
+# with and the installer did not bring. The Universal CRT stays a DLL: it is part of Windows 10 and
+# 11, and it holds sin, exp and the other maths functions, so the audio comes from the same maths
+# code as before and old sessions render bit-identically. /MT asks for the static UCRT (libucrt)
+# too, hence the two link options. Debug builds keep the DLLs, which Visual Studio installs. Set
+# before any target, JUCE's included, because everything in one binary must use the same runtime.
+# tests/windows_imports.py checks the built files.
+if(MSVC)
+    set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:DebugDLL>")
+    add_link_options(
+        $<$<NOT:$<CONFIG:Debug>>:/NODEFAULTLIB:libucrt.lib>
+        $<$<NOT:$<CONFIG:Debug>>:/DEFAULTLIB:ucrt.lib>)
+endif()
+
 # JUCE, the only C++ dependency (FLAC comes inside it). Three ways, first match wins:
 #   -DJUCE_DIR=<path>   a JUCE checkout of your own (CI's cached copy, an offline machine);
 #   ./JUCE              a checkout inside the project tree;
@@ -16,6 +31,15 @@ set(NEONSYNTH_JUCE_VERSION "9.0.7")
 # v1.15.0: the version as a string for the code (the title bar), in every target,
 # including the engine library the tests link, which does not get JUCE's JucePlugin_ macros.
 add_compile_definitions(NEONSYNTH_VERSION_STRING="${PROJECT_VERSION}")
+
+# The tag or commit the code panel's source links open on GitHub: the version's tag. A private build
+# has no tag, so release.yml passes its commit with -DNEONSYNTH_SOURCE_REF=. The default is not cached,
+# so that a build folder kept across a version bump follows it.
+if(NOT DEFINED NEONSYNTH_SOURCE_REF)
+    set(NEONSYNTH_SOURCE_REF "v${PROJECT_VERSION}")
+endif()
+set_source_files_properties(src/gui/CodePanel.cpp tests/CodePanelTests.cpp PROPERTIES
+    COMPILE_DEFINITIONS NEONSYNTH_SOURCE_REF="${NEONSYNTH_SOURCE_REF}")
 set(NEONSYNTH_JUCE_COMMIT "ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a")   # tag 9.0.7
 if(NOT DEFINED JUCE_DIR AND EXISTS "${CMAKE_CURRENT_LIST_DIR}/JUCE/CMakeLists.txt")
     set(JUCE_DIR "${CMAKE_CURRENT_LIST_DIR}/JUCE")

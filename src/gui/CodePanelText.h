@@ -68,6 +68,6 @@ namespace neon::codepanel
     };
     Document layOutFile (const Entry& entry, const juce::String& value, const juce::StringArray& lines, int width = columns);
 
-    /** The source on GitHub at the tag of `version` ("1.18.0"), lines first to last. */
-    juce::String sourceUrl (const Block& block, const juce::String& version);
+    /** The source on GitHub at `ref`, a tag ("v1.18.0") or a commit, lines first to last. */
+    juce::String sourceUrl (const Block& block, const juce::String& ref);
 }

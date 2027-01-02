@@ -7,9 +7,9 @@
 [![Latest release](https://img.shields.io/github/v/release/kv244/NeonSynth)](https://github.com/kv244/NeonSynth/releases/latest)
 
 A virtual analog synthesizer with the look of an old phosphor monitor, built with JUCE and C++20,
-by **Razvan Julian Petrescu** / **NeonResearch**.
+a project by **[NeonResearch](https://www.neonresearch.id/)**.
 
-NeonSynth is a learning synthesizer for musicians and coders: every control shows what it does to the sound,
+NeonSynth is a learning synthesizer for sound designers, synthesists and coders: every control shows what it does to the sound,
 and the **[user manual](docs/NeonSynth-User-Manual.md)** teaches it by ear and maps it to the C++ source.
 
 **[Project site](https://kv244.github.io/NeonSynth/)**: the download, sound demos (including a tour of the
@@ -28,7 +28,7 @@ and the keys, velocity, pitch strip and mod strip play. For the faders and knobs
 
 **[Watch it played live](https://youtu.be/wh0MDSjokBQ)**: a video of the author playing NeonSynth with an Arturia MiniLab 3 keyboard.
 
-**[Follow NeonSynth on Facebook](https://www.facebook.com/profile.php?id=61598030579034)**: new releases, sounds and how they are built.
+**[Follow NeonSynth on Facebook](https://www.facebook.com/NeonSynthVST)**: new releases, sounds and how they are built.
 
 ## Highlights
 
@@ -94,7 +94,7 @@ sound-design starting points, troubleshooting and a tour of the C++ source. Each
 as a PDF.
 
 For the theory behind it, the companion book lives in [`docs/theory`](docs/theory):
-**[The DSP Behind NeonSynth](docs/theory/DSP-Behind-NeonSynth.md)**, a short textbook for musicians and
+**[The DSP Behind NeonSynth](docs/theory/DSP-Behind-NeonSynth.md)**, a textbook for sound designers, synthesists and
 programmers. Its Part I, the Mathematical Compendium (a separate LaTeX book until v1.17.1), derives the
 mathematics: band-limited edges, the zero-delay-feedback filter and its self-oscillation limiter,
 anti-aliased drive, granular synthesis, resampling, modulation, glide and the sequencer's clock, Fourier
@@ -107,7 +107,7 @@ against the release it names, and each release carries it as a PDF.
 
 Windows 10 or 11, 64-bit. Download `NeonSynth-x.y.z-Windows-Setup.exe` from the
 **[latest release](https://github.com/kv244/NeonSynth/releases/latest)** and run it.
-A macOS version, signed and notarised, is planned for v1.19.3 (target week: 1 to 7 March 2027; see the [roadmap](ROADMAP.md)). Dates are aims, not promises.
+A macOS version, signed and notarised, is planned for v1.19.3 (target: March 2027; see the [roadmap](ROADMAP.md)). Dates are aims, not promises.
 
 | Installed | Where |
 |---|---|

@@ -28,7 +28,11 @@
   <!-- EXPERIMENTAL learn/ lessons: START -->
   <url>
     <loc>https://kv244.github.io/NeonSynth/learn/</loc>
-    <lastmod>2026-12-14</lastmod>
+    <lastmod>2026-12-30</lastmod>
+  </url>
+  <url>
+    <loc>https://kv244.github.io/NeonSynth/learn/fourier-series-square-wave/</loc>
+    <lastmod>2026-12-30</lastmod>
   </url>
   <url>
     <loc>https://kv244.github.io/NeonSynth/learn/aliasing-and-blep/</loc>
@@ -49,6 +53,18 @@
   <url>
     <loc>https://kv244.github.io/NeonSynth/learn/karplus-strong-comb-filter/</loc>
     <lastmod>2026-12-14</lastmod>
+  </url>
+  <url>
+    <loc>https://kv244.github.io/NeonSynth/learn/what-is-a-vst3/</loc>
+    <lastmod>2026-12-31</lastmod>
+  </url>
+  <url>
+    <loc>https://kv244.github.io/NeonSynth/learn/wavefolding/</loc>
+    <lastmod>2027-01-01</lastmod>
+  </url>
+  <url>
+    <loc>https://kv244.github.io/NeonSynth/learn/real-time-audio-thread/</loc>
+    <lastmod>2027-01-02</lastmod>
   </url>
   <!-- EXPERIMENTAL learn/ lessons: END -->
 </urlset>

@@ -44,17 +44,21 @@
       "isAccessibleForFree": true,
       "image": "https://kv244.github.io/NeonSynth/assets/images/fig16-feedback-page.png",
       "author": {
-        "@type": "Person",
-        "name": "Razvan Julian Petrescu"
+        "@type": "Organization",
+        "@id": "https://www.neonresearch.id/#organization",
+        "name": "NeonResearch",
+        "url": "https://www.neonresearch.id/"
       },
       "isPartOf": {
         "@type": "Course",
         "name": "Learn synthesis with code",
         "url": "https://kv244.github.io/NeonSynth/learn/",
-        "description": "Free lessons on how synths work, with the maths and C++ behind each: aliasing and BLEP, zero-delay filters, FM, granular synthesis, Karplus-Strong.",
+        "description": "Free lessons on how synths work, with the maths and C++ behind each: Fourier series, aliasing and BLEP, zero-delay filters, FM, granular synthesis, Karplus-Strong.",
         "provider": {
-          "@type": "Person",
-          "name": "Razvan Julian Petrescu"
+          "@type": "Organization",
+          "@id": "https://www.neonresearch.id/#organization",
+          "name": "NeonResearch",
+          "url": "https://www.neonresearch.id/"
         }
       },
       "about": {
@@ -123,7 +127,7 @@
   <main id="top" class="container">
     <article class="lesson">
       <nav class="crumbs" aria-label="Breadcrumb"><a href="../../">NeonSynth</a><span aria-hidden="true">/</span><a href="../">Lessons</a><span aria-hidden="true">/</span><span>Karplus–Strong and the comb filter</span></nav>
-      <p class="eyebrow">LESSON 5 OF 5 &middot; EXPERIMENTAL</p>
+      <p class="eyebrow">LESSON 6 &middot; EXPERIMENTAL</p>
       <p class="exp-note"><strong>Experimental.</strong> These lessons are new and may change or disappear. Spotted a mistake? <a href="https://github.com/kv244/NeonSynth/issues">Open an issue</a>.</p>
       <h1>Karplus–Strong and the comb filter: plucked strings from a delay line</h1>
       <p class="standfirst">Feed a delay line back into itself and it rings at the frequency whose period matches the delay. Put a gentle low-pass inside the loop and the high harmonics die first, exactly like a plucked string. That is Karplus&ndash;Strong, from 1983, and it is one of the cheapest physical models there is.</p>
@@ -173,19 +177,20 @@
 
       <nav class="lesson-nav" aria-label="Lessons">
         <a href="../granular-synthesis/" class="btn btn-outline btn-sm">&larr; Granular synthesis</a>
-        <a href="../" class="btn btn-outline btn-sm">All lessons &rarr;</a>
+        <a href="../what-is-a-vst3/" class="btn btn-outline btn-sm">What a VST3 is &rarr;</a>
       </nav>
     </article>
   </main>
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <p>NeonSynth by Razvan Julian Petrescu / <a href="https://www.neonresearch.id/">NeonResearch</a> &middot; Licensed under AGPL-3.0-only</p>
+      <p>A project by <a href="https://www.neonresearch.id/">NeonResearch</a> &middot; Licensed under AGPL-3.0-only</p>
       <nav aria-label="Footer">
         <a href="../../">Home</a>
         <a href="../../learn/">Lessons</a>
         <a href="https://github.com/kv244/NeonSynth">GitHub</a>
         <a href="https://kv244.github.io/NeonSynth/download/release/">v@VERSION@ Release</a>
+        <a href="https://www.facebook.com/NeonSynthVST">Follow on Facebook</a>
       </nav>
     </div>
   </footer>

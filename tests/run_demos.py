@@ -48,6 +48,8 @@ def runs(vst: str):
                              "--file", "{out}/Favourites.txt", "--preview"], "favourites.wav"),
         ("factory_library_tour", [str(DEMO / "factory_library_tour.py"), vst, "{out}/tour.wav", "--preview"],
          "tour.wav"),
+        ("ringtone", [str(DEMO / "ringtone.py"), vst, "{out}/ringtone.wav"], "ringtone.wav"),
+        ("alarm", [str(DEMO / "alarm.py"), vst, "{out}/alarm.wav"], "alarm.wav"),
         # v1.18.2: the limits one-shots, written as mono FLAC (the files demos/samples/ holds)
         ("render_one_shots", [str(DEMO / "render_one_shots.py"), vst, "{out}/samples"], "samples"),
         # v1.18.2: the limits presets' musical clips (demos/limits/, the page's "At the limits")

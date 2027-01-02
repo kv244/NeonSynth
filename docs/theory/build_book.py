@@ -16,10 +16,10 @@ The check fails (exit 1) when the book does not match the code it ships with:
   * every relative link and image must point at a file that exists, and a link to
     a #section (in the book or another Markdown file) at a heading that exists;
   * every \eqref must name a labelled equation, and no label may be used twice;
-  * each listing in Chapter 21 (an HTML comment `<!-- listing: NAME.py -->` and the code block after it)
-    must be the file docs/theory/listings/NAME.py, minus its licence header, and every listing
+  * each listing in Chapter 21 and §20.10 (an HTML comment `<!-- listing: NAME.py -->`, or NAME.c, and the
+    code block after it) must be the file of that name in docs/theory/listings, minus its licence header, and every listing
     file must appear in the chapter (the files are run against the VST3 by tests/run_listings.py);
-  * every citation in the text, [Author year], must name an entry of Appendix G (References), and
+  * every citation in the text, [Author year], must name an entry of Appendix E (References), and
     every entry must be cited at least once outside the appendix;
   * the cover (docs/theory/images/cover.json), when there is one, must have been drawn
     for the edition's version (see below).
@@ -123,10 +123,10 @@ def check(md, version):
 
 
 # ---------------------------------------------------------------------------------------------
-# Listings (Chapter 21) and references (Appendix G)
+# Listings (Chapter 21 and §20.10) and references (Appendix E)
 
 LISTINGS = HERE / "listings"
-LISTING = re.compile(r"<!-- listing: (\S+) -->\n```python\n(.*?)\n```", re.S)
+LISTING = re.compile(r"<!-- listing: (\S+) -->\n```(?:python|c)\n(.*?)\n```", re.S)
 HEADER = 4                                  # the three licence lines and the blank line after them
 
 
@@ -146,12 +146,12 @@ def listing_problems(md):
         elif listing_body(path) != m.group(2).rstrip("\n"):
             problems.append(f"the listing {name} in the chapter differs from docs/theory/listings/{name}: "
                             f"copy the file's text (below its licence header) into the chapter")
-    on_disk = {p.name for p in LISTINGS.glob("*.py")} if LISTINGS.is_dir() else set()
+    on_disk = {p.name for p in LISTINGS.iterdir() if p.suffix in (".py", ".c")} if LISTINGS.is_dir() else set()
     problems += [f"docs/theory/listings/{name} is not printed in the chapter" for name in sorted(on_disk - shown)]
     return problems
 
 
-REFERENCES = "## Appendix G. References"
+REFERENCES = "## Appendix E. References"
 ENTRY = re.compile(r"^- \*\*([^*\n]+)\*\* ", re.M)
 # [Karplus–Strong 1983], [Parker et al. 2016], [Steinberg VST 3]: a bracket with a year, or the one
 # source without one; not a link ([..](..)) and not code.
@@ -159,7 +159,7 @@ CITATION = re.compile(r"\[((?:[^\[\]\n]*?\b(?:1[89]|20)\d\d[a-z]?)|Steinberg VST
 
 
 def split_references(md):
-    """(text before Appendix G, its entries as {label: line}, text of the appendix)."""
+    """(text before Appendix E, its entries as {label: line}, text of the appendix)."""
     start = md.find(REFERENCES)
     if start < 0:
         return md, {}, ""
@@ -178,15 +178,15 @@ def citations(text):
 def citation_problems(md):
     rest, entries, section = split_references(md)
     if not section:
-        return ["Appendix G (References) is missing"]
+        return ["Appendix E (References) is missing"]
     cited = set(citations(rest))
-    problems = [f"the citation [{c}] names no entry of Appendix G" for c in sorted(cited - set(entries))]
+    problems = [f"the citation [{c}] names no entry of Appendix E" for c in sorted(cited - set(entries))]
     problems += [f"the reference '{e}' is never cited" for e in sorted(set(entries) - cited)]
     return problems
 
 
 def link_citations(md):
-    """[Label] -> a link to its entry in Appendix G, and an anchor in each entry (for the PDF)."""
+    """[Label] -> a link to its entry in Appendix E, and an anchor in each entry (for the PDF)."""
     _, entries, _ = split_references(md)
     ids = {label: "ref-" + build_manual.github_slug(label) for label in entries}
     start = md.find(REFERENCES)
@@ -389,7 +389,7 @@ code { font-family: @MONOFONT@; font-size: 9.3pt;
        background: #f3f5f8; border: 0.5pt solid #dbe1e8; border-radius: 1.5pt; padding: 0.2mm 0.8mm; }
 pre { background: var(--panel); border: 0.5pt solid var(--rule); border-left: 3pt solid var(--blue);
       padding: 3mm 4mm; margin: 0 0 3.6mm; break-inside: avoid; white-space: pre; overflow: hidden; }
-pre:has(code.language-python) { break-inside: auto; }   /* Chapter 21's listings run long: they may cross a page */
+pre:has(code.language-python), pre:has(code.language-c) { break-inside: auto; }   /* the listings run long: they may cross a page */
 pre code { background: none; border: 0; padding: 0; font-size: 9.1pt; line-height: 1.45; color: #1a202c; }
 .eq { display: block; white-space: pre-wrap; background: var(--panel); border: 0.5pt solid #e1e6ed;
       border-left: 3pt solid #26354a; padding: 2.4mm 4mm; margin: 0.5mm 0 0; break-inside: avoid; line-height: 1.6; }

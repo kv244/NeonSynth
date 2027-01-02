@@ -55,8 +55,9 @@ jobs:
             exit 0
           fi
 
+          # Drafts are private builds (private-build.yml), and the stats branch is public: leave them out.
           gh api --paginate "repos/${GITHUB_REPOSITORY}/releases" \
-            --jq ".[] | .tag_name as \$t | .assets[] | [\"$today\", \$t, .name, .download_count] | @csv" >> downloads.csv
+            --jq ".[] | select(.draft | not) | .tag_name as \$t | .assets[] | [\"$today\", \$t, .name, .download_count] | @csv" >> downloads.csv
 
           total=$(awk -F, -v d="\"$today\"" '$1==d { s += $4 } END { print s+0 }' downloads.csv)
           echo "Total release downloads on $today: $total" >> "$GITHUB_STEP_SUMMARY"
