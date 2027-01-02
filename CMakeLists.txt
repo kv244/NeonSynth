@@ -1,8 +1,23 @@
 cmake_minimum_required(VERSION 3.22)   # JUCE 9.0.7 needs 3.22
-project(NeonSynth VERSION 1.18.2 LANGUAGES C CXX)
+project(NeonSynth VERSION 1.18.3 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+# v1.18.3 (#210): Microsoft's C++ runtime (VCRUNTIME140, VCRUNTIME140_1, MSVCP140) is linked into
+# the Windows Release binaries. Up to v1.18.2 they needed those DLLs, which Windows does not come
+# with and the installer did not bring. The Universal CRT stays a DLL: it is part of Windows 10 and
+# 11, and it holds sin, exp and the other maths functions, so the audio comes from the same maths
+# code as before and old sessions render bit-identically. /MT asks for the static UCRT (libucrt)
+# too, hence the two link options. Debug builds keep the DLLs, which Visual Studio installs. Set
+# before any target, JUCE's included, because everything in one binary must use the same runtime.
+# tests/windows_imports.py checks the built files.
+if(MSVC)
+    set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:DebugDLL>")
+    add_link_options(
+        $<$<NOT:$<CONFIG:Debug>>:/NODEFAULTLIB:libucrt.lib>
+        $<$<NOT:$<CONFIG:Debug>>:/DEFAULTLIB:ucrt.lib>)
+endif()
 
 # JUCE, the only C++ dependency (FLAC comes inside it). Three ways, first match wins:
 #   -DJUCE_DIR=<path>   a JUCE checkout of your own (CI's cached copy, an offline machine);
@@ -16,6 +31,15 @@ set(NEONSYNTH_JUCE_VERSION "9.0.7")
 # v1.15.0: the version as a string for the code (the title bar), in every target,
 # including the engine library the tests link, which does not get JUCE's JucePlugin_ macros.
 add_compile_definitions(NEONSYNTH_VERSION_STRING="${PROJECT_VERSION}")
+
+# The tag or commit the code panel's source links open on GitHub: the version's tag. A private build
+# has no tag, so release.yml passes its commit with -DNEONSYNTH_SOURCE_REF=. The default is not cached,
+# so that a build folder kept across a version bump follows it.
+if(NOT DEFINED NEONSYNTH_SOURCE_REF)
+    set(NEONSYNTH_SOURCE_REF "v${PROJECT_VERSION}")
+endif()
+set_source_files_properties(src/gui/CodePanel.cpp tests/CodePanelTests.cpp PROPERTIES
+    COMPILE_DEFINITIONS NEONSYNTH_SOURCE_REF="${NEONSYNTH_SOURCE_REF}")
 set(NEONSYNTH_JUCE_COMMIT "ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a")   # tag 9.0.7
 if(NOT DEFINED JUCE_DIR AND EXISTS "${CMAKE_CURRENT_LIST_DIR}/JUCE/CMakeLists.txt")
     set(JUCE_DIR "${CMAKE_CURRENT_LIST_DIR}/JUCE")
@@ -228,7 +252,7 @@ if(NEONSYNTH_SPLIT_DWARF AND CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_CXX_CO
 endif()
 
 juce_add_plugin(NeonSynth
-    VERSION                     1.18.2
+    VERSION                     1.18.3
     COMPANY_NAME                "NeonResearch"
     COMPANY_WEBSITE             "https://github.com/kv244/NeonSynth"   # until a company site is decided (A12)
     BUNDLE_ID                   "com.neonresearch.neonsynth"
@@ -326,6 +350,12 @@ set(neonsynth_cpp_sources
     src/gui/RecordControls.cpp
     src/gui/CodePanelText.cpp
     src/gui/CodePanel.cpp
+    src/gui/Visualizer.cpp
+    src/gui/VisualizerFeed.cpp
+    src/gui/VisualizerCanvas.cpp
+    src/gui/VisualizerWindow.cpp
+    src/gui/LandscapeScene.cpp
+    src/gui/LandscapeGl.cpp
     src/gui/Lattice.cpp
     src/plugin/NeonSynthProcessor.cpp
     src/plugin/Parameters.cpp
@@ -469,6 +499,19 @@ target_sources(NeonSynth
         src/gui/CodePanelText.h
         src/gui/CodePanelText.cpp
         src/gui/CodePanelEntries.h
+        src/gui/Visualizer.h
+        src/gui/Visualizer.cpp
+        src/gui/VisualizerFeed.h
+        src/gui/VisualizerFeed.cpp
+        src/gui/VisualizerCanvas.h
+        src/gui/VisualizerCanvas.cpp
+        src/gui/VisualizerWindow.h
+        src/gui/VisualizerWindow.cpp
+        src/gui/LandscapeScene.h
+        src/gui/LandscapeScene.cpp
+        src/gui/LandscapeGl.h
+        src/gui/LandscapeGl.cpp
+        src/gui/VisualizerScene.h
         src/gui/Lattice.h
         src/gui/Lattice.cpp
         # src/plugin
@@ -517,6 +560,7 @@ target_link_libraries(NeonSynth
         juce::juce_audio_plugin_client
         juce::juce_audio_utils
         juce::juce_dsp
+        juce::juce_opengl   # v1.18.4: the Standalone's visualizer (gui/VisualizerWindow.h)
     PUBLIC
         juce::juce_recommended_config_flags
         neonsynth_lto
@@ -571,6 +615,7 @@ if(NEONSYNTH_BUILD_TESTS)
             juce::juce_audio_processors
             juce::juce_audio_formats
             juce::juce_dsp
+            juce::juce_opengl
         PUBLIC
             juce::juce_recommended_config_flags
             neonsynth_sanitize)
@@ -608,6 +653,7 @@ if(NEONSYNTH_BUILD_TESTS)
 #include <juce_audio_formats/juce_audio_formats.h>
 #include <juce_audio_devices/juce_audio_devices.h>
 #include <juce_dsp/juce_dsp.h>
+#include <juce_opengl/juce_opengl.h>
 #if ! DONT_SET_USING_JUCE_NAMESPACE
  using namespace juce;
 #endif
@@ -635,6 +681,7 @@ if(NEONSYNTH_BUILD_TESTS)
 
     # Programs that drive the whole processor directly (no host, no Python), linking the engine:
     #   RenderBenchmark       times processBlock for a few load scenarios (not run by ctest)
+    #   UiFilm                v1.18.3: films the window while a timeline plays (docs/demo/teaser.py; not a test, built only when named)
     #   RealtimeSafetyTests   fails if processBlock allocates
     #   ParameterLayoutTests  fails if a parameter changed other than by being appended
     #   SessionStateTests     saving and restoring the sample with a session
@@ -685,20 +732,22 @@ if(NEONSYNTH_BUILD_TESTS)
     #                         and the hints' look: bright green, left-aligned (an X display on Linux)
     #   ArpGuiTests           v1.18.3: ARP in the window: the two menus, what it dims, the header line, the step grid's
     #                         cells, ENTER's pause (an X display on Linux)
+    #   VisualizerTests       v1.18.4: the Standalone's visualizer: only there, the menu, its feed, the scene and its flash
+    #                         limit, the window's place, full screen, audio unchanged (an X display on Linux)
     #   LatticeTests          v1.18.4: gui/Lattice.h's window, in the Standalone only
     set(NEONSYNTH_ENGINE_TESTS RealtimeSafetyTests ParameterLayoutTests SessionStateTests StateFuzzTests EditorTests PitchTests MidiModulationTests
         PlayingTests PresetTests VoiceStealingTests SweepTests RouterTests FourierTests FourierDspTests RingFmTests VolterraTests
         ScreenshotTests PageTests EditorViewTests EditorLookTests HarmonicsViewTests FeedbackTests ChorusTests EchoTests PitchEnvelopeTests ReverbTests
         VelocityTests StepKeysTests AftertouchTests ChordTests ArpTests MidiLearnTests GrainMovementTests GrainPageTests
         FavouritesTests HeardCycleTests UpdateCheckTests CodePanelTests AbCompareTests RecorderTests TakeDialogTests
-        SlowScopeTests TooltipTests ArpGuiTests LatticeTests)
+        SlowScopeTests TooltipTests ArpGuiTests VisualizerTests LatticeTests)
     if(NEONSYNTH_TSAN)
         # RealtimeSafetyTests replaces operator new to catch allocations, and so does TSan's
         # runtime: the two cannot be linked together. The other jobs run it.
         list(REMOVE_ITEM NEONSYNTH_ENGINE_TESTS RealtimeSafetyTests)
     endif()
 
-    foreach(program ${NEONSYNTH_UNIT_TESTS} ${NEONSYNTH_ENGINE_TESTS} RenderBenchmark)
+    foreach(program ${NEONSYNTH_UNIT_TESTS} ${NEONSYNTH_ENGINE_TESTS} RenderBenchmark UiFilm)
         add_executable(${program} tests/${program}.cpp)
         target_include_directories(${program} PRIVATE ${CMAKE_CURRENT_LIST_DIR}/src)
         target_compile_definitions(${program} PRIVATE
@@ -715,6 +764,8 @@ if(NEONSYNTH_BUILD_TESTS)
             target_link_options(${program} PRIVATE /STACK:16777216)
         endif()
     endforeach()
+
+    set_target_properties(UiFilm PROPERTIES EXCLUDE_FROM_ALL TRUE)
 
     foreach(test ${NEONSYNTH_UNIT_TESTS})
         target_link_libraries(${test} PRIVATE neonsynth_test_juce)
@@ -738,11 +789,11 @@ if(NEONSYNTH_BUILD_TESTS)
             juce::juce_recommended_warning_flags
             neonsynth_warning_tweaks)
         target_precompile_headers(neonsynth_test_pch PRIVATE ${neonsynth_pch_headers})
-        foreach(program ${NEONSYNTH_UNIT_TESTS} ${NEONSYNTH_ENGINE_TESTS} RenderBenchmark)
+        foreach(program ${NEONSYNTH_UNIT_TESTS} ${NEONSYNTH_ENGINE_TESTS} RenderBenchmark UiFilm)
             target_precompile_headers(${program} REUSE_FROM neonsynth_test_pch)
         endforeach()
     endif()
-    foreach(program ${NEONSYNTH_ENGINE_TESTS} RenderBenchmark)
+    foreach(program ${NEONSYNTH_ENGINE_TESTS} RenderBenchmark UiFilm)
         target_link_libraries(${program} PRIVATE neonsynth_engine)
     endforeach()
 

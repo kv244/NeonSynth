@@ -124,6 +124,7 @@ void NeonSynthProcessor::reset()
     // Repeating a render from here gives the same grains (hosts call this before offline renders).
     for (auto* v : voices)
         v->resetSeeds();
+    router.restartDraws();            // and the same chance steps and ARP Random notes
     synth.forgetLastKeyboardNote();   // nor does the first note glide from before the reset
     modulation.reset();   // LFO phase 0, bend and wheel centred
     character.reset();    // CHARACTER's memory and filters start from silence

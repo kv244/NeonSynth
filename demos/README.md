@@ -21,6 +21,8 @@ release on GitHub. A cue list (.txt) gives the start time of each part where the
 | [Touch and velocity](velocity-demo.mp3) ([cues](velocity-demo.txt)) | 0:24 | [velocity_demo.py](../docs/demo/velocity_demo.py) | Velocity as a tone control: Touch FM Keys soft to hard, then Accent Fold Bass, whose accents come from the fold (v1.16.1) |
 | [Factory library tour](factory-library-tour.mp3) ([cues](factory-library-tour.txt)) | 2:36 | [factory_library_tour.py](../docs/demo/factory_library_tour.py) | The 41 presets added in v1.17.0 (programs 59-99), each on the same held chord, with start times and peaks in the cue list |
 | [Favourites reel](favourites-reel.mp3) ([cues](favourites-reel.txt)) | 0:16 | [favourites_reel.py](../docs/demo/favourites_reel.py) | Four hearted presets (docs/demo/demo-favourites.txt) on the same held chord: the v1.17.2 favourites |
+| [Ringtone](ringtone.mp3) | 0:04 | [ringtone.py](../docs/demo/ringtone.py) | Four seconds for a phone: nine parts, the last a grain cloud made from the ringtone's own hook |
+| [Phone alarm](alarm.mp3) | 0:24 | [alarm.py](../docs/demo/alarm.py) | Twenty-four seconds for a phone: a pure sine beep that gains overtones, folds and company until you get up |
 
 ## Factory presets
 

@@ -23,7 +23,7 @@ using namespace editortest;
 
 // The new ids are appended: stored and compared ids 1-3 keep their values.
 static_assert (NeonSynthEditor::helpOpenManual == 1 && NeonSynthEditor::helpCheckNow == 3
-               && NeonSynthEditor::helpRecord == 4 && NeonSynthEditor::helpRecordingsFolder == 5);
+               && NeonSynthEditor::helpRecord == 4 && NeonSynthEditor::helpRecordingsFolder == 5 && NeonSynthEditor::helpVisualizer == 6);
 
 namespace
 {
@@ -130,14 +130,15 @@ int main()
         juce::Array<int> ids;
         for (juce::PopupMenu::MenuItemIterator it (menu); it.next();)
             ids.add (it.getItem().itemID);
-        check (ids == juce::Array<int> { NeonSynthEditor::helpRecord, NeonSynthEditor::helpRecordingsFolder, 0, NeonSynthEditor::helpOpenManual,
+        check (ids == juce::Array<int> { NeonSynthEditor::helpRecord, NeonSynthEditor::helpRecordingsFolder, 0,
+                                         NeonSynthEditor::helpVisualizer, 0, NeonSynthEditor::helpOpenManual,
                                          0, NeonSynthEditor::helpCheckAtStart, NeonSynthEditor::helpCheckNow },
-               "Record first, then the folder, a line, the manual, a line, the update checks");
+               "Record first, then the folder, a line, the visualizer, a line, the manual, a line, the update checks");
         const auto rec = menuItem (ed, NeonSynthEditor::helpRecord);
         check (rec.text == "Record what you play..." && rec.isEnabled && rec.colour.isTransparent(), "idle: \"Record what you play...\"");
         check (! menuItem (ed, NeonSynthEditor::helpRecordingsFolder).isEnabled, "the folder entry is disabled until the folder exists");
         auto* help = dynamic_cast<juce::Button*> (find (ed, "helpButton"));
-        check (help != nullptr && help->getTooltip() == "Help: record what you play, the user manual, update checks", "[?]'s tooltip names Record");
+        check (help != nullptr && help->getTooltip() == "Help: record what you play, the 3D visualizer, the user manual, update checks", "[?]'s tooltip names Record");
     }
 
     std::printf ("\nThe strip\n");

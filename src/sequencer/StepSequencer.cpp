@@ -54,7 +54,8 @@ void StepSequencer::process (juce::MidiBuffer& midi, int numSamples,
         // A start or a jump: the probability draws begin again from this position (v1.16.5), so a
         // render from the same place repeats. Clamped so a far-off position cannot overflow.
         const auto startSample = (juce::int64) juce::jlimit (-9.0e18, 9.0e18, std::round (blockStart * samplesPerBeat));
-        chanceGenerator.seed (startSample);
+        if (! transport.keepChanceDraws)
+            seedChance (startSample);
         if (notes != nullptr)
             notes->timeRestarted (startSample);
     }
@@ -118,6 +119,8 @@ void StepSequencer::process (juce::MidiBuffer& midi, int numSamples,
         }
         else if (offset < 0)
         {
+            if (notes != nullptr)
+                lastFiredBeat = gridBeat;   // nor in the next block, as drift: ARP's keys start time anywhere (issue 193)
             continue;   // started (or jumped) after this step: don't play it late
         }
 

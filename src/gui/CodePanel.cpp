@@ -296,7 +296,7 @@ void CodePanel::tick()
 
 juce::String CodePanel::getUrl() const
 {
-    return entry ? cp::sourceUrl (*entry.block, versionString()) : juce::String();
+    return entry ? cp::sourceUrl (*entry.block, NEONSYNTH_SOURCE_REF) : juce::String();
 }
 
 juce::Rectangle<int> CodePanel::getLinkArea() const

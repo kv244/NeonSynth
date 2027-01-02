@@ -66,11 +66,24 @@ jobs:
         with:
           python-version: '3.14'
 
+      # v1.18.3 (#210): the runner has the Visual C++ runtime installed, so a build that needs it
+      # passes every other step here and then fails to load on a PC without it.
+      - name: The binaries need no Visual C++ runtime
+        run: >
+          python tests/windows_imports.py
+          build/NeonSynth_artefacts/Release/VST3/NeonSynth.vst3
+          build/NeonSynth_artefacts/Release/Standalone/NeonSynth.exe
+
       - name: Install Python test dependencies
         run: pip install -r requirements-test.txt
 
       - name: Python test suite (VST3)
         run: python test_midi.py
+
+      # The C listing of the book's section 20.10 opens the plug-in as the DLL it is. The Linux job
+      # (build.yml) runs every listing; this one has Windows code of its own.
+      - name: Book listing opens the DLL
+        run: python tests/run_listings.py --module build/NeonSynth_artefacts/Release/VST3/NeonSynth.vst3
 
       # Sessions saved with the reference release must render bit-identically (every new
       # parameter defaults to neutral). The reference is built once from its tag and cached;
@@ -82,7 +95,7 @@ jobs:
         id: reference
         shell: pwsh
         run: |
-          "version=v1.18.2" >> $env:GITHUB_OUTPUT
+          "version=v1.18.3" >> $env:GITHUB_OUTPUT
           "image=$env:ImageOS-$env:ImageVersion" >> $env:GITHUB_OUTPUT
 
       - name: Cache the reference VST3

@@ -11,7 +11,8 @@
       - Values: written as C++ literals of their kind, with the processor's scaling (% to 0..1).
       - Layout: every identifier occurrence becomes the value, never split; lines wrap at a space
         with the continuation indented; every entry fits in 8 rows with the widest value.
-      - The link: github.com/kv244/NeonSynth/blob/v<version>/<file>#L<first>-L<last>.
+      - The link: github.com/kv244/NeonSynth/blob/<ref>/<file>#L<first>-L<last>, where the ref is
+        v<version>, or the commit in a private build.
       - The panel in the editor: a gesture shows it with the value; automation and a preset load
         do not; a learnt controller does; it stays until Esc or its x; the wheel and the
         scroll bar go through the block's whole file, which matches the source; [CODE] off, a page change and MIDI learn hide it; [CODE] is kept with the state; the
@@ -172,7 +173,7 @@ namespace
     {
         std::printf ("\nThe link\n");
         const cp::Block b { "src/dsp/CytomicSvf.h", 174, 177, "" };
-        check (cp::sourceUrl (b, "1.18.0") == "https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/CytomicSvf.h#L174-L177",
+        check (cp::sourceUrl (b, "v1.18.0") == "https://github.com/kv244/NeonSynth/blob/v1.18.0/src/dsp/CytomicSvf.h#L174-L177",
                "the link is the lines at the release's tag");
     }
 
@@ -259,8 +260,12 @@ namespace
         panel.tick();
         check (panel.isVisible() && panel.getShownParameter() == indexOf (processor, "cutoff"), "moving CUTOFF shows its code");
         check (panel.getValueText() == "2000.0f", "with its value as the code holds it: " + panel.getValueText());
-        check (panel.getUrl().startsWith ("https://github.com/kv244/NeonSynth/blob/v" + CodePanel::versionString() + "/src/dsp/CytomicSvf.h#L"),
-               "linked at the release's tag: " + panel.getUrl());
+        // CMakeLists.txt sets the ref: the version's tag, or the commit in a private build (40 hex digits).
+        const juce::String ref { NEONSYNTH_SOURCE_REF };
+        check (ref == "v" + CodePanel::versionString() || (ref.length() == 40 && ref.containsOnly ("0123456789abcdef")),
+               "the source ref is the version's tag or a commit: " + ref);
+        check (panel.getUrl().startsWith ("https://github.com/kv244/NeonSynth/blob/" + ref + "/src/dsp/CytomicSvf.h#L"),
+               "linked at that ref: " + panel.getUrl());
         check (panel.getBottom() == CodePanel::defaultBottom && panel.getX() == CodePanel::left && panel.getWidth() == CodePanel::width,
                "over the bottom of the view's display");
         check (panel.getY() >= 168, "below the update notice's strip (bottom 166)");

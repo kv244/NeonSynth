@@ -7,9 +7,9 @@
 [![Latest release](https://img.shields.io/github/v/release/kv244/NeonSynth)](https://github.com/kv244/NeonSynth/releases/latest)
 
 A virtual analog synthesizer with the look of an old phosphor monitor, built with JUCE and C++20,
-by **Razvan Julian Petrescu** / **NeonResearch**.
+a project by **[NeonResearch](https://www.neonresearch.id/)**.
 
-NeonSynth is a learning synthesizer for musicians and coders: every control shows what it does to the sound,
+NeonSynth is a learning synthesizer for sound designers, synthesists and coders: every control shows what it does to the sound,
 and the **[user manual](docs/NeonSynth-User-Manual.md)** teaches it by ear and maps it to the C++ source.
 
 **[Project site](https://kv244.github.io/NeonSynth/)**: the download, sound demos (including a tour of the
@@ -22,7 +22,13 @@ of every factory preset and the twelve "At the limits" clips, as 48 kHz 24-bit W
 latest release. Every sound is NeonSynth, the drums included. To listen without the big download, play the same demos as MP3
 in the [`demos` folder](demos/README.md) or a selection on the [website](https://kv244.github.io/NeonSynth/#sounds).
 
+**Works with the Arturia MiniLab 3 out of the box**: select it as a MIDI input (in a DAW, route it to NeonSynth's track)
+and the keys, velocity, pitch strip and mod strip play. For the faders and knobs, right-click any control and choose
+**Load MiniLab 3 map** ([what each one moves](docs/NeonSynth-User-Manual.md#midi-learn-map-a-knob-to-a-control)).
+
 **[Watch it played live](https://youtu.be/wh0MDSjokBQ)**: a video of the author playing NeonSynth with an Arturia MiniLab 3 keyboard.
+
+**[Follow NeonSynth on Facebook](https://www.facebook.com/NeonSynthVST)**: new releases, sounds and how they are built.
 
 ## Highlights
 
@@ -76,19 +82,20 @@ in the [`demos` folder](demos/README.md) or a selection on the [website](https:/
   the LFO's shape and position, the bend and mod-wheel positions, voice lights showing each voice's note and a stereo meter, a hint on every control and a ? button that opens the manual, in a window that scales from 75% to 150%. It looks like an old
   phosphor monitor: glowing traces with a short afterglow, a bezel, and scanlines you can switch off.
 - **Show me the code**: a panel shows the C++ behind any control you move, with its live value and a link to the source on GitHub.
+- **Visualizer** (Standalone, from v1.18.4): the wave as a 3D landscape in a window of its own, for a second screen or a projector.
 - **Sessions keep everything**: the sample, the sequencer pattern, CHOP's drawn depths and a custom wave are saved with the
   DAW project, along with the preset it came from, and every parameter can be automated.
 
 ## How the sound is made
 
-![NeonSynth's DSP architecture, top to bottom: keyboard MIDI and the step sequencer go through MIDI routing (HOLD, CHORD, which stays silent out of SCALE) to up to 16 voices; a shared modulation stage (pitch bend, mod-wheel vibrato, the LFO) moves pitch, cutoff and level. In each voice one source plays: the Oscillator or Random (with FM, CHOP, noise and the 2x oversampled fold), the Sample or Granular; then the ring modulator, velocity and the amp envelope, drive and the filter, whose output feeds three feedback routes (to PITCH, FOLD and a tuned DELAY), an output DC blocker, aftertouch amp and the pitch-based pan (Granular's PAN SPREAD gives each grain its own). The voices are summed, then CHARACTER, tremolo, chorus, echo and reverb, GAIN, a soft clipper and A/B compare's loudness match; the displays and the Standalone's recorder read the output.](docs/theory/images/dsp-architecture.png)
+![NeonSynth's DSP architecture, top to bottom: keyboard MIDI and the step sequencer go through MIDI routing (HOLD, CHORD, which stays silent out of SCALE, and ARP, whose steps play the held keys) to up to 16 voices; a shared modulation stage (pitch bend, mod-wheel vibrato, the LFO) moves pitch, cutoff and level. In each voice one source plays: the Oscillator or Random (with FM, CHOP, noise and the 2x oversampled fold), the Sample or Granular; then the ring modulator, velocity and the amp envelope, drive and the filter, whose output feeds three feedback routes (to PITCH, FOLD and a tuned DELAY), an output DC blocker, aftertouch amp and the pitch-based pan (Granular's PAN SPREAD gives each grain its own). The voices are summed, then CHARACTER, tremolo, chorus, echo and reverb, GAIN, a soft clipper and A/B compare's loudness match; the displays and the Standalone's recorder read the output.](docs/theory/images/dsp-architecture.png)
 
 The **[user manual](docs/NeonSynth-User-Manual.md)** explains every control, with listening exercises,
 sound-design starting points, troubleshooting and a tour of the C++ source. Each release also carries it
 as a PDF.
 
 For the theory behind it, the companion book lives in [`docs/theory`](docs/theory):
-**[The DSP Behind NeonSynth](docs/theory/DSP-Behind-NeonSynth.md)**, a short textbook for musicians and
+**[The DSP Behind NeonSynth](docs/theory/DSP-Behind-NeonSynth.md)**, a textbook for sound designers, synthesists and
 programmers. Its Part I, the Mathematical Compendium (a separate LaTeX book until v1.17.1), derives the
 mathematics: band-limited edges, the zero-delay-feedback filter and its self-oscillation limiter,
 anti-aliased drive, granular synthesis, resampling, modulation, glide and the sequencer's clock, Fourier
@@ -101,7 +108,7 @@ against the release it names, and each release carries it as a PDF.
 
 Windows 10 or 11, 64-bit. Download `NeonSynth-x.y.z-Windows-Setup.exe` from the
 **[latest release](https://github.com/kv244/NeonSynth/releases/latest)** and run it.
-A macOS version, signed and notarised, is planned for v1.19.3 (target week: 1 to 7 March 2027; see the [roadmap](ROADMAP.md)). Dates are aims, not promises.
+A macOS version, signed and notarised, is planned for v1.19.3 (target: March 2027; see the [roadmap](ROADMAP.md)). Dates are aims, not promises.
 
 | Installed | Where |
 |---|---|
@@ -146,6 +153,7 @@ MIDI logging and the layout of the source.
 
 | Version | Date | What changed |
 |---|---|---|
+| [v1.18.3](https://github.com/kv244/NeonSynth/releases/tag/v1.18.3) | 2 Jan 2027 | An arpeggiator driven by the step sequencer: hold keys and the pattern plays them one at a time (ARP and ARP OCT); 14 new factory presets (158 in all), twelve for the arpeggiator and a kick and a snare; steps that SCALE keeps silent are marked in red; the code panel stays until Esc and scrolls through the whole source file; fixes to the envelope, feedback, echo and reverb, and to two notes that could stay on |
 | [v1.18.2](https://github.com/kv244/NeonSynth/releases/tag/v1.18.2) | 20 Dec 2026 | "Harmonies": the header names the chord you hold (with its roman numeral in the scale), FIND shows every key and scale that has the notes you hold, scale-only chords, A/B compare with loudness match, Record what you play (Standalone), SLOW (the scope in slow motion), 40 new factory presets (144 in all) including twelve limits presets, and a corrected, easier-to-read manual and companion book |
 | [v1.18.0](https://github.com/kv244/NeonSynth/releases/tag/v1.18.0) | 17 Dec 2026 | "Show me the code": a live code panel (the C++ behind a control, with its live value and a link to the source), the Python programming chapter in the companion book, two teaching presets, and the Standalone update check |
 | [v1.17.3](https://github.com/kv244/NeonSynth/releases/tag/v1.17.3) | 13 Dec 2026 | "Heard": the SHAPE strip draws a second, bright line, HEARD: one cycle of what the lowest voice actually plays after RING, the envelope, DRIVE and the filter, beside the faint cycle you built; the SCOPE gains a caption; two new factory presets; the companion book gains eight theory and intuition callouts. No change to the sound |

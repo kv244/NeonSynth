@@ -40,7 +40,7 @@ Figure 24 is new: the twelve limits presets (programs 124 to 135) as spectrogram
 
 | Figure | File | Kind | Made by |
 |---|---|---|---|
-| 1 Main window, sixteen numbered regions (retaken for v1.18.2 from `CodePanelTests --shot`, which writes `ui-oscillator-running.png`) | `fig01-interface` | Actual application capture | `CodePanelTests --shot DIR`, then `compose_ui.py --only fig01` |
+| 1 Main window, sixteen numbered regions (retaken for v1.18.3 from `CodePanelTests --shot`, which writes `ui-oscillator-running.png`) | `fig01-interface` | Actual application capture | `CodePanelTests --shot DIR`, then `compose_ui.py --only fig01` |
 | 2 The four waveforms and their spectra | `fig02-waveforms` | Plot derived from rendered audio | `render_plots.py` |
 | 3 The SOURCE panel with the SHAPE strip (retaken for v1.16.5) | `fig03-shape-strip` | Actual application capture | `compose_ui.py --only fig03` |
 | 4 Amplitude envelope | `fig04-envelope` | Plot derived from rendered audio | `render_plots.py` |
@@ -64,9 +64,11 @@ Figure 24 is new: the twelve limits presets (programs 124 to 135) as spectrogram
 | 22 The SHAPE strip with SHAPE and HEARD (v1.17.3) | `fig22-heard` | Actual application capture (`ui-heard-open-soft`, `ui-heard-resonant`, `ui-heard-ring`) | `compose_ui.py --only fig22` |
 | 23 The code panel while CUTOFF is dragged (v1.18.0) | `fig23-code-panel` | Actual application capture | the display's crop of the built panel, scaled to 780 px wide |
 | 24 The twelve limits presets as spectrograms (v1.18.2) | `fig24-limits-spectrograms` | Plot derived from rendered audio | `limits_spectrograms.py --vst3 PATH` (the record: `limits-spectrograms.json`) |
+| 25 The visualizer filling a screen (v1.18.4) | `fig25-visualizer` | Actual application capture | the v1.18.4 Standalone, default preset with RUN on, the visualizer in full screen (F11) at 1920 × 1080, scaled to 1264 px wide |
 | Cover | `cover` | Drawn artwork in the editor's CRT look, with the version and release date | `cover.py --date "<release date>"` (redraw on every version bump; CI checks the version) |
 | Fourier-series table (the book's §M3.1) | `fourier-table-<n>-<name>` in `docs/theory/images/` | Waveform thumbnails drawn from the table's own series; `--verify` checks every formula against an FFT (no audio, no plug-in) | `fourier_table.py` |
-| Book Figure 1.1 The DSP architecture and signal flow (the book's §1.1; v1.18.0, redrawn for v1.18.2's paths) | `dsp-architecture` in `docs/theory/images/` | Explanatory schematic, drawn from the source code (not from audio), checked against the v1.18.2 source | `dsp_architecture.py` |
+| Book Figure 2.1 Two tones with the same samples, and the fold (the book's §2.3; v1.18.4) | `aliasing-samples` in `docs/theory/images/` | Plot of the formulas (no audio, no plug-in); the script checks §2.3's table of folded frequencies before drawing | `aliasing_samples.py` |
+| Book Figure 1.1 The DSP architecture and signal flow (the book's §1.1; v1.18.0, redrawn for v1.18.2's paths and v1.18.3's ARP) | `dsp-architecture` in `docs/theory/images/` | Explanatory schematic, drawn from the source code (not from audio), checked against the v1.18.3 source | `dsp_architecture.py` |
 
 Every figure is written as an SVG (text as outlines) and a PNG at 300 dpi. All but the cover are drawn 160 mm wide, the print text width, with 9 pt labels and 10 pt panel titles in DejaVu Sans. Lines are told apart by style and label as well as by colour, so they read in grayscale. The captions in the manual carry the same kind label.
 

@@ -42,6 +42,11 @@ With your own checkout, use JUCE 9.0.7 (`git clone --depth=1 --branch 9.0.7 http
 | Standalone | `build/NeonSynth_artefacts/Release/Standalone/NeonSynth.exe` |
 | VST3 | `build/NeonSynth_artefacts/Release/VST3/NeonSynth.vst3/` |
 
+On Windows, Release builds link Microsoft's C++ runtime (VCRUNTIME140, MSVCP140) into the
+binaries, so a PC needs no Visual C++ Redistributable (v1.18.3). The Universal CRT, part of
+Windows 10 and 11, stays a DLL, so the maths functions, and with them the sound, are the same ones
+as in earlier releases. Debug builds use the runtime DLLs that come with Visual Studio.
+
 ### Build structure and speed
 
 v1.11.1 rebuilt the CMake file for speed; nothing that ships changed.
@@ -112,7 +117,7 @@ cmake --build build --config Release --target unit_tests RenderBenchmark
 ctest --test-dir build -C Release --output-on-failure
 ```
 
-There are 58 programs. `ctest` knows 57 of them: the 13 unit tests in `NEONSYNTH_UNIT_TESTS`, which link only JUCE, and the 44 in `NEONSYNTH_ENGINE_TESTS`, which link the engine (every program in the table below except `RenderBenchmark`, which is run by hand). A new test needs only its name in one of the two lists.
+There are 60 programs. `ctest` knows 58 of them: the 13 unit tests in `NEONSYNTH_UNIT_TESTS`, which link only JUCE, and the 45 in `NEONSYNTH_ENGINE_TESTS`, which link the engine (every program in the table below except `RenderBenchmark`, which is run by hand; `UiFilm`, the other one left out, films the window for the teaser and is built only when named). A new test needs only its name in one of the two lists.
 
 CI also configures with `-DNEONSYNTH_WARNINGS_AS_ERRORS=ON`, so a compiler warning in NeonSynth's own code fails the build. It is off by default, so a newer compiler cannot stop anyone from building locally. One warning is switched off for the project, `-Wfloat-equal` (GCC and Clang), because the code compares floats exactly on purpose; the CMake file says why.
 
@@ -167,6 +172,7 @@ CI also configures with `-DNEONSYNTH_WARNINGS_AS_ERRORS=ON`, so a compiler warni
 | `ArpTests` | v1.18.3, the arpeggiator: its orders, octaves and pool alone (`src/sequencer/Arpeggiator.h`, in `tests/ArpRuleTests.cpp`), and the router playing it: the clocks, HOLD, CHORD, ENTER, every block size, no stuck notes |
 | `ArpGuiTests` | v1.18.3, ARP in the window (needs an X display on Linux): the two menus' places and entries, none cut; what is dimmed and its hints; the header line in each state, and paged when too wide; the step grid's notes, boxes, dashes and STORED; ENTER's pause. `--write <folder>` saves pictures of it at 200% |
 | `TooltipTests` | v1.18.3, every control and view has a mouse-over hint, with ARP on too, and the hints' look (needs an X display on Linux) |
+| `VisualizerTests` | v1.18.4, the Standalone's visualizer (needs an X display on Linux): the feed, the scene and its detail levels, OpenGL's picture against the software's, the flash limit (`--every-preset` measures the whole factory bank; run it when presets are added), the software fallback, the window's place, full screen, that only the Standalone has it, and audio unchanged with it open. `--write <folder>` saves pictures of both renderers |
 | `CycleAnalysisTests` | v1.12.0, DRAW's analysis: known harmonics come back within 1e-5, DC is dropped, a drawn square gives the SQUARE levels, levels above 1 are scaled down together, phases stay in range, the resynthesis matches the tables |
 | `FavouritesTests` | v1.17.2, the favourites file (`src/state/Favourites.h`, `.cpp`) in a temporary folder, never the real Documents/NeonSynth: toggling marks and unmarking them, with `factory:` and `user:` keys kept apart and unusable keys refused; the file round trip (one line per entry, the "Favourites only" switch as its own line, no temporary file left); two instances sharing the file, each re-reading before a change; damaged files (binary, bad UTF-8, control characters, overlong lines, a BOM and CRLF) and a file over 64 KB taken as empty, a file that cannot be written; unknown lines kept in their places; marks kept after presets are appended to the bank; stepping through only the favourites, including with one and with none |
 | `MidiLoggerTests` | v1.15.0, the MIDI logger alone (`src/plugin/MidiLogger.h`, `.cpp`): one line per event in the format `log_to_midi.py` reads, timed from the sample counter (a rate of 0 counts as 1 Hz); SysEx over 16 bytes cut and marked; nothing logged before `start()` or after `stop()`, `start()` truncating the file and failing on one that cannot be opened; the writer thread writing while logging goes on; a full FIFO's dropped events counted, none lost uncounted; the log path from `NEONSYNTH_MIDILOG`, `BASICSYNTH_MIDILOG` and the Standalone's `--midilog`, and the -2, -3 suffixes of later instances |
@@ -212,6 +218,19 @@ python tests/integrity.py --cppcheck # cppcheck, filtered (cppcheck 2.13 or newe
 `tests/doc_consistency.py` (v1.18.2, standard library only) reads the manual, the companion book, the README and this file against the code, for the kinds of stale text a reviewer's audit of v1.18.0 found: preset and parameter counts (and "programs 0 to N", "indices 0 to N") against `numFactoryPresets` and `tests/parameter-layout.txt`; any arrow chain of the output stages against the order `NeonSynthProcessor` runs them (CHARACTER, tremolo, chorus, echo, reverb, GAIN, clipper); each effect's MIX law (an effect whose code adds the wet signal to the full dry one must not be called a crossfade, and the other way round); the README Highlights and the manual naming every page tab and effect; the README's newest release row against `CMakeLists.txt`; and version-neutral running text: the documents say "NeonSynth", never the name followed by a release number, so a release need not edit them (Julian, 17 Dec 2026; history says "in v1.7.1", and only the version lines carry the release). Text under an older release's own heading (the manual's What's new), a book edition note, or a sentence that names only older versions counts as history and is skipped; a line can opt out with `<!-- history -->`. It cannot tell whether other prose is true. The Integrity workflow runs it on every pull request, and `release.yml` runs it before building a release (`python tests/doc_consistency.py --list` prints what it read from the code).
 
 `.github/workflows/integrity.yml` runs it on every push and pull request, in three jobs: the seven checks above, cppcheck (`--enable=unusedFunction,style` on `src/` and `tests/`, with each filtered finding given its reason in the script), and a Clang build of the plugin and every test with the integrity warnings as errors (`-DNEONSYNTH_INTEGRITY=ON`), followed on a pull request by clang-tidy (`tests/clang-tidy.yaml`) on the C++ files it changes. Since v1.13.0 it also runs every Sunday at 18:43 UTC and on demand (Actions → Integrity → Run workflow), and those runs give clang-tidy every file in `src/` and `tests/`, so findings in files no pull request touches cannot build up.
+
+### Private builds
+
+A version that is not released to the public (the [roadmap](../ROADMAP.md) marks them) is finished and merged like any other, but **no
+tag is pushed**: a `v*` tag publishes a release. Instead, on GitHub choose Actions, Private build, Run workflow, on
+master. The installer, the manual and the companion book then wait in a draft at the top of the Releases page, which
+only people with write access to the repository can see. Each run makes a new draft and leaves the earlier ones; don't
+press Publish on any of them. The site, the update check and the download counts keep to public releases.
+
+- The version's rows in the README and `CHANGELOG.md` say `[vX.Y.Z]` without a link, and "Private build" for the date.
+- The code panel's source links name the build's commit (`NEONSYNTH_SOURCE_REF` in `CMakeLists.txt`), since there is no tag.
+- The compare test's reference and the coverage baseline stay at the last public release until the next one.
+- The code is public all the same, and so is the build's log.
 
 ### Sanitizers
 
@@ -389,6 +408,16 @@ python tests/compare_versions.py old/NeonSynth.vst3 build/NeonSynth_artefacts/Re
 ```
 
 ### Render and hear audio
+
+The site's teaser video, `docs/demo/neonsynth.mp4`, is made by `docs/demo/teaser.py` (v1.18.3): `UiFilm`
+plays a timeline through the synth and films its real window, a frame for every 1/30 s of sound, and the
+script adds the camera, the captions and the end card. Every sound in it is the synth. Three to five minutes; needs
+numpy, Pillow and ffmpeg:
+
+```
+cmake --build build --target UiFilm
+xvfb-run -a -s "-screen 0 1600x1200x24" python docs/demo/teaser.py build/UiFilm_artefacts/Release/UiFilm
+```
 
 `docs/demo/make_demo.py` renders the first demo piece (`demos/neonsynth-demo.mp3`): six instances of the
 VST3, one per part, summed and saved as a WAV file. It is also the fullest example of driving
@@ -675,6 +704,8 @@ The include rule (v1.17.2): `src/plugin/NeonSynthProcessor.h` includes no header
 | `src/gui/ScopeView.h` | The triggered oscilloscope, with afterglow |
 | `src/gui/SpectrumView.h`, `.cpp` | The spectrum analyser and the filter's response curve, with afterglow |
 | `src/gui/LevelMeter.h` | The block L/R meter with peak hold and the clip light |
+| `src/gui/Visualizer.h`, `.cpp`; `VisualizerFeed`, `VisualizerWindow`, `VisualizerCanvas`, `VisualizerScene.h` | The Standalone's visualizer (v1.18.4): a second window fed by the editor's timer, its drawing threads and full screen |
+| `src/gui/LandscapeScene.h`, `.cpp`; `LandscapeGl.h`, `.cpp` | The visualizer's landscape: the scene, its software drawing and its OpenGL drawing |
 | `src/gui/AdsrView.h`, `.cpp` | The envelope graph with its draggable points and the voices' positions |
 | `src/gui/VoiceLights.h` | The 16 voice lights; clicking one sets the voice limit |
 | `src/dsp/Aftertouch.h` | Aftertouch (v1.16.2): the 20 ms glide of the pressure, the larger of channel and polyphonic pressure per voice, and the AT -> CUTOFF, AMP and VIBRATO amounts |
@@ -709,6 +740,7 @@ The include rule (v1.17.2): `src/plugin/NeonSynthProcessor.h` includes no header
 | `tests/GranularTests.cpp` | Unit tests for the granular source |
 | `tests/RealtimeSafetyTests.cpp` | Fails if `processBlock` allocates |
 | `tests/RenderBenchmark.cpp` | CPU benchmark of `processBlock`; fails if any case renders a NaN or an infinity |
+| `tests/UiFilm.cpp` | Plays a timeline of parameters and notes through the synth and films its window, for the teaser (`docs/demo/teaser.py`); not a test, built only when named (v1.18.3) |
 | `tests/SessionStateTests.cpp`, `tests/fixtures/state/` | Session save and load, and the sessions saved by earlier releases |
 | `tests/StateFuzzTests.cpp` | Damaged and hostile sessions |
 | `tests/sanitizer-suppressions.txt` | The two JUCE-internal UBSan reports the sanitizer build tolerates, and why |
@@ -725,6 +757,7 @@ The include rule (v1.17.2): `src/plugin/NeonSynthProcessor.h` includes no header
 | `tests/GrainMovementTests.cpp`, `tests/GrainPageTests.cpp`, `tests/StepProbabilityTests.cpp`, `tests/EditorMovementTests.cpp` | The grain controls, the GRAIN page, step chance and the editor's side of it, and LFO FEEDBACK (v1.16.5) |
 | `tests/HeardCycleTests.cpp` | The cycle behind SHAPE's HEARD trace (`src/plugin/HeardCycle.h`, v1.17.3) |
 | `tests/ArpTests.cpp`, `tests/ArpRuleTests.cpp`, `tests/ArpGuiTests.cpp` | The arpeggiator: the router, its rules, and the window (v1.18.3) |
+| `tests/VisualizerTests.cpp` | The Standalone's visualizer, its flash limit included (v1.18.4) |
 | `tests/MidiLoggerTests.cpp` | The MIDI logger alone: the log's lines, start and stop, the writer thread, a full FIFO, the log's path |
 | `tests/integrity.py` | Versions, parameters described in the manual, links, constants defined once, the preset table, quoted code names, code file sizes, and filtered cppcheck |
 | `tests/doc_consistency.py` | The manual, the book, README and this file against the code: counts, effect order, mix laws, pages and effects, version references (v1.18.2) |
@@ -732,6 +765,7 @@ The include rule (v1.17.2): `src/plugin/NeonSynthProcessor.h` includes no header
 | `tests/run_demos.py` | Runs every demo script in `docs/demo` in its short form against a VST3 and checks every WAV it writes is finite and audible (CI, Linux, since v1.13.0) |
 | `tests/run_listings.py` | Runs the programming chapter's scripts (`docs/theory/listings`, Chapter 21 of the companion book) against a VST3; each asserts its own result, and every WAV it writes must be finite and audible (CI, Linux, v1.18.0). `build_book.py --check` compares the chapter with the files |
 | `tests/compare_versions.py` | Renders a set of sessions through two VST3 builds and requires identical audio (CI compares against the previous release, factory presets included) |
+| `tests/windows_imports.py` | Checks that the built VST3 and Standalone import no DLL of the Visual C++ Redistributable, which Windows does not come with (CI, Windows, and before every release; v1.18.3) |
 | `CMakeLists.txt` | Build config — Standalone + VST3, where JUCE comes from, `NEONSYNTH_LTO`, the two test libraries and the test programs |
 | `icon.png` | Application / plugin icon |
 | `test_midi.py` | Automated Python test suite |
@@ -751,7 +785,8 @@ The include rule (v1.17.2): `src/plugin/NeonSynthProcessor.h` includes no header
 | `.github/workflows/lint.yml` | CI — ruff lint of every Python file, and the code statistics report (lines of code, cyclomatic complexity per function) on the run's Summary page; the `open-issues` job (`scripts/open_issues.py`) warns about every open GitHub issue and lists them there, and never fails the run |
 | `.github/workflows/manual.yml` | CI — checks the manual against the version and builds its PDF |
 | `.github/workflows/integrity.yml` | CI — `tests/integrity.py`, cppcheck, and a Clang build with the integrity warnings plus clang-tidy on a pull request's changed files, on every push and pull request; weekly and on demand, clang-tidy on every file |
-| `.github/workflows/release.yml` | Release on a version tag — manual check, all tests, pluginval (strictness 10), installer, GitHub Release with the manual PDF and the companion book's PDF (since v1.17.1 one book: The DSP Behind NeonSynth, with the Mathematical Compendium as its Part I; v1.14.0 to v1.17.0 attached two): only its latest edition, as committed in `docs/theory` (the release stops unless there is exactly one PDF, the edition for the tag's own version) |
+| `.github/workflows/release.yml` | Release on a version tag — manual check, all tests, pluginval (strictness 10), installer, GitHub Release with the manual PDF (the one committed as `docs/release/NeonSynth-User-Manual-<version>.pdf` if the tag's version has one, as v1.18.3 does; else printed by the job) and the companion book's PDF (since v1.17.1 one book: The DSP Behind NeonSynth, with the Mathematical Compendium as its Part I; v1.14.0 to v1.17.0 attached two): only its latest edition, as committed in `docs/theory` (the release stops unless there is exactly one PDF, the edition for the tag's own version) |
+| `.github/workflows/private-build.yml` | The button for a version that stays private (Actions, Private build, Run workflow): runs `release.yml` with `private` set, so the same checks and tests, then puts the installer, the manual and the book in a draft release. See [Private builds](#private-builds) |
 | `.github/workflows/demo-wavs.yml` | Called by release.yml after the release is published, or run by hand for a tag — takes the VST3 out of the release's installer, runs `docs/demo/render_all.py --zip`, attaches `NeonSynth-demos-v<version>-wav.zip` unless the release already has one, and starts the Pages workflow so the site's WAV card appears |
 | `requirements-test.in`, `.txt` | Python dependencies for `test_midi.py` and the compare test: the top-level list and the hash-pinned file compiled from it |
 | `.github/dependabot.yml` | Monthly update proposals for the three Python requirement sets |

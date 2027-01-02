@@ -17,7 +17,6 @@ files, not programs) and listed. Sequence presets play their own pattern as well
 Needs the Python test requirements (numpy, mido, pedalboard).
 """
 import sys
-import time
 from pathlib import Path
 
 import mido
@@ -25,7 +24,7 @@ import numpy as np
 import pedalboard
 from pedalboard.io import AudioFile
 
-from render_presets import play
+from render_presets import load, play
 
 SR = 48000
 CHORD = [48, 55, 60, 64]   # C3 G3 C4 E4
@@ -38,30 +37,6 @@ def plugin_path(vst: str) -> str:
     path = Path(vst).resolve()
     inner = path / "Contents" / "x86_64-win" / path.name
     return str(inner if sys.platform == "win32" and inner.is_file() else path)
-
-
-def set_program(plugin, name: str) -> None:
-    def snapshot() -> tuple:
-        return tuple(p.raw_value for p in plugin.parameters.values())
-
-    before = snapshot()
-    plugin.program = name
-    previous, steady = None, 0
-    for _ in range(60):
-        time.sleep(0.05)
-        now = snapshot()
-        steady = steady + 1 if now == previous and now != before else 0
-        if steady >= 2:
-            return
-        previous = now
-    raise RuntimeError(f"preset {name!r} did not finish loading within 3 s")
-
-
-def load(plugin, name: str) -> None:
-    """A different program first, so the load is always seen."""
-    names = list(plugin.parameters["program"].valid_values)
-    set_program(plugin, names[1] if names[1] != name else names[2])
-    set_program(plugin, name)
 
 
 def read_favourites(path: Path) -> tuple:
@@ -93,10 +68,15 @@ def main() -> int:
         return 1
     factory, user = read_favourites(fav_file)
     out = Path(args[1] if len(args) > 1 else Path(__file__).resolve().parent / "favourites-reel.wav")
+    cue_path = out.with_suffix(".txt")
+    if cue_path.exists() and cue_path.samefile(fav_file):   # samefile also sees a case-only difference
+        print(f"The cue list of {out} would overwrite {fav_file}: give the output another name.")
+        return 2
     out.parent.mkdir(parents=True, exist_ok=True)
 
     plugin = pedalboard.load_plugin(plugin_path(args[0]))
-    known = set(plugin.parameters["program"].valid_values)
+    names = list(plugin.parameters["program"].valid_values)
+    known = set(names)
     chosen = [n for n in factory if n in known]
     notes = [f"skipped (not a factory preset in this build): {n}" for n in factory if n not in known]
     notes += [f"skipped (user preset): {n}" for n in user]
@@ -110,7 +90,8 @@ def main() -> int:
     events += [mido.Message("note_off", note=n, velocity=0, time=HOLD) for n in CHORD]
     pieces, cues, t = [], [], 0.0
     for name in chosen:
-        load(plugin, name)
+        load(plugin, names, name)
+        plugin.sequencer_sync = False   # no host transport runs here: a synced pattern would never start
         audio = play(plugin, events, HOLD + TAIL)
         pieces += [audio, np.zeros((2, int(GAP * SR)), dtype=np.float32)]
         cues.append(f"{t:6.1f} s  {name}")
@@ -122,7 +103,7 @@ def main() -> int:
         mix *= 10 ** (-1.0 / 20) / peak   # -1 dBFS, one gain for the whole reel
     with AudioFile(str(out), "w", SR, 2, bit_depth=24) as f:
         f.write(mix)
-    out.with_suffix(".txt").write_text("\n".join(cues + notes) + "\n", encoding="utf-8")
+    cue_path.write_text("\n".join(cues + notes) + "\n", encoding="utf-8")
     print(f"Wrote {out} ({mix.shape[1] / SR:.1f} s) and its cue list:")
     print("\n".join(cues + notes))
     return 0

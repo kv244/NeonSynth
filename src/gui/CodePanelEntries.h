@@ -264,14 +264,14 @@ namespace neon::codepanel
           "\n"
           "for (int i = 0; i < steps.count; ++i)\n"
           "    if (const int n = root + steps.note[(size_t) i]; n <= StepSequencer::maxMidiValue)" },
-        { "src/plugin/MidiRouter.cpp", 530, 535,
+        { "src/plugin/MidiRouter.cpp", 548, 553,
           "const bool sequencerOn = controls.sequencerOn;\n"
           "const auto mode = arping ? SequencerMode::replace   // the keys are the arp's\n"
           "                         : sequencerOn ? controls.sequencerMode : SequencerMode::layer;\n"
           "\n"
           "if (mode != SequencerMode::transpose)\n"
           "    numHeldKeys = 0;   // forget keys held under another mode" },
-        { "src/plugin/MidiRouter.cpp", 643, 649,
+        { "src/plugin/MidiRouter.cpp", 661, 667,
           "// HOLD: the key stays down for the synth, and for Transpose mode too\n"
           "// (the pattern goes on playing, latched), until HOLD is switched off.\n"
           "if (noteOff && holding)\n"
@@ -279,14 +279,14 @@ namespace neon::codepanel
           "    notesHeldByHold[(size_t) (bytes[1] & 0x7f)] = true;\n"
           "    continue;\n"
           "}" },
-        { "src/plugin/MidiRouter.cpp", 753, 758,
+        { "src/plugin/MidiRouter.cpp", 775, 780,
           "if (controls.sync)\n"
           "{\n"
           "    if (auto* hostPlayHead = playHead)\n"
           "    {\n"
           "        if (const auto position = hostPlayHead->getPosition(); position.hasValue())\n"
           "        {" },
-        { "src/plugin/MidiRouter.cpp", 782, 788,
+        { "src/plugin/MidiRouter.cpp", 804, 810,
           "const double tempo = hostTempo > 0.0 ? hostTempo : controls.tempo;\n"
           "if (! juce::exactlyEqual (tempo, internalTempo))\n"
           "{\n"
@@ -294,12 +294,12 @@ namespace neon::codepanel
           "    internalSamples    = 0;\n"
           "    internalTempo      = tempo;\n"
           "}" },
-        { "src/plugin/MidiRouter.cpp", 831, 834,
+        { "src/plugin/MidiRouter.cpp", 853, 856,
           "if ((controls.chordSteps && controls.chord != Chord::Type::off) || sequencerChords.busy > 0)\n"
           "    playSequencerChords (numSamples, transport, settings, controls);\n"
           "else\n"
           "    sequencer.process (playMidi, numSamples, transport, settings);" },
-        { "src/plugin/NeonSynthProcessor.cpp", 292, 293,
+        { "src/plugin/NeonSynthProcessor.cpp", 293, 294,
           "outputGain.setTargetValue (juce::Decibels::decibelsToGain (parameters.gain->get()));\n"
           "renderOutputStage (buffer, numSamples);" },
         { "src/plugin/NeonSynthVoice.cpp", 141, 142,
@@ -363,15 +363,15 @@ namespace neon::codepanel
           "last = pick (all, order);   // the one after the last played\n"
           "started = true;\n"
           "return last;" },
-        { "src/sequencer/StepSequencer.cpp", 70, 73,
+        { "src/sequencer/StepSequencer.cpp", 71, 74,
           "const float  swing       = std::isfinite (settings.swing) ? juce::jlimit (0.0f, 1.0f, settings.swing) : 0.0f;\n"
           "const float  gate        = std::isfinite (settings.gate)  ? juce::jlimit (minGate, 1.0f, settings.gate) : defaultGate;\n"
           "const double swingDelay  = (double) swing * 0.5 * stepLength;\n"
           "const int    gateSamples = (int) juce::jlimit (1.0, (double) maxGateSamples, std::round ((double) gate * stepLength * samplesPerBeat));" },
-        { "src/sequencer/StepSequencer.cpp", 128, 129,
+        { "src/sequencer/StepSequencer.cpp", 131, 132,
           "const int length = juce::jlimit (1, numSteps, settings.length);\n"
           "const int index  = (int) (((k % length) + length) % length);" },
-        { "src/sequencer/StepSequencer.cpp", 224, 225,
+        { "src/sequencer/StepSequencer.cpp", 227, 228,
           "const int degree = (((note - key) % 12) + 12) % 12;\n"
           "return (scaleMask (scale) & (1 << degree)) != 0;" },
         { "src/sequencer/StepSequencer.h", 201, 208,

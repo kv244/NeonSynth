@@ -87,7 +87,7 @@ def px(box):
 
 # ---------------------------------------------------------------- figure 1
 FIG1_REGIONS = [                     # number, box (design px), marker (design px): on a corner or edge
-    # Retaken for v1.18.2: the header is NeonSynthEditor::layout()'s since
+    # Retaken for v1.18.3 (the icon beside the name, ARP in the pattern row): the header is NeonSynthEditor::layout()'s since
     # v1.18.2 (preset bar 228-470, A/B 474-564, HOLD 568-614, page tabs 618-858, voice
     # lights 860-1228 with the chord line under them, help 1230-1264; SCANLINES moved to the
     # display's tab row beside CODE); the header markers sit just under the header's rule.
@@ -123,7 +123,7 @@ FIG1_KEY = [
     (11, "Preset bar: the current preset and its category, < and > to step through the presets, the name for the menu, SAVE."),
     (12, "HOLD: keys keep sounding after you let go, until HOLD is switched off."),
     (13, "GLIDE, the time to slide to a new note, and LEGATO (with one voice: overlapping keys glide without restarting)."),
-    (14, "The pattern row: LENGTH, KEY and SCALE, then TOOLS, ENTER and UNDO; the CHORD menu at the right."),
+    (14, "The pattern row: LENGTH, KEY and SCALE, then TOOLS, ENTER, UNDO and FIND; the ARP menus and the CHORD menu at the right."),
     (15, "Page tabs: PLAY, FEEDBACK, FX and GRAIN (Ctrl+1 to Ctrl+4) swap the panels between the display and the sequencer."),
     (16, "A/B compare: two versions of the whole sound; click A or B to hear one, and the copy button (A>B or B>A) copies the one you hear onto the other."),
 ]

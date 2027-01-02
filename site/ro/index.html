@@ -47,7 +47,17 @@
     "license": "https://www.gnu.org/licenses/agpl-3.0.html",
     "isAccessibleForFree": true,
     "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-    "author": { "@type": "Person", "name": "Razvan Julian Petrescu" }
+    "sameAs": [
+      "https://github.com/kv244/NeonSynth",
+      "https://www.facebook.com/NeonSynthVST"
+    ],
+    "publisher": {
+      "@type": "Organization",
+      "@id": "https://www.neonresearch.id/#organization",
+      "name": "NeonResearch",
+      "url": "https://www.neonresearch.id/"
+    },
+    "author": { "@type": "Organization", "@id": "https://www.neonresearch.id/#organization", "name": "NeonResearch", "url": "https://www.neonresearch.id/" }
   }
   </script>
 
@@ -127,17 +137,18 @@
     <section id="source" class="section container">
       <div class="section-head">
         <h2>Două moduri de a explora</h2>
-        <p>Construit ca un singur instrument pentru muzicieni și ca un laborator transparent pentru cei care învață DSP.</p>
+        <p>Construit ca un singur instrument pentru sound designeri și pasionații de sintetizatoare, și ca un laborator transparent pentru cei care învață DSP.</p>
       </div>
 
       <div class="grid-2">
         <article class="card card-cyan">
-          <span class="tag tag-cyan">PENTRU MUZICIENI</span>
+          <span class="tag tag-cyan">PENTRU SOUND DESIGNERI ȘI PASIONAȚII DE SINTETIZATOARE</span>
           <h3>Gata de setat din prima</h3>
           <ul class="clean-list">
             <li>4 motoare: Oscillator, Sample, Granular și Random</li>
-            <li>144 preseturi din fabrică: basuri, clopote, pad-uri și percuție</li>
-            <li>Secvențiator cu 16 pași, blocare pe tonalitate/scară, legături, slide-uri și undo</li>
+            <li>158 preseturi din fabrică: basuri, clopote, pad-uri și percuție</li>
+            <li>Secvențiator cu 16 pași, arpegiator, blocare pe tonalitate/scară, legături, slide-uri și undo</li>
+            <li>Funcționează direct cu Arturia MiniLab 3, cu o mapare dintr-un clic pentru potențiometre și fadere</li>
             <li>Saturație Volterra CHARACTER, Chorus și Echo ping-pong sincronizat</li>
           </ul>
           <a href="https://kv244.github.io/NeonSynth/download/release/" class="btn btn-outline">Descarcă installer-ul v@VERSION@</a>
@@ -163,12 +174,21 @@
     <section id="sounds" class="section container">
       <div class="section-head">
         <h2>Ascultă și privește</h2>
-        <p>Cinci lecții scurte, fiecare cu un clip, o figură și codul C++ din spate. Clipurile se încarcă doar când apeși play.</p>
+        <p>Lecții scurte, actualizate des, fiecare cu o figură și codul C++ din spate, iar cele mai multe și cu un clip audio. Clipurile se încarcă doar când apeși play.</p>
       </div>
 
       <!-- EXPERIMENTAL learn/ lessons: START (Hear & See strip). To roll back, see site/learn/README.md. -->
       <p class="exp-line"><span class="exp-tag">Experimental</span> <a href="../learn/">Toate lecțiile: învață sinteza prin cod (EN)</a></p>
       <div class="grid-lessons">
+        <article class="card lesson-card">
+          <span class="tag tag-magenta">ARMONICE</span>
+          <h3><a href="../learn/fourier-series-square-wave/">Cum construiesc sinusoidele o undă dreptunghiulară</a></h3>
+          <p>Ce sinusoide îți trebuie, cât de puternică e fiecare și de ce apar ondulații la colțuri.</p>
+          <audio controls preload="none" aria-label="Demo audio: Cum construiesc sinusoidele o undă dreptunghiulară">
+            <source src="../assets/learn/square-from-sines.mp3" type="audio/mpeg">
+          </audio>
+          <p class="lesson-more"><a href="../learn/fourier-series-square-wave/">Citește lecția (EN)</a></p>
+        </article>
         <article class="card lesson-card">
           <span class="tag tag-magenta">FOURIER</span>
           <h3><a href="../learn/aliasing-and-blep/">Aliasing, BLEP și BLAMP</a></h3>
@@ -214,13 +234,37 @@
           </audio>
           <p class="lesson-more"><a href="../learn/karplus-strong-comb-filter/">Citește lecția (EN)</a></p>
         </article>
+        <article class="card lesson-card">
+          <span class="tag tag-magenta">VST3</span>
+          <h3><a href="../learn/what-is-a-vst3/">Ce este un VST3</a></h3>
+          <p>Un DLL cu trei funcții și codul C++ care îl transformă într-un sintetizator.</p>
+          <p class="lesson-more"><a href="../learn/what-is-a-vst3/">Citește lecția (EN)</a></p>
+        </article>
+        <article class="card lesson-card">
+          <span class="tag tag-magenta">FOLD</span>
+          <h3><a href="../learn/wavefolding/">Ce îi face plierea unei unde</a></h3>
+          <p>Dă o sinusoidă prea tare și îndoaie-i vârful înapoi, în loc să-l tai.</p>
+          <audio controls preload="none" aria-label="Demo audio: Ce îi face plierea unei unde">
+            <source src="../assets/learn/wavefolding-sweep.mp3" type="audio/mpeg">
+          </audio>
+          <p class="lesson-more"><a href="../learn/wavefolding/">Citește lecția (EN)</a></p>
+        </article>
+        <article class="card lesson-card">
+          <span class="tag tag-magenta">TIMP REAL</span>
+          <h3><a href="../learn/real-time-audio-thread/">Firul care nu așteaptă niciodată</a> <span class="latest">(cea mai nouă)</span></h3>
+          <p>Zece milisecunde lipsă și codul C++ care le previne.</p>
+          <audio controls preload="none" aria-label="Demo audio: Firul care nu așteaptă niciodată">
+            <source src="../assets/learn/audio-dropouts.mp3" type="audio/mpeg">
+          </audio>
+          <p class="lesson-more"><a href="../learn/real-time-audio-thread/">Citește lecția (EN)</a></p>
+        </article>
       </div>
       <!-- EXPERIMENTAL learn/ lessons: END -->
     </section>
 
     <section id="presets" class="section container">
       <div class="section-head">
-        <h2>144 preseturi din fabrică</h2>
+        <h2>158 preseturi din fabrică</h2>
         <p>Basuri, clopote, pad-uri, lead-uri, secvențe și percuție. Mai jos sunt cele douăsprezece preseturi care împing NeonSynth cel mai departe: fiecare suprapune multe etape ale lanțului de semnal și fiecare e cântat așa cum trebuie ascultat. Clipurile se încarcă doar când apeși play.</p>
         <p class="muted">Randate de <code>docs/demo/render_limits.py</code> din build-ul VST3 pentru Linux (nu din pluginul livrat pentru Windows), fiecare normalizat la -1 dBFS. Sunt dezvoltatorul; acestea sunt randările mele, nu un test de ascultare.</p>
       </div>
@@ -336,6 +380,28 @@
         </article>
       </div>
 
+      <article class="card card-green" id="ringtone" style="margin-top: 1.5rem;">
+        <span class="tag tag-green">TON DE APEL</span>
+        <h3>Iată un ton de apel făcut în NeonSynth</h3>
+        <p>Patru secunde, nouă părți, fiecare un NeonSynth: clopote FM cu un ciripit de înălțime, un arpegiu printr-un filtru pieptene acordat, acorduri dintr-o singură clapă, percuție sintetizată și un nor granular făcut chiar din melodia tonului de apel. Durează exact două măsuri, așa că rămâne în ritm când telefonul îl repetă.</p>
+        <audio controls preload="none" aria-label="Ton de apel demo audio">
+          <source src="../assets/ringtone/neonsynth-ringtone.mp3" type="audio/mpeg">
+        </audio>
+        <div class="inline-actions" style="margin: 1rem 0;"><a class="btn btn-outline" href="../assets/ringtone/neonsynth-ringtone.mp3" download>MP3 (Android, iOS 26 sau mai nou)</a> <a class="btn btn-outline" href="../assets/ringtone/neonsynth-ringtone.m4r" download>M4R (iPhone-uri mai vechi)</a></div>
+        <p class="muted"><a href="https://github.com/kv244/NeonSynth/blob/master/docs/demo/ringtone.py">Cum e făcut (Python)</a></p>
+      </article>
+
+      <article class="card card-green" id="alarm" style="margin-top: 1.5rem;">
+        <span class="tag tag-green">ALARMĂ</span>
+        <h3>Și o alarmă pentru telefon</h3>
+        <p>Douăzeci și patru de secunde care încep cu bipuri pur sinusoidale și devin tot mai greu de ignorat. Bipurile revin în fiecare măsură, dar unda lor se schimbă: FM adaugă armonice până când sinusoida devine clopot, apoi wavefolderul o îndoaie, iar percuția, acordurile și o sirenă intră pe rând. Durează exact douăsprezece măsuri, așa că rămâne în ritm când telefonul o repetă.</p>
+        <audio controls preload="none" aria-label="Alarmă de telefon demo audio">
+          <source src="../assets/alarm/neonsynth-alarm.mp3" type="audio/mpeg">
+        </audio>
+        <div class="inline-actions" style="margin: 1rem 0;"><a class="btn btn-outline" href="../assets/alarm/neonsynth-alarm.mp3" download>MP3 (Android, iOS 26 sau mai nou)</a> <a class="btn btn-outline" href="../assets/alarm/neonsynth-alarm.m4r" download>M4R (iPhone-uri mai vechi)</a></div>
+        <p class="muted"><a href="https://github.com/kv244/NeonSynth/blob/master/docs/demo/alarm.py">Cum e făcută (Python)</a></p>
+      </article>
+
       <!-- @DEMO_WAVS_START@ The Pages build keeps this card only once the release has the demo WAV zip (scripts/build_download_pages.py). -->
       <article class="card card-cyan" style="margin-top: 1.5rem;">
         <span class="tag tag-cyan">CALITATE COMPLETĂ</span>
@@ -347,19 +413,19 @@
 
       <article class="card card-cyan" style="margin-top: 1.5rem;">
         <span class="tag tag-cyan">LISTA DE PRESETURI</span>
-        <h3>Toate cele 144 preseturi din fabrică</h3>
+        <h3>Toate cele 158 preseturi din fabrică</h3>
         <p class="muted">MP3-urile tuturor demo-urilor sunt în <a href="https://github.com/kv244/NeonSynth/tree/master/demos">folderul demos de pe GitHub</a>.</p>
         <details class="preset-list">
-          <summary>Toate cele 144 preseturi din fabrică, pe categorii</summary>
+          <summary>Toate cele 158 preseturi din fabrică, pe categorii</summary>
           <p class="muted">Numerotate ca în meniul de preseturi al sintetizatorului.</p>
           <ul class="clean-list">
-          <li><strong>Clape</strong>: 1&nbsp;Glass Bell, 2&nbsp;Comb Chime, 3&nbsp;Marimba Chop, 17&nbsp;Drawbar Organ, 18&nbsp;Square Ladder, 25&nbsp;Tubular Bells, 27&nbsp;Orchestra Hit, 31&nbsp;FM Electric Piano, 37&nbsp;Self-Oscillating Bell, 39&nbsp;Tuned Comb Pluck, 44&nbsp;Dub Chord, 48&nbsp;Damped Room Keys, 50&nbsp;Touch FM Keys, 53&nbsp;Minor Seventh Stabs, 54&nbsp;Dorian Organ Chords, 61&nbsp;Rave Minor Stab, 62&nbsp;Major Key Progression, 68&nbsp;Saw Ramp Wah, 77&nbsp;Pitch-Click Pluck, 85&nbsp;Pad One-Shot, 88&nbsp;Tape Slap Keys, 93&nbsp;Major Triad Brass, 94&nbsp;Diminished Tension, 96&nbsp;Sus2 Pluck, 97&nbsp;Dominant Seventh Keys, 99&nbsp;Silent Film Dim7, 102&nbsp;Ring Beat Organ, 104&nbsp;Code: Fold by Hand, 137&nbsp;Slow Staircase, 141&nbsp;Twin Character Keys</li>
-          <li><strong>Bas</strong>: 4&nbsp;Warm Sub, 5&nbsp;Folded Growl, 19&nbsp;Octave Stack, 32&nbsp;FM Bass, 38&nbsp;Feedback Growl, 70&nbsp;Sample-and-Hold Burble, 90&nbsp;Sub Octave Saturator, 92&nbsp;Velocity Growl, 105&nbsp;Drive Sub, 106&nbsp;Reese, 107&nbsp;Acid, 108&nbsp;Wub, 109&nbsp;Pluck Bass, 110&nbsp;Crush Bass, 132&nbsp;Tectonic Sub, 140&nbsp;Twin Drive Bass</li>
-          <li><strong>Lead</strong>: 6&nbsp;Chopped Lead, 20&nbsp;Hollow Reed, 21&nbsp;Phase Matters, 22&nbsp;Aliased Arcade, 33&nbsp;FM Brass, 40&nbsp;Fold Scream, 66&nbsp;Square Octave Flip, 76&nbsp;Swoop-Up Lead, 89&nbsp;Klang Brass, 91&nbsp;Bitecrushed Lead, 101&nbsp;Resonant Saw Sweep, 103&nbsp;Code: Cutoff by Hand, 121&nbsp;Pulse Chorus, 122&nbsp;Touch FM Lead, 123&nbsp;Fold Touch, 124&nbsp;Glide Singer, 129&nbsp;Chaos Fold Lead, 134&nbsp;Pressure Beast, 138&nbsp;Slow Fold Bloom</li>
-          <li><strong>Pad</strong>: 7&nbsp;Sampled Pad, 8&nbsp;Shimmer Cloud, 9&nbsp;Frozen Cloud, 23&nbsp;Vowel Ah, 28&nbsp;Swelling Brass Pad, 34&nbsp;Warm Console, 35&nbsp;Glass Choir, 41&nbsp;Breathing Drone, 45&nbsp;Chorused Strings, 47&nbsp;Hall Pad, 52&nbsp;Pressure Swell, 55&nbsp;Frozen Choir, 60&nbsp;One-Finger Strings, 64&nbsp;Pressure Chord Swell, 65&nbsp;Grain Chord Cloud, 67&nbsp;Square Trance Gate, 69&nbsp;Backwards Swell, 73&nbsp;Random Drift Pad, 74&nbsp;Four-Bar Tide, 86&nbsp;Pad Release Tail, 87&nbsp;Notch Sweep, 95&nbsp;Augmented Dream, 98&nbsp;Half-Diminished Pad, 117&nbsp;Mixolydian Sus2, 119&nbsp;Whole Tone Aug, 125&nbsp;Event Horizon, 126&nbsp;Tuned Cloud Cathedral, 130&nbsp;Clangor Choir, 142&nbsp;Twin Chorus Pad</li>
-          <li><strong>Secvențe</strong>: 10&nbsp;Rounded Bass, 11&nbsp;Random Pluck, 12&nbsp;Broken Radio, 26&nbsp;Acid Line, 36&nbsp;Gated Ramp, 51&nbsp;Accent Fold Bass, 57&nbsp;Generative Bells, 58&nbsp;Broken Arp, 63&nbsp;Harmonic Minor Pulse, 78&nbsp;Swung Blues Bass, 79&nbsp;Phrygian Triplets, 80&nbsp;Lydian Rolls, 81&nbsp;Mixolydian Shuffle, 82&nbsp;Locrian Clock, 83&nbsp;Whole-Tone Dream, 84&nbsp;Latched Transpose, 100&nbsp;Sequenced Chord Progression, 116&nbsp;Dorian Gaps, 118&nbsp;Dim7 Harmonic, 120&nbsp;Lydian Numerals, 127&nbsp;Probability Acid Storm, 128&nbsp;Inharmonic Bell Garden, 133&nbsp;Harmonic Minor Machine, 135&nbsp;Carved Fourier Pulse, 143&nbsp;Record Loop Dorian, 144&nbsp;Record Loop Stack</li>
-          <li><strong>Percuție</strong>: 13&nbsp;Closed Hat Loop, 29&nbsp;Ring Clang, 42&nbsp;Analog Kick, 46&nbsp;Pitch-Drop Tom, 111&nbsp;808 Kick, 112&nbsp;Snare, 113&nbsp;Open Hat, 114&nbsp;Cowbell, 115&nbsp;Clap</li>
-          <li><strong>FX</strong>: 14&nbsp;Wind Sweep, 15&nbsp;Gale, 16&nbsp;Drifting Cloud, 24&nbsp;Fold-back Siren, 30&nbsp;Fixed Robot, 43&nbsp;Laser Zap, 49&nbsp;Swell Echo Wash, 56&nbsp;Tempo Cloud, 59&nbsp;Breathing Feedback, 71&nbsp;Computer Bleeps, 72&nbsp;Saw Siren, 75&nbsp;Rising Chirp, 131&nbsp;Comb Nebula, 136&nbsp;Total Signal Path, 139&nbsp;Slow Ringing Stack</li>
+          <li><strong>Clape</strong>: 1&nbsp;Glass Bell, 2&nbsp;Comb Chime, 3&nbsp;Marimba Chop, 17&nbsp;Drawbar Organ, 18&nbsp;Square Ladder, 25&nbsp;Tubular Bells, 27&nbsp;Orchestra Hit, 31&nbsp;FM Electric Piano, 37&nbsp;Self-Oscillating Bell, 39&nbsp;Tuned Comb Pluck, 44&nbsp;Dub Chord, 48&nbsp;Damped Room Keys, 50&nbsp;Touch FM Keys, 53&nbsp;Minor Seventh Stabs, 54&nbsp;Dorian Organ Chords, 61&nbsp;Rave Minor Stab, 62&nbsp;Major Key Progression, 68&nbsp;Saw Ramp Wah, 77&nbsp;Pitch-Click Pluck, 85&nbsp;Pad One-Shot, 88&nbsp;Tape Slap Keys, 93&nbsp;Major Triad Brass, 94&nbsp;Diminished Tension, 96&nbsp;Sus2 Pluck, 97&nbsp;Dominant Seventh Keys, 99&nbsp;Silent Film Dim7, 102&nbsp;Ring Beat Organ, 104&nbsp;Code: Fold by Hand, 137&nbsp;Slow Staircase, 141&nbsp;Twin Character Keys, 146&nbsp;One-Finger Min7 Arp, 149&nbsp;Falling Glass Arp</li>
+          <li><strong>Bas</strong>: 4&nbsp;Warm Sub, 5&nbsp;Folded Growl, 19&nbsp;Octave Stack, 32&nbsp;FM Bass, 38&nbsp;Feedback Growl, 70&nbsp;Sample-and-Hold Burble, 90&nbsp;Sub Octave Saturator, 92&nbsp;Velocity Growl, 105&nbsp;Drive Sub, 106&nbsp;Reese, 107&nbsp;Acid, 108&nbsp;Wub, 109&nbsp;Pluck Bass, 110&nbsp;Crush Bass, 132&nbsp;Tectonic Sub, 140&nbsp;Twin Drive Bass, 147&nbsp;Sliding Acid Arp, 150&nbsp;Rolling Octave Bass</li>
+          <li><strong>Lead</strong>: 6&nbsp;Chopped Lead, 20&nbsp;Hollow Reed, 21&nbsp;Phase Matters, 22&nbsp;Aliased Arcade, 33&nbsp;FM Brass, 40&nbsp;Fold Scream, 66&nbsp;Square Octave Flip, 76&nbsp;Swoop-Up Lead, 89&nbsp;Klang Brass, 91&nbsp;Bitecrushed Lead, 101&nbsp;Resonant Saw Sweep, 103&nbsp;Code: Cutoff by Hand, 121&nbsp;Pulse Chorus, 122&nbsp;Touch FM Lead, 123&nbsp;Fold Touch, 124&nbsp;Glide Singer, 129&nbsp;Chaos Fold Lead, 134&nbsp;Pressure Beast, 138&nbsp;Slow Fold Bloom, 151&nbsp;Four-Octave Climber, 152&nbsp;Fold Ladder</li>
+          <li><strong>Pad</strong>: 7&nbsp;Sampled Pad, 8&nbsp;Shimmer Cloud, 9&nbsp;Frozen Cloud, 23&nbsp;Vowel Ah, 28&nbsp;Swelling Brass Pad, 34&nbsp;Warm Console, 35&nbsp;Glass Choir, 41&nbsp;Breathing Drone, 45&nbsp;Chorused Strings, 47&nbsp;Hall Pad, 52&nbsp;Pressure Swell, 55&nbsp;Frozen Choir, 60&nbsp;One-Finger Strings, 64&nbsp;Pressure Chord Swell, 65&nbsp;Grain Chord Cloud, 67&nbsp;Square Trance Gate, 69&nbsp;Backwards Swell, 73&nbsp;Random Drift Pad, 74&nbsp;Four-Bar Tide, 86&nbsp;Pad Release Tail, 87&nbsp;Notch Sweep, 95&nbsp;Augmented Dream, 98&nbsp;Half-Diminished Pad, 117&nbsp;Mixolydian Sus2, 119&nbsp;Whole Tone Aug, 125&nbsp;Event Horizon, 126&nbsp;Tuned Cloud Cathedral, 130&nbsp;Clangor Choir, 142&nbsp;Twin Chorus Pad, 145&nbsp;Broken Chord Pad, 154&nbsp;Arp Cathedral</li>
+          <li><strong>Secvențe</strong>: 10&nbsp;Rounded Bass, 11&nbsp;Random Pluck, 12&nbsp;Broken Radio, 26&nbsp;Acid Line, 36&nbsp;Gated Ramp, 51&nbsp;Accent Fold Bass, 57&nbsp;Generative Bells, 58&nbsp;Broken Arp, 63&nbsp;Harmonic Minor Pulse, 78&nbsp;Swung Blues Bass, 79&nbsp;Phrygian Triplets, 80&nbsp;Lydian Rolls, 81&nbsp;Mixolydian Shuffle, 82&nbsp;Locrian Clock, 83&nbsp;Whole-Tone Dream, 84&nbsp;Latched Transpose, 100&nbsp;Sequenced Chord Progression, 116&nbsp;Dorian Gaps, 118&nbsp;Dim7 Harmonic, 120&nbsp;Lydian Numerals, 127&nbsp;Probability Acid Storm, 128&nbsp;Inharmonic Bell Garden, 133&nbsp;Harmonic Minor Machine, 135&nbsp;Carved Fourier Pulse, 143&nbsp;Record Loop Dorian, 144&nbsp;Record Loop Stack, 148&nbsp;Random Bell Arp, 156&nbsp;Arp Feedback Engine</li>
+          <li><strong>Percuție</strong>: 13&nbsp;Closed Hat Loop, 29&nbsp;Ring Clang, 42&nbsp;Analog Kick, 46&nbsp;Pitch-Drop Tom, 111&nbsp;808 Kick, 112&nbsp;Snare, 113&nbsp;Open Hat, 114&nbsp;Cowbell, 115&nbsp;Clap, 153&nbsp;Tuned Tick Arp, 157&nbsp;Beater Kick, 158&nbsp;Tuned Snare</li>
+          <li><strong>FX</strong>: 14&nbsp;Wind Sweep, 15&nbsp;Gale, 16&nbsp;Drifting Cloud, 24&nbsp;Fold-back Siren, 30&nbsp;Fixed Robot, 43&nbsp;Laser Zap, 49&nbsp;Swell Echo Wash, 56&nbsp;Tempo Cloud, 59&nbsp;Breathing Feedback, 71&nbsp;Computer Bleeps, 72&nbsp;Saw Siren, 75&nbsp;Rising Chirp, 131&nbsp;Comb Nebula, 136&nbsp;Total Signal Path, 139&nbsp;Slow Ringing Stack, 155&nbsp;Grain Arp Storm</li>
           </ul>
         </details>
       </article>
@@ -368,23 +434,24 @@
     <section id="learn" class="section container">
       <div class="section-head">
         <h2>Învață</h2>
-        <p>Două cărți, online în Markdown și PDF (în engleză). Edițiile Kindle formatate sunt planificate, la un preț mic. Pentru variante scurte, practice, vezi cele <a href="../learn/">cinci lecții experimentale</a> (în engleză).</p>
+        <p>Două cărți, online în Markdown și PDF (în engleză). Edițiile Kindle formatate sunt planificate, la un preț mic. Pentru variante scurte, practice, vezi <a href="../learn/">lecțiile experimentale</a> (în engleză).</p>
       </div>
 
-      <div class="grid-2">
+      <div class="grid-2 grid-books">
         <article class="card card-amber">
           <span class="tag tag-amber">VOLUMUL 1</span>
           <h3>Manualul de utilizare NeonSynth</h3>
-          <p>Pentru muzicieni; nu e nevoie de programare. Exerciții de ascultare ghidate, referință a controalelor și rețete de sound design verificate pe audio randat.</p>
+          <p>Pentru sound designeri și pasionații de sintetizatoare; nu e nevoie de programare. Exerciții de ascultare ghidate, referință a controalelor și rețete de sound design verificate pe audio randat.</p>
           <div class="inline-actions">
             <a href="https://github.com/kv244/NeonSynth/blob/master/docs/NeonSynth-User-Manual.md" class="btn btn-outline btn-sm">Citește online (EN)</a>
             <a href="https://kv244.github.io/NeonSynth/download/manual/" class="btn btn-outline btn-sm">PDF (EN)</a>
           </div>
         </article>
 
-        <article class="card card-amber">
+        <article class="card card-amber card-book">
           <span class="tag tag-amber">VOLUMUL 2</span>
           <h3>DSP-ul din spatele NeonSynth</h3>
+          <p class="book-pitch"><strong class="book-pages">@BOOK_PAGES@ de pagini</strong> O introducere cuprinzătoare în DSP și programare audio.</p>
           <p>Pentru programatori: matematica, codul și cum scriptezi plugin-ul din Python. Oscilatoare cu bandă limitată, filtre zero-delay, sinteză granulară, bucle de feedback și efecte, cu demonstrații, identități ale benzilor laterale Bessel și nuclee Volterra.</p>
           <div class="inline-actions">
             <a href="https://github.com/kv244/NeonSynth/blob/master/docs/theory/DSP-Behind-NeonSynth.md" class="btn btn-outline btn-sm">Citește online (EN)</a>
@@ -399,14 +466,14 @@
       <div class="section-head">
         <h2>Platforme și descărcări</h2>
         <p>Versiuni desktop pe GitHub Releases. Fără înregistrare sau cheie de licență.</p>
-        <p class="muted">O descărcare semnată va fi disponibilă în curând.</p>
+        <p class="muted">Installerul pentru Windows nu este încă semnat digital, așa că Windows te poate avertiza când îl rulezi. Un installer semnat este planificat pentru v1.19.2, la sfârșitul lui februarie 2027.</p>
       </div>
 
       <div class="matrix">
         <div class="matrix-row">
           <div>
             <strong>Windows 10 / 11 (64-bit)</strong>
-            <span class="muted">Installer VST3 &amp; Standalone (testat în Ableton Live și Renoise)</span>
+            <span class="muted">Installer VST3 &amp; Standalone (testat în Ableton Live, Renoise și Tracktion Waveform)</span>
           </div>
           <a href="https://kv244.github.io/NeonSynth/download/installer/" class="btn btn-cyan btn-sm">Descarcă v@VERSION@</a>
         </div>
@@ -425,6 +492,13 @@
           <span class="badge badge-muted">Planificat</span>
         </div>
       </div>
+      <details class="preset-list install-help">
+        <summary>Avertismentul Windows și cum verifici fișierul descărcat</summary>
+        <p class="muted"><strong>Ce poți vedea.</strong> O fereastră albastră cu titlul „Windows protected your PC” (Windows ți-a protejat PC-ul), în care NeonSynth apare cu editor necunoscut. Este Microsoft Defender SmartScreen. Apare pentru că installerul nu are semnătura unui editor și Windows nu îl recunoaște, nu pentru că s-a găsit un virus.</p>
+        <p class="muted"><strong>Cum continui.</strong> Apasă <strong>More info</strong> (mai multe informații), apoi <strong>Run anyway</strong> (rulează oricum). Pe un Windows în română, textele butoanelor sunt traduse.</p>
+        <p class="muted"><strong>Cum verifici fișierul înainte.</strong> Deschide PowerShell și rulează linia de mai jos. Compară rezultatul cu valoarea SHA-256 afișată lângă installer, la Assets, pe <a href="https://kv244.github.io/NeonSynth/download/release/">pagina versiunii</a>; literele mari sau mici nu contează. Dacă nu coincid, nu rula fișierul: descarcă-l din nou.</p>
+        <pre><code>Get-FileHash "$HOME\Downloads\NeonSynth-@VERSION@-Windows-Setup.exe"</code></pre>
+      </details>
       <p class="muted">Ce s-a schimbat în fiecare versiune: <a href="https://github.com/kv244/NeonSynth/blob/master/CHANGELOG.md">Changelog</a> (în engleză).</p>
     </section>
 
@@ -455,12 +529,13 @@
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <p>NeonSynth de Razvan Julian Petrescu / NeonResearch &middot; Licențiat sub AGPL-3.0-only</p>
+      <p>Un proiect <a href="https://www.neonresearch.id/">NeonResearch</a> &middot; Licențiat sub AGPL-3.0-only</p>
       <nav aria-label="Subsol">
         <a href="https://github.com/kv244/NeonSynth">GitHub</a>
         <a href="https://kv244.github.io/NeonSynth/download/release/">Versiunea v@VERSION@</a>
         <a href="https://github.com/kv244/NeonSynth/blob/master/CHANGELOG.md">Changelog</a>
         <a href="https://github.com/kv244/NeonSynth/issues">Issue-uri</a>
+        <a href="https://www.facebook.com/NeonSynthVST">Urmărește pe Facebook</a>
       </nav>
     </div>
   </footer>

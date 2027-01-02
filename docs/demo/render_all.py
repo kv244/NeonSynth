@@ -78,6 +78,12 @@ DEMOS = [
      ["{vst}", "{run}/favourites-reel.wav", "--file", str(Path(__file__).resolve().parent / "demo-favourites.txt")],
      "favourites-reel.wav", "favourites-reel.txt",
      "Four hearted presets (docs/demo/demo-favourites.txt) on the same held chord: the v1.17.2 favourites"),
+    ("ringtone", "Ringtone", "ringtone.py",
+     ["{vst}", "{run}/ringtone.wav"], "ringtone.wav", None,
+     "Four seconds for a phone: nine parts, the last a grain cloud made from the ringtone's own hook"),
+    ("alarm", "Phone alarm", "alarm.py",
+     ["{vst}", "{run}/alarm.wav"], "alarm.wav", None,
+     "Twenty-four seconds for a phone: a pure sine beep that gains overtones, folds and company until you get up"),
 ]
 
 

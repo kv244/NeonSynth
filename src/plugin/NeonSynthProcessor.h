@@ -326,10 +326,10 @@ public:
     // Random voice after RING, the envelope, DRIVE and the FILTER (HeardCycle.h).
 
     /** v1.18.2: who wants the tap. It runs while any of them does (the wishes are ORed). */
-    enum class HeardWish { shape = 1, slow = 2 };
+    enum class HeardWish { shape = 1, slow = 2, visualizer = 4 };   // visualizer: v1.18.4
 
     /** Message thread: the editor wants the tap while SHAPE is shown, and while the scope's SLOW is on
-        (v1.18.2). With no wish left, no voice taps. */
+        (v1.18.2), and while the Standalone's visualizer is open (v1.18.4). With no wish left, no voice taps. */
     void setHeardCycleWanted (HeardWish who, bool wanted) noexcept
     {
         if (wanted) heardWishes.fetch_or (static_cast<int> (who), std::memory_order_relaxed);
@@ -343,7 +343,7 @@ public:
     bool isHeardCycleWanted() const noexcept   { return heardWishes.load (std::memory_order_relaxed) != 0; }
 
     /** Message thread: copies the newest cycle into `dest` if one arrived; returns true then. One
-        reader only (it takes the frame): the editor reads once a tick for SHAPE and SLOW both. */
+        reader only (it takes the frame): the editor reads once a tick for SHAPE, SLOW and the visualizer. */
     bool readHeardCycle (HeardCycle::Frame& dest) noexcept   { return heardCycle.read (dest); }
 
 private:
