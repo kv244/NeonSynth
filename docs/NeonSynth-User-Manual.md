@@ -6,13 +6,13 @@
 
 NeonSynth is a learning synthesizer: a place to hear what a waveform sounds like, see what changes when you shape it, and explore the code that makes it happen. Its oscillator, sample, random, and granular engines provide different starting points for that exploration, with source code available to read, build, and modify ([NeonSynth project](https://github.com/kv244/NeonSynth)).
 
-For musicians, begin with one note and one waveform, without stacked oscillator layers obscuring what you are hearing. For coders, follow the same sound into the C++ implementation, from waveform generation through envelope, filter, and output; the interface and the code become two views of the same instrument ([voice architecture](https://github.com/kv244/NeonSynth/blob/v1.18.3/src/plugin/NeonSynthVoice.h)).
+For sound designers and synthesists, begin with one note and one waveform, without stacked oscillator layers obscuring what you are hearing. For coders, follow the same sound into the C++ implementation, from waveform generation through envelope, filter, and output; the interface and the code become two views of the same instrument ([voice architecture](https://github.com/kv244/NeonSynth/blob/v1.18.3/src/plugin/NeonSynthVoice.h)).
 
-**Instrument:** NeonSynth by Razvan Julian Petrescu / NeonResearch ([www.neonresearch.id](https://www.neonresearch.id/))  
+**Instrument:** NeonSynth, a project by NeonResearch ([www.neonresearch.id](https://www.neonresearch.id/))  
 **Version:** NeonSynth v1.18, updated 28 December 2026 (what earlier versions of the manual added is listed under [Manual history](#manual-history))<br>
 **Applies to:** NeonSynth v1.18.3, source tag `v1.18.3`  
 **Formats:** VST3 instrument and standalone application; a Windows installer is supplied with each release ([latest release](https://github.com/kv244/NeonSynth/releases/latest)).  
-**Volume:** 1 of 2, for musicians; no programming is needed. Volume 2, [The DSP Behind NeonSynth](theory/DSP-Behind-NeonSynth.md), is for programmers: the mathematics, the code, and how to script the plug-in from Python.
+**Volume:** 1 of 2, for sound designers and synthesists; no programming is needed. Volume 2, [The DSP Behind NeonSynth](theory/DSP-Behind-NeonSynth.md), is for programmers: the mathematics, the code, and how to script the plug-in from Python.
 
 ### Why I made NeonSynth
 

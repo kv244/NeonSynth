@@ -81,6 +81,9 @@ DEMOS = [
     ("ringtone", "Ringtone", "ringtone.py",
      ["{vst}", "{run}/ringtone.wav"], "ringtone.wav", None,
      "Four seconds for a phone: nine parts, the last a grain cloud made from the ringtone's own hook"),
+    ("alarm", "Phone alarm", "alarm.py",
+     ["{vst}", "{run}/alarm.wav"], "alarm.wav", None,
+     "Twenty-four seconds for a phone: a pure sine beep that gains overtones, folds and company until you get up"),
 ]
 
 

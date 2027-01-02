@@ -57,7 +57,7 @@
       "name": "NeonResearch",
       "url": "https://www.neonresearch.id/"
     },
-    "author": { "@type": "Person", "name": "Razvan Julian Petrescu" }
+    "author": { "@type": "Organization", "@id": "https://www.neonresearch.id/#organization", "name": "NeonResearch", "url": "https://www.neonresearch.id/" }
   }
   </script>
 
@@ -137,12 +137,12 @@
     <section id="source" class="section container">
       <div class="section-head">
         <h2>Dua Cara Menjelajah</h2>
-        <p>Dibangun sebagai satu instrumen untuk musisi sekaligus laboratorium transparan bagi pembelajar DSP.</p>
+        <p>Dibangun sebagai satu instrumen untuk perancang suara dan pemain synthesizer, sekaligus laboratorium transparan bagi pembelajar DSP.</p>
       </div>
 
       <div class="grid-2">
         <article class="card card-cyan">
-          <span class="tag tag-cyan">UNTUK MUSISI</span>
+          <span class="tag tag-cyan">UNTUK PERANCANG SUARA &amp; PEMAIN SYNTHESIZER</span>
           <h3>Siap Dimainkan Langsung</h3>
           <ul class="clean-list">
             <li>4 mesin: Oscillator, Sample, Granular, dan Random</li>
@@ -236,9 +236,18 @@
         </article>
         <article class="card lesson-card">
           <span class="tag tag-magenta">VST3</span>
-          <h3><a href="../learn/what-is-a-vst3/">Apa itu VST3</a> <span class="latest">(terbaru)</span></h3>
+          <h3><a href="../learn/what-is-a-vst3/">Apa itu VST3</a></h3>
           <p>Sebuah DLL dengan tiga fungsi, dan kode C++ yang menjadikannya synth.</p>
           <p class="lesson-more"><a href="../learn/what-is-a-vst3/">Baca pelajaran (EN)</a></p>
+        </article>
+        <article class="card lesson-card">
+          <span class="tag tag-magenta">FOLD</span>
+          <h3><a href="../learn/wavefolding/">Apa yang dilakukan pelipatan pada gelombang</a> <span class="latest">(terbaru)</span></h3>
+          <p>Naikkan sinus terlalu jauh, lalu lipat kembali alih-alih memotongnya.</p>
+          <audio controls preload="none" aria-label="Demo audio: Apa yang dilakukan pelipatan pada gelombang">
+            <source src="../assets/learn/wavefolding-sweep.mp3" type="audio/mpeg">
+          </audio>
+          <p class="lesson-more"><a href="../learn/wavefolding/">Baca pelajaran (EN)</a></p>
         </article>
       </div>
       <!-- EXPERIMENTAL learn/ lessons: END -->
@@ -373,6 +382,17 @@
         <p class="muted"><a href="https://github.com/kv244/NeonSynth/blob/master/docs/demo/ringtone.py">Cara membuatnya (Python)</a></p>
       </article>
 
+      <article class="card card-green" id="alarm" style="margin-top: 1.5rem;">
+        <span class="tag tag-green">ALARM</span>
+        <h3>Dan sebuah alarm ponsel</h3>
+        <p>Dua puluh empat detik yang dimulai dengan bunyi bip sinus murni dan makin sulit diabaikan. Bunyi bip itu kembali di setiap birama, sementara gelombangnya berubah: FM menambahkan overtone sampai sinus itu menjadi lonceng, lalu wavefolder melipatnya, kemudian drum, akor, dan sirene ikut masuk. Panjangnya tepat dua belas birama, jadi temponya tetap terjaga saat ponsel mengulangnya.</p>
+        <audio controls preload="none" aria-label="Demo audio alarm ponsel">
+          <source src="../assets/alarm/neonsynth-alarm.mp3" type="audio/mpeg">
+        </audio>
+        <div class="inline-actions" style="margin: 1rem 0;"><a class="btn btn-outline" href="../assets/alarm/neonsynth-alarm.mp3" download>MP3 (Android, iOS 26 ke atas)</a> <a class="btn btn-outline" href="../assets/alarm/neonsynth-alarm.m4r" download>M4R (iPhone lama)</a></div>
+        <p class="muted"><a href="https://github.com/kv244/NeonSynth/blob/master/docs/demo/alarm.py">Cara membuatnya (Python)</a></p>
+      </article>
+
       <!-- @DEMO_WAVS_START@ The Pages build keeps this card only once the release has the demo WAV zip (scripts/build_download_pages.py). -->
       <article class="card card-cyan" style="margin-top: 1.5rem;">
         <span class="tag tag-cyan">KUALITAS PENUH</span>
@@ -408,20 +428,21 @@
         <p>Dua buku, daring dalam Markdown dan PDF (dalam bahasa Inggris). Edisi Kindle terformat direncanakan dengan harga kecil. Untuk versi singkat dan praktis, lihat <a href="../learn/">pelajaran eksperimental</a> (dalam bahasa Inggris).</p>
       </div>
 
-      <div class="grid-2">
+      <div class="grid-2 grid-books">
         <article class="card card-amber">
           <span class="tag tag-amber">VOLUME 1</span>
           <h3>Panduan Pengguna NeonSynth</h3>
-          <p>Untuk musisi; tanpa pemrograman. Latihan mendengarkan terpandu, referensi kontrol, dan resep desain suara yang diverifikasi dengan audio hasil render.</p>
+          <p>Untuk perancang suara dan pemain synthesizer; tanpa pemrograman. Latihan mendengarkan terpandu, referensi kontrol, dan resep desain suara yang diverifikasi dengan audio hasil render.</p>
           <div class="inline-actions">
             <a href="https://github.com/kv244/NeonSynth/blob/master/docs/NeonSynth-User-Manual.md" class="btn btn-outline btn-sm">Baca online (EN)</a>
             <a href="https://kv244.github.io/NeonSynth/download/manual/" class="btn btn-outline btn-sm">PDF (EN)</a>
           </div>
         </article>
 
-        <article class="card card-amber">
+        <article class="card card-amber card-book">
           <span class="tag tag-amber">VOLUME 2</span>
           <h3>DSP di Balik NeonSynth</h3>
+          <p class="book-pitch"><strong class="book-pages">@BOOK_PAGES@ halaman</strong> Pengantar komprehensif tentang DSP dan pemrograman audio.</p>
           <p>Untuk programmer: matematika, kode, dan cara mengotomatiskan plug-in dari Python. Oscillator terbatas pita, filter zero-delay, sintesis granular, loop feedback, dan efek, dengan penurunan rumus, identitas sideband Bessel, dan kernel Volterra.</p>
           <div class="inline-actions">
             <a href="https://github.com/kv244/NeonSynth/blob/master/docs/theory/DSP-Behind-NeonSynth.md" class="btn btn-outline btn-sm">Baca online (EN)</a>
@@ -499,7 +520,7 @@
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <p>NeonSynth oleh Razvan Julian Petrescu / <a href="https://www.neonresearch.id/">NeonResearch</a> &middot; Berlisensi AGPL-3.0-only</p>
+      <p>Sebuah proyek <a href="https://www.neonresearch.id/">NeonResearch</a> &middot; Berlisensi AGPL-3.0-only</p>
       <nav aria-label="Footer">
         <a href="https://github.com/kv244/NeonSynth">GitHub</a>
         <a href="https://kv244.github.io/NeonSynth/download/release/">Rilis v@VERSION@</a>

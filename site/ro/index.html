@@ -57,7 +57,7 @@
       "name": "NeonResearch",
       "url": "https://www.neonresearch.id/"
     },
-    "author": { "@type": "Person", "name": "Razvan Julian Petrescu" }
+    "author": { "@type": "Organization", "@id": "https://www.neonresearch.id/#organization", "name": "NeonResearch", "url": "https://www.neonresearch.id/" }
   }
   </script>
 
@@ -137,12 +137,12 @@
     <section id="source" class="section container">
       <div class="section-head">
         <h2>Două moduri de a explora</h2>
-        <p>Construit ca un singur instrument pentru muzicieni și ca un laborator transparent pentru cei care învață DSP.</p>
+        <p>Construit ca un singur instrument pentru sound designeri și pasionații de sintetizatoare, și ca un laborator transparent pentru cei care învață DSP.</p>
       </div>
 
       <div class="grid-2">
         <article class="card card-cyan">
-          <span class="tag tag-cyan">PENTRU MUZICIENI</span>
+          <span class="tag tag-cyan">PENTRU SOUND DESIGNERI ȘI PASIONAȚII DE SINTETIZATOARE</span>
           <h3>Gata de setat din prima</h3>
           <ul class="clean-list">
             <li>4 motoare: Oscillator, Sample, Granular și Random</li>
@@ -236,9 +236,18 @@
         </article>
         <article class="card lesson-card">
           <span class="tag tag-magenta">VST3</span>
-          <h3><a href="../learn/what-is-a-vst3/">Ce este un VST3</a> <span class="latest">(cea mai nouă)</span></h3>
+          <h3><a href="../learn/what-is-a-vst3/">Ce este un VST3</a></h3>
           <p>Un DLL cu trei funcții și codul C++ care îl transformă într-un sintetizator.</p>
           <p class="lesson-more"><a href="../learn/what-is-a-vst3/">Citește lecția (EN)</a></p>
+        </article>
+        <article class="card lesson-card">
+          <span class="tag tag-magenta">FOLD</span>
+          <h3><a href="../learn/wavefolding/">Ce îi face plierea unei unde</a> <span class="latest">(cea mai nouă)</span></h3>
+          <p>Dă o sinusoidă prea tare și îndoaie-i vârful înapoi, în loc să-l tai.</p>
+          <audio controls preload="none" aria-label="Demo audio: Ce îi face plierea unei unde">
+            <source src="../assets/learn/wavefolding-sweep.mp3" type="audio/mpeg">
+          </audio>
+          <p class="lesson-more"><a href="../learn/wavefolding/">Citește lecția (EN)</a></p>
         </article>
       </div>
       <!-- EXPERIMENTAL learn/ lessons: END -->
@@ -373,6 +382,17 @@
         <p class="muted"><a href="https://github.com/kv244/NeonSynth/blob/master/docs/demo/ringtone.py">Cum e făcut (Python)</a></p>
       </article>
 
+      <article class="card card-green" id="alarm" style="margin-top: 1.5rem;">
+        <span class="tag tag-green">ALARMĂ</span>
+        <h3>Și o alarmă pentru telefon</h3>
+        <p>Douăzeci și patru de secunde care încep cu bipuri pur sinusoidale și devin tot mai greu de ignorat. Bipurile revin în fiecare măsură, dar unda lor se schimbă: FM adaugă armonice până când sinusoida devine clopot, apoi wavefolderul o îndoaie, iar percuția, acordurile și o sirenă intră pe rând. Durează exact douăsprezece măsuri, așa că rămâne în ritm când telefonul o repetă.</p>
+        <audio controls preload="none" aria-label="Alarmă de telefon demo audio">
+          <source src="../assets/alarm/neonsynth-alarm.mp3" type="audio/mpeg">
+        </audio>
+        <div class="inline-actions" style="margin: 1rem 0;"><a class="btn btn-outline" href="../assets/alarm/neonsynth-alarm.mp3" download>MP3 (Android, iOS 26 sau mai nou)</a> <a class="btn btn-outline" href="../assets/alarm/neonsynth-alarm.m4r" download>M4R (iPhone-uri mai vechi)</a></div>
+        <p class="muted"><a href="https://github.com/kv244/NeonSynth/blob/master/docs/demo/alarm.py">Cum e făcută (Python)</a></p>
+      </article>
+
       <!-- @DEMO_WAVS_START@ The Pages build keeps this card only once the release has the demo WAV zip (scripts/build_download_pages.py). -->
       <article class="card card-cyan" style="margin-top: 1.5rem;">
         <span class="tag tag-cyan">CALITATE COMPLETĂ</span>
@@ -408,20 +428,21 @@
         <p>Două cărți, online în Markdown și PDF (în engleză). Edițiile Kindle formatate sunt planificate, la un preț mic. Pentru variante scurte, practice, vezi <a href="../learn/">lecțiile experimentale</a> (în engleză).</p>
       </div>
 
-      <div class="grid-2">
+      <div class="grid-2 grid-books">
         <article class="card card-amber">
           <span class="tag tag-amber">VOLUMUL 1</span>
           <h3>Manualul de utilizare NeonSynth</h3>
-          <p>Pentru muzicieni; nu e nevoie de programare. Exerciții de ascultare ghidate, referință a controalelor și rețete de sound design verificate pe audio randat.</p>
+          <p>Pentru sound designeri și pasionații de sintetizatoare; nu e nevoie de programare. Exerciții de ascultare ghidate, referință a controalelor și rețete de sound design verificate pe audio randat.</p>
           <div class="inline-actions">
             <a href="https://github.com/kv244/NeonSynth/blob/master/docs/NeonSynth-User-Manual.md" class="btn btn-outline btn-sm">Citește online (EN)</a>
             <a href="https://kv244.github.io/NeonSynth/download/manual/" class="btn btn-outline btn-sm">PDF (EN)</a>
           </div>
         </article>
 
-        <article class="card card-amber">
+        <article class="card card-amber card-book">
           <span class="tag tag-amber">VOLUMUL 2</span>
           <h3>DSP-ul din spatele NeonSynth</h3>
+          <p class="book-pitch"><strong class="book-pages">@BOOK_PAGES@ de pagini</strong> O introducere cuprinzătoare în DSP și programare audio.</p>
           <p>Pentru programatori: matematica, codul și cum scriptezi plugin-ul din Python. Oscilatoare cu bandă limitată, filtre zero-delay, sinteză granulară, bucle de feedback și efecte, cu demonstrații, identități ale benzilor laterale Bessel și nuclee Volterra.</p>
           <div class="inline-actions">
             <a href="https://github.com/kv244/NeonSynth/blob/master/docs/theory/DSP-Behind-NeonSynth.md" class="btn btn-outline btn-sm">Citește online (EN)</a>
@@ -499,7 +520,7 @@
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <p>NeonSynth de Razvan Julian Petrescu / <a href="https://www.neonresearch.id/">NeonResearch</a> &middot; Licențiat sub AGPL-3.0-only</p>
+      <p>Un proiect <a href="https://www.neonresearch.id/">NeonResearch</a> &middot; Licențiat sub AGPL-3.0-only</p>
       <nav aria-label="Subsol">
         <a href="https://github.com/kv244/NeonSynth">GitHub</a>
         <a href="https://kv244.github.io/NeonSynth/download/release/">Versiunea v@VERSION@</a>

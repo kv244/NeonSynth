@@ -11,12 +11,12 @@
 
 # The DSP Behind NeonSynth
 
-*A companion mini textbook for musicians and programmers, with the Mathematical Compendium*
+*A companion textbook for sound designers, synthesists and programmers, with the Mathematical Compendium*
 
-**Volume 2 of the NeonSynth documentation, for programmers.** Volume 1, the [NeonSynth User Manual](../NeonSynth-User-Manual.md), is for musicians: it says what each control does.
+**Volume 2 of the NeonSynth documentation, for programmers.** Volume 1, the [NeonSynth User Manual](../NeonSynth-User-Manual.md), is for sound designers and synthesists: it says what each control does.
 
 Edition v1.18.3 • 28 December 2026 • Target instrument: NeonSynth v1.18.3<br>
-Razvan Julian Petrescu / NeonResearch • [www.neonresearch.id](https://www.neonresearch.id/)
+A project by NeonResearch • [www.neonresearch.id](https://www.neonresearch.id/)
 
 </div>
 
@@ -79,9 +79,9 @@ Primary project material: [repository](https://github.com/kv244/NeonSynth/tree/v
 
 ## How to use the book
 
-This book is Volume 2 of NeonSynth's documentation. Volume 1, the [user manual](../NeonSynth-User-Manual.md), is for musicians and needs no programming; it says what each control does, and this book does not repeat it. This volume is for programmers: the mathematics, the code and the tests behind each control, and (Chapter 21) how to drive the plug-in from Python. Where the book relies on a published source, the text cites it as [Author year] and Appendix G gives the entry.
+This book is Volume 2 of NeonSynth's documentation. Volume 1, the [user manual](../NeonSynth-User-Manual.md), is for sound designers and synthesists, and needs no programming; it says what each control does, and this book does not repeat it. This volume is for programmers: the mathematics, the code and the tests behind each control, and (Chapter 21) how to drive the plug-in from Python. Where the book relies on a published source, the text cites it as [Author year] and Appendix G gives the entry.
 
-Musicians can begin with Chapters 1–2 of Part II, then follow the listening laboratories of Part IV. Programmers should read the shared voice architecture (Chapter 1) first, turn to Chapter 21 to script the plug-in, use the source index (Appendix D) to locate each implementation, and turn to Part I for the mathematics: each Part II chapter names the Part I chapters that derive it, and Part I can also be read on its own, from Chapter M1.
+Sound designers and synthesists can begin with Chapters 1–2 of Part II, then follow the listening laboratories of Part IV. Programmers should read the shared voice architecture (Chapter 1) first, turn to Chapter 21 to script the plug-in, use the source index (Appendix D) to locate each implementation, and turn to Part I for the mathematics: each Part II chapter names the Part I chapters that derive it, and Part I can also be read on its own, from Chapter M1.
 
 For every topic, distinguish three things: the ideal mathematical model, the practical algorithm, and the behavior measured from a particular build. A correct model does not prove a correct implementation; an attractive display does not replace a measurement.
 
@@ -1463,7 +1463,7 @@ When every allowed voice is busy, a new note must take one that sounds. No choic
 
 Each rule has a reason. The same note first, because playing a pitch again is the clearest sign that its old instance is finished, and two voices on one pitch would beat against each other. A released voice next, because it is already fading; a note held by the pedal still counts as held, since the player meant it to sound. Age decides within each class ("oldest" by JUCE's start counter, `wasStartedBefore`), because the oldest note has had the longest time to be heard. Up to v1.10.1 a pedal-held note counted as released, and of two voices on one pitch the lower-numbered was taken rather than the older; v1.11.0 corrected both, and `tests/VoiceStealingTests.cpp` checks the order against a reference implementation.
 
-At 16 voices JUCE's own policy applies. It tries the same note, then the oldest released voice, then the oldest voice whose key is up, but it also protects the lowest and the highest held notes, the bass and the melody of a chord, from being stolen unless nothing else is left. NeonSynth's reduced pool does not protect them: with two or three voices, protecting two would leave almost no choice, and the musician who lowers Voices is asking for a small, predictable pool.
+At 16 voices JUCE's own policy applies. It tries the same note, then the oldest released voice, then the oldest voice whose key is up, but it also protects the lowest and the highest held notes, the bass and the melody of a chord, from being stolen unless nothing else is left. NeonSynth's reduced pool does not protect them: with two or three voices, protecting two would leave almost no choice, and the player who lowers Voices is asking for a small, predictable pool.
 
 The search is O(N) per note-on and runs under the synth's lock on the audio thread, with no allocation. Outside music, the same question is cache replacement: least-recently-used eviction is "oldest first", and preferring entries already marked invalid is "released first".
 
@@ -3564,7 +3564,7 @@ A real 4K screen has not been tested. The likely reason for the gap, offered as 
 
 ## 21. Programming NeonSynth from Python
 
-> **Volume 2 and Volume 1.** This book is Volume 2 of NeonSynth's documentation, for programmers. Volume 1, [the user manual](../NeonSynth-User-Manual.md), is for musicians and needs no programming: it says what each control does, and this chapter does not repeat it. Here the plug-in is a function from MIDI and parameter values to audio.
+> **Volume 2 and Volume 1.** This book is Volume 2 of NeonSynth's documentation, for programmers. Volume 1, [the user manual](../NeonSynth-User-Manual.md), is for sound designers and synthesists, and needs no programming: it says what each control does, and this chapter does not repeat it. Here the plug-in is a function from MIDI and parameter values to audio.
 
 NeonSynth is a VST3, and a VST3 is a file that Python can load. With the pedalboard library a script can open the plug-in, set its parameters, play it with MIDI, render the result to a file, and save or restore its whole session. No host, no sound card and no window is needed. The project does this for its own tests (`test_midi.py`), for its eleven demo pieces (`docs/demo`) and for the clips of every factory preset (`demos/`). This chapter shows how, with one short script for each step.
 

@@ -37,9 +37,10 @@
       "isAccessibleForFree": true,
       "educationalLevel": "Intermediate",
       "provider": {
-        "@type": "Person",
-        "name": "Razvan Julian Petrescu",
-        "url": "https://kv244.github.io/NeonSynth/"
+        "@type": "Organization",
+        "@id": "https://www.neonresearch.id/#organization",
+        "name": "NeonResearch",
+        "url": "https://www.neonresearch.id/"
       },
       "hasCourseInstance": {
         "@type": "CourseInstance",
@@ -87,6 +88,11 @@
           "@type": "LearningResource",
           "name": "What Is a VST3? Inside the DLL Your DAW Loads",
           "url": "https://kv244.github.io/NeonSynth/learn/what-is-a-vst3/"
+        },
+        {
+          "@type": "LearningResource",
+          "name": "Wavefolding Explained: What Folding Does to a Wave",
+          "url": "https://kv244.github.io/NeonSynth/learn/wavefolding/"
         }
       ]
     },
@@ -180,9 +186,14 @@
           <p class="targets">Covers: Comb filters, feedback delay, Karplus-Strong synthesis, physical modelling, decay time T60, fractional delay</p>
         </li>
         <li>
-          <h2><a href="./what-is-a-vst3/">7. What happens when your DAW loads a synth?</a> <span class="latest">(latest)</span></h2>
+          <h2><a href="./what-is-a-vst3/">7. What happens when your DAW loads a synth?</a></h2>
           <p>What happens when a DAW loads a VST3 synth: a DLL with three exports, a factory, a table of functions, and how JUCE and C++ fill it in.</p>
           <p class="targets">Covers: VST3 plug-in format, DLLs and shared libraries, C++ virtual functions, COM-style interfaces, JUCE</p>
+        </li>
+        <li>
+          <h2><a href="./wavefolding/">8. What does folding do to a wave?</a> <span class="latest">(latest)</span></h2>
+          <p>How a wavefolder turns one sine wave into a bright, moving sound: the sine folder, its odd harmonics, oversampling, and the C++ that does it.</p>
+          <p class="targets">Covers: Wavefolding, waveshaping, odd harmonics, Bessel functions, oversampling, West Coast synthesis</p>
         </li>
       </ol>
       <h2>The full textbook</h2>
@@ -192,7 +203,7 @@
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <p>NeonSynth by Razvan Julian Petrescu / <a href="https://www.neonresearch.id/">NeonResearch</a> &middot; Licensed under AGPL-3.0-only</p>
+      <p>A project by <a href="https://www.neonresearch.id/">NeonResearch</a> &middot; Licensed under AGPL-3.0-only</p>
       <nav aria-label="Footer">
         <a href="../">Home</a>
         <a href="../learn/">Lessons</a>
