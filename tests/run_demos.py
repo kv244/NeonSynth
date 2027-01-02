@@ -52,6 +52,10 @@ def runs(vst: str):
         ("alarm", [str(DEMO / "alarm.py"), vst, "{out}/alarm.wav"], "alarm.wav"),
         # v1.18.2: the limits one-shots, written as mono FLAC (the files demos/samples/ holds)
         ("render_one_shots", [str(DEMO / "render_one_shots.py"), vst, "{out}/samples"], "samples"),
+        # v1.18.4: the recordings made for Granular (demos/samples/grains/), and the piece that plays them
+        ("grain_sources", [str(DEMO / "grain_sources.py"), vst, "{out}/grains"], "grains"),
+        ("grain_presets", [str(DEMO / "grain_presets.py"), vst, "{out}/grain-presets"], "grain-presets"),
+        ("granular_demo", [str(DEMO / "granular_demo.py"), vst, "{out}/granular.wav", "--preview"], "granular.wav"),
         # v1.18.2: the limits presets' musical clips (demos/limits/, the page's "At the limits")
         ("render_limits", [str(DEMO / "render_limits.py"), vst, "{out}/limits", "--preview"], "limits"),
     ]
@@ -97,13 +101,14 @@ def main() -> int:
             target = Path(out) / wrote
             wavs = [target] if target.suffix == ".wav" else sorted([*target.rglob("*.wav"), *target.rglob("*.flac")])
             problems = [f"{w.relative_to(out)}: {p}" for w in wavs if (p := check_wav(w))]
-            if not wavs:
+            presets = list(target.glob("*.neonpreset"))   # grain_presets.py writes no audio; PresetTests plays its files
+            if not wavs and not presets:
                 problems = ["wrote no WAV"]
             if problems:
                 failed.append(name)
                 print(f"  FAIL  {name}: " + "; ".join(problems))
             else:
-                print(f"  PASS  {name}: {len(wavs)} WAV file(s), all finite and audible")
+                print(f"  PASS  {name}: " + (f"{len(wavs)} WAV file(s), all finite and audible" if wavs else f"{len(presets)} preset file(s)"))
     print(f"\n{'ALL DEMOS RUN' if not failed else 'FAILED: ' + ', '.join(failed)}")
     return 1 if failed else 0
 
