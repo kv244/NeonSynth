@@ -6,7 +6,8 @@ Renders every demo in docs/demo at full length and fills demos/ (v1.17.2).
 
 demos/ holds what the GitHub page plays: a 128 kbps MP3 of each demo piece, its cue list where
 the script writes one, a clip of every factory preset in demos/presets/, the limits presets'
-one-shots in demos/samples/ (mono FLAC, to LOAD as a Sample or Granular source; v1.18.2), a musical
+one-shots in demos/samples/ (mono FLAC, to LOAD as a Sample or Granular source; v1.18.2), the
+recordings made for Granular in demos/samples/grains/ (v1.18.4), a musical
 clip of each limits preset in demos/limits/ (the page's "At the limits" section; v1.18.2), and
 README.md, the index (written here, with each clip's length and the script that makes it). The full-quality
 24-bit WAVs stay out of git: they are left in the WAV folder, and --zip packs them into one zip.
@@ -15,7 +16,8 @@ README.md, the index (written here, with each clip's length and the script that 
     python docs/demo/render_all.py path/to/NeonSynth.vst3 [--wav-dir DIR] [--only NAME ...] [--zip]
 
 --wav-dir   where the scripts write their WAVs, stems and reports (default build/demo-wav)
---only      renders only the named demos (the names in DEMOS below, "presets", "samples" or "limits")
+--only      renders only the named demos (the names in DEMOS below, "presets", "samples",
+            "grains" for samples/grains/ alone, or "limits")
 --zip       also packs the master WAVs, the preset WAVs and the limits clips into NeonSynth-demos-v<version>-wav.zip
 
 About 15 minutes. Needs the Python test requirements (numpy, mido, pedalboard).
@@ -53,6 +55,9 @@ DEMOS = [
     ("movement-demo", "Movement, pressure and chords", "movement_demo.py",
      ["{vst}", "{run}/movement-demo.wav"], "movement-demo.wav", "movement-demo.txt",
      "Six A/B passes: grain spread, grain freeze, aftertouch, CHORD STEPS, LFO FEEDBACK, reverb and echo"),
+    ("granular-demo", "What only grains can do", "granular_demo.py",
+     ["{vst}", "{run}/granular-demo.wav"], "granular-demo.wav", "granular-demo.txt",
+     "Five recordings, each with Source Sample and then Granular: speech slowed without going lower, a drum chord in one tempo, a tune turned into its own chord, a bell held at the strike, POS as a tone control (v1.18.4)"),
     ("a-machine-remembers", "A Machine Remembers", "render_machine_remembers.py",
      ["--vst", "{vst}", "--out", "{run}"], "A_Machine_Remembers.wav", None,
      "A composition by Julian, one instance per part, with its MIDI score"),
@@ -90,6 +95,16 @@ DEMOS = [
 def version() -> str:
     text = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
     return re.search(r"project\(NeonSynth VERSION ([0-9.]+)", text).group(1)
+
+
+# The recordings grain_sources.py writes: ROOT, and the quickest way to hear what each is for.
+GRAINS = {
+    "talking-machine-C3": ("C3 (48)", "POS 0%, SCAN +0.20x: five times slower, no lower. SCAN 0, POS 30%: a choir on the \"o\""),
+    "drum-bar-120-C4": ("C4 (60)", "POS 0%, SCAN +1.00x, SIZE 35 ms, DENS 120, SPRAY 0%: hold a triad, three pitches in one tempo"),
+    "rising-notes-C4": ("C4 (60)", "SCAN 0, POS 44%, SIZE 220 ms: hold one key and raise SPRAY to 100%, and the tune becomes a chord"),
+    "struck-bell-C4": ("C4 (60)", "SCAN 0, POS 1%: the strike, held. POS 90%, SCAN -1.00x: from the ring back to the strike"),
+    "harmonic-ladder-C3": ("C3 (48)", "SCAN 0, SPRAY 1%: POS is a tone control, from 1 harmonic to 32"),
+}
 
 
 def build_id(vst: str) -> str:
@@ -214,6 +229,11 @@ def main() -> int:
         # to load should not be an MP3.
         print("=== samples: render_one_shots.py", flush=True)
         result = subprocess.run([sys.executable, str(DEMO / "render_one_shots.py"), vst, str(OUT / "samples")])
+        if result.returncode != 0:
+            return 1
+    if not only or "samples" in only or "grains" in only:
+        print("=== grains: grain_sources.py", flush=True)
+        result = subprocess.run([sys.executable, str(DEMO / "grain_sources.py"), vst, str(OUT / "samples" / "grains")])
         if result.returncode != 0:
             return 1
 
@@ -351,6 +371,22 @@ def write_index(failed: set = frozenset()) -> None:
         name = names.get(key, (key, ""))[0]
         lines.append(f"| {int(number)} | [{name}](samples/{flac.name}) | {best.get(key, 'Sample or Granular')} | "
                      f"{length(seconds(flac))} |")
+    lines += [
+        "",
+        "## Recordings made for grains",
+        "",
+        "Five files for Source Granular, each built so that one thing grains can do, and sample playback",
+        "cannot, is easy to hear ([grain_sources.py](../docs/demo/grain_sources.py)); the piece",
+        "[What only grains can do](granular-demo.mp3) plays them. Mono 24-bit FLAC, -1 dBFS. Set ROOT as",
+        "shown. The full settings are in the user manual, under \"Five things only grains can do\".",
+        "",
+        "| Recording | ROOT | Length | Try |",
+        "|---|---|---|---|",
+    ]
+    for stem, (root, hint) in GRAINS.items():
+        flac = OUT / "samples" / "grains" / f"{stem}.flac"
+        if flac.exists():
+            lines.append(f"| [{stem}](samples/grains/{flac.name}) | {root} | {seconds(flac):.1f} s | {hint} |")
     (OUT / "README.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 

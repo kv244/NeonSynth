@@ -1,6 +1,6 @@
 # NeonSynth demos
 
-Rendered from NeonSynth v1.18.2 by `python docs/demo/render_all.py path/to/NeonSynth.vst3`;
+Rendered from NeonSynth v1.18.3 by `python docs/demo/render_all.py path/to/NeonSynth.vst3`;
 do not edit by hand. Each piece is a 128 kbps MP3 made by the script named beside it, from the
 VST3 alone (no other instruments or effects). The full-quality 24-bit WAVs are attached to the
 release on GitHub. A cue list (.txt) gives the start time of each part where the piece has parts.
@@ -13,6 +13,7 @@ release on GitHub. A cue list (.txt) gives the start time of each part where the
 | [One finger, many harmonies](chord-demo.mp3) ([cues](chord-demo.txt)) | 0:58 | [chord_demo.py](../docs/demo/chord_demo.py) | The same four keys through five CHORD settings, from single notes to Diatonic in C major and C Dorian |
 | [The keys give the pitches](arp-demo.mp3) ([cues](arp-demo.txt)) | 1:26 | [arp_demo.py](../docs/demo/arp_demo.py) | The arpeggiator: its six orders, two and four octaves, CHORD from one key, slides, chance and HOLD adding up (v1.18.3) |
 | [Movement, pressure and chords](movement-demo.mp3) ([cues](movement-demo.txt)) | 3:05 | [movement_demo.py](../docs/demo/movement_demo.py) | Six A/B passes: grain spread, grain freeze, aftertouch, CHORD STEPS, LFO FEEDBACK, reverb and echo |
+| [What only grains can do](granular-demo.mp3) ([cues](granular-demo.txt)) | 1:32 | [granular_demo.py](../docs/demo/granular_demo.py) | Five recordings, each with Source Sample and then Granular: speech slowed without going lower, a drum chord in one tempo, a tune turned into its own chord, a bell held at the strike, POS as a tone control (v1.18.4) |
 | [A Machine Remembers](a-machine-remembers.mp3) | 8:50 | [render_machine_remembers.py](../docs/demo/render_machine_remembers.py) | A composition by Julian, one instance per part, with its MIDI score |
 | [A Machine Remembers (stereo edition)](a-machine-remembers-stereo.mp3) | 8:50 | [render_machine_remembers_stereo.py](../docs/demo/render_machine_remembers_stereo.py) | The same piece with LFO tremolo, vibrato, a moving stereo balance and stereo cross-delays |
 | [Phase Transitions](phase-transitions.mp3) | 6:08 | [render_phase_transitions.py](../docs/demo/render_phase_transitions.py) | Six minutes in three stages, from Random dust and a chopped square to samples and grain clouds made from the earlier stages |
@@ -234,3 +235,18 @@ Seven of them hold the preset's chord on C, so set CHORD Off when you play them 
 | 133 | [Pressure Beast](samples/133-pressure-beast-C4.flac) | Sample or Granular | 0:07 |
 | 134 | [Carved Fourier Pulse](samples/134-carved-fourier-pulse-C4.flac) | Sample or Granular | 0:06 |
 | 135 | [Total Signal Path](samples/135-total-signal-path-C4.flac) | Granular | 0:09 |
+
+## Recordings made for grains
+
+Five files for Source Granular, each built so that one thing grains can do, and sample playback
+cannot, is easy to hear ([grain_sources.py](../docs/demo/grain_sources.py)); the piece
+[What only grains can do](granular-demo.mp3) plays them. Mono 24-bit FLAC, -1 dBFS. Set ROOT as
+shown. The full settings are in the user manual, under "Five things only grains can do".
+
+| Recording | ROOT | Length | Try |
+|---|---|---|---|
+| [talking-machine-C3](samples/grains/talking-machine-C3.flac) | C3 (48) | 1.9 s | POS 0%, SCAN +0.20x: five times slower, no lower. SCAN 0, POS 30%: a choir on the "o" |
+| [drum-bar-120-C4](samples/grains/drum-bar-120-C4.flac) | C4 (60) | 2.0 s | POS 0%, SCAN +1.00x, SIZE 35 ms, DENS 120, SPRAY 0%: hold a triad, three pitches in one tempo |
+| [rising-notes-C4](samples/grains/rising-notes-C4.flac) | C4 (60) | 4.0 s | SCAN 0, POS 44%, SIZE 220 ms: hold one key and raise SPRAY to 100%, and the tune becomes a chord |
+| [struck-bell-C4](samples/grains/struck-bell-C4.flac) | C4 (60) | 5.0 s | SCAN 0, POS 1%: the strike, held. POS 90%, SCAN -1.00x: from the ring back to the strike |
+| [harmonic-ladder-C3](samples/grains/harmonic-ladder-C3.flac) | C3 (48) | 8.0 s | SCAN 0, SPRAY 1%: POS is a tone control, from 1 harmonic to 32 |

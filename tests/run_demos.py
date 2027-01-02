@@ -52,6 +52,9 @@ def runs(vst: str):
         ("alarm", [str(DEMO / "alarm.py"), vst, "{out}/alarm.wav"], "alarm.wav"),
         # v1.18.2: the limits one-shots, written as mono FLAC (the files demos/samples/ holds)
         ("render_one_shots", [str(DEMO / "render_one_shots.py"), vst, "{out}/samples"], "samples"),
+        # v1.18.4: the recordings made for Granular (demos/samples/grains/), and the piece that plays them
+        ("grain_sources", [str(DEMO / "grain_sources.py"), vst, "{out}/grains"], "grains"),
+        ("granular_demo", [str(DEMO / "granular_demo.py"), vst, "{out}/granular.wav", "--preview"], "granular.wav"),
         # v1.18.2: the limits presets' musical clips (demos/limits/, the page's "At the limits")
         ("render_limits", [str(DEMO / "render_limits.py"), vst, "{out}/limits", "--preview"], "limits"),
     ]

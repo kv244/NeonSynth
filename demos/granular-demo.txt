@@ -1,0 +1,13 @@
+   0.0 s  talking-machine-C3. Sample: said once, then an octave down. Lower is also slower
+   7.3 s  talking-machine-C3. Granular: five times slower on the same note (SCAN +0.20x)
+  17.8 s  talking-machine-C3. Granular: stopped inside the "o", and played as a chord (POS 30%, SCAN 0)
+  23.1 s  drum-bar-120-C4. Sample: a C major triad. Three pitches, three tempos
+  28.4 s  drum-bar-120-C4. Granular: the same triad, one tempo (SCAN +1.00x, 120 BPM)
+  33.7 s  drum-bar-120-C4. Granular: the same again at 80 BPM, the pitches unmoved (SCAN +0.67x)
+  41.0 s  rising-notes-C4. Sample: eight notes, one after another
+  46.3 s  rising-notes-C4. Granular: one key held while SPRAY opens from 2% to 100%. The tune becomes its own chord
+  56.6 s  struck-bell-C4. Sample: one stroke, and it dies away
+  61.9 s  struck-bell-C4. Granular: the instant of the strike, held (POS 1%, SCAN 0)
+  67.2 s  struck-bell-C4. Granular: from the ring back up to the strike (POS 90%, SCAN -1x)
+  72.9 s  harmonic-ladder-C3. Sample: each key climbs the ladder at its own speed, always from the bottom
+  82.2 s  harmonic-ladder-C3. Granular: POS is a tone control, turned up and down while the tune plays
