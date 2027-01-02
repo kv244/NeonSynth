@@ -6,9 +6,22 @@ compatibility_date = "2026-12-01"
 # Pages allowed to post the form (CORS + Origin check). Add a custom domain here if you get one.
 [vars]
 ALLOWED_ORIGINS = "https://kv244.github.io"
+# Sender of every email; the domain must be verified at Resend. Replies come back to this address.
+MAIL_FROM = "NeonSynth <neonsynth@neonresearch.id>"
+# Printed at the foot of release emails when set.
+POSTAL_ADDRESS = ""
 
 # Create with: npx wrangler kv namespace create SIGNUPS
 # then paste the printed id below.
 [[kv_namespaces]]
 binding = "SIGNUPS"
 id = "36595ef20be9424484b5eb5a87a3bc2c"
+
+# At most 5 sign-ups a minute from one visitor.
+[[ratelimits]]
+name = "LIMITER"
+namespace_id = "24401"
+
+  [ratelimits.simple]
+  limit = 5
+  period = 60
