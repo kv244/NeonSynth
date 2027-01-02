@@ -93,6 +93,11 @@
           "@type": "LearningResource",
           "name": "Wavefolding Explained: What Folding Does to a Wave",
           "url": "https://kv244.github.io/NeonSynth/learn/wavefolding/"
+        },
+        {
+          "@type": "LearningResource",
+          "name": "Real-Time Audio in C++: Why the Audio Thread Never Waits",
+          "url": "https://kv244.github.io/NeonSynth/learn/real-time-audio-thread/"
         }
       ]
     },
@@ -191,9 +196,14 @@
           <p class="targets">Covers: VST3 plug-in format, DLLs and shared libraries, C++ virtual functions, COM-style interfaces, JUCE</p>
         </li>
         <li>
-          <h2><a href="./wavefolding/">8. What does folding do to a wave?</a> <span class="latest">(latest)</span></h2>
+          <h2><a href="./wavefolding/">8. What does folding do to a wave?</a></h2>
           <p>How a wavefolder turns one sine wave into a bright, moving sound: the sine folder, its odd harmonics, oversampling, and the C++ that does it.</p>
           <p class="targets">Covers: Wavefolding, waveshaping, odd harmonics, Bessel functions, oversampling, West Coast synthesis</p>
+        </li>
+        <li>
+          <h2><a href="./real-time-audio-thread/">9. Why must the audio thread never wait?</a> <span class="latest">(latest)</span></h2>
+          <p>Why audio code must not lock, allocate or wait, what a dropout sounds like, and how a lock-free triple buffer works. With C++ and JUCE code.</p>
+          <p class="targets">Covers: Real-time audio programming, audio thread, buffer deadlines, lock-free programming, C++ atomics, triple buffer, JUCE</p>
         </li>
       </ol>
       <h2>The full textbook</h2>
